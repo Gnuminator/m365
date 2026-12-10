@@ -2,7 +2,7 @@
 // Export a repo's issues, their comments and the label list as JSON files (issue #568, epic #190).
 // Issues are the project state, so a copy outside GitHub is a backup.
 //
-// Usage: node scripts/backup/issues.mjs <target dir> [--repo owner/name]      (default repo Gnuminator/m365)
+// Usage: node scripts/backup/issues.mjs <target dir> [--repo owner/name]      (default repo Gnuminator/m365-board, the private issue board)
 //
 // Writes into <target dir>:
 //   issues/<number>.json   { issue, comments }  one file per issue, pull requests skipped
@@ -69,7 +69,7 @@ export function exportIssues({ repo, target, gh = ghApi, now = () => new Date().
 
 if (process.argv[1] && new URL(import.meta.url).pathname === process.argv[1]) {
   const args = process.argv.slice(2);
-  let repo = 'Gnuminator/m365';
+  let repo = 'Gnuminator/m365-board';
   const pos = [];
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--repo') repo = args[++i];

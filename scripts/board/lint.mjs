@@ -4,7 +4,7 @@
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
-const REPO = process.env.BOARD_REPO || "Gnuminator/m365";
+const REPO = process.env.BOARD_REPO || "Gnuminator/m365-board";
 
 const names = (issue) => issue.labels.map((l) => (typeof l === "string" ? l : l.name));
 
