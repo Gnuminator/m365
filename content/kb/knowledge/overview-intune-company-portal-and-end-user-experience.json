@@ -1,0 +1,145 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-company-portal-and-end-user-experience",
+  "kind": "overview",
+  "title": "Intune Company Portal: what users see and how to customize it",
+  "services": [
+    "intune"
+  ],
+  "claim": "The Company Portal apps, the Company Portal website and (on Android) the Intune app are where users enroll devices, install company apps, check device status and get IT support. You customize them in the admin center under Tenant administration, Customization: branding, support contact details, whether enrollment is offered, privacy text, device category prompt, extra app sources and whether users can remove or reset corporate devices. There is one default policy plus up to 25 policies targeted to user groups (not device groups). Hiding buttons in the portal does not stop users using device settings.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. Minimum app versions and which self-service actions exist change often. Not yet known: current minimum Company Portal versions after the snapshot; the Android Intune app version include was not read.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-08 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 3 frozen sentences differed, 0 with no close live match; the ones read were wording changes, no changed claim found. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read. Note: the page says the Company Portal supports Configuration Manager apps for co-managed customers (line 18), but later says Configuration Manager apps only show in the Windows Company Portal (line 150). These fit together if the first statement is general; the page does not say so."
+    ],
+    "whatItIs": "The end-user side of Intune. On Windows, iOS/iPadOS and macOS the Company Portal app is used; on Android the page names the Intune app (and the Company Portal for personal work profile devices and app protection policies, per the managed Google Play page); the website portal.manage.microsoft.com works in a browser. Pages include Home, Apps, App details, Devices and Device details. Users can run self-service actions on their own devices such as rename (portal name only), sync (shown as Check Status), remote lock, reset passcode and key recovery for macOS (website only), and retire or wipe where allowed. Only the device's primary user can run remote actions from the portal.",
+    "whenToUse": [
+      "You want users to see your company name, logo, colour and a support contact in the app they use for enrollment and apps.",
+      "You want to control whether users are prompted to enroll, or hide apps that need enrollment.",
+      "You want to stop users from removing or resetting corporate Windows or iOS/iPadOS devices from within the portal (also set device restriction policies for real enforcement).",
+      "You need different branding or settings for different user groups: create user-group targeted customization policies."
+    ],
+    "alternatives": [
+      {
+        "name": "Device restriction policies",
+        "useWhen": "You need to really block factory reset or MDM removal from device settings; portal customization only hides buttons in the portal."
+      }
+    ],
+    "steps": [
+      "Sign in to the Intune admin center with a role that has enough permissions, then go to Tenant administration, Customization.",
+      "Edit the default policy, or create a user-group targeted policy (up to 25; device groups are not supported).",
+      "Branding: organization name (40 characters max), theme colour, header display, logos (recommended height above 72 px, max 750 KB, PNG or JPG) and an optional brand image (width above 1125 px, max 1.3 MB).",
+      "Support information: contact name, phone, email, website and extra text (limits 40, 20, 40, 150 and 120 characters).",
+      "Configuration: device enrollment (Available with prompts, Available with no prompts, or Unavailable), privacy URL and iOS/iPadOS privacy messages, device category prompt (show or block), app sources (Entra enterprise apps, Office Online apps, Configuration Manager apps).",
+      "Self-service actions: hide Remove and Reset buttons for corporate Windows or iOS/iPadOS devices (default policy only).",
+      "[Advice, not in source] Check the result by signing in to the Company Portal website with a test user in the targeted group."
+    ],
+    "prerequisites": [
+      "An admin account with sufficient Intune permissions for Customization (the page links the built-in roles but does not name the exact permission; Not yet known).",
+      "Minimum versions: iOS Company Portal 5.2311.1 (older versions are prompted to update at sign in); the device enrollment setting needs iOS/iPadOS Company Portal 4.4 or later and Android Company Portal 5.0.5421.0 or later. Support for Android Company Portal versions earlier than 5.0.5421.0 ended on October 1, 2025, and such devices might lose registration and be marked noncompliant (includes/android-company-portal-version-support.md line 8).",
+      "Android: the managed Google Play page says the Intune app is used for fully managed, dedicated and corporate-owned work profile scenarios, and the Company Portal for work profile on personal devices and app protection policies."
+    ],
+    "pitfalls": [
+      {
+        "text": "The device enrollment setting does not apply to iOS/iPadOS devices in Automated Device Enrollment (they enroll in the out-of-box flow) but does apply to Android devices using Samsung Knox Mobile Enrollment. Setting Unavailable hides apps that require enrollment and gives users no way to enroll.",
+        "record": "knowledge/intune-company-portal-enrollment-setting-not-for-ade-but-applies-to-kme"
+      },
+      {
+        "text": "Hiding Remove and Reset affects the portal only. Users could still reset or remove MDM from device settings unless device restriction policies block it. These hide options work only in the default customization policy, not in group-targeted ones.",
+        "record": "knowledge/intune-company-portal-remove-reset-hiding-is-ui-only-default-policy-only"
+      },
+      {
+        "text": "App sources: Configuration Manager apps show only in the Windows Company Portal; Entra enterprise apps and Office Online apps show in the Windows Company Portal and the website (page line 150). The linked record also covers Purebred derived credentials, which is a separate topic.",
+        "record": "knowledge/intune-company-portal-app-sources-and-purebred-v3-needs-5-2509"
+      },
+      {
+        "text": "For ADE devices do not install the Company Portal from the App Store; the guide recommends a VPP token to install it (other options exist, guide-ios-ipados.md lines 117-136).",
+        "record": "knowledge/intune-ade-deploy-company-portal-through-intune-vpp-not-the-app-store"
+      },
+      {
+        "text": "Self-service actions vary: Retire is always blocked on Entra joined Windows devices, Wipe is not available on user-enrolled iOS/iPadOS or Android Enterprise device owner modes, ADE iOS/iPadOS devices have Retire and Wipe disabled, and all remote actions are disabled for device enrollment manager enrollments (page footnotes)."
+      },
+      {
+        "text": "Rename only changes the name shown in the Company Portal, not the device name (page footnote 4)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-company-portal-enrollment-setting-not-for-ade-but-applies-to-kme",
+    "knowledge/intune-company-portal-remove-reset-hiding-is-ui-only-default-policy-only",
+    "knowledge/intune-company-portal-app-sources-and-purebred-v3-needs-5-2509",
+    "knowledge/intune-ade-deploy-company-portal-through-intune-vpp-not-the-app-store"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/configuration/configure-company-portal.md",
+      "lines": "15-26",
+      "url": "https://learn.microsoft.com/intune/app-management/configuration/configure-company-portal",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/configuration/configure-company-portal.md",
+      "lines": "28-40",
+      "url": "https://learn.microsoft.com/intune/app-management/configuration/configure-company-portal",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/configuration/configure-company-portal.md",
+      "lines": "66-170",
+      "url": "https://learn.microsoft.com/intune/app-management/configuration/configure-company-portal",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/configuration/configure-company-portal.md",
+      "lines": "250-286",
+      "url": "https://learn.microsoft.com/intune/app-management/configuration/configure-company-portal",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/includes/android-company-portal-version-support.md",
+      "lines": "8-9",
+      "url": "https://learn.microsoft.com/intune/app-management/configuration/configure-company-portal",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/android/connect-managed-google-play.md",
+      "lines": "19-24",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/android/connect-managed-google-play",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/apple/guide-ios-ipados.md",
+      "lines": "112-136",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/apple/guide-ios-ipados",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Overview batch 3 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

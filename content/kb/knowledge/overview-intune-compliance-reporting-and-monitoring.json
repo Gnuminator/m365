@@ -1,0 +1,128 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-compliance-reporting-and-monitoring",
+  "kind": "overview",
+  "title": "Intune compliance reporting: where to look and how to read the states",
+  "services": [
+    "intune"
+  ],
+  "claim": "Intune shows compliance in three places: the Device compliance Monitor tab (status tiles and devices without a compliance policy), a per-policy view (device status, View report and per-setting status), and the organisational reports under Reports, Device compliance. Reports update when a device checks in, so a number can lag the real state, and they show the compliance state of the last user on the device. The compliance states are Compliant, In grace period, Not evaluated, Not compliant and, for a failing setting, Error, which keeps the old state for up to seven days. Two tenant-wide settings change the picture: devices with no compliance policy are Compliant by default, and a device that does not report within the validity period is treated as noncompliant.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; page dates in the copy: monitor-policy.md 07/02/2026). Not tested in a tenant. Report names and tabs move in the admin center, so check the live pages before quoting a menu path. This record covers monitoring, not how to design the compliance policy; see the compliance policies and Conditional Access record for that. Not yet known: how client-driven compliance evaluation (a preview feature on supported Windows devices) changes report timing in practice.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 2 frozen sentences differed, 0 with no close live match; the differences read were wording changes, no changed claim found, the unmatched sentences were not read in plain text. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Wording of the 30-day default: monitor-policy.md line 264 says the default grace period for a device that is inactive is 30 days, while the compliance overview calls the same 30-day default the compliance status validity period (overview.md lines 41 to 45), and monitor-policy.md also uses grace period for the noncompliance actions grace (lines 107, 211). The term grace period therefore means two different things in the same page family. Treat the 30 days as the validity period. [Inference]",
+      "Report update speed: monitor-policy.md line 59 says reports update when a device checks in, line 152 says a device can take up to 24 hours to appear in a policy's device status chart even when online, and line 63 says client-driven evaluation on supported Windows devices can make data refresh more often. These are consistent in direction but give no single figure. Not yet known what a typical delay is."
+    ],
+    "whatItIs": "Intune's compliance views. The Monitor tab under Devices, Compliance has the Device compliance status tile (counts of Compliant, In grace period, Not evaluated, Not compliant), the Devices without compliance policy tile, Policy compliance and Setting compliance links (monitor-policy.md lines 85 to 131). Open a policy to see Device status, View report (device name, logged in user, policy compliance status, device ID, OS, last contacted) and the Per-setting status tile (lines 133 to 207). Organisational reports sit under Reports, Device compliance, Reports (lines 225 to 231), and older reports (Noncompliant devices, Policy noncompliance) are under Devices, Monitor (lines 233 to 240). Not evaluated is an initial state for new devices and also covers devices with no compliance policy, devices that have not checked in since the policy changed, devices without a user such as iOS/iPadOS ADE without user affinity or Android Enterprise dedicated devices, and DEM accounts (lines 109 to 115).",
+    "whenToUse": [
+      "A user is blocked by Conditional Access and you need to know why the device is noncompliant.",
+      "You want an overview of how many devices pass, fail or are in grace.",
+      "You want to find devices that have no compliance policy at all (monitor-policy.md lines 122 to 131).",
+      "You want a per-setting view to see which setting fails most often (lines 187 to 207).",
+      "Not for: real-time status. The page says reporting reflects the last known state from the last check-in (lines 59, 63)."
+    ],
+    "alternatives": [
+      {
+        "name": "Device details page",
+        "useWhen": "[Advice, not in source] You are looking at one device and want to see its policies and settings; the policy views are better for fleet questions."
+      },
+      {
+        "name": "Custom compliance report columns",
+        "useWhen": "You use custom compliance and want the value the device reported; see the custom compliance record. The Setting column is device-reported and not validated (monitor-policy.md lines 73 to 83)."
+      }
+    ],
+    "steps": [
+      "Set the tenant-wide setting Mark devices with no compliance policy assigned as to Not compliant if you use Conditional Access with compliance, then look for such devices in the Devices without compliance policy report (monitor-policy.md line 43; compliance overview.md lines 30 to 37).",
+      "Open Devices, Compliance, Monitor for the tenant summary (monitor-policy.md lines 85 to 120).",
+      "To find out why one policy fails, open Devices, Compliance, select the policy, check Device status, then View report, then Per-setting status; select a count in a status column to see the devices (lines 133 to 207).",
+      "The drill-in shows the device's overall compliance state, which may be caused by a different policy, so it can show Not compliant for a device that is compliant to the setting you are viewing (lines 199 to 207).",
+      "For tenant-wide lists use Reports, Device compliance, Reports, for example Noncompliant devices and settings (lines 225 to 231; custom-settings.md lines 74 to 78).",
+      "If a setting shows Error, remember the device keeps its previous state for up to seven days (monitor-policy.md lines 209 to 223)."
+    ],
+    "prerequisites": [
+      "Devices must be enrolled in Intune to receive device compliance policies (monitor-policy.md line 41).",
+      "The article covers Android device administrator (deprecated), AOSP, Android Enterprise, iOS/iPadOS, Linux (Ubuntu Desktop 24.04 LTS or 26.04 LTS), macOS and Windows (lines 18 to 26).",
+      "[Advice, not in source] An Intune role that can read reports, for example Report Reader or a role with Reports and Managed devices read rights; the pages cited here do not name the role."
+    ],
+    "pitfalls": [
+      {
+        "text": "Reports show the compliance state of the last user who checked in. For device-targeted policies System account appears as the UPN if no user was signed in, and on shared devices the report can reflect a previous user. A device only appears in a policy's Device status chart after it checked in, processed the policy and reported, which can take up to 24 hours when online (monitor-policy.md lines 45, 65, 150 to 153).",
+        "record": "knowledge/intune-compliance-report-details-last-user-24h-delay-and-device-reported-values"
+      },
+      {
+        "text": "A device whose compliance setting returns Error keeps its existing state for up to seven days, so a failing check can leave a device compliant for a week and a noncompliant one blocked while it calculates. After seven days Error makes the device Not compliant, or In grace period if the policy has a grace period (monitor-policy.md lines 209 to 223).",
+        "record": "knowledge/intune-compliance-setting-in-error-keeps-old-state-up-to-7-days"
+      },
+      {
+        "text": "The default is that devices with no compliance policy count as Compliant, so they pass a Conditional Access compliance check. Change it to Not compliant if you rely on compliance for access (monitor-policy.md line 43).",
+        "record": "knowledge/intune-compliance-no-policy-assigned-default-is-compliant-change-it-for-ca"
+      },
+      {
+        "text": "The default compliance evaluation marks a device noncompliant if no applicable policy is assigned, the device has not contacted Intune within the validity period, or the enrolled user does not exist or has no valid Intune licence. Evaluation is triggered by new enrollment, periodic checks, new device information, assignment changes and a user checking status in Company Portal (monitor-policy.md lines 252 to 265).",
+        "record": "knowledge/intune-compliance-evaluation-defaults-need-user-and-license-and-contact"
+      },
+      {
+        "text": "Summary views and detailed lists do not always update at the same time, so counts can briefly differ. Reports can also list the same device twice, once for the user context and once for the system context (monitor-policy.md lines 69 to 71)."
+      },
+      {
+        "text": "When a compliance policy and a configuration profile set the same setting, the compliance policy wins even if the profile is more secure; with several compliance policies Intune uses the most secure (monitor-policy.md lines 244 to 250)."
+      },
+      {
+        "text": "Setting values in reports are device-reported and not validated. The page warns not to follow links or instructions inside a value and not to use them as the only basis for admin action (monitor-policy.md lines 73 to 83)."
+      },
+      {
+        "text": "[Advice, not in source] After you fix a noncompliant device, trigger a sync and give it time before assuming the fix failed, because reports follow check-ins."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-compliance-report-details-last-user-24h-delay-and-device-reported-values",
+    "knowledge/intune-compliance-setting-in-error-keeps-old-state-up-to-7-days",
+    "knowledge/intune-compliance-no-policy-assigned-default-is-compliant-change-it-for-ca",
+    "knowledge/intune-compliance-evaluation-defaults-need-user-and-license-and-contact"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/compliance/monitor-policy.md",
+      "lines": "11-265",
+      "url": "https://learn.microsoft.com/intune/device-security/compliance/monitor-policy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/compliance/overview.md",
+      "lines": "26-47",
+      "url": "https://learn.microsoft.com/intune/device-security/compliance/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/compliance/custom-settings.md",
+      "lines": "74-78",
+      "url": "https://learn.microsoft.com/intune/device-security/compliance/custom-settings",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune overview batch 8 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

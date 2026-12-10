@@ -1,0 +1,140 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-group-policy-analytics-and-moving-from-gpo",
+  "kind": "overview",
+  "title": "Intune Group Policy analytics: check your GPOs and move them to the settings catalog",
+  "services": [
+    "intune"
+  ],
+  "claim": "Group Policy analytics is an Intune tool that reads exported on-premises GPOs (as XML), shows which of their settings have a match in Intune (the MDM Support percentage), flags settings that are not supported or deprecated, and can turn the matching settings into a settings catalog policy with the Migrate feature. It is for Windows only. Migrate is best effort: it only brings across settings that exist in the catalog, and some settings (AppLocker, firewall rules) are meant to be configured in endpoint security instead. Review the settings before migrating; the docs say not to migrate everything unreviewed.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; page dates in the copy are 06/22/2026 for the analytics page, 02/20/2025 for the migrate page, 06/10/2026 for the walkthrough), not tested in a tenant. The mapping behind the MDM Support percentage changes when Microsoft updates it, so numbers you see may differ from what the docs describe. Not yet known: whether the English-only limit for non-ADMX settings still holds today.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Done 2026-12-09 on the owner's PC (script verdict unchanged): every cited sentence was found on the live page and the ms.date of the cited pages is unchanged. Sentence comparison, not a read of the whole page."
+      }
+    },
+    "docsDisagree": [
+      "Roles: the analytics page names a role with the Security baselines and the Device Configuration permission (import-group-policy-analytics.md lines 49 to 52), while the migrate page names Security baselines and Device configurations/Create (migrate-group-policy.md lines 23 to 31). Probably the same thing worded differently; not confirmed.",
+      "What happens on a conflict between two configuration policies: the walkthrough says the setting isn't applied (tutorial-group-policy-migration.md line 112), the troubleshooting page says the conflict is shown in Intune and you must resolve it manually (troubleshoot-device-profiles.md line 113) and does not say which value applies in the meantime. Not yet known."
+    ],
+    "whatItIs": "A tool under Devices, Manage devices, Group Policy analytics. You export a GPO from the Group Policy Management console as an XML report, import it, and Intune analyses it. The result shows, per setting, whether Intune has a matching setting, the Windows CSP and OMA-URI path behind it, the minimum Windows build, and whether the setting is user or device scoped. It also lists deprecated settings and settings that do not apply to cloud-native Windows devices. Windows devices do not need an on-premises Active Directory for this to be useful: the page presents it as a good first step if you want to remove that dependency.",
+    "whenToUse": [
+      "You manage Windows devices with on-premises GPOs and want to know how much of that can move to Intune.",
+      "You want a list of settings that are deprecated or have no MDM equivalent before you plan a cloud-native design.",
+      "Not for: on-premises GPO analysis (the page's tip points to the Microsoft Security Compliance Toolkit for that), or for non-Windows devices."
+    ],
+    "alternatives": [
+      {
+        "name": "Build the settings catalog policy by hand",
+        "useWhen": "You only need a handful of settings and know which ones; see the settings catalog record."
+      },
+      {
+        "name": "Endpoint security policies or security baselines",
+        "useWhen": "The GPO is about firewall, AppLocker or other security settings; the migrate page says these have a better experience in Endpoint Security."
+      },
+      {
+        "name": "Custom profile with OMA-URI",
+        "useWhen": "A setting has a CSP path in the analysis but no catalog entry; the analytics page says you can use the CSP Mapping value in a custom profile."
+      }
+    ],
+    "steps": [
+      "On a computer with the Group Policy Management console (GPMC.msc), expand your domain, expand Group Policy Objects, right-click the GPO and choose Save report. Save as type XML File.",
+      "Check the file is under 4 MB and has proper Unicode encoding. A single GPO over 4 MB, or a file without the right Unicode ending, fails to import. To fix an oversize GPO, reduce its settings.",
+      "In the Intune admin center select Devices, Manage devices, Group Policy analytics, then Import. You can select several files at once. In Scope tags choose an existing tag, otherwise the Default tag is used. Select Next, then Create. Intune analyses the file.",
+      "Read the list: Group Policy name, Active Directory target, MDM Support percentage, Unknown Settings, Targeted in AD, Last imported. Select the MDM Support percentage for the per-setting detail (value, scope, minimum OS build, CSP name, CSP mapping).",
+      "Optionally open Reports, Device management, Group policy analytics for the Summary tab (Ready for migration, Not supported, Deprecated) and the Group policy migration readiness report. Select Generate report or Generate again for current data.",
+      "To move settings, select the Migrate checkbox next to one or more imported GPOs, select Migrate, and in Settings to migrate tick the settings you want. Review the values on the Configuration tab (they are the on-premises values and can be changed after creation).",
+      "Name the policy, optionally set scope tags, assign it to groups, then Create. The profile is assigned and applies at the next check-in."
+    ],
+    "prerequisites": [
+      "Windows devices are the only supported platform.",
+      "An Intune administrator account, or a role with the Security baselines permission and the Device Configuration (analytics page) or Device configurations/Create (migrate page) permission.",
+      "The GPO exported as an XML report (under 4 MB, Unicode).",
+      "Only admins who share a scope tag with the imported GPO can see its analytics or migrate it."
+    ],
+    "pitfalls": [
+      {
+        "text": "A GPO over 4 MB fails to import, as does a file without the right Unicode encoding. The tool supports only non-ADMX settings in English; a GPO with settings in other languages shows an inaccurate MDM Support percentage (import-group-policy-analytics.md lines 71, 80 and 194).",
+        "record": "knowledge/intune-gpo-analytics-import-fails-above-4-mb-and-non-english-skews-percentage"
+      },
+      {
+        "text": "If you do not pick a scope tag at import, the Default tag is used and only admins scoped to Default can see the imported GPO. Other admins cannot see the analytics or migrate it (lines 133 to 146).",
+        "record": "knowledge/intune-gpo-analytics-imported-gpo-scope-tag-default-hides-it-from-other-admins"
+      },
+      {
+        "text": "The tool parses the Policy, PassportForWork, BitLocker, Firewall and AppLocker CSPs and Group Policy Preferences. Settings outside those may appear under Unknown Settings. After you add or remove imported GPOs, the readiness data can take about 20 minutes to update; mapping changes update automatically without re-import (lines 99, 150 to 161, 178 to 190).",
+        "record": "knowledge/intune-gpo-analytics-supported-csps-and-readiness-states-and-20-minute-delay"
+      },
+      {
+        "text": "Migrate is best effort. For AppLocker and firewall rule settings the Migrate option is greyed out and you use Endpoint Security instead. Some settings migrate to a different but similar setting, some fail (shown in Notifications), and if two GPOs set the same setting differently you must untick one version to continue (migrate-group-policy.md lines 100 to 146).",
+        "record": "knowledge/intune-gpo-migrate-is-best-effort-applocker-firewall-greyed-out-conflicts-block"
+      },
+      {
+        "text": "Intune has no GPO-style hierarchy. On-premises policy applies in local, site, domain, OU order; in Intune two policies that set the same setting differently are shown as a conflict (tutorial-group-policy-migration.md lines 106 to 112). Do not assume an OU-style override."
+      },
+      {
+        "text": "[Advice, not in source] Migrate in small, named policies by area (for example Edge settings) instead of one policy holding every migrated GPO, so conflict and per-setting reports stay readable."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-gpo-analytics-import-fails-above-4-mb-and-non-english-skews-percentage",
+    "knowledge/intune-gpo-analytics-imported-gpo-scope-tag-default-hides-it-from-other-admins",
+    "knowledge/intune-gpo-analytics-supported-csps-and-readiness-states-and-20-minute-delay",
+    "knowledge/intune-gpo-migrate-is-best-effort-applocker-firewall-greyed-out-conflicts-block"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/import-group-policy-analytics.md",
+      "lines": "9-148",
+      "url": "https://learn.microsoft.com/intune/device-configuration/import-group-policy-analytics",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/import-group-policy-analytics.md",
+      "lines": "150-194",
+      "url": "https://learn.microsoft.com/intune/device-configuration/import-group-policy-analytics",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/migrate-group-policy.md",
+      "lines": "9-146",
+      "url": "https://learn.microsoft.com/intune/device-configuration/migrate-group-policy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/settings-catalog/tutorial-group-policy-migration.md",
+      "lines": "106-114",
+      "url": "https://learn.microsoft.com/intune/device-configuration/settings-catalog/tutorial-group-policy-migration",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/troubleshoot-device-profiles.md",
+      "lines": "105-115",
+      "url": "https://learn.microsoft.com/intune/device-configuration/troubleshoot-device-profiles",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune overview batch 5 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

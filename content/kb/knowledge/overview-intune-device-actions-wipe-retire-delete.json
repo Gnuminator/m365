@@ -1,0 +1,143 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-device-actions-wipe-retire-delete",
+  "kind": "overview",
+  "title": "Intune device actions: wipe, retire, delete and the other remote tasks",
+  "services": [
+    "intune"
+  ],
+  "claim": "Device actions are remote commands you send to an enrolled device from Devices, All devices. The three people mix up are Wipe (factory reset, removes everything), Retire (removes company data and unenrolls, leaves personal data) and Delete (removes the device record from Intune; on Windows, Apple and some Android types it sends a Retire first, on corporate Android types it sends a Wipe). Actions run when the device next checks in, and a tenant has daily limits per action (500 Wipe, 1,000 Retire, 1,000 Delete).",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. Action lists differ per platform and grow over time. Daily limits and menu names may have changed since the snapshot. The live Autopilot reset line in the actions list was not found on 2026-12-08 (Not yet known if moved or removed), so treat the Autopilot reset descriptions here as unconfirmed. Not yet known: behaviour of every individual platform path; this record covers the three big actions and names the rest.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Re-run 2026-12-10 (sentence comparison): the actions index now has live ms.date 2026-12-08 (frozen 2026-08-06) and the Autopilot reset line still has no close live match (the closest live sentence is the Wipe line), so it stays unconfirmed with the same Not yet known; the other differences are the action names without the icon text (Rename device now Rename) and 7 further sentences with no close live match that were not read in plain text. The wipe page is unchanged in meaning (live ms.date 2026-09-16). Earlier stamp: Partly done 2026-12-08 on the owner's PC (sentence comparison, not a full read). Live ms.date: device-management/actions/index 2026-09-16 (frozen 2026-08-06), actions/wipe 2026-09-16 (frozen 2026-08-21, no changed sentences). The Autopilot reset line of the actions list had no live match; Not yet known whether it moved or was removed, so it is kept but unconfirmed. The only wording change found is the action name Rename device, now Rename. See LIVECHECK-FIXES-2026-12-08.md."
+      }
+    },
+    "docsDisagree": [
+      "The actions overview table describes Fresh Start as reinstalling the latest Windows and removing manufacturer apps, while the Fresh Start page itself describes it as removing apps (OEM apps) from the device, with an option to retain user data. Treat the Fresh Start page as the detailed one. Not yet known which wording is current."
+    ],
+    "whatItIs": "Device actions are a toolkit of remote commands. They need the device enrolled in Intune and connected to the internet. The main ones: Wipe (factory reset), Retire (take company data off, keep personal data), Delete (remove the device from the inventory), Sync (apply latest policies now), Restart, Remote lock, Locate device, Rotate BitLocker keys, Rotate local admin password, Collect diagnostics, Run remediation, Defender quick and full scan, Autopilot reset [unconfirmed on the live page, 2026-12-08], Fresh Start and Rename. Which actions exist depends on the platform.",
+    "whenToUse": [
+      "Wipe: a device is lost or stolen, being repurposed, or needs a reset for troubleshooting. Corporate devices mainly.",
+      "Retire: a personally owned device leaves management, or an employee leaves and you want company data gone but personal data kept.",
+      "Windows wipe options (wipe.md lines 124-134): Wipe device, but keep enrollment state and associated user account resets the device to factory settings but keeps user data, user accounts and important settings, removes MDM policies and settings, and the device stays enrolled in Intune (uses the doWipePersistUserData CSP node). Wipe device, and continue to wipe even if device loses power deletes all user data, settings and MDM policies, overwrites free space, and keeps going if power is lost.",
+      "Which platforms support Retire (retire.md lines 40-48): Android device administrator, Android Enterprise personally-owned work profile, iOS/iPadOS, macOS, tvOS, visionOS and Windows. Android Enterprise fully managed, dedicated and corporate-owned work profile are not in the list [Inference: those corporate Android types use Wipe, which the Delete section of this record states].",
+      "Delete: you want an obsolete or missing device removed from the inventory. Remember it triggers Retire or Wipe depending on platform and enrollment type.",
+      "Sync: you changed a policy and want the device to pick it up now.",
+      "Fresh Start or Autopilot reset: you want a Windows device cleaned of OEM apps (Fresh Start), or reset with Autopilot reset, which the earlier docs copy said removes personal files, apps and settings [unconfirmed on the live page, 2026-12-08: the live actions list had no matching line]."
+    ],
+    "alternatives": [
+      {
+        "name": "Automatic device cleanup rules",
+        "useWhen": "You want stale devices removed on a schedule instead of by hand."
+      },
+      {
+        "name": "App selective wipe (app protection)",
+        "useWhen": "Only app data on a personal device should be removed, not the device."
+      }
+    ],
+    "steps": [
+      "Go to Intune admin center, Devices, All devices, select the device, and use the row of action icons at the top of the overview.",
+      "For Retire or Delete, select the action and confirm with Yes. Some tenants also require a second admin to approve (multiple administrative approval).",
+      "For Wipe on Windows, choose the option: keep enrollment state and user account, wipe and continue even if power is lost, or no options. On macOS enter a 6-digit Recovery PIN and pick an Obliteration Behavior. On Android corporate devices eSIMs are kept unless you select removal.",
+      "Check the result in the Device actions report. Delete shows Completed straight away because the device is hidden.",
+      "[Advice, not in source] Before a Windows Entra joined retire or delete, copy out the BitLocker recovery key and the local admin credentials."
+    ],
+    "prerequisites": [
+      "The device is enrolled in Intune and online. Retire and Wipe happen at the next check-in.",
+      "Roles: Help Desk Operator or School Administrator can run Wipe and Retire; Delete needs School Administrator, Endpoint Security Manager or a custom role with Managed devices/Delete. Custom roles also need visibility permissions such as Organization/Read and Managed devices/Read.",
+      "Daily tenant limits: 500 Wipe, 1,000 Retire, 1,000 Delete, counted across single actions, bulk actions and Graph calls."
+    ],
+    "pitfalls": [
+      {
+        "text": "Delete is not just removal. On Windows, Apple and Android device administrator (deprecated) or personal work profile it sends Retire; on Android fully managed, dedicated, corporate work profile and AOSP it sends a Wipe."
+      },
+      {
+        "text": "Retire or delete of a BitLocker-protected Entra joined Windows device triggers a sync that suspends BitLocker on the OS volume. Back up recovery key and local admin credentials first."
+      },
+      {
+        "text": "Windows wipe with the continue-if-power-lost option can leave some devices unable to start; use only on corporate devices where recovery is planned. With no options, an interrupted wipe may leave a device needing a Windows reinstall."
+      },
+      {
+        "text": "An Android admin wipe from Intune does not preserve Factory Reset Protection data.",
+        "record": "knowledge/intune-android-factory-reset-protection-differs-by-method-intune-wipe-has-none"
+      },
+      {
+        "text": "On Samsung fully managed devices, a Factory Reset setting set to Block stops the wipe from completing. On Zebra devices Wipe removes only corporate data, not a factory reset."
+      },
+      {
+        "text": "Help Desk Operator can wipe and retire devices, so scope it carefully.",
+        "record": "knowledge/intune-rbac-help-desk-operator-can-wipe-retire-and-read-recovery-keys"
+      },
+      {
+        "text": "Retire leaves some things behind, for example macOS apps deployed by the agent stay on the device.",
+        "record": "knowledge/intune-macos-apps-deployed-by-agent-stay-on-device-when-retired"
+      },
+      {
+        "text": "Autopilot reset keeps identity and Wi-Fi and blocks until the first MDM sync. [Unconfirmed on the live page, 2026-12-08: the live actions list had no Autopilot reset line; not yet known whether it moved or was removed.]",
+        "record": "knowledge/autopilot-reset-keeps-identity-wifi-and-blocks-until-mdm-sync"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-android-factory-reset-protection-differs-by-method-intune-wipe-has-none",
+    "knowledge/intune-rbac-help-desk-operator-can-wipe-retire-and-read-recovery-keys",
+    "knowledge/autopilot-reset-keeps-identity-wifi-and-blocks-until-mdm-sync",
+    "knowledge/intune-macos-apps-deployed-by-agent-stay-on-device-when-retired",
+    "knowledge/intune-mam-selective-wipe-needs-app-open-and-takes-up-to-30-minutes"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/actions/index.md",
+      "lines": "10-58",
+      "url": "https://learn.microsoft.com/intune/device-management/actions/index",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/actions/wipe.md",
+      "lines": "14-140",
+      "url": "https://learn.microsoft.com/intune/device-management/actions/wipe",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/actions/retire.md",
+      "lines": "11-92",
+      "url": "https://learn.microsoft.com/intune/device-management/actions/retire",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/actions/delete.md",
+      "lines": "11-108",
+      "url": "https://learn.microsoft.com/intune/device-management/actions/delete",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/actions/fresh-start.md",
+      "lines": "10-58",
+      "url": "https://learn.microsoft.com/intune/device-management/actions/fresh-start",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Trial overview records thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

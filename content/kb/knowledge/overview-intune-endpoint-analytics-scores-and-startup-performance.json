@@ -1,0 +1,167 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-endpoint-analytics-scores-and-startup-performance",
+  "kind": "overview",
+  "title": "Endpoint analytics: what the scores mean, how to switch it on and how to read startup performance",
+  "services": [
+    "intune"
+  ],
+  "claim": "Endpoint analytics is the Intune reporting feature that scores how your Windows devices behave for users: how fast they start, how reliable the apps are, and how ready they are for remote work. Each score runs from 0 to 100 and you can compare it with a baseline, such as the median of all organizations. You switch it on by opening Reports, Endpoint analytics once, which creates an Intune data collection policy and assigns it to devices. Data then needs a restart plus about a day to appear, and you need at least five reporting devices for a score. The startup performance report shows boot and sign-in scores and points to causes such as hard disks, Group Policy and slow startup processes.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. This record covers the overview, setup, scores and the startup performance report only. The application reliability, Work from anywhere and data collection pages were not read for this record. Not yet known: the exact licence for Advanced Analytics (the index page says only that it needs additional licensing).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Done 2026-12-09 on the owner's PC (script verdict unchanged): every cited sentence was found on the live page and the ms.date of the cited pages is unchanged. Sentence comparison, not a read of the whole page."
+      }
+    },
+    "docsDisagree": [
+      "How long until data shows up: configure.md line 146 says up to 24 hours after a restart. The troubleshooting page (troubleshoot.md lines 98 to 101) says up to 25 hours, and the data flow page gives a 96 hour end to end maximum (ref-data-collection.md lines 26 to 33). Noted in the linked gotcha record. Not yet known which is right; plan for a day or more.",
+      "Retention windows: startup-performance.md line 25 says boot and sign-in events are kept for 29 days, while the model and restart views use the last 30 days (lines 72 and 94). Probably different views, not a conflict, but the page does not explain. Consequence of the 29 days: a device that has not uploaded a boot or sign-in event in the past 29 days does not appear in the startup performance report (line 25)."
+    ],
+    "whatItIs": "A set of reports in the Intune admin center under Reports, Analytics, Endpoint analytics. Three scores feed the overall Endpoint analytics score (a weighted average): Startup performance, Application reliability and Work from anywhere. Advanced Analytics is a separate, extended set that needs more licensing. The Startup score is a weighted average of the boot score (power on to sign-in) and the sign-in score (credentials to a responsive desktop). Baselines draw a marker on each chart. You can also see scores per device and per device model. Insights and recommendations give a ranked list with how many points each fix gains.",
+    "whenToUse": [
+      "You want a fleet-level view of slow boots, slow sign-ins, frequent restarts and Stop errors, and which device models cause them.",
+      "You plan a hardware refresh or a move from Group Policy to cloud management and want data. The page suggests moving to cloud management as an alternative to tuning Group Policy for slow sign-in (startup-performance.md lines 49 to 56).",
+      "You want to track change over time against your own baseline.",
+      "Not for: macOS, mobile devices, or per-event troubleshooting. It covers Windows devices only (index.md lines 69 to 74)."
+    ],
+    "alternatives": [
+      {
+        "name": "Advanced Analytics",
+        "useWhen": "You need deeper insights and extended reporting. It requires additional licensing (index.md line 55). See the Advanced Analytics record in this series (batch 1)."
+      },
+      {
+        "name": "Remediations or scripts",
+        "useWhen": "[Advice, not in source] The report tells you which devices are slow, then you use a Remediation to fix a known cause on all of them."
+      }
+    ],
+    "steps": [
+      "Check prerequisites: Windows Pro, Pro Education, Enterprise or Education; Intune managed, co-managed, ConfigMgr tenant attached, Entra joined or hybrid joined; the Connected User Experiences and Telemetry (DiagTrack) service running; https://*.events.data.microsoft.com reachable (index.md lines 59 to 126).",
+      "Assign a role: School Administrator or a custom role to configure, and Help Desk Operator, Read Only Operator, Endpoint Security Manager, School Administrator or Reports Reader to view (index.md lines 152 to 185).",
+      "Open Reports, Analytics, Endpoint analytics. The guided setup creates the Intune data collection policy. Under Collect device data from, choose All cloud-managed devices, Selected devices or I'll choose later (configure.md lines 62 to 75).",
+      "Wait for data. Devices must restart at least once for startup metrics, and it can take up to 24 hours after a restart for data to show (configure.md lines 144 to 150).",
+      "Review the Overview: the overall score, subscores, selected baseline and Insights and recommendations. Fewer than five reporting devices shows Insufficient data (scores.md lines 22 to 38, configure.md lines 152 to 158).",
+      "Create your own baseline under Settings, Baseline, Create new, and set the regression threshold (default 10 percent, up to 20 baselines) (configure.md lines 127 to 142).",
+      "Open Startup performance. Use the tabs Model performance, Device performance, Startup processes and Restart frequency, and filter tables to find the worst devices (startup-performance.md lines 19 to 139, scores.md lines 67 to 76)."
+    ],
+    "prerequisites": [
+      "Windows devices on a supported edition, managed as above, with DiagTrack running (index.md lines 69 to 91).",
+      "A valid Intune licence for enrolled devices (index.md line 140). Not yet known: whether a Configuration Manager licence alone is enough for ConfigMgr-managed devices; the page only links to the ConfigMgr licensing page (line 146).",
+      "Network access to https://*.events.data.microsoft.com, with no SSL inspection on these endpoints (index.md lines 102 to 108, troubleshoot.md lines 112 to 151 in the linked gotcha record).",
+      "For ConfigMgr: tenant attach, and multiple hierarchies with one endpoint analytics instance is not supported (index.md lines 189 to 196).",
+      "At least five devices reporting before a score appears (scores.md line 22)."
+    ],
+    "pitfalls": [
+      {
+        "text": "The first time you open Endpoint analytics Intune creates a Windows health monitoring policy named Intune data collection policy. Choosing I'll choose later leaves it unassigned, so no data flows.",
+        "record": "knowledge/intune-endpoint-analytics-first-open-creates-data-collection-policy-choices"
+      },
+      {
+        "text": "Data appears only after a restart and about a day. A device missing after that may be blocked by a proxy or SSL inspection.",
+        "record": "knowledge/intune-endpoint-analytics-data-after-restart-24-or-25-hours-docs-disagree"
+      },
+      {
+        "text": "Proxies must not inspect the data collection endpoints. User proxy authentication clashes with Defender for Endpoint.",
+        "record": "knowledge/intune-endpoint-analytics-proxy-no-ssl-inspection-user-proxy-conflicts-with-mde"
+      },
+      {
+        "text": "Configuring and viewing use different roles. A viewer role is not enough to set it up.",
+        "record": "knowledge/intune-endpoint-analytics-roles-configure-vs-view-reports"
+      },
+      {
+        "text": "Revoking consent to share anonymized data disables reports that rely on shared data, makes existing data stale at once, and removes history after 60 days. It does not stop data gathering by itself.",
+        "record": "knowledge/intune-endpoint-analytics-revoking-consent-disables-shared-data-reports"
+      },
+      {
+        "text": "Baselines flag a metric red if it drops by more than the regression threshold (default 10 percent). Up to 20 baselines per tenant.",
+        "record": "knowledge/intune-endpoint-analytics-baselines-default-threshold-10-percent-max-20"
+      },
+      {
+        "text": "Admins on the Device performance tab only see devices their scope tags allow, but scores and summaries use all enrolled devices in the tenant (startup-performance.md line 79)."
+      },
+      {
+        "text": "Some filters are limited: the Disk type filter does not support Unknown, and filtering the Device Scores tab on startup score returns devices with a score of -- (scores.md lines 73 to 76)."
+      }
+    ],
+    "troubleshooting": [
+      "Insufficient data: fewer than five devices are reporting. Check that the data collection policy is assigned and devices restarted (scores.md line 22, configure.md lines 146 to 148).",
+      "Startup processes tab lists only processes that affect at least 10 devices, and the Model performance tab shows only models with at least 10 devices (startup-performance.md lines 72 and 103).",
+      "Restart categories: Stop errors, long power button press, unknown (abnormal) and update, shutdown, restart (normal). The page says about one update restart per device per month is ideal (startup-performance.md lines 123 to 139)."
+    ]
+  },
+  "related": [
+    "knowledge/intune-endpoint-analytics-first-open-creates-data-collection-policy-choices",
+    "knowledge/intune-endpoint-analytics-data-after-restart-24-or-25-hours-docs-disagree",
+    "knowledge/intune-endpoint-analytics-proxy-no-ssl-inspection-user-proxy-conflicts-with-mde",
+    "knowledge/intune-endpoint-analytics-roles-configure-vs-view-reports",
+    "knowledge/intune-endpoint-analytics-revoking-consent-disables-shared-data-reports",
+    "knowledge/intune-endpoint-analytics-baselines-default-threshold-10-percent-max-20"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/endpoint-analytics/index.md",
+      "lines": "11-196",
+      "url": "https://learn.microsoft.com/intune/endpoint-analytics/index",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/endpoint-analytics/configure.md",
+      "lines": "62-158",
+      "url": "https://learn.microsoft.com/intune/endpoint-analytics/configure",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/endpoint-analytics/scores.md",
+      "lines": "10-76",
+      "url": "https://learn.microsoft.com/intune/endpoint-analytics/scores",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/endpoint-analytics/startup-performance.md",
+      "lines": "10-139",
+      "url": "https://learn.microsoft.com/intune/endpoint-analytics/startup-performance",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/endpoint-analytics/troubleshoot.md",
+      "lines": "98-101",
+      "url": "https://learn.microsoft.com/intune/endpoint-analytics/troubleshoot",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/endpoint-analytics/troubleshoot.md",
+      "lines": "112-151",
+      "url": "https://learn.microsoft.com/intune/endpoint-analytics/troubleshoot",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/endpoint-analytics/ref-data-collection.md",
+      "lines": "26-33",
+      "url": "https://learn.microsoft.com/intune/endpoint-analytics/ref-data-collection",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Overview batch 6 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

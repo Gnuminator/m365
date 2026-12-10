@@ -1,0 +1,146 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-azure-virtual-desktop-single-and-multi-session-management",
+  "kind": "overview",
+  "title": "Managing Azure Virtual Desktop with Intune: personal (single-session) and Windows Enterprise multi-session",
+  "services": [
+    "intune"
+  ],
+  "claim": "Intune can manage Azure Virtual Desktop (AVD) VMs once they are enrolled. Personal (single-session) desktops running Windows Enterprise are treated the same as Windows Enterprise physical desktops (azure-virtual-desktop.md lines 17 to 32). Windows Enterprise multi-session VMs, which allow several concurrent user sessions, are also supported but with tight rules: they must be in pooled host pools deployed through Azure Resource Manager, in the same tenant as Intune, with an AVD agent of version 1.0.2944.1400 or later, and enrolled by device credentials (azure-virtual-desktop-multi-session.md lines 17 to 53). For multi-session, you configure policy through the Settings catalog (filter OS edition equals Enterprise multi-session), only a few templates are supported, apps must install in the system context and be targeted to devices, and several remote actions and OOBE enrollment are not supported (azure-virtual-desktop-multi-session.md lines 74 to 209).",
+  "caveat": "Based on a frozen docs copy (Sep 2026). Both pages were read live in full on 2026-12-09 (single-session live ms.date 2026-12-04, multi-session 2026-12-02; plain-live-text-batch5b-2026-12-09.md lines 6-71 and 74-255). Almost everything in this record matches the live text, with one correction: the old 30 and 60 day deletion rule for AVD machines is not on the live pages (see docsDisagree). Page dates in the frozen copy: multi-session 02/13/2025, single-session 10/14/2025. Not tested in a tenant. These pages tie into Windows Autopilot, FSLogix, Azure Virtual Desktop agent versions and Citrix, all of which change. The multi-session page says Intune does not support Citrix DaaS or VMware Horizon Cloud (azure-virtual-desktop-multi-session.md line 26). Not yet known: current AVD agent minimum, current sovereign cloud support, and whether Windows 365 (cloud PCs, a different product) behaves the same. This record does not cover Windows 365.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-09). Page dates: azure-virtual-desktop-multi-session.md 02/13/2025, azure-virtual-desktop.md 10/14/2025.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Done 2026-12-09 on the owner's PC: both pages read in full in the batch 5b capture (single-session live ms.date 2026-12-04, multi-session 2026-12-02). Every item that the script had flagged was found live and matches, except the retirement rule, which changed (60 day attempted deletion, separate from cleanup rules; History kept). Confirmed: agent 1.0.2944.1400, device credentials, host pool and Resource Manager rules, settings catalog filter, four templates, app and script rules, remote actions, token roaming and FSLogix, Entra Domain Services, image cloning, OOBE and China cloud limits, Citrix and Horizon. New on the live pages: a UWP and FSLogix known issue, user configuration GA details, and a list of supported compliance policies. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Retirement of deleted VMs: the frozen multi-session page said AVD machines are deleted automatically after 30 days and removed permanently after 60 days (azure-virtual-desktop-multi-session.md line 195), and the frozen single-session page said orphaned device records are cleaned up according to the cleanup rules configured for the tenant (azure-virtual-desktop.md line 74). History: before the live check on 2026-12-09 this record kept both unresolved. The live pages now agree with each other and replace both: when you delete VMs from Azure the admin center retains orphaned device records, Intune tries to permanently delete records for devices inactive for 60 days or more, this is separate from admin-configured device cleanup rules, and deletion is not guaranteed at 60 days and can take longer (plain-live-text-batch5b-2026-12-09.md lines 55 and 210). The 30 day figure is not on the live pages.",
+      "Remote actions wording: the single-session page says the listed actions are not supported or recommended (azure-virtual-desktop.md line 63). The multi-session page says they are not supported and are grayed out in the UI and disabled in Graph (azure-virtual-desktop-multi-session.md line 184).",
+      "Templates on the multi-session page: lines 76 to 83 list four supported templates (trusted certificate, SCEP, PKCS, VPN Device Tunnel only), while line 230 says templates except for certificates are not supported and all policies must be created via the settings catalog. Not resolved; the pitfall below keeps the hedge. Both statements are still on the live page: it lists the four templates (lines 124-129) and the troubleshooting table says templates except for certificates are not supported and all policies must be created by using the settings catalog (line 240). The VPN Device Tunnel template is not a certificate template, so the live page still disagrees with itself.",
+      "Government clouds: the multi-session page says VMs created in Azure Government (GCC, GCC High, DoD) can be managed (line 23), and says China sovereign cloud is not supported (line 212). The single-session page says cross-cloud enrollment is not supported (azure-virtual-desktop.md line 40)."
+    ],
+    "whatItIs": "Two ways to manage AVD session hosts. Single-session: personal remote desktops, enrolled either hybrid joined (Active Directory group policy, Configuration Manager co-management, or user self-enrollment through Entra join) or Entra joined with Enroll the VM with Intune enabled in the Azure portal. Multi-session: Windows Enterprise multi-session is a Remote Desktop Session Host exclusive to Azure Virtual Desktop. The page says it allows multiple concurrent user sessions, a familiar Windows experience and existing per-user Microsoft 365 licensing, and that Intune can apply device-based configuration to devices or user-based configuration to users (azure-virtual-desktop-multi-session.md lines 15 to 21). Intune management does not depend on or interfere with AVD management of the same VM (azure-virtual-desktop.md line 32, azure-virtual-desktop-multi-session.md line 70).",
+    "whenToUse": [
+      "You run AVD personal desktops and want compliance, Conditional Access, apps and configuration the same way as for physical Windows Enterprise desktops (azure-virtual-desktop.md line 32).",
+      "You run pooled multi-session hosts and want device and user policy from Intune (azure-virtual-desktop-multi-session.md lines 15 and 30 to 41).",
+      "Not for: Citrix DaaS or VMware Horizon Cloud multi-session; the page says to ask Citrix for support (azure-virtual-desktop-multi-session.md line 26). Also not for session hosts joined to Microsoft Entra Domain Services, which cannot be managed with Intune (azure-virtual-desktop-multi-session.md line 65)."
+    ],
+    "alternatives": [
+      {
+        "name": "Group Policy or Azure Virtual Desktop management for the same settings",
+        "useWhen": "[Advice, not in source] The setting is not in the Settings catalog filtered for Enterprise multi-session. The page says some policies are not yet in the Settings catalog (azure-virtual-desktop-multi-session.md line 113)."
+      }
+    ],
+    "steps": [
+      "Single-session: confirm the VM is Windows Enterprise, a personal remote desktop, in an Azure subscription tied to the same Entra tenant as Intune. Enroll it hybrid joined (by group policy auto-enrollment, co-management or user self-enrollment) or Entra joined by enabling Enroll the VM with Intune (azure-virtual-desktop.md lines 17 to 26).",
+      "Multi-session: confirm the VMs are in pooled host pools deployed through Azure Resource Manager, in the same tenant, with AVD agent 1.0.2944.1400 or later. Enroll hybrid joined with group policy set to Device credentials (or co-management), or Entra joined with Enroll the VM with Intune (azure-virtual-desktop-multi-session.md lines 47 to 53).",
+      "Create configuration in the Settings catalog: Devices, By platform, Windows, Manage devices, Configuration, Create, New policy, platform Windows 10 and later, profile type Settings catalog. In the settings picker add the filter OS edition == Enterprise multi-session (azure-virtual-desktop-multi-session.md lines 90 to 100).",
+      "Assign device scope policies to device groups and user scope policies to user groups. The note says device-based configuration cannot go to users and user-based configuration cannot go to devices, which is reported as Error or Not applicable (azure-virtual-desktop-multi-session.md lines 32 to 33).",
+      "For compliance, create a new compliance policy and target it to the device group of multi-session VMs. User-targeted compliance configurations are not supported (azure-virtual-desktop-multi-session.md lines 140 to 141).",
+      "Deploy apps with Required or Uninstall intent, in system context, targeted to devices (azure-virtual-desktop-multi-session.md lines 155 to 156)."
+    ],
+    "prerequisites": [
+      "A Windows Enterprise VM (single-session) or Windows Enterprise multi-session VM in the same tenant as Intune (azure-virtual-desktop.md line 26, azure-virtual-desktop-multi-session.md line 48).",
+      "Licensing: the page says the appropriate AVD and Intune licences are needed if a user or device benefits directly or indirectly from Intune, including through a Microsoft API (azure-virtual-desktop-multi-session.md line 54).",
+      "For multi-session hybrid join: group policy auto-enrollment set to Device credentials, or co-management (azure-virtual-desktop-multi-session.md lines 50 to 52). With co-management, move the Resource Access Policies workload slider to Intune or Pilot Intune so clients can request certificates (azure-virtual-desktop-multi-session.md line 86)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Do not clone an enrolled image. Intune does not support a cloned image of an already enrolled computer, including AVD, and replicated enrollment or identity tokens cause enrollment or sync failures (azure-virtual-desktop.md line 55, azure-virtual-desktop-multi-session.md line 59).",
+        "record": "knowledge/intune-cloned-enrolled-device-images-are-not-supported-includes-avd"
+      },
+      {
+        "text": "FSLogix or similar profile technology must not roam or duplicate tokens across devices. Intune does not support token roaming between devices; confirm FSLogix runs with token roaming disabled (azure-virtual-desktop-multi-session.md line 68)."
+      },
+      {
+        "text": "Multi-session supports only the Settings catalog and a short list of templates: trusted certificate, SCEP, PKCS and VPN (Device Tunnel only). Unsupported templates are not delivered and show as Not applicable (azure-virtual-desktop-multi-session.md lines 76 to 83 and 230)."
+      },
+      {
+        "text": "Windows update rings are not supported on multi-session. Quality updates are managed through settings catalog settings, found by filtering for Enterprise multi-session and expanding Windows Update for Business (azure-virtual-desktop-multi-session.md lines 169 and 234)."
+      },
+      {
+        "text": "Apps: Available intent, web apps, user context apps, AVD RemoteApp and MSIX app attach are not supported on multi-session. A system-context Win32 app that has dependencies or supersedence on a user-context app does not install (azure-virtual-desktop-multi-session.md lines 155 to 158)."
+      },
+      {
+        "text": "OOBE enrollment is not supported on multi-session, so Windows Autopilot, Commercial OOBE and the enrollment status page are not supported (azure-virtual-desktop-multi-session.md lines 207 to 210)."
+      },
+      {
+        "text": "Remote actions not supported: Windows Autopilot reset, BitLocker key rotation, Fresh Start, Remote lock, Reset password and Wipe (azure-virtual-desktop-multi-session.md lines 184 to 191, azure-virtual-desktop.md lines 63 to 70)."
+      },
+      {
+        "text": "Single-session: Domain Join and Wi-Fi profiles are not supported, all limitations from the Windows virtual machines page apply, and the RemoteDesktopServices/AllowUsersToConnectRemotely policy must not be disabled (azure-virtual-desktop.md lines 44 to 51)."
+      },
+      {
+        "text": "A tenant with more than one MDM provider cannot auto-enroll, and cross-cloud enrollment (for example AVD in Azure Government to a Public Cloud Intune tenant) is not supported (azure-virtual-desktop.md lines 40 and 82)."
+      },
+      {
+        "text": "Multi-session managed by Intune is not currently supported for the China sovereign cloud (azure-virtual-desktop-multi-session.md line 212)."
+      },
+      {
+        "text": "Deleted VMs leave orphaned device records in the admin center. Intune tries to delete records for devices inactive for 60 days or more, separately from device cleanup rules, and the deletion is not guaranteed at 60 days and can take longer (plain-live-text-batch5b-2026-12-09.md lines 55 and 210). History: before the live check on 2026-12-09 the multi-session page was read as 30 days to delete and 60 days to remove permanently; that wording is not on the live pages."
+      },
+      {
+        "text": "The single-session page lists a known issue: modern apps such as UWP apps can misbehave when FSLogix is configured, and it recommends not configuring modern apps when FSLogix is configured (plain-live-text-batch5b-2026-12-09.md lines 62-63)."
+      },
+      {
+        "text": "Security baselines are available for multi-session; the page recommends reviewing them and configuring the recommended values in the Settings catalog (azure-virtual-desktop-multi-session.md line 203)."
+      }
+    ],
+    "troubleshooting": [
+      "Hybrid joined multi-session enrollment fails: the page lists auto-enrollment set to user credentials (must be device credentials), an AVD agent older than 1.0.2944.1400, and more than one MDM provider as causes (azure-virtual-desktop-multi-session.md line 222). Entra joined enrollment failures: agent too old, or host pool not created through the Azure Resource Manager template (line 223).",
+      "Settings catalog policy fails: confirm the VM is enrolled using device credentials (azure-virtual-desktop-multi-session.md line 229).",
+      "Edge or Office ADMX policy missing when filtering: applicability depends on whether those apps are installed, not on the OS edition, so you may need to remove the filter in the settings picker (azure-virtual-desktop-multi-session.md line 232).",
+      "Error hr 0x8007064c, the machine is already enrolled, points to image cloning (azure-virtual-desktop-multi-session.md line 62)."
+    ]
+  },
+  "related": [
+    "knowledge/intune-cloned-enrolled-device-images-are-not-supported-includes-avd"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/solutions/azure-virtual-desktop.md",
+      "lines": "13-88",
+      "url": "https://learn.microsoft.com/intune/solutions/azure-virtual-desktop",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/solutions/azure-virtual-desktop-multi-session.md",
+      "lines": "13-234",
+      "url": "https://learn.microsoft.com/intune/solutions/azure-virtual-desktop-multi-session",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-batch5b-2026-12-09",
+      "path": "plain-live-text-batch5b-2026-12-09.md",
+      "lines": "6-71",
+      "url": "https://learn.microsoft.com/intune/solutions/azure-virtual-desktop",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-batch5b-2026-12-09",
+      "path": "plain-live-text-batch5b-2026-12-09.md",
+      "lines": "74-255",
+      "url": "https://learn.microsoft.com/intune/solutions/azure-virtual-desktop-multi-session",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune overview batch 12 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

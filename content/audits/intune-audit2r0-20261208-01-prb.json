@@ -1,0 +1,38 @@
+{
+  "schema": "audit/1",
+  "type": "audit",
+  "id": "intune-audit2r0-20261208-01-prb",
+  "batch": "Converted offline intune audit ledger entries, auditor helpersubage, dated 2026-12-08, part 1. Only current ok entries (record hash matches). Source files are listed in converter-manifest.json.",
+  "auditor": {
+    "kind": "agent",
+    "ref": "helper subagent reaudit2-R08 spawned by thread Sample re-audit of old-format audits (no own session id)"
+  },
+  "date": "2026-12-08",
+  "commit": "df767ab0f82a61563f9dcad4b7a883021c6ca3d7",
+  "sampleRule": "Every record in this file was audited one by one in the offline drafting process (procedure section 4). Entries were converted from the offline ledger, reasoning kept as written.",
+  "batchSize": 3,
+  "records": [
+    {
+      "record": "knowledge/autopilot-reset-keeps-identity-wifi-and-blocks-until-mdm-sync",
+      "judgment": "ok",
+      "reasoning": "Source: autopilot/windows-autopilot-reset.md 16-32 say the reset removes personal files, apps and settings, reapplies original settings, keeps the Entra identity and Intune management connections, keeps Wi-Fi, applied and USB provisioning packages, Entra membership/MDM enrollment and SCEP certificates, and blocks desktop access until restored and until an MDM sync completes; 35 and 63 give the hybrid/Surface Hub exclusion and the default-disabled local reset.\nStatus words re-read: maintains (21-22), automatically keeps (24), SCEP (30), blocks until MDM sync (32), doesn't support hybrid joined or Surface Hub (35), full device wipe required (35), by default disabled (63), policy must be configured (63), all match.\nCaveat check: 5 limitation signals in source section (hybrid/Surface Hub 35, 24 hours 35, local disabled by default 63, additional requirements per scenario 44, WinRE requirement 138); kept the first and third, missed the others.\nNot yet known items preserved: none in record (the other-certificates point is labelled as the author's reading). Non-blocking nit: Claim and caveat omit conditions in the same page: line 138 (outside cited 16-63) says Autopilot Reset 'requires that the Windows Recovery Environment (WinRE) is correctly configured and enabled' or it fails immediately; line 120 says remote reset needs the device MDM managed and Entra joined and the Intune Service Administrator role; line 35 (inside range) adds a hybrid device full wipe 'might take up to 24 hours' to be ready. These do not contradict the keeps-and-blocks claim, so minor.",
+      "recordSha256": "b96f99063741599c7ccef36bea0bbb2fc48ebbe45890708e51e98b7c397af189",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-android-personally-owned-block-setting-unreliable-use-group-restriction",
+      "judgment": "ok",
+      "reasoning": "Source: intune/device-enrollment/android/setup-personal-work-profile.md 126-137 says the IMPORTANT note at 126-129 that Personally owned Block does not apply to AMAPI and is unreliable on Android 12+ Custom DPC, lists the two alternatives (corporate-owned work profile, group restriction with higher priority), line 131 says any work-profile device also supports DA so block the platform, lines 133-134 NOTE says allowed by default and pre-July 2019 policies block it, and line 136 is the DA-deprecated include. Status words re-read: Block, does not apply, not reliable, Android 12 and later, allowed by default, before July 2019, higher priority, only, deprecated, GMS, Android 15 and earlier, all match. Caveat check: 4 limitation signals in source section (AMAPI exclusion, Custom DPC unreliability, pre-July-2019 default, DA deprecation include), all kept. Not yet known items preserved: yes (include full text), though that item is partly stale since the include is readable locally. Non-blocking nit: Caveat says the include's full text is 'Not yet known' because it is outside the pinned scope, but intune/includes/android-device-administrator-support.md exists in the local memdocs source (lines 8-9) and its text matches what the caveat paraphrases; the include is not listed in sources. Wording nit, no reader harm.",
+      "recordSha256": "a2bf4bd3a97995fbd27c6d41516f931a9e05036568ec49bc53e22c2768f9375b",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-endpoint-analytics-prerequisites-windows-editions-diagtrack-and-endpoint",
+      "judgment": "ok",
+      "reasoning": "Source: intune/endpoint-analytics/index.md 55, 61-97, 102-126, 134-184, 191-196 list editions Pro, Pro Education, Enterprise, Education (70-73), device types including tenant attach and Entra joined or hybrid joined (84-88), DiagTrack enabled and running (91), the events.data.microsoft.com endpoint for Intune managed and co-managed devices (106, 124), a valid Intune licence (140, 146), tenant attach required and multiple hierarchies not supported (193-196), and role requirements (162-184). Status words re-read: must be enabled and running, supported, valid license, requires additional licensing, at least one, not supported, tenant attach enabled, public cloud, all match; the proxy condition at line 113 is the nit. Caveat check: 7 limitation signals in section (lines 55 additional licensing, 91 DiagTrack, 102 public cloud, 113 proxy condition, 140/146 licence, 162-184 roles, 196 hierarchies), 6 kept, proxy condition missing (minor). Not yet known items preserved: yes (ConfigMgr licence alone; sovereign cloud support). Non-blocking nit: The claim says Configuration Manager managed devices need the endpoints graph.windows.net and *.manage.microsoft.com on the site server side; source line 113 makes this conditional: if the environment uses a proxy server, configure the proxy to allow those endpoints, and line 113 says the devices do not need direct access to the public cloud. The conditional proxy wording was dropped.",
+      "recordSha256": "76be307dcce84038430bb9e80537ed15e8253e2ce4ad8033932466adf7461c9b",
+      "recommendedLabel": "checked-against-docs"
+    }
+  ],
+  "note": "Converted from the offline audit ledger by convert_audits.py. recordSha256 is record_hash of the draft at conversion time. Original file and entry index per record: converter-manifest.json. Filtered copy for the second record PR: only entries for records in that PR at their current hash, ok judgments only, readAt removed."
+}

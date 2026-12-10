@@ -1,0 +1,103 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-windows-sysprep-generalize-oobe-audit-options-and-limits",
+  "kind": "overview",
+  "title": "Sysprep: what /generalize, /oobe and /audit do, and when you must generalize an image",
+  "services": [
+    "windows-client"
+  ],
+  "claim": "Sysprep prepares a Windows installation to be captured as an image. /generalize removes unique system information, such as the computer SID, so the image can be reused on another PC. /oobe restarts the computer into the Out-Of-Box Experience, where the end user creates accounts and names the PC. /audit restarts into audit mode, where you add drivers and apps and test before you hand the PC over (live text lines 85 to 104). You must run /generalize before you deploy an image to a different computer, even one with identical hardware, and moving or copying an image without it is not supported (capture lines 21 and 85 to 87). Typical command: sysprep.exe /generalize /shutdown /oobe (line 51).",
+  "caveat": "Based on live Learn pages read on 2026-12-09 on the owner's PC (kept verbatim in plain-live-text-batch5-2026-12-09.md, line numbers refer to that file). The Generalize page is dated 2021-12-15, the command-line options page 2026-06-02. Inferences are labelled. Not tested on a real image. Not yet known: behaviour for newer Windows 11 builds beyond what the pages say, and the Sysprep process overview and server roles pages, which were not read.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "Live Learn pages under https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/ : sysprep--generalize--a-windows-installation (ms.date 2021-12-15) and sysprep-command-line-options (2026-06-02). Both fetched 2026-12-09. Live-only source, no frozen copy.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "done from the capture: the cited text is the live pages themselves, read 2026-12-09 on the owner's PC. Related pages the live pages link to were not read."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read."
+    ],
+    "whatItIs": "The System Preparation tool, run before you capture an image. Generalizing removes computer-specific information such as installed devices and the computer SID, so you can safely reuse the image (lines 17 and 21). /generalize resets the SID, clears system restore points and deletes event logs, and the specialize configuration pass runs the next time the computer starts (lines 98 to 100). Generalizing uninstalls the configured devices but does not remove device drivers from the PC (line 24). The three switches people mix up: /generalize prepares the image, /oobe restarts into OOBE so an end user sets up the PC, and /audit restarts into audit mode, which lets you add drivers or applications or test the installation before it goes to a user (lines 93, 98 and 102 to 104). Other options: /shutdown, /reboot or /quit decide what happens after Sysprep finishes, /quiet suppresses on-screen messages, /unattend applies an answer file, and /mode:vm generalizes a VHD for the same VM or hypervisor (lines 105 to 124).",
+    "whenToUse": [
+      "You built a reference PC and will capture it with DISM to deploy to other computers: generalize first, because even identical hardware requires it (lines 21 and 85 to 88, 55).",
+      "You want to customize in audit mode first: boot to audit mode, add drivers, change settings and install programs, then run Sysprep and select Generalize (lines 44 to 48).",
+      "You want users to see OOBE on first boot of the deployed image: run sysprep.exe /generalize /shutdown /oobe (lines 51 and 56).",
+      "You are preparing a VHD that will be deployed as a VHD on the same VM or hypervisor: add /mode:vm (lines 53 and 105 to 108)."
+    ],
+    "alternatives": [
+      {
+        "name": "Windows Autopilot",
+        "useWhen": "You do not want to build and maintain custom images at all and prefer to configure a stock OEM Windows install in the cloud. [Inference] The pages read do not mention Autopilot, so this is a general pointer to the Autopilot records in this series, not a statement from these pages."
+      }
+    ],
+    "steps": [
+      "Boot the reference PC into audit mode, from an unattend file or from the OOBE screen. The System Preparation Tool window appears (lines 44 to 45).",
+      "Customize Windows by adding drivers, changing settings and installing programs. Do not install or update Microsoft Store apps through the Store (line 46).",
+      "Run Sysprep. In the window choose Generalize, Shutdown and OK, or run %WINDIR%\\system32\\sysprep\\sysprep.exe /generalize /shutdown /oobe from a command prompt (lines 47 to 51).",
+      "After the computer shuts down, capture the image with DISM (line 55). Deploy it to a reference computer, which shows the OOBE screen on boot (line 56).",
+      "Alternative to typing options: put Microsoft-Windows-Deployment | Generalize in the unattend file with Mode set to OOBE or Audit and ForceShutdownNow true, so Windows Setup generalizes after processing the file (lines 58 to 59)."
+    ],
+    "prerequisites": [
+      "A Windows installation you can sign in to and boot into audit mode (lines 44 to 45).",
+      "On a machine with several operating systems, run Sysprep on each one, because the SID is replaced only on the volume where Sysprep ran (line 22).",
+      "On Windows Server Core you must run Sysprep from the command line with /quiet. Otherwise the Sysprep UI does not show and the process fails silently (line 118)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Installing new Microsoft Store apps or updating existing ones before you generalize makes Sysprep fail, because /generalize needs all apps provisioned for all users. The error text says the package was installed for a user but not provisioned for all users, and the log is under %WINDIR%\\System32\\Sysprep\\Panther (lines 38 to 40). Sideload line-of-business updates or provision offline-licensed apps instead (line 40)."
+      },
+      {
+        "text": "There is a limit on Sysprep runs: up to 1001 times on one Windows image for Windows 8.1, Windows Server 2012 and later, and 3 for Windows 7, Server 2008 R2 and Server 2008. After that you must recreate the image (lines 27 to 35). The three-run limit is history for old versions."
+      },
+      {
+        "text": "Moving or copying an image to another computer without /generalize is not supported, even with the same hardware (lines 21 and 85 to 87)."
+      },
+      {
+        "text": "/mode:vm only works from inside a VM, and the VHD must be deployed to a VM or hypervisor with the same hardware profile, for example a Hyper-V VHD only to Hyper-V VMs with a matching profile (lines 108 to 110)."
+      },
+      {
+        "text": "Generalize keeps drivers but uninstalls configured devices. To keep devices installed on identical hardware, use an unattend file with Microsoft-Windows-PnpSysprep, PersistAllDeviceInstalls set to true (lines 24 to 25)."
+      },
+      {
+        "text": "Old advice about the SkipRearm setting: with a volume licensing key or retail product key you do not need it, because Windows activates automatically (line 36). Labelled as history for older versions."
+      }
+    ],
+    "troubleshooting": [
+      "If Sysprep fails, read the Sysprep log in %WINDIR%\\System32\\Sysprep\\Panther. A package installed for a user but not provisioned for all users points to a Microsoft Store app update (lines 38 to 39).",
+      "The Windows Server Core silent failure is the same symptom of a missing /quiet switch (line 118)."
+    ]
+  },
+  "related": [],
+  "sources": [
+    {
+      "pin": "live-plain-batch5-2026-12-09",
+      "path": "plain-live-text-batch5-2026-12-09.md",
+      "lines": "15-69",
+      "url": "https://learn.microsoft.com/windows-hardware/manufacture/desktop/sysprep--generalize--a-windows-installation",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-batch5-2026-12-09",
+      "path": "plain-live-text-batch5-2026-12-09.md",
+      "lines": "82-133",
+      "url": "https://learn.microsoft.com/windows-hardware/manufacture/desktop/sysprep-command-line-options",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "MD-102 split-roles gap thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

@@ -1,0 +1,173 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-advanced-analytics-and-device-query",
+  "kind": "overview",
+  "title": "Intune Advanced Analytics and device query: what you get and what it needs",
+  "services": [
+    "intune"
+  ],
+  "claim": "Advanced Analytics is a paid add-on built on endpoint analytics. It adds the Resource performance report, Battery health report, Anomalies report, Device timeline report, Device scopes (scope tags on reports), and Device query. Device query asks a real-time question of one Windows device (KQL in the device's Monitor section), and Device query for multiple devices runs KQL over inventory data across Windows, Android Enterprise corporate devices, iOS/iPadOS and macOS. Both only see corporate-owned devices managed by Intune.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; the licensing include is dated 05/21/2026), not tested in a tenant. Not yet known: which exact licence SKU covers Advanced Analytics (the docs say a subscription in addition to Intune Plan 1 or Plan 2 and point to a pricing page we could not read), and the full list of supported KQL properties (we read operators, not every property). Not yet known: where 'security scores' and 'advanced vulnerability insights' come from. The Advanced Analytics pages we read do not mention them. The only related page in our copy says that after you integrate Defender for Endpoint with Intune, Defender Vulnerability Management finds vulnerabilities on managed devices (intune/device-security/microsoft-defender/remediate-vulnerabilities.md lines 10-32). That is a separate feature, not part of this record.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-08 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 1 frozen sentences differed, 0 with no close live match; the ones read were wording changes, no changed claim found. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "The endpoint analytics data delay after a restart is 24 or 25 hours depending on the page (see the linked record). Where 'security scores' and 'advanced vulnerability insights' come from is Not yet known (see caveat).",
+      "Licence: the Advanced Analytics include (includes/licensing/additional-licensing.md line 6) says a subscription in addition to Plan 1 or Plan 2 is required, while fundamentals/licensing.md line 20 lists Advanced Analytics as part of Plan 2. Not yet known which is current; we do not resolve it."
+    ],
+    "whatItIs": "Endpoint analytics gives scores and insights on device health. Advanced Analytics adds deeper reports and the ability to query devices. Device query uses Kusto Query Language (KQL) with a supported subset of operators (table operators such as where, project, join, count; scalar operators and functions).",
+    "whenToUse": [
+      "Single device query: help desk checks a running service, a registry value, an application version or top processes by CPU on one Windows device, without a remote session; you can then run a remote action such as a restart or a remediation script from the results.",
+      "Multiple devices query: find trends across the fleet, for example which devices have a certain app or setting.",
+      "Anomalies report: spot application hangs, crashes and Stop Error restarts after configuration changes.",
+      "Resource performance and Battery health: pick hardware by CPU, RAM and battery health. Device timeline: look at detailed low-latency events on a device."
+    ],
+    "alternatives": [
+      {
+        "name": "Endpoint analytics (included base)",
+        "useWhen": "You only need scores, startup performance and recommendations."
+      },
+      {
+        "name": "Remote Help or a remote session",
+        "useWhen": "You need to see or control the user's screen, not just read device state."
+      },
+      {
+        "name": "Defender advanced hunting (KQL)",
+        "useWhen": "[Advice, not in source] Security events; it is a separate KQL surface, not Intune device query."
+      }
+    ],
+    "steps": [
+      "Configure endpoint analytics in the tenant and make sure devices meet its prerequisites; Advanced Analytics features need that first.",
+      "Make sure you hold the extra licence.",
+      "Single device: Devices, Windows, select a device, Monitor, Device query, type a KQL query, select Run.",
+      "Multiple devices: Devices, Device query, enter a query, Run. To run only part of a query, highlight it and select Run.",
+      "Windows multiple-device queries need a properties catalog policy deployed first to collect inventory data; for iOS/iPadOS, Android and macOS the data is collected automatically."
+    ],
+    "prerequisites": [
+      "A subscription in addition to Intune Plan 1 or Plan 2.",
+      "Devices: managed by Intune (or co-managed), Microsoft Entra joined or hybrid joined for Windows; corporate owned for device query.",
+      "Device query (single) relies on Windows Push Notification Services (WNS); if WNS is blocked the query fails.",
+      "Roles: single device query needs a custom role with Managed Devices/Query plus read access to managed devices. Multiple devices query needs Help Desk Operator or a custom role with Organization/Read and Managed devices/Read.",
+      "Clouds: public cloud, GCC High and DoD; in DoD there is no Device query and no Resource performance report."
+    ],
+    "pitfalls": [
+      {
+        "text": "Endpoint analytics roles differ between configure and view reports.",
+        "record": "knowledge/intune-endpoint-analytics-roles-configure-vs-view-reports"
+      },
+      {
+        "text": "Endpoint analytics needs data collection prerequisites and can take a day after a restart to show data.",
+        "record": "knowledge/intune-endpoint-analytics-prerequisites-windows-editions-diagtrack-and-endpoint"
+      },
+      {
+        "text": "Device query supports only a subset of KQL operators (device-query.md line 80). [Inference] So queries that work in Defender or Sentinel may not run."
+      },
+      {
+        "text": "Windows devices need a properties catalog policy for multi-device inventory; [Inference] without it there is probably no data (the source says it must be deployed to collect inventory data)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-endpoint-analytics-roles-configure-vs-view-reports",
+    "knowledge/intune-endpoint-analytics-prerequisites-windows-editions-diagtrack-and-endpoint",
+    "knowledge/intune-endpoint-analytics-data-after-restart-24-or-25-hours-docs-disagree"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/microsoft-defender/remediate-vulnerabilities.md",
+      "lines": "10-32",
+      "url": "https://learn.microsoft.com/intune/device-security/microsoft-defender/remediate-vulnerabilities",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/licensing.md",
+      "lines": "15-22",
+      "url": "https://learn.microsoft.com/intune/fundamentals/licensing",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/advanced-analytics/index.md",
+      "lines": "10-75",
+      "url": "https://learn.microsoft.com/intune/advanced-analytics/index",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/advanced-analytics/index.md",
+      "lines": "77-125",
+      "url": "https://learn.microsoft.com/intune/advanced-analytics/index",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/advanced-analytics/device-query.md",
+      "lines": "11-70",
+      "url": "https://learn.microsoft.com/intune/advanced-analytics/device-query",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/advanced-analytics/device-query.md",
+      "lines": "72-95",
+      "url": "https://learn.microsoft.com/intune/advanced-analytics/device-query",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/advanced-analytics/device-query-multiple-devices.md",
+      "lines": "11-69",
+      "url": "https://learn.microsoft.com/intune/advanced-analytics/device-query-multiple-devices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/includes/licensing/additional-licensing.md",
+      "lines": "6-6",
+      "url": "https://learn.microsoft.com/intune/advanced-analytics/index",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/endpoint-analytics/configure.md",
+      "lines": "146-146",
+      "url": "https://learn.microsoft.com/intune/endpoint-analytics/configure",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/endpoint-analytics/troubleshoot.md",
+      "lines": "100-101",
+      "url": "https://learn.microsoft.com/intune/endpoint-analytics/troubleshoot",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/advanced-analytics/anomalies.md",
+      "lines": "10-12",
+      "url": "https://learn.microsoft.com/intune/advanced-analytics/anomalies",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Trial overview records thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

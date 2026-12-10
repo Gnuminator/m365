@@ -1,0 +1,129 @@
+{
+  "schema": "audit/1",
+  "type": "audit",
+  "id": "intune-llreaudi-20261208-03-prb",
+  "batch": "Converted offline intune audit ledger entries, auditor helpersubage, dated 2026-12-08, part 3. Only current ok entries (record hash matches). Source files are listed in converter-manifest.json.",
+  "auditor": {
+    "kind": "agent",
+    "ref": "helper subagent full-reaudit-F13 spawned by thread Sample re-audit of old-format audits (no own session id)"
+  },
+  "date": "2026-12-08",
+  "commit": "df767ab0f82a61563f9dcad4b7a883021c6ca3d7",
+  "sampleRule": "Every record in this file was audited one by one in the offline drafting process (procedure section 4). Entries were converted from the offline ledger, reasoning kept as written.",
+  "batchSize": 16,
+  "records": [
+    {
+      "record": "knowledge/intune-mtd-connector-status-unavailable-or-not-set-up-blocks-messages",
+      "judgment": "ok",
+      "reasoning": "Source: intune/device-security/mobile-threat-defense/overview.md 48-59 and enable-connector.md 130-138 says Unavailable means deprovisioned and the partner must provision it again with device threat and App Sync messages blocked from 2308 and certificate sync from 2601 (54), Not Set Up means setup incomplete with the first two blocked from 2309 and certificate sync from 2601 (55), Available and Enabled block nothing and Enabled needs at least one platform toggle on (56-57), Unresponsive for the configured number of days makes Intune ignore compliance state (58, 132), and Error carries a partner-sent code (59).\nStatus words re-read: blocked Yes/No, starting 2308, 2309, 2601, at least one platform toggle, ignores compliance state, some partners might send the code, all match\nCaveat check: 3 limitation signals in section (version cut-ins, Unresponsive only ignores compliance after configured days, Error code only from some partners), all kept; the Error code being optional per partner is a slight nuance, covered by the record saying carries an error code from the partner\nNot yet known items preserved: yes, what Intune does with compliance state meanwhile",
+      "recordSha256": "aa176033dc1ae51b83fea8ad591343fdb4adb8d283219af36e0064803a8ab81d",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-ndes-android-scep-pin-needed-with-full-disk-encryption",
+      "judgment": "ok",
+      "reasoning": "Source: intune/fundamentals/certificates/scep-infrastructure.md 115-129 and 138-142 say full-disk encryption requires a PIN before SCEP, OEM Android 10+ use file-based and need no PIN, upgraded devices might still need one, Android 8-9 OEM-dependent, Intune can't identify encryption type, dedicated 9.0+ kiosk policy can enforce password while 8.x needs manual PIN setup. Status words re-read: requires, won't require, might still require, can't identify, 9.0 and later, 8.x and earlier, all match. Caveat check: 5 limitation signals (upgrade exception, OEM modifications, Intune can't identify, dedicated challenges, 8.x manual), all kept. Not yet known items preserved: none in record.",
+      "recordSha256": "90c8e17696b768b865d2491772455c72dbb6cae1a662cfc48065d96cd8f87cda",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-ndes-connector-and-ndes-never-on-issuing-ca-server-enterprise-ca-only",
+      "judgment": "ok",
+      "reasoning": "Source: intune/fundamentals/certificates/scep-infrastructure.md 14, 35, 43-52 says the connector is required for SCEP with a Microsoft CA and is not supported on the issuing CA server (14, 35), the CA must be an Enterprise CA on Enterprise-edition Windows Server 2008 R2 SP1 or later still in support with Standalone not supported (43), the connector installs on the NDES server on Server 2012 R2 or later (47), NDES and connector hosts must be domain-joined, same forest, not a DC (49-50), NDES on the CA server is a security risk when the CA services internet requests (51), and Enhanced Security Configuration must be disabled (52). Status words re-read: required, isn't supported, must be domain-joined, must not be a domain controller, Standalone isn't supported, must be disabled, all match. Caveat check: 8 limitation signals in source section, 7 kept, KB2483564 hotfix (45) missing; the caveat is the bare stub. Not yet known items preserved: none in record. Non-blocking nit: Line 45 (inside cited 43-52) says that if the CA runs Windows Server 2008 R2 SP1 the KB2483564 hotfix must be installed; the claim repeats the 2008 R2 SP1 floor but omits that condition. Practically moot because 2008 R2 is out of support, which the claim does state.",
+      "recordSha256": "4605eb88d12ca808c541fbe598b452d565d102040ee1bc3a1ade599cde1001b2",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-ndes-iis-features-net35-and-net472-and-iis-iusrs-membership",
+      "judgment": "ok",
+      "reasoning": "Source: intune/fundamentals/certificates/scep-infrastructure.md 289-312 has an Enterprise Administrator install NDES with Certification Authority unchecked (289-291), IIS features Request Filtering, ASP.NET 3.5 with HTTP Activation (299-301), ASP.NET 4.7.2 with WCF HTTP Activation (303-305), IIS 6 Metabase and WMI Compatibility (307-308), NDES service account in local IIS_IUSRS (309) and an SPN if necessary (311); connector/prerequisites.md 65 says the connector isn't supported on the issuing CA server and 74-76 says .NET 4.7.\nStatus words re-read: Enterprise Administrator, uncheck Certification Authority, ASP.NET 3.5, 4.7.2, IIS_IUSRS, if necessary, isn't supported on the same server, examples, all match.\nCaveat check: 4 limitation signals in source section (examples that vary by Windows Server at 283, .NET must meet connector prerequisites at 283, 4.7 vs 4.7.2 mismatch at prerequisites 74-76 vs 303-305, connector not on issuing CA at prerequisites 65), all kept.\nNot yet known items preserved: yes, which of .NET 4.7 or 4.7.2 wording is right",
+      "recordSha256": "ed83b42cfd06f3fa6382577b7fba96ab184fb55fc7cf014c95f6f1e503194df1",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-ndes-old-client-auth-cert-only-for-the-legacy-ndesconnectorsetup",
+      "judgment": "ok",
+      "reasoning": "Source: intune/fundamentals/certificates/scep-infrastructure.md 107-112, 214-226 and 385-400 say the client authentication certificate (EKU Client Authentication, CN equal to the NDES server FQDN) and its template are for those who haven't replaced the older NDESConnectorSetup.exe connector, and one certificate can serve both server and client authentication if it meets both. Status words re-read: not used with the Certificate Connector, not yet replaced the older connector, must include Client Authentication, must equal the FQDN, can use a single certificate, all match (lines 108, 217, 386, 399-400); line 112 and 393 conflict with 108. Caveat check: 3 limitation signals in source section (legacy-only notes lines 108, 217, 389; internal wording conflict lines 112 and 393; Subject Name must meet client auth rules line 387), the first kept, the conflict is not recorded. Not yet known items preserved: none in record. Non-blocking nit: The source contradicts itself and the record does not say so: line 108 says the client authentication certificate 'is not used with the Certificate Connector for Microsoft Intune', but the table row at line 112 says it is 'used by the Certificate Connector for Microsoft Intune', and line 393 says it is 'used during install of the Certificate Connector'. The claim reports only the line 108 reading. A caveat noting the docs disagree would be safer; the legacy-only reading is clearly the intent of the notes, so minor.",
+      "recordSha256": "b91af9c812fcfccccf64d741631a78b6a7635e5e9a7c2bb0c9c135dc83c6eeca",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-ndes-policy-module-checks-challenge-blob-direct-url-returns-403",
+      "judgment": "ok",
+      "reasoning": "Source: intune/fundamentals/certificates/scep-infrastructure.md 72-84 says the Intune-SCEP policy module (installed with the Intune certificate connector) blocks certificates for invalid or tampered requests, the blob is encrypted, signed and unreadable by the device and carries the expected Subject and SAN (74), a direct hit on the NDES URL returns 403 Forbidden (78), and the module compares CSR with blob, issuing nothing on failure and only for Intune enrolled devices (80-84).; Status words re-read: encrypted and signed, cannot read, 403 Forbidden, no certificate if validation fails, only Intune enrolled devices, all match; Caveat check: 2 limitation signals (line 72 reverse proxy Pre Authentication must be Passthrough, line 70 long URI up to 40 kb for third-party proxies), neither changes the claim about the module's checks; Not yet known items preserved: none in record",
+      "recordSha256": "841c434503a5c6d1a7039658388ccd9492f390871df20dee07be636296c945be",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-ndes-reverse-proxy-needs-pass-through-and-40kb-uris",
+      "judgment": "ok",
+      "reasoning": "Source: intune/fundamentals/certificates/scep-infrastructure.md 58-72 and 370-374 say the NDES URL must be published through Entra application proxy, WAP or a third-party reverse proxy, WAP needs the long-URI update (Dec 2014 rollup or KB3011135) on Server 2012 R2 or later with an SSL certificate matching the published name, the query-string request can reach 40 kb, SCEP prevents preauthentication so Pre Authentication must be Passthrough (72), and with Entra application proxy NDES only answers on the internal URL so the external URL is not required in the certificate (374).\nStatus words re-read: must publish, Passthrough, cannot use preauthentication, up to 40 kb, Windows Server 2012 R2 or later, December 2014 rollup, KB3011135, not required, all match.\nCaveat check: 4 limitation signals in source section (preauth prohibited at 72, long URI at 64 and 70, WAP certificate trust at 66, external URL not required at 374), all kept.\nNot yet known items preserved: none in record",
+      "recordSha256": "9c77deed26c5540c1388bf84f8f8815bca75277d482b111ebdf301ca2b2a8877",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-ndes-revocation-needs-issue-and-manage-certificates-on-the-ca",
+      "judgment": "ok",
+      "reasoning": "Source: intune/fundamentals/certificates/scep-infrastructure.md 239-252 and connector/prerequisites.md 56-58, 119; scep-infrastructure line 241 says the permissions must be granted in the CA so Intune can revoke, lines 243-252 say on the connector host use the NDES server system account or an account such as the NDES service account and grant Issue and Manage Certificates on the CA Security tab (to the NDES server for the system account, or to the service account instead), prerequisites line 58 says the CA must allow the connector service account to revoke, line 119 says Issue and Manage Certificates is required only for revocation scenarios. Status words re-read: must, only (revocation scenarios), either system account or NDES service account, all match. Caveat check: 3 limitation signals in section (revocation-only line 119, which account line 243, CA must be configured line 58), all kept; the PKCS multi-connector note (line 48, each connector needs the same permissions) is a separate scenario. Not yet known items preserved: none in record.",
+      "recordSha256": "c6ec0312cb31e862686dbdae710f488372d4f5253653f734eea231e4f01c16b2",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-ndes-scep-template-supply-in-request-client-auth-and-ndes-account-rights",
+      "judgment": "ok",
+      "reasoning": "Source: intune/fundamentals/certificates/scep-infrastructure.md 163-196 and 277-279 say a v2 template (Windows 2003 compat, 163), untick Publish in AD (172), Supply in the request because the policy module enforces security (177), Client Authentication with only required policies (183-186), Signature is proof of origin not selected for iOS/iPadOS and macOS (188), NDES account Read and Enroll and admins Read (194-196), then publish on the issuing CA (277). Status words re-read: v2, unticked, Supply in the request, must include, only, not selected, Read and Enroll, Read, published, all match. Caveat check: 3 limitation signals in source section (186 IMPORTANT only add needed, 188 iOS/macOS, 202/208 configuration might vary for request handling tabs, out of scope), all kept or out of scope. Not yet known items preserved: none in record.",
+      "recordSha256": "607dd26ed75d11c41e38a46e094c2f6ae38d9ec441e6f2bdf6edb63b70bad5e7",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-ndes-server-auth-cert-cn-san-and-iis-https-binding",
+      "judgment": "ok",
+      "reasoning": "Source: intune/fundamentals/certificates/scep-infrastructure.md 228-237 and 352-387 say the NDES server certificate can use the Web Server template or a dedicated one with Server Authentication, Supply in the request and Read plus Enroll for the NDES computer account, with a good configuration of CN equal to the NDES FQDN and DNS SANs for each internal and external URL (367-368), bound to Default Web Site over https on 443, and only this certificate is used with the new connector (386).; Status words re-read: recommends (source: a good configuration, with 'must be equal' for CN), only the server certificate with the new connector, client certificate also needed for the older NDESConnectorSetup.exe, external URL not required behind application proxy, port 443, all match; Caveat check: 3 limitation signals (line 374 external URL not required with application proxy, 386 older connector needs client authentication cert, 237 single cert for both), all kept or irrelevant to the server cert; Not yet known items preserved: none in record",
+      "recordSha256": "33a0fe83f61c85c42e9c4dffc94188f859cc2b3391a0ce9ab090909225829c85",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-ndes-template-registry-mapping-and-restart-not-iisreset",
+      "judgment": "ok",
+      "reasoning": "Source: intune/fundamentals/certificates/scep-infrastructure.md 328-350 says to put the template name (not display name) in the MSCEP registry values by template Purpose (SignatureTemplate, EncryptionTemplate, GeneralPurposeTemplate), restart the server rather than iisreset, browse to mscep.dll, and a 503 commonly means a stopped application pool from a missing NDES service account permission. Status words re-read: not the display name, Don't use iisreset, doesn't complete, commonly, Digital Signature, Key Encipherment, all match (lines 332, 338-340, 344, 350). Caveat check: 3 limitation signals in source section (display-name warning line 332, iisreset line 344, Enterprise Administrator account line 315), first two kept, the third is about the wizard and out of scope. Not yet known items preserved: none in record.",
+      "recordSha256": "cb1d0c07fe4871a910746f0ec033ca57b332e87c9223c875d97c8ad8156dc1da",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-ndes-template-validity-five-days-plus-and-profile-value-needs-editf-flag",
+      "judgment": "ok",
+      "reasoning": "Source: intune/fundamentals/certificates/scep-infrastructure.md 254-273; line 260 says by default Intune uses the template value but the CA can be configured to accept a requester value set in the admin center, line 262 says plan for five days or greater because shorter periods risk near-expiry or expired certificates that the MDM agent can reject before install, line 265 says always use the template value for iOS/iPadOS and macOS, lines 271-273 give certutil -setreg Policy\\EditFlags +EDITF_ATTRIBUTEENDDATE then stop and start certsvc. Status words re-read: by default, five days or greater, likely, can reject, always (iOS/iPadOS and macOS), optional (line 256), all match. Caveat check: 3 limitation signals in section (under five days risk line 262, Apple platforms template-only line 265, CA flag and certsvc restart lines 271-273), all kept; the 'optional' status of the whole step (line 256) is not stated but does not change the guidance. Not yet known items preserved: none in record.",
+      "recordSha256": "2a55ea3c4ef7cb4ca9a0896b9f87af8abacea22a5ec1847646fbac25db40dad6",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-policy-sets-esp-and-restrictions-do-not-take-virtual-groups-or-defaults",
+      "judgment": "ok",
+      "reasoning": "Source: intune/fundamentals/policy-sets.md 26-38, 66-98, 105-114; lines 28-35 list the eight includable object kinds, line 38 says since September 2021 device type enrollment restrictions can no longer be included, line 90 says if a type is not in the picker it is not officially supported, line 92 says All Users on an Autopilot profile is unsupported, lines 95-98 say restrictions and ESP do not support virtual groups, do not strictly support exclusions, use priority conflict resolution so a higher priority one may reach users instead, and defaults can't be added, lines 112 and 114 say MAM treats set assignments as direct and does not process group assignment deletions, and does not support All Users or All Devices virtual groups. Status words re-read: September 2021, cannot, do not support, do not strictly support, unsupported, only a subset, new to 1910, all match. Caveat check: 7 limitation signals in section (device type restrictions removed line 38, virtual groups line 95, exclusions line 96, priority conflicts line 97, defaults line 98, All Users to Autopilot line 92, MAM direct assignment lines 112 and 114), all kept; the scoped-admin validation quirk (line 70) is out of scope. Not yet known items preserved: none in record (age of the known issues list is labelled as an Assumption).",
+      "recordSha256": "980d62ffa2b558914f5ecb703124bd52d3deccb5d106b7fbce798d66917015d7",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-policy-sets-mam-assignments-are-direct-and-skip-all-users-all-devices",
+      "judgment": "ok",
+      "reasoning": "Source: intune/fundamentals/policy-sets.md 100-114 list the four MAM policy types, say MAM processes policy set assignments as direct assignments so a group shows as directly assigned and MAM does not process group assignment deletions from policy sets (line 112), and that MAM doesn't support All Users and All Devices virtual groups for any policy type (line 114).; Status words re-read: four, direct assignments, doesn't process deletions, doesn't support All Users and All Devices, any policy types, all match; Caveat check: 3 limitation signals (direct assignment, deletion not processed, no virtual groups) all kept, with the inferred leftover assignment clearly marked as our inference; Not yet known items preserved: none in record, the inference is flagged for practitioners",
+      "recordSha256": "b1f6a2310c0a5304fbeb6d4ab3741e7cf78e4094eb555176f77540dbdb762730",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-profile-removal-windows-csps-may-keep-the-setting-tattooing",
+      "judgment": "ok",
+      "reasoning": "Source: intune/device-configuration/troubleshoot-device-profiles.md 127-150 say Wi-Fi, VPN, certificate and email profiles are removed, Android settings are not removed, iOS/iPadOS keeps only the three roaming settings, Windows depends on the CSP (some tattoo) after user sign-in and sync, group removal can take up to 7 hours or more, and less restrictive restriction profiles may need retire and re-enrol; assign-device-profile.md 144-148 say a removed policy may leave the value and the Not configured policy workaround.; Status words re-read: removed, aren't removed, except, some remove and some keep, up to 7 hours or more, might need, users should have control, all match; Caveat check: 5 limitation signals (Android not removed, iOS exceptions, CSP-dependent, 7 hour delay, re-enrol need) all kept; Not yet known items preserved: yes (which Windows CSPs tattoo)",
+      "recordSha256": "f4b728ec619664c38170e9fc6b0b80200416de5666a54be0d98cf4935338732a",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-rbac-help-desk-operator-can-wipe-retire-and-read-recovery-keys",
+      "judgment": "ok",
+      "reasoning": "Source: intune/fundamentals/role-based-access-control/ref-built-in-roles.md 218-220 and 259-310 lists Help Desk Operator permissions including Remote tasks Wipe (309), Retire (296), Rotate BitLockerKeys (preview) (298), Get FileVault key (284), Rotate FileVault key (299), Reboot now (291), Shut down (303), Reset passcode (294), Remote lock (293), Clean PC (279) and Remote Help Elevation and Take full control (274-275), with Managed devices limited to Read, Set primary user, Update and View reports (261-264, no Delete) and Roles only Read (310). Status words re-read: preview, Wipe, Retire, does not include Delete, does not include Roles assign, all match. Caveat check: 2 limitation signals in source section (preview BitLocker rotate, Roles read-only), both kept; scope tag behaviour is flagged as Not yet known and the 'our reading' wording is marked as inference. Not yet known items preserved: yes (whether scope tags limit these tasks in every case).",
+      "recordSha256": "644a30ff577fe279d9bbdca273e9ac7fa5d92e09c4b690461940175a9d5d7913",
+      "recommendedLabel": "checked-against-docs"
+    }
+  ],
+  "note": "Converted from the offline audit ledger by convert_audits.py. recordSha256 is record_hash of the draft at conversion time. Original file and entry index per record: converter-manifest.json. Filtered copy for the second record PR: only entries for records in that PR at their current hash, ok judgments only, readAt removed."
+}

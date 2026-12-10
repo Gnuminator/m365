@@ -1,0 +1,145 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-custom-profiles-oma-uri-and-when-to-use-them",
+  "kind": "overview",
+  "title": "Intune custom profiles (OMA-URI and Apple files): what they are and when to use them",
+  "services": [
+    "intune"
+  ],
+  "claim": "A custom profile is the Intune way to push a setting that has no built-in setting. On Windows you add OMA-URI settings (a case-sensitive path, a data type and a value) that map to Windows CSPs. On iOS/iPadOS and macOS you upload a configuration profile file (.mobileconfig or .xml, max 1,000,000 bytes). Android device administrator also has custom OMA-URI settings, but device administrator management is deprecated and no longer available for devices with access to Google Mobile Services (android-device-administrator-support.md line 9). The docs say to look at the settings catalog and the device restrictions profile first, because they may already contain the setting.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; page dates in the copy: 02/05/2026 main page, others older). Not tested in a tenant. This record does not list CSP paths; use the Windows CSP reference for those. The Windows Holographic and Android pages were not read. Android device administrator is deprecated for most devices and is only mentioned, not described.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 7 frozen sentences differed, 0 with no close live match; the differences read were wording changes, no changed claim found, the unmatched sentences were not read in plain text. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read."
+    ],
+    "whatItIs": "A device configuration profile of type Custom (Platform, then Profile type Custom, or Templates > Custom). It is the escape hatch for settings Intune does not expose in the settings catalog or a template.",
+    "whenToUse": [
+      "A Windows CSP setting has no entry in the settings catalog or the device restrictions profile (the Windows custom page says you may not need custom values if a built-in setting exists).",
+      "An Apple payload that you built with Apple Configurator or Profile Manager (iOS/iPadOS) or a .mobileconfig or .xml file (macOS) has no matching setting in the Intune settings catalog.",
+      "Not for: secrets such as Wi-Fi credentials or authentication material. The Apple page says to use the built-in Wi-Fi and certificate profiles for sensitive information."
+    ],
+    "alternatives": [
+      {
+        "name": "Settings catalog",
+        "useWhen": "The setting is there. The Apple page says to look there before you create a custom template profile."
+      },
+      {
+        "name": "Windows device restrictions profile",
+        "useWhen": "The setting is one of its built-in options (Windows custom page line 28)."
+      },
+      {
+        "name": "Built-in Wi-Fi or certificate profiles",
+        "useWhen": "The data is sensitive (Apple page line 52)."
+      }
+    ],
+    "steps": [
+      "In the Intune admin center select Devices > Manage devices > Configuration > Create > New policy. Choose the Platform (Android device administrator, iOS/iPadOS, macOS or Windows 10 and later) and Profile type Custom (or Templates > Custom), then Create.",
+      "In Basics give the profile a name that says what it does. The docs example is 'Windows: AllowVPNOverCellular custom OMA-URI'.",
+      "Windows: select Add and enter a name, description, the OMA-URI (case sensitive), the data type (Base64 file, Boolean, String, String XML file, Date and time, Floating point, Integer) and the value. You can Export the list to a .csv file.",
+      "Apple: upload the configuration profile file. For macOS also choose the deployment channel. Device tokens such as {{serialnumber}} can be put in the file.",
+      "[Advice, not in source] Test on one pilot device group first, then widen the assignment, because a wrong OMA-URI or file is only found on the device.",
+      "Optionally add scope tags, assign users or groups, and select Create. The docs example sets Connectivity/AllowVPNOverCellular."
+    ],
+    "prerequisites": [
+      "For Apple custom profiles the minimum role is Policy and Profile Manager (Apple page lines 34-38, include text).",
+      "Windows: a CSP setting that supports the Add, Replace and Get operations. If the value from Get does not match the value from Add or Replace, Intune reports a compliance error (Windows custom page line 61).",
+      "Apple: a profile file made with Apple Configurator, Apple Profile Manager or another tool, and settings that fit the iOS/iPadOS or macOS version on the device (Apple page lines 65 and 75)."
+    ],
+    "pitfalls": [
+      {
+        "text": "The OMA-URI is case sensitive (Windows custom page line 40), and not every CSP in the Windows reference works with Intune. The setting must support Add, Replace and Get (line 61)."
+      },
+      {
+        "text": "String, Base64 and XML values are stored obscured, but a user with Device configurations Create, Read and Update (for example Policy and Profile manager) or the Intune Administrator Entra role can see them (Windows custom page lines 63-71). [Advice, not in source] Do not put secrets into custom values."
+      },
+      {
+        "text": "macOS: the deployment channel cannot be changed after you save the profile, and sending to the wrong channel can make deployment fail. Create a new profile to change it (Apple page line 112)."
+      },
+      {
+        "text": "The Intune UI does not validate device token variables and they are case sensitive: {{DeviceID}} shows as literal text, {{deviceid}} works (Apple page line 125)."
+      },
+      {
+        "text": "Custom profiles for sensitive information are discouraged by the docs. Use the built-in Wi-Fi and certificate profiles instead (Apple page line 52)."
+      },
+      {
+        "text": "Example of why exact value format matters: for the ASR rules custom setting the Defender docs show a String with one GUID=mode entry per line in Intune, and a single pipe-separated line without spaces for generic MDM (defender-docs, attack-surface-reduction-rules-configure.md lines 157-174 and 279-304).",
+        "record": "knowledge/asr-custom-oma-uri-value-separators-differ-between-intune-and-generic-mdm"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/asr-custom-oma-uri-value-separators-differ-between-intune-and-generic-mdm"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/configure-custom-settings.md",
+      "lines": "11-71",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/configure-custom-settings",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/configure-custom-settings-windows.md",
+      "lines": "24-71",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/configure-custom-settings-windows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/configure-custom-settings-apple.md",
+      "lines": "16-125",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/configure-custom-settings-apple",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/attack-surface-reduction-rules-configure.md",
+      "lines": "157-174",
+      "url": "https://learn.microsoft.com/defender-endpoint/attack-surface-reduction-rules-configure",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/attack-surface-reduction-rules-configure.md",
+      "lines": "279-304",
+      "url": "https://learn.microsoft.com/defender-endpoint/attack-surface-reduction-rules-configure",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/includes/minimum-rbac-role-policy-profile-manager.md",
+      "lines": "8-8",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/configure-custom-settings-apple",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/includes/android-device-administrator-support.md",
+      "lines": "8-9",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/configure-custom-settings",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune overview batch 9 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

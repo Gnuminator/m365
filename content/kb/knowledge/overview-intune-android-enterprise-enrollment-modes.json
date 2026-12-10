@@ -1,0 +1,191 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-android-enterprise-enrollment-modes",
+  "kind": "overview",
+  "title": "Android enrollment in Intune: personal work profile, corporate work profile, fully managed, dedicated, AOSP",
+  "services": [
+    "intune"
+  ],
+  "claim": "Intune offers several Android enrollment modes, chosen by who owns the device and whether one person or nobody uses it. Personally owned work profile is for BYOD phones. Corporate-owned work profile (COPE) is for company devices that one person may also use privately. Fully managed (COBO) is for company devices used only for work by one person. Dedicated (COSU) is for kiosk-style devices with no single user. AOSP is for company devices without Google Mobile Services. Android device administrator is deprecated and should not be used for new devices. All Google-based modes need Intune linked to managed Google Play first.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. Android support dates and the enrollment flow for personal work profile are changing (web-based enrollment, Android Management API). Not yet known: the exact current state after the snapshot.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-08 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 6 frozen sentences differed, 0 with no close live match; the ones read were wording changes, no changed claim found. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Android device administrator end of support: the guide says Intune is ending support for device administrator devices with access to Google Mobile Services in August 2024 (guide.md line 284), while the device administrator page says the end of 2024 (manage-device-administrator.md line 13, as recorded in the linked gotcha record). An included note in both pages says DA is deprecated and no longer available for GMS devices. Both dates are in the past in the Sep 2026 copy; treat DA as ended on GMS devices.",
+      "Which app personal work profile users use: the guide and the managed Google Play page describe installing the Company Portal for this mode (guide.md lines 79-80, connect-managed-google-play.md line 23), but the Android Management API page says the Microsoft Intune app replaces the Company Portal as the primary user app for personally owned work profile devices (android-management-api-overview.md line 35). This looks like a transition in progress; the pages do not say which applies to a given tenant today. Not yet known."
+    ],
+    "whatItIs": "Android devices enroll in different ways depending on ownership and use. Personally owned work profile (BYOD) keeps work and personal apart on the user's own phone. Corporate-owned work profile (COPE) and fully managed (COBO) are company devices with one user; COBO is work only, COPE allows personal use. Dedicated (COSU) devices are kiosk-style and not tied to a user. AOSP covers company devices that do not use Google services and enrolls one device at a time. Personal work profile is in transition: Intune is moving it to the Android Management API with web-based enrollment, and the Microsoft Intune app is described as replacing the Company Portal as the main user app for it, while older pages still say Company Portal. The guide says the company-owned modes need a factory reset before enrollment, and that enrollment uses NFC, token, QR code, Google zero-touch or Samsung Knox Mobile Enrollment.",
+    "whenToUse": [
+      "Employees' own phones that read company mail and apps: personally owned work profile.",
+      "Company-owned phones where staff may also use them privately: corporate-owned work profile (COPE).",
+      "Company-owned phones used only for work by one person: fully managed (COBO).",
+      "Scanners, ticket printers, kiosks and shared devices with no single user: dedicated. The guide says shared or userless devices should be organization-owned.",
+      "Company devices that do not use Google Mobile Services (the guide notes some countries or regions do not support GMS): AOSP. Limited OEM support, one device at a time.",
+      "Not for new enrollments: Android device administrator (deprecated)."
+    ],
+    "alternatives": [
+      {
+        "name": "MAM (app protection without enrollment)",
+        "useWhen": "Personal Android devices where you only want to protect specific apps. The guide points to App protection policies as the alternative to device administrator."
+      },
+      {
+        "name": "Enrollment restrictions",
+        "useWhen": "You want to stop device administrator or personally owned enrollment. The guide recommends a restriction to block device administrator enrollment."
+      }
+    ],
+    "steps": [
+      "Pick the mode from the ownership and user table above.",
+      "Connect your Intune account to managed Google Play (needed for all Android Enterprise modes). Intune then adds common apps such as the Company Portal or Intune app automatically.",
+      "Corporate modes: factory reset the devices (the guide marks this required for dedicated, fully managed and corporate work profile; for AOSP new devices might not need it).",
+      "Create the enrollment profile in the Intune admin center and have your device group ready (dedicated and AOSP), or enable the mode (fully managed and corporate work profile). Do not rename an enrollment profile after assigning it; the guide says it can break future enrollments. Create a new profile and delete the old one instead.",
+      "Enroll devices: for corporate Google-based modes the user or admin picks NFC, token, QR code or Google zero-touch (or Samsung Knox Mobile Enrollment for many Samsung devices). AOSP uses a QR code.",
+      "Personal work profile: users enroll by web-based enrollment through a URL or from Outlook or Teams, or by installing the Company Portal from Google Play and signing in (the older app-based route; see the docs disagreement about the Intune app replacing it)."
+    ],
+    "prerequisites": [
+      "A managed Google Play connection between Intune and Google (all Google-based modes).",
+      "Devices that support Android Enterprise and Google Mobile Services (GMS) for personal work profile, dedicated, fully managed and corporate work profile. AOSP is for devices without GMS.",
+      "Not supported by company modes: the device enrollment manager (DEM) account. Personal work profile may use DEM.",
+      "A device group ready to receive the profile (dedicated, AOSP)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Disconnecting managed Google Play turns off Android Enterprise management for the tenant and can unenroll all Android Enterprise devices.",
+        "record": "knowledge/intune-android-disconnecting-managed-google-play-unenrolls-enterprise-devices"
+      },
+      {
+        "text": "Web-based enrollment for personal work profile is a tenant-wide setting and cannot be reversed once enabled (android-management-api-overview.md lines 66 to 73).",
+        "record": "knowledge/intune-android-personal-work-profile-web-enrollment-is-tenant-wide-one-way"
+      },
+      {
+        "text": "Dedicated devices only install apps assigned as Required and need GMS.",
+        "record": "knowledge/intune-android-dedicated-installs-required-apps-only-and-needs-gms"
+      },
+      {
+        "text": "Android device administrator is deprecated (Google, 2020; no longer available for GMS devices). Do not enroll new devices that way, and block it with an enrollment restriction (guide lines 278 to 294).",
+        "record": "knowledge/intune-android-device-administrator-support-end-date-pages-disagree"
+      },
+      {
+        "text": "The Personally owned Block setting in enrollment restrictions does not reliably stop personal work profile enrollment; the linked record explains the group-based workaround.",
+        "record": "knowledge/intune-android-personally-owned-block-setting-unreliable-use-group-restriction"
+      },
+      {
+        "text": "Linking managed Google Play needs the Intune Administrator role (or a custom role with organization read and update) and an Entra account with an active mailbox.",
+        "record": "knowledge/intune-android-managed-google-play-link-needs-mailbox-and-intune-admin-role"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-android-disconnecting-managed-google-play-unenrolls-enterprise-devices",
+    "knowledge/intune-android-personal-work-profile-web-enrollment-is-tenant-wide-one-way",
+    "knowledge/intune-android-dedicated-installs-required-apps-only-and-needs-gms",
+    "knowledge/intune-android-device-administrator-support-end-date-pages-disagree",
+    "knowledge/intune-android-personally-owned-block-setting-unreliable-use-group-restriction",
+    "knowledge/intune-android-managed-google-play-link-needs-mailbox-and-intune-admin-role"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/android/manage-device-administrator.md",
+      "lines": "13-13",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/android/manage-device-administrator",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/android/guide.md",
+      "lines": "9-36",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/android/guide",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/android/guide.md",
+      "lines": "37-125",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/android/guide",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/android/guide.md",
+      "lines": "136-221",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/android/guide",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/android/guide.md",
+      "lines": "223-294",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/android/guide",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/android/setup-dedicated.md",
+      "lines": "42-48",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/android/setup-dedicated",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/android/setup-dedicated.md",
+      "lines": "181-187",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/android/setup-dedicated",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/android/setup-personal-work-profile.md",
+      "lines": "126-137",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/android/setup-personal-work-profile",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/android/connect-managed-google-play.md",
+      "lines": "19-30",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/android/connect-managed-google-play",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/android/connect-managed-google-play.md",
+      "lines": "50-62",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/android/connect-managed-google-play",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/android/connect-managed-google-play.md",
+      "lines": "118-133",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/android/connect-managed-google-play",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/android/android-management-api-overview.md",
+      "lines": "11-73",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/android/android-management-api-overview",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Overview batch 3 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

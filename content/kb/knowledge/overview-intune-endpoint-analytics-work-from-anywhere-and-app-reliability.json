@@ -1,0 +1,139 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-endpoint-analytics-work-from-anywhere-and-app-reliability",
+  "kind": "overview",
+  "title": "Endpoint analytics: Work from anywhere and application reliability reports",
+  "services": [
+    "intune"
+  ],
+  "claim": "Two endpoint analytics reports besides startup performance. Work from anywhere gives a 0 to 100 score for how ready your Windows devices are for remote work (Windows version, cloud management, cloud identity, cloud provisioning) and a separate Windows 11 hardware readiness view that does not change the score. Application reliability finds the desktop apps that crash most, scoring each app from 0 to 100 using crash count and usage over a rolling 14 day window. Both need devices enrolled in endpoint analytics.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; Work from anywhere page dated 10/09/2025, app reliability page 12/03/2025). The score formulas and thresholds are the docs' own; weights for the four Work from anywhere metrics are not given on these pages. Not yet known: the weights of the four metrics and the exact calculation of the app reliability score. Not tested in a tenant. Scores need data collection set up first.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 11 frozen sentences differed, 10 with no close live match; the differences read were wording changes, no changed claim found, the unmatched sentences were not read in plain text. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read. Note, not a conflict: Work from anywhere counts a device as active if it sent an endpoint analytics event in the past 29 days (work-from-anywhere.md line 29), while app reliability uses a rolling 14 day window (app-reliability.md lines 31 and 40). They are different reports with different windows."
+    ],
+    "whatItIs": "Part of endpoint analytics in Reports > Endpoint analytics. Work from anywhere measures readiness of Windows PCs to be managed and used outside the office network. Application reliability finds apps that crash and reports which apps hurt user productivity most.",
+    "whenToUse": [
+      "You are planning a Windows 11 move and want to see which devices fail the hardware requirements and why (Windows tab in Work from anywhere).",
+      "You want to know how many PCs are cloud managed, cloud identity (Entra joined or hybrid) and Autopilot ready.",
+      "Users complain that an app keeps crashing and you want to compare app versions and Windows versions (Application reliability, App performance details).",
+      "Not for: startup time and sign in time (use the startup performance report), or live troubleshooting of one device."
+    ],
+    "alternatives": [
+      {
+        "name": "Startup performance report",
+        "useWhen": "Slow boot and sign in rather than readiness or app crashes."
+      },
+      {
+        "name": "Windows feature update policies",
+        "useWhen": "[Advice, not in source] You already know which devices are ready and want to roll out Windows 11."
+      },
+      {
+        "name": "Advanced Analytics device query",
+        "useWhen": "[Advice, not in source] You want a one off question asked of devices, not a score."
+      }
+    ],
+    "steps": [
+      "Make sure endpoint analytics is set up and devices are enrolled (see the endpoint analytics overview record and the prerequisites on the index page).",
+      "Work from anywhere: in the admin center select Reports > Endpoint analytics > Work from anywhere. Review the score and the four metrics (Windows, Cloud management, Cloud identity, Cloud provisioning).",
+      "For Windows 11 readiness: select Windows to open the flyout (top hardware blockers), then use the Windows tab for per device status (Capable, Not capable, Upgraded, Unknown) and the reason column.",
+      "Application reliability: select Reports > Endpoint analytics > Application reliability. Use the App performance tab to see apps with the lowest scores, select an app for App versions and OS versions, and use Device performance for per device crash timelines (up to 14 days).",
+      "Act on what you find: for Windows version use feature update policies; for cloud provisioning register devices and create Autopilot deployment profiles."
+    ],
+    "prerequisites": [
+      "Endpoint analytics enabled with devices enrolled (Intune managed, co-managed, or Configuration Manager with tenant attach).",
+      "Role: to view reports, Help Desk Operator, Read Only Operator, Endpoint Security Manager or School Administrator, or a custom role with Endpoint Analytics Read plus Organization Read and Managed Devices Read, or the Microsoft Entra built-in role Reports Reader (endpoint-analytics/index.md lines 154 to 186).",
+      "For the Windows 11 readiness data in Work from anywhere: devices enrolled via Intune, co-management, or Configuration Manager 2107 or newer with tenant attach."
+    ],
+    "pitfalls": [
+      {
+        "text": "Windows 11 readiness insights do not change the Work from anywhere score (work-from-anywhere.md line 100)."
+      },
+      {
+        "text": "Devices with Windows 11 readiness Unknown are usually inactive. Check last check in, and consider cleanup rules or an endpoint analytics data collection policy that targets only active devices (work-from-anywhere.md line 99)."
+      },
+      {
+        "text": "The Autopilot profile assigned metric gives no credit when the device only inherits a default profile assigned to All Devices (work-from-anywhere.md lines 78 to 80)."
+      },
+      {
+        "text": "Device level lists only show devices in the admin's scope tags, while scores and aggregates use all enrolled devices (work-from-anywhere.md line 39; app-reliability.md line 83)."
+      },
+      {
+        "text": "The All organizations (median) baseline has no values for the Work from anywhere subscores (work-from-anywhere.md line 104)."
+      },
+      {
+        "text": "Only the most used apps appear in App performance: foreground apps with more active devices than 5 or 2% of enrolled devices (whichever is larger). A rarely used app may be missing (app-reliability.md lines 40 to 43)."
+      },
+      {
+        "text": "Mean time to failure for an app is Total usage duration (14 days) divided by Total crashes (14 days), where total crashes are the app crash events across all enrolled devices in the tenant over the past 14 days; apps with no crashes show No crash events. The App reliability score (0 to 100, 0 unreliable and 100 reliable) is calculated from Mean time to failure and Total usage duration (14 days) (app-reliability.md lines 56 to 58)."
+      },
+      {
+        "text": "At most 10 crash events per app, per device, per day count, and apps used for about 10 minutes or less on a device may be missed (app-reliability.md lines 60 to 63, 77 to 78)."
+      },
+      {
+        "text": "Who may see the reports and who may configure endpoint analytics are different role sets.",
+        "record": "knowledge/intune-endpoint-analytics-roles-configure-vs-view-reports"
+      },
+      {
+        "text": "Prerequisites: supported Windows editions, the DiagTrack service running and reachable endpoints, otherwise no data arrives.",
+        "record": "knowledge/intune-endpoint-analytics-prerequisites-windows-editions-diagtrack-and-endpoint"
+      },
+      {
+        "text": "The Windows 11 upgrade page also points to this report for hardware readiness.",
+        "record": "knowledge/intune-wufb-win11-upgrade-readiness-via-endpoint-analytics-work-from-anywhere"
+      },
+      {
+        "text": "[Advice, not in source] Compare app reliability across app versions before blaming Windows; the App versions tab exists for that purpose (app-reliability.md lines 68 to 69)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-endpoint-analytics-roles-configure-vs-view-reports",
+    "knowledge/intune-endpoint-analytics-prerequisites-windows-editions-diagtrack-and-endpoint",
+    "knowledge/intune-wufb-win11-upgrade-readiness-via-endpoint-analytics-work-from-anywhere"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/endpoint-analytics/work-from-anywhere.md",
+      "lines": "8-104",
+      "url": "https://learn.microsoft.com/intune/endpoint-analytics/work-from-anywhere",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/endpoint-analytics/app-reliability.md",
+      "lines": "9-83",
+      "url": "https://learn.microsoft.com/intune/endpoint-analytics/app-reliability",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/endpoint-analytics/index.md",
+      "lines": "154-186",
+      "url": "https://learn.microsoft.com/intune/endpoint-analytics",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune overview batch 11 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}
