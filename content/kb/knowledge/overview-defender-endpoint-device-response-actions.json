@@ -1,0 +1,162 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-defender-endpoint-device-response-actions",
+  "kind": "overview",
+  "title": "Defender for Endpoint device response actions: isolate, contain, restrict app execution, scan and collect",
+  "services": [
+    "defender-endpoint"
+  ],
+  "claim": "On a device page in the Defender portal you can take response actions on a compromised device: add tags, start an automated investigation, open a live response session, collect an investigation package, run an antivirus scan (quick or full), restrict app execution, isolate the device (full or selective) and contain the device. Isolate cuts the device off from the network but keeps its link to the Defender service. Contain is a different action: it makes all other onboarded devices block traffic to and from a device, which suits unmanaged or not onboarded devices. Restrict app execution applies a code integrity policy so that only Microsoft signed files run. Plan 1 includes only the antivirus scan, device isolation, stop and quarantine a file, and file indicators. You need Plan 2 for the rest. You need at least the Active remediation actions role, and access to the device through its device group.",
+  "caveat": "Based on a frozen docs copy (Defender docs, Sep 2026), not tested in a tenant. Parts of the page are marked Preview (automatic device isolation by attack disruption, contain IP addresses, predictive shielding). Support varies by operating system, so read the minimum requirements page for the device you care about. Not yet known: current role names in unified RBAC (the page cites the Active remediation actions role from the older model).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-08 (frozen defender-docs fork commit 3d56088, pin defender-docs-3d560885; copy read 2026-12-09)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict unchanged; not a read of the whole page): every cited sentence was found on the live page and the ms.date of the cited pages is unchanged. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "macOS selective isolation conflict: respond-machine-alerts.md line 224 and network-isolation-exclusions.md line 41 say selective isolation and isolation exclusions are available on macOS, while respond-machine-alerts.md line 229 says exclusions for macOS and Linux isolation are not supported. Not resolved by the pages. Not yet known. Also, one thing the page leaves open: it says isolation is automatically lifted after seven days (respond-machine-alerts.md line 232) and also that an inactive device gets retries for up to three days (lines 236 to 239), which are two different timers (one for how long isolation lasts, one for how long the service retries a submitted isolation). They are not contradictory but the page does not say how they interact. Not yet known."
+    ],
+    "whatItIs": "Response actions are the manual actions an analyst takes on one device from its page in the Defender portal. They are separate from automated investigation. Isolate device disconnects the device from the network so an attacker cannot control it or move sideways, while the device keeps talking to the Defender for Endpoint service. There are two modes: full isolation (all traffic blocked except essential Defender agent traffic) and selective isolation (you define exclusions for specific processes, IP addresses or services, for example to keep Outlook and Teams working or to allow a remote remediation tool). Contain device is used for a device that is not onboarded or not managed: every Defender onboarded device then blocks incoming and outgoing traffic with it. Restrict app execution locks the device so only Microsoft issued signed files run, and you can remove the restriction at any time. Run antivirus scan lets you choose a quick or full scan. Collect investigation package gives you a zip of the device state. Live response opens a remote shell.",
+    "whenToUse": [
+      "A managed, onboarded device is compromised and you need to stop lateral movement or data theft: isolate it (selective if you must keep a tool or two running).",
+      "A device you do not manage, or that is not onboarded, shows signs of compromise on your network: contain it so onboarded devices block it. Containment works on onboarded Windows 10 and Windows Server 2019 and later devices as the blockers.",
+      "You want to stop further malicious programs on a Windows device without cutting its network: restrict app execution (Microsoft signed files only).",
+      "You want evidence: collect an investigation package, then review it. Or use live response for forensic data and quick fixes.",
+      "Not for: Intune style remote actions such as wipe or retire. Those are Intune device actions. See the Intune device actions record."
+    ],
+    "alternatives": [
+      {
+        "name": "Intune remote action Quick scan or Full scan, and Update Windows Defender security intelligence",
+        "useWhen": "The device is managed by Intune and you only need the Intune-side scan or signature update, not a security investigation. See the Intune Defender remote actions record in this series."
+      },
+      {
+        "name": "Automatic attack disruption isolation (Preview)",
+        "useWhen": "You want Defender to isolate a device on its own when it looks compromised. It works only on end-user workstations onboarded and managed by Defender for Endpoint."
+      },
+      {
+        "name": "Selective response actions on high value assets",
+        "useWhen": "You want to limit which high impact response actions are allowed on Tier 0 servers such as domain controllers. Devices onboarded in restricted mode do not support Live Response script execution, by design."
+      }
+    ],
+    "steps": [
+      "Open the device page: from the alerts queue, the devices list or the search box (respond-machine-alerts.md lines 56 to 60).",
+      "Pick the action from the row at the top: Manage tags, Initiate automated investigation, Initiate live response session, Collect investigation package, Run antivirus scan, Restrict app execution, Isolate device, Contain device, Consult a threat expert, Action center (lines 25 to 40).",
+      "Isolate: select Isolate device, choose full or selective, type a comment and confirm. The Action center and the device timeline show it. To undo, use Release from isolation on the same page (lines 209 to 249).",
+      "Restrict app execution: select it, type a comment, confirm. To undo, select Remove app restrictions (lines 181 to 199).",
+      "Run antivirus scan: select it, choose Quick or Full, add a comment and confirm. Results show in the Action center and the device timeline (lines 161 to 179).",
+      "Collect investigation package: select it, give a reason and confirm. Download the zip when ready, or from the Action center (lines 90 to 122).",
+      "Contain: from Device inventory or the device page select Contain device, type a comment and confirm. Release with Release from containment (lines 376 to 425).",
+      "Check status in the Action center, which lists investigation package collection, antivirus scan, app restriction and device isolation (lines 537 to 548)."
+    ],
+    "prerequisites": [
+      "Defender for Endpoint Plan 2 for all actions. Plan 1 includes only the antivirus scan, isolate device, stop and quarantine a file, and indicators to block or allow a file. Defender for Business does not include Stop and quarantine a file (respond-machine-alerts.md lines 44 to 53).",
+      "For isolation: at least the Active remediation actions role, and access to the device through device group settings (lines 227 to 228).",
+      "Restrict app execution: Windows 10 version 1709 or later, Windows 11 or Windows Server 2019 or later, with Microsoft Defender Antivirus, and the code integrity policy signing requirements (lines 187 to 189).",
+      "Full isolation: Windows 11, Windows 10 version 1703 or later, Windows Server 2012 R2 and later, Azure Stack HCI OS 23H2 and later. macOS 101.98.84 and above. Linux needs iptables, ip6tables and netfilter kernel options (lines 216 to 222).",
+      "Selective isolation: needs the isolation exclusions feature turned on, which needs Security Admin or Manage Security settings permissions or above (network-isolation-exclusions.md lines 24 to 28)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Isolation is not permanent. It is automatically lifted after seven days. If the device is offline when you submit isolation, the service retries for up to three days, then stops, and you must submit again (respond-machine-alerts.md lines 232 and 236 to 239)."
+      },
+      {
+        "text": "Isolation can strand a device behind web proxies (PAC, WPAD or static proxies) and behind a full VPN tunnel, because only certain processes and destinations are allowed. Use selective isolation in those cases, and use split tunneling for Defender cloud traffic (lines 215 and 225).",
+        "record": "knowledge/edr-device-isolation-breaks-behind-web-proxies-and-full-vpn-tunnels"
+      },
+      {
+        "text": "Isolating a server that runs Hyper-V blocks network traffic to all of its child virtual machines (line 231)."
+      },
+      {
+        "text": "On Linux an isolated device leaves isolation when an admin changes or adds an iptables rule (line 230). The docs conflict on macOS exclusions: line 229 says exclusions are not supported for macOS and Linux isolation, but line 224 lists macOS for selective isolation. Not resolved.",
+        "record": "knowledge/edr-device-isolation-ends-after-7-days-retries-3-days-iptables-change-ends-it"
+      },
+      {
+        "text": "Contain is not isolate. It makes other onboarded devices block the contained device, it works on up to about 100 devices at a time before performance can suffer, and it can take up to 5 minutes to reach onboarded devices. If the contained device changes IP the block follows it (lines 378 to 413)."
+      },
+      {
+        "text": "Containing a device that is a network device such as a default gateway router can cause connectivity problems. The portal warns you. If containment does not behave as expected, check that the Base Filtering Engine (BFE) service is enabled on onboarded devices (lines 411 to 417)."
+      },
+      {
+        "text": "Restrict app execution only allows files signed by a Microsoft issued certificate. It also applies only when Microsoft Defender Antivirus is in use. The user notification is not available on Windows Server 2016 and 2012 R2 (lines 187 to 207)."
+      },
+      {
+        "text": "A remote antivirus scan obeys the ScanAvgCPULoadFactor setting. If not configured, the default limit is 50 percent CPU (lines 176 to 179)."
+      },
+      {
+        "text": "Investigation package collection can fail on a device with a low battery or a metered connection (line 121)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/edr-device-isolation-breaks-behind-web-proxies-and-full-vpn-tunnels",
+    "knowledge/edr-device-isolation-ends-after-7-days-retries-3-days-iptables-change-ends-it"
+  ],
+  "sources": [
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/respond-machine-alerts.md",
+      "lines": "23-66",
+      "url": "https://learn.microsoft.com/defender-endpoint/respond-machine-alerts",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/respond-machine-alerts.md",
+      "lines": "79-122",
+      "url": "https://learn.microsoft.com/defender-endpoint/respond-machine-alerts",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/respond-machine-alerts.md",
+      "lines": "161-262",
+      "url": "https://learn.microsoft.com/defender-endpoint/respond-machine-alerts",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/respond-machine-alerts.md",
+      "lines": "368-425",
+      "url": "https://learn.microsoft.com/defender-endpoint/respond-machine-alerts",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/respond-machine-alerts.md",
+      "lines": "537-548",
+      "url": "https://learn.microsoft.com/defender-endpoint/respond-machine-alerts",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/network-isolation-exclusions.md",
+      "lines": "20-52",
+      "url": "https://learn.microsoft.com/defender-endpoint/network-isolation-exclusions",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/restrict-response-actions-high-value-assets.md",
+      "lines": "22-48",
+      "url": "https://learn.microsoft.com/defender-endpoint/restrict-response-actions-high-value-assets",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Write MD-102 gap topics batch 1 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

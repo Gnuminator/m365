@@ -1,0 +1,38 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "asr-rule-silently-left-in-audit-mode-explains-a-false-negative",
+  "kind": "gotcha",
+  "title": "If an ASR rule does not block something it should, first check it has not been left in Audit mode",
+  "services": [
+    "defender-endpoint"
+  ],
+  "claim": "The docs say that when an ASR rule fails to block what it should, one possible explanation is that the rule is already in Audit mode. They give two ways this happens: someone testing another feature forgot to set the rule back to Block or Warn, or an automated PowerShell script changed the rule mode. To test, set the problem rule to Audit with the same method that originally deployed it, repeat the action, then filter Windows Defender Operational events: 1121 block, 1122 audit, 1129 user override in Warn mode, 5007 configuration change. If the rule still misbehaves, add an exclusion for a false positive, or report false positives or negatives to Microsoft through the web submission form (a Windows E5 subscription also lets you link an alert).",
+  "caveat": "Stated in the docs, not tested. Local PowerShell settings are overwritten by policy at startup according to the configuration page, which may undo a script change on managed devices; whether that affects the scenarios on this page is not stated. Not yet known.",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/troubleshoot-asr.md",
+      "lines": "86-120",
+      "url": "https://learn.microsoft.com/defender-endpoint/troubleshoot-asr",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "related": [
+    "knowledge/asr-policy-conflict-order-local-lowest-group-policy-over-mdm-by-default"
+  ],
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "offline Defender drafting thread, session cse_01SuueLNAn5bmvRpExL33QFq"
+    }
+  ],
+  "created": "2026-12-06",
+  "updated": "2026-12-06"
+}

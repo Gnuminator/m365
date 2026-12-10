@@ -1,0 +1,148 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-defender-endpoint-on-android-settings-through-intune-app-configuration",
+  "kind": "overview",
+  "title": "Configure Defender for Endpoint on Android with an Intune Managed devices app configuration policy",
+  "services": [
+    "defender-endpoint",
+    "intune"
+  ],
+  "claim": "Most Defender for Endpoint on Android settings are set by one kind of Intune policy: an Android Enterprise Managed devices app configuration policy that targets the app Microsoft Defender: Antivirus. You first add and approve the app in Managed Google Play and sync it to Intune. Then in the policy you add configuration keys, for example Enable Network Protection in Microsoft Defender (0 is off, 1 is on), privacy keys that hide URLs or app names in alert reports, Disable Sign Out, DefenderDeviceTag for a device tag, and a preview key for non-APK file scanning. Privacy settings do not change compliance or Conditional Access results. Web content filtering is not supported on mobile.",
+  "caveat": "Based on a frozen defender-docs copy (Sep 2026), not tested on a device. The page is dated 2026-08-26 and says several keys are preview or version dependent. This record covers settings only, not first deployment. First deployment (app, permissions, always-on VPN, onboarding check) is in the separate record overview-defender-endpoint-on-android-deploy-with-intune-app-vpn-and-onboarding, based on a live capture. Not yet known: the exact current key names in the Intune configuration designer, because the page uses two names for some keys (see asOf and docsDisagree).",
+  "related": [
+    "knowledge/overview-defender-endpoint-on-android-deploy-with-intune-app-vpn-and-onboarding"
+  ],
+  "sources": [
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/android-configure.md",
+      "lines": "27-35",
+      "url": "https://learn.microsoft.com/defender-endpoint/android-configure",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/android-configure.md",
+      "lines": "37-78",
+      "url": "https://learn.microsoft.com/defender-endpoint/android-configure",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/android-configure.md",
+      "lines": "82-144",
+      "url": "https://learn.microsoft.com/defender-endpoint/android-configure",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/android-configure.md",
+      "lines": "151-195",
+      "url": "https://learn.microsoft.com/defender-endpoint/android-configure",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/android-configure.md",
+      "lines": "199-247",
+      "url": "https://learn.microsoft.com/defender-endpoint/android-configure",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/android-configure.md",
+      "lines": "249-307",
+      "url": "https://learn.microsoft.com/defender-endpoint/android-configure",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-batch4-part1-2026-12-09",
+      "path": "plain-live-text-batch4-part1-2026-12-09.md",
+      "lines": "1360-1565",
+      "url": "https://learn.microsoft.com/defender-endpoint/android-configure",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Write MD-102 gap topics batch 2 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-08 for the frozen defender-docs copy (pin defender-docs-3d560885); the page itself carries ms.date 2026-08-26.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (the live android-configure page, ms.date 2026-08-27, read in the batch 4 capture and compared on network protection default and key value, location permission, the May 2025 alert change and GCC, Company Portal version, device tags and the 18 hour wait, 245.245.0.1; not a read of every line): the changed sentences are reworded link text and the meaning is the same. The Intune deployment page was captured live on 2026-12-09 and is used in the deploy record, not here. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Key names: the overview of privacy controls calls the keys Hide URLs in report and Hide app details in report (android-configure.md lines 167 and 173), while the detailed sections name the same two settings DefenderExcludeURLInReport and DefenderExcludeAppInReport (lines 257 and 273). The values and meaning match (1 hides, 0 includes). Not yet known which label the Intune configuration designer shows today.",
+      "The page says network protection is 'enabled by default' (line 88) but also says the key Enable Network Protection in Microsoft Defender has a default configuration value of 0, which disables it (line 90). Read together: the feature is on unless a policy sets that key, but adding the key to a policy starts at 0 (off). The page does not say it that plainly. [Inference]"
+    ],
+    "whatItIs": "A single policy type does most of the work: in Intune, Apps, App configuration policies, Add, Managed devices, with Platform Android Enterprise, a Profile type (All Profile Types, Fully Managed Dedicated and Corporate-Owned Work Profile Only, or Personally-Owned Work Profile Only), and Targeted app Microsoft Defender: Antivirus. On the Settings tab you pick Use configuration designer and add keys. The keys covered on the page: network protection and its related keys (trusted CA thumbprints in SHA-1, enable users to trust networks, open network detection with 0 off, 1 audit, 2 on, certificate detection with 0 off, 1 audit, 2 on), privacy keys for phishing reports, malware reports, app inventory (Enable TVM Privacy) and network protection (Enable Network Protection Privacy, 1 on by default, line 103 to 107), Disable Sign Out (1 hides the button, the default for work profile, fully managed and COPE devices), DefenderDeviceTag (a string; tags can take up to 18 hours to show in the Defender portal) and a preview key for non-APK file scanning. Custom indicators work only for URLs and domains on Android, not IP addresses.",
+    "whenToUse": [
+      "You deployed Defender to Android devices and now need to control network protection (rogue Wi-Fi and certificates): add Enable Network Protection in Microsoft Defender and set it to 1. The page says network protection is enabled by default but also that the key starts at 0 (off) when you add it, so see docsDisagree and check the live behaviour before relying on either reading.",
+      "Users or works council want less data sent in alert reports: use the privacy keys, which do not affect compliance or Conditional Access.",
+      "You want devices tagged at onboarding, for example by department, so they land in a device group in the Defender portal: use DefenderDeviceTag.",
+      "You want to stop users signing out of the Defender app: use Disable Sign Out (already on by default for several enrollment types).",
+      "Not for: web content filtering on Android, which the page says is not supported on mobile platforms, and not for IP based custom indicators."
+    ],
+    "alternatives": [
+      {
+        "name": "Defender portal and Intune endpoint security policies",
+        "useWhen": "[Advice, not in source] The setting is in a policy template, such as the Windows antivirus profile. The Android keys on this page are only reached through app configuration policies."
+      },
+      {
+        "name": "Android Mobile Threat Defense role page",
+        "useWhen": "You want the role of Defender as an MTD partner in compliance and Conditional Access. See overview-intune-mobile-threat-defense-connectors in this series and android-mobile-threat-defense-role.md (not read for this record)."
+      }
+    ],
+    "steps": [
+      "Add and approve Defender: Antivirus from Managed Google Play and sync it to Intune; it then shows as Microsoft Defender: Antivirus (android-configure.md line 65).",
+      "In the Intune admin center create an app configuration policy: Managed devices, Platform Android Enterprise, choose the Profile type, target Microsoft Defender: Antivirus (lines 61 to 75).",
+      "On Settings choose Use configuration designer, select Add, pick the keys you need, set values (lines 76 to 78).",
+      "For network protection add Enable Network Protection in Microsoft Defender with value 1 first, because the other network protection keys work only when it is added and set to 1 (lines 88 to 93). Note the page says the feature is on by default (line 88) yet the key's default value is 0, which disables it (line 90); adding the key and leaving 0 may switch it off. [Inference]",
+      "Complete the assignments and create the policy (line 78). You can put several keys in one policy when they use the same profile type and assignments, and create separate policies for different profiles (lines 63 to 78, per the page)."
+    ],
+    "prerequisites": [
+      "An Intune subscription: the page says Intune is a separate product not included with every Defender for Endpoint subscription (line 29).",
+      "The Microsoft Defender: Antivirus app approved in Managed Google Play and synced to Intune (line 65).",
+      "Android Enterprise management: work profile, fully managed or dedicated profile types are what the Profile type setting offers (lines 71 to 74).",
+      "For the privacy settings: Company Portal version 5.0.6621.0 (June 2025) or later (line 159).",
+      "For good Wi-Fi threat detection: users grant location permission and choose Allow all the time (line 137)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Adding the Enable Network Protection key starts at value 0, which switches network protection off. Remember to change it to 1 (android-configure.md lines 88 to 90)."
+      },
+      {
+        "text": "Wi-Fi threat detection needs location permission set to Allow all the time. If users choose While using the app or deny it, rogue certificates are still caught but open or suspicious Wi-Fi networks are not (line 137)."
+      },
+      {
+        "text": "Since May 2025 open network and self-signed certificate activity creates device timeline events, not alerts, for users on the mid-May 2025 app version or newer. GCC tenants keep the old alerts (android-configure.md lines 139 to 144)."
+      },
+      {
+        "text": "Device tags need the user to open the Defender app once, and can take up to 18 hours to reach the Defender portal (line 307)."
+      },
+      {
+        "text": "On a work profile device only apps in the work profile can be assessed or scanned. Defender cannot see the personal profile (lines 205 to 206, 235)."
+      },
+      {
+        "text": "Custom indicators on Android support URLs and domains only, and alerts for custom indicators are not supported. Do not put 245.245.0.1 in an indicator, it is an internal Defender address (lines 42 to 46)."
+      },
+      {
+        "text": "History: this page still describes Android device administrator mode for app vulnerability assessment (line 206). Android device administrator management is deprecated and no longer available for devices with Google Mobile Services, per the deploy record in this series (overview-defender-endpoint-on-android-deploy-with-intune-app-vpn-and-onboarding), which cites the Android deploy page. Do not plan new deployments on it."
+      }
+    ]
+  }
+}

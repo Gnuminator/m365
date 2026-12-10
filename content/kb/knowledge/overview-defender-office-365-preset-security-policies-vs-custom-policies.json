@@ -1,0 +1,179 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-defender-office-365-preset-security-policies-vs-custom-policies",
+  "kind": "overview",
+  "title": "Defender for Office 365 preset security policies versus custom policies",
+  "services": [
+    "defender"
+  ],
+  "claim": "Preset security policies are Microsoft's ready-made email protection settings. There are three: Standard protection (a baseline for most users), Strict protection (more aggressive, for high value or priority users) and Built-in protection (Safe Links and Safe Attachments only, Defender for Office 365 only, on for everyone by default). Standard and Strict apply to nobody until you turn them on and choose recipients. Virtually all of their settings are not configurable (the page says the individual policies cannot be modified; you choose the recipients and the impersonation lists). Because they are always applied first, a user covered by Strict gets only the Strict settings, even if the same user is also in a custom policy. Custom policies are for the users who need something the presets do not offer.",
+  "caveat": "Based on a frozen docs copy (Sep 2026, merge commit dated 2026-09-08), not tested in a tenant. The setting values, the licence wording and the portal wizard can change; check the live pages before relying on a number. Not yet known: whether your tenant uses DefaultFullAccessPolicy or NotificationEnabledPolicy for quarantine, which decides whether users get quarantine notifications from the Standard preset. Our reading: the choice between presets and custom is a judgement call; the advice in the steps section marked [Advice, not in source] is ours.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-08 (frozen defender-docs fork commit 3d56088, pin defender-docs-3d560885; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed, then verbatim live text read for the permissions paragraph): the page ms.date is unchanged (2026-07-03). The flagged differences are inline icon images that the frozen copy has and the live page does not, plus the permissions paragraph, which says the same as the record (unified RBAC Core Security settings, Exchange Online roles, Entra roles). No meaning change found. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "The comparison table in preset-security-policies.md (lines 559-574) is introduced as the differences in 'meaningful' settings between Standard and Strict. It shows only action and threshold differences. The recommended-settings page (recommended-settings-for-eop-and-office365.md lines 121, 129, 218 and 288) additionally shows a different quarantine policy for spam, bulk, spoof and mailbox intelligence detections (Standard DefaultFullAccessPolicy, Strict DefaultFullAccessWithNotificationPolicy). So the preset page table is not the full list. This is an incomplete table more than a hard conflict; this record does not decide which page is the better reference and points to the recommended-settings page for exact values."
+    ],
+    "whatItIs": "A preset security policy is a bundle of individual threat policies (anti-malware, anti-spam, anti-phishing, and with Defender for Office 365 also Safe Links and Safe Attachments) that Microsoft sets up from its own observations. Virtually all of its settings are not configurable. You only choose who it applies to. Custom threat policies are the opposite: you can configure them freely, but you must build and maintain them yourself. The default policies for anti-malware, anti-spam and anti-phishing apply to everyone and cannot be turned off.",
+    "whenToUse": [
+      "You want a sensible, Microsoft-maintained baseline without tuning many settings: apply the Standard preset to most users.",
+      "A smaller group such as executives or other priority users should have stricter handling of spam and bulk mail: apply the Strict preset to them.",
+      "You have users with special needs that the presets cannot meet (a setting you must change): use a custom policy for those users, and keep them out of the presets.",
+      "Some users do not have Defender for Office 365 licences: the page says you can apply the Defender for Office 365 protections to the eligible users only, using specified recipients or exclusions."
+    ],
+    "alternatives": [
+      {
+        "name": "Custom threat policies",
+        "useWhen": "You need settings the presets do not allow. They are applied after the Standard and Strict presets, so the recipients must be kept apart from the presets or listed as exceptions there."
+      },
+      {
+        "name": "Default threat policies only",
+        "useWhen": "You have not turned on any preset and have no custom policies. The default anti-malware, anti-spam and anti-phishing policies apply to everyone and cannot be turned off. [Inference] This is what a tenant gets if nobody has done anything yet, apart from Built-in protection for Safe Links and Safe Attachments, which the page says is on by default."
+      }
+    ],
+    "steps": [
+      "Open the Preset security policies page in the Defender portal (Email & collaboration, Policies & rules, Threat policies, Preset Security Policies) or go to security.microsoft.com/presetSecurityPolicies.",
+      "Turn on Standard protection, choose Manage protection settings, and pick the recipients for the Exchange Online Protection part and, if you have Defender for Office 365, the Defender for Office 365 part. You can reuse the same recipients with the option 'Previously selected recipients'.",
+      "If you have Defender for Office 365, add the senders and domains for impersonation protection (the wizard pages after the Defender for Office 365 page). The page names limits of 350 users and 50 custom domains.",
+      "Repeat for Strict protection with a smaller, more sensitive group of users.",
+      "If you also keep custom policies, make the audiences separate. If someone must be in more than one, use exceptions: users who should get the Standard or custom settings go as exceptions in Strict, users who should get custom settings go as exceptions in Standard, and users who should get Built-in or default settings go as exceptions in the custom policies.",
+      "Turning a preset off keeps its recipients and exceptions, so you can turn it on again later.",
+      "[Advice, not in source] After turning a preset on, list the policy names in Exchange Online PowerShell once and note them, so you can later tell which users are covered by which policy when something is delivered or quarantined in a way you did not expect."
+    ],
+    "prerequisites": [
+      "A permission to manage the page. The page lists unified RBAC (Authorization and settings, Security settings, Core Security settings, manage or read, when unified RBAC is active for Defender for Office 365), Exchange Online roles (Organization Management or Security Administrator to configure, Global Reader for read only) or Microsoft Entra roles (Global Administrator, Security Administrator or Global Reader).",
+      "Defender for Office 365 licences if you want the Safe Links, Safe Attachments and impersonation parts. Without them the wizard goes straight from the first page to review. The Built-in protection preset is on for all recipients in organizations with any number of Defender for Office 365 licences, but the page recommends buying enough licences to cover everyone.",
+      "Exchange Online PowerShell only if you want to read the policies or rules. The page warns not to create, change or remove the individual threat policies behind the presets."
+    ],
+    "pitfalls": [
+      {
+        "text": "Virtually all preset settings are not configurable (the individual threat policies cannot be modified), and the individual policies behind Standard and Strict are created only when you turn the preset on in the Defender portal the first time. Do not try to create, change or remove them with PowerShell. Turning a preset off does not delete the rules.",
+        "record": "knowledge/mdo-preset-policies-are-uneditable-and-created-only-on-first-turn-on"
+      },
+      {
+        "text": "The order is Strict, then Standard, then Defender for Office 365 evaluation policies, then custom policies by priority number, then Built-in protection or the default policies. A custom anti-spam policy aimed at the same people as the Standard preset is ignored for them.",
+        "record": "knowledge/mdo-preset-policies-precedence-strict-then-standard-then-custom-then-builtin"
+      },
+      {
+        "text": "Only the first policy of each type applies to a recipient. Settings from several policies are never merged. Microsoft advises fewer users in higher priority policies, stricter higher policies, and fewer custom policies.",
+        "record": "knowledge/mdo-only-the-first-policy-of-each-type-applies-to-a-recipient-no-merging"
+      },
+      {
+        "text": "In the recipient conditions, several values of one condition use OR, but different condition types use AND. Users plus Groups means the user must also be in the group. For exceptions both use OR. Dynamic distribution groups and Entra dynamic membership groups are not supported.",
+        "record": "knowledge/mdo-preset-recipient-conditions-use-and-exceptions-use-or"
+      },
+      {
+        "text": "Built-in protection applies to all recipients until you add exceptions, but it does not apply to anyone who is in Standard, Strict or a custom Safe Links or Safe Attachments policy. Its Safe Links settings differ from Standard and Strict (click through allowed, no URL rewriting, not applied to internal senders). Exceptions are not recommended except for users without Defender for Office 365 licences.",
+        "record": "knowledge/mdo-built-in-protection-applies-to-everyone-until-excluded"
+      },
+      {
+        "text": "Standard and Strict differ mainly in the spam, bulk, spoof and mailbox intelligence actions (Junk Email versus quarantine) and in the bulk and phishing thresholds. Anti-malware, Safe Attachments and Safe Links settings are the same. The table on the preset page is not the full list.",
+        "record": "knowledge/mdo-standard-and-strict-presets-differ-only-in-spam-bulk-and-phish-actions"
+      },
+      {
+        "text": "The wizard allows at most 350 users for user impersonation protection and 50 custom domains for domain impersonation protection. Your own accepted domains and mailbox intelligence are covered without being listed.",
+        "record": "knowledge/mdo-preset-impersonation-lists-max-350-users-and-50-domains"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/mdo-preset-policies-are-uneditable-and-created-only-on-first-turn-on",
+    "knowledge/mdo-preset-policies-precedence-strict-then-standard-then-custom-then-builtin",
+    "knowledge/mdo-only-the-first-policy-of-each-type-applies-to-a-recipient-no-merging",
+    "knowledge/mdo-preset-recipient-conditions-use-and-exceptions-use-or",
+    "knowledge/mdo-built-in-protection-applies-to-everyone-until-excluded",
+    "knowledge/mdo-standard-and-strict-presets-differ-only-in-spam-bulk-and-phish-actions",
+    "knowledge/mdo-preset-impersonation-lists-max-350-users-and-50-domains"
+  ],
+  "sources": [
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-office-365/preset-security-policies.md",
+      "lines": "28-125",
+      "url": "https://learn.microsoft.com/defender-office-365/preset-security-policies",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-office-365/preset-security-policies.md",
+      "lines": "126-171",
+      "url": "https://learn.microsoft.com/defender-office-365/preset-security-policies",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-office-365/preset-security-policies.md",
+      "lines": "186-200",
+      "url": "https://learn.microsoft.com/defender-office-365/preset-security-policies",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-office-365/preset-security-policies.md",
+      "lines": "228-262",
+      "url": "https://learn.microsoft.com/defender-office-365/preset-security-policies",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-office-365/preset-security-policies.md",
+      "lines": "497-612",
+      "url": "https://learn.microsoft.com/defender-office-365/preset-security-policies",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-office-365/how-policies-and-protections-are-combined.md",
+      "lines": "49-93",
+      "url": "https://learn.microsoft.com/defender-office-365/how-policies-and-protections-are-combined",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-office-365/recommended-settings-for-eop-and-office365.md",
+      "lines": "121-129",
+      "url": "https://learn.microsoft.com/defender-office-365/recommended-settings-for-eop-and-office365",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-office-365/recommended-settings-for-eop-and-office365.md",
+      "lines": "142-142",
+      "url": "https://learn.microsoft.com/defender-office-365/recommended-settings-for-eop-and-office365",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-office-365/recommended-settings-for-eop-and-office365.md",
+      "lines": "218-218",
+      "url": "https://learn.microsoft.com/defender-office-365/recommended-settings-for-eop-and-office365",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-office-365/recommended-settings-for-eop-and-office365.md",
+      "lines": "288-288",
+      "url": "https://learn.microsoft.com/defender-office-365/recommended-settings-for-eop-and-office365",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Defender overview batch 1 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}
