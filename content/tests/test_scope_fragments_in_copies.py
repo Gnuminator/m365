@@ -16,6 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import test_live_capture_pin  # noqa: E402
 import test_overview_kind  # noqa: E402
 import test_validate_audits  # noqa: E402
+import test_validate_kb  # noqa: E402
 import test_verified_rule  # noqa: E402
 
 PIN_ID = "memdocs-sample"
@@ -73,11 +74,28 @@ class CopiesCarryFragmentsTests(unittest.TestCase):
     def test_verified_rule(self):
         self.check(test_verified_rule)
 
+    def test_validate_kb(self):
+        self.check(test_validate_kb)
+
     def test_validate_audits(self):
         with mock.patch.object(test_validate_audits, "CONTENT", self.fake):
             tree = test_validate_audits.Tree()
         self.addCleanup(shutil.rmtree, tree.dir)
         self.assertTrue(os.path.isfile(os.path.join(tree.dir, "kb-pin-scope", PIN_ID, "pr-test.txt")))
+
+
+class NoCopierLeftOutTests(unittest.TestCase):
+    def test_every_test_file_that_copies_the_content_folder_mentions_the_fragment_folder(self):
+        here = os.path.dirname(os.path.abspath(__file__))
+        missing = []
+        for name in sorted(os.listdir(here)):
+            if not name.endswith(".py") or name == os.path.basename(__file__):
+                continue
+            with open(os.path.join(here, name), encoding="utf-8") as f:
+                text = f.read()
+            if "copytree(os.path.join(CONTENT" in text and "kb-pin-scope" not in text:
+                missing.append(name)
+        self.assertEqual(missing, [], "these test files copy content/ but not kb-pin-scope")
 
 
 if __name__ == "__main__":
