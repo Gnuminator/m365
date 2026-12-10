@@ -1,0 +1,120 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-macos-gatekeeper-firewall-filevault-catalog-vs-templates",
+  "kind": "overview",
+  "title": "macOS profiles in Intune: Gatekeeper, firewall, FileVault and system extensions in the settings catalog, and what the old templates mapped to",
+  "services": [
+    "intune"
+  ],
+  "claim": "For macOS, create new policies in the settings catalog where possible, because the Device features, Device restrictions, Endpoint protection (deprecated) and Extensions (deprecated) templates are not being updated and creating new templates will be deprecated later (ref-apple-settings.md lines 42 to 48). Policies that should still use templates are derived credential, email, PKCS, SCEP and trusted certificates, VPN, Wi-Fi and wired network (lines 50 to 60). The macOS endpoint protection template can no longer be used to create new policies; its settings moved to the disk encryption and firewall endpoint security policies or to the settings catalog FileVault, Firewall and System Policy Control (Gatekeeper) payloads (ref-endpoint-protection-macos.md lines 15 to 18). Gatekeeper is under the System Policy Control category: Allow apps downloaded from these locations maps to Allow Identified Developers, and Do not allow user to override Gatekeeper maps to Enable Assessment (ref-apple-settings.md lines 200 to 216).",
+  "caveat": "Based on a frozen docs copy (Sep 2026). The settings catalog page is dated 11/13/2024 and the endpoint protection page 10/25/2024, so the lists of templates and mappings may be out of date. Not tested in a tenant. The settings catalog mapping table shows the setting names, not how each Gatekeeper option (Mac App Store only, identified developers, anywhere) is expressed in the payload. That is Not yet known from these pages. The settings catalog has far more macOS settings than this page lists. This record has not been checked on the live page.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-09). Page dates: ref-apple-settings.md 11/13/2024, ref-endpoint-protection-macos.md 10/25/2024.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not yet done. Cloud threads cannot reach learn.microsoft.com."
+      }
+    },
+    "docsDisagree": [
+      "ref-apple-settings.md says the Endpoint protection and Extensions templates are deprecated and that the four listed templates (including those two) will be migrated to the settings catalog policy type in a future release and creating new templates will be deprecated (lines 43 to 48). The same page also names two different places for the Firewall configuration: the Security category (line 165) and Networking > Firewall in its mapping table (lines 177 to 183). Not yet known which label the portal uses. Other frozen pages still document Device features and Device restrictions as current templates (see the Apple device features record). Not a conflict: those two are not yet deprecated, only not updated."
+    ],
+    "whatItIs": "Apple configurations in the settings catalog fall in two groups: Apple declarative configurations (Declarative Device Management, for example Passcode, Software Update and Software Update Settings, Disk Management, Safari extensions) and Apple MDM payload settings on the standard MDM channel (for example FileVault, Firewall, Font, System Policy Control and System Extensions) (ref-apple-settings.md lines 62 to 64 and 136 to 138). The same page maps each old template setting to its settings catalog equivalent to help with manual policy migration (line 40).",
+    "whenToUse": [
+      "You need a new macOS setting: look in the settings catalog first (ref-apple-settings.md lines 42 to 43).",
+      "You want Macs to allow apps only from the App Store or identified developers: System Policy Control (Gatekeeper) in the settings catalog, which replaces the Gatekeeper section of the old Endpoint protection template (lines 200 to 216; ref-endpoint-protection-macos.md lines 135 to 151).",
+      "You want to enforce the firewall, block incoming connections, allow or block apps or use stealth mode: the Firewall configuration in the settings catalog (the page names both Security and Networking > Firewall as its category), or the Firewall endpoint security policy (ref-apple-settings.md lines 163 to 183; ref-endpoint-protection-macos.md lines 17 and 84 to 133).",
+      "You want FileVault: the Full Disk Encryption category, or the Disk encryption endpoint security policy (ref-apple-settings.md lines 140 to 161).",
+      "You want to approve or block system extensions: the System Extensions payload (lines 217 to 234).",
+      "Certificates, VPN, Wi-Fi, wired network and email still use their templates (lines 50 to 60)."
+    ],
+    "alternatives": [
+      {
+        "name": "Endpoint security policies (Firewall, Disk encryption)",
+        "useWhen": "You want the dedicated security policy types in the Endpoint security node instead of the settings catalog (ref-endpoint-protection-macos.md line 17)."
+      },
+      {
+        "name": "Compliance policy for macOS",
+        "useWhen": "You want to report or gate access on Gatekeeper, firewall and encryption state rather than set it. See the iOS and macOS compliance settings record."
+      }
+    ],
+    "steps": [
+      "Create a settings catalog policy for macOS (ref-apple-settings.md line 23) as at least a Policy and Profile Manager role member (line 22).",
+      "Pick the category: Full Disk Encryption (FileVault), Networking > Firewall, System Policy Control, or System Configuration (Font, System Extensions) (lines 142, 179, 215 and 190).",
+      "To migrate an old endpoint protection policy by hand, use the mapping tables: for example Enable FileVault maps to Full Disk Encryption > FileVault > Enable, Personal recovery key rotation to Recovery Key Rotation In Months, Number of times allowed to bypass to Defer Force At User Login Max Bypass Attempts (lines 154 to 161); Enable Firewall, Block all incoming connections and Enable stealth mode map to Networking > Firewall settings of the same name (lines 177 to 183).",
+      "Assign the policy to groups."
+    ],
+    "prerequisites": [
+      "Policy and Profile Manager role or higher (ref-apple-settings.md line 22).",
+      "FileVault configuration requires user approved MDM enrollment on macOS 10.15 and later (ref-endpoint-protection-macos.md line 31)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Existing macOS endpoint protection policies keep working but you cannot create new ones with that template (ref-endpoint-protection-macos.md lines 15 to 16)."
+      },
+      {
+        "text": "Known issues named on the settings catalog page: FileVault can fail to enable on macOS devices during Setup Assistant, and macOS devices using stealth mode can turn noncompliant after upgrading to macOS 15 (ref-apple-settings.md lines 150 and 173). The linked posts are not in the frozen copy."
+      },
+      {
+        "text": "Firewall: Block all incoming connections also blocks sharing services such as File Sharing and Screen Sharing, so keep it Not configured if you use sharing. Only when it is Not configured can you list apps allowed or blocked (ref-endpoint-protection-macos.md lines 95 to 102)."
+      },
+      {
+        "text": "FileVault bypass: Number of times allowed to bypass 0 requires encryption at next sign in, 1 to 10 allows that many ignored prompts, No limit means the user is only prompted. Its default depends on Disable prompt at sign out (ref-endpoint-protection-macos.md lines 72 to 82)."
+      },
+      {
+        "text": "Gatekeeper: Do not allow user to override Gatekeeper stops Control-click installs of apps; with Not configured, users can Control-click to install (ref-endpoint-protection-macos.md lines 146 to 150)."
+      },
+      {
+        "text": "Fonts uploaded to Intune must be smaller than 2 MB (ref-apple-settings.md line 188)."
+      },
+      {
+        "text": "Settings that exist as both a template setting and a settings catalog setting can exist twice. Use the mapping tables when migrating so the same setting is not deployed from both (ref-apple-settings.md line 40). [Inference] Conflicts are possible if both are assigned to the same device."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-intune-settings-catalog-how-it-works-and-why-to-prefer-it",
+    "knowledge/overview-intune-endpoint-protection-template-platforms-and-deprecation",
+    "knowledge/overview-intune-firewall-policy-windows-and-macos",
+    "knowledge/overview-intune-macos-filevault-and-recovery-lock",
+    "knowledge/overview-intune-apple-device-features-home-screen-and-login-window",
+    "knowledge/overview-intune-ios-ipados-and-macos-compliance-settings"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/settings-catalog/ref-apple-settings.md",
+      "lines": "11-134",
+      "url": "https://learn.microsoft.com/intune/device-configuration/settings-catalog/ref-apple-settings",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/settings-catalog/ref-apple-settings.md",
+      "lines": "136-234",
+      "url": "https://learn.microsoft.com/intune/device-configuration/settings-catalog/ref-apple-settings",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/endpoint-security/ref-endpoint-protection-macos.md",
+      "lines": "13-151",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/ref-endpoint-protection-macos",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "MD-102 checklist gaps thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

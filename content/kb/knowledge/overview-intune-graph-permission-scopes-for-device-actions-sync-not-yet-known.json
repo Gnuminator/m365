@@ -1,0 +1,121 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-graph-permission-scopes-for-device-actions-sync-not-yet-known",
+  "kind": "overview",
+  "title": "Microsoft Graph permission scopes for Intune devices: which scope allows which remote action, and what the docs do not say about Sync",
+  "services": [
+    "intune"
+  ],
+  "claim": "When an app or script calls the Intune APIs in Microsoft Graph, the permission scope you grant decides which remote device actions it can run. In the docs, DeviceManagementManagedDevices.PrivilegedOperations.All (shown in the portal as Perform user-impacting remote actions on Microsoft Intune devices) permits Retire, Wipe, Reset or Recover passcode, Remote Lock, Enable or Disable Lost Mode, Clean PC, Reboot and Delete User from Shared Device. DeviceManagementManagedDevices.ReadWrite.All adds create, delete and change on managed devices and device categories, plus Locate devices, Disable Activation Lock and Request remote assistance. Read.All only reads. The Sync action is on neither list: the Intune scope reference does not name Sync, and the Sync page only links to the Graph syncDevice action. So which scope the syncDevice call needs is Not yet known from these pages. Read the Graph reference page for syncDevice to get it.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; configure-graph-api-access.md is dated 07/31/2025), not tested in a tenant. The live check has not been done for this record. The Graph syncDevice reference page was not read (it is a Graph page, not in the frozen memdocs copy) and is listed in CAPTURE-URLS.md in the split-roles-round3 folder for a PC capture. Any statement of which scope syncDevice needs is an Assumption until then, and this record does not make one. The Graph licence question for the Graph docs (decision 0007) does not affect this record, which cites only the memdocs pages.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-09). Page date: configure-graph-api-access.md 07/31/2025.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-10 on the owner's PC (sentence comparison of the sync action page, not a full read): live ms.date 2026-08-06, same as the frozen copy. The one differing line is the Graph reference link at the end (the frozen sentence 'Microsoft Graph API: syncDevice action' now reads as a no reference links line on the live page), which does not change this record, because it is about the permission scope that is Not yet known. The live text was not read in plain text and the scope is still Not yet known."
+      }
+    },
+    "docsDisagree": [
+      "The scope reference says all Intune permission scopes require administrator access (configure-graph-api-access.md line 167), while the same page's registration steps say a tenant user account with the Users can register applications setting can register the app (line 52). These are different things (registering the app versus using the scopes), not a conflict, but the page does not say so."
+    ],
+    "whatItIs": "The permission scopes for the Intune API in Microsoft Graph. They control access to specific Intune entities and their properties (configure-graph-api-access.md line 140). The scope table pairs each Enable Access setting name as it appears in the Intune admin center with the scope name (lines 146-164). Examples: Read Microsoft Intune devices maps to DeviceManagementManagedDevices.Read.All, and Perform user-impacting remote actions on Microsoft Intune devices maps to DeviceManagementManagedDevices.PrivilegedOperations.All.",
+    "whenToUse": [
+      "You are writing a script or app that calls Graph to act on devices and need to pick the smallest scope.",
+      "You are asked which permission lets an app wipe, retire, lock or reboot a device: PrivilegedOperations.All (lines 228-240).",
+      "Not for: the Intune role based access control model for admins in the portal. That uses Intune RBAC roles, not Graph scopes."
+    ],
+    "alternatives": [
+      {
+        "name": "Intune admin center Devices, device, Sync",
+        "useWhen": "You just need to sync one device by hand. The Sync device action is documented on the sync page, which links to the Graph syncDevice action as the API route (device-management/actions/sync.md lines 118-120)."
+      },
+      {
+        "name": "Bulk device actions",
+        "useWhen": "You want to act on up to 100 devices of one platform from the admin center. See the bulk actions record."
+      }
+    ],
+    "steps": [
+      "Register an app in the Microsoft Entra admin center: Applications, App registrations, New registration or an existing app (configure-graph-api-access.md lines 44-62). Note the Application (client) ID and open API permissions (lines 80-84).",
+      "Add a permission, choose Microsoft Graph and Application permissions, then tick the Intune scopes your app needs. The page advises choosing the fewest roles needed (lines 86-91).",
+      "Pick the scope from the table: Read.All to read, ReadWrite.All to also create or change devices and device categories and run Locate, Disable Activation Lock and Request remote assistance, and PrivilegedOperations.All for the user-impacting actions (lines 146-153 and 228-266).",
+      "Grant consent. You can grant permission for all tenant accounts so the app runs without credentials, or users are prompted on first run (configure-graph-api-access.md lines 114-118).",
+      "For Sync, find the permission on the Graph reference page for syncDevice (Not yet known from the frozen pages)."
+    ],
+    "prerequisites": [
+      "An Entra app registration with Microsoft Graph application permissions (configure-graph-api-access.md lines 44-91).",
+      "Administrator access: the page says all Intune permission scopes require administrator access, so use corresponding credentials when running apps or scripts that access Intune API resources (line 167).",
+      "Per the authentication examples, the app ID needs at least DeviceManagementManagedDevices.Read.All to run them (line 348)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Sync is not on the PrivilegedOperations.All action list (Retire, Wipe, Reset/Recover Passcode, Remote Lock, Enable/Disable Lost Mode, Clean PC, Reboot, Delete User from Shared Device) and not on the ReadWrite.All list (Locate devices, Disable Activation Lock, Request remote assistance) (configure-graph-api-access.md lines 230-241 and 253-266). The Intune pages do not say which scope applies to Sync, so no scope is named here. Not yet known; read the Graph syncDevice reference."
+      },
+      {
+        "text": "Read.All and ReadWrite.All also expose remote action records: Read.All permits read access to Managed Device, Device Category, Detected App, Remote actions and Malware information (lines 242-251). [Inference] So an app can read the status of remote actions without being allowed to run them."
+      },
+      {
+        "text": "Choose the fewest scopes. Giving an app ReadWrite.All for reporting adds create, delete and change on devices that a reporting app does not need (configure-graph-api-access.md lines 91 and 253-262)."
+      },
+      {
+        "text": "Azure AD Graph is in its retirement phase; the page tells you to use Microsoft Graph with MSAL (configure-graph-api-access.md line 67)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-intune-force-a-sync-and-why-a-device-shows-noncompliant",
+    "knowledge/overview-intune-bulk-device-actions-and-graph-report-export",
+    "knowledge/overview-entra-app-registrations-vs-enterprise-applications"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/developer/configure-graph-api-access.md",
+      "lines": "12-34",
+      "url": "https://learn.microsoft.com/intune/developer/configure-graph-api-access",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/developer/configure-graph-api-access.md",
+      "lines": "44-118",
+      "url": "https://learn.microsoft.com/intune/developer/configure-graph-api-access",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/developer/configure-graph-api-access.md",
+      "lines": "136-266",
+      "url": "https://learn.microsoft.com/intune/developer/configure-graph-api-access",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/developer/configure-graph-api-access.md",
+      "lines": "344-350",
+      "url": "https://learn.microsoft.com/intune/developer/configure-graph-api-access",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/actions/sync.md",
+      "lines": "118-120",
+      "url": "https://learn.microsoft.com/intune/device-management/actions/sync",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "MD-102 round 3 gaps thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

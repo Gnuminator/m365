@@ -1,0 +1,129 @@
+{
+  "schema": "audit/1",
+  "type": "audit",
+  "id": "intune-llreaudi-20261208-03-ec5",
+  "batch": "Converted offline intune audit ledger entries, auditor helpersubage, dated 2026-12-08, part 3. Only current ok entries (record hash matches). Source files are listed in converter-manifest.json.",
+  "auditor": {
+    "kind": "agent",
+    "ref": "helper subagent full-reaudit-F13 spawned by thread Sample re-audit of old-format audits (no own session id)"
+  },
+  "date": "2026-12-08",
+  "commit": "df767ab0f82a61563f9dcad4b7a883021c6ca3d7",
+  "sampleRule": "Every record in this file was audited one by one in the offline drafting process (procedure section 4). Entries were converted from the offline ledger, reasoning kept as written.",
+  "batchSize": 16,
+  "records": [
+    {
+      "record": "knowledge/intune-noncompliance-email-uses-profile-email-not-upn-and-can-take-6-hours",
+      "judgment": "ok",
+      "reasoning": "Source: intune/device-security/compliance/configure-noncompliance-actions.md 46-55, 120-125, 150-155, 176-193, 206-212 says Intune uses the email address in the user's profile not the UPN and sends nothing if none is on file (48), mail comes from microsoft-noreply@microsoft.com and mailbox policies could block it and is expected within 6 hours of noncompliance (53-55), the subject allows 78 characters and the message 2,000 (179, 181), only listed HTML tags and HTTPS links with other tags or CSS sent as plaintext (180, 186-188), the four tokens (152-155), the preview needs Intune Administrator or Policy and Profile Manager and carries no device variables (208, 212), and the action is not supported for compliance partner devices (121-122). Status words re-read: not the UPN, doesn't send, within 6 hours, up to 78, up to 2,000, plaintext, not supported, all match. Caveat check: 8 limitation signals in source section, all kept in claim or caveat. Not yet known items preserved: yes (which profile attribute is meant by email address, marked Assumption).",
+      "recordSha256": "18b60d8b6c4c084132f8d2bd30efa6ab0dc362437982cba80c32f449302d3e37",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-noncompliance-push-notification-not-guaranteed-and-one-per-day-per-policy",
+      "judgment": "ok",
+      "reasoning": "Source: intune/device-security/compliance/configure-noncompliance-actions.md 93-125 lists the push action platforms (Android device administrator, Android Enterprise, iOS/iPadOS) at 95-102, the IMPORTANT no-guarantee/several-hours-delay/user-turned-off note at 106-109, single send per instance at 111, one notification per day per policy at 117 versus separate sends per policy at 118, and the compliance partner exclusion at 120-125.\nStatus words re-read: can't guarantee, several hours, if at all, don't rely, single time, only one notification, each send a separate notification, aren't supported, all match.\nCaveat check: 4 limitation signals in source section (no delivery guarantee at 107, platforms at 95-102, partner-managed exclusion at 121-125, first check-in timing at 104), all kept.\nNot yet known items preserved: none in record",
+      "recordSha256": "de61c140c87963fcaeadd93174f2a9e480470e3ad083ec7ff74116c843fdf79d",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-noncompliance-retire-action-only-lists-the-device-admin-must-retire",
+      "judgment": "ok",
+      "reasoning": "Source: intune/device-security/compliance/configure-noncompliance-actions.md 70-91 and 120-125: line 70 says the Add device to retire list action only lists the device under Devices, Compliance, Retire noncompliant devices and it isn't retired until an admin explicitly retires it, removing all company data and Intune management, line 85 says only devices the action reached appear on the list, line 89 says clearing the retire state removes the device from the list until the action is applied again, lines 57-68 and 72-82 give platforms (lock without Windows, retire list with Windows), and lines 120-125 say partner-managed devices don't support email, lock, retire list or push.\nStatus words re-read: isn't retired until an administrator explicitly initiates, only devices the action is triggered, removes all company data, clearing the retire state, not supported for partner devices, Windows, macOS, iOS/iPadOS, Android, all match (57-89, 120-125)\nCaveat check: 4 limitation signals in section (70 not retired until admin initiates, 85 only action-reached devices, 87 confirmation dialog, 121 partner devices), all kept or implicit; 'Android' in the claim abbreviates the listed Android device administrator, AOSP and Android Enterprise modes\nNot yet known items preserved: none in record",
+      "recordSha256": "4e8a291edf486cb19827f47f258b7c96275513f4f06b8134621a551fe67a9c50",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-rbac-all-users-all-devices-are-virtual-groups-add-entra-groups-separately",
+      "judgment": "ok",
+      "reasoning": "Source: intune/fundamentals/role-based-access-control/assign-role.md 68-78: line 71 says All users and All devices are Intune virtual groups not Entra security groups so can't be parents for Entra groups in Scope (Groups), must be added separately or admins won't reach specific Entra user groups, line 73 says nesting is supported for Entra security groups, line 78 says once scope groups and a scope tag are defined admins can only target groups listed in Scope (Groups).\nStatus words re-read: virtual groups, can't use as parents, add separately, otherwise no access, nesting is supported, only target groups listed, all match (71, 73, 78)\nCaveat check: 3 limitation signals in section (71 can't be parents, 71 otherwise no access, 64 nested admin-group members don't receive role when unlicensed admins are allowed, which concerns Admin Groups not Scope Groups so outside the claim), kept or out of scope\nNot yet known items preserved: none in record",
+      "recordSha256": "d63d4d9f1598a0470dc8eab15a93a5be0f227c4f2e409c64af6e4a1238650a2d",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-rbac-built-in-roles-not-editable-role-admin-sole-assigner",
+      "judgment": "ok",
+      "reasoning": "Source: intune/fundamentals/role-based-access-control/overview.md 23, 35-50, 136 says built-in roles are the same in all tenants, Intune does not support edits to description, type or permissions (35), Intune Role Administrator is the only Intune role that can assign permissions to Administrators (42), Cloud PC roles show up only with a Windows 365 subscription (47), and a custom role is suggested when a built-in one is too broad (136).\nStatus words re-read: cannot be edited, only, identical in all tenants, only when tenant has Windows 365 (source: aren't available by default), custom role suggestion, all match\nCaveat check: 3 limitation signals in source section (Entra roles with Intune access lines 58-75 not mentioned; Cloud PC roles conditional kept; unlicensed admin note line 31 out of scope), Entra-role exception missing as a minor nit\nNot yet known items preserved: none in record Non-blocking nit: Line 42 says Intune Role Administrator is the only Intune role that can assign permissions, but lines 58-75 (same page) show Entra roles such as Global Administrator and Intune Administrator have read/write Intune access; the record does not say the only-claim is limited to Intune built-in roles and Entra roles are outside it. Wording nit, the title does say Intune role.",
+      "recordSha256": "8a131bbfc602d465ff48b1e5f6e29e53224704abc0fbd2df1847f4f34221a2e9",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-rbac-global-admin-and-intune-admin-not-for-daily-use-pim-timing",
+      "judgment": "ok",
+      "reasoning": "Source: intune/fundamentals/role-based-access-control/overview.md 88-90 say not to use Global Administrator for Intune except for features such as some MTD connectors and then remove it, 97-106 say Intune Administrator (Intune Service Administrator in Graph/PowerShell) is privileged and exceeds daily needs with PIM time-bound elevation needing Entra ID P2 or ID Governance, and 118-124 give the two methods with elevation typically within 10 seconds and up to 15 minutes.; Status words re-read: don't use, only when necessary, typically within 10 seconds, typically up to 15 minutes, P2 or ID Governance, privileged, all match; Caveat check: 4 limitation signals (MTD exception, remove after task, typically timings, PIM licence) all kept; Not yet known items preserved: none in record, the licence-to-method link is flagged as our reading",
+      "recordSha256": "eb2ca69ef220b3111689dd0abc66779e3c770515722c0b5739ef2f95f62995f2",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-win32-detection-rules-all-must-match-missing-app-reoffered-in-24-hours",
+      "judgment": "ok",
+      "reasoning": "Source: intune/app-management/deployment/add-win32.md 202-214 says at least one detection rule must be chosen (202), the conditions for all rules must be met to detect the app (205), if the app is absent Intune offers it again within approximately 24 hours only for required-intent apps (207), the MSI rule can be added only once (210), and the File path shouldn't include special characters such as comma or double quote (214).\nStatus words re-read: at least one, all rules, approximately 24 hours, only required intent, only once, shouldn't contain, all match\nCaveat check: 4 limitation signals in section (all rules must match, required-intent only, MSI once, special characters in path), all kept\nNot yet known items preserved: yes, whether the 24 hour cycle equals the IME hourly check",
+      "recordSha256": "b34b7fd42f84ac4337fd4cacc226e34f0b3a67398fdd7e7c7ae3878d7cb00073",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-wufb-expedite-delete-does-not-uninstall-and-cancel-not-guaranteed",
+      "judgment": "ok",
+      "reasoning": "Source: intune/device-updates/windows/configure-expedite-policy.md 164-172 says Delete removes the policy from Intune but doesn't uninstall an already completed update and cancelling an in-progress installation can't be guaranteed (171); 65-68 and 73 say devices with the same or newer update don't receive it and installs start after the next scan; 197-212 lists the update states and substates in the order the record gives.\nStatus words re-read: does not uninstall, will attempt to cancel, can't be guaranteed, begin after next update scan, same or newer, Pending/Offering/Installing/Installed with all nine sub-state names, all match.\nCaveat check: 4 limitation signals in source section (deferral/AutoUpdateCfg conflicts lines 21-35, Update Health Tools line 39, newer update may install line 71, restart deadline line 77); they concern whether expediting works, not the delete and cancel claim, so out of scope, and the cancel limit and start-time variability are kept.\nNot yet known items preserved: none in record",
+      "recordSha256": "7381cef47157f5bd4756cc8cac1d022d05763d2aa9de487a32e3b49941dc8499",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-wufb-expedite-recommended-ring-settings-and-gpo-conflicts",
+      "judgment": "ok",
+      "reasoning": "Source: intune/device-updates/windows/configure-expedite-policy.md 19-35 give the checklist saying changing settings is not required but recommended, with Enable pre-release builds Not configured (Beta/Dev not supported), Automatic update behavior Reset to default, Change notification level not Turn off all notifications, and the CorpWuURL, AutoUpdateCfg, DeferFeatureUpdates and Disable Dual Scan group policies to be restored to Not configured.; Status words re-read: not required, recommend, Not configured, not supported, Reset to default, any value other than, can interfere, all match; Caveat check: 4 limitation signals in the cited block all kept, and the Update Health Tools requirement at 39-41 is not kept; Not yet known items preserved: none in record Non-blocking nit: configure-expedite-policy.md 39-41 (same Before you begin section, just after the cited 19-35) say Update Health Tools are required for Windows versions earlier than 24H2 and must not be installed on Windows 11 24H2 and later. The record covers only the ring and group policy settings and its caveat mentions only the quality update prerequisites at line 20, so the Update Health Tools condition for expedite working is not pointed to.",
+      "recordSha256": "3e56433625e356442b66bf049527df3f89243d62d47d237c4ebeda58d29f16cd",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-wufb-expedite-restart-deadline-0-to-2-days-and-newer-update-may-install",
+      "judgment": "ok",
+      "reasoning": "Source: intune/device-updates/windows/configure-expedite-policy.md 109-116 says restart days are zero to two, 0 days notifies right after install with limited time to save and can hurt productivity (113-114), 1 or 2 days equal 24 or 48 hours, restart cancelled if device restarts earlier, not enforced when no restart needed; 127-136 and 142-162 give the newer-update conditions and the Test-1/Test-2 deferral example.\nStatus words re-read: zero to two, 0 days, 1 or 2 days, 24 or 48 hours, cancelled, not enforced, only if no deferral blocks, regardless of active hours, all match\nCaveat check: 4 limitation signals in source section (deferral blocks newer update line 129; expedite does not override deferrals of other versions line 138; restart not enforced without need line 109; Windows 10 D-release not expedited line 107, out of scope), all kept or out of scope\nNot yet known items preserved: none in record",
+      "recordSha256": "f15eb9d0646474e8f2ebb7e9ca120f887329a24146d05ab9a22cc8cb6e55cbbb",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-wufb-expedite-update-health-tools-needed-before-24h2-not-after",
+      "judgment": "ok",
+      "reasoning": "Source: intune/device-updates/windows/configure-expedite-policy.md 37-57 says Update Health Tools are required before 24H2 (KB4023057 or Download Center), must not be installed on Windows 11 24H2+, with a folder/Services/ARP check and a script whose exit codes (48-53: present exits 0) contradict the prose at line 57 (returns 1 means has UHS client). Status words re-read: required, earlier than 24H2, 24H2 and later, don't install, should fix, exit 0/1, all match. Caveat check: 3 limitation signals (24H2 split, fix by uninstall on 24H2+, script/text contradiction), all kept, the contradiction is explicitly kept as Not yet known. Not yet known items preserved: yes, result codes correctness.",
+      "recordSha256": "a1001161170b90d58196b1d9f1d3bb1dedf099a57a0dc2b694de952a8bd38f4c",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-wufb-hotpatch-baseline-months-need-restart-and-upgrade-timing-matters",
+      "judgment": "ok",
+      "reasoning": "Source: intune/device-updates/windows/configure-hotpatch.md 72-101 gives the quarterly baseline (Jan/Apr/Jul/Oct, restart) vs hotpatch months table at 79-84, the both-updates rule at 86, the upgrade-in-baseline vs hotpatch month note at 88-89, and the same-calendar/extra-baseline-for-one-OS sentence at 101.\nStatus words re-read: restart required, no restart, enabled, latest, switches to standard updates, must restart, same for all, additional baseline months, all match.\nCaveat check: 3 limitation signals in source section (additional baseline months for one OS at 101, ineligible devices get LCU is in earlier section outside scope, release notes pointer at 78), all kept or out of scope.\nNot yet known items preserved: none in record",
+      "recordSha256": "362507e1dbedce317d2a64f96ddbc3d153aae6fc0a1255fbee16e653ad7652b4",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-wufb-hotpatch-default-on-claim-vs-allow-block-settings-docs-disagree",
+      "judgment": "ok",
+      "reasoning": "Source: intune/device-updates/windows/configure-hotpatch.md 11-15, 35-49, 63-70, 103-137 says hotpatch is enabled by default for all eligible devices (13), set through a tenant Allow/Block setting for devices outside a quality update policy (105-117) or a policy setting (121-129), VBS must be on and Arm64 needs CHPE disabled (38, 47), ineligible devices get the LCU with restart and keep update ring settings (65-70), and deadlines and active hours still apply (137).\nStatus words re-read: enabled by default, eligible, Allow or Block, only applies to devices not in a policy, must (VBS, CHPE), temporarily ineligible, still apply, all match\nCaveat check: 6 limitation signals in section (VBS required, CHPE Arm64 only, ineligible gets LCU, tenant setting only outside policies, baseline months need restart lines 76-89 missing, Windows 11 Enterprise/Server scope lines 91-101 not mentioned), baseline-month restart is missing as a nit\nNot yet known items preserved: yes, the tenant setting default value Non-blocking nit: Lines 76 and 79-84 say only 8 of 12 months are hotpatch months and baseline months (Jan, Apr, Jul, Oct) still need a restart, and lines 86-89 say a device not on the latest baseline gets both the baseline (restart required) and the hotpatch update. The record says hotpatch is on by default for eligible devices but never says restarts still happen in baseline months; a reader could expect no restarts at all. Not a contradiction of the claim.",
+      "recordSha256": "e76940bff279a0747a894bd351d7f1f10e09648fa0e0b535d5aa3c99fb34758c",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-wufb-hotpatch-requires-vbs-and-arm64-devices-must-disable-chpe",
+      "judgment": "ok",
+      "reasoning": "Source: intune/device-updates/windows/configure-hotpatch.md 27-70 say hotpatch shares the quality update prerequisites, VBS must be on for a device to be offered hotpatch (temporarily ineligible without VBS or the latest baseline, lines 38-41), Arm 64 devices must set HotPatchRestrictions=1 under Memory Management and restart once because hotpatch is not compatible with CHPE binaries (47-53), AMD and Intel have no CHPE and no plans to support CHPE-enabled Arm64 (58), HotPatchRestrictions=0 undoes it (59), and ineligible devices get the restart-requiring LCU (65-67).; Status words re-read: must be turned on, might be temporarily ineligible, must set, only one time, HotPatchRestrictions=1, no plans to support, set back to 0, offered the LCU, requires restart, all match; Caveat check: 6 limitation signals (VBS, baseline release, Arm64 only CHPE, one-time restart, no CHPE support plans, LCU fallback) all kept; Not yet known items preserved: none in record",
+      "recordSha256": "64ecf02406870a3a743b016dbb9e8088ea8d6bf2f23e6f4033b2354152ea1907",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-wufb-hotpatch-rollback-needs-uninstall-and-restart-no-automatic-rollback",
+      "judgment": "ok",
+      "reasoning": "Source: intune/device-updates/windows/configure-hotpatch.md 139-141 and 155-191 says automatic rollback of a hotpatch update isn't supported but it can be uninstalled and the latest LCU installed with a restart, uninstalling being quick but needing a restart (141), troubleshooting checks eligibility and hotpatch baseline (157), VBS Running (168), Enable hotpatching when available under Configured update policies (174), AllowRebootlessUpdates of 1 in Event viewer (183), CHPE on Arm64 (176), and an inbox monitor that logs to Application logs and installs the LCU on a critical error (188).\nStatus words re-read: isn't supported, can uninstall, requires a device restart, Running, set to 1, Arm64 only, critical error, all match\nCaveat check: 4 limitation signals in section (no automatic rollback, restart needed, eligibility and baseline, CHPE Arm64 only), all kept\nNot yet known items preserved: none in record",
+      "recordSha256": "45128a9bd957f0191895bdb39cabec1ac295b98ca0183466cbc640560984e480",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-wufb-ring-pre-release-builds-need-a-named-channel-and-block-expedite",
+      "judgment": "ok",
+      "reasoning": "Source: intune/device-updates/windows/ref-update-ring-settings.md 90-102 says when Enable pre-release builds is on targeted devices move to the specified build and you must pick one of Windows Insider Release Preview, Beta Channel or Dev Channel (95-98, CSP BranchReadinessLevel at 102), and configure-expedite-policy.md 19-27 says the setting should be Not configured because preview builds including Beta and Dev channels are not supported with expedited updates (25). Status words re-read: must specify one, should be Not configured, not supported, enabled, all match. Caveat check: 2 limitation signals in source section (must pick a named channel, expedite incompatibility), both kept; the page gives no path back from an Insider channel and the caveat marks that as Not yet known. Not yet known items preserved: yes (how a device returns from an Insider channel).",
+      "recordSha256": "989559198b58d89ac1dad454c877fa396ccb00c2996b083500b5d86e69afe5b3",
+      "recommendedLabel": "checked-against-docs"
+    }
+  ],
+  "note": "Converted from the offline audit ledger by convert_audits.py. recordSha256 is record_hash of the draft at conversion time. Original file and entry index per record: converter-manifest.json. Filtered for an overview record PR: only entries for records in that PR, hash-matched, judgment ok."
+}

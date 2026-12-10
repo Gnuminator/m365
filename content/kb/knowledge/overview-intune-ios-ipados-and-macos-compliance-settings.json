@@ -1,0 +1,116 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-ios-ipados-and-macos-compliance-settings",
+  "kind": "overview",
+  "title": "Intune compliance policy settings for iOS/iPadOS and macOS: what each platform can require (jailbreak, threat level, OS and build version, password, restricted apps, encryption, firewall, Gatekeeper)",
+  "services": [
+    "intune"
+  ],
+  "claim": "An iOS/iPadOS compliance policy can require a managed email account, block jailbroken devices, set a maximum device threat level from a mobile threat defense service, set a Microsoft Defender for Endpoint machine risk score, set minimum and maximum OS version and OS build version, require a password with length, type, complexity, lock timers, expiry and reuse limits, and list restricted apps by bundle ID (ref-ios-ipados-settings.md lines 36 to 170). A macOS compliance policy can require System Integrity Protection, minimum and maximum OS version and OS build version, a password with similar options, encryption of data storage, firewall settings (firewall, incoming connections, stealth mode) and a Gatekeeper source setting (ref-macos-settings.md lines 28 to 119). macOS has no jailbreak, threat level, Defender machine risk score or restricted apps setting on its page, and iOS/iPadOS has no firewall, Gatekeeper or storage encryption setting (only that a password makes iOS/iPadOS devices encrypted, ref-ios-ipados-settings.md lines 109 to 113). Compliance evaluation is not supported for userless macOS devices (ref-macos-settings.md line 26).",
+  "caveat": "Based on a frozen docs copy (Sep 2026). The iOS/iPadOS page date is not read here; the macOS page is dated 09/5/2025. Not tested in a tenant. The statement that one platform lacks a setting means the setting is not on that platform's Microsoft page in the frozen copy, and is not proof the portal has no such option. Portal labels may have changed since the snapshot, and this record has not been checked on the live page. Noncompliance actions and Conditional Access are covered by other records.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-09). Page dates: ref-macos-settings.md 09/5/2025; ref-ios-ipados-settings.md date not read.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not yet done. Cloud threads cannot reach learn.microsoft.com."
+      }
+    },
+    "docsDisagree": [
+      "On the iOS/iPadOS page the Device threat level setting says 'Not configured (default) - This setting isn't evaluated' while the Defender for Endpoint machine risk score setting lists Not configured as default without text (ref-ios-ipados-settings.md lines 62 and 97). Not a conflict, only a difference in how the page is written."
+    ],
+    "whatItIs": "The platform-specific list of conditions a managed device must meet to count as compliant. Settings are grouped as they appear in the admin center when you create a compliance policy: Email, Device health, Device properties, Microsoft Defender for Endpoint and System security for iOS/iPadOS (ref-ios-ipados-settings.md line 17 and section headings), and Device health, Device properties and System security for macOS (ref-macos-settings.md line 17 and section headings). You create the policy with Platform iOS/iPadOS or macOS (ref-ios-ipados-settings.md line 22; ref-macos-settings.md line 22).",
+    "whenToUse": [
+      "You want iPhones and iPads to require a passcode: set Require a password to unlock mobile devices to Require, plus length and type as needed (ref-ios-ipados-settings.md lines 111 to 133).",
+      "You want to block jailbroken iOS devices: set Jailbroken devices to Block, which the page marks as supported for iOS 17.0 and later (lines 51 to 55).",
+      "You want to hold devices to an OS version or a security patch level: use minimum and maximum OS version, or minimum and maximum OS build version, which also accepts Apple Rapid Security Response supplemental builds (ref-ios-ipados-settings.md lines 72 to 90; ref-macos-settings.md lines 36 to 46).",
+      "You want macOS devices to have System Integrity Protection on, disk encryption required and the firewall on: use the macOS Device health, Encryption and Device security settings (ref-macos-settings.md lines 28 to 33, 87 to 107).",
+      "You want macOS to accept apps only from the Mac App Store or identified developers: use the Gatekeeper setting, where installing outside the allowed option makes the device noncompliant (lines 113 to 118).",
+      "You want to flag devices that have a given iOS app installed: list the app bundle IDs under Restricted apps. It applies to unmanaged apps installed outside the management context (ref-ios-ipados-settings.md lines 160 to 174)."
+    ],
+    "alternatives": [
+      {
+        "name": "Configuration profiles (settings catalog, device restrictions)",
+        "useWhen": "You want to enforce a setting on the device, not only report noncompliance. A compliance policy marks devices compliant or noncompliant and leaves enforcement to Conditional Access and noncompliance actions."
+      },
+      {
+        "name": "App protection policies",
+        "useWhen": "The device is not enrolled and you protect only the app data."
+      }
+    ],
+    "steps": [
+      "Create the policy in the Intune admin center and choose Platform iOS/iPadOS or macOS (ref-ios-ipados-settings.md line 22; ref-macos-settings.md line 22).",
+      "Set the settings you want in each section. Not configured, the default for most, means the setting is not evaluated for compliance (ref-ios-ipados-settings.md line 39).",
+      "Add actions for noncompliant devices, scope tags and assignments, then monitor the policy (ref-ios-ipados-settings.md lines 178 to 179)."
+    ],
+    "prerequisites": [
+      "For the iOS device threat level: a mobile threat defense service whose assessment Intune reads (ref-ios-ipados-settings.md lines 57 to 61).",
+      "For the machine risk score: devices evaluated by Microsoft Defender for Endpoint (lines 94 to 96).",
+      "For macOS: a user on the device, because compliance evaluation is not supported for userless macOS devices (ref-macos-settings.md line 26)."
+    ],
+    "pitfalls": [
+      {
+        "text": "On iOS/iPadOS, after a compliance or configuration policy applies, users are prompted to set a passcode every 15 minutes until one is set. Setting a passcode starts encryption automatically, and the device stays encrypted until the passcode is disabled (ref-ios-ipados-settings.md line 109)."
+      },
+      {
+        "text": "On macOS, requiring a password in a compliance policy automatically expires the existing password for all accounts on the device, including those created by LAPS and Platform SSO. The page recommends managing device passwords with a settings catalog policy with Change At Next Auth set to False (ref-macos-settings.md lines 52 to 53)."
+      },
+      {
+        "text": "On macOS, a changed password requirement does not take effect until the user next changes their password. A device with a six digit password stays compliant after you require eight digits, until the password is next changed (lines 83 to 85)."
+      },
+      {
+        "text": "The managed email setting makes a device noncompliant if the email profile is assigned to a different group than the compliance policy, or if the user already set up a matching account. The user must remove the existing email settings before Intune can install the managed profile (ref-ios-ipados-settings.md lines 42 to 45)."
+      },
+      {
+        "text": "OS version rules: a device below the minimum OS version is noncompliant and the user sees a link on how to upgrade, but a device above the maximum OS version is blocked and the user is asked to contact IT until a rule changes (ref-ios-ipados-settings.md lines 75 and 80)."
+      },
+      {
+        "text": "Many iOS/iPadOS settings are marked supported for iOS 17.0 and later, such as jailbroken devices, device threat level, OS version limits, simple passwords, password length and expiry (ref-ios-ipados-settings.md lines 51 to 156). The page does not say what happens on earlier versions. Not yet known."
+      },
+      {
+        "text": "Restricted apps applies only to unmanaged apps installed outside management, (ref-ios-ipados-settings.md line 174). [Inference] So it does not flag apps you deploy through Intune; also it does not block installs, it only marks the device noncompliant if the app is present."
+      },
+      {
+        "text": "macOS firewall: Not configured leaves the firewall off and traffic allowed. Incoming connections set to Block also blocks sharing services such as screen sharing and remote access (ref-macos-settings.md lines 98 to 103)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-intune-compliance-policies-and-conditional-access",
+    "knowledge/overview-intune-windows-compliance-settings-what-to-require",
+    "knowledge/overview-intune-android-compliance-play-integrity-verdict-and-rooted-devices",
+    "knowledge/overview-intune-noncompliance-actions-and-notifications",
+    "knowledge/overview-intune-macos-filevault-and-recovery-lock",
+    "knowledge/overview-intune-defender-for-endpoint-connector-and-device-risk-in-compliance"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/compliance/ref-ios-ipados-settings.md",
+      "lines": "9-180",
+      "url": "https://learn.microsoft.com/intune/device-security/compliance/ref-ios-ipados-settings",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/compliance/ref-macos-settings.md",
+      "lines": "9-125",
+      "url": "https://learn.microsoft.com/intune/device-security/compliance/ref-macos-settings",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "MD-102 checklist gaps thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

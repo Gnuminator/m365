@@ -1,0 +1,108 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-epm-elevation-types-and-user-confirmed-justification",
+  "kind": "overview",
+  "title": "EPM elevation types compared: automatic, user confirmed (with justification), support approved, elevate as current user and deny",
+  "services": [
+    "intune"
+  ],
+  "claim": "Each Endpoint Privilege Management (EPM) elevation rule has one elevation type, which says what happens when a user asks to run that file elevated. There are five: Deny, Support approved, User confirmed, Elevate as current user and Automatic. User confirmed is the default type in a new rule and it is the one that can ask for a business justification. The prompt can be set to require Windows authentication, a business justification (shown in reporting), or both. For the default response the page says that if neither is selected the user only selects continue; [Inference] the same probably holds for a User confirmed rule, which the rules page does not state. The same justification and authentication choices exist for the default elevation response in the elevation settings policy, which covers files that match no rule. Automatic is the opposite: no prompt, no sign that the file runs elevated.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; create-elevation-rules.md is dated 10/20/2025 in the copy, manage-elevation-settings.md 09/10/2025), not tested in a tenant. The live check has not been done for this record. The existing EPM overview record had a partial live check on 2026-12-08 for other pages. Not yet known: the exact on-screen wording of the justification prompt, and whether the justification text has a length limit (the page says only that no format is required, for the default response). The reporting note about where justification text is stored comes from the settings page and depends on the reporting scope.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-09).",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-10 on the owner's PC (sentence comparison, not a full read): live ms.date create-elevation-rules 2026-10-16 (frozen 2025-10-20) and manage-elevation-settings 2026-10-16 (frozen 2025-09-10). Every frozen sentence of the cited lines was found on the live pages (0 without a close live match), so the elevation types and the user confirmed justification statements are not shown to have changed. The live text was not read in plain text."
+      }
+    },
+    "docsDisagree": [
+      "The two warnings about the default response differ slightly in wording: the explanation of settings says to use Deny all requests or Require support approval if you are not seeking business justifications or credential prompts (manage-elevation-settings.md line 45), while the policy creation steps say if you are not seeking additional auditing or credential prompts (line 88). Same advice, different reason named."
+    ],
+    "whatItIs": "The elevation type is one of the things an elevation rule sets. Each rule identifies a file by name or certificate, validates it (hash, certificate, file properties), sets the elevation type and sets how child processes behave (create-elevation-rules.md lines 26-66). Supported file types are .exe, .msi and .ps1 (lines 21-24). Except for Elevate as current user, EPM elevates through a virtual account that is separate from the user's profile (line 39).",
+    "whenToUse": [
+      "You are choosing how a given approved app should elevate and want to compare the five types.",
+      "You want a record of why users elevate: use User confirmed with Business justification, or set the same on the default elevation response.",
+      "Not for: deciding which apps may run at all. [Advice, not in source] That is App Control for Business, which the other EPM record says EPM complements; the EPM pages read for this record do not mention it."
+    ],
+    "alternatives": [
+      {
+        "name": "Support approved",
+        "useWhen": "A person on your side should approve each request first. An administrator must approve the support-required elevation request before the file runs elevated (create-elevation-rules.md line 42)."
+      },
+      {
+        "name": "Deny",
+        "useWhen": "You want to block elevation of an identified file, for example a shell or script engine that a broad rule would otherwise cover (line 41)."
+      }
+    ],
+    "steps": [
+      "Create the elevation settings policy first so EPM is on for the device (create-elevation-rules.md line 10). Then create the elevation rules policy (up to 100 rules per policy, create-elevation-rules.md line 13). Policies are created under Endpoint security, Endpoint Privilege Management, Policies, Create Policy (manage-elevation-settings.md line 66).",
+      "For each rule, identify the file by file name (optional extra conditions) or certificate, then validate it with a file hash, certificate or file properties (create-elevation-rules.md lines 28-37).",
+      "Choose the elevation type. The default is User confirmed (line 39). Deny blocks elevation (line 41). Support approved needs an administrator to approve each request (line 42). User confirmed always shows a confirmation prompt (line 43). Elevate as current user runs as the signed in user and needs their credentials (line 44). Automatic elevates with no prompt (line 56).",
+      "For User confirmed, choose the validation: Windows authentication, Business justification, or both. The page says the confirmation can only be configured to require authentication, a business justification (visible in reporting), or both (create-elevation-rules.md line 43).",
+      "Choose the child process behavior: Require rule to elevate, Deny all, or Allow child processes to run elevated (lines 58-66).",
+      "Set the default elevation response in the elevation settings policy for files with no rule. Options are Deny all requests, Require support approval and Require user confirmation, and the last one offers the same Business justification and Windows authentication choices (manage-elevation-settings.md lines 79-85)."
+    ],
+    "prerequisites": [
+      "An elevation settings policy that enables EPM must reach the device, or rules do nothing (create-elevation-rules.md line 10).",
+      "The EPM licence and the supported Windows builds. The EPM overview record lists both (not re-read for this record).",
+      "To see justification text, the Reporting scope must include collection of endpoint elevations (manage-elevation-settings.md lines 84 and 91-92)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Automatic elevation is invisible to the user and applies at every launch of that file, so the page recommends using it sparingly and only for trusted, business critical files (create-elevation-rules.md lines 56 and 76)."
+      },
+      {
+        "text": "User confirmed as the default response lets every file with no rule elevate, with at most a justification or a sign in. The page says to use Deny all requests or Require support approval if you do not need those prompts (manage-elevation-settings.md lines 44-45)."
+      },
+      {
+        "text": "Business justification is free text with no required format. It is saved and can be reviewed in logs only if the reporting scope includes endpoint elevations (manage-elevation-settings.md line 84). [Inference] With reporting set to Diagnostic data only, the justification text would not be available to review. Not yet known: whether justifications for default response elevations are kept under Diagnostic data and managed elevations only (manage-elevation-settings.md line 96 says that scope drops unmanaged files)."
+      },
+      {
+        "text": "Elevate as current user gives up the virtual account isolation. The page says to use it only when virtual account elevation breaks an app, to limit the rule to trusted binaries and paths, and to prefer a virtual account method when compatibility is not an issue (create-elevation-rules.md lines 44-54)."
+      },
+      {
+        "text": "If no validation option is ticked on a user confirmed prompt, the user only has to select continue (manage-elevation-settings.md line 42, for the default response). [Inference] The same is probably true for a User confirmed rule, since the page says rules offer the same validation options (line 35), but the rules page does not state it."
+      },
+      {
+        "text": "Allow child processes to run elevated skips rule evaluation for the child, including deny rules, so a child can run elevated even if an explicit deny rule exists for it (create-elevation-rules.md line 64)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-intune-endpoint-privilege-management",
+    "knowledge/overview-intune-epm-roles-permissions-and-who-gets-notified",
+    "knowledge/intune-epm-default-elevation-response-user-confirmation-allows-every-file",
+    "knowledge/intune-epm-support-approved-24-hour-window-no-admin-alert-no-denial-notice"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/epm/create-elevation-rules.md",
+      "lines": "10-76",
+      "url": "https://learn.microsoft.com/intune/epm/create-elevation-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/epm/manage-elevation-settings.md",
+      "lines": "28-97",
+      "url": "https://learn.microsoft.com/intune/epm/manage-elevation-settings",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "MD-102 round 3 gaps thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

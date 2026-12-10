@@ -1,0 +1,184 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-android-enrollment-minimum-os-profile-groups-and-restrictions",
+  "kind": "overview",
+  "title": "Android enterprise enrollment details: minimum OS per mode, enrollment profile dynamic groups, and what enrollment restrictions can and cannot do on Android",
+  "services": [
+    "intune"
+  ],
+  "claim": "Detail facts for Android Enterprise enrollment in Intune. Minimum Android version in the setup articles: fully managed 10.0 or later, dedicated devices 8.0 or later, corporate-owned work profile 8.0 and above, and all three need a build with Google Mobile Services connectivity. To group devices by enrollment profile, make a dynamic device group on the property enrollmentProfileName; you cannot use dynamic groups with the default enrollment profile (Default Fully Managed Profile). For enrollment restrictions on Android: the device manufacturer restriction is Android only, OS version restrictions on Android only work for devices enrolled through the Company Portal, assignment filters cannot be used with Android enrollment restrictions (one page says platform restrictions use filters in general, so treat the Android limit as the specific rule), dedicated devices get the default policy because they are not user-driven, and device limits can be set from 1 to 15.",
+  "caveat": "Based on the frozen memdocs copy (pin memdocs-4b5429df, read 2026-12-09), not tested in a tenant, not read live. Not yet known: current minimum Android versions after the snapshot. One frozen page says platform restrictions use assignment filters while another says filters cannot be used with Android (see docsDisagree).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "memdocs fork commit 4b5429d (pin memdocs-4b5429df, frozen copy read 2026-12-09)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-10 on the owner's PC (sentence comparison, not a full read): live ms.date setup-fully-managed 2026-11-12 (frozen 2026-05-19), setup-dedicated 2026-11-05 (frozen 2025-05-08), setup-corporate-work-profile 2026-11-12 (frozen 2025-05-08), restrictions 2026-11-09 (frozen 2025-12-04), create-platform-restrictions 2026-11-11 (frozen 2024-07-01), filters ref-supported-workloads 2026-09-17, android-device-administrator-support include 2026-11-09. Differences read are wording only: the device administrator sentence is now shortened to say it is no longer available for devices with Google Mobile Services (the record's history note agrees), and a Google developer docs link lost its label. 2 frozen sentences with no close live match are table icons (the platform restrictions row of the filters table), which the comparison cannot see, so that row is not confirmed live. Android minimum OS versions: the sentences about them matched but the live text was not read in plain text."
+      }
+    },
+    "docsDisagree": [
+      "Assignment filters on platform restrictions. restrictions.md line 77 says device platform enrollment restrictions use assignment filters, and create-platform-restrictions.md line 157 says filters cannot be used with Android enrollment restrictions. A third page agrees with the second: the assignment filter workload list marks Enrollment device platform restrictions as not supported for Android Enterprise (ref-supported-workloads.md line 214) and Android device administrator (line 256), and as supported for Windows, iOS/iPadOS and macOS. So filters apply to the other platforms and not to Android; restrictions.md line 77 is the general statement."
+    ],
+    "whatItIs": "A set of lookup facts for the three Android Enterprise company-owned modes. Fully managed devices must run Android 10.0 and later (setup-fully-managed.md line 43). Dedicated devices must run Android 8.0 or later (setup-dedicated.md line 44). Corporate-owned work profile devices must run Android 8.0 and above (setup-corporate-work-profile.md line 44). All three need an Android build with Google Mobile Services connectivity, and GMS available and reachable (fully managed lines 44-45; dedicated line 45; corporate-owned work profile line 45). The corporate-owned work profile page adds that the afw#setup and NFC enrollment methods are only supported on devices running Android 8-10 and are not available on Android 11 (setup-corporate-work-profile.md line 81).",
+    "whenToUse": [
+      "You are asked the minimum Android version for a company-owned mode: fully managed 10, dedicated 8, corporate-owned work profile 8 (the three lines above).",
+      "You want conditional access or licensing tied to the group of devices enrolled with one profile: make a dynamic device group on enrollmentProfileName (setup-fully-managed.md lines 150-165).",
+      "You are asked what enrollment restrictions do on Android: see the steps below (restrictions.md lines 48-95 and 147-160)."
+    ],
+    "alternatives": [
+      {
+        "name": "Assignment filters instead of a dynamic group",
+        "useWhen": "You only want to target Intune policies and apps to devices with certain properties. The page says filters evaluate at check-in and do not depend on group membership processing; a dynamic enrollmentProfileName group is for cross-workload needs such as Conditional Access or group-based licensing (setup-fully-managed.md line 153)."
+      }
+    ],
+    "steps": [
+      "Create the enrollment profile and note its name, because the dynamic group needs it (setup-fully-managed.md line 85; setup-corporate-work-profile.md line 97).",
+      "Create the dynamic group: Group type Security, Membership type Dynamic Device, rule Property enrollmentProfileName, Operator Equals, Value the profile name (setup-fully-managed.md lines 156-163; the same property is used for dedicated at setup-dedicated.md line 170 and corporate-owned work profile at setup-corporate-work-profile.md line 198).",
+      "Do not expect the default profile to work: you cannot use dynamic groups with the default enrollment profile, which Intune generates automatically and names Default Fully Managed Profile (setup-fully-managed.md lines 75 and 165). [Inference] The likely reason is that a rule needs a profile name you chose; the page states the limit and not the reason.",
+      "Enrollment restrictions on Android: Device platform lets you allow or block Android Enterprise work profile enrollment (personally owned, BYOD) and Android device administrator enrollment (restrictions.md lines 62-70). History: Android device administrator management is deprecated and no longer available for devices with access to Google Mobile Services; help stays for some Android 15 and earlier devices without GMS (includes/android-device-administrator-support.md line 9, include dated 12/31/2024, shown on the page at restrictions.md line 63). OS version min and max apply to Android device administrator and Android Enterprise personally-owned work profile, and only for devices enrolled through the Intune Company Portal (restrictions.md lines 80-88). Device manufacturer is a block list and applies to Android devices only (restrictions.md line 93). Device limits are set from 1 to 15 (restrictions.md line 58).",
+      "Remember that restrictions apply to user-driven enrollments only. Android Enterprise corporate-owned dedicated devices, along with Autopilot self-deploying, bulk enrollment, co-managed, userless Apple ADE, Azure Virtual Desktop and Windows 365, get the default policy (restrictions.md lines 147-157)."
+    ],
+    "prerequisites": [
+      "Devices need a distribution of Android with Google Mobile Services connectivity, and support for Android Enterprise (setup-dedicated.md lines 44-46; setup-corporate-work-profile.md lines 44-46).",
+      "For fully managed, the page lists three requirements: Android OS version 10.0 and later, an Android build with Google Mobile Services connectivity, and Google Mobile Services available and reachable (setup-fully-managed.md lines 43-45). It says there is no restriction on device manufacturer if those three are met, and separately tells you to make sure Android Enterprise is supported on the devices (line 47)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Android version limits only work through the Company Portal. Devices enrolled by other routes ignore the OS version restriction (restrictions.md line 88).",
+        "record": "knowledge/intune-osversion-enrollment-restrictions-min-max-limit-who-can-enroll"
+      },
+      {
+        "text": "Assignment filters cannot be used with Android enrollment restrictions (create-platform-restrictions.md line 157). [Inference] Assign Android restrictions to groups rather than filters; the page states the limit and not this advice.",
+        "record": "knowledge/intune-android-personally-owned-block-setting-unreliable-use-group-restriction"
+      },
+      {
+        "text": "The default fully managed profile cannot be used with dynamic groups (setup-fully-managed.md line 165). Create your own profile when you need group membership."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-osversion-enrollment-restrictions-min-max-limit-who-can-enroll",
+    "knowledge/intune-android-personally-owned-block-setting-unreliable-use-group-restriction"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/android/setup-fully-managed.md",
+      "lines": "40-47",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/android/setup-fully-managed",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/android/setup-fully-managed.md",
+      "lines": "75-85",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/android/setup-fully-managed",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/android/setup-fully-managed.md",
+      "lines": "148-165",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/android/setup-fully-managed",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/android/setup-dedicated.md",
+      "lines": "40-46",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/android/setup-dedicated",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/android/setup-dedicated.md",
+      "lines": "168-171",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/android/setup-dedicated",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/android/setup-corporate-work-profile.md",
+      "lines": "40-46",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/android/setup-corporate-work-profile",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/android/setup-corporate-work-profile.md",
+      "lines": "81-81",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/android/setup-corporate-work-profile",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/android/setup-corporate-work-profile.md",
+      "lines": "97-97",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/android/setup-corporate-work-profile",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/android/setup-corporate-work-profile.md",
+      "lines": "195-199",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/android/setup-corporate-work-profile",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/restrictions.md",
+      "lines": "48-95",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/restrictions",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/restrictions.md",
+      "lines": "147-160",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/restrictions",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/filters/ref-supported-workloads.md",
+      "lines": "214-214",
+      "url": "https://learn.microsoft.com/intune/fundamentals/filters/ref-supported-workloads",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/filters/ref-supported-workloads.md",
+      "lines": "256-256",
+      "url": "https://learn.microsoft.com/intune/fundamentals/filters/ref-supported-workloads",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/includes/android-device-administrator-support.md",
+      "lines": "9-9",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/restrictions",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/create-platform-restrictions.md",
+      "lines": "155-157",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/create-platform-restrictions",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Depth pass MD-102 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

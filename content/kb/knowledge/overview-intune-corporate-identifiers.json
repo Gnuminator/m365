@@ -1,0 +1,151 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-corporate-identifiers",
+  "kind": "overview",
+  "title": "Corporate device identifiers in Intune: mark devices as corporate-owned at enrollment",
+  "services": [
+    "intune"
+  ],
+  "claim": "Corporate identifiers are a list you upload to Intune (IMEI, serial number, or for Windows the manufacturer, model and serial number together) so that a device with a matching identifier is marked corporate-owned when it enrolls. You do not need them everywhere: many enrollment routes already give corporate status (Autopilot, device enrollment manager accounts, Apple automated enrollment, Android Enterprise corporate modes and others). They matter most when you block personal device enrollment, because for Windows the identifiers then decide which Entra-joined devices count as corporate. For Windows they only apply at the moment of enrollment.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; the page date in the copy is 04/11/2025, so older than most pages), not tested in a tenant. The page's build numbers and Android version limits may have moved. Not yet known: how the page treats Windows 10 now that it is out of support.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 18 frozen sentences differed, 2 with no close live match; the differences read were wording changes, no changed claim found, the unmatched sentences were not read in plain text. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Entra join and ownership: the intro says Intune marks devices that register with Microsoft Entra as personal (line 31). The Windows table says automatic MDM enrollment with Entra join is Corporate without corporate identifiers, 'but will be blocked by personal enrollment restriction' (lines 158-161), and line 167 says Entra domain joined devices are corporate at enrollment if no Windows identifiers exist. The page does not reconcile these. Not yet known which describes a given device; read the table for Windows.",
+      "Windows 10: the page lists Windows 10 22H2 builds as supported (lines 99, 132, 263-265) while an included note says Windows 10 reached end of support on October 14, 2025 and is only an allowed version in Intune (line 67, windows-10-support.md line 6). Both are in the copy; Windows 10 is labelled out of support here."
+    ],
+    "whatItIs": "A pre-uploaded list of device identifiers that tells Intune 'these devices belong to the company'. A corporate-owned device lets Intune collect more information, such as the full phone number and app inventory (line 11). A device that enrolls without a matching identifier and without an automatic corporate route is marked personal (lines 31 and 86).",
+    "whenToUse": [
+      "You block personal device enrollment and want Windows devices (or BYOD-type enrollments) to be allowed only when they are on your list.",
+      "You enroll Android or iPhone/iPad devices that do not use a corporate route and want them marked corporate (the page recommends serial numbers for iOS/iPadOS when possible, line 100).",
+      "Not for: Windows Autopilot, device enrollment manager accounts, Apple Configurator or automated enrollment, Knox Mobile Enrollment, Android Enterprise corporate modes and others, which the page says Intune already marks corporate (lines 13-29).",
+      "Not for Apple user enrollment with Company Portal or account driven user enrollment: they are not currently supported because the MDM does not see the serial number, IMEI or UDID (line 277)."
+    ],
+    "alternatives": [
+      {
+        "name": "Change device ownership by hand (device properties)",
+        "useWhen": "You need to fix single devices after enrollment. Windows identifiers do not change ownership after enrollment (lines 130-131, 149 and 238-245)."
+      },
+      {
+        "name": "Device association (Autopilot device preparation)",
+        "useWhen": "You use device preparation. The Autopilot device preparation tutorial says to use either corporate identifiers or device association for each device, not both (autopilot/device-preparation/tutorial/user-driven/entra-join-workflow.md line 79)."
+      }
+    ],
+    "steps": [
+      "Decide the identifier type. One type per CSV file: IMEI, serial number, or (Windows only) manufacturer, model and serial number (lines 86-90 and 110-111).",
+      "Create a CSV file without headers, up to 5,000 rows or 5 MB. For Android and iOS/iPadOS: one IMEI or serial per line, optional device details after a comma (128 characters, admin use only), no periods in serial numbers. For Windows: manufacturer,model,serial per line, with no device details (lines 107-140 and 275).",
+      "In the Intune admin center go to Devices > Enrollment > Corporate device identifiers tab > Add > Upload CSV file, select the identifier type, pick the file and wait for validation, then Add (lines 181-195). For Android and iOS you can also enter identifiers manually; this is not available for Windows (lines 175 and 200-215).",
+      "If a duplicate pop-up appears, choose which identifiers to overwrite (lines 197-198).",
+      "Watch the status of imported devices: Enrolled, Not contacted, Not applicable, Failed (lines 222-227).",
+      "To block personal devices, create an enrollment platform restriction for personal devices. Failures then show under Devices > Enrollment failures with the reason Enrollment restriction not met (lines 253-257)."
+    ],
+    "prerequisites": [
+      "Platforms: Android, iOS/iPadOS and Windows (lines 42-46). macOS supports serial numbers in the table (line 101).",
+      "Role: Policy and Profile Manager (Intune built-in) or Intune Administrator (Entra built-in); a custom role with corporate device identifier permissions also works (lines 58-82).",
+      "Windows: Windows 11 22H2 or 23H2 with build 22621.3374 or 22631.3374 or later; Windows 10 22H2 with build 19045.4598 or later (labelled out of support). Earlier builds show model and manufacturer as Unknown (lines 98-99 and 263-271).",
+      "Android serial numbers are not guaranteed unique or present; the page says to check with your supplier (line 126). IMEI and serial support for Android device administrator is Android 9 and earlier; for personally owned work profile it is Android 11 and earlier (lines 102-103)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Windows identifiers apply only at enrollment time. A device enrolled with Add Work Account is treated as corporate for the restriction check, but then shows as personal in the admin center (lines 130-131 and 261)."
+      },
+      {
+        "text": "When Windows identifiers exist, devices that match all three values are corporate and all other enrolling devices in the tenant are marked personal at enrollment, unless a corporate route applies (line 142 and table lines 151-165)."
+      },
+      {
+        "text": "Autopilot device preparation needs corporate identifiers only if enrollment restrictions block personal devices (overview.md line 136 of the device preparation pages).",
+        "record": "knowledge/autopilot-device-prep-corporate-identifiers-only-with-enrollment-restrictions"
+      },
+      {
+        "text": "Changing ownership from corporate to personal makes Intune delete app information collected from the device within seven days, and the phone number; changing personal to corporate on iOS/iPadOS or Android sends a push notification to the user through Company Portal (lines 249-251)."
+      },
+      {
+        "text": "Deleting a corporate identifier for an enrolled device does not change the device's ownership (line 236)."
+      },
+      {
+        "text": "You can upload up to 10 CSV files for Windows identifiers. For more, use PowerShell or the Graph API (line 273)."
+      },
+      {
+        "text": "Android and iOS/iPadOS devices can have more than one IMEI, but Intune reads and records only one IMEI per enrolled device. If you import an IMEI that differs from the one Intune already recorded, Intune marks the device as personal. If you import several IMEIs for the same device, the ones Intune has not inventoried show an enrollment status of unknown (line 124). [Advice, not in source] When a dual-SIM phone shows as personal or unknown, compare the IMEI Intune recorded with the one you uploaded before you retry."
+      },
+      {
+        "text": "[Advice, not in source] Upload the identifiers before you hand out devices, and test one device first, because with a personal block in place a wrong serial number or model spelling stops that device from enrolling (inference from lines 142, 253-257)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/autopilot-device-prep-corporate-identifiers-only-with-enrollment-restrictions",
+    "knowledge/overview-intune-enrollment-restrictions"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/add-corporate-identifiers.md",
+      "lines": "9-31",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/add-corporate-identifiers",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/add-corporate-identifiers.md",
+      "lines": "33-105",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/add-corporate-identifiers",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/add-corporate-identifiers.md",
+      "lines": "107-171",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/add-corporate-identifiers",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/add-corporate-identifiers.md",
+      "lines": "173-277",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/add-corporate-identifiers",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/includes/windows-10-support.md",
+      "lines": "6-6",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/add-corporate-identifiers",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/device-preparation/overview.md",
+      "lines": "132-140",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/device-preparation/tutorial/user-driven/entra-join-workflow.md",
+      "lines": "77-88",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/tutorial/user-driven/entra-join-workflow",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune overview batch 7 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-10"
+}

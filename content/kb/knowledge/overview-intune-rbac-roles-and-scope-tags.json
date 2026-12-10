@@ -1,0 +1,128 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-rbac-roles-and-scope-tags",
+  "kind": "overview",
+  "title": "Intune roles, role assignments and scope tags: who can do what to which objects",
+  "services": [
+    "intune",
+    "entra"
+  ],
+  "claim": "Intune RBAC answers three separate questions. A role says what an admin may do (permissions). Scope (Groups) says which users and devices the admin may act on. Scope tags say which Intune objects (profiles, apps, policies, devices) the admin can see. A role assignment ties together an admin group, a role, scope groups and scope tags. Admins with no scope tag effectively see everything their permissions allow, and Entra roles such as Intune Administrator ignore Intune scope tags completely.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. The docs describe a March 2026 opt-in public preview called Scoped permissions that changes how several role assignments combine; it may be the default by now. Not yet known: whether it became the default after the snapshot.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Done 2026-12-08 on the owner's PC (script verdict unchanged): every cited sentence was found on the live page and the ms.date of the cited pages is unchanged. Sentence comparison, not a read of the whole page."
+      }
+    },
+    "docsDisagree": [
+      "The role-based access control overview mentions unlicensed admins from June 2021 (accounts created before that still need a licence), while the licensing page says tenants created after July 2021 have it by default and older tenants must enable it. Not yet known which is current."
+    ],
+    "whatItIs": "Intune role-based access control is an extension of Microsoft Entra RBAC. A role is a set of permissions. Intune ships built-in roles (for example Application Manager, Endpoint Security Manager, Help Desk Operator, Intune Role Administrator, Policy and Profile Manager, Read Only Operator, School Administrator) and you can create custom roles. A role assignment has four parts: the admin groups (who), the role (what they may do), Scope (Groups) (which users and devices they may act on) and Scope (Tags) (which objects they can see). A default scope tag is added automatically to every untagged object that supports tags.",
+    "whenToUse": [
+      "You want a help desk to see and act only on devices at one site, or one team to manage only its own profiles and apps: use a role assignment with scope groups and a scope tag (the docs' example is a Seattle admin group).",
+      "You want to give an admin less than full admin rights: use a built-in role, or a custom role if no built-in one fits.",
+      "You need to hand out admin work without handing out Global Administrator or Intune Administrator for daily use."
+    ],
+    "alternatives": [
+      {
+        "name": "Entra roles with Intune access (Global Administrator, Intune Administrator)",
+        "useWhen": "Initial setup and rare high-level tasks. Intune scope tags do not limit them. Creating, updating or deleting scope tags itself needs the Intune Administrator Entra role."
+      }
+    ],
+    "steps": [
+      "Make sure the admin groups exist and their membership is right: every member of a group assigned a role gets that role's permissions.",
+      "Create the scope tag: Tenant administration, Roles, Scope (Tags), Create. Give a name, optionally assign groups of devices to the tag on the Assignments page, then create.",
+      "Assign the role: Tenant administration, Roles, All roles, pick the role, Assignments, Assign. Fill Basics, Admin Groups, Scope (Groups), Scope (Tags), then Review and create.",
+      "Add the scope tag to the objects the admins should see (usually under Properties, Scope (Tags), Edit). An object keeps at least one tag once the admin has tags.",
+      "[Advice, not in source] Test with a real account from the admin group before relying on it: open the profile, app and device lists and try one action outside the scope."
+    ],
+    "prerequisites": [
+      "To assign roles you need the Intune Role Administrator built-in role (least privileged) or a custom role with Roles (Assign, Create, Delete, Read, Update) and Organization (Read).",
+      "Admins normally need no Intune licence if the tenant allows unlicensed admins, but the docs limit that: accounts created before June 2021 and admins who only reach the role through a nested group still need a licence.",
+      "A maximum of 100 scope tags can be assigned to one role or one object."
+    ],
+    "pitfalls": [
+      {
+        "text": "Several role assignments with different scope tags can merge into broader access. With the default behavior, a read-only assignment for one tag and a full-rights assignment for another, in the same permission category, give full rights under both tags. The Scoped permissions preview and a Permissions Assessment Report exist to deal with this.",
+        "record": "knowledge/intune-rbac-multiple-role-assignments-merge-permissions-and-scope-tags"
+      },
+      {
+        "text": "All users and All devices are Intune virtual groups, not Entra groups. They cannot be used as parents of Entra groups in Scope (Groups), so add the Entra groups separately.",
+        "record": "knowledge/intune-rbac-all-users-all-devices-are-virtual-groups-add-entra-groups-separately"
+      },
+      {
+        "text": "An exclude group used in an assignment must sit inside one of the role's scope groups or be listed there on its own, or the admin cannot target it. Avoid scoping to All users.",
+        "record": "knowledge/intune-rbac-exclude-groups-must-be-in-scope-groups-and-avoid-all-users"
+      },
+      {
+        "text": "Help Desk Operator can wipe and retire devices and, per the linked record, read FileVault keys, so it is not a harmless role.",
+        "record": "knowledge/intune-rbac-help-desk-operator-can-wipe-retire-and-read-recovery-keys"
+      },
+      {
+        "text": "Built-in roles cannot be edited, and the Intune Role Administrator is the one that assigns roles. Create a custom role if you need a variant.",
+        "record": "knowledge/intune-rbac-built-in-roles-not-editable-role-admin-sole-assigner"
+      },
+      {
+        "text": "Global Administrator and Intune Administrator are not for daily use, and Intune scope tags do not restrict them.",
+        "record": "knowledge/intune-rbac-global-admin-and-intune-admin-not-for-daily-use-pim-timing"
+      },
+      {
+        "text": "Some objects do not support scope tags: Corp Device Identifiers, Windows Autopilot Devices, Device compliance locations and Jamf devices. VPP apps and books inherit the tag of their VPP token."
+      },
+      {
+        "text": "If a tag option is missing on a policy page, create at least one custom scope tag in addition to the default one; some policy types hide the page otherwise."
+      },
+      {
+        "text": "An admin with no scope tags on their assignment sees all objects their permissions allow. Auto-assigned tags overwrite manually assigned ones on a device."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-rbac-multiple-role-assignments-merge-permissions-and-scope-tags",
+    "knowledge/intune-rbac-all-users-all-devices-are-virtual-groups-add-entra-groups-separately",
+    "knowledge/intune-rbac-exclude-groups-must-be-in-scope-groups-and-avoid-all-users",
+    "knowledge/intune-rbac-help-desk-operator-can-wipe-retire-and-read-recovery-keys",
+    "knowledge/intune-rbac-built-in-roles-not-editable-role-admin-sole-assigner",
+    "knowledge/intune-rbac-global-admin-and-intune-admin-not-for-daily-use-pim-timing"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/role-based-access-control/overview.md",
+      "lines": "13-56",
+      "url": "https://learn.microsoft.com/intune/fundamentals/role-based-access-control/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/role-based-access-control/scope-tags.md",
+      "lines": "11-110",
+      "url": "https://learn.microsoft.com/intune/fundamentals/role-based-access-control/scope-tags",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/role-based-access-control/assign-role.md",
+      "lines": "12-82",
+      "url": "https://learn.microsoft.com/intune/fundamentals/role-based-access-control/assign-role",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Trial overview records thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

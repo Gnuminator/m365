@@ -1,0 +1,123 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-enrollment-time-grouping-join-a-group-at-enrollment",
+  "kind": "overview",
+  "title": "Intune enrollment time grouping: put devices in a Microsoft Entra security group during enrollment so apps and policies arrive faster",
+  "services": [
+    "intune"
+  ],
+  "claim": "With enrollment time grouping you add one static Microsoft Entra security group to an enrollment policy, so devices become members during enrollment instead of afterward, and you assign required apps and policies to that group (setup-time-grouping.md lines 14 and 134). Without it, devices are grouped by inventory properties and group tags and it can take up to 8 hours after enrollment for devices to receive all apps and policies (line 16). It is supported on Android Enterprise (fully managed, corporate-owned work profile and dedicated), tvOS, visionOS, macOS, iOS/iPadOS and Windows 11, through Apple automated device enrollment, Windows Autopilot device preparation and Android Enterprise enrollment (lines 29 to 59). The group must be static and have the Intune Provisioning Client (AppId f1346770-5b25-470b-88bd-d5744ab7952c) as an owner (lines 90 and 118 to 122). It only affects new enrollments, not devices already enrolled (line 132).",
+  "caveat": "Based on a frozen docs copy (Sep 2026). The page is dated 06/24/2026. Not tested in a tenant. The page lists macOS and iOS/iPadOS in the platforms but its step list names Windows, Android Enterprise, tvOS and visionOS policy pages and the Apple pages (lines 138 to 150), so which exact Apple policy types support it, and whether the platform list matches the steps, is Not yet known beyond what the Apple setup pages say. This record has not been checked on the live page.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-09). Page date: setup-time-grouping.md 06/24/2026.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not yet done. Cloud threads cannot reach learn.microsoft.com."
+      }
+    },
+    "docsDisagree": [
+      "The platform list includes macOS and iOS/iPadOS (lines 34 to 35) and the method list names Apple automated device enrollment for both (lines 50 to 51), but the policy links in step 2 name only tvOS and visionOS for Apple (lines 148 to 150). The Apple automated enrollment setup pages for iOS and tvOS also mention it (tutorial-automated-ios.md line 75; setup-automated-tv-os.md line 79). Not a real conflict, only incomplete links on the page."
+    ],
+    "whatItIs": "A setting in the enrollment policy that names the Entra security group the device joins at enrollment. Because Intune then knows in advance which group the device will belong to, it can deliver the apps and policies assigned to that group right at enrollment, reducing post-enrollment latency (line 14). The group maps directly to one enrollment policy (setup-automated-tv-os.md line 79).",
+    "whenToUse": [
+      "You deploy many devices (shared inventory, Autopilot device preparation, Apple automated enrollment, Android dedicated) and want them ready when the user lands on the home screen (line 159).",
+      "You want to keep using device groups for targeting, as the troubleshooting page suggests when it lists options for group-based enrollment targeting (troubleshoot-device-profiles.md line 173).",
+      "Not for devices that are already enrolled, and not with the staging token (lines 132 and 153)."
+    ],
+    "alternatives": [
+      {
+        "name": "Dynamic device groups on inventory properties or group tags",
+        "useWhen": "You accept the delay. This is the default behavior and devices can take up to 8 hours to get everything (line 16)."
+      }
+    ],
+    "steps": [
+      "Create a static Microsoft Entra security group (Membership type Assigned, Entra roles cannot be assigned: No) and add the Intune Provisioning Client service principal as owner. In some tenants it is named Intune Autopilot ConfidentialClient, and the AppId must be f1346770-5b25-470b-88bd-d5744ab7952c (lines 88 to 122).",
+      "Make sure the group is a scope group for the admin's role, so it shows up when the policy is created (lines 79 and 134).",
+      "In Devices, Device onboarding, Enrollment, create or edit the enrollment policy for the platform and select the group on the Device group tab. One static group per enrollment policy (lines 134 to 150).",
+      "Assign required apps and policy configuration to that group.",
+      "Enroll devices. They join the group during enrollment and start receiving apps and policies (lines 157 to 159).",
+      "Monitor Devices, Monitor, Enrollment time grouping failures (line 165)."
+    ],
+    "prerequisites": [
+      "A supported platform and enrollment method (lines 29 to 59).",
+      "Permissions to create the policy plus the enrollment time device membership assignment permission, found in custom roles under Enrollment programs (or the Android Enterprise variant) for tvOS, visionOS, Autopilot device preparation and Android (lines 73 to 75).",
+      "To add the Intune first-party app as group owner you must be a Microsoft Entra Group Administrator, hold microsoft.directory/groups/owners/update, or be an existing owner (line 77).",
+      "Not available for Apple automated enrollment policies in some sovereign clouds, including Azure operated by 21Vianet and Azure Government (line 12)."
+    ],
+    "pitfalls": [
+      {
+        "text": "The group must be static, with the Intune Provisioning Client as owner. The page says to create a static group and one static group per policy (lines 90 and 134). [Inference] A dynamic group is not an option; the page does not say what happens if you try one."
+      },
+      {
+        "text": "It applies only to new enrollments. Changes to the group setting in the policy do not apply to devices already enrolled with that policy (lines 132 and 155)."
+      },
+      {
+        "text": "Removing a device from the group makes Intune reevaluate its configuration and force a check-in to get the new configuration (lines 155 and 161)."
+      },
+      {
+        "text": "Not supported with the staging token. Use the corporate-owned fully managed (default) token or the corporate-owned work profile (default) token (line 153)."
+      },
+      {
+        "text": "If a device fails to join the group during enrollment, configuration might change or be removed after enrollment. The Enrollment time grouping failures report shows only failures, takes up to 20 minutes to update and needs the Microsoft.Intune/ManagedDevices/Read permission, so monitor it (lines 163 to 176)."
+      },
+      {
+        "text": "Known issue for Apple automated enrollment in the new policy experience: when you edit an existing policy the Remove option for the group is missing. Workarounds are to delete and recreate the policy or call the Graph clearEnrollmentTimeDeviceMembershipTarget action (lines 180 to 193)."
+      },
+      {
+        "text": "Only groups that your role's scope group authorizes show in the policy, so scope groups and group tags must be assigned to the roles (line 134)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-autopilot-device-preparation-setup-groups-apps-and-scripts",
+    "knowledge/overview-intune-android-dedicated-devices-and-managed-home-screen",
+    "knowledge/overview-intune-reports-and-troubleshooting-basics",
+    "knowledge/overview-intune-apple-enrollment-methods-ade-configurator-byod",
+    "knowledge/overview-intune-rbac-roles-and-scope-tags"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/setup-time-grouping.md",
+      "lines": "9-193",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/setup-time-grouping",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/apple/tutorial-automated-ios.md",
+      "lines": "75-79",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/apple/tutorial-automated-ios",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/apple/setup-automated-tv-os.md",
+      "lines": "79-83",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/apple/setup-automated-tv-os",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/troubleshoot-device-profiles.md",
+      "lines": "173-173",
+      "url": "https://learn.microsoft.com/intune/device-configuration/troubleshoot-device-profiles",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "MD-102 checklist gaps thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

@@ -1,0 +1,145 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-compliance-policies-and-conditional-access",
+  "kind": "overview",
+  "title": "Intune compliance policies and how Conditional Access uses them",
+  "services": [
+    "intune",
+    "entra"
+  ],
+  "claim": "A compliance policy is a set of rules a managed device must meet (for example a minimum OS version, not jailbroken, a threat level). Intune evaluates each device and reports compliant or noncompliant to Microsoft Entra ID. A Conditional Access policy in Entra can then require a compliant device before it grants access to apps. Compliance on its own does not deny access to apps; that block comes from Conditional Access, which needs Entra ID P1 or P2. Compliance policies can also take actions on a noncompliant device, such as emailing the user or remotely locking it. One tenant-wide setting matters a lot: devices with no compliance policy assigned count as compliant by default, so change it to Not compliant if you rely on Conditional Access.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. Platform lists and settings change often. Not yet known: current wording on the portal after Sep 2026.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Done 2026-12-08 on the owner's PC (script verdict unchanged): every cited sentence was found on the live page and the ms.date of the cited pages is unchanged. Sentence comparison, not a read of the whole page."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read."
+    ],
+    "whatItIs": "Two parts. Compliance policy settings are tenant-wide (what to do with devices that have no policy, and how long a compliance report stays valid). Device compliance policies are per-platform rule sets you assign to groups, with actions for noncompliance.",
+    "whenToUse": [
+      "You want only healthy managed devices to reach company data: create compliance policies, then a Conditional Access policy that requires a compliant device.",
+      "You want to warn users before blocking: add actions for noncompliance such as an email, or a grace period, before marking the device noncompliant.",
+      "You need a rule Intune does not offer built in: use custom compliance settings (a discovery script plus a JSON rules file) on Windows, macOS or Linux."
+    ],
+    "alternatives": [
+      {
+        "name": "Configuration profile",
+        "useWhen": "You want to push a setting, not judge the device. Some compliance settings can override configuration profile settings, see the linked conflict record."
+      },
+      {
+        "name": "App-based Conditional Access with app protection policies",
+        "useWhen": "Devices are not enrolled; access is granted based on managed apps."
+      }
+    ],
+    "steps": [
+      "Tenant setting: Endpoint security, Device compliance, Compliance policy settings. Set 'Mark devices with no compliance policy assigned as' (default Compliant; Not compliant is the safer choice with Conditional Access) and the compliance status validity period (default 30 days, range 1 to 120).",
+      "Create a policy: Devices, Manage devices, Compliance, Create policy. Pick the platform (Android device administrator which is deprecated, Android Enterprise, AOSP, iOS/iPadOS, Linux, macOS, Windows 10 and later, Windows 8.1 and later, which is an old legacy platform).",
+      "Set a name, then the compliance settings. Optionally add custom compliance settings.",
+      "Actions for noncompliance: the default marks the device noncompliant; you can add actions such as email, remote lock or a retire list, and schedule them.",
+      "Add scope tags, then assign to groups (Linux policies are device groups only), then Create.",
+      "Then create the Conditional Access policy: Endpoint security, Conditional Access, Create new policy. Choose users and cloud apps, exclude an account so you are not locked out, and under Grant access select Require device to be marked as compliant, then under Enable policy select On, because a new policy defaults to Report-only (device-based-policies.md lines 103-108).",
+      "[Advice, from the docs tip] Test the Conditional Access policy on a small group first."
+    ],
+    "prerequisites": [
+      "An Intune subscription. For Conditional Access, Microsoft Entra ID P1 or P2.",
+      "To create the Conditional Access policy: the Security administrator or Conditional Access administrator Entra role.",
+      "Devices enrolled in Intune (compliance is evaluated for managed devices)."
+    ],
+    "pitfalls": [
+      {
+        "text": "With no policy assigned the default is Compliant, so Conditional Access lets such devices in until you change the setting.",
+        "record": "knowledge/intune-compliance-no-policy-assigned-default-is-compliant-change-it-for-ca"
+      },
+      {
+        "text": "If a device does not report within the validity period (default 30 days) it is treated as noncompliant.",
+        "record": "knowledge/intune-compliance-validity-period-default-30-days-range-1-to-120"
+      },
+      {
+        "text": "The default action marks noncompliant at 0 days; use the grace period lever if you want to warn first.",
+        "record": "knowledge/intune-compliance-default-action-marks-noncompliant-at-zero-days-grace-lever"
+      },
+      {
+        "text": "Compliance wins when a compliance policy and a configuration profile conflict.",
+        "record": "knowledge/intune-policy-conflicts-compliance-wins-configuration-conflicts-need-manual-fix"
+      },
+      {
+        "text": "Error beats noncompliant beats in grace period when several policies disagree.",
+        "record": "knowledge/intune-compliance-severity-order-error-beats-noncompliant-beats-in-grace-period"
+      },
+      {
+        "text": "Entra P1 is needed only for Conditional Access, not for compliance itself.",
+        "record": "knowledge/intune-compliance-entra-p1-needed-only-for-conditional-access-not-compliance"
+      },
+      {
+        "text": "A new Conditional Access policy is Report-only by default. [Inference] It logs what it would do but blocks nothing until you set Enable policy to On (device-based-policies.md line 108)."
+      },
+      {
+        "text": "Do not lock yourself out: with All cloud apps, exclude an admin account (device-based-policies.md, caution under step 4)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-compliance-no-policy-assigned-default-is-compliant-change-it-for-ca",
+    "knowledge/intune-compliance-validity-period-default-30-days-range-1-to-120",
+    "knowledge/intune-compliance-default-action-marks-noncompliant-at-zero-days-grace-lever",
+    "knowledge/intune-policy-conflicts-compliance-wins-configuration-conflicts-need-manual-fix",
+    "knowledge/intune-compliance-severity-order-error-beats-noncompliant-beats-in-grace-period",
+    "knowledge/intune-compliance-entra-p1-needed-only-for-conditional-access-not-compliance"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/compliance/overview.md",
+      "lines": "10-65",
+      "url": "https://learn.microsoft.com/intune/device-security/compliance/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/compliance/create-policy.md",
+      "lines": "23-40",
+      "url": "https://learn.microsoft.com/intune/device-security/compliance/create-policy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/compliance/create-policy.md",
+      "lines": "83-170",
+      "url": "https://learn.microsoft.com/intune/device-security/compliance/create-policy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/conditional-access-integration/overview.md",
+      "lines": "10-35",
+      "url": "https://learn.microsoft.com/intune/device-security/conditional-access-integration/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/conditional-access-integration/device-based-policies.md",
+      "lines": "10-110",
+      "url": "https://learn.microsoft.com/intune/device-security/conditional-access-integration/device-based-policies",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Trial overview records thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

@@ -1,0 +1,104 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-apple-trust-files-pem-csr-p7m-which-goes-to-apple",
+  "kind": "overview",
+  "title": "Apple trust files in Intune: the .pem, .csr and .p7m, which one goes to Apple and which one comes back",
+  "services": [
+    "intune"
+  ],
+  "claim": "Intune uses two separate trust links with Apple and each has its own files, which is why the two .pem files are easy to mix up. For the enrollment program token (ADE token) the Intune public key certificate (.pem) goes from Intune to Apple Business or Apple School Manager: you upload it to the MDM server entry you add there, then download the server token (.p7m) from Apple and upload that to Intune. For the Apple MDM push certificate the direction is the opposite: Intune gives you a certificate signing request (CSR), you upload the CSR to the Apple Push Certificates Portal, and Apple gives you a .pem file that you upload to Intune. The token lets Intune sync devices and enrollment policies from your Apple account. The push certificate lets Intune manage iOS/iPadOS and macOS devices at all. Both need renewing every year.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; setup-apple-token.md is dated 04/15/2026 and create-mdm-push-certificate.md 05/12/2025), not tested in a tenant. The token page names the Apple portal Apple Business, the push certificate page names the separate Apple Push Certificates Portal. Not yet known: whether the portal names or button labels in the live pages have changed since the copy, and the macOS token page was not read for this record. The live check has not been done for this record (cloud threads cannot reach learn.microsoft.com).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-09). Page dates: setup-apple-token.md 04/15/2026, create-mdm-push-certificate.md 05/12/2025.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-10 on the owner's PC (sentence comparison of the MDM push certificate page, not a full read): live ms.date 2026-11-04 (frozen 2025-05-12). The differences read are wording only: use the file to request a trust relationship certificate from the Apple Push Certificates Portal, use a company email address monitored by more than one person, the 30 day grace period after expiry, and renew with the same Apple account. 0 frozen sentences had no close live match. The live text was not read in plain text."
+      }
+    },
+    "docsDisagree": [
+      "None found in the two pages read. Small naming difference: the token page says to open the Apple mobile tab under Enrollment (setup-apple-token.md line 40), the push certificate page says the Apple tab (create-mdm-push-certificate.md line 27). Probably the same tab; the copy does not say."
+    ],
+    "whatItIs": "A map of which file travels in which direction between Intune and Apple. Enrollment program token (also called the automated device enrollment token): the trust relationship between Intune and Apple Business or Apple School Manager, which lets Intune sync device information, upload enrollment policies and assign devices to them (setup-apple-token.md lines 11-15). Apple MDM push certificate: required to manage iOS/iPadOS and macOS devices and to let them enroll through the Company Portal app or Apple bulk enrollment methods (create-mdm-push-certificate.md lines 11-14).",
+    "whenToUse": [
+      "You are setting up Apple management for the first time and need to know which file goes where.",
+      "You are renewing and find two similar .pem files in your downloads folder and need to know which one is which.",
+      "Not for: renewal click paths in full. The renewal record for the push certificate and the token covers those."
+    ],
+    "alternatives": [
+      {
+        "name": "The ADE token and supervised mode record",
+        "useWhen": "You want the full token setup, supervised mode and what supervision gives you."
+      },
+      {
+        "name": "The push certificate and token renewal record",
+        "useWhen": "You want renewal steps and what happens when a certificate lapses."
+      }
+    ],
+    "steps": [
+      "ADE token, step 1: in Intune go to Devices, Enrollment, the Apple mobile tab, Enrollment program tokens, Add. Select I agree, then download the Intune public key certificate. This saves an encryption key (.pem) file. Keep that browser tab open, because closing it invalidates the downloaded certificate and you must start over (setup-apple-token.md lines 39-47).",
+      "ADE token, step 2: in Apple Business open your account profile, Preferences, MDM server assignments, and add an MDM server. The name is only for your reference. Upload the public key (.pem) file from step 1 to that MDM server entry and save. Then download the server token (.p7m file) (setup-apple-token.md lines 64-68). The .pem therefore goes to the MDM server entry in Apple Business, and the .p7m is what comes back.",
+      "ADE token, steps 3 to 5: assign devices to the MDM server in Apple Business, enter the Apple ID in Intune, then browse to the .p7m file in the Apple token field and select Create (setup-apple-token.md lines 74-94).",
+      "Push certificate, step 1 and 2: in Intune go to Devices, Device onboarding, Enrollment, the Apple tab, Apple MDM Push Certificate. Select I agree and then Download your CSR (create-mdm-push-certificate.md lines 24-36).",
+      "Push certificate, step 3: select Create your MDM push Certificate to open the Apple Push Certificates Portal, sign in with your organization's Apple ID, select Create a Certificate, accept the terms, choose the CSR file and upload it. On the confirmation page select Download to get the certificate file (.pem) (create-mdm-push-certificate.md lines 39-45).",
+      "Push certificate, steps 4 and 5: enter the same Apple ID in Intune and upload the .pem from Apple (create-mdm-push-certificate.md lines 54-61)."
+    ],
+    "prerequisites": [
+      "Access to both the Microsoft Intune admin center and Apple Business or Apple School Manager for the token (setup-apple-token.md line 29).",
+      "A company Apple ID, not a personal one, because you need the same ID to renew (setup-apple-token.md lines 59-62; create-mdm-push-certificate.md lines 47-48).",
+      "An Intune-supported web browser for the push certificate steps (create-mdm-push-certificate.md line 19)."
+    ],
+    "pitfalls": [
+      {
+        "text": "The two .pem files point in opposite directions. The token's .pem comes from Intune and you upload it to Apple Business. The push certificate's .pem comes from Apple and you upload it to Intune. The push certificate uses a CSR as the file you send to Apple. (setup-apple-token.md lines 44 and 67; create-mdm-push-certificate.md lines 36, 43 and 45.)"
+      },
+      {
+        "text": "Closing the Intune browser tab between downloading the public key and creating the token invalidates the downloaded .pem, and the Create button is then not available (setup-apple-token.md lines 46-47)."
+      },
+      {
+        "text": "Renewals use the same Apple ID that created the item. The push certificate is valid for 365 days with a 30 day grace period after expiry; the token must be renewed yearly (create-mdm-push-certificate.md lines 64-66; setup-apple-token.md line 98)."
+      },
+      {
+        "text": "Changing the Apple ID used for the token does not affect enrolled devices until they re-enroll. The token page contrasts this with the push (APNS) certificate, which it says requires all devices to re-enroll if changed (setup-apple-token.md line 104). [Inference] That suggests a changed push certificate is the bigger risk of the two."
+      },
+      {
+        "text": "The two trust items do different jobs. The push certificate is required to manage iOS/iPadOS and macOS devices (create-mdm-push-certificate.md lines 11-12). [Inference] So the token alone is not enough to manage Apple devices."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-intune-apple-ade-token-and-supervised-mode",
+    "knowledge/overview-intune-apple-push-certificate-and-ade-token-renewal",
+    "knowledge/overview-intune-apple-enrollment-methods-ade-configurator-byod"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/apple/setup-apple-token.md",
+      "lines": "11-106",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/apple/setup-apple-token",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/apple/create-mdm-push-certificate.md",
+      "lines": "11-84",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/apple/create-mdm-push-certificate",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "MD-102 round 3 gaps thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

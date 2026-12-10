@@ -1,0 +1,139 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-android-compliance-play-integrity-verdict-and-rooted-devices",
+  "kind": "overview",
+  "title": "Android compliance policy: the Play Integrity verdict setting (basic, device, strong) and the rooted devices setting",
+  "services": [
+    "intune"
+  ],
+  "claim": "In an Intune Android Enterprise compliance policy, the setting Play Integrity Verdict (under Device health, Google Play Protect) has three values: Not configured (default; the page says the setting is not evaluated, but see the unreconciled default in the pitfalls), Check basic integrity, and Check basic integrity & device integrity (ref-android-enterprise-settings.md lines 76 to 81). A second, optional setting, Check strong integrity using hardware-backed security features, can only be used when one of the two integrity checks is required, and devices that do not support the strong check are marked noncompliant (lines 83 to 87). Rooted devices is a separate Device health setting: Block marks rooted devices noncompliant (lines 55 to 57). The Microsoft page does not explain what Google means by basic, device and strong integrity; it links Google's Android developer pages for that (lines 89 to 93).",
+  "caveat": "Based on a frozen docs copy (Sep 2026). The Android Enterprise page is dated 06/18/2026 and the device administrator page 09/04/2025. Not tested in a tenant. Updated 2026-12-09 from the PC capture (plain-live-text-exam-gaps-part2-2026-12-09.md): the live Microsoft page (ms.date 2026-06-18) has the same Play Integrity wording as the frozen copy, and Google's own Integrity verdicts page (ms.date 2026-10-23) explains the verdict labels. This record stays about Intune. The Google text is cited only to say what the labels mean, and Google is the owner of those definitions. Not yet known: exactly how Intune maps its three options to Google's labels. The Microsoft page does not say, so any mapping below is an Inference. Not tested in a tenant.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-09). Page dates: ref-android-enterprise-settings 06/18/2026, ref-android-administrator-settings 09/04/2025.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "done for the Microsoft page from the PC capture of 2026-12-09: the live ref-android-enterprise-settings page (lines 441 to 762 of the part 2 capture) has the same Play Integrity Verdict and strong integrity wording (lines 494 to 502). The Google Integrity verdicts page was read the same day (lines 2999 to 3345). The device administrator page was not re-read live."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read. The same Play Integrity wording appears in both the fully managed, dedicated and corporate-owned work profile section (lines 76 to 87) and the personally owned work profile section (lines 232 to 243) with only small wording differences."
+    ],
+    "whatItIs": "The compliance settings that check Google's integrity verdict for an Android device. Intune evaluates Play's integrity verdict to decide compliance (ref-android-enterprise-settings.md line 77). It sits next to the Rooted devices setting and the mobile threat defense Device Threat Level setting in the Device health section (lines 53 to 69). The settings exist for Android Enterprise fully managed, dedicated and corporate-owned work profile (section from line 31) and, with the same names, for personally owned work profile (section from line 180).",
+    "whenToUse": [
+      "You want Android devices to prove they are genuine and unmodified before they reach company data: set Play Integrity Verdict to at least Check basic integrity.",
+      "You want a stricter check: add Check strong integrity. The page says not all devices support it and Intune marks such devices noncompliant (line 87).",
+      "You also want rooted devices marked noncompliant: set Rooted devices to Block. That is a separate setting from the Play Integrity verdict (lines 55 to 57).",
+      "Not for: Android Enterprise devices without Google Mobile Services. The page warns that devices in regions or countries without Google Mobile Services fail the Google Play Protect compliance settings (line 74)."
+    ],
+    "alternatives": [
+      {
+        "name": "App protection policy conditional launch (Play Integrity)",
+        "useWhen": "The device is not enrolled and you only want to protect apps. That is a separate setting in the app protection policy, see the linked app protection record."
+      },
+      {
+        "name": "Mobile threat defense Device Threat Level",
+        "useWhen": "You use a mobile threat defense service and want its threat level to decide compliance (lines 58 to 69)."
+      }
+    ],
+    "steps": [
+      "In the Intune admin center create a compliance policy: Devices, under Manage devices Compliance, Create policy (create-policy.md line 88 in the frozen copy; the menu path is not on the Android pages), platform Android Enterprise, and pick the profile type (fully managed, dedicated and corporate-owned work profile, or personally owned work profile).",
+      "Open Device health, Google Play Protect and set Play Integrity Verdict: Check basic integrity, or Check basic integrity & device integrity (lines 76 to 81).",
+      "Optionally set Check strong integrity using hardware-backed security features, which is available only after you pick one of the two checks above (lines 83 to 87).",
+      "Set Rooted devices to Block if you also want rooted devices noncompliant (lines 55 to 57).",
+      "Assign to groups. [Advice, not in source] Test on a few devices first, because devices that cannot meet the strong check show as noncompliant."
+    ],
+    "prerequisites": [
+      "Google Mobile Services on the devices (line 74).",
+      "An Android Enterprise enrollment. The legacy Android device administrator platform has its own page with the Play integrity verdict options Check basic integrity and Check basic integrity & device integrity (ref-android-administrator-settings.md lines 83 to 88), but Android device administrator is superseded by Android Enterprise (lines 38 to 43)."
+    ],
+    "pitfalls": [
+      {
+        "text": "The default is Not configured, and the page says the verdict setting is then not evaluated for compliance (ref-android-enterprise-settings.md line 79). Whether a policy with no change here checks integrity anyway is not settled, because of the next sentence. The optional strong check text says Intune assesses the verdict from the basic integrity check by default when the strong setting is Not configured (line 86); the first sentence is about the verdict setting and the second about the strong check, and the page does not reconcile how the two defaults combine. Not yet known."
+      },
+      {
+        "text": "The strong integrity check is available only when basic or device integrity is required (line 84), and not all devices support it, so a device can be noncompliant only because its hardware cannot do the strong check (line 87)."
+      },
+      {
+        "text": "Devices in regions without Google Mobile Services fail the Google Play Protect settings, which include Play Integrity Verdict (lines 74 to 81)."
+      },
+      {
+        "text": "Rooted devices and Play Integrity Verdict are two different settings, both under Device health. Setting one does not set the other (lines 55 to 57 and 76 to 81). [Inference] Use both if you want both checks."
+      },
+      {
+        "text": "What Google's labels mean (Google Integrity verdicts page, live capture lines 3235 to 3305, and not an Intune statement): MEETS_DEVICE_INTEGRITY is a genuine, certified Android device, and on Android 13 and higher has hardware-backed proof of a locked bootloader and a certified manufacturer OS image. MEETS_BASIC_INTEGRITY passes basic system integrity, but the bootloader can be unlocked and the device may not be certified. MEETS_STRONG_INTEGRITY is a genuine, certified device with a recent security update, and on Android 13 and higher also needs MEETS_DEVICE_INTEGRITY plus updates in the last year for all partitions. On Android 12 and lower strong only needs hardware-backed proof of boot integrity and no recent update. An empty verdict means signs of attack such as API hooking, system compromise such as being rooted, or not a physical device (lines 3235 to 3244 and 3286 to 3305). [Inference] The Intune options Check basic integrity and Check basic integrity & device integrity most likely map to MEETS_BASIC_INTEGRITY and MEETS_DEVICE_INTEGRITY, and Check strong integrity to MEETS_STRONG_INTEGRITY. The Microsoft page does not state the mapping."
+      },
+      {
+        "text": "On Android 13 and higher Google returns the optional basic and strong labels only if the requesting app is licensed, meaning installed or updated by Google Play. Otherwise those labels are omitted (Google verdicts page, lines 3308 to 3313). [Inference] This is why Microsoft documents the verdict as depending on Google Play services working on the device."
+      },
+      {
+        "text": "Personally owned work profile has extra Google Play Protect settings next to the verdict, Google Play Services is configured and Up-to-date security provider, and the page says these two do not apply to devices enrolled through the Android Management API (web-based enrollment) (lines 218 to 231)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-intune-compliance-policies-and-conditional-access",
+    "knowledge/overview-intune-android-enterprise-enrollment-modes",
+    "knowledge/overview-intune-android-device-administrator-retirement-and-migration",
+    "knowledge/overview-intune-app-protection-conditional-launch-and-mam-without-enrollment",
+    "knowledge/intune-mam-play-integrity-needs-online-and-play-services-and-blocks-if-missing"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/compliance/ref-android-enterprise-settings.md",
+      "lines": "31-93",
+      "url": "https://learn.microsoft.com/intune/device-security/compliance/ref-android-enterprise-settings",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/compliance/ref-android-enterprise-settings.md",
+      "lines": "180-243",
+      "url": "https://learn.microsoft.com/intune/device-security/compliance/ref-android-enterprise-settings",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/compliance/create-policy.md",
+      "lines": "83-90",
+      "url": "https://learn.microsoft.com/intune/device-security/compliance/create-policy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/compliance/ref-android-administrator-settings.md",
+      "lines": "36-88",
+      "url": "https://learn.microsoft.com/intune/device-security/compliance/ref-android-administrator-settings",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-exam-gaps-part2-2026-12-09",
+      "path": "plain-live-text-exam-gaps-part2-2026-12-09.md",
+      "lines": "441-762",
+      "url": "https://learn.microsoft.com/en-us/intune/device-security/compliance/ref-android-enterprise-settings",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-exam-gaps-part2-2026-12-09",
+      "path": "plain-live-text-exam-gaps-part2-2026-12-09.md",
+      "lines": "2999-3345",
+      "url": "https://developer.android.com/google/play/integrity/verdicts",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "MD-102 round 2 gaps thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

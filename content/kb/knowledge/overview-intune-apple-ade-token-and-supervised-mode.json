@@ -1,0 +1,164 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-apple-ade-token-and-supervised-mode",
+  "kind": "overview",
+  "title": "Apple automated enrollment token and supervised mode: set up, renew and what supervision gives you",
+  "services": [
+    "intune"
+  ],
+  "claim": "The enrollment program token (the ADE token, a .p7m file) is the trust link between Intune and Apple Business or Apple School Manager. Without it Intune cannot sync your Apple devices or assign enrollment policies. You create it once, in a set order, renew it every year, and sync devices from Apple so they appear in Intune. Supervised mode is the stronger management level for company iPhones and iPads: it unlocks extra restrictions such as blocking AirDrop. The docs say the right way to get supervised devices is automated device enrollment, because after enrollment the only way to supervise a device is to connect it to a Mac and use Apple Configurator, which resets the device.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; the token pages carry an AI-assisted label in the copy), not tested in a tenant. The copy calls the Apple portal Apple Business and names Apple School Manager separately. Not yet known: whether supervised is still a choice you make per enrollment policy (see docsDisagree), and how long before expiry Intune alerts you (the page says it alerts, not when).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 1 frozen sentences differed, 0 with no close live match; the differences read were wording changes, no changed claim found, the unmatched sentences were not read in plain text. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Is supervised a choice? The Apple ADE overview says corporate devices on iOS/iPadOS 11 and later enrolled through ADE should always be supervised, and that Intune ignores the is_supervised flag on iOS/iPadOS 13.0 and later because these devices are automatically put in supervised mode at enrollment (overview-automated-enrollment-apple.md lines 59-63). The iOS/iPadOS enrollment policy page still shows a Supervised Yes or No setting and says supervised devices disable Activation Lock by default (setup-automated-ios.md lines 137-139). The pages do not reconcile the two. Not yet known which describes current behavior.",
+      "Portal tab name: the token creation page says to select the Apple mobile tab (setup-apple-token.md line 40); the manage tokens page says the Apple tab (manage-devices-tokens-apple.md line 26). Probably the same tab; the copy does not say."
+    ],
+    "whatItIs": "The token is created by trusting Intune as an MDM server in Apple's portal. It lets Intune sync device information from your Apple account, upload enrollment policies to Apple and assign devices to those policies (setup-apple-token.md lines 11-15). It applies to iOS/iPadOS, tvOS and visionOS (lines 22-25). Supervised mode is an Apple management level that gives administrators more options, useful for corporate-owned devices deployed at scale (enable-supervised-mode.md line 10); Intune supports it as part of ADE (line 12).",
+    "whenToUse": [
+      "You buy company iPhones, iPads, Apple TVs or Vision Pro devices through Apple Business or Apple School Manager and want them to enroll automatically.",
+      "Your token is about to expire, the Apple ID password changed, or the person who made the token left: renew it (setup-apple-token.md lines 98-101).",
+      "You need restrictions that require supervision, such as blocking AirDrop or stopping users renaming the device (enable-supervised-mode.md line 10).",
+      "Not for: personal devices (BYOD) or devices managed by another MDM; those need other methods, see the Apple enrollment methods record."
+    ],
+    "alternatives": [
+      {
+        "name": "Apple Configurator",
+        "useWhen": "The device was enrolled without supervision and you must supervise it later (enable-supervised-mode.md line 18). [Inference] It may also suit devices not bought through Apple Business or School Manager; the cited lines do not state that. It resets the device and needs a Mac and USB cable (enable-supervised-mode.md lines 18-20; setup-automated-ios.md line 144)."
+      },
+      {
+        "name": "User enrollment or device enrollment (BYOD)",
+        "useWhen": "Personal devices. See the Apple enrollment methods record."
+      }
+    ],
+    "steps": [
+      "Before you start, have the Intune admin center and the Apple portal open together, and use a company Apple ID rather than a personal one, because you need it every year to renew (setup-apple-token.md lines 29 and 61-62).",
+      "Step 1: Devices > Enrollment > Apple mobile tab > Enrollment program tokens > Add. Agree to share user and device information with Apple, and download the Intune public key certificate (.pem). Keep that browser tab open: closing it invalidates the certificate and you must start over (lines 39-47).",
+      "Step 2: in Apple Business open your profile, Preferences, MDM server assignments, add an MDM server with any name, upload the .pem file and download the server token (.p7m) (lines 53-68).",
+      "Step 3: in Apple Business assign devices to that MDM server (Devices, select them, Edit device management). You can do this now or later (lines 74-76).",
+      "Step 4: in Intune enter the Apple ID you used, so the next admin knows who owns the token (lines 82-85). Step 5: upload the .p7m file and select Create. Intune then syncs devices from Apple (lines 91-94).",
+      "Set a default enrollment policy on the token soon after, and assign a policy to every device before it is turned on (setup-automated-ios.md lines 77 and 94-95).",
+      "Renew every year: in Apple Business download the token from the MDM server (only when you intend to renew), then in Intune select the token > Renew token, enter the original Apple ID, upload the new file and select Renew (manage-devices-tokens-apple.md lines 56-76).",
+      "To supervise iOS/iPadOS devices use ADE and the Supervised setting in the enrollment policy; after enrollment you can only supervise through Apple Configurator, which resets the device (setup-automated-ios.md lines 137-144; enable-supervised-mode.md line 18). You can see a supervised device in Settings: the top of the screen shows it is supervised and managed by your organization (enable-supervised-mode.md lines 24-26)."
+    ],
+    "prerequisites": [
+      "Access to both the Microsoft Intune admin center and Apple Business or Apple School Manager (setup-apple-token.md line 29).",
+      "An active Apple token (.p7m) and an Apple MDM push certificate in Intune for creating enrollment policies (setup-automated-ios.md lines 38-40).",
+      "For renewal, an Apple Business account with the Administrator or Device Enrollment Manager role (manage-devices-tokens-apple.md line 56).",
+      "Licences: users on devices enrolled with user affinity need an Intune licence; userless devices need an Intune device licence unless an Intune-licensed user is associated (manage-devices-tokens-apple.md line 114)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Closing the Intune tab after downloading the public key invalidates it. For renewal, selecting Download Token in Apple Business invalidates the token Intune uses now, so do it only when you intend to renew (setup-apple-token.md lines 46-47; manage-devices-tokens-apple.md lines 62-63).",
+        "record": "knowledge/intune-ade-token-keep-tab-open-and-never-press-download-token-unless-renewing"
+      },
+      {
+        "text": "Changing the Apple ID used to create the token does not affect enrolled devices until they re-enroll, unlike the Apple MDM push certificate, which requires re-enrollment if changed (setup-apple-token.md lines 103-104).",
+        "record": "knowledge/intune-ade-changing-token-apple-id-does-not-force-reenrollment-unlike-apns"
+      },
+      {
+        "text": "Supervision after enrollment needs a Mac, a cable and Apple Configurator, and it resets the device (enable-supervised-mode.md line 18).",
+        "record": "knowledge/intune-ade-supervised-mode-only-at-enrollment-later-needs-configurator-reset"
+      },
+      {
+        "text": "A device must have an enrollment policy before it becomes active. If a synced device has none and someone turns it on, enrollment fails (setup-automated-ios.md lines 94-95).",
+        "record": "knowledge/intune-ade-assign-an-enrollment-policy-before-devices-turn-on-or-it-fails"
+      },
+      {
+        "text": "If you delete a device in Intune but it is still assigned to the token in Apple Business, it comes back on the next full sync. Unassign it from the MDM server in Apple first. A token can only be deleted when it has no devices and no enrollment policies, including the default one (manage-devices-tokens-apple.md lines 35-38 and 85-100).",
+        "record": "knowledge/intune-ade-deleting-a-device-in-intune-brings-it-back-on-full-sync"
+      },
+      {
+        "text": "A full sync can run once every seven days, a delta sync runs every 12 hours, and the Sync button can be used once every 15 minutes (manage-devices-tokens-apple.md lines 35-44).",
+        "record": "knowledge/intune-ade-sync-limits-full-sync-7-days-delta-12-hours-manual-15-minutes"
+      },
+      {
+        "text": "Limits: 1,000 enrollment policies per token, 200,000 devices per token and per policy, 2,000 tokens per Intune account. Over 200,000 devices per token can cause sync problems (manage-devices-tokens-apple.md lines 102-110).",
+        "record": "knowledge/intune-ade-limits-1000-policies-per-token-2000-tokens-200k-devices"
+      },
+      {
+        "text": "[Advice, not in source] Put the Apple ID, the token expiry date and the owner in your admin runbook, and renew a few weeks before expiry, because the page says devices are blocked from enrolling when a token expires (setup-automated-ios.md line 80, which names the VPP token) and the same risk is plausible for the enrollment token."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-ade-token-keep-tab-open-and-never-press-download-token-unless-renewing",
+    "knowledge/intune-ade-changing-token-apple-id-does-not-force-reenrollment-unlike-apns",
+    "knowledge/intune-ade-supervised-mode-only-at-enrollment-later-needs-configurator-reset",
+    "knowledge/intune-ade-assign-an-enrollment-policy-before-devices-turn-on-or-it-fails",
+    "knowledge/intune-ade-deleting-a-device-in-intune-brings-it-back-on-full-sync",
+    "knowledge/intune-ade-sync-limits-full-sync-7-days-delta-12-hours-manual-15-minutes",
+    "knowledge/intune-ade-limits-1000-policies-per-token-2000-tokens-200k-devices"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/apple/setup-apple-token.md",
+      "lines": "11-106",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/apple/setup-apple-token",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/apple/manage-devices-tokens-apple.md",
+      "lines": "21-122",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/apple/manage-devices-tokens-apple",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/apple/enable-supervised-mode.md",
+      "lines": "10-26",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/apple/enable-supervised-mode",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/apple/overview-automated-enrollment-apple.md",
+      "lines": "59-63",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/apple/overview-automated-enrollment-apple",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/apple/setup-automated-ios.md",
+      "lines": "36-40",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/apple/setup-automated-ios",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/apple/setup-automated-ios.md",
+      "lines": "77-98",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/apple/setup-automated-ios",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/apple/setup-automated-ios.md",
+      "lines": "137-144",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/apple/setup-automated-ios",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune overview batch 7 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

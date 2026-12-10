@@ -1,0 +1,94 @@
+{
+  "schema": "audit/1",
+  "type": "audit",
+  "id": "intune-llreaudi-20261208-01-ec5",
+  "batch": "Converted offline intune audit ledger entries, auditor helpersubage, dated 2026-12-08, part 1. Only current ok entries (record hash matches). Source files are listed in converter-manifest.json.",
+  "auditor": {
+    "kind": "agent",
+    "ref": "helper subagent full-reaudit-F20 spawned by thread Sample re-audit of old-format audits (no own session id)"
+  },
+  "date": "2026-12-08",
+  "commit": "df767ab0f82a61563f9dcad4b7a883021c6ca3d7",
+  "sampleRule": "Every record in this file was audited one by one in the offline drafting process (procedure section 4). Entries were converted from the offline ledger, reasoning kept as written.",
+  "batchSize": 11,
+  "records": [
+    {
+      "record": "knowledge/intune-ade-deleting-a-device-in-intune-brings-it-back-on-full-sync",
+      "judgment": "ok",
+      "reasoning": "Source: intune/device-enrollment/apple/manage-devices-tokens-apple.md 37-38 says a device deleted from Intune but still assigned to the ADE token in Apple Business reappears at the next full sync unless first unassigned from the Apple MDM server, and 80-100 give the token deletion conditions (no devices, none on the default policy, no enrollment policies) with the warning that removal from Intune management cuts access for users in use; Status words re-read: reappears, next full sync, unassign first, as long as, no devices, default policy, enrollment policies including default, lose access, all match; Caveat check: 4 limitation signals in section (35 full sync no more than once every seven days, 38 reappear, 83 devices removed from management, 85-89 deletion conditions), the seven day full sync interval is not stated but does not change the claim; Not yet known items preserved: none in record",
+      "recordSha256": "ad6e9858d9dac7214fb5f5dd7c22c66c150c24e65a9681e1354a8f4d8f9a556c",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-apple-update-reports-need-ios-17-and-macos-14-declarative-reporting",
+      "judgment": "ok",
+      "reasoning": "Source: intune/device-updates/apple/monitor-reports.md 11-32 says Intune uses Apple's declarative reporting for near real-time status surfaced from each device on change (11), reporting requires iOS/iPadOS 17.0 and later and macOS 14.0 and later (20-23), and the Summary report shows the latest available update and release date with Intune checking with Apple once per day (31-32). Status words re-read: requires, 17.0 and later, 14.0 and later, near real-time, once per day, all match. Caveat check: 2 limitation signals in source section (platform requirement, once-per-day check), both kept; the page is silent on older versions and the caveat flags that as Not yet known. Not yet known items preserved: yes (behaviour on older OS versions).",
+      "recordSha256": "fa1b7773f7b04b85a6c09d603dbe6506b580f943b55d1f3b9c2b8cb7a41dbe1e",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-certs-pkcs-imported-expiry-not-renewed-keep-old-certs-for-decryption",
+      "judgment": "ok",
+      "reasoning": "Source: intune/device-configuration/certificates/imported-pfx-profiles.md 12-18 says S/MIME mail is encrypted with a specific certificate whose private key must be on the reading device, renewal of imported certificates isn't supported so import a new one before expiry, keep past certificates, and SCEP/PKCS give unique per-device certificates (line 18); remove-profiles.md line 20 and s-mime.md line 62 say imported certs are removed on company data removal or unenroll and not revoked at the CA.\nStatus words re-read: must, isn't supported, should, might want to keep, not possible, unique per device, removed, aren't revoked, all match.\nCaveat check: 3 limitation signals in source sections (renewal unsupported line 15, SCEP/PKCS unusable line 18, no revocation line 62), all kept in the claim; s-mime.md line 53 'must import all of a user's encryption certificates' is context, not a limit on the claim.\nNot yet known items preserved: none in record",
+      "recordSha256": "b244b8fb64bae5ce79403e14fe94487ca09e89ae9013bf6ad675c90905afdfda",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-certs-pkcs-needs-enterprise-ca-and-template-with-exportable-key",
+      "judgment": "ok",
+      "reasoning": "Source: intune/device-configuration/certificates/pkcs-profiles.md 36-45 and 119-181 say PKCS requires AD CS as an Enterprise CA not Standalone (41), the private key is generated on the connector server and the template must allow export (145), the key is marked not exportable on the device after install (147), Subject Name Supply in the request (160), Client Authentication under Application Policies (161), iOS template deselect Signature is proof of origin (164), Domain Users removed and the connector computer account given Read and Enroll (166-171), Issue and Manage Certificates plus Request Certificates on the CA (181), and Publish in AD deselected (136).; Status words re-read: Enterprise not Standalone, must allow private key export, not exportable after install, Supply in the request, Client Authentication, deselect, Read and Enroll, all match; Caveat check: 5 limitation signals (line 26 not supported on Teams AOSP devices, 55-57 KB5014754 strong mapping with connector 6.2406.0.1001, 151-158 4096-bit key limits, 130-131 compatibility settings, 149 minimum key size 2048), none changes the enterprise CA and exportable key claim; Not yet known items preserved: none in record",
+      "recordSha256": "80ab3352007f1c80cab199056667ad51af28bd41ffa7784264b40a3a595cdf33",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-certs-scep-pkcs-imported-differences-and-pkcs-user-affinity-rules",
+      "judgment": "ok",
+      "reasoning": "Source: intune/fundamentals/certificates/overview.md 25-31 and 56-71: line 27 says SCEP certificates are unique per request, line 57 says SCEP works for user-less KIOSK devices, line 58 says user-type PKCS always requires user affinity and a userless device gets no certificate while device-type PKCS does not, line 59 says PKCS imported deploys one certificate to many and SCEP and PKCS give different certificates, lines 65-67 give the usage table, and line 71 says each profile supports a single platform.\nStatus words re-read: unique, always require user affinity, no certificate is provisioned, don't require user affinity, single certificate to multiple, S/MIME signing and encryption, authentication, single platform, all match (27-29, 57-59, 65-71)\nCaveat check: 3 limitation signals in section (58 userless gets no certificate, 59 other methods are insufficient, 71 one platform per profile), all kept; trusted root and connector prerequisites at 46 and 77-86 are setup scope not differences scope\nNot yet known items preserved: none in record",
+      "recordSha256": "04a5ce75f9206eb607c79a9ca1b1fc0532f87e1025b887937d1b43ea4ef19031",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-certs-trusted-profile-first-without-trust-scep-pkcs-fail",
+      "judgment": "ok",
+      "reasoning": "Source: intune/device-configuration/certificates/trusted-root-profiles.md 19-60 and intune/fundamentals/certificates/overview.md 46 say a trusted certificate profile must go to the same groups as SCEP/PKCS/imported PKCS profiles (12, 27), SCEP references it directly while PKCS references the CA server (29), a device that does not trust the root makes the SCEP or PKCS policy fail (29), one profile per platform (31), DER .cer not .pfx (21), Windows 8.1 display issue (34-36), only root or intermediate certs supported (39), and the Android device administrator manual-install workaround (50-58). Status words re-read: must, same groups, fails, each platform, only root or intermediate, not supported, never the private key, deprecated, all match. Caveat check: 7 limitation signals in source section, 5 kept in claim; missing the Android DA version scope (47-48) and the name-match requirement (71). Not yet known items preserved: none in record. Non-blocking nit: trusted-root-profiles.md 47-48 limit the Android device administrator workaround to Android 10 and earlier on non-KNOX and Android 12 and earlier on Samsung KNOX, and line 71 says the manually saved certificate name must match the name in the trusted profile; neither is in the claim or caveat, which says only that the cert must be installed manually first. The caveat is the bare stub.",
+      "recordSha256": "587a68e1a628209fd8090261f978b8484c1f5659e9016f79597a7c5c4e00bff5",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-certs-what-each-ca-type-needs-connector-ndes-or-third-party-integration",
+      "judgment": "ok",
+      "reasoning": "Source: intune/fundamentals/certificates/overview.md 73-110 says a Microsoft CA needs NDES plus the connector for SCEP (77-79), the connector only for PKCS (81-82), the connector plus PFXImport for imported PKCS (84-86), a third-party CA needs no connector for SCEP but needs partner integration and an Entra app (98-100), imported PKCS always needs the connector (104), and PKCS with a third party is only supported with DigiCert (109).; Status words re-read: don't require, always needs, only supported with DigiCert, need only the connector, NDES server, all match in the body; title 'neither' is not supported for NDES; Caveat check: 3 limitation signals (line 109 DigiCert only, line 104 imported always needs connector, line 71 each profile supports a single platform), first two kept; Not yet known items preserved: none in record Non-blocking nit: The title says third-party SCEP 'needs neither' NDES nor the connector, but overview.md lines 98-100 only state that third-party SCEP profiles don't require the Intune Certificate Connector; NDES is not mentioned for third-party CAs in the cited range. The claim body itself is accurate (connector only), so only the title overreaches.",
+      "recordSha256": "d96a97fec6e426074796cf945f00985e8e8c31d3e1af69ee34715ddd7ef3edea",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-cloud-pki-ca-settings-fixed-after-create-new-eku-needs-new-ca",
+      "judgment": "ok",
+      "reasoning": "Source: intune/cloud-pki/configure-ca.md 47-58, 79-82, 113-118 and 138-139 says properties cannot be edited after the CA is created and adding an EKU later needs a new CA (80, 139), root CA EKU constraints are a superset so an issuing CA can only select EKUs defined on the root and an EKU not on the root does not appear (58, 118), the Any Purpose (2.5.29.37.0) EKU isn't for use because it is overly permissive (53, 114), and a custom EKU takes a Name and Object Identifier (55, 115).\nStatus words re-read: won't be able to edit, must create a new CA, can only select, superset, isn't for use, overly permissive, all match\nCaveat check: 4 limitation signals in section (no edit after create, new CA for new EKU, root-defined EKUs only, Any Purpose not for use), all kept; validity period, key size and Graph API notes are separate topics\nNot yet known items preserved: none in record",
+      "recordSha256": "1e0afcbb2f81b66e1d0b316853fdc56984bc7f1a7a825bcb52b435ab888e41e6",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-cloud-pki-scep-profile-eku-must-exist-on-ca-and-subject-vars-must-resolve",
+      "judgment": "ok",
+      "reasoning": "Source: intune/cloud-pki/configure-ca.md 213-218 (and the same text in configure-byoca.md 312-317) says subject name variables must exist on the user or device object in Entra ID or the certificate won't be issued and an error shows in the SCEP profile report, Cloud PKI doesn't support Any Purpose, and an EKU missing on the issuing CA causes a profile error with no certificate issued.; Status words re-read: not issued, error, doesn't support Any Purpose, EKU must be configured on the issuing CA, all match; Caveat check: 3 limitation signals (line 198 only Cloud PKI issuing CAs issue SCEP, 211 leave {{CloudPKIFQDN}} as-is, 220 don't combine NDES and Cloud PKI SCEP URLs), none changes the EKU and variable claim; Not yet known items preserved: none in record",
+      "recordSha256": "563a86ff00874833b7d78065fc09460288597aa191c730b216f0f480ab0669a9",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-cloud-pki-three-ca-limit-counts-root-issuing-and-byoca",
+      "judgment": "ok",
+      "reasoning": "Source: intune/cloud-pki/index.md 172-181 and 160-166 say you can create up to three CAs per tenant, licensed (3 with Azure mHSM keys, line 174) or trial (3 during an Intune Suite or standalone trial, line 176), root CAs, issuing CAs and BYOCA issuing CAs all count (179-181), and the examples one root with two issuing, one root with one issuing and one BYOCA, three BYOCAs (162-166).\nStatus words re-read: up to three, total, count toward capacity, can coexist, whether licensed or trial, all match; 'the page gives no way to raise the cap' is a statement about absence that holds for lines 172-183.\nCaveat check: 4 limitation signals in source section (trial keys software-backed and not convertible line 156, first 1,000 certificates shown line 182, no data residency option line 183, mHSM only for licensed line 174); none are kept in the generic caveat.\nNot yet known items preserved: none in record Non-blocking nit: Line 156 says CAs created in a trial use software-backed keys that stay software-backed after purchase and can't be converted to HSM-backed keys, while lines 174-176 tie the three licensed CAs to Azure mHSM keys; the record merges trial and licensed into one 'three CAs' count and says nothing about this, although it matters when a trial CA uses up one of the three slots.",
+      "recordSha256": "9c1dbdf009b9788fbc1779508a4a0be8c71c393423373b5ec7d80be57c05cfbd",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-cloud-pki-trial-cas-use-software-keys-licensed-use-azure-hsm-keys",
+      "judgment": "ok",
+      "reasoning": "Source: intune/cloud-pki/index.md 87-90, 156 and 172-181: lines 87-88 give RSA 2048, 3072, 4096 and SHA-256, SHA-384, SHA-512, line 89 says Cloud PKI CAs use Azure Managed HSM keys with no Azure subscription required, line 90 and 156 say trial CAs use software-backed keys via System.Security.Cryptography.RSA, remain usable after purchase but can't be converted to HSM keys, line 156 gives up to three CAs during the trial, and lines 172-181 give the three-CA cap with licensed CAs on Azure mHSM and root, issuing and BYOCA issuing CAs all counting.\nStatus words re-read: software-backed, HSM, can't be converted, no Azure subscription required, up to three CAs, a total of 3, root, issuing and BYOCA count, 2048, 3072, 4096, SHA-256, SHA-384, SHA-512, all match (87-90, 156, 172-181)\nCaveat check: 3 limitation signals in section (156 keys remain software-backed, 172 three-CA cap, 178 CA types counted), all kept; data residency not available at 183 and the 1,000 certificate view limit at 182 are other topics\nNot yet known items preserved: none in record",
+      "recordSha256": "0e3ca97ae93f452c589756e520c0977b542ea5a4c73c72dc433419953050f03b",
+      "recommendedLabel": "checked-against-docs"
+    }
+  ],
+  "note": "Converted from the offline audit ledger by convert_audits.py. recordSha256 is record_hash of the draft at conversion time. Original file and entry index per record: converter-manifest.json. Filtered for an overview record PR: only entries for records in that PR, hash-matched, judgment ok."
+}

@@ -1,0 +1,175 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-cloud-pki",
+  "kind": "overview",
+  "title": "Microsoft Cloud PKI: cloud-hosted root and issuing CAs for Intune devices",
+  "services": [
+    "intune"
+  ],
+  "claim": "Microsoft Cloud PKI is a paid Intune capability that hosts private certification authorities (CAs) for you and issues certificates to Intune-enrolled devices through SCEP, with no NDES server, Intune certificate connector or on-premises CA to run. You can build a two-tier hierarchy (a root CA and one or more issuing CAs) entirely in the cloud, or bring your own CA (BYOCA), where a cloud issuing CA is signed by your existing private CA such as Active Directory Certificate Services. A tenant can have at most three CAs in total. CA settings cannot be changed after creation.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; the Cloud PKI overview page date in the copy is 12/06/2024), not tested in a tenant. Licence bundles and limits change over time. Not yet known: exact current licence bundles, and whether the three CA limit has been raised since the snapshot.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 0 frozen sentences differed, 0 with no close live match; the differences read were wording changes, no changed claim found, the unmatched sentences were not read in plain text. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Licence: the Cloud PKI fundamentals page calls it an Intune Suite feature (fundamentals.md line 10), while the overview says it is available with the Intune Suite or as a standalone capability (index.md line 3 and trial list lines 151-154). Both fit if standalone is a separate purchase; the pages do not reconcile them. Not yet known.",
+      "Key size: configure-ca.md line 71 lists RSA-3096 with SHA-384 as a key size and algorithm choice for cloud root and issuing CAs, while cloud-pki/index.md line 87 says Intune supports RSA key sizes 2048, 3072 and 4096 and configure-byoca.md line 79 lists RSA-3072 for the BYOCA issuing CA. [Inference] 3096 is not a standard RSA key size, so it may be a typo for 3072, but the pages do not say so and we do not pick one. Not yet known: capture the live pages."
+    ],
+    "whatItIs": "A service under Tenant administration, Cloud PKI. You create CAs, Intune hosts the CRL and AIA endpoints for each CA and a SCEP registration authority for each issuing CA. Devices get a trusted certificate profile (root and issuing CA public keys) and a SCEP certificate profile that points to the issuing CA's SCEP URI. The device creates its own private key and the key never leaves the device. Intune checks the SCEP challenge against the enrolled and managed device and the profile values and rejects the request if a check fails. Cloud PKI does not provide TLS server certificates for your Wi-Fi or VPN servers.",
+    "whenToUse": [
+      "You want certificate-based Wi-Fi, VPN or similar authentication for Intune-managed devices without running NDES, a connector or an on-premises CA.",
+      "You already have a private CA (for example Active Directory Certificate Services) and want to keep its root: use BYOCA.",
+      "Not for: devices that are not MDM-enrolled (Cloud PKI only issues to MDM-enrolled devices), end-entity certificates by any protocol other than SCEP, or TLS server certificates for relying parties (get those from another CA)."
+    ],
+    "alternatives": [
+      {
+        "name": "On-premises CA with NDES and the Certificate Connector (SCEP), or PKCS",
+        "useWhen": "You already run this infrastructure or cannot buy the Cloud PKI add-on. See the certificates method overview record."
+      },
+      {
+        "name": "Third-party CA integration",
+        "useWhen": "Your CA vendor is a supported partner for Intune SCEP."
+      }
+    ],
+    "steps": [
+      "Check licensing and permissions: a Cloud PKI licence or trial on top of Intune Plan 1 or 2, and an account that can create CAs (the Intune Administrator role, or a custom role with the Cloud PKI create certificate authorities permission).",
+      "Cloud root and issuing CAs: Tenant administration, Cloud PKI, Create. Create a root CA first (validity 5, 10, 15, 20 or 25 years, extended key usage, subject name, key size and hash such as RSA-2048 with SHA-256). Then create an issuing CA anchored to the root (validity 2, 4, 6, 8 or 10 years, not longer than the root; EKUs only from those defined on the root).",
+      "BYOCA instead: create an issuing CA with Root CA source set to Bring your own root CA. The validity period is not configurable in Intune; it is set by the CA that signs the request. Status shows Signing required. Download the certificate signing request (CSR), have your private CA sign it (for example via ADCS web enrollment or certreq), and upload the signed certificate and the full chain; Intune needs both files to enable the issuing CA.",
+      "Download the public keys of the root and issuing CA from each CA's Properties and create a trusted certificate profile for each platform, one for the root and one for the issuing CA.",
+      "Copy the issuing CA's SCEP URI and create a SCEP certificate profile for each platform: link the root trusted profile, paste the SCEP URI and keep the {{CloudPKIFQDN}} placeholder as it is, choose EKUs that exist on the issuing CA, and assign it.",
+      "Install the root (and issuing) CA certificates on your relying parties such as RADIUS, Wi-Fi access points and VPN servers (Group Policy for domain members, otherwise by hand)."
+    ],
+    "prerequisites": [
+      "A licence in addition to Intune Plan 1 or Plan 2 (Intune Suite or standalone Cloud PKI; a trial exists).",
+      "Intune-enrolled devices on Android, iOS/iPadOS, macOS or Windows where the platform supports the SCEP certificate profile.",
+      "RBAC permissions for Cloud PKI: read CAs, create CAs, revoke issued leaf certificates (and scope tags if you use them).",
+      "Relying parties need the CA chain: Android requires servers to return the whole chain and does not follow AIA paths."
+    ],
+    "pitfalls": [
+      {
+        "text": "A tenant can have at most three CAs in total, and root, issuing and BYOCA issuing CAs all count. Plan the design before creating anything.",
+        "record": "knowledge/intune-cloud-pki-three-ca-limit-counts-root-issuing-and-byoca"
+      },
+      {
+        "text": "CA properties cannot be edited after creation. If you need another extended key usage later, create a new CA. An issuing CA can only use EKUs defined on its root.",
+        "record": "knowledge/intune-cloud-pki-ca-settings-fixed-after-create-new-eku-needs-new-ca"
+      },
+      {
+        "text": "Trial CAs use software-backed keys that cannot be converted to HSM-backed keys after you buy a licence.",
+        "record": "knowledge/intune-cloud-pki-trial-cas-use-software-keys-licensed-use-azure-hsm-keys"
+      },
+      {
+        "text": "Cloud PKI issues only to MDM-enrolled devices through SCEP and does not provide TLS certificates for Wi-Fi or VPN servers.",
+        "record": "knowledge/intune-cloud-pki-only-mdm-enrolled-devices-get-certificates-via-scep-profile"
+      },
+      {
+        "text": "Relying parties need the Cloud PKI root trust, and Android needs the full certificate chain.",
+        "record": "knowledge/intune-cloud-pki-android-needs-full-chain-and-relying-parties-need-root-trust"
+      },
+      {
+        "text": "In the SCEP profile the EKU must exist on the issuing CA (the Any Purpose EKU is not supported), subject name variables must resolve, and you must keep {{CloudPKIFQDN}} and never mix NDES URLs with Cloud PKI SCEP URLs.",
+        "record": "knowledge/intune-cloud-pki-scep-profile-eku-must-exist-on-ca-and-subject-vars-must-resolve"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-cloud-pki-three-ca-limit-counts-root-issuing-and-byoca",
+    "knowledge/intune-cloud-pki-ca-settings-fixed-after-create-new-eku-needs-new-ca",
+    "knowledge/intune-cloud-pki-trial-cas-use-software-keys-licensed-use-azure-hsm-keys",
+    "knowledge/intune-cloud-pki-only-mdm-enrolled-devices-get-certificates-via-scep-profile",
+    "knowledge/intune-cloud-pki-android-needs-full-chain-and-relying-parties-need-root-trust",
+    "knowledge/intune-cloud-pki-scep-profile-eku-must-exist-on-ca-and-subject-vars-must-resolve",
+    "knowledge/overview-intune-certificates-scep-pkcs-imported-cloud-pki"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/cloud-pki/index.md",
+      "lines": "3-3",
+      "url": "https://learn.microsoft.com/intune/cloud-pki/index",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/cloud-pki/index.md",
+      "lines": "10-66",
+      "url": "https://learn.microsoft.com/intune/cloud-pki/index",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/cloud-pki/index.md",
+      "lines": "79-100",
+      "url": "https://learn.microsoft.com/intune/cloud-pki/index",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/cloud-pki/index.md",
+      "lines": "130-181",
+      "url": "https://learn.microsoft.com/intune/cloud-pki/index",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/includes/licensing/additional-licensing.md",
+      "lines": "6-6",
+      "url": "https://learn.microsoft.com/intune/cloud-pki/index",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/cloud-pki/fundamentals.md",
+      "lines": "10-48",
+      "url": "https://learn.microsoft.com/intune/cloud-pki/fundamentals",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/cloud-pki/deployment-models.md",
+      "lines": "10-48",
+      "url": "https://learn.microsoft.com/intune/cloud-pki/deployment-models",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/cloud-pki/deployment-models.md",
+      "lines": "62-84",
+      "url": "https://learn.microsoft.com/intune/cloud-pki/deployment-models",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/cloud-pki/configure-ca.md",
+      "lines": "22-222",
+      "url": "https://learn.microsoft.com/intune/cloud-pki/configure-ca",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/cloud-pki/configure-byoca.md",
+      "lines": "10-149",
+      "url": "https://learn.microsoft.com/intune/cloud-pki/configure-byoca",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Overview batch 3 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}
