@@ -59,4 +59,4 @@ The bot uses `issue_comment`, `workflow_run` and `schedule`, not `pull_request_t
 
 ## Done when
 
-Both repos are public, CI and the bot run green on a trivial PR, a full-history secret scan and the tenant test pass on the public copies, and the decision file is merged.
+Both repos are public (flipped 10 Dec 2026, on fresh repos), CI and the bot run green on a trivial PR, a full-history secret scan and the tenant test pass on the public copies, and the decision file is merged.
