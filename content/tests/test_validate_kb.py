@@ -525,6 +525,56 @@ class KbTests(unittest.TestCase):
                     rec = json.load(f)
                 self.assertRegex(rec.get("schema", ""), rf"^{rec['type']}/[1-9][0-9]*$", os.path.join(dirpath, name))
 
+class ScopeFragmentTests(unittest.TestCase):
+    """Path scope fragments: content/kb-pin-scope/<pin id>/<name>.txt widen a pin without editing its file."""
+
+    def setUp(self):
+        self.t = Tree()
+        self.addCleanup(self.t.close)
+
+    def assert_error(self, text):
+        errs = self.t.errors()
+        self.assertTrue(any(text in e for e in errs), f"expected an error containing {text!r}, got {errs}")
+
+    def fragment(self, pin, name, text):
+        d = os.path.join(self.t.dir, "kb-pin-scope", pin)
+        os.makedirs(d, exist_ok=True)
+        with open(os.path.join(d, name), "w", encoding="utf-8") as f:
+            f.write(text)
+
+    def cite(self, path):
+        rec = self.t.read("facts", "graph-list-managed-devices")
+        rec["source"]["path"] = path
+        self.t.write("facts", "graph-list-managed-devices", rec)
+
+    def test_fragment_widens_the_scope(self):
+        self.cite("somewhere/else.md")
+        self.assert_error("outside the pin's pathScope")
+        self.fragment("graph-docs-sample", "pr-one.txt", "# why\nsomewhere\n")
+        self.assertEqual(self.t.errors(), [])
+
+    def test_two_fragments_add_up(self):
+        self.fragment("graph-docs-sample", "pr-one.txt", "one\n")
+        self.fragment("graph-docs-sample", "pr-two.txt", "two\n")
+        self.cite("two/x.md")
+        self.assertEqual(self.t.errors(), [])
+        self.cite("one/x.md")
+        self.assertEqual(self.t.errors(), [])
+
+    def test_fragment_for_unknown_pin_is_an_error(self):
+        self.fragment("no-such-pin", "pr-one.txt", "a/b\n")
+        self.assert_error("no source pin with this id")
+
+    def test_fragment_path_must_be_plain(self):
+        self.fragment("graph-docs-sample", "pr-one.txt", "../up\n")
+        self.assert_error("plain relative path")
+
+    def test_empty_fragment_and_odd_name_are_errors(self):
+        self.fragment("graph-docs-sample", "pr-one.txt", "# nothing\n")
+        self.fragment("graph-docs-sample", "notes.md", "a\n")
+        self.assert_error("holds no paths")
+        self.assert_error("plain names ending in .txt")
+
 
 if __name__ == "__main__":
     unittest.main()
