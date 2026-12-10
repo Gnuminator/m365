@@ -1,0 +1,113 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-microsoft-365-apps-cloud-policy-service",
+  "kind": "overview",
+  "title": "Cloud Policy service for Microsoft 365 Apps: user based Office policies without domain join",
+  "services": [
+    "intune",
+    "entra"
+  ],
+  "claim": "Cloud Policy service for Microsoft 365 lets you enforce Office policy settings on the signed in user's Microsoft 365 Apps for enterprise, even on a device that is not domain joined or managed. Policies follow the user (Entra user groups only, user based settings only, no computer settings). You build policy configurations in the Microsoft 365 Apps admin center (config.office.com) or in the Intune admin center under Apps, Policy, Policies for Office apps. The Click-to-Run service checks in about every 90 minutes if the user has a policy and every 24 hours if not. Policies apply when the Office app is restarted. Cloud Policy wins over Group Policy and local settings. If a user is in several groups with different configurations, the priority number decides and 0 is highest. It does not apply to volume licensed Office such as LTSC 2021 or Standard 2019.",
+  "caveat": "Live-only source: no frozen copy of the Microsoft 365 Apps docs exists (the OfficeDocs-DeployOffice repo is not public). Based on one live Learn page read 2026-12-09 on the owner's PC, kept verbatim in the project file live-m365apps-cloud-policy-2026-12-09.md (page last updated 2026-07-16). Line numbers below refer to that text file, not to a docs repo. The old address under /deployoffice/admincenter/ redirects to /microsoft-365-apps/admin-center/. Not tested in a tenant. The FAQ and policy priority pages were looked for and returned 404, so the priority rules come from the overview page only. The linked security baseline page and the privacy controls page were not read. Not yet known: the exact current set of supported policy settings per platform, which the admin center shows live.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "Live Learn page https://learn.microsoft.com/en-us/microsoft-365-apps/admin-center/overview-cloud-policy, ms.date 2026-07-16, read 2026-12-09. Live-only source, no frozen copy.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "The cited text is the live page itself, read 2026-12-09 on the owner's PC. Linked pages were not read."
+      }
+    },
+    "docsDisagree": [
+      "None found on this page. One thing worth knowing: the page says Cloud Policy settings take precedence over Group Policy on Windows Server, preference settings and locally applied policy (live text line 109), and also says it behaves like Group Policy in needing an app restart (line 105). That is consistent, not a conflict."
+    ],
+    "whatItIs": "A cloud service that delivers user based policy settings for Microsoft 365 Apps. When a user signs in to Microsoft 365 Apps for enterprise, the policy settings roam to that device. It covers Windows, macOS, iOS and Android, though not every setting exists on every platform, and some settings for Office for the web and Loop, including for guests and anonymous users (line 14). You manage it with the Office Apps Administrator role (recommended), Security Administrator or Global Administrator (lines 16 to 27). New user based Office policy settings are added automatically, so you do not download ADMX and ADML files (line 121). Only user based settings exist, no computer based ones (line 120). Settings are stored on the device in HKCU\\Software\\Policies\\Microsoft\\Cloud\\Office\\16.0 (line 131).",
+    "whenToUse": [
+      "You need to control Office settings (for example macro or privacy settings) on devices that are not domain joined or not Intune managed [Inference: for example BYOD or Entra only fleets with no Group Policy]: the policy follows the signed in user (line 14).",
+      "You want an Office specific policy engine alongside Intune: the admin center is also reachable from the Intune admin center, Apps, Policy, Policies for Office apps (line 73).",
+      "You want a quick start with Microsoft recommended settings: filter for the security baseline policies using the Recommendation column (lines 112 to 116).",
+      "Not for: Microsoft 365 operated by 21Vianet, volume licensed Click-to-Run Office such as Office LTSC Professional Plus 2021 or Office Standard 2019 (lines 32 to 34), or computer based settings (line 120)."
+    ],
+    "alternatives": [
+      {
+        "name": "Group Policy with Office ADMX templates",
+        "useWhen": "Your devices are domain joined and you need computer based settings. Cloud Policy overrides Group Policy for the settings it sets (lines 109 and 120)."
+      },
+      {
+        "name": "Intune settings catalog or ADMX backed policies for Office",
+        "useWhen": "You prefer to manage Office settings in the same Intune policy objects as other device settings. [Advice, not in source: this page does not compare them. Check the Intune Office settings catalog page (frozen memdocs copy device-configuration/settings-catalog/update-office.md) before choosing.]"
+      }
+    ],
+    "steps": [
+      "Check licensing and role. Use a plan that includes Microsoft 365 Apps. Microsoft 365 Apps for business supports only privacy control settings. Use the Office Apps Administrator role (lines 16 to 35).",
+      "Allow the endpoints on devices: login.live.com, *.office.com, *.office.net, *.config.office.com, *.config.office.net for commercial and GCC (lines 42 to 64).",
+      "Prepare Entra user groups. Policies apply to user objects only, the users need a supported licence, nested groups work up to three levels, and devices in groups are ignored (lines 65 to 70).",
+      "Sign in to the Microsoft 365 Apps admin center (config.office.com, or config.office365.us for GCC High, config.apps.mil for DoD) or open it from Intune. Under Customization choose Policy Management, then Create (lines 72 to 77).",
+      "Name it, choose the scope (all users, specific groups, or anonymous users of Office for the web), pick the settings (filter by platform, app, configured or security baseline), review and create (lines 78 to 83).",
+      "Set priority with Reorder priority on the Policy configurations page. Edit with Review and publish, then Update (lines 85 to 94).",
+      "Test on a device: policies apply when the user restarts the Office app after the check-in. To see or force a check-in, look at the FetchInterval value and the CloudPolicy registry key, as in the troubleshooting section (lines 96 to 108 and 131 to 134)."
+    ],
+    "prerequisites": [
+      "Microsoft 365 Apps for enterprise (or business for privacy settings only) on a supported version, and a Windows 10 or 11 or supported Windows Server version. For GCC, GCC High and DoD the minimum Office client version is 2402 (live text lines 36 to 41).",
+      "A user with a supported licence in Microsoft Entra ID (line 68).",
+      "An Office Apps Administrator, Security Administrator or Global Administrator account. Global Reader is supported by the admin center but not for some features (lines 16 to 28).",
+      "Network access to the endpoints listed on the page. An authenticated proxy can break the Click-to-Run check-in (lines 42 to 64 and 128)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Policies apply only after the Office app is restarted, like Group Policy. Some privacy control policies apply without a restart (line 105)."
+      },
+      {
+        "text": "On Windows, policies are enforced for the primary signed in account. If several accounts are signed in, only the primary account's policies apply, and after switching the primary account most policies wait for an app restart (line 105)."
+      },
+      {
+        "text": "Check-in timing: Click-to-Run checks every 24 hours if the user has no assigned policy, and every 90 minutes if the user has one. An error means it retries the next time an Office app opens. [Inference] A new policy can therefore take a while to arrive (lines 96 to 107)."
+      },
+      {
+        "text": "Conflicts are resolved by priority, with 0 highest. Cloud Policy beats Group Policy and local settings (lines 108 to 109)."
+      },
+      {
+        "text": "Only user based settings exist, and nested group targeting works to three levels. Devices in groups are ignored, so a device group assignment does nothing (lines 67 to 70 and 120)."
+      },
+      {
+        "text": "Two users with different policies who sign into Office on the same device in the same Windows session can get wrong policies (line 130)."
+      },
+      {
+        "text": "The old health status feature was retired in March 2022 and no replacement date is known, so troubleshooting is by registry keys and logs on the device. Cloud Policy changes are audited in Microsoft Purview (lines 117 to 123 and 131 to 134)."
+      },
+      {
+        "text": "Office app policies can also be created from the Intune admin center: Apps, Policies for Microsoft 365, Create. You give a name and optional description, choose the scope and groups, then Configure settings (the list can be sorted by policy, platform, application, recommendation and status). After Create the policy appears on the Policy configurations pane, which shows the Priority of each policy (frozen page microsoft-365-policies.md lines 35 to 45, not read live)."
+      }
+    ]
+  },
+  "related": [],
+  "sources": [
+    {
+      "pin": "live-m365apps-cloud-policy-2026-12-09",
+      "path": "live-m365apps-cloud-policy-2026-12-09.md",
+      "lines": "6-139",
+      "url": "https://learn.microsoft.com/microsoft-365-apps/admin-center/overview-cloud-policy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/configuration/microsoft-365-policies.md",
+      "lines": "35-45",
+      "url": "https://learn.microsoft.com/intune/app-management/configuration/microsoft-365-policies",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Cover Windows 365, USMT and other unsourced topics thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

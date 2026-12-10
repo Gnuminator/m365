@@ -1,0 +1,160 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-microsoft-tunnel-gateway",
+  "kind": "overview",
+  "title": "Microsoft Tunnel for Intune: what it is, how to set it up, how to check health and logs",
+  "services": [
+    "intune"
+  ],
+  "claim": "Microsoft Tunnel is a VPN gateway that runs as a container on a Linux server you provide, and lets iOS/iPadOS and Android Enterprise devices reach on-premises resources using modern authentication and Conditional Access. Devices use the Microsoft Defender app as the tunnel client and an Intune VPN profile that points to the tunnel. You group servers into Sites, each Site gets a Server configuration, and you check server health in the Intune admin center under Tenant administration, Microsoft Tunnel Gateway. Detailed logs stay on the Linux server and are read with journalctl.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. Supported Linux versions and container versions change often and our copy may be out of date; always check the prerequisites page. Not yet known: current Tunnel licence wording after Sep 2026 (our copy says Intune Plan 1 for Tunnel itself, with extra licensing only for Tunnel for MAM).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-08 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 5 frozen sentences differed, 3 with no close live match; the ones read were wording changes, no changed claim found. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read. Naming note: the overview page calls the client app 'Microsoft Defender'; install.md lines 300-306 call it 'Microsoft Defender for Endpoint'."
+    ],
+    "whatItIs": "A gateway you host. Components: Intune and Entra ID for control and sign-in, a Linux server with Podman (Red Hat Enterprise Linux) or Docker (other distributions) that runs the Tunnel Gateway, a management agent and an authentication plugin, and a public IP or FQDN (can be a load balancer) that devices connect to.",
+    "whenToUse": [
+      "Mobile devices (iOS/iPadOS, Android Enterprise) need access to on-premises apps and you want Conditional Access to decide who can connect.",
+      "You want per-app VPN, always-on VPN, on-demand rules (iOS/iPadOS), proxy support (iOS/iPadOS and Android 11 or later) or Strict Tunnel Mode.",
+      "Not for: Windows or macOS devices (the docs name iOS/iPadOS and Android only), and not alongside Global Secure Access on the same device (the docs say they cannot be used at the same time)."
+    ],
+    "alternatives": [
+      {
+        "name": "Tunnel for MAM",
+        "useWhen": "Devices that are not enrolled in Intune; see the Tunnel for MAM overview record."
+      },
+      {
+        "name": "A third-party VPN with an Intune VPN profile",
+        "useWhen": "[Advice, not in source] You already run another VPN. Not compared in the docs."
+      }
+    ],
+    "steps": [
+      "Check prerequisites and run the readiness tool the docs recommend.",
+      "Create a Server configuration (IP address range, DNS servers, DNS suffix search, split tunneling rules, port).",
+      "Create a Site (a public IP or FQDN and the Server configuration to use).",
+      "Download the install script from the admin center and run it on the Linux server; choose the Site when asked.",
+      "Deploy the Microsoft Defender app to devices as the Tunnel client.",
+      "Create and assign a VPN profile whose connection type is Microsoft Tunnel (separate settings for Android and iOS).",
+      "Use Conditional Access to limit who can reach the tunnel."
+    ],
+    "prerequisites": [
+      "An Azure subscription and a Microsoft Intune Plan 1 subscription (Tunnel for MAM needs more).",
+      "The account that registers the gateway holds the Entra Intune Administrator role and an Intune licence.",
+      "A Linux server that runs Podman (RHEL) or Docker (others) on a supported version, and a TLS certificate for the server.",
+      "Devices running Android or iOS/iPadOS. Supported in GCC High; not on Azure operated by 21Vianet."
+    ],
+    "pitfalls": [
+      {
+        "text": "Health checks: Last check-in is Unhealthy after 5 minutes; connections above 4,990 are Unhealthy; disk under 3 GB is Unhealthy; management agent and TLS certificates warn at 30 days."
+      },
+      {
+        "text": "Access logs (ocserv-access) are off by default and can slow the server when turned on; DNS logging makes them noisy."
+      },
+      {
+        "text": "Split tunneling has up to 500 rules shared between include and exclude routes."
+      },
+      {
+        "text": "Tunnel does not use FIPS compliant algorithms (the docs state this)."
+      }
+    ],
+    "troubleshooting": [
+      "Admin center: Tenant administration, Microsoft Tunnel Gateway, Health status, select a server, Health check tab. The Logs tab has 'Send verbose server logs' to upload verbose logs to Microsoft for a support case.",
+      "On the server: logs go to syslog. View with journalctl -t and a tag: mstunnel-agent (agent), mstunnel_monitor (monitoring task), ocserv (server), ocserv-access (access, off by default).",
+      "Telemetry: journalctl -t ocserv | grep TELEMETRY. Add -f to follow live."
+    ]
+  },
+  "related": [],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/microsoft-tunnel/overview.md",
+      "lines": "11-81",
+      "url": "https://learn.microsoft.com/intune/device-security/microsoft-tunnel/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/microsoft-tunnel/overview.md",
+      "lines": "85-110",
+      "url": "https://learn.microsoft.com/intune/device-security/microsoft-tunnel/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/microsoft-tunnel/prerequisites.md",
+      "lines": "15-49",
+      "url": "https://learn.microsoft.com/intune/device-security/microsoft-tunnel/prerequisites",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/microsoft-tunnel/install.md",
+      "lines": "20-24",
+      "url": "https://learn.microsoft.com/intune/device-security/microsoft-tunnel/install",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/microsoft-tunnel/install.md",
+      "lines": "63-67",
+      "url": "https://learn.microsoft.com/intune/device-security/microsoft-tunnel/install",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/microsoft-tunnel/install.md",
+      "lines": "99-107",
+      "url": "https://learn.microsoft.com/intune/device-security/microsoft-tunnel/install",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/microsoft-tunnel/install.md",
+      "lines": "298-318",
+      "url": "https://learn.microsoft.com/intune/device-security/microsoft-tunnel/install",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/microsoft-tunnel/conditional-access.md",
+      "lines": "36-58",
+      "url": "https://learn.microsoft.com/intune/device-security/microsoft-tunnel/conditional-access",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/microsoft-tunnel/monitor.md",
+      "lines": "14-70",
+      "url": "https://learn.microsoft.com/intune/device-security/microsoft-tunnel/monitor",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/microsoft-tunnel/monitor.md",
+      "lines": "164-225",
+      "url": "https://learn.microsoft.com/intune/device-security/microsoft-tunnel/monitor",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Trial overview records thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

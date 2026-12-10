@@ -1,0 +1,163 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-epm-roles-permissions-and-who-gets-notified",
+  "kind": "overview",
+  "title": "Endpoint Privilege Management roles and permissions, and who gets notified",
+  "services": [
+    "intune"
+  ],
+  "claim": "Endpoint Privilege Management (EPM) has two Intune RBAC permissions. Endpoint Privilege Management Policy Authoring covers policies, data and reports, with the rights View Reports, Read, Create, Update, Delete and Assign. Endpoint Privilege Management Elevation Requests covers support approved requests, with the rights View elevation requests and Modify elevation requests. The built-in Endpoint Privilege Manager role has all rights of both permissions, so it can create and manage EPM policies. Endpoint Privilege Reader has View Reports, Read and View elevation requests only. Endpoint Security Manager has all rights of both permissions, and Read Only Operator has the same read rights as the Reader role. Admins get no email or push notice about new elevation requests. On approval the user gets a toast notification on the device, and on denial the user gets nothing from Intune.",
+  "caveat": "Based on a frozen docs copy (Sep 2026) and a partial live check on 2026-12-09 of the role section and the support approval notification text (see asOf). Not tested in a tenant. The scope tag limitation comes from the known issues page in the frozen copy only and was not live checked. The built-in role reference in the frozen copy shows EPM rights only for Endpoint Privilege Manager, Endpoint Privilege Reader, Endpoint Security Manager and Read Only Operator. Help Desk Operator, Application Manager, Policy and Profile manager, School Administrator and Intune Role Administrator have no EPM rows there (that reference was not live checked).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-09)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (read-only fetch, text kept in live-epm-2026-12-09.md). Confirmed on the live pages: the whole role list in this record (live deployment-planning ms.date 2026-10-16, section Role-based access controls for Endpoint Privilege Management) including that the built-in Endpoint Privilege Manager role includes all rights for Policy Authoring and Elevation Requests; and the notification text (live manage-support-approvals ms.date 2026-04-27): no way to notify admins, toast on the device for approval, no notice for denial. Not live checked: the scope tag known issue and the other pages cited."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read. The live and frozen role text agree. One thing the pages leave open: the role section never says whether a user who only has Read Only Operator can see the Elevation requests tab beyond the right View elevation requests, and the approval page says admins can only see requests within their configured scope without saying what defines the scope (manage-support-approvals.md line 44). Not yet known."
+    ],
+    "whatItIs": "EPM is delivered through Intune, and what an admin can do with it is decided by Intune role based access control. There are two permissions. Policy Authoring is for the three EPM policy types, their data and reports. Elevation Requests is only for handling the requests that users submit when a rule is set to support approved. You can add either permission, with the rights you choose, to your own custom role, or use a built-in role. The dedicated built-in roles are Endpoint Privilege Manager (all rights) and Endpoint Privilege Reader (read only). Two older Intune roles also carry EPM rights: Endpoint Security Manager (all) and Read Only Operator (read only).",
+    "whenToUse": [
+      "You need to decide who may create, change and assign EPM policies: give them Endpoint Privilege Manager, or a custom role with Policy Authoring rights (View Reports, Read, Create, Update, Delete, Assign as needed).",
+      "You need a person who only reviews EPM policies and reports: Endpoint Privilege Reader (View Reports, Read, View elevation requests).",
+      "You need a person to approve or deny user elevation requests: they need the Elevation Requests permission with both View elevation requests and Modify elevation requests, so a Reader alone cannot approve.",
+      "Not for: scoping what devices an EPM admin can see by scope tag. The known issues page says the built-in Endpoint Privilege Manager role and the custom role named Endpoint Privilege Management Policy Authoring do not support scope tags."
+    ],
+    "alternatives": [
+      {
+        "name": "Custom RBAC role with chosen EPM rights",
+        "useWhen": "The built-in roles give more than the person needs, for example someone who should approve requests but not edit policies."
+      },
+      {
+        "name": "Endpoint Security Manager built-in role",
+        "useWhen": "The person already manages other endpoint security policies. The docs list it with all EPM rights, so it is broader than the dedicated EPM role."
+      }
+    ],
+    "steps": [
+      "Pick the permission you need: Policy Authoring for policies and reports, Elevation Requests for approvals (deployment-planning.md lines 235 to 247).",
+      "Assign a built-in role, or create a custom role in Intune and add the permission with the rights you want (lines 249 to 267). Read the table of built-in roles in this record first.",
+      "To review and respond to requests, the admin uses the Elevation requests tab on the Endpoint Privilege Management page of the Intune admin center (manage-support-approvals.md lines 44 to 46).",
+      "Plan to check that tab regularly, because Intune does not send admins a notice about new requests (line 46).",
+      "When approving or denying, give a reason. It becomes part of the audit record for the request (line 48)."
+    ],
+    "prerequisites": [
+      "An Intune role assignment with the right permission. Admins can only view and manage requests within their configured scope (manage-support-approvals.md line 44).",
+      "For requests to exist at all: an elevation rule with the support approved type, and devices with EPM turned on (deployment-planning.md line 133)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Notifications are one sided. Admins get no email or push for new elevation requests, so a pending request can sit unnoticed until someone opens the Elevation requests tab. The user gets a toast notification on the device after approval, which can take some time because Intune notifies the device and starts a sync. On denial Intune tells nobody, so the admin should contact the user (manage-support-approvals.md lines 46 to 54 and 111 to 119).",
+        "record": "knowledge/intune-epm-support-approved-24-hour-window-no-admin-alert-no-denial-notice"
+      },
+      {
+        "text": "An approval lets the user run that file elevated for 24 hours from the time of approval. The page says there is no support for a custom period or for cancelling an approval early (manage-support-approvals.md line 50).",
+        "record": "knowledge/intune-epm-support-approved-24-hour-window-no-admin-alert-no-denial-notice"
+      },
+      {
+        "text": "The Endpoint Privilege Manager built-in role is not limited to reading. It includes all Policy Authoring rights, including Create, Update, Delete and Assign, and all Elevation Requests rights, so it can create and manage policies and approve requests. Give the Reader role to people who should only look. (Live checked 2026-12-09.)",
+        "record": "knowledge/intune-epm-rbac-permissions-built-in-roles-and-no-scope-tag-support"
+      },
+      {
+        "text": "The Reader role can view elevation requests but not modify them, so it cannot approve or deny. Modify elevation requests is a separate right (deployment-planning.md lines 245 to 256).",
+        "record": "knowledge/intune-epm-rbac-permissions-built-in-roles-and-no-scope-tag-support"
+      },
+      {
+        "text": "Scope tags do not work with the built-in Endpoint Privilege Manager role or the custom role named Endpoint Privilege Management Policy Authoring. The page's workaround is to grant permissions that include Read for Device configurations if you need scope tags to restrict what an admin sees (troubleshoot-known-issues.md lines 86 to 90). Not live checked.",
+        "record": "knowledge/intune-epm-rbac-permissions-built-in-roles-and-no-scope-tag-support"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-epm-support-approved-24-hour-window-no-admin-alert-no-denial-notice",
+    "knowledge/intune-epm-rbac-permissions-built-in-roles-and-no-scope-tag-support"
+  ],
+  "sources": [
+    {
+      "pin": "live-epm-2026-12-09",
+      "path": "live-epm-2026-12-09.md",
+      "lines": "5-38",
+      "url": "https://learn.microsoft.com/intune/epm/deployment-planning",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-epm-2026-12-09",
+      "path": "live-epm-2026-12-09.md",
+      "lines": "39-56",
+      "url": "https://learn.microsoft.com/intune/epm/manage-support-approvals",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/epm/deployment-planning.md",
+      "lines": "129-136",
+      "url": "https://learn.microsoft.com/intune/epm/deployment-planning",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/epm/deployment-planning.md",
+      "lines": "231-267",
+      "url": "https://learn.microsoft.com/intune/epm/deployment-planning",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/epm/manage-support-approvals.md",
+      "lines": "40-56",
+      "url": "https://learn.microsoft.com/intune/epm/manage-support-approvals",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/epm/manage-support-approvals.md",
+      "lines": "105-120",
+      "url": "https://learn.microsoft.com/intune/epm/manage-support-approvals",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/role-based-access-control/ref-built-in-roles.md",
+      "lines": "77-110",
+      "url": "https://learn.microsoft.com/intune/fundamentals/role-based-access-control/ref-built-in-roles",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/role-based-access-control/ref-built-in-roles.md",
+      "lines": "165-175",
+      "url": "https://learn.microsoft.com/intune/fundamentals/role-based-access-control/ref-built-in-roles",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/role-based-access-control/ref-built-in-roles.md",
+      "lines": "448-453",
+      "url": "https://learn.microsoft.com/intune/fundamentals/role-based-access-control/ref-built-in-roles",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/epm/troubleshoot-known-issues.md",
+      "lines": "86-90",
+      "url": "https://learn.microsoft.com/intune/epm/troubleshoot-known-issues",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Write MD-102 gap topics batch 1 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

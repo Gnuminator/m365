@@ -1,0 +1,148 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-platform-sso-and-enterprise-sso-plug-in-for-apple",
+  "kind": "overview",
+  "title": "Intune single sign-on for Apple devices: Platform SSO, SSO app extension and the old SSO template",
+  "services": [
+    "intune"
+  ],
+  "claim": "Intune offers three ways to do single sign-on on Apple devices. Platform SSO (macOS only) and the SSO app extension are both parts of the Microsoft Enterprise SSO plug-in, which is delivered by the Company Portal app. The single sign-on template (iOS/iPadOS only, Kerberos only) is not recommended. On macOS the docs recommend Platform SSO, which already contains the SSO app extension, so you configure Platform SSO only and do not also assign a separate SSO app extension policy. Platform SSO is a settings catalog policy (Authentication, Extensible Single Sign On), with a choice of three sign-in methods: Secure Enclave (recommended), smart card or password. The docs say Platform SSO is included in all Intune licensing plans.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; page dates in the copy: 02/10/2026 for the overview, 06/22/2026 for the macOS guide). Not tested on a Mac. Company Portal version numbers, macOS minimum versions and setting names move quickly for this feature, so check the live pages before naming a version. Platform SSO runs on the Microsoft Entra side as well (device registration, passkeys, Kerberos tickets), and those parts are documented in Entra pages that this record does not cover. Not yet known: whether newer Company Portal builds change any of the required values.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 11 of 15 frozen sentences with no close live match, not read in plain text and not confirmed (they may be rewording or moved text); treat the record as unconfirmed against the live page until that is read. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Assignment filters: the macOS guide says that for Platform SSO on devices with user affinity, assigning to device groups, or to user groups with filters, is not supported and the user might be unable to reach Conditional Access resources (configure-platform-sso-macos.md lines 235 to 241), while the Platform SSO during Automated Device Enrollment page says you can use assignment filters on the static user groups (configure-platform-sso-during-enrollment.md lines 34 to 36). The two pages cover different set-ups, but the pages do not say so. Not yet known which wording is current.",
+      "Minimum Company Portal version: the macOS guide says 5.2404.0 or newer (line 47), the Kerberos scenario says Company Portal 2508 and newer (configure-platform-sso-scenarios-macos.md line 35), and the during-enrollment page says 5.2604.0 and newer (configure-platform-sso-during-enrollment.md lines 111 to 112). These are three different features, so they can all be true; the safest reading is the highest one for the feature you use. [Inference]",
+      "Platform support: the overview table says macOS 13.0 and newer (enterprise-sso-plugin.md line 68), but the guide table says smart card needs macOS 14 or newer (configure-platform-sso-macos.md line 99) and the during-enrollment feature needs macOS 26 or newer (configure-platform-sso-during-enrollment.md lines 52 to 54). Different features, same page family."
+    ],
+    "whatItIs": "The Microsoft Enterprise SSO plug-in is Microsoft's single sign-on component for Apple devices. It contains two features: the SSO app extension (a redirect-type extension that signs users in to Microsoft 365 apps, Entra-integrated apps and websites, and can also serve on-premises Active Directory accounts for apps that support Apple's Enterprise SSO), and Platform SSO, which builds on it on macOS and lets users sign in to the Mac itself with their Entra identity (enterprise-sso-plugin.md lines 12 to 60, 85 to 105). Platform SSO uses a hardware-bound workplace join (WPJ) certificate and the SSO app extension acts as broker for Entra authentication and Conditional Access (configure-platform-sso-macos.md lines 35 to 41). The three sign-in methods differ: Secure Enclave is passwordless, phishing resistant and can be used as a passkey, and leaves the local account password unchanged; smart card is passwordless and also leaves the local password unchanged; password makes the Entra password replace and stay in sync with the local password (lines 92 to 160).",
+    "whenToUse": [
+      "You manage Macs enrolled in Intune and want users to sign in with their Entra account and get fewer sign-in prompts (Platform SSO).",
+      "You want hardware-bound, phishing-resistant sign-in on Macs without a password (Secure Enclave method).",
+      "You have iPhones or iPads that need SSO to Microsoft Entra apps: use the SSO app extension, which is recommended on iOS/iPadOS (enterprise-sso-plugin.md lines 93, 130).",
+      "Not for: user enrollment on macOS. The Platform SSO table marks user enrollment as not supported (line 69).",
+      "Not for: iOS/iPadOS. Platform SSO is macOS only (line 68)."
+    ],
+    "alternatives": [
+      {
+        "name": "SSO app extension on its own (Device Features template or settings catalog)",
+        "useWhen": "On iOS/iPadOS, always. On macOS, only if you do not want Platform SSO; the docs call it not preferred on macOS (enterprise-sso-plugin.md line 130)."
+      },
+      {
+        "name": "Single sign-on template (iOS/iPadOS, Kerberos only)",
+        "useWhen": "Not recommended. The docs say Apple recommends the SSO app extension instead (enterprise-sso-plugin.md lines 137 to 138, 165)."
+      }
+    ],
+    "steps": [
+      "Decide the sign-in method: Secure Enclave (recommended), smart card or password. Changing the method later makes devices register again (configure-platform-sso-macos.md lines 74, 78 to 160).",
+      "Create the policy: Devices, Manage devices, Configuration, Create, New policy, macOS, Settings catalog. Add settings from Authentication, Extensible Single Sign On (SSO): Extension Identifier, Type (Redirect), URLs, Team Identifier, Registration Token, Screen Locked Behavior, Token To User Mapping, and under Platform SSO the Authentication Method, FileVault Policy (macOS 15 and newer) and Use Shared Device Keys (lines 162 to 221).",
+      "For a mix of macOS 13 and macOS 14 or newer devices, set both the deprecated Authentication Method and the Platform SSO Authentication Method in the same profile (lines 186 to 189, 223 to 224).",
+      "Assign the policy to users or user groups for devices with user affinity, or to devices or device groups for devices without user affinity (lines 235 to 243).",
+      "Deploy the latest Company Portal app for macOS as a required app. It installs the SSO plug-in; an older version makes Platform SSO fail (lines 256 to 267).",
+      "Enroll the devices (Automated Device Enrollment, direct enrollment with Apple Configurator, or device enrollment for personal devices). For devices already enrolled, assign the policy to users and wait for the next sync (lines 269 to 282).",
+      "Users get a Registration required notification, sign in and complete MFA if required. When it succeeds the Mac is Entra joined (lines 284 to 300).",
+      "Confirm on the device under Settings, Privacy and security, Profiles (com.apple.extensiblesso Profile) (lines 302 to 308).",
+      "Unassign any older SSO app extension profile made from the Device Features template (lines 310 to 314).",
+      "Optional: add Extension Data settings for Kerberos tickets (custom_tgt_setting), a Touch ID policy for Secure Enclave (enable_se_key_biometric_policy), and non-Microsoft app SSO (AppPrefixAllowList and two broker settings) (configure-platform-sso-scenarios-macos.md lines 31 to 131).",
+      "Optional: do Platform SSO during Automated Device Enrollment. It needs three policies together: the settings catalog setting Enable Registration During Setup, the Company Portal as a required line-of-business app, and an enrollment profile with user affinity, modern authentication in Setup Assistant, await final configuration and locked enrollment (configure-platform-sso-during-enrollment.md lines 78 to 141)."
+    ],
+    "prerequisites": [
+      "macOS 13.0 or newer (some features need macOS 14, 15 or 26) and Company Portal 5.2404.0 or newer (configure-platform-sso-macos.md lines 45 to 47).",
+      "Devices enrolled in Intune: organisation-owned (Automated Device Enrollment or Apple Configurator) or personal (device enrollment) (lines 269 to 278).",
+      "A supported browser: Edge, Safari, Chrome with the Microsoft Single Sign On extension, or Firefox with the MicrosoftEntraSSO policy (lines 49 to 62).",
+      "An Intune role with Device Configuration Read, Create, Update and Assign. The Policy and Profile Manager built-in role has them (lines 64 to 68).",
+      "Users must be allowed to join devices to Microsoft Entra ID, and MFA must be enabled in the tenant if you want it at registration (lines 76, 290 to 293).",
+      "Licence: the page says Platform SSO is included in all Intune licensing plans (line 33)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Only one SSO policy can be assigned to your groups, and two SSO extension profiles on one Mac conflict. Error 10002 means more than one SSO extension payload applies; the settings catalog profile should be the only one, so unassign any Device Features template profile once Platform SSO works (configure-platform-sso-macos.md lines 72, 310 to 314, 343 to 347)."
+      },
+      {
+        "text": "Error 10001 means a required setting is missing or a setting that does not apply to the redirect payload was added. The authentication settings differ between macOS 13 and 14, so a mixed fleet needs both in the same policy (lines 332 to 341)."
+      },
+      {
+        "text": "Changing the Authentication Method or Use Shared Device Keys setting makes devices with an existing policy register again with Entra; other changes cause re-registration if you unassign and reassign the policy. Users moving from macOS 13 to 14 are prompted to register again (lines 74, 214)."
+      },
+      {
+        "text": "Do not point the Platform SSO policy that enables registration during Setup Assistant at userless Automated Device Enrollment devices. The page warns of unexpected enrollment behaviour and the device losing its expected affinity (setup-automated-macos.md lines 92 to 93).",
+        "record": "knowledge/intune-macos-ade-psso-profiles-must-not-target-userless-ade-devices"
+      },
+      {
+        "text": "For devices with user affinity, device group assignment is not supported for Platform SSO; the page says users might be unable to reach Conditional Access resources. Assign to users or user groups (configure-platform-sso-macos.md lines 235 to 241)."
+      },
+      {
+        "text": "Platform SSO during Automated Device Enrollment needs all three policies, assigned to the same static (not dynamic) user groups. If any is wrong the enrollment fails and the page says to remove the setting, sync, and wipe the device (configure-platform-sso-during-enrollment.md lines 33 to 41, 162 to 175)."
+      },
+      {
+        "text": "With the Password method, Intune password policy also affects the synced password. If the Intune password or compliance policy does not match the Entra password policy, the password might not sync and users are denied access (configure-platform-sso-macos.md lines 148 to 151)."
+      },
+      {
+        "text": "Secure Enclave and smart card do not change the local Mac password, by design because FileVault uses it as the unlock key, so users still enter the local password after a reboot (configure-platform-sso-macos.md lines 112 to 113, 126, 139 to 145)."
+      },
+      {
+        "text": "[Advice, not in source] Pilot with a small user group first and check one Mac end to end (registration, Conditional Access sign-in, FileVault unlock) before assigning widely, because registration changes the device identity."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-macos-ade-psso-profiles-must-not-target-userless-ade-devices"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/enterprise-sso-plugin.md",
+      "lines": "10-183",
+      "url": "https://learn.microsoft.com/intune/device-configuration/enterprise-sso-plugin",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/settings-catalog/configure-platform-sso-macos.md",
+      "lines": "11-347",
+      "url": "https://learn.microsoft.com/intune/device-configuration/settings-catalog/configure-platform-sso-macos",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/settings-catalog/configure-platform-sso-scenarios-macos.md",
+      "lines": "19-152",
+      "url": "https://learn.microsoft.com/intune/device-configuration/settings-catalog/configure-platform-sso-scenarios-macos",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/settings-catalog/configure-platform-sso-during-enrollment.md",
+      "lines": "11-175",
+      "url": "https://learn.microsoft.com/intune/device-configuration/settings-catalog/configure-platform-sso-during-enrollment",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/apple/setup-automated-macos.md",
+      "lines": "92-93",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/apple/setup-automated-macos",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune overview batch 8 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

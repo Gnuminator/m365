@@ -1,0 +1,115 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-windows-subscription-activation-pro-to-enterprise",
+  "kind": "overview",
+  "title": "Windows subscription activation: stepping up Windows Pro to Enterprise (or Pro Education to Education) with a licence",
+  "services": [
+    "intune",
+    "entra"
+  ],
+  "claim": "Windows subscription activation steps a device up from Windows Pro to Windows Enterprise, or from Pro Education to Education, when a user with a Windows Enterprise E3 or E5 (or A3 or A5) licence signs in on a Microsoft Entra joined or hybrid joined device. There is no reinstall, no reboot and no KMS or MAK key. You assign the licence to the user in Microsoft Entra ID or the Microsoft 365 admin center, ideally by group-based licensing. The device renews the licence about every 30 days and reverts to Pro if it stays offline past its subscription validity. A licence covers up to five devices per user. Workgroup joined and Microsoft Entra registered devices are not supported. It cannot upgrade to a newer Windows version, only change the edition. If Conditional Access applies, Windows 11 23H2 with KB5034848 or later prompts the user with a toast to sign in again, and for older builds the Universal Store Service APIs and Web Application cloud app needs to be excluded.",
+  "caveat": "Live-only source: no frozen copy of the Windows deployment docs exists. This record is based on one live page read on 2026-12-09 (page last updated 2026-07-15, text kept in the project file live-subscription-activation-2026-12-09.md). Line numbers below refer to that text file, not to a docs repo. Not tested in a tenant. The linked page Deploy Windows Enterprise licenses (the $0 SKU steps) and Enable VDA for subscription activation were not read. Not yet known: current wording on those pages.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "Live Learn page https://learn.microsoft.com/windows/deployment/windows-subscription-activation, ms.date 2026-07-15, read 2026-12-09. Live-only source, no frozen copy.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "The cited text is the live page itself, read 2026-12-09 on the owner's PC. Other pages it links to were not read."
+      }
+    },
+    "docsDisagree": [
+      "None found on this page. Two oddities inside it: the Windows Education requirements list the same Windows Pro Education digital licence bullet twice with two different Settings paths (Settings, System, Activation and Settings, Update and Security, Activation), which looks like old and new wording left side by side (live text lines 59 and 60). And the Conditional Access section lists two cloud apps (Universal Store Service APIs and Web Application, and Windows Store for Business) with the same AppID 45a330b1-b1ec-4cc1-9161-9f03992aa49f, and says the name depends on the tenant (lines 28 to 32). Not a conflict in behaviour."
+    ],
+    "whatItIs": "A licence based edition upgrade built into Windows. A user who has a Windows Enterprise E3 or E5 subscription (or the Education equivalents A3 or A5) signs in with a Microsoft Entra account on a Pro device that meets the requirements. Windows then silently switches the device to Enterprise, unlocking Enterprise features. When the subscription expires or is moved to another user, the device reverts to Pro once the current subscription validity ends. Licences are checked against Entra credentials, so assignment is systematic and a licence can be moved between users. For Education, the device must be Windows Pro Education with an active subscription that includes a Windows Enterprise licence. Inherited activation extends this to virtual machines on a Windows Hyper-V host: a new VM created by a licensed user inherits the activation state from the host.",
+    "whenToUse": [
+      "You want Windows Enterprise edition features on Pro devices without reinstalling: assign Windows Enterprise E3 or E5 licences and let devices step up when users sign in.",
+      "You need to move existing devices from KMS or MAK activated Enterprise to subscription activated Enterprise: the live page says this migration happens automatically on supported Windows versions.",
+      "You manage Entra joined devices or Active Directory joined devices synced to Entra (via Microsoft Entra Connect Sync): both are covered.",
+      "You use Windows Autopilot and want new Pro devices to end up Enterprise: the Autopilot requirements page lists it as an optional, recommended setting that is not required (memdocs autopilot/requirements.md lines 249 to 251), so Autopilot does not need it to work.",
+      "Not for: upgrading to a newer Windows version, devices that are workgroup joined or only Entra registered, or GCC High and DoD tenants (live text line 56)."
+    ],
+    "alternatives": [
+      {
+        "name": "KMS or MAK keys with an Enterprise image",
+        "useWhen": "You cannot use Entra based licensing. The page lists KMS, MAK and generic volume keys as the things subscription activation replaces."
+      },
+      {
+        "name": "Volume licence agreement (EA) with the $0 SKU",
+        "useWhen": "You have an Enterprise Agreement. The page says order the $0 SKU and assign licences in Microsoft Entra ID, ideally to groups."
+      },
+      {
+        "name": "Azure activation",
+        "useWhen": "Windows VMs in Azure. The page says these requirements do not apply to general client activation on Azure, which uses Azure KMS."
+      }
+    ],
+    "steps": [
+      "Check the device meets the requirements: a supported version of Windows Pro (or Pro Education), Microsoft Entra joined or Microsoft Entra hybrid joined (live text lines 46 to 56).",
+      "Make sure the underlying Pro licence is activated. On supported versions the firmware embedded key is pulled during OOBE. If the machine was never activated with a Pro key, the page gives an elevated PowerShell script that reads OA3xOriginalProductKey and runs changepk.exe (lines 99 to 105).",
+      "Get an Entra licence: with an EA, order the $0 SKU and assign licences in Microsoft Entra ID. With MPSA, follow the activation email. Through a CSP, buy Windows Enterprise E3 or E5 (lines 106 to 116 and 52).",
+      "Assign the licence to users, preferably with group-based licensing using Microsoft Entra ID P1 or P2 (lines 93 to 98).",
+      "The user signs in on the Entra joined device with their work or school account. Windows steps up to Enterprise silently, no reboot (lines 76 to 83).",
+      "If Conditional Access applies: on Windows 11 23H2 with KB5034848 or later a toast prompts for authentication when reactivation is needed. For older builds, exclude the Universal Store Service APIs and Web Application cloud app from the policies (lines 28 to 32 for the exclusion, 35 to 41 for the toast)."
+    ],
+    "prerequisites": [
+      "Windows Pro or Enterprise on the device (Pro Education for Education). Supported version of Windows 10 or 11.",
+      "Microsoft Entra ID for identity, and the device Entra joined or hybrid joined. Workgroup joined or Entra registered devices are not supported (lines 47 to 55).",
+      "A Windows Enterprise E3, E5, A3 or A5 licence assigned to the user (live text lines 47 to 54).",
+      "For Active Directory joined devices on an EA: users must be synchronized with Microsoft Entra Connect Sync (line 23).",
+      "Commercial or GCC tenants. Not available on GCC High or DoD (line 56)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Up to five devices per user licence. If a sixth device is used, the device where that user has not signed in the longest reverts to Pro or Pro Education (lines 80 and 95)."
+      },
+      {
+        "text": "Devices renew about every 30 days and must be online to renew. A device offline for a long time can drop back to Pro until it reconnects, and without the Conditional Access exclusion or the 23H2 toast it may not reactivate by itself (lines 93 to 94, 28 to 32 and 35 to 41)."
+      },
+      {
+        "text": "If you convert Windows Pro to Windows Pro Education, subscription activation does not work. The device must be reimaged to Pro Education (or reimaged directly to Education) (line 64)."
+      },
+      {
+        "text": "Subscription activation does not replace OS activation. The underlying Pro licence still has to be activated, and firmware embedded activation only happens automatically during the out of box experience (lines 99 to 105)."
+      },
+      {
+        "text": "It steps up the edition only. It cannot be used to move to a newer Windows version (line 25)."
+      },
+      {
+        "text": "A Pro device steps up to Enterprise only when a Windows Enterprise licence is assigned from the Microsoft 365 admin center side (lines 81 to 82). The Enterprise general availability channel is covered. The long term servicing channel is not included (line 80)."
+      },
+      {
+        "text": "Virtual machines are handled differently: a new Windows VM created by a licensed user on a Windows Hyper-V host inherits the activation state from the host (inherited activation), and Windows Enterprise VDA in Azure or a qualified multitenant hoster needs the Enable VDA for subscription activation steps (lines 43 to 45 and 117 to 119)."
+      }
+    ]
+  },
+  "related": [],
+  "sources": [
+    {
+      "pin": "live-subscription-activation-2026-12-09",
+      "path": "live-subscription-activation-2026-12-09.md",
+      "lines": "1-133",
+      "url": "https://learn.microsoft.com/windows/deployment/windows-subscription-activation",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/requirements.md",
+      "lines": "235-252",
+      "url": "https://learn.microsoft.com/autopilot/requirements",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Write MD-102 gap topics batch 1 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

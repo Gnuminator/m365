@@ -1,0 +1,113 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-managed-google-play-connection",
+  "kind": "overview",
+  "title": "Connect Intune to managed Google Play: the first step for Android Enterprise",
+  "services": [
+    "intune"
+  ],
+  "claim": "Before you can manage any Android Enterprise device in Intune (personally owned work profile, corporate-owned work profile, fully managed or dedicated), you must connect the tenant to a managed Google Play account. You do this once, in the Intune admin center, with an Intune Administrator (or a custom role with organization read and update). The Microsoft Entra account you sign in with becomes the account tied to all Android Enterprise work in the tenant, and it needs a working mailbox so Google can validate it. Since August 2024 you can link an Entra account to Google instead of using a Gmail account; tenants that already use Gmail keep working and can upgrade. Disconnecting turns off Android Enterprise management for the whole tenant.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; the page date in the copy is 11/11/2025), not tested in a tenant. Not yet known: whether the connection can be re-made later with the same Google enterprise after a disconnect, and whether the Google sign-up flow has changed since the snapshot.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 3 frozen sentences differed, 1 with no close live match; the differences read were wording changes, no changed claim found, the unmatched sentences were not read in plain text. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "The admin center path is written three ways on the same page: Devices > Enrollment > Android tab > Prerequisites > Managed Google Play (lines 74-76), Devices > Android > Enrollment > Managed Google Play (lines 141-142), and Tenant administration > Connectors and tokens > Managed Google Play (line 96, in the scope tag tip). These may be the same screen reached from different menus; the page does not say. Not yet known."
+    ],
+    "whatItIs": "A one-time link between your Intune tenant and Google's managed Google Play service. Without it, none of the four Android Enterprise management options can be used. Once linked, the Microsoft Intune app, Microsoft Authenticator, Intune Company Portal and Managed Home Screen appear in the admin center as common Android Enterprise apps (lines 19-24).",
+    "whenToUse": [
+      "You are starting with Android Enterprise for the first time in this tenant.",
+      "You moved from an old Gmail-based link and want to manage the connection with an Entra account (use Upgrade).",
+      "You want to change the organization name that users may see on the device (for example on the lock screen).",
+      "Not for: Android device administrator or AOSP devices. The page lists only the four Android Enterprise options as needing this connection (lines 12-17)."
+    ],
+    "alternatives": [
+      {
+        "name": "App protection policies (MAM) without enrollment",
+        "useWhen": "[Advice, based on the Android modes record] You only want to protect apps on personal phones and do not need Android Enterprise device management."
+      }
+    ],
+    "steps": [
+      "Check the requirements first: Android Enterprise must be available in your country or region, the Entra account you will use must have a mailbox, and you sign in as Intune Administrator or a custom role with organization read and update (lines 38, 50, 62).",
+      "[Advice, from the page tip at line 69] Put portal.azure.com, play.google.com and enterprise.google.com in the same browser security zone, otherwise the Google pages may not complete.",
+      "In the Intune admin center go to Devices > Enrollment, select the Android tab, then under Prerequisites choose Managed Google Play (lines 73-76).",
+      "Select I agree to let Microsoft send user and device information to Google, then Launch Google to connect now (lines 77-79).",
+      "On the Google sign-in page confirm the prefilled Entra account is the one you want tied to all Android Enterprise work in this tenant (line 81).",
+      "Follow the prompts to create the Google Admin account, then select Allow and create account (lines 88-90). The page recommends using the Entra account you are signed in with, and having at least two owners of the enterprise for redundancy; you can add more administrators later in the Google admin console (line 85).",
+      "Optional: after you start using Collections, Google changes the Play Store mode to Custom. Use Reset to Basic in the admin center if you want all approved apps shown automatically (line 93). Optional: pick a scope tag for newly approved managed Google Play apps (line 96).",
+      "To move from a Gmail link to an Entra link: open the same Managed Google Play page, choose Upgrade twice, and in the Google popup choose Sign in with Microsoft (lines 102-114).",
+      "To disconnect: first retire all Android Enterprise devices (all four types), then open Managed Google Play and choose Disconnect and Yes (lines 120-132). Yes also unenrolls all Android Enterprise devices."
+    ],
+    "prerequisites": [
+      "A Microsoft Entra account with an active mailbox, used for Google's validation (lines 50 and 84).",
+      "Intune Administrator role, or a custom Intune role with organization read and update permissions (lines 62 and 76).",
+      "Android Enterprise available in your country or region (line 38).",
+      "If you choose a scope tag for managed Google Play apps: Android Sync Read and Android Sync UpdateOnBoarding permissions (lines 96-98).",
+      "If the Microsoft sign-in option is missing in the Google flow, you might need an MX record on the domain used for Exchange Online (line 86)."
+    ],
+    "pitfalls": [
+      {
+        "text": "The Entra account must have an active mailbox, or Google's validation cannot finish. The page also says the account used is tied to all Android Enterprise management in the tenant (lines 50, 84).",
+        "record": "knowledge/intune-android-managed-google-play-link-needs-mailbox-and-intune-admin-role"
+      },
+      {
+        "text": "Disconnecting turns off Android Enterprise management for the whole tenant, and choosing Yes unenrolls all Android Enterprise devices. The page says to retire them first (lines 120-132).",
+        "record": "knowledge/intune-android-disconnecting-managed-google-play-unenrolls-enterprise-devices"
+      },
+      {
+        "text": "Once you use Collections, Google moves the Play Store mode to Custom. Reset to Basic restores automatic display of approved apps. The scope tag you choose applies to newly approved apps (lines 93-98).",
+        "record": "knowledge/intune-android-managed-google-play-scope-tag-and-play-store-custom-mode"
+      },
+      {
+        "text": "[Advice, not in source] Treat the Google enterprise as a long-lived tenant asset: keep a second owner, and do not tie it to one person's mailbox. This follows from the page's advice of at least two owners (line 85) and the mailbox requirement (line 50)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-android-managed-google-play-link-needs-mailbox-and-intune-admin-role",
+    "knowledge/intune-android-disconnecting-managed-google-play-unenrolls-enterprise-devices",
+    "knowledge/intune-android-managed-google-play-scope-tag-and-play-store-custom-mode"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/android/connect-managed-google-play.md",
+      "lines": "12-24",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/android/connect-managed-google-play",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/android/connect-managed-google-play.md",
+      "lines": "26-98",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/android/connect-managed-google-play",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/android/connect-managed-google-play.md",
+      "lines": "100-158",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/android/connect-managed-google-play",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune overview batch 7 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}
