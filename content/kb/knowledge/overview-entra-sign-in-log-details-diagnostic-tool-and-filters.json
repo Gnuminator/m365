@@ -1,0 +1,112 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-sign-in-log-details-diagnostic-tool-and-filters",
+  "kind": "overview",
+  "title": "Sign-in log details: Request ID vs Correlation ID, Conditional Access status values, Sign-in diagnostic roles and 48 hour search, filters and legacy client apps",
+  "services": [
+    "entra"
+  ],
+  "claim": "A sign-in log entry is read as who (user), how (client app) and what (resource). The Request ID corresponds to an issued token and the Correlation ID ties together all requests of one sign-in attempt. Conditional Access status is Not applied, Success (policies were evaluated, even if not all conditions matched), or Failure (the user and application conditions matched and grant controls were not satisfied or set to block); for an individual policy in the list, the status can also be Disabled (that policy was disabled at the time of the sign-in). Windows Hello for Business sign-ins show Not applied because Conditional Access protects cloud resource sign-ins, not Windows sign-in. Date and time are shown in the time zone of the admin viewing, not the user. Several MFA events for one sign-in appear as one row. The Sign-in diagnostic can be started from the sign-in log (Reports Reader), from Diagnose and solve problems or from a support request, searches events within 48 hours of the given time, and gives recommendations. In Log Analytics TimeGenerated is the ingestion time and CreatedDateTime is when the authentication was processed. Legacy authentication client filters include Authenticated SMTP, Autodiscover, Exchange ActiveSync, EWS, IMAP4, POP3, MAPI over HTTP, Offline Address Book, Outlook Anywhere and Reporting Web Services.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-10; the log details page is dated 03/04/2026, the diagnostic page 04/02/2026, the filter page 11/07/2025). Not tested in a tenant. The Copilot investigation skill is preview. See docsDisagree for the role mismatch on the diagnostic page.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. Learn is not reachable from the cloud session, a live check on the owner's PC is needed before publishing."
+      }
+    },
+    "docsDisagree": [
+      "The Sign-in diagnostic page says the least privileged role is Billing Administrator (from a support request or Diagnose and solve problems) plus Reports Reader (from the logs) (howto-use-sign-in-diagnostics.md lines 20-21), but its own steps tell the reader to sign in as at least Global Reader to use Diagnose and solve problems (line 50). Which is correct is Not yet known."
+    ],
+    "whatItIs": "How to read and filter sign-in logs and use the Sign-in diagnostic, for exam questions that name a log field, a Conditional Access status or a diagnostic prerequisite.",
+    "whenToUse": [
+      "A question asks what Not applied means for Windows Hello for Business: Conditional Access protects cloud resources, not the Windows sign-in (concept-sign-in-log-activity-details.md lines 113 and 131).",
+      "A question asks the least privileged role for the Sign-in diagnostic: Billing Administrator from a support request or Diagnose and solve problems, plus Reports Reader from the sign-in logs (howto-use-sign-in-diagnostics.md lines 20-21).",
+      "A question asks to find all attempts of one sign-in: filter by Correlation ID (howto-customize-filter-logs.md line 111)."
+    ],
+    "steps": [
+      "Sign-in diagnostic from the logs: Monitoring and health, Sign-in logs, select an event, Launch the Sign-in diagnostic; it starts at once without asking for details (howto-use-sign-in-diagnostics.md lines 77-84).",
+      "Sign-in diagnostic from Diagnose and solve problems: Troubleshoot on the Sign-in Diagnostic tile, All Sign-In Events, enter user, application, correlationId or requestId and a date and time (events within 48 hours) (howto-use-sign-in-diagnostics.md lines 52-71)."
+    ],
+    "prerequisites": [
+      "Reports Reader is the least privileged role for the activity logs (howto-customize-filter-logs.md line 21).",
+      "Sign-in diagnostic roles: see the first item of the whenToUse list and the docsDisagree entry (howto-use-sign-in-diagnostics.md lines 20-21 and 50)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Request ID is an identifier for an issued token; to search by token you must extract the request ID from the token. Correlation ID identifies all sign-in requests of a single attempt, but its value is based on parameters passed by the client, so Entra ID cannot guarantee its accuracy (line 64). The unique token identifier correlates the sign-in with the token request (line 66). If unsure about a detail, collect both (concept-sign-in-log-activity-details.md lines 63-66 and 183; howto-customize-filter-logs.md lines 110-111)."
+      },
+      {
+        "text": "Conditional Access values: Not applied, Success (evaluated for the user and application, even if the policy did not apply), Failure (user and application matched and grant controls not satisfied or block) and, for a single policy in the policy list, Disabled (the policy was disabled at the time of the sign-in, line 114). Bootstrap scenarios such as device registration, device compliance or Network Policy Server are exempt from Conditional Access evaluation to avoid circular dependency (concept-sign-in-log-activity-details.md lines 112 and 131-134)."
+      },
+      {
+        "text": "Date and time use the time zone of the person viewing in the admin center. IP address to location is not a definitive connection, since mobile providers and VPNs use central pools (concept-sign-in-log-activity-details.md lines 126-128)."
+      },
+      {
+        "text": "MFA: several MFA events for one sign-in show as one line item; OATH verification code is logged for both hardware and software tokens (such as Microsoft Authenticator code); the Authentication details tab can first show incomplete data, for example a satisfied by claim in the token message or a missing Primary authentication row (concept-sign-in-log-activity-details.md lines 156 and 179-182)."
+      },
+      {
+        "text": "Authentication requirement shows singleFactorAuthentication when MFA was required but primary authentication failed, since Conditional Access did not evaluate it. Graph supports $filter with eq and startsWith for this field (concept-sign-in-log-activity-details.md lines 159-162)."
+      },
+      {
+        "text": "Cross-tenant access types: none, b2bCollaboration, b2bDirectConnect, microsoftSupport, serviceProvider, passthrough, unknownFutureValue. The home tenant name is not filled in cross-tenant cases for privacy (concept-sign-in-log-activity-details.md lines 142-154)."
+      },
+      {
+        "text": "Sign-in event types: interactiveUser, nonInteractiveUser, servicePrincipal, managedIdentity; the portal does not show the value but places the event in the matching tab (concept-sign-in-log-activity-details.md lines 165-175)."
+      },
+      {
+        "text": "Log Analytics: TimeGenerated is when the record was ingested and stored, CreatedDateTime is when Entra ID processed the authentication (concept-sign-in-log-activity-details.md lines 186-190)."
+      },
+      {
+        "text": "Audit log filters: Service, Category and Activity are linked, Target and Initiated by are case sensitive and match the first letters of a name or UPN, Date range is last 7 days, 24 hours or custom. Your own history is at mysignins.microsoft.com (howto-customize-filter-logs.md lines 26 and 53-67)."
+      },
+      {
+        "text": "Sign-in log filters include Request ID, Correlation ID, User (UPN), Application, Status (Success, Failure, Interrupted), Resource, IP address, Conditional Access, Is Agent and Agent type. Over 30 columns can be added (howto-customize-filter-logs.md lines 85 and 110-119)."
+      },
+      {
+        "text": "Client app has Modern authentication clients (Browser, Mobile apps and desktop clients) and Legacy authentication clients, which list Authenticated SMTP, Autodiscover, Exchange ActiveSync, Exchange Online PowerShell, Exchange Web Services, IMAP4, MAPI over HTTP, Offline Address Book, Outlook Anywhere (RPC over HTTP), Outlook Service, POP3, Reporting Web Services and Other clients (howto-customize-filter-logs.md lines 129-160)."
+      },
+      {
+        "text": "Flagged sign-ins can be reviewed from the Sign-in diagnostic, and they exist only after the user enabled flagging during their sign-in (howto-use-sign-in-diagnostics.md lines 23-24). The Copilot investigation of a failed sign-in does not consume Security Copilot compute units and needs no Security Copilot licence (lines 97-98)."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/monitoring-health/concept-sign-in-log-activity-details.md",
+      "lines": "13-190",
+      "url": "https://learn.microsoft.com/entra/identity/monitoring-health/concept-sign-in-log-activity-details",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/monitoring-health/howto-use-sign-in-diagnostics.md",
+      "lines": "18-125",
+      "url": "https://learn.microsoft.com/entra/identity/monitoring-health/howto-use-sign-in-diagnostics",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/monitoring-health/howto-customize-filter-logs.md",
+      "lines": "17-162",
+      "url": "https://learn.microsoft.com/entra/identity/monitoring-health/howto-customize-filter-logs",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Cover SC-300 governance and monitoring fully)"
+    }
+  ],
+  "created": "2026-12-10",
+  "updated": "2026-12-10"
+}

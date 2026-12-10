@@ -1,0 +1,126 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-connector-verbose-logging-and-export-to-log-analytics-with-arc",
+  "kind": "overview",
+  "title": "Connector logs: turn on verbose logging, ship them to Log Analytics with Azure Arc and a data collection rule, and share the workspace with support",
+  "services": [
+    "entra"
+  ],
+  "claim": "Private network connector logs from connectors on your network can be sent to a Log Analytics workspace in your own subscription using Azure Arc and its extensions, so you keep control of the logs. First turn on verbose logging on the connector machine: verbose logging is off by default and is useful for debugging connector side problems with Entra Private Access. Edit the connector .exe.config file (as administrator) to add a system.diagnostics trace section with a text writer listener such as C:\\logs\\connector_logs.log, create the log folder with write permission, and stop and start the connector service. With verbose logging off, the log file is in the user's AppData\\Local\\Temp; with it on, it is at the path you set. Then onboard the machine to Azure Arc with a generated script, create a data collection endpoint, create a Log Analytics workspace and a custom log (direct ingest) table with a sample JSON that has a RawData column, add a data collection rule with the machine as resource and a Custom Text logs data source (path to the log file, end-of-line record delimiter, transform source | extend RawData = RawData, destination Azure Monitor Logs), and check with a KQL query. To let support or an external user see the logs, invite them as a guest in Entra ID and give them Log Analytics Reader (read and query) or Log Analytics Contributor (also modify) on the workspace.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-10; the export page is dated 12/03/2024, older than the other connector pages). Not tested in a tenant. See docsDisagree: the config file name differs from the troubleshooting page. Not yet known: whether Azure Arc based export is still the recommended path live.",
+  "overview": {
+    "docsDisagree": [
+      "Config file name: the evidence favours MicrosoftEntraPrivateNetworkConnectorService.exe.config. The connector version history table lists it as the CONFIG file (global-secure-access/reference-version-history.md line 156), the proxy servers page edits that file in three places (application-proxy-configure-connectors-with-proxy-servers.md line 34; application-proxy-configure-connectors-with-proxy-servers.md line 152), and the export page's own sample log lines name MicrosoftEntraPrivateNetworkConnectorService.exe (how-to-export-connector-logs.md line 148). [Inference] The export page line that names MicrosoftEntraPrivateNetworkConnector.exe.config (how-to-export-connector-logs.md line 40) is the outlier; look in the install folder to confirm."
+    ],
+    "whatItIs": "A way to get connector logs into a Log Analytics workspace that you own, using Azure Arc (how-to-export-connector-logs.md line 13).",
+    "whenToUse": [
+      "Use it when you need to debug connector side issues with Entra Private Access and want to keep the logs in your own Azure environment (how-to-export-connector-logs.md line 28).",
+      "Use it when Microsoft support needs your logs: share the workspace with an external guest (how-to-export-connector-logs.md line 198)."
+    ],
+    "steps": [
+      "Enable verbose logging: create a folder with write permission, open the config file as administrator, add the system.diagnostics section with a text writer listener pointing to C:\\logs\\connector_logs.log, then stop and start the Microsoft Entra Private Network Connector service (how-to-export-connector-logs.md line 33; how-to-export-connector-logs.md line 41; how-to-export-connector-logs.md line 87).",
+      "Onboard the machine to Azure Arc: Azure portal, Azure Arc, Machines, Add a machine, Add a single server, Generate script, then run OnboardingScript.ps1 as administrator, bypassing the execution policy if needed (how-to-export-connector-logs.md line 99; how-to-export-connector-logs.md line 104; how-to-export-connector-logs.md line 105).",
+      "Create a data collection endpoint (name and region) (how-to-export-connector-logs.md line 109) and a Log Analytics workspace, then a custom log table (direct ingest) with a data collection rule and a sample JSON file with a RawData field (how-to-export-connector-logs.md line 127; how-to-export-connector-logs.md line 130; how-to-export-connector-logs.md line 148).",
+      "In the data collection rule add the machine as a resource, add a Custom Text logs data source with the log file path, the custom table name, record delimiter End-of-line and transform source | extend RawData = RawData, destination Azure Monitor Logs (how-to-export-connector-logs.md line 171; how-to-export-connector-logs.md line 176; how-to-export-connector-logs.md lines 123-177; how-to-export-connector-logs.md line 180).",
+      "Verify in the workspace under Logs with a KQL query such as the table name | take 10; data can take time to appear (how-to-export-connector-logs.md line 189; how-to-export-connector-logs.md line 192).",
+      "To share: add the external user as a guest in Entra ID (Users, New user, Invite external user), then on the workspace choose Access control (IAM), Add role assignment and assign Log Analytics Reader or Log Analytics Contributor (how-to-export-connector-logs.md line 214; how-to-export-connector-logs.md line 227; how-to-export-connector-logs.md line 228)."
+    ],
+    "prerequisites": [
+      "An active Azure subscription, an on-premises Windows machine running the connector, access to the Azure portal and an Azure Arc account (how-to-export-connector-logs.md line 19; how-to-export-connector-logs.md line 22)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Verbose logging is not on by default. When it is off the log file is under C:\\Users\\<user>\\AppData\\Local\\Temp, and when on it is at C:\\logs\\connector_logs.log; add or remove the lines to turn it on or off and restart the service agent each time (how-to-export-connector-logs.md line 90)."
+      },
+      {
+        "text": "Changes to the logging config take effect only after the connector service is restarted (how-to-export-connector-logs.md line 91)."
+      },
+      {
+        "text": "The external user must already be a guest in your Entra ID before you can assign a Log Analytics role to them (how-to-export-connector-logs.md line 206)."
+      }
+    ],
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. Learn is not reachable from the cloud session, a live check on the owner's PC is needed before publishing."
+      }
+    }
+  },
+  "related": [
+    "knowledge/overview-entra-connector-functional-troubleshooting-faq-and-advanced-logging",
+    "knowledge/overview-entra-connector-stateless-logs-services-updates-and-certificates"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/how-to-export-connector-logs.md",
+      "lines": "13-41",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/how-to-export-connector-logs",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/how-to-export-connector-logs.md",
+      "lines": "87-109",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/how-to-export-connector-logs",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/how-to-export-connector-logs.md",
+      "lines": "123-214",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/how-to-export-connector-logs",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/how-to-export-connector-logs.md",
+      "lines": "227-228",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/how-to-export-connector-logs",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/troubleshoot-connectors.md",
+      "lines": "182-182",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/troubleshoot-connectors",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/reference-version-history.md",
+      "lines": "156-156",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/reference-version-history",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/app-proxy/application-proxy-configure-connectors-with-proxy-servers.md",
+      "lines": "34-34",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-configure-connectors-with-proxy-servers",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/app-proxy/application-proxy-configure-connectors-with-proxy-servers.md",
+      "lines": "152-152",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-configure-connectors-with-proxy-servers",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Cover App Proxy and private networks fully)"
+    }
+  ],
+  "created": "2026-12-10",
+  "updated": "2026-12-10"
+}

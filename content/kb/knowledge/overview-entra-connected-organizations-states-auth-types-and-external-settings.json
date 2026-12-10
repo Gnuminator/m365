@@ -1,0 +1,102 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-connected-organizations-states-auth-types-and-external-settings",
+  "kind": "overview",
+  "title": "Connected organizations: configured vs proposed, five authentication types, domain matching, and the settings external requestors need (OTP, CA, SharePoint, Teams)",
+  "services": [
+    "entra"
+  ],
+  "claim": "A connected organization says which external identity sources may request access packages. It can be another Entra directory (any Microsoft cloud), a SAML/WS-Fed federated directory, a domain whose users sign in with email one-time passcode, or Microsoft accounts. A new one created in the admin center or the API is Configured by default. A Proposed one is created automatically when someone outside a configured organization requests an access package under an All users policy. Proposed organizations are not in scope of the all configured connected organizations setting, and their users only see packages scoped to their specific organization or to any user. You cannot search connected organizations by domain, only by name. For external requestors to work, check that email one-time passcode is on (needed for All users policies), Guests can invite is No (recommended), the B2B allow or block list fits (it takes precedence), cross-tenant access settings allow them, Conditional Access excludes the Entitlement Management app (and Request Approvals Read Platform if all cloud apps are blocked), and SharePoint, Microsoft 365 group and Teams guest sharing are on.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-10; the connected organizations page is dated 07/15/2024 and the external users page 09/09/2025). Not tested in a tenant. External user lifecycle (block 30 days then remove) is covered in overview-entra-external-user-lifecycle-sponsors-inactivity-and-removal and only its key numbers are repeated here.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. Learn is not reachable from the cloud session, a live check on the owner's PC is needed before publishing."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read."
+    ],
+    "whatItIs": "How to let people from other organizations request access packages, and why a request from an external user can fail.",
+    "whenToUse": [
+      "A question asks the difference between configured and proposed: only configured ones are in scope of all configured connected organizations policies (entitlement-management-organization.md lines 179-187).",
+      "A question asks why an external user cannot sign in to My Access: Conditional Access not excluding the Entitlement Management app (entitlement-management-external-users.md lines 96-98).",
+      "A question asks what is needed for All users policies: email one-time passcode enabled (entitlement-management-external-users.md line 84)."
+    ],
+    "steps": [
+      "Connected organizations, Add connected organization, Basics (name, description, state Configured by default), Directory + domain (enter the full domain), optional Sponsors, Review + create (entitlement-management-organization.md lines 78-117).",
+      "Policy: in an access package policy for users not in your directory choose Specific connected organizations, All configured connected organizations or All users (entitlement-management-organization.md lines 20-22)."
+    ],
+    "prerequisites": [
+      "At least Identity Governance Administrator (entitlement-management-organization.md line 64). Graph needs EntitlementManagement.ReadWrite.All; PowerShell module 1.16.0 or later (lines 154-158).",
+      "Catalog Enabled for external users set to Yes, which is the default for new catalogs (entitlement-management-external-users.md lines 39 and 71)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Four ways to define an organization (Entra directory, SAML/WS-Fed federation, same email domain, Microsoft account), listed as five authentication types: Entra ID same cloud, Entra ID another cloud, SAML/WS-Fed federation, one-time passcode (domain), Microsoft Account (entitlement-management-organization.md lines 25-30 and 49-55)."
+      },
+      {
+        "text": "You cannot search the connected organizations list by domain name, only by organization name (entitlement-management-organization.md line 68). Enter the entire domain name when adding (line 92)."
+      },
+      {
+        "text": "For an Entra directory, users with any verified domain of that tenant sign in to their directory. Users who share the email domain but do not authenticate to that directory are not recognized as part of the organization (entitlement-management-organization.md lines 94-99)."
+      },
+      {
+        "text": "Sponsors are internal members or external guests of the organization who can be approvers for requests from that organization (entitlement-management-organization.md line 111)."
+      },
+      {
+        "text": "Created before 09/09/20: all connected organizations were treated as configured, so review those if a policy allows any organization; a social identity provider should not be Configured when policies allow all configured organizations (entitlement-management-organization.md lines 190-192)."
+      },
+      {
+        "text": "A personal account with the same domain as an Entra connected organization can create a new Proposed organization on approval; ask the user to re-request with their organizational account (entitlement-management-organization.md line 192)."
+      },
+      {
+        "text": "B2B settings: Microsoft recommends setting Guests can invite to No so invitations stay governed (it is a recommendation, not a requirement). An existing allow list must include the partner domains, a block list must not. The B2B lists take precedence over the automatic creation of connected organizations; with an All users policy, a requestor who is not in a connected organization gets one created automatically, in the Proposed state (entitlement-management-external-users.md lines 81-84 and 83; entitlement-management-organization.md lines 183-185)."
+      },
+      {
+        "text": "Cross-tenant access settings must allow inbound B2B collaboration for the tenants; for a tenant in another Microsoft cloud also configure Microsoft cloud settings (entitlement-management-external-users.md lines 91-92)."
+      },
+      {
+        "text": "Conditional Access: exclude the Entitlement Management app from policies that hit guests (device, location or MFA registration requirements block them). If a policy blocks all cloud apps, also exclude Request Approvals Read Platform, using a custom security attribute and a filter for applications, which needs Conditional Access Administrator, Application Administrator, Attribute Assignment Administrator and Attribute Definition Administrator (entitlement-management-external-users.md lines 96-98)."
+      },
+      {
+        "text": "SharePoint Online sites: organization sharing must be Anyone or New and existing guests (Existing guests only lets only users invited by entitlement management in), and the site level must allow guests. Microsoft 365 groups need Let users add new guests on, and Teams needs Allow guest access in Microsoft Teams on (entitlement-management-external-users.md lines 111-127)."
+      },
+      {
+        "text": "Lifecycle: by default a guest invited through entitlement management with no assignments left is blocked from signing in, and the account is removed after 30 days. Set Number of days before removing external user to 0 for immediate removal; a changed value affects only users who later lose their last assignment, and no notification is sent on removal (entitlement-management-external-users.md lines 131 and 154)."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/entitlement-management-organization.md",
+      "lines": "14-192",
+      "url": "https://learn.microsoft.com/entra/id-governance/entitlement-management-organization",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/entitlement-management-external-users.md",
+      "lines": "15-156",
+      "url": "https://learn.microsoft.com/entra/id-governance/entitlement-management-external-users",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Cover SC-300 governance and monitoring fully)"
+    }
+  ],
+  "created": "2026-12-10",
+  "updated": "2026-12-10"
+}
