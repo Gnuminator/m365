@@ -15,6 +15,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { defaultScopeDir, effectiveScope } from './pin-scope.mjs';
 
 const HEX40 = /^[0-9a-f]{40}$/;
 const REPO = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
@@ -119,11 +120,13 @@ export function format(results) {
   return lines.join('\n');
 }
 
-export function loadPins(dir) {
+/** Pins with their effective pathScope: the pin file's paths plus the fragments in content/kb-pin-scope. */
+export function loadPins(dir, scopeDir = defaultScopeDir(dir)) {
   return readdirSync(dir)
     .filter((f) => f.endsWith('.json'))
     .sort()
-    .map((f) => JSON.parse(readFileSync(join(dir, f), 'utf8')));
+    .map((f) => JSON.parse(readFileSync(join(dir, f), 'utf8')))
+    .map((p) => ({ ...p, pathScope: effectiveScope(p, scopeDir) }));
 }
 
 if (process.argv[1] && new URL(import.meta.url).pathname === process.argv[1]) {
