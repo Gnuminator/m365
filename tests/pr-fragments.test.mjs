@@ -80,3 +80,38 @@ test("effectiveScope has no repeats, and the default folder sits next to content
   assert.deepEqual(effectiveScope({ id: "p", pathScope: ["docs/one"] }, join(root, "scope")), ["docs/one", "docs/two"]);
   assert.equal(defaultScopeDir("content/kb/pins"), "content/kb-pin-scope");
 });
+
+import { createHash } from "node:crypto";
+import { readdirSync } from "node:fs";
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { loadPins } from "../scripts/kb/check-pins.mjs";
+import { pinDiff } from "../scripts/kb/pin-diff.mjs";
+
+const sha = (lines) => createHash("sha256").update(lines.join("\n")).digest("hex");
+const repoRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
+
+test("guard: the old shared allow list and every repo pin's base pathScope are frozen", () => {
+  const frozen = JSON.parse(readFileSync(join(repoRoot, "tests/frozen-base.json"), "utf8"));
+  const allow = readFileSync(join(repoRoot, "docs/design/tenant-evidence-allow.txt"), "utf8")
+    .split("\n").map((l) => l.trim()).filter((l) => l && !l.startsWith("#"));
+  assert.equal(sha(allow), frozen.allowLines, "docs/design/tenant-evidence-allow.txt was edited. Add a new file in docs/design/tenant-evidence-allow.d/ instead.");
+  const pinsDir = join(repoRoot, "content/kb/pins");
+  for (const f of readdirSync(pinsDir).filter((n) => n.endsWith(".json"))) {
+    const pin = JSON.parse(readFileSync(join(pinsDir, f), "utf8"));
+    if (!(pin.id in frozen.pins)) continue;
+    assert.equal(sha([...pin.pathScope].sort()), frozen.pins[pin.id], `pathScope of ${pin.id} was edited. Add content/kb-pin-scope/${pin.id}/<name>.txt instead.`);
+  }
+});
+
+test("check-pins loadPins and pinDiff both see scope fragments", () => {
+  const root = mkdtempSync(join(tmpdir(), "pr-fragments-"));
+  const pins = join(root, "content/kb/pins");
+  put(root, "content/kb/pins/p.json", JSON.stringify({ type: "source-pin", id: "p", repo: "example/x", pathScope: ["docs/one"] }));
+  put(root, "content/kb-pin-scope/p/pr-a.txt", "docs/extra\n");
+  assert.deepEqual(loadPins(pins).find((p) => p.id === "p").pathScope, ["docs/one", "docs/extra"]);
+  const args = (paths) => ({ pin: "p", from: "abc1234", to: "def5678", paths, repoDir: root, pinsDir: pins });
+  assert.throws(() => pinDiff(args(["docs/other/a.md"])), /outside the pin's pathScope/);
+  // In scope through the fragment: it gets past the scope check and fails later, in git, not on scope.
+  assert.throws(() => pinDiff(args(["docs/extra/a.md"])), (e) => !/outside the pin's pathScope/.test(e.message));
+});

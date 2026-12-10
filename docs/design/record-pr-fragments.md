@@ -24,6 +24,8 @@ Rule now: a record PR adds new files only. Nothing shared is edited. The checks 
 
 `tenant-evidence-allow.txt` and every pin's `pathScope` stay as they are, as the base. They are frozen by convention: new lines go into fragments. Nothing was moved, so the open record PRs that still edit them keep working. When those have merged, the base entries can be folded in if wanted. Not required.
 
+A guard test (`tests/pr-fragments.test.mjs`, data in `tests/frozen-base.json`) fails if the old allow list or the base `pathScope` of a repo pin is edited. Fragment `.txt` files may quote reviewed values in `#` comment lines, but the tenant evidence scan reads their other lines, and any non-`.txt` file in the `.d` folder is scanned in full.
+
 ## Trust
 
 A scope fragment widens what a record may cite, exactly like adding a path to `pathScope` did. The merge bot pin rule (claude-workspace decision 0009) only watches the pin folder, so a fragment PR is treated as an ordinary PR and needs the normal independent review. Reviewer: check the added paths exist in the pinned repo at the pinned commit (`node scripts/kb/check-pins.mjs` does this against clones).

@@ -77,7 +77,10 @@ export function scan(root, files = listFiles(root)) {
   const found = [];
   for (const file of files) {
     // This test file and the allow list hold fixtures and examples by design.
-    if (file === "docs/design/tenant-evidence-allow.txt" || file.startsWith(ALLOW_DIR + "/") || file === "tests/tenant-evidence.test.mjs") continue;
+    if (file === "docs/design/tenant-evidence-allow.txt" || file === "tests/tenant-evidence.test.mjs") continue;
+    // A fragment .txt in the .d folder may quote reviewed values in its # comment lines, as the old file does.
+    // Its other lines are scanned, and any other file type in that folder is scanned in full.
+    const fragment = file.startsWith(ALLOW_DIR + "/") && file.endsWith(".txt");
     let text;
     try {
       const buf = readFileSync(join(root, file));
@@ -87,6 +90,7 @@ export function scan(root, files = listFiles(root)) {
       continue;
     }
     text.split("\n").forEach((line, i) => {
+      if (fragment && line.trim().startsWith("#")) return;
       for (const rule of RULES) {
         if (allow.has(`${file} ${rule.name}`)) continue;
         for (const m of line.matchAll(rule.re)) {
@@ -164,6 +168,18 @@ test("allow list fragments in the .d folder work and add up", () => {
   });
   const found = scan(root, ["docs/a.md", "docs/b.md", "docs/c.md"]);
   assert.deepEqual(found, [{ file: "docs/c.md", line: 1, rule: "email-address" }]);
+});
+
+test("a non-.txt file in the .d folder is scanned, and fragment code lines are scanned too", () => {
+  const root = makeRepo({
+    "docs/design/tenant-evidence-allow.d/x.md": fixtures["email-address"] + "\n",
+    "docs/design/tenant-evidence-allow.d/y.txt": "# " + fixtures["email-address"] + "\n" + fixtures["email-address"] + "\n",
+  });
+  const found = scan(root, ["docs/design/tenant-evidence-allow.d/x.md", "docs/design/tenant-evidence-allow.d/y.txt"]);
+  assert.deepEqual(found, [
+    { file: "docs/design/tenant-evidence-allow.d/x.md", line: 1, rule: "email-address" },
+    { file: "docs/design/tenant-evidence-allow.d/y.txt", line: 2, rule: "email-address" },
+  ]);
 });
 
 test("the repo has no tenant evidence", () => {
