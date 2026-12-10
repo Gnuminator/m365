@@ -1,0 +1,110 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-tenant-status-connector-health-and-service-health",
+  "kind": "overview",
+  "title": "Intune tenant status: connector health, service health and message center",
+  "services": [
+    "intune"
+  ],
+  "claim": "Tenant administration > Tenant status is the one page to check when something about the Intune service itself might be wrong. It has three tabs: Tenant details (tenant name and location, MDM authority, service release number, licensed users), Connector status (health of connectors such as the Apple push certificate, VPP tokens and Autopilot sync, based on certificate expiry or last sync time) and Service health and message center (active incidents, issues needing action, and Intune news). A connector showing Healthy can still be broken.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; page dated 02/24/2025). The tab names and the connector list change as Intune adds connectors. Not yet known: the full list of connectors the page covers, and how often connector status refreshes. Not tested in a tenant. The plan listed this topic as 'source not found', but the page exists in the memdocs copy under intune/governance.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Done 2026-12-09 on the owner's PC (script verdict unchanged): every cited sentence was found on the live page and the ms.date of the cited pages is unchanged. Sentence comparison, not a read of the whole page."
+      }
+    },
+    "docsDisagree": [
+      "The page prerequisites name only Intune RBAC permissions (Organization Read, ManagedDevice Read, ManagedApp Read, which the Read Only Operator role has) for the Tenant status page (tenant-status.md line 27). The Service health, Issues in your environment and Intune news parts need other roles: Service support administrator, or Message Center reader for Intune news (lines 89, 95 and 103). The prerequisites section does not mention them."
+    ],
+    "whatItIs": "A status dashboard for your Intune tenant and for the connections Intune depends on. It tells you if a certificate is about to expire, if a connector has stopped syncing, and whether Microsoft has an incident affecting your tenant.",
+    "whenToUse": [
+      "Enrollment, app sync or Apple management suddenly stops working and you want to rule out an expired connector or token.",
+      "You want to be warned before the Apple push certificate or a VPP token expires.",
+      "You want to know whether Microsoft has an active Intune incident or a planned change that affects your tenant.",
+      "You need the tenant name, MDM authority, service release number or licensed user count.",
+      "Not for: device level problems (use the troubleshooting pane), or detailed connector logs (the page itself says to review connector logs or open a support case if a connector says Healthy but misbehaves)."
+    ],
+    "alternatives": [
+      {
+        "name": "Microsoft 365 admin center Service health",
+        "useWhen": "You need past incidents beyond what the Intune page shows, or you manage email notification preferences."
+      },
+      {
+        "name": "Troubleshooting + support > Troubleshoot",
+        "useWhen": "The question is about one user or device."
+      },
+      {
+        "name": "Connector pages themselves (for example the Apple tokens page)",
+        "useWhen": "You need details or to fix a single connector."
+      }
+    ],
+    "steps": [
+      "Sign in to the Intune admin center and go to Tenant administration > Tenant Status.",
+      "Tenant details: read tenant name and location, MDM authority, service release number (it links to What's new in Intune) and licence counts. Device licences are not shown.",
+      "Connector status: unhealthy connectors are listed first, then warnings, then healthy ones, then connectors not yet configured (Not Enabled). Select a connector to open its own page and fix or renew it.",
+      "Service health and message center: review active incidents and advisories, issues in your environment that need action, and the ten most recent Intune messages. Select See past Incidents/Advisories or See past Messages to open the Microsoft 365 admin center.",
+      "To get email about service health, set it up in the Microsoft 365 admin center under Health > Service health > Customize > Email."
+    ],
+    "prerequisites": [
+      "Intune permissions Organization Read, ManagedDevice Read and ManagedApp Read. The built-in Read Only Operator role has them; a custom role with only these is the least privilege option. The Intune Administrator Entra role also works, and PIM roles work if elevated before viewing.",
+      "For Service health and Issues in your environment: the Service support administrator role in Entra or the Microsoft 365 admin center.",
+      "For Intune news (Message center): Service support administrator in Entra, or Message Center reader in the Microsoft 365 admin center."
+    ],
+    "pitfalls": [
+      {
+        "text": "Connector status rules: Unhealthy when the certificate or credential has expired or the last sync was three or more days ago; Warning when expiry is within seven days or the last sync was more than one day ago; Healthy otherwise (tenant-status.md lines 61 to 71). So you get only seven days of warning for an expiring certificate."
+      },
+      {
+        "text": "A connector can show Healthy or Connected and still not work properly. Check the connector's own logs or open a support case (tenant-status.md lines 58 to 59)."
+      },
+      {
+        "text": "When there are several connectors of one type, the group shows the least healthy status of any one of them (tenant-status.md line 56)."
+      },
+      {
+        "text": "Total licensed users counts everyone with a licence that contains an Intune SKU, even if the Intune service plan is turned off in that licence (tenant-status.md lines 43 to 44)."
+      },
+      {
+        "text": "Only incidents that affect your tenant are shown. Past incidents go back 30 days and open in the Microsoft 365 admin center (tenant-status.md lines 85 to 87)."
+      },
+      {
+        "text": "Intune Message center shows the 10 most recent and active messages by default (tenant-status.md line 101)."
+      },
+      {
+        "text": "Mobile threat defense connectors have their own status values (Available, Enabled, Unavailable, Not Set Up and others) that are separate from this page, and Unavailable or Not Set Up can block device threat and app sync messages.",
+        "record": "knowledge/intune-mtd-connector-status-unavailable-or-not-set-up-blocks-messages"
+      },
+      {
+        "text": "[Advice, not in source] Because the warning window is only seven days, put the Apple push certificate and VPP token expiry dates in a calendar too, and renew early."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-mtd-connector-status-unavailable-or-not-set-up-blocks-messages"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/governance/tenant-status.md",
+      "lines": "12-103",
+      "url": "https://learn.microsoft.com/intune/governance/tenant-status",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune overview batch 11 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

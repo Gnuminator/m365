@@ -1,0 +1,120 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-zero-trust-seven-layer-deployment-order",
+  "kind": "overview",
+  "title": "Zero Trust with Intune: the seven layer order and who owns each",
+  "services": [
+    "intune"
+  ],
+  "claim": "Microsoft's Zero Trust guidance for Intune is a seven layer build order: (1) app protection without enrollment, (2) enroll devices, (3) compliance policies, (4) require compliant devices with Conditional Access, (5) configuration profiles and security baselines, (6) device risk from Defender for Endpoint, (7) endpoint data loss prevention. Each layer builds on the one before. Intune admins own layers 1 to 3 and 5, but layer 4 is built in Entra by the identity team, layer 6 needs the Defender team and layer 7 is Purview policy owned by compliance.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; Zero Trust deployment page dated 02/24/2026). The licence column in the layer table is the docs' own and Microsoft changes plan names often; check live before quoting a licence. Not yet known: the details of the Zero Trust security recommendations pages (device-security/ref-zero-trust-*.md, labelled Preview); I read only the heading of the devices page. This is Microsoft's recommended order, not a requirement. Not tested.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Done 2026-12-09 on the owner's PC (script verdict unchanged): every cited sentence was found on the live page and the ms.date of the cited pages is unchanged. Sentence comparison, not a read of the whole page."
+      }
+    },
+    "docsDisagree": [
+      "The layer table lists Microsoft 365 F1 as a licence for layers 1 and 2 but not for layers 3 to 6, and layer 6 lists only E5 and F5 (zero-trust-deployment.md lines 42 to 47). The page does not explain why F1 drops out at layer 3 although layers 3 to 5 need Intune enrollment. [Inference] The table may simply be incomplete; check licensing.",
+      "Both layer 5 and layer 6 say 'Deploy security baselines' in the table (lines 46 and 47). The prose puts the Windows baseline in layer 5 and the Defender for Endpoint baseline in layer 6 (lines 105 and 121 to 123 and 183). Naming overlap, not a conflict."
+    ],
+    "whatItIs": "A guide that turns the Zero Trust ideas (verify explicitly, least privilege, assume breach) into a practical order of work for devices. It is not a product or a feature, and the page says Zero Trust is a strategy, not something you switch on.",
+    "whenToUse": [
+      "You need a plan for what to deploy first in Intune, and what to ask other teams for.",
+      "You want to explain to managers why compliance policies alone do not block anything until Conditional Access uses them (layer 3 versus layer 4).",
+      "You want a list of who must be involved: identity team (Entra Conditional Access), threat protection team (Defender for Endpoint) and data security team (Purview).",
+      "Not for: step by step configuration. Each layer links to its own deployment guidance."
+    ],
+    "alternatives": [
+      {
+        "name": "Intune planning guide and getting started",
+        "useWhen": "You are setting up a new tenant and want the basic order of tasks, not the Zero Trust framing."
+      },
+      {
+        "name": "Security baselines and Defender integration directly",
+        "useWhen": "You already know the target state and only need the settings."
+      },
+      {
+        "name": "Zero Trust security recommendations pages",
+        "useWhen": "You want a checklist of specific recommended settings (these pages are marked Preview)."
+      }
+    ],
+    "steps": [
+      "Layer 1: create app protection policies for Microsoft 365 apps and other policy enabled apps; no enrollment needed. Then ask the identity team for a Conditional Access policy that requires approved apps.",
+      "Layer 2: enroll devices (Autopilot, automatic Entra join enrollment, Apple Automated Device Enrollment, manual).",
+      "Layer 3: create compliance policies (password, OS version, encryption, jailbreak detection). They only mark devices compliant or noncompliant.",
+      "Layer 4: the identity team creates a Conditional Access policy with the grant control Require device to be marked as compliant. Target the same user groups as the compliance policy and test with the What If tool first.",
+      "Layer 5: deploy configuration profiles, endpoint security policies and the Windows security baseline.",
+      "Layer 6: integrate Microsoft Defender for Endpoint, onboard devices through Intune, use device risk level in compliance, and deploy the Defender for Endpoint baseline.",
+      "Layer 7: make sure devices are onboarded to Defender for Endpoint; the compliance team creates DLP policies in Microsoft Purview."
+    ],
+    "prerequisites": [
+      "Licences per the page's table: Microsoft 365 E3, E5, F1, F3 or F5 for the early layers; E5 or F5 for layer 6; E5 (or the E5 or F5 compliance add-on) for layer 7. Check live licensing before relying on it.",
+      "Coordination with the identity team (layer 4), the threat protection team (layer 6) and the data security team (layer 7).",
+      "Devices enrolled in layer 2 before layers 3, 5 and 6."
+    ],
+    "pitfalls": [
+      {
+        "text": "Compliance policies assess device state but do not block access by themselves; Conditional Access (layer 4) enforces them (zero-trust-deployment.md lines 79 to 82)."
+      },
+      {
+        "text": "Conditional Access policies are created in Microsoft Entra, not Intune, even though the Intune admin center shows the Conditional Access node (lines 94 to 95)."
+      },
+      {
+        "text": "Enrollment (layer 2) and onboarding (layers 6 and 7) are different: enrollment registers a device for Intune management, onboarding sends it to a service such as Defender for Endpoint or Purview. Devices must be enrolled before they can be onboarded (lines 138 to 152)."
+      },
+      {
+        "text": "Devices onboarded to Defender for Endpoint become Endpoint DLP capable with no extra Intune setting. The Intune admin's role in layer 7 stops at onboarding; DLP policies are made in Purview (lines 129 to 134)."
+      },
+      {
+        "text": "Defender gives each device a risk level (secured, low, medium, high, unavailable) that compliance policies can use to block access (line 116)."
+      },
+      {
+        "text": "App protection policies can also apply to enrolled devices as extra protection, not only unenrolled ones (lines 62 to 63)."
+      },
+      {
+        "text": "[Advice, not in source] Use audit or report-only modes where they exist before enforcing layer 4, because a compliance policy that no device meets can lock out every user at once. The page itself advises testing with the What If tool and audit mode (line 216)."
+      }
+    ]
+  },
+  "related": [],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/zero-trust.md",
+      "lines": "14-48",
+      "url": "https://learn.microsoft.com/intune/fundamentals/zero-trust",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/zero-trust-deployment.md",
+      "lines": "14-152",
+      "url": "https://learn.microsoft.com/intune/fundamentals/zero-trust-deployment",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/zero-trust-deployment.md",
+      "lines": "154-219",
+      "url": "https://learn.microsoft.com/intune/fundamentals/zero-trust-deployment",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune overview batch 11 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

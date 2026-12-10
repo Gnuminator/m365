@@ -1,0 +1,131 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-apple-push-certificate-and-ade-token-renewal",
+  "kind": "overview",
+  "title": "Apple push certificate and ADE token: what they are, how to create them and how to renew them",
+  "services": [
+    "intune"
+  ],
+  "claim": "Intune needs two separate Apple trust links, and both expire every year. The Apple MDM push certificate (APNS) lets Intune manage iOS, iPadOS and macOS devices at all, and is valid 365 days with a 30 day grace period. The automated device enrollment (ADE) token links Intune to Apple Business or Apple School Manager so it can sync devices and enrollment policies, and is renewed yearly too. Both are tied to an Apple ID, so use a shared company Apple ID and write down which one. [Inference] A missed renewal is a likely way for Apple management to break; the docs say the push certificate must be renewed yearly and give a 30 day grace period after expiry.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. The docs call the Apple portal Apple Business in these pages, and the admin center tab is called Apple on some pages and Apple mobile on another. This record covers the push certificate and the iOS, iPadOS, tvOS and visionOS token pages only. The macOS token pages (setup-macos-token.md, manage-devices-tokens-macos.md) were not read. Not yet known: what exactly happens to devices when the 30 day grace period ends.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 7 frozen sentences differed, 0 with no close live match; the differences read were wording changes, no changed claim found, the unmatched sentences were not read in plain text. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Changing the Apple ID on the push certificate: create-mdm-push-certificate.md lines 47 to 49 say that if you later change the Apple ID associated with the certificate, you sign in to the Apple Push Certificates Portal with the new Apple ID, redownload the file and upload it to Intune. Line 66 says to renew with the same Apple account used to create it. setup-apple-token.md line 104 says changing the push certificate requires all devices to re-enroll. The pages do not reconcile these. Not yet known; treat the same Apple ID as the safe path.",
+      "Admin center tab name: create-mdm-push-certificate.md line 27 and manage-devices-tokens-apple.md line 26 say the Apple tab, while setup-apple-token.md line 40 says the Apple mobile tab. Probably a UI rename in progress; check the live page."
+    ],
+    "whatItIs": "The push certificate is a certificate from Apple's Push Certificates Portal. Intune creates a certificate signing request (CSR), you upload it at identity.apple.com with your company Apple ID, download the .pem and upload it to Intune under Devices, Device onboarding (Enrollment), Apple, Apple MDM Push Certificate. It is required to manage iOS, iPadOS and macOS and to enroll via the Company Portal and Apple bulk methods. The ADE token (enrollment program token) is created differently: Intune gives you a public key (.pem), you add Intune as an MDM server in Apple Business, upload the key, download a server token (.p7m) and upload it to Intune. The token lets Intune sync devices, upload enrollment policies and assign devices to them. It covers iOS, iPadOS, tvOS and visionOS on these pages.",
+    "whenToUse": [
+      "First time setting up Apple management in a tenant: you need the push certificate before any Apple device can be managed.",
+      "You plan automated device enrollment (zero touch, supervised devices): add the ADE token as well.",
+      "You are in the renewal window, someone who set the token up left, or the Apple ID password changed (the page says to renew the token in those cases).",
+      "[Inference] Not for: user enrollment or BYOD only, which need the push certificate but not the ADE token (the pages say the push certificate enables Company Portal enrollment and the token is part of automated enrollment)."
+    ],
+    "alternatives": [
+      {
+        "name": "Apple enrollment overview",
+        "useWhen": "You are still choosing between ADE, Apple Configurator and BYOD. See the Apple enrollment methods overview record in this series (batch 3, record 21)."
+      }
+    ],
+    "steps": [
+      "Push certificate, create: Devices, Device onboarding, Enrollment, Apple, Apple MDM Push Certificate. Select I agree, download your CSR, go to the Apple Push Certificates Portal, sign in with the company Apple ID, Create a Certificate, accept terms, upload the CSR, download the .pem, then in Intune enter the Apple ID and upload the .pem (create-mdm-push-certificate.md lines 21 to 61).",
+      "Push certificate, renew (yearly): same blade, download a new CSR, go to the Apple portal, find the certificate, select Renew, upload the new CSR, add a unique note, download the .pem and upload it to Intune. Use the same Apple account that created it. Renewal is done when the status is active in both places (lines 63 to 84).",
+      "Find the right certificate in the Apple portal by matching the Topic GUID on an enrolled device (Settings, General, Device Management, Management Profile) with the certificate UID (line 79).",
+      "ADE token, create: in Intune go to Devices, Enrollment, Apple mobile tab, Bulk Enrollment Methods, Enrollment program tokens, Add. Agree, download the Intune public key (keep this tab open). In Apple Business, Preferences, MDM server assignments, add an MDM server, upload the key, download the .p7m token. Assign devices to the MDM server. Enter the Apple ID in Intune, upload the token and Create (setup-apple-token.md lines 35 to 94).",
+      "ADE token, renew (yearly): in Apple Business choose the device management service for the token and Download Token. In Intune, Enrollment program tokens, select the token, Renew token, enter the original Apple ID, upload the new token, Next, Renew token (manage-devices-tokens-apple.md lines 54 to 78).",
+      "[Advice, not in source] Put both expiry dates in a shared calendar with a named owner and a backup owner, well before the dates, because the Apple ID is bound to one person's mailbox otherwise."
+    ],
+    "prerequisites": [
+      "A company Apple ID with a mailbox monitored by more than one person, and not a personal Apple ID (create-mdm-push-certificate.md line 48, setup-apple-token.md line 62).",
+      "An Intune supported browser (create-mdm-push-certificate.md line 19).",
+      "For the ADE token: an Apple Business or Apple School Manager account and access to both portals, with an Administrator or Device Enrollment Manager role in Apple Business to download the token (setup-apple-token.md line 29, manage-devices-tokens-apple.md line 56).",
+      "Users with user affinity need an Intune licence. Devices without user affinity need a device licence unless an Intune-licensed user is associated (manage-devices-tokens-apple.md line 114)."
+    ],
+    "pitfalls": [
+      {
+        "text": "The push certificate is valid 365 days, with a 30 day grace period after it expires. Renew with the same Apple account that created it.",
+        "record": "knowledge/intune-apple-mdm-push-certificate-365-days-30-day-grace-same-apple-id"
+      },
+      {
+        "text": "Keep the Intune tab open while creating the ADE token, or the downloaded key is invalid and you start over. Do not press Download Token in Apple Business unless you are renewing, because it invalidates the token Intune uses.",
+        "record": "knowledge/intune-ade-token-keep-tab-open-and-never-press-download-token-unless-renewing"
+      },
+      {
+        "text": "Changing the Apple ID on an ADE token does not affect enrolled devices until they re-enroll, unlike the push certificate, where the page says a change requires all devices to re-enroll.",
+        "record": "knowledge/intune-ade-changing-token-apple-id-does-not-force-reenrollment-unlike-apns"
+      },
+      {
+        "text": "Federating Entra accounts with Apple as Managed Apple IDs means asking Apple to migrate the existing APNS certificate to the new Managed Apple ID.",
+        "record": "knowledge/intune-apple-managed-apple-id-federation-needs-apns-migration-by-apple"
+      },
+      {
+        "text": "Limits: 1,000 enrollment policies per token, 200,000 devices per token and per policy, 2,000 tokens per Intune account. Over 200,000 devices per token may cause sync problems.",
+        "record": "knowledge/intune-ade-limits-1000-policies-per-token-2000-tokens-200k-devices"
+      },
+      {
+        "text": "A full sync can run only once every seven days. Delta syncs run automatically every 12 hours and manual syncs at most every 15 minutes. A device deleted in Intune but still assigned to the token in Apple Business reappears on the next full sync (manage-devices-tokens-apple.md lines 35 to 42)."
+      },
+      {
+        "text": "Deleting an enrollment program token needs all devices, policies and the default policy removed first. Deleting devices from the token removes them from Intune management (manage-devices-tokens-apple.md lines 80 to 100)."
+      },
+      {
+        "text": "ADE with user affinity can fail with The SCEP server returned an invalid response. Download the management profile again within 15 minutes, or factory reset the device after that (manage-devices-tokens-apple.md lines 118 to 122)."
+      }
+    ],
+    "troubleshooting": [
+      "Devices missing in Intune after creating a token: assign devices to the MDM server in Apple Business, then sync from Devices, Sync on the token (manage-devices-tokens-apple.md lines 21 to 29 and setup-apple-token.md lines 70 to 78).",
+      "To re-enroll a device that already went through ADE: wipe it in Intune, or retire it and factory reset it, then follow Setup Assistant (manage-devices-tokens-apple.md lines 46 to 52).",
+      "tvOS and visionOS enrollment policies inherit the token's scope tag at creation, so set the intended scope tag on the token first (setup-apple-token.md line 33)."
+    ]
+  },
+  "related": [
+    "knowledge/intune-apple-mdm-push-certificate-365-days-30-day-grace-same-apple-id",
+    "knowledge/intune-ade-token-keep-tab-open-and-never-press-download-token-unless-renewing",
+    "knowledge/intune-ade-changing-token-apple-id-does-not-force-reenrollment-unlike-apns",
+    "knowledge/intune-apple-managed-apple-id-federation-needs-apns-migration-by-apple",
+    "knowledge/intune-ade-limits-1000-policies-per-token-2000-tokens-200k-devices"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/apple/create-mdm-push-certificate.md",
+      "lines": "11-84",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/apple/create-mdm-push-certificate",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/apple/setup-apple-token.md",
+      "lines": "11-106",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/apple/setup-apple-token",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/apple/manage-devices-tokens-apple.md",
+      "lines": "11-128",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/apple/manage-devices-tokens-apple",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Overview batch 6 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

@@ -1,0 +1,113 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-windows-dism-image-management-capture-apply-mount-export",
+  "kind": "overview",
+  "title": "DISM image management: capture, apply, mount, unmount and export a Windows image",
+  "services": [
+    "windows-client"
+  ],
+  "claim": "DISM.exe is the tool for working with a Windows image (.wim) file or a virtual hard disk. The image management options do these jobs: /Capture-Image captures a drive or folder into a new .wim, /Apply-Image applies a .wim to a partition, /Mount-Image mounts an image into an empty folder so you can service it, /Unmount-Image unmounts it and requires either /Commit or /Discard, /Append-Image adds another image to an existing .wim, and /Export-Image copies an image to another file, which also removes unneeded resource files and so optimizes the image (live text lines 264, 190, 364 to 367, 450 to 451, 153 and 319). The switches are not case sensitive (line 151). A basic capture and apply flow is on the single-WIM page: generalize the image, boot Windows PE, capture with Dism /Capture-Image, then on the new device boot WinPE, partition the disk and apply with Dism /Apply-Image (lines 518 to 530).",
+  "caveat": "Based on live Learn pages read on 2026-12-09 on the owner's PC (kept verbatim in plain-live-text-batch5-2026-12-09.md, line numbers refer to that file). The image management options page is dated 2021-12-15 and the single-WIM page 2025-07-29. Not run on a real image. Inferences are labelled. Not yet known: the full detail of the other DISM pages (servicing options, drivers, packages), which were not read. FFU options are only summarised.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "Live Learn pages under https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/ : dism-image-management-command-line-options-s14 (ms.date 2021-12-15) and capture-and-apply-windows-using-a-single-wim (2025-07-29). Both fetched 2026-12-09. Live-only source, no frozen copy.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "done from the capture: the cited text is the live pages themselves, read 2026-12-09 on the owner's PC. Related pages the live pages link to were not read."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read. One wording difference inside the options page: /Capture-Image compression lists a default of fast (line 274), and the Export-Image syntax also lists a recovery compression type (line 322) that /Capture-Image does not list (line 268)."
+    ],
+    "whatItIs": "Deployment Image Servicing and Management. It mounts a .wim, .vhd or .vhdx file for servicing, lists image index numbers, verifies the architecture of an image, and appends, applies, captures and deletes images. After you update a mounted image you must unmount it (line 148). The commands do not apply to every file type: /Capture-Image does not support capturing a .vhd or .vhdx (line 265), /Append-Image and /Export-Image do not apply to VHD files (lines 154 and 320), and /Apply-Image does not support applying from a VHD, though it can apply to an attached, partitioned and formatted .vhdx (lines 191 to 192). FFU (Full Flash Utility) images have their own options: /Capture-Ffu and /Apply-Ffu work on physical drives (lines 176 and 246).",
+    "whenToUse": [
+      "Capture a reference image: after Sysprep generalize, boot Windows PE and run Dism /Capture-Image /ImageFile:<file>.wim /CaptureDir:C:\\ /Name:<name> (lines 518 to 523 and 267). A directory must contain at least one file to be captured (line 264).",
+      "Deploy an image to a device: boot WinPE, wipe and partition the drive with diskpart and a CreatePartitions script, then run Dism /Apply-Image /ImageFile:<file> /Index:1 /ApplyDir:W:\\ (lines 526 to 530 and 544).",
+      "Service an image offline: Dism /Mount-Image /ImageFile:<file> /Index:1 /MountDir:<empty folder>, change it, then Dism /Unmount-Image /MountDir:<folder> /Commit or /Discard (lines 369 and 453). The mount folder must exist and be empty (line 366).",
+      "Shrink or optimize an image after changes: export it to a new file with Dism /Export-Image, because exporting removes unnecessary resource files that servicing added (line 319).",
+      "Keep several images in one WIM: use /Append-Image, which stores each unique file once, though you can only append files with the same compression type (line 153)."
+    ],
+    "alternatives": [
+      {
+        "name": "Windows Autopilot",
+        "useWhen": "You want to avoid building and maintaining images. [Inference] The pages read do not mention Autopilot, so this is a pointer to the Autopilot records in this series."
+      },
+      {
+        "name": "FFU capture and apply",
+        "useWhen": "You want a sector-based image of a physical drive. Use /Capture-Ffu and /Apply-Ffu (lines 176 to 188 and 246 to 262)."
+      }
+    ],
+    "steps": [
+      "Generalize the image first if you are capturing a running Windows (line 518, and see the Sysprep record in this series).",
+      "Boot Windows PE. Optionally optimize the image to cut boot time after apply: DISM /image:C:\\ /optimize-image /boot (lines 519 to 521).",
+      "Capture the Windows partition to a file on a USB drive or other storage: Dism /Capture-Image /ImageFile:\"D:\\Images\\Fabrikam.wim\" /CaptureDir:C:\\ /Name:Fabrikam (lines 522 to 524).",
+      "To deploy, boot the target in WinPE, run diskpart /s CreatePartitions-UEFI.txt (or CreatePartitions-BIOS.txt for legacy BIOS), then apply the image with the sample ApplyImage.bat script (lines 526 to 530).",
+      "The sample script applies the image with dism /Apply-Image, copies boot files with bcdboot, copies the Windows RE image and registers it with Reagentc (lines 544 to 555)."
+    ],
+    "prerequisites": [
+      "A generalized image if it will go to other computers (line 518).",
+      "Windows PE to capture and apply (lines 519 and 526).",
+      "Enough disk space. For /Append-Image the page warns that running out of space while appending might corrupt the .wim file (lines 155 to 156)."
+    ],
+    "pitfalls": [
+      {
+        "text": "/Unmount-Image requires either /Commit or /Discard. Without one it does not unmount (lines 450 to 451)."
+      },
+      {
+        "text": "WIM files capture a single partition. For a custom partition layout use the page on capturing and applying Windows, System and Recovery partitions (line 516)."
+      },
+      {
+        "text": "/Apply-Image does not apply from a VHD, and /Capture-Image does not capture a VHD (lines 192 and 265)."
+      },
+      {
+        "text": "/WIMBoot only applies to Windows 8.1 images and is not supported in Windows 10 and later (lines 162 and 210). Treat WIMBoot options as history."
+      },
+      {
+        "text": "/Apply-Image with /Compact: if you use /ScratchDir, the folder must not be on a FAT32 partition, or unexpected reboots can happen during OOBE (line 213)."
+      },
+      {
+        "text": "/Export-Image needs the same compression type for source and destination, and the /Compress argument works only when you export to a new .wim file (lines 319 and 328)."
+      },
+      {
+        "text": "/Bootable only works for WinPE images, and only one volume image can be marked bootable in a .wim (lines 166 and 276)."
+      }
+    ],
+    "troubleshooting": [
+      "To see what is in an image use Dism /Get-ImageInfo /ImageFile:<file>, optionally with /Index or /Name (lines 338 to 340). To see mounted images use /Get-MountedImageInfo (line 345).",
+      "/CheckIntegrity detects and tracks .wim corruption on capture, unmount, export and commit, and stops apply and mount operations if the file is corrupted (line 168)."
+    ]
+  },
+  "related": [
+    "knowledge/overview-windows-sysprep-generalize-oobe-audit-options-and-limits"
+  ],
+  "sources": [
+    {
+      "pin": "live-plain-batch5-2026-12-09",
+      "path": "plain-live-text-batch5-2026-12-09.md",
+      "lines": "146-462",
+      "url": "https://learn.microsoft.com/windows-hardware/manufacture/desktop/dism-image-management-command-line-options-s14",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-batch5-2026-12-09",
+      "path": "plain-live-text-batch5-2026-12-09.md",
+      "lines": "512-555",
+      "url": "https://learn.microsoft.com/windows-hardware/manufacture/desktop/capture-and-apply-windows-using-a-single-wim",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "MD-102 split-roles gap thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

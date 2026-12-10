@@ -1,0 +1,153 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-android-device-administrator-retirement-and-migration",
+  "kind": "overview",
+  "title": "Android device administrator is deprecated: block new enrollments and migrate users to work profile",
+  "services": [
+    "intune"
+  ],
+  "claim": "Android device administrator (DA) is the old Android management method, deprecated by Google in 2020. The Intune docs say DA management is deprecated and no longer available for devices with access to Google Mobile Services (GMS), and advise against enrolling new devices with it. The way Intune helps you move existing personal DA devices to the personally owned work profile is a compliance policy with the setting Block devices managed with device administrator: users who become noncompliant tap Resolve and a checklist walks them through unenrolling from DA, enrolling in the work profile, and fixing compliance. To stop new DA enrollments, use enrollment restrictions. DA is still described for some Android 15 and earlier devices without GMS, and for Microsoft Teams certified Android devices until AOSP user-associated management is available for them.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. The pages in the copy are not consistent about timing (see docsDisagree). Not yet known: whether the Android device administrator platform can still be chosen when creating a compliance policy in a tenant today, and what happens to remaining GMS devices after support ended; the pages describe the migration flow as if it can still be used.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 1 frozen sentences differed, 0 with no close live match; the differences read were wording changes, no changed claim found, the unmatched sentences were not read in plain text. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "End of support timing: manage-device-administrator.md line 13 says Intune is ending support for DA devices with access to GMS at the end of 2024 (future wording), while the guide says August 2024 (guide.md line 284, as recorded in the linked gotcha record), and the shared note included at the top of these pages says DA is already deprecated and no longer available for GMS devices (intune/includes/android-device-administrator-support.md lines 8-9). Both dates are in the past in this copy; the pages do not agree on which is right. Not yet known.",
+      "[Inference, the pages do not state a contradiction] Migration page against the shared note: migrate-device-admin-to-work-profile.md describes the migration compliance flow as available (lines 14-19, 37), while the shared note on the same page says DA is no longer available for GMS devices. The page does not say whether the flow still works for devices that were enrolled before support ended. Not yet known."
+    ],
+    "whatItIs": "A way to move users from a deprecated management method to a supported one. DA is legacy Android management released with Android 2.2 (manage-device-administrator.md line 13). The page recommends moving off DA (manage-device-administrator.md line 15) and names personal work profile and corporate-owned work profile management as the better choice (line 61). Fully managed is a supported Android Enterprise mode named in the Android enrollment pages, not on these lines.",
+    "whenToUse": [
+      "You still have personal Android devices enrolled with device administrator and want to move them.",
+      "You want to stop any new DA enrollments in the tenant.",
+      "Not for: devices that cannot use Google Mobile Services. The docs say support for DA remains for some Android 15 and earlier devices without GMS (see the shared note). For using Intune without GMS the page points to a separate manage-without-GMS page (manage-device-administrator.md line 17); AOSP is named only for Teams certified devices (line 44).",
+      "Teams certified Android devices (IP phones and similar): the page says they should stay on DA until AOSP user-associated management is available for them (manage-device-administrator.md line 44)."
+    ],
+    "alternatives": [
+      {
+        "name": "Personally owned work profile (personal devices)",
+        "useWhen": "Users bring their own phones. The migration flow targets this mode."
+      },
+      {
+        "name": "Corporate-owned work profile or fully managed",
+        "useWhen": "[Inference from manage-device-administrator.md line 61] The devices are company-owned; line 61 names personal and corporate-owned work profile management as the better choice, and the migration page's flow only mentions personally owned work profile. Fully managed is not named on these pages."
+      },
+      {
+        "name": "App protection policies (MAM)",
+        "useWhen": "[Advice, not in source] You only need to protect work apps on personal phones and do not need device-level management."
+      }
+    ],
+    "steps": [
+      "Prepare: users need DA-enrolled devices with Android Company Portal 5.0.4720.0 or later; connect Intune to managed Google Play; set up personally owned work profile enrollment for the users who are moving; consider raising device limits, because unenrolled DA records may not disappear immediately (migrate-device-admin-to-work-profile.md lines 23-28).",
+      "Create the compliance policy: Devices > Compliance > Create policy, platform Android device administrator, under Device Health set Block devices managed with device administrator to Yes (lines 32-42).",
+      "Set the actions for noncompliance. Mark device noncompliant defaults to 0 days; you can set a grace period such as 14 days. You can also send a push notification or an email with the link to the Update device settings page in the Android Company Portal. Do not use URL shorteners, and the link must be tapped on the Android device (lines 46-61).",
+      "Assign the policy to a group that has DA-enrolled devices, then create it (lines 65-67).",
+      "Users tap Resolve and follow the checklist: unenroll from device administrator, enroll in personally owned work profile, resolve compliance issues (lines 16-19). The end-user flow is described on a user help page the doc links to (line 71).",
+      "Stop new DA enrollments: use device type restrictions to block Android device administrator, or only personally owned DA devices (manage-device-administrator.md line 40). Any device that supports work profile also supports DA, so block the DA platform itself (setup-personal-work-profile.md line 131).",
+      "[Advice, not in source] Do the restriction first, then the compliance policy, because the page says the Resolve button does not appear for users who enroll in DA after they were targeted by the policy (migrate page lines 82-86)."
+    ],
+    "prerequisites": [
+      "Android Company Portal 5.0.4720.0 or later on the DA devices (migrate page line 23).",
+      "Managed Google Play connected and personally owned work profile enrollment set up (migrate page lines 24-25; see the managed Google Play record).",
+      "Device limits high enough that a user can have both the old and the new enrollment for a while (migrate page lines 26-28).",
+      "The device must support work profile: Android 4.4 or earlier does not, and some manufacturers do not support it on some models (migrate page lines 77-79)."
+    ],
+    "pitfalls": [
+      {
+        "text": "The migration policy only works if work profile enrollment is set up correctly: if an Android Enterprise account is not connected or enrollment restrictions block personally owned work profile enrollment, users see an error after tapping Resolve (migrate page lines 75-79)."
+      },
+      {
+        "text": "The Resolve button does not appear if the user enrolls in DA after being targeted by the compliance policy; the user must postpone setup and restart from the notification (migrate page lines 81-86)."
+      },
+      {
+        "text": "The Update device settings link errors if the device is not Android, has no Company Portal, has a Company Portal older than 5.0.4720.0, or is on Android 6 or earlier (migrate page lines 88-93). The Resolve error list names Android 4.4 or earlier as unsupported for work profile (line 78), a different Android limit; the page does not explain why the two limits differ."
+      },
+      {
+        "text": "The Personally owned Block setting in enrollment restrictions does not apply to Android Management API (AMAPI) devices and is not reliable on Android 12 and later with Custom DPC enrollment. Block the Android device administrator platform separately, and use a group-based restriction if you need to limit work profile enrollment (setup-personal-work-profile.md lines 123-131).",
+        "record": "knowledge/intune-android-personally-owned-block-setting-unreliable-use-group-restriction"
+      },
+      {
+        "text": "Private space on Android 15 counts as a personal profile. Enrolling the private space under DA leads to unsupported partial management or a failed enrollment (manage-device-administrator.md lines 57-63).",
+        "record": "knowledge/intune-android-private-space-is-personal-profile-second-enrollment-unsupported"
+      },
+      {
+        "text": "Teams certified Android devices: to unenroll them from DA remove the Intune licence from the Teams account in the Microsoft 365 admin center. There is a 30 day grace period, and the device must sign in again so it does not enroll under DA again (manage-device-administrator.md lines 44-51).",
+        "record": "knowledge/intune-android-device-administrator-support-end-date-pages-disagree"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-android-device-administrator-support-end-date-pages-disagree",
+    "knowledge/intune-android-personally-owned-block-setting-unreliable-use-group-restriction",
+    "knowledge/intune-android-private-space-is-personal-profile-second-enrollment-unsupported"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/android/guide.md",
+      "lines": "284-284",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/android/guide",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/android/migrate-device-admin-to-work-profile.md",
+      "lines": "12-67",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/android/migrate-device-admin-to-work-profile",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/android/migrate-device-admin-to-work-profile.md",
+      "lines": "69-93",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/android/migrate-device-admin-to-work-profile",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/android/manage-device-administrator.md",
+      "lines": "11-63",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/android/manage-device-administrator",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/includes/android-device-administrator-support.md",
+      "lines": "8-9",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/android/manage-device-administrator",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/android/setup-personal-work-profile.md",
+      "lines": "100-137",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/android/setup-personal-work-profile",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/android/setup-personal-work-profile.md",
+      "lines": "159-159",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/android/setup-personal-work-profile",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune overview batch 7 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

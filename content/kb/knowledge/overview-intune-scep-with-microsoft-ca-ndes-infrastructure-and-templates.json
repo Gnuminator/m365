@@ -1,0 +1,149 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-scep-with-microsoft-ca-ndes-infrastructure-and-templates",
+  "kind": "overview",
+  "title": "SCEP with a Microsoft CA in Intune: NDES, reverse proxy, certificate template and what the policy module protects",
+  "services": [
+    "intune"
+  ],
+  "claim": "To deliver SCEP certificates from an Active Directory Certificate Services (Microsoft) CA, Intune needs three on-premises pieces: an Enterprise issuing CA with a SCEP certificate template, a domain-joined server running the NDES role, and the Certificate Connector for Microsoft Intune on that NDES server (scep-infrastructure.md lines 14 and 35 to 47). The connector is not supported on the same server as the issuing CA, and the page says not to use NDES installed on the CA server because it is a security risk when the CA services internet requests (scep-infrastructure.md lines 14 and 51). Devices on the internet need the NDES URL published through a reverse proxy, with Pre Authentication set to Passthrough (scep-infrastructure.md lines 58 and 72). A trusted certificate profile for the CA must reach devices first (scep-infrastructure.md line 23). With a third-party CA, the connector is not required (scep-infrastructure.md line 14).",
+  "caveat": "Based on a frozen docs copy (Sep 2026). The live page was read in full on 2026-12-09 (live ms.date 2026-11-12; plain-live-text-batch5b-2026-12-09.md lines 786-1045) and every point in this record matches it (proxy, Android PIN, revocation permission, iisreset, 503, validity period, NDES and IIS certificates). The page was dated 06/26/2023 in the copy, so the oldest-looking details need a live check. History or ageing items: the page mentions Windows Server 2008 R2 SP1 for the CA and a KB2483564 hotfix (lines 43 to 45), Windows Server 2012 R2 for the connector and WAP (lines 47 and 62), and an older connector installed by NDESConnectorSetup.exe (lines 108 and 216 to 224). Treat all of those as history. Not tested in a tenant. Not yet known: the current supported Windows Server versions for each role (the page only says the server version must remain in support by Microsoft, line 43). The certificate connector itself is covered by a separate record in this series.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-09). Page date: scep-infrastructure.md 06/26/2023.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Done 2026-12-09 on the owner's PC for the SCEP infrastructure page: read in full in the batch 5b capture (live ms.date 2026-11-12 against 2023-06-26 in the copy). Every item that the script had flagged was found live and matches: reverse proxy pass-through and port 443, CA and DNS communication, SCEP template wording, Android PIN lines, older NDES connector note, revocation permissions, dedicated server template properties, IIS certificate step, NDES install steps, no iisreset, 503 check, validity period and EDITF setting. New: the strong mapping text (URL tag in the SAN) is now read. The certificate connector overview page (cited for lines 21-26) was also read live, see the certificate connector record. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read. The connector page and this page agree that the connector goes on the NDES server and not on the issuing CA (scep-infrastructure.md lines 14 and 405 to 406)."
+    ],
+    "whatItIs": "The infrastructure behind Intune SCEP profiles for a Microsoft CA. A device receives an Intune SCEP profile and sends a certificate request to the NDES URL, with the certificate request in the query string (scep-infrastructure.md line 70). [Background, not from this page] In SCEP the device generates its own key pair. When the profile is delivered, Intune creates an encrypted and signed challenge blob that the device cannot read; only the Intune policy module and the Intune service can read it (scep-infrastructure.md line 74). The Intune-SCEP policy module, installed with the connector, secures NDES: a direct request to the published NDES URL returns 403 Forbidden, and a request is compared to the challenge blob so that only certificate requests from an Intune enrolled device that passes the check get a certificate (scep-infrastructure.md lines 72 to 84).",
+    "whenToUse": [
+      "You issue certificates (Wi-Fi, VPN, email) from a Microsoft Enterprise CA and want SCEP certificate profiles in Intune (scep-infrastructure.md lines 12 and 14).",
+      "Not for: a third-party CA, where the connector is not required (line 14); or when you would rather not run NDES servers (see the certificates overview record for the other options)."
+    ],
+    "alternatives": [
+      {
+        "name": "PKCS certificates",
+        "useWhen": "The page tip notes Intune also supports PKCS #12 certificates (scep-infrastructure.md lines 18 to 19). The connector page lists PKCS as a connector feature (overview.md line 23, the connector page); this page does not say whether PKCS needs NDES, so that is Not yet known from the pages read."
+      },
+      {
+        "name": "Third-party CA with SCEP",
+        "useWhen": "The CA vendor offers integration with Intune and you do not need the connector (scep-infrastructure.md line 14)."
+      }
+    ],
+    "steps": [
+      "Make sure a trusted certificate profile for the root CA is created and deployed to the devices that use SCEP profiles (scep-infrastructure.md line 23).",
+      "Prepare servers: an Enterprise issuing CA, and a domain-joined server for NDES and the connector that is in the same forest as the CA, is not a domain controller and has Enhanced Security Configuration turned off (scep-infrastructure.md lines 33 to 52).",
+      "On the CA, create the SCEP certificate template: a v2 certificate template with Windows 2003 compatibility (the page's wording; Windows 2003 is old, so treat that as history), Publish certificate in Active Directory unchecked, Subject Name set to Supply in the request, Client Authentication in the application policies, and Read and Enroll for the NDES service account. For iOS/iPadOS and macOS templates, make sure Signature is proof of origin is not selected (scep-infrastructure.md lines 163 to 196). Add Read for the Intune admins who create SCEP profiles (line 196).",
+      "Grant Issue and Manage Certificates on the CA to the NDES system account or the NDES service account so Intune can revoke certificates (scep-infrastructure.md lines 241 to 252).",
+      "Plan the validity period: the page says to use five days or more (scep-infrastructure.md line 262). To let admins set the validity in the Intune profile, set the EDITF_ATTRIBUTEENDDATE flag with certutil, then restart certsvc (lines 271 to 273). For iOS/iPadOS and macOS always use the template value (line 265).",
+      "Publish the template on the CA (scep-infrastructure.md lines 277 to 279).",
+      "Install the NDES role (AD CS role service Network Device Enrollment Service, Certification Authority unchecked), configure it with the NDES service account and the issuing CA, then edit the MSCEP registry key so the template name matches the template purpose, and restart the server (not iisreset) (scep-infrastructure.md lines 291 to 344).",
+      "Check that http://server FQDN/certsrv/mscep/mscep.dll shows the NDES page. A 503 commonly means the application pool stopped, often a missing permission for the NDES service account (scep-infrastructure.md lines 346 to 350).",
+      "Add a server authentication certificate in IIS: Subject Name CN equal to the NDES server FQDN, Subject Alternative Name with DNS entries for every URL NDES answers to, and an HTTPS binding on port 443 (scep-infrastructure.md lines 361 to 382).",
+      "Publish the NDES URL through a reverse proxy for internet devices (Microsoft Entra application proxy, Web Application Proxy, or a third party), then install and configure the Certificate Connector on the NDES server (scep-infrastructure.md lines 58 to 70 and 401 to 406)."
+    ],
+    "prerequisites": [
+      "An Enterprise (not standalone) Microsoft CA. The page says a Standalone CA is not supported (scep-infrastructure.md line 43).",
+      "An NDES server that is domain-joined, in the same forest as the CA, not a domain controller, and not the CA server (scep-infrastructure.md lines 49 to 51).",
+      "An NDES service account with Read and Enroll on the SCEP template and membership in the local IIS_IUSRS group (scep-infrastructure.md lines 194 and 309).",
+      "The Intune Certificate Connector, which has its own account and server requirements (see the certificate connector record in this series).",
+      "A trusted certificate profile on the devices (scep-infrastructure.md line 23)."
+    ],
+    "pitfalls": [
+      {
+        "text": "The connector and NDES must not be installed on the issuing CA server. The page says NDES installed on the CA server is a security risk when the CA services internet requests (scep-infrastructure.md line 51).",
+        "record": "knowledge/intune-ndes-connector-and-ndes-never-on-issuing-ca-server-enterprise-ca-only"
+      },
+      {
+        "text": "Template: Subject Name must be Supply in the request because the policy module enforces security, and Client Authentication must be in the application policies (scep-infrastructure.md lines 177 and 183).",
+        "record": "knowledge/intune-ndes-scep-template-supply-in-request-client-auth-and-ndes-account-rights"
+      },
+      {
+        "text": "The reverse proxy must pass through (Pre Authentication set to Passthrough) because SCEP protocol limitations prevent preauthentication. The policy module returns 403 for a direct request to the URL (scep-infrastructure.md lines 72 and 78). The URI can be large, up to 40 kb, so the proxy must support long GET requests (scep-infrastructure.md line 70).",
+        "record": "knowledge/intune-ndes-reverse-proxy-needs-pass-through-and-40kb-uris"
+      },
+      {
+        "text": "After the NDES wizard, the MSCEP registry values must be set to the template name (not the display name), then restart the server. iisreset does not finish the changes (scep-infrastructure.md lines 332 and 344).",
+        "record": "knowledge/intune-ndes-template-registry-mapping-and-restart-not-iisreset"
+      },
+      {
+        "text": "Certificate validity of less than five days is likely to enter near-expiry or expired state, which can make the device MDM agent reject the certificate. To let the Intune profile set validity you need the EDITF flag (scep-infrastructure.md lines 262 and 271 to 273).",
+        "record": "knowledge/intune-ndes-template-validity-five-days-plus-and-profile-value-needs-editf-flag"
+      },
+      {
+        "text": "Android Enterprise: whether a PIN is required before SCEP provisions a certificate depends on the encryption type. Full-disk encryption needs a PIN; file-based encryption (required on devices that ship with Android 10 or later) does not. Intune cannot identify the encryption type on a device. Devices that upgrade to Android 10 may still need a PIN (scep-infrastructure.md lines 115 to 123 and 127).",
+        "record": "knowledge/intune-ndes-android-scep-pin-needed-with-full-disk-encryption"
+      },
+      {
+        "text": "Revocation needs Issue and Manage Certificates on the CA for the NDES system account or service account (scep-infrastructure.md lines 241 to 252).",
+        "record": "knowledge/intune-ndes-revocation-needs-issue-and-manage-certificates-on-the-ca"
+      },
+      {
+        "text": "History: the client authentication certificate is needed only for the older connector installed by NDESConnectorSetup.exe, not for the Certificate Connector for Microsoft Intune. The page keeps the details for those who have not yet replaced the older connector (scep-infrastructure.md lines 107 to 112 and 385 to 389).",
+        "record": "knowledge/intune-ndes-old-client-auth-cert-only-for-the-legacy-ndesconnectorsetup"
+      },
+      {
+        "text": "The page opens with an include about strong mapping of SCEP certificates (scep-infrastructure.md line 10). That include is not cited by this record, but the live page shows its text (read 2026-12-09, plain-live-text-batch5b-2026-12-09.md lines 798-803): new or renewed Intune SCEP certificates for iOS/iPadOS, macOS and Windows now include the tag URL=tag:microsoft.com,2022-09-14:sid:<value> in the Subject Alternative Name field, tied to the device or user SID from Entra ID (device certificates for Windows hybrid-joined devices that have a SID synced from on-premises Active Directory). CAs that do not support the URL tag in the SAN might fail to issue certificates; Microsoft AD CS servers with the KB5014754 update support it, and with a third-party CA you check with the provider. History: before the live check on 2026-12-09 what the include requires was Not yet known."
+      }
+    ],
+    "troubleshooting": [
+      "503 Service unavailable at the NDES URL: check the Event Viewer on the NDES server. The page says it commonly means the application pool stopped because the NDES service account lacks a permission (scep-infrastructure.md line 350).",
+      "Direct browsing to the published NDES URL returning 403 Forbidden is expected, not a fault, because the policy module blocks direct access (scep-infrastructure.md line 78).",
+      "A certificate request that fails the challenge blob check gets no certificate (scep-infrastructure.md lines 80 to 84)."
+    ]
+  },
+  "related": [
+    "knowledge/intune-ndes-connector-and-ndes-never-on-issuing-ca-server-enterprise-ca-only",
+    "knowledge/intune-ndes-scep-template-supply-in-request-client-auth-and-ndes-account-rights",
+    "knowledge/intune-ndes-reverse-proxy-needs-pass-through-and-40kb-uris",
+    "knowledge/intune-ndes-template-registry-mapping-and-restart-not-iisreset",
+    "knowledge/intune-ndes-template-validity-five-days-plus-and-profile-value-needs-editf-flag",
+    "knowledge/intune-ndes-android-scep-pin-needed-with-full-disk-encryption",
+    "knowledge/intune-ndes-revocation-needs-issue-and-manage-certificates-on-the-ca",
+    "knowledge/intune-ndes-old-client-auth-cert-only-for-the-legacy-ndesconnectorsetup",
+    "knowledge/intune-ndes-policy-module-checks-challenge-blob-direct-url-returns-403",
+    "knowledge/intune-ndes-server-auth-cert-cn-san-and-iis-https-binding",
+    "knowledge/intune-ndes-iis-features-net35-and-net472-and-iis-iusrs-membership"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/certificates/scep-infrastructure.md",
+      "lines": "10-406",
+      "url": "https://learn.microsoft.com/intune/fundamentals/certificates/scep-infrastructure",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/certificates/connector/overview.md",
+      "lines": "21-26",
+      "url": "https://learn.microsoft.com/intune/fundamentals/certificates/connector/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-batch5b-2026-12-09",
+      "path": "plain-live-text-batch5b-2026-12-09.md",
+      "lines": "786-1045",
+      "url": "https://learn.microsoft.com/intune/fundamentals/certificates/scep-infrastructure",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune overview batch 12 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

@@ -1,0 +1,150 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-which-policy-applied-conflicts-and-how-to-find-them",
+  "kind": "overview",
+  "title": "Intune: which policy applied, how conflicts are handled and how to find them",
+  "services": [
+    "intune"
+  ],
+  "claim": "Intune has no policy order like Group Policy's local, site, domain, OU. Settings are resolved one setting at a time. A compliance policy setting always beats the same setting in a configuration profile; two compliance policies that set the same thing give the most restrictive result; two configuration profiles that set the same setting differently show as a Conflict that an admin must resolve manually. You find conflicts on the policy (Device and user check-in status, Per setting status), on the device (Devices, All devices, Device configuration) or tenant-wide (Configuration, Monitor, Configuration policy assignment failures).",
+  "caveat": "Based on a frozen docs copy (Sep 2026; page dates in the copy are 05/19/2026 for the questions page and 04/16/2026 for the monitor page), not tested in a tenant. The docs do not say which value a device ends up with while a configuration conflict is open (see docsDisagree). Reports can lag the real device state, so a clean report is not proof that a device has the setting.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 0 frozen sentences differed, 0 with no close live match; the differences read were wording changes, no changed claim found, the unmatched sentences were not read in plain text. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Lag of the reports: the settings catalog page says status data refreshes automatically, nearly in real time (settings-catalog/index.md line 239), while the monitor page says the Device assignment status report can take 24-48 hours to reflect changes (monitor-device-profile.md line 75) and the questions page says reports can take more time to reflect the latest status (troubleshoot-device-profiles.md line 49). They describe different reports, so this may not be a true conflict, but the docs do not say so. Not yet known.",
+      "What happens to a setting that is in conflict between two configuration profiles: the walkthrough says the setting isn't applied (settings-catalog/tutorial-group-policy-migration.md line 112), the questions page says only that the conflict is shown and must be resolved manually (troubleshoot-device-profiles.md line 113). Not yet known which value the device keeps."
+    ],
+    "whatItIs": "The set of rules and reports that answer 'why does this device have this setting, or not?'. Intune treats each policy type as an equal source of settings and resolves overlap per setting. The questions page covers app protection, app configuration, compliance, Conditional Access, device configuration and enrollment policies (its lines 19 to 26); the rules below are for compliance and device configuration policies unless noted.",
+    "whenToUse": [
+      "A setting is missing on a device, or a policy shows Conflict, Error, Pending or Not applicable.",
+      "Two teams create policies in different places (device configuration, Group Policy analytics, endpoint security, security baselines) and you need to find every policy that touches one setting.",
+      "Not for: device sign-in or enrollment failures (see the troubleshooting basics record) or app install problems."
+    ],
+    "alternatives": [
+      {
+        "name": "Intune reports (Devices, Monitor)",
+        "useWhen": "You want tenant-wide reports for configuration, compliance, enrollment and updates instead of looking at one policy."
+      },
+      {
+        "name": "Copilot in Intune",
+        "useWhen": "You have Copilot and want it to summarise a policy or list policies with conflicting settings; the pages describe it, this record does not cover it."
+      }
+    ],
+    "steps": [
+      "Start from the policy: Devices, Manage devices, Configuration, Policies, select the policy. Device and user check-in status shows Succeeded, Error, Conflict, Pending and Not applicable counts. Select Per setting status to see each setting and how many devices applied it, are in conflict or in error.",
+      "For device-level detail select View report on the policy, or Device assignment status then Generate report to get the latest assignment states. Expect the two reports to show different numbers.",
+      "Start from the device instead: Devices, All devices, pick the device, Device configuration. Select a policy to see its settings that apply. If a setting is in Conflict, select that row to see every policy and profile name that contains the setting.",
+      "Tenant-wide: Devices, Manage devices, Configuration, Monitor tab, Configuration policy assignment failures. It also links to Devices with restricted apps, Device encryption status and Certificates.",
+      "Check every place a policy could have been created: device configuration, Group Policy analytics, endpoint security and security baselines.",
+      "Resolve a configuration conflict manually: change or remove one of the policies. Remember a device only sees the change at its next sync."
+    ],
+    "prerequisites": [
+      "To view: the Read Only Operator role (cannot change anything) or Policy and Profile manager (can change). Both from monitor-device-profile.md lines 30 to 35.",
+      "Devices that have checked in; reports for devices that have not checked in recently can show outdated statuses (monitor-device-profile.md line 75)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Compliance policy settings always take precedence over the same setting in a configuration profile. Two compliance policies on the same setting give the most restrictive one. Two configuration profiles with different values for the same setting show a conflict that must be resolved manually. For custom Apple or OMA-URI policies Intune does not inspect the payload and Apple applies conflicting settings randomly (troubleshoot-device-profiles.md lines 105 to 123).",
+        "record": "knowledge/intune-policy-conflicts-compliance-wins-configuration-conflicts-need-manual-fix"
+      },
+      {
+        "text": "To find the conflicting setting on one device go to Devices, All devices, the device, Device configuration, and select the row in Conflict (monitor-device-profile.md lines 143 to 157).",
+        "record": "knowledge/intune-find-conflicting-setting-per-device-under-device-configuration"
+      },
+      {
+        "text": "The two status reports normally differ in numbers. The Device assignment status report can take 24 to 48 hours to reflect assignment or group membership changes, mostly on large tenants (monitor-device-profile.md lines 59 to 75).",
+        "record": "knowledge/intune-assignment-status-report-lags-24-48-hours-and-differs-from-check-in"
+      },
+      {
+        "text": "A device gets changes at its sync, not instantly. Maintenance syncs run about every 8 hours, and a newly enrolled Windows device syncs every 3 minutes for 15 minutes, then every 15 minutes for 2 hours, then about every 8 hours (troubleshoot-device-profiles.md lines 36 to 71).",
+        "record": "knowledge/intune-policy-refresh-intervals-8-hours-and-new-device-schedule"
+      },
+      {
+        "text": "Per-setting reporting is not available for Firewall Rules and Attack Surface Reduction Rules policies managed through MDM, only policy-level status, unless the devices are enrolled with Defender for Endpoint security settings management (monitor-device-profile.md lines 83 to 84)."
+      },
+      {
+        "text": "When you remove a profile, Windows settings may stay on the device because some CSPs keep the setting (tattooing). Android settings are not removed for all profile types other than Wi-Fi, VPN, certificate and email (troubleshoot-device-profiles.md lines 125 to 141).",
+        "record": "knowledge/intune-profile-removal-windows-csps-may-keep-the-setting-tattooing"
+      },
+      {
+        "text": "A Windows setting can show Not Applicable because it needs a newer Windows version or a specific edition (troubleshoot-device-profiles.md lines 152 to 159).",
+        "record": "knowledge/intune-windows-profile-not-applicable-and-sync-error-0x80072f9a"
+      },
+      {
+        "text": "[Advice, not in source] When you create a new policy that touches an area others already manage, search the existing policies for the same settings first, so you do not create the conflict in the first place."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-policy-conflicts-compliance-wins-configuration-conflicts-need-manual-fix",
+    "knowledge/intune-find-conflicting-setting-per-device-under-device-configuration",
+    "knowledge/intune-assignment-status-report-lags-24-48-hours-and-differs-from-check-in",
+    "knowledge/intune-policy-refresh-intervals-8-hours-and-new-device-schedule",
+    "knowledge/intune-profile-removal-windows-csps-may-keep-the-setting-tattooing",
+    "knowledge/intune-windows-profile-not-applicable-and-sync-error-0x80072f9a"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/monitor-device-profile.md",
+      "lines": "28-157",
+      "url": "https://learn.microsoft.com/intune/device-configuration/monitor-device-profile",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/troubleshoot-device-profiles.md",
+      "lines": "17-71",
+      "url": "https://learn.microsoft.com/intune/device-configuration/troubleshoot-device-profiles",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/troubleshoot-device-profiles.md",
+      "lines": "89-141",
+      "url": "https://learn.microsoft.com/intune/device-configuration/troubleshoot-device-profiles",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/troubleshoot-device-profiles.md",
+      "lines": "152-159",
+      "url": "https://learn.microsoft.com/intune/device-configuration/troubleshoot-device-profiles",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/settings-catalog/index.md",
+      "lines": "237-243",
+      "url": "https://learn.microsoft.com/intune/device-configuration/settings-catalog/",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/settings-catalog/tutorial-group-policy-migration.md",
+      "lines": "106-114",
+      "url": "https://learn.microsoft.com/intune/device-configuration/settings-catalog/tutorial-group-policy-migration",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune overview batch 5 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

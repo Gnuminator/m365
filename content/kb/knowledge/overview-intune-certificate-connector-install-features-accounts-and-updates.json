@@ -1,0 +1,167 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-certificate-connector-install-features-accounts-and-updates",
+  "kind": "overview",
+  "title": "Certificate Connector for Intune: what it does, how to install it, accounts and keeping it supported",
+  "services": [
+    "intune"
+  ],
+  "claim": "The Certificate Connector for Microsoft Intune is software you install on an on-premises Windows Server to help deliver and manage certificates for Intune-managed devices (overview.md line 10). One connector can carry up to four features: PKCS, PKCS imported certificates, SCEP and certificate revocation (overview.md lines 21 to 26). You download it from the admin center under Tenant administration, Connectors and tokens, Certificate connectors (setup-connector.md lines 14 to 18), run the installer, then run the configuration wizard to pick features, the service account, an optional proxy and the Entra sign-in (setup-connector.md lines 67 to 103). You can install several connectors per tenant, and each release is supported for six months after a newer version comes out, and if you block automatic updates you must update by hand within that time (overview.md lines 84 and 88). [Inference] So it is simplest to let the connector update itself.",
+  "caveat": "Based on a frozen docs copy (Sep 2026). Page date: overview.md 02/23/2026. All three pages were read live in full on 2026-12-09 (overview live ms.date 2026-10-26, prerequisites 2026-12-03, setup 2026-11-20; plain-live-text-batch5b-2026-12-09.md lines 258-588, 591-692 and 695-783). Everything in this record matches the live text except the connector status wording, which changed (see the status pitfall). Not tested in a tenant. The connector changes often (the copy lists versions up to 6.2510.3.3007 in May 2026), so the live What's new section matters most. The page lists Windows Server 2012 R2 or later as a requirement (prerequisites.md line 16): treat the lower end of that list as ageing and check the live page. Not yet known: current supported Server versions beyond what the page lists, and how long a new tenant waits for a connector version (the page says updates can take a week or more to reach each tenant, overview.md line 374).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-09). Page date: overview.md 02/23/2026.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Done 2026-12-09 on the owner's PC: all three pages read in full in the batch 5b capture (overview live ms.date 2026-10-26, prerequisites 2026-12-03, setup 2026-11-20). Confirmed live: Desktop Experience, Enhanced Security Configuration off, no choosing a connector per PKCS request, the account types, no Entra sign-in page when modifying a configured connector, proxy prefix differs from earlier versions, remove-only option, strong mapping, 100 instances, six months support and 18 months, the seven SCEP OIDs. Changed: the status model (now Active, Warning, Action required; History kept). New: health messages table and WinHTTP proxy guidance. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read. The three pages agree that the service account is SYSTEM or a domain user (overview.md line 28, prerequisites.md lines 123 to 126, setup-connector.md lines 83 to 84). A small wording difference: prerequisites.md line 141 says the configuring Entra account is the Intune Administrator role, setup-connector.md line 93 says it can be an Intune Administrator."
+    ],
+    "whatItIs": "A single Windows service that replaced the older PFX Certificate Connector and the Microsoft Intune Connector from July 29, 2021, and that includes the functionality of both (overview.md line 15). The page lists what it supports: PKCS #12 requests, imported PFX certificates for S/MIME encryption for a specific user, issuing SCEP certificates (with a Microsoft CA you must also configure NDES on the connector server), certificate revocation, automatic updates, and up to 100 connector instances per tenant, each on a separate Windows Server (overview.md lines 40 to 52). SCEP with a third-party CA does not need the connector (overview.md line 46). Requests are routed to a connector that supports the needed feature (overview.md line 32).",
+    "whenToUse": [
+      "You use a Microsoft Active Directory Certificate Services CA and want Intune to deliver SCEP, PKCS or imported PKCS certificates, or to revoke them (overview.md lines 21 to 26 and setup-connector.md lines 71 to 77).",
+      "Not for: SCEP with a third-party CA (overview.md line 46), or Intune Cloud PKI, which is covered by a separate record in this series.",
+      "Not for: the Intune Connector for Active Directory (Autopilot hybrid join). The page says not to install the Certificate Connector on the same server as that connector (overview.md line 57)."
+    ],
+    "alternatives": [
+      {
+        "name": "Third-party CA with SCEP",
+        "useWhen": "The CA vendor integrates with Intune directly, no Certificate Connector (overview.md line 46)."
+      },
+      {
+        "name": "Cloud PKI",
+        "useWhen": "You do not want to run connector servers. See the certificates overview record in this series for the options."
+      }
+    ],
+    "steps": [
+      "Prepare the server: Windows Server 2012 R2 or later, Desktop Experience, .NET 4.7.2, TLS 1.2, Enhanced Security Configuration turned off, network access like managed devices, and access to autoupdate.msappproxy.net on port 443 for automatic updates (prerequisites.md lines 16 to 37). For versions 2019 or earlier, install Microsoft Edge manually first (prerequisites.md line 22 and setup-connector.md line 50). The page recommends BitLocker on the drive (prerequisites.md line 19).",
+      "Prepare accounts: an installation account with local admin rights, a connector service account (SYSTEM or a domain user that is an administrator on the server), and for SCEP with a Microsoft CA an NDES application pool user (prerequisites.md lines 108 to 137). Use an Entra account with the built-in Intune Administrator role and an Intune license for the configuration sign-in (prerequisites.md line 141).",
+      "Give the service account Logon as Service, Read and Enroll on every template used, and where needed Issue and Manage Certificates on the CA (revocation only) and Key Storage Provider permissions for PFX import (prerequisites.md lines 116 to 121).",
+      "Download the connector from Tenant administration, Connectors and tokens, Certificate connectors, Add. Run IntuneCertificateConnector.exe as an admin, accept the license, select Install, then Configure Now (setup-connector.md lines 14 to 18 and 26 to 41).",
+      "In the wizard choose the features, the service account type, the proxy (include the HTTP or HTTPS prefix, a change from earlier versions), pass the prerequisites check, sign in to Entra (Public Commercial Cloud unless you use a government cloud) and finish (setup-connector.md lines 67 to 109).",
+      "[Advice, not in source] Rename the connector after the server. The page tip says it helps (setup-connector.md lines 111 to 114).",
+      "Keep it updated. Automatic updates need access to the Azure update service. If that is blocked, update by hand, which is the same as reinstalling (overview.md lines 94 to 115)."
+    ],
+    "prerequisites": [
+      "A Windows Server that is not the issuing CA when you use SCEP (prerequisites.md line 65).",
+      "SCEP with a Microsoft CA also needs IIS and NDES with the listed roles and features (prerequisites.md lines 64 to 98). Certificate templates must be added to the CA and allow the connector service account to enroll (prerequisites.md lines 43 to 44 and 101 to 102).",
+      "For revocation, the CA must allow the connector service account to revoke certificates (prerequisites.md line 58).",
+      "Strong mapping in the connector is supported only on Windows Server 2019 or later (prerequisites.md line 25).",
+      "Intune Administrator role and an Intune license for the configuring user (prerequisites.md line 141)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Any connector that supports PKCS can pick up any pending PKCS request, imported certificate or revocation. You cannot choose which connector handles what, so every PKCS connector needs the same permissions and access to all CAs used in PKCS profiles (overview.md lines 59 to 62, prerequisites.md lines 46 to 48).",
+        "record": "knowledge/intune-connector-pkcs-connectors-interchangeable-so-all-need-same-rights"
+      },
+      {
+        "text": "Support is tied to the release cycle: each version is supported for six months after a newer release, and an out of support connector can fail. The page says it keeps working for up to 18 months after the new release and can fail after that. Blocking automatic updates means you must update by hand within six months (overview.md lines 84 to 90).",
+        "record": "knowledge/intune-connector-support-six-months-after-new-release-fails-by-18-months"
+      },
+      {
+        "text": "Connector status: the live overview page shows three statuses, Active (no issues), Warning (the connector can issue certificates but a less-severe issue needs attention) and Action required (an issue prevents issuing, or the connector is disconnected from Intune). Selecting a connector opens a details pane with health messages, and the most recently evaluated status shows for up to 15 minutes (plain-live-text-batch5b-2026-12-09.md lines 347-361). History: before the live check on 2026-12-09 this record said deprecated connectors show a Warning and an Error after a six-month grace period (frozen overview.md lines 127 to 130); that wording is not on the live page. The live page only says that connectors earlier than version 6.2101.13.0 were deprecated from April 2022 and show a status of Error (line 542), and that connectors out of support can stop working after 18 months (line 333)."
+      },
+      {
+        "text": "The proxy you enter in the wizard applies to the connector services only. It does not set the system-wide WinHTTP proxy, which you configure separately with netsh winhttp if your environment needs it, after recording the existing setting. Resetting the WinHTTP proxy does not restore an earlier one (plain-live-text-batch5b-2026-12-09.md lines 747-759)."
+      },
+      {
+        "text": "From connector version 6.2510.3.2002 the SCEP validation service blocks unknown certificate extensions. Only seven OIDs are allowed (Basic Constraints, Subject Key Identifier, CA Version, Template Name, and three deprecated or legacy ones) (overview.md lines 66 to 76). If your SCEP profile or template adds an extension that is not in the list, [Inference] requests with it may be rejected."
+      },
+      {
+        "text": "History: the older PFX Certificate Connector and Microsoft Intune Connector were replaced on July 29, 2021, and the page says that from version 6.2109.51.0 of the new connector the previous connectors are no longer supported (overview.md line 15).",
+        "record": "knowledge/intune-connector-legacy-pfx-and-intune-connectors-unsupported-6-2109"
+      },
+      {
+        "text": "The connector and NDES must not go on the issuing CA server, and NDES needs an enterprise CA, per a linked record.",
+        "record": "knowledge/intune-ndes-connector-and-ndes-never-on-issuing-ca-server-enterprise-ca-only"
+      },
+      {
+        "text": "Opening Event Viewer while the connector installs or updates can log an Event ID 1000 'source cannot be found' message. The page says it is safe to ignore (setup-connector.md lines 28 to 33)."
+      },
+      {
+        "text": "Do not install the Certificate Connector on the same server as the Intune Connector for Active Directory (overview.md line 57)."
+      }
+    ],
+    "troubleshooting": [
+      "Logs are in Event Viewer under Application and Service Logs, Microsoft, Intune, Certificate Connectors. The Admin and Operational logs default to 50 MB with automatic archiving, and debug logging can be turned on for more detail (overview.md lines 134 to 143).",
+      "Health messages in the connector details pane (live page): Action required for CA connectivity, connector disconnected, CA issuing permission and certificate template configuration; Warning for CA revocation permission (grant Issue and Manage Certificates) and intermittent connector connectivity (plain-live-text-batch5b-2026-12-09.md lines 362-383).",
+      "Event IDs: 0001 to 0999 general, 1000 to 1999 PKCS, 2000 to 2999 PKCS Import, 3000 to 3999 Revoke, 4000 to 4999 SCEP, 5000 to 5999 Connector Health (overview.md lines 148 to 153).",
+      "If the connector cannot update automatically, check that the server can reach autoupdate.msappproxy.net on port 443 (overview.md lines 98 to 103)."
+    ]
+  },
+  "related": [
+    "knowledge/intune-connector-pkcs-connectors-interchangeable-so-all-need-same-rights",
+    "knowledge/intune-connector-support-six-months-after-new-release-fails-by-18-months",
+    "knowledge/intune-connector-legacy-pfx-and-intune-connectors-unsupported-6-2109",
+    "knowledge/intune-ndes-connector-and-ndes-never-on-issuing-ca-server-enterprise-ca-only",
+    "knowledge/intune-connector-event-log-ranges-4000-scep-3000-revoke-50mb-logs",
+    "knowledge/intune-connector-prerequisites-server-2012r2-net472-tls12-desktop-experience"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/certificates/connector/overview.md",
+      "lines": "10-153",
+      "url": "https://learn.microsoft.com/intune/fundamentals/certificates/connector/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/certificates/connector/overview.md",
+      "lines": "370-392",
+      "url": "https://learn.microsoft.com/intune/fundamentals/certificates/connector/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/certificates/connector/prerequisites.md",
+      "lines": "10-141",
+      "url": "https://learn.microsoft.com/intune/fundamentals/certificates/connector/prerequisites",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/certificates/connector/setup-connector.md",
+      "lines": "10-122",
+      "url": "https://learn.microsoft.com/intune/fundamentals/certificates/connector/setup-connector",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-batch5b-2026-12-09",
+      "path": "plain-live-text-batch5b-2026-12-09.md",
+      "lines": "258-588",
+      "url": "https://learn.microsoft.com/intune/fundamentals/certificates/connector/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-batch5b-2026-12-09",
+      "path": "plain-live-text-batch5b-2026-12-09.md",
+      "lines": "591-692",
+      "url": "https://learn.microsoft.com/intune/fundamentals/certificates/connector/prerequisites",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-batch5b-2026-12-09",
+      "path": "plain-live-text-batch5b-2026-12-09.md",
+      "lines": "695-783",
+      "url": "https://learn.microsoft.com/intune/fundamentals/certificates/connector/setup-connector",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune overview batch 12 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}
