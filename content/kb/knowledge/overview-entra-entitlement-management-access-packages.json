@@ -1,0 +1,241 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-entitlement-management-access-packages",
+  "kind": "overview",
+  "title": "Entitlement management: access packages, catalogs and policies",
+  "services": [
+    "entra"
+  ],
+  "claim": "Entitlement management (part of Entra ID Governance) lets people request, and managers approve, bundles of access. A bundle is an access package: groups, Teams, enterprise apps, SharePoint sites and, in preview, Entra roles and API permissions. Each package sits in a catalog and carries one or more policies. A policy says who may request or is assigned automatically, who approves, and when access expires. Catalogs are how you hand parts of this to non-admins. For people outside your tenant, you add connected organizations, and the guest account is created on approval and can be removed when the last assignment ends. It needs Entra ID Governance or Entra Suite licences for the users it covers.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-03), not tested in a tenant. Preview items (Entra roles and API permissions as resources, SAP IAG, agent users only as history because the live request policy text of 2026-12-10 no longer lists them, ticketed and other integrations) are mentioned only where they change a choice and are labelled preview. Almost no gotcha records exist yet for this area, so only one pitfall (memberOf) is linked to a checked record. Not yet known: what each licence covers beyond the wording in the docs, and current preview status.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Update 2026-12-10, plain text read of the request policy page (plain-live-text-livecheck-fixes-2026-12-10-20261210T134915-7190.md lines 4444 to 4635, live ms.date 2025-11-20), the entitlement management overview (4330 to 4442, 2026-06-24) and the licensing fundamentals page (3566 to 4328, 2026-10-16): the live request policy page lists specific users and groups, all members, all users including guests, all service principals and all agents under 'for users, service principals, and agent identities in your directory', says the last two need Microsoft Entra Agent ID, and no longer lists 'agent users (preview)'; the step is updated with the 2026-12-09 wording kept as history. The overview page licence line still says Entra ID Governance or Entra Suite subscriptions for your organization's users, with some capabilities working with Entra ID P2, and the agents licence section names Microsoft 365 E7 or Agent 365 with Entra P1 or Microsoft 365 E3; the licensing page says guests are billed per monthly active user under guest billing. Earlier sentence comparison notes of the two licence includes, superseded by this read where they conflict: the two licence includes were reworded: the live text says using the feature for tasks other than agent ID sponsor reassignment requires a Microsoft Entra ID Governance subscription for member users, some capabilities can work with Entra ID P2, and it points to the governance licensing for guest users page; this record's licence text was not rewritten because the earlier read already covers the governance requirement, but the guest licence pointer and the sponsor reassignment exception are Not yet known in detail. Earlier stamp: Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed, then verbatim live text read for the request policy options and the licence text): the 'who can get access' list gained options and is fixed below; the guest invite and cleanup behaviour and the licence text are unchanged in meaning. Other cited pages were compared by sentence only. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Licence wording differs. The overview page says the feature needs Entra ID Governance or Entra Suite, and that some capabilities may work with Entra ID P2 (includes/entra-p2-governance-license.md line 9). The automatic assignment page uses a different include that names only Governance or Suite and does not mention P2 (includes/entra-entra-governance-license.md line 9, used at entitlement-management-access-package-auto-assignment-policy.md line 30). Both are kept as written; which capability works with P2 alone is Not yet known.",
+      "Preview labels differ. The create page labels Entra roles and API permissions as Preview in the resource type list (entitlement-management-access-package-create.md line 76). The overview lists API permissions and Entra roles without a preview label in its resource list (entitlement-management-overview.md lines 65 and 76; line 72 only says a role-assignable group in a package can carry an Entra role). Treat both as preview until the current docs say otherwise [Inference].",
+      "Tense is out of date on one page. The automatic assignment page still says memberOf rules will be quarantined 'starting November 3, 2026' (auto-assignment-policy.md line 20). That date has passed (today is 2026-12-08). Another page says policies that still used the earlier preview 'stopped updating and remained in their last known state' (groups-dynamic-rule-member-of.md, see the groups record). 'Quarantined' and 'stopped updating' are probably the same state, but the pages word it differently."
+    ],
+    "whatItIs": "An identity governance feature that automates the access lifecycle: request, approval, assignment, review and expiry (entitlement-management-overview.md line 13). Its parts are: access package (a bundle of resource roles), catalog (the container that also drives delegation), policy (the rules attached to a package), assignment (an identity holding a package) and connected organization (an outside directory or domain whose people may request) (overview.md lines 112-127).",
+    "whenToUse": [
+      "Access needs approval, for example by the person's manager (overview.md line 103).",
+      "Access should be time limited, with expiry, extension and optional access reviews (overview.md lines 40 and 102; lifecycle include lines 17-43).",
+      "Departments should manage their own access without IT involvement. You delegate through catalogs (overview.md lines 105 and 110; delegate.md lines 53-86).",
+      "People from partner organizations need access. They request, are invited as B2B guests on approval and can be cleaned up when access ends (overview.md line 44, 106; external-users.md lines 61-63).",
+      "Access should follow a person's attributes, for example department. Use an automatic assignment policy (overview.md line 41; auto-assignment-policy.md line 14).",
+      "Not for: replacing every other way of assigning access. The overview says access packages do not replace other mechanisms, and gives group-based licensing with a dynamic group as the example for access everyone needs (overview.md lines 99-102).",
+      "Not for: just-in-time activation of privileged roles. That is PIM (see the PIM record) [Inference, based on the PIM and entitlement management pages describing different jobs]."
+    ],
+    "alternatives": [
+      {
+        "name": "Dynamic group plus group-based licensing",
+        "useWhen": "Everyone with an attribute value (for example all employees) needs the same standing access, with no request or approval (overview.md line 102). See the users and groups record."
+      },
+      {
+        "name": "Privileged Identity Management (PIM)",
+        "useWhen": "The access is a privileged Entra or Azure role, or group membership that needs just-in-time activation. See the PIM record."
+      },
+      {
+        "name": "Direct assignment by an administrator (a policy of 'None (administrator direct assignments only)')",
+        "useWhen": "You want the bundle and the expiry rules but no self-service requests. Users do not request; an admin assigns (request-policy include lines 93-101)."
+      },
+      {
+        "name": "Direct B2B invitation",
+        "useWhen": "[Advice, not in source] One guest, one time, with no need for expiry tracking or approval. The docs' case for entitlement management is the opposite: many outside people and no one who knows them all (overview.md lines 27-30)."
+      }
+    ],
+    "steps": [
+      "Check licences first. Entitlement management needs Entra ID Governance or Entra Suite for the users it covers (see docsDisagree on P2).",
+      "Decide who owns what. By default Global Administrator and Identity Governance Administrator can do everything. To delegate, create a group, add it to the Catalog creator role, and those people can create their own catalogs (delegate.md lines 23 and 41-45).",
+      "Create or choose a catalog and add the resources the packages will use. A catalog is the container; an admin can add any resource, a non-admin only resources they own (overview.md line 110).",
+      "Create the access package: ID Governance > Entitlement management > Access package > New access package, as at least Identity Governance Administrator (catalog owner or access package manager also work in their catalog) (access-package-create.md lines 43-48).",
+      "Basics tab: name, description (requesters see these) and the catalog. You cannot move a package to another catalog later (create.md lines 16 and 56-60).",
+      "Resource roles tab: pick resource type (Groups and Teams, Applications, SharePoint sites, Entra role (preview), API permissions (preview)) and the role to grant. You can skip this and add roles later (create.md lines 70-76).",
+      "Requests tab: create the first policy. Choose who can get access: users in your directory (live page, sentence comparison 2026-12-10: the choice reads 'for users, service principals and agent identities in your directory' and the options are specific users and groups, all members, all users including guests, all service principals and all agents; the live page read in plain text on 2026-12-10 says the all service principals and all agents options require Microsoft Entra Agent ID; history: the 2026-12-09 capture also listed 'all agent users (preview)' and our frozen copy listed only the first three options and described the option as users in your directory), users not in your directory (specific or all connected organizations), or administrator direct assignments only (request-policy include lines 18-33, 59-71, 93-101).",
+      "Set approval: on or off, justification, and one to three stages. In each stage one approver is enough, and the first to decide wins (request-policy include lines 107-113 and 125-131).",
+      "Lifecycle tab: expiry on a date, a number of days (0 to 3660) or hours, or never. Choose whether people may extend, whether extension needs approval, and whether to require an access review (lifecycle include lines 17-43).",
+      "Review and create. Then decide on the Hidden setting (leave at No for everyone in scope to see it, or Yes and share the direct link), and add more policies, separation of duties checks or direct assignments (create.md lines 117-131).",
+      "For outside organizations: add connected organizations first, then use them in a 'users not in your directory' policy (organization.md lines 16-22).",
+      "For attribute-driven access: add an automatic assignment policy to the package, with a rule written like a dynamic group rule (auto-assignment-policy.md lines 35-58)."
+    ],
+    "prerequisites": [
+      "Licences: Entra ID Governance or Entra Suite for the covered users (overview.md line 132 and the include it pulls in). New on the live overview page (2026-12-09): assigning agents to access packages needs Microsoft 365 E7, or a Microsoft Agent 365 licence paired with at least Entra P1 or Microsoft 365 E3.",
+      "Roles: Identity Governance Administrator or Global Administrator can do everything. Catalog owner and access package manager are the least privilege roles for creating packages in a catalog (create.md lines 43-45 and 60; delegate.md line 23).",
+      "Resources must be in the catalog before a package can use them. Access package managers cannot add resources to a catalog; the catalog owner must (create.md lines 18-20).",
+      "Dynamic membership groups can be put in a package, but only the owner role is selectable for them (create.md lines 84-85).",
+      "External requesters: Collaboration restrictions must allow invitations, and any B2B allow or block list must fit the partner domains (request-policy include line 51; external-users.md lines 82-83).",
+      "Attribute rules: the attributes used in an automatic assignment rule must be populated on the people in scope (auto-assignment-policy.md line 26)."
+    ],
+    "pitfalls": [
+      {
+        "text": "A policy for outside people with approval switched off, or with the 'All users (All connected organizations + any new external users)' option, lets any identity on the internet request. The docs say to require approval for external policies (request-policy include lines 85 and 125). The B2B allow or block list still wins over a policy for new external users (external-users.md line 83)."
+      },
+      {
+        "text": "With the default lifecycle for outside users, a guest who loses their last assignment is blocked from sign-in and the account is deleted after 30 days. Check the setting before you rely on guests staying (external-users.md line 131)."
+      },
+      {
+        "text": "Removal applies to guests invited through entitlement management, or converted to 'governed'. The docs say such a user is removed even if they were also given access to things that were not access packages. Guests who existed before keep their account (external-users.md line 146)."
+      },
+      {
+        "text": "Approval is first-decision-wins. One approver per stage is enough, and not all selected approvers need to approve (request-policy include lines 109-113). If you expected everyone to sign off, add stages instead [Inference]."
+      },
+      {
+        "text": "Access packages cannot be moved between catalogs once created. Pick the catalog with care (create.md line 16)."
+      },
+      {
+        "text": "Automatic assignment policies need at least Identity Governance Administrator. Catalog owners and access package managers cannot create them (auto-assignment-policy.md lines 37-39)."
+      },
+      {
+        "text": "Use one automatic assignment policy per package. More than one is supported only if people never match two policies or move from one to another. Otherwise the docs warn that people may lose access (auto-assignment-policy.md line 17)."
+      },
+      {
+        "text": "Automatic assignment rules that use memberOf stopped processing from 3 November 2026 (already in effect; the page still words it as upcoming). Policies stay but assignments are not added or removed until memberOf is taken out of the rule. Rebuild such rules with an attribute-based operator, and plan another method first if none fits (auto-assignment-policy.md line 20).",
+        "record": "knowledge/entra-users-memberof-preview-ended-nov-3-2026-groups-stopped-updating"
+      },
+      {
+        "text": "Rule validation in the automatic assignment policy needs the Groups Administrator role, and the rule builder cannot show every rule typed in the text box (auto-assignment-policy.md line 52)."
+      },
+      {
+        "text": "Hidden is a visibility setting, not an access rule. The page says to set it to Yes when only people with the direct link should request the package (create.md line 129). Who may request is still decided by the policy [Inference]."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/entra-users-memberof-preview-ended-nov-3-2026-groups-stopped-updating",
+    "knowledge/overview-entra-entitlement-limits-roles-catalog-creation-and-adding-resources",
+    "knowledge/overview-entra-entitlement-request-states-alt-approvers-reprocess-visibility"
+  ],
+  "sources": [
+    {
+      "pin": "live-plain-livecheck-fixes-2026-12-10",
+      "path": "plain-live-text-livecheck-fixes-2026-12-10-20261210T134915-7190.md",
+      "lines": "4444-4635",
+      "url": "https://learn.microsoft.com/entra/id-governance/entitlement-management-access-package-request-policy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-livecheck-fixes-2026-12-10",
+      "path": "plain-live-text-livecheck-fixes-2026-12-10-20261210T134915-7190.md",
+      "lines": "3566-4328",
+      "url": "https://learn.microsoft.com/entra/id-governance/licensing-fundamentals",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-livecheck-fixes-2026-12-10",
+      "path": "plain-live-text-livecheck-fixes-2026-12-10-20261210T134915-7190.md",
+      "lines": "4330-4442",
+      "url": "https://learn.microsoft.com/entra/id-governance/entitlement-management-overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-entra-defender-2026-12-09",
+      "path": "plain-live-text-entra-defender-2026-12-09.md",
+      "lines": "437-489",
+      "url": "https://learn.microsoft.com/entra/id-governance/entitlement-management-access-package-create",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-entra-defender-2026-12-09",
+      "path": "plain-live-text-entra-defender-2026-12-09.md",
+      "lines": "735-750",
+      "url": "https://learn.microsoft.com/entra/id-governance/entitlement-management-overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/entitlement-management-overview.md",
+      "lines": "13-132",
+      "url": "https://learn.microsoft.com/entra/id-governance/entitlement-management-overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/entitlement-management-access-package-create.md",
+      "lines": "12-131",
+      "url": "https://learn.microsoft.com/entra/id-governance/entitlement-management-access-package-create",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/includes/entra-entitlement-management-request-policy.md",
+      "lines": "12-131",
+      "url": "https://learn.microsoft.com/entra/id-governance/entitlement-management-access-package-request-policy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/includes/entra-entitlement-management-lifecycle-policy.md",
+      "lines": "13-45",
+      "url": "https://learn.microsoft.com/entra/id-governance/entitlement-management-access-package-lifecycle-policy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/entitlement-management-delegate.md",
+      "lines": "13-90",
+      "url": "https://learn.microsoft.com/entra/id-governance/entitlement-management-delegate",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/entitlement-management-organization.md",
+      "lines": "14-55",
+      "url": "https://learn.microsoft.com/entra/id-governance/entitlement-management-organization",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/entitlement-management-external-users.md",
+      "lines": "29-146",
+      "url": "https://learn.microsoft.com/entra/id-governance/entitlement-management-external-users",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/entitlement-management-access-package-auto-assignment-policy.md",
+      "lines": "14-58",
+      "url": "https://learn.microsoft.com/entra/id-governance/entitlement-management-access-package-auto-assignment-policy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/users/groups-dynamic-rule-member-of.md",
+      "lines": "14-19",
+      "url": "https://learn.microsoft.com/entra/identity/users/groups-dynamic-rule-member-of",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/includes/entra-p2-governance-license.md",
+      "lines": "9",
+      "url": "https://learn.microsoft.com/entra/id-governance/licensing-fundamentals",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/includes/entra-entra-governance-license.md",
+      "lines": "9",
+      "url": "https://learn.microsoft.com/entra/id-governance/licensing-fundamentals",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Write Entra overview records, batch 1)"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-09"
+}

@@ -1,0 +1,151 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-cross-tenant-access-settings-trust-and-redemption",
+  "kind": "overview",
+  "title": "Entra cross-tenant access settings: inbound, outbound, trust settings and automatic redemption",
+  "services": [
+    "entra"
+  ],
+  "claim": "Cross-tenant access settings (Entra admin center > Entra ID > External Identities > Cross-tenant access settings) control how your tenant works with other Microsoft Entra organizations. Inbound settings control what users from an external tenant can reach in your tenant. Outbound settings control which external tenants and apps your own users can reach. Trust settings (inbound) let your Conditional Access policies accept MFA, compliant device and hybrid joined device claims that the user already satisfied in their home tenant. Default settings apply to every external organization; an organization-specific entry overrides the defaults. Out of the box, B2B collaboration is on, B2B direct connect is blocked, and no MFA or device claims are trusted. You need at least Security Administrator, and a Microsoft Entra ID P1 licence to trust claims, to target specific users, groups or apps, or to change the redemption order.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0), not tested in a tenant. Page dates: cross-tenant-access-overview 03/28/2025 (the oldest), B2B collaboration settings page 04/24/2026, B2B direct connect settings page 09/08/2026, B2B direct connect overview page 04/24/2026. The live page was not read (liveCheck not done), so menu names and the Redemption order tab may have moved. Not yet known: exact current behaviour of the Microsoft Admin Portals app group in the portal UI.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "frozen entra-docs copy (pin entra-docs-670712f0), copy read 2026-12-09",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. The live Learn pages were not read; everything here comes from the frozen copy."
+      }
+    },
+    "docsDisagree": [
+      "The overview page says users and groups targeting needs a Microsoft Entra ID P1 licence (cross-tenant-access-overview.md line 157), while the configuration page says P1 or P2 (cross-tenant-access-settings-b2b-collaboration.yml line 136). [Inference] P2 includes P1 features, so both mean at least P1."
+    ],
+    "whatItIs": "Cross-tenant access settings provide granular control over inbound and outbound access with other Microsoft Entra organizations and Azure clouds, and let you trust MFA and device claims from other organizations (cross-tenant-access-overview.md line 15). Outbound settings control whether your users can access resources in an external organization; inbound settings control whether users from external organizations can access your resources; both can apply to everyone or to named users, groups and applications (cross-tenant-access-overview.md lines 32-34). Trust settings determine whether your Conditional Access policies trust MFA, compliant device and Microsoft Entra hybrid joined claims from the external organization; your own MFA policies still apply, but a user who already did MFA in their home tenant does not have to do it again (cross-tenant-access-overview.md line 36). Defaults: all internal users are enabled for B2B collaboration, MFA and device claims are not trusted, B2B direct connect is blocked in both directions, no organizations are listed, and no cross-tenant sync is allowed (cross-tenant-access-overview.md lines 42-48). Organizational settings take precedence over default settings (cross-tenant-access-overview.md line 54). Automatic redemption is a checkbox in the inbound and outbound trust settings of an organization that skips the consent prompt on first access; it only suppresses the prompt and invitation email if it is selected on both sides, the home or source tenant (outbound) and the resource or target tenant (inbound) (automatic-redemption-include.md lines 12-40). Configurable redemption (the Redemption order tab) lets you set the order of identity providers a guest can use when accepting an invitation; fallback providers are Microsoft account and email one-time passcode, and at least one fallback must stay on (cross-tenant-access-overview.md lines 75-85 and 111).",
+    "whenToUse": [
+      "You want users who already did MFA in a partner's tenant to skip a second MFA prompt in yours: select Trust multifactor authentication from Microsoft Entra tenants in the partner's trust settings (cross-tenant-access-settings-b2b-collaboration.yml line 340).",
+      "You want to allow B2B collaboration only with named partner organizations: block by default, then allow per organization (cross-tenant-access-overview.md lines 54-56). [Advice, not in source] Test with the sign-in logs first, because blocking can cut off business-critical access (line 153).",
+      "You want a partner's compliant or hybrid joined devices to satisfy your device Conditional Access policies: select the matching trust options (cross-tenant-access-settings-b2b-collaboration.yml lines 342-344).",
+      "You need B2B direct connect with a partner (for example for Teams shared channels): both tenants must enable it in their inbound and outbound settings (cross-tenant-access-overview.md line 61).",
+      "You want guests to redeem with email one-time passcode instead of Microsoft accounts: turn off Microsoft account in the fallback providers (cross-tenant-access-overview.md lines 107-111)."
+    ],
+    "alternatives": [
+      {
+        "name": "External collaboration settings",
+        "useWhen": "You need to limit who can invite guests, restrict what guests can see, or allow or block domains, including for non-Microsoft identities such as social accounts (cross-tenant-access-overview.md lines 17 and 159)."
+      },
+      {
+        "name": "Tenant restrictions v2",
+        "useWhen": "You want to control which external accounts your own users can use on devices you manage; these settings are independent of the inbound, outbound and trust settings (cross-tenant-access-overview.md lines 121-133)."
+      },
+      {
+        "name": "Cross-tenant synchronization",
+        "useWhen": "You want users created and removed automatically across tenants of one organization; it needs the inbound Allow users sync into this tenant setting and automatic redemption (cross-tenant-access-overview.md lines 113-117)."
+      }
+    ],
+    "steps": [
+      "Decide the default access level for all external Microsoft Entra organizations and list the partners that need custom settings (cross-tenant-access-settings-b2b-direct-connect.md lines 33-35).",
+      "Review current sign-ins first, using the cross-tenant access activity workbook, the MSIdentityTools script, Get-MgAuditLogSignIn or your SIEM; the logs are in some cases kept only 30 days (cross-tenant-access-overview.md lines 189-196).",
+      "Steps 3 and 4 are shared by B2B collaboration and B2B direct connect; the portal path is the same for both. Sign in to the Entra admin center as at least Security Administrator and browse to Entra ID > External Identities > Cross-tenant access settings (cross-tenant-access-settings-b2b-direct-connect.md lines 43-45).",
+      "On the Default settings tab select Edit inbound defaults or Edit outbound defaults to change the defaults (cross-tenant-access-settings-b2b-direct-connect.md line 49).",
+      "To customize one partner, add the organization on the Organizational settings tab, then select the Inbound access or Outbound access link; the new entry starts as Inherited from default (cross-tenant-access-settings-b2b-collaboration.yml line 81).",
+      "Set B2B collaboration access status per external users and groups and per applications; blocking all users also means blocking all applications (cross-tenant-access-settings-b2b-collaboration.yml lines 116-136).",
+      "On the Trust settings tab select the MFA, compliant device and hybrid joined options and, for an organization, the Automatically redeem invitations checkbox, then Save (cross-tenant-access-settings-b2b-collaboration.yml lines 330-352)."
+    ],
+    "prerequisites": [
+      "At least the Security Administrator role to configure; Teams administrators can read the settings but cannot change them (cross-tenant-access-overview.md line 155; cross-tenant-access-settings-b2b-direct-connect.md line 37).",
+      "A Microsoft Entra ID P1 licence on the tenant being configured to trust claims, change the redemption order or target specific users, groups or apps; for B2B direct connect P1 is needed in both tenants (cross-tenant-access-overview.md line 157).",
+      "For user, group or application targets in another organization, the object IDs or app IDs from that organization; sign-in logs can reveal app IDs (cross-tenant-access-overview.md lines 161-164)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Users and groups settings must match applications settings. If you block inbound access for all external users and groups, access to all your applications must also be blocked; if you allow outbound for users, at least one application must be allowed (cross-tenant-access-overview.md lines 166-170)."
+      },
+      {
+        "text": "Blocking all apps by default stops users reading mail encrypted with Microsoft Rights Management (Office 365 Message Encryption); allow app ID 00000012-0000-0000-c000-000000000000 (Microsoft Rights Management Service) in your outbound settings to avoid it. If you allow only this application, access to all other apps stays blocked by default (cross-tenant-access-overview.md line 174)."
+      },
+      {
+        "text": "Conditional Access policies that require MFA or terms of use can block MFA registration or ToU consent for guests. Allow the Microsoft App Access Panel (0000000c-0000-0000-c000-000000000000) and Microsoft Entra Terms of Use (d52792f4-ba38-424d-8140-ada5b883f293) apps; the inbound settings for them can only be set through Microsoft Graph because of a UI limitation (cross-tenant-access-overview.md line 176). Which tenant does what: configure the outbound settings in the home tenant (the users' own tenant) and the inbound settings in the resource tenant. The outbound side can be done in the Entra admin center with Add other applications and the app ID (cross-tenant-access-overview.md line 176)."
+      },
+      {
+        "text": "B2B direct connect needs both sides. Each organization must enable it in both directions: Contoso can allow inbound direct connect from Fabrikam, but sharing does not work until Fabrikam also enables outbound direct connect with Contoso, so coordinate with the other tenant's admin (b2b-direct-connect-overview.md line 37). If the resource tenant's Conditional Access requires MFA for guests and external users (for example a policy scoped to all guests, external users and SharePoint Online), the resource tenant must also set inbound trust settings to accept MFA claims from the partner, or direct connect users cannot meet the policy (b2b-direct-connect-overview.md lines 87-89; cross-tenant-access-overview.md line 172). Licence: Entra ID P1 is needed in both tenants for direct connect; for other cases P1 is needed in the tenant that you configure when you use trust settings, change the default redemption order, or target specific users, groups or applications (cross-tenant-access-overview.md line 157). Configuring the settings needs at least Security Administrator or a custom role (cross-tenant-access-overview.md line 155)."
+      },
+      {
+        "text": "The Trust multifactor authentication option is not applied when an external user signs in using granular delegated admin privileges (GDAP); MFA is always required in the user's home tenant then (cross-tenant-access-settings-b2b-collaboration.yml line 340)."
+      },
+      {
+        "text": "If you trust external MFA, consider excluding external users from the ID Protection MFA registration policy; when both are present external users cannot satisfy the requirements (cross-tenant-access-overview.md line 59)."
+      },
+      {
+        "text": "Changing the redemption order does not move existing guests who already sign in with Microsoft accounts; reset their redemption status to apply it (cross-tenant-access-overview.md line 111)."
+      },
+      {
+        "text": "Per the overview page, any change to cross-tenant access settings is a protected action (the protected actions page lists a specific set of permissions, so check it) that can be guarded with Conditional Access, and changes are logged in the audit log category CrossTenantAccessSettings (cross-tenant-access-overview.md lines 185 and 200).",
+        "record": "knowledge/overview-entra-protected-actions-conditional-access-for-sensitive-admin-tasks"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-b2b-allow-or-block-list-collaboration-restrictions",
+    "knowledge/overview-entra-b2b-email-one-time-passcode-default-guest-sign-in",
+    "knowledge/overview-entra-conditional-access-exclusions-service-accounts-guests-break-glass",
+    "knowledge/overview-entra-protected-actions-conditional-access-for-sensitive-admin-tasks",
+    "knowledge/overview-entra-cross-tenant-synchronization-how-it-works-and-what-it-needs"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/external-id/cross-tenant-access-overview.md",
+      "lines": "15-200",
+      "url": "https://learn.microsoft.com/entra/external-id/cross-tenant-access-overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/external-id/cross-tenant-access-settings-b2b-collaboration.yml",
+      "lines": "81-352",
+      "url": "https://learn.microsoft.com/entra/external-id/cross-tenant-access-settings-b2b-collaboration",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/external-id/cross-tenant-access-settings-b2b-direct-connect.md",
+      "lines": "33-49",
+      "url": "https://learn.microsoft.com/entra/external-id/cross-tenant-access-settings-b2b-direct-connect",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/external-id/b2b-direct-connect-overview.md",
+      "lines": "30-37",
+      "url": "https://learn.microsoft.com/entra/external-id/b2b-direct-connect-overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/external-id/b2b-direct-connect-overview.md",
+      "lines": "85-89",
+      "url": "https://learn.microsoft.com/entra/external-id/b2b-direct-connect-overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/includes/automatic-redemption-include.md",
+      "lines": "12-40",
+      "url": "https://learn.microsoft.com/entra/external-id/cross-tenant-access-overview",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "SC-300 checklist batch 2 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

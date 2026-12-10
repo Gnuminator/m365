@@ -1,0 +1,38 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "mdi-dsa-selection-order-and-sensor-stops-starting-if-ldap-sign-in-fails",
+  "kind": "behaviour",
+  "title": "The sensor picks a DSA by exact domain, then parent, then sibling, then round robin, and will not run if LDAP sign-in fails",
+  "services": [
+    "defender"
+  ],
+  "claim": "The sensor chooses a DSA entry for a target domain in this order: exact domain match, then the parent domain entry, then a sibling domain entry, then it tries all entries until one works, with gMSA entries ahead of regular accounts at each step. The docs' example with DSA1.emea.contoso.com and DSA2.fabrikam.com shows a DC in contoso.local falling through to round robin. If the sensor cannot sign in to the domain over LDAP at startup it does not enter a running state and raises a health issue.",
+  "caveat": "Stated in the docs, not tested. The docs' sample table lists DC02.contoso.com using DSA1.emea.contoso.com, which the stated order does not obviously produce, so the example and the steps are not fully consistent (Our reading). Not yet known: how many failed attempts across the round robin can trip account lockout on a regular DSA; the page does not say, so lockout policy should be checked.",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-for-identity/deploy/directory-service-accounts.md",
+      "lines": "59-116",
+      "url": "https://learn.microsoft.com/defender-for-identity/deploy/directory-service-accounts",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "related": [
+    "knowledge/mdi-dsa-entries-are-v2-only-and-needed-for-adfs-sam-r-and-deleted-objects"
+  ],
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Defender for Office 365, Identity and Cloud Apps drafting thread, session cse_01SuueLMS2a4P6Gt31zhs1ix"
+    }
+  ],
+  "created": "2026-12-06",
+  "updated": "2026-12-06"
+}

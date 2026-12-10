@@ -1,0 +1,136 @@
+{
+  "schema": "audit/1",
+  "type": "audit",
+  "id": "defender-llreaudi-20261208-01-ec3",
+  "batch": "Converted offline defender audit ledger entries, auditor helpersubage, dated 2026-12-08, part 1. Only current ok entries (record hash matches). Source files are listed in converter-manifest.json.",
+  "auditor": {
+    "kind": "agent",
+    "ref": "helper subagent full-reaudit-F08 spawned by thread Sample re-audit of old-format audits (no own session id)"
+  },
+  "date": "2026-12-08",
+  "commit": "df767ab0f82a61563f9dcad4b7a883021c6ca3d7",
+  "sampleRule": "Every record in this file was audited one by one in the offline drafting process (procedure section 4). Entries were converted from the offline ledger, reasoning kept as written.",
+  "batchSize": 17,
+  "records": [
+    {
+      "record": "knowledge/asr-intune-policy-targets-device-groups-and-exclusions-import-csv",
+      "judgment": "ok",
+      "reasoning": "Source: defender-endpoint/attack-surface-reduction-rules-configure.md 75-116, 219-221, 256-269 say to create an Attack surface reduction endpoint security policy for Windows with the Attack Surface Reduction Rules profile, that Defender for Endpoint management supports device objects only so assign to device groups, standard protection rules typically need no testing while other rules go through Audit, per-rule and global exclusions can be typed or imported from a CSV with header AttackSurfaceReductionOnlyExclusions, and custom-profile ASR rules are active within minutes.\nStatus words re-read: device objects only, isn't supported, not user groups, typically, should test in Audit, optional double quotes, don't use single quotes, assignment group limitations apply, within minutes, all match\nCaveat check: 6 limitation signals in source section (86 device objects only, 90 typically/should test, 114 quote rule, 221 minutes only in custom profile route, 269 assignment limits, 73 Intune endpoint policy is recommended), all kept in claim or caveat; the caveat correctly scopes the 'within minutes' statement to the OMA-URI route\nNot yet known items preserved: no named item, only a bare 'Not yet known.' stub in the caveat Non-blocking nit: The caveat ends with a bare 'Not yet known.' that names no unknown; it is an empty stub and should either name the item (for example whether the 'active within minutes' claim at source line 221 holds for the endpoint security policy route, which lines 75-118 do not time) or be removed. Claim content matches lines 86, 90, 92, 94, 103-114, 221, 269.",
+      "recordSha256": "904543f020c0a4ba4d75e20b3112f2d80efe166b478e40b748c4ae8b104bf093",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/cfa-allowed-apps-are-path-specific-and-need-a-restart-to-take-effect",
+      "judgment": "ok",
+      "reasoning": "Source: defender-endpoint/controlled-folder-access-overview.md 189-210 say Defender Antivirus auto-trusts apps by prevalence and reputation (193), an allowed app is tied to its location so a same-named app elsewhere may be blocked (195), allowed apps support environment variables and wildcards only in the folder part (197), and an allowed app takes effect only when the app or service starts so a running service keeps raising CFA events until restarted (210).; Status words re-read: automatically trusts, not shown, shouldn't need, only the app at that path, may be blocked, wildcards (*) only in folder part, only take effect when starts, all match except that 'By default' (line 193) is dropped; Caveat check: 4 limitation signals in source section (193 list not shown, 195 same name elsewhere may be blocked, 215 script engines not trusted even with IoC allow, 208 user env vars supported unlike AV/ASR exclusions), 193/195/197/210 kept, 215 and 208 not in record but not required by the claim; Not yet known items preserved: yes (wildcard match with several folders) Non-blocking nit: Line 193 begins 'By default, Microsoft Defender Antivirus automatically trusts apps...'; the claim drops 'By default'. Line 215 (script engines like PowerShell are not trusted by CFA even with an allow IoC; only an allowed app entry works) is nearby and not mentioned, though it is not needed for the stated claim.",
+      "recordSha256": "e6b5d9dcf656825aa0813240aba1f47217b8d242d0ae04f94fc00380a4592a58",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/cfa-five-modes-and-which-methods-can-set-them",
+      "judgment": "ok",
+      "reasoning": "Source: defender-endpoint/controlled-folder-access-overview.md 83-118 says CFA is off by default and has five modes (Disabled 0 default, Enabled or Block 1, Audit 2, Block disk modification only 3, Audit disk modification only 4), the disk-only modes act only on boot-record disk sector writes, Audit disk modification only does not record protected-folder changes, Configuration Manager lacks both disk-only modes, the Windows Security app supports only Disabled and Enabled, and the Defender portal matches the Intune column.\nStatus words re-read: off by default, default 0, only on disk sectors, aren't recorded, No for Configuration Manager on modes 3 and 4, No for Windows Security app on modes 2 to 4, Microsoft recommends Audit first, all match the table at lines 110-116\nCaveat check: 6 limitation signals in source section and neighbours (52 Active mode only, 60 real-time protection on, 81 Windows only, 99 disk-only modes act only on boot record, 106 Audit disk first, 108 not every method supports every mode), 3 not kept (52-56, 60, 81), 3 kept\nNot yet known items preserved: yes (policy conflict resolution between methods, though the caveat ends with a bare 'Not yet known.') Non-blocking nit: Lines 50-56 say CFA requires Microsoft Defender Antivirus enabled and in Active mode and 'doesn't work in any other modes, including: Passive, Passive Mode with EDR in Block Mode, Limited periodic scanning, Off', and line 60 says real-time protection must be on; line 81 says CFA is not available on Linux or macOS. None is in the claim or caveat. They sit in the Requirements section just before the cited modes section, so a reader setting a mode on a passive-mode device could expect protection that does not happen; minor because the modes and method table themselves are correct.",
+      "recordSha256": "e3343f8a8afcfd443bb99dab7ebfc6a4521012cd014f5e33973c7c5c50fac137",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/edr-device-control-gpo-default-deny-blocks-printers-and-needs-admx-download",
+      "judgment": "ok",
+      "reasoning": "Source: defender-endpoint/device-control-deploy-manage-gpo.md 28-49: lines 32-34 give the Device Control path under Features and select Enabled, line 37 says if the GPOs are not visible add WindowsDefender.admx and .adml downloaded from the mdatp-devicecontrol Windows samples on GitHub, line 41 says default enforcement covers RemovableMediaDevices, CdRomDevices, WpdDevices and PrinterDevices, and line 45 says Default Deny blocks Read/Write/Execute on CdRomDevices and WpdDevices and, unless you create an Allow policy for printers, applies to printers too.\nStatus words re-read: Enabled, Default Deny, all device control features, blocked, must create Allow policy for printers, otherwise Deny applies to printers, if you don't see these GPOs, all match\nCaveat check: 3 limitation signals in section (ADMX needed if absent, printer side effect, the unclear Deny/Allow sentence at 45), all kept; the missing 'Features' segment in the line 57 path versus line 47 is flagged in the caveat\nNot yet known items preserved: yes (which menu path is correct in the current ADMX)",
+      "recordSha256": "aa3f02db71edbad6eba1c9c325f1c50f3950c65a4e5e271da36505b1869f3c62",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/edr-device-control-gpo-wins-when-machine-also-gets-intune-policy",
+      "judgment": "ok",
+      "reasoning": "Source: defender-endpoint/device-control-faq.md 122-124 says you can use Group Policy and Intune for device control but for one machine use either one, and if a machine is covered by both device control will only apply the Group Policy setting; line 46 says with Group Policy combine all policy rules into one XML file under a PolicyRules parent node and all groups into one XML file under PolicyGroups, while with Intune keep separate XML files for each group and policy as Custom OMA-URI.\nStatus words re-read: either Group Policy or Intune, only apply the Group Policy setting, combine all, one XML file, parent node PolicyRules and PolicyGroups, separate XML files for Intune, must (record) versus make sure to (source line 46), all match in meaning\nCaveat check: 3 limitation signals in source section (124 use only one per machine and GP wins, 46 XML packaging differs by method, 42 most common cause of policy not working is an old anti-malware client version, which sits in the neighbouring troubleshooting answer and is out of scope for this precedence record), the first two kept\nNot yet known items preserved: yes (whether GP wins setting by setting or for the whole feature)",
+      "recordSha256": "bc3c86bef39d773a4ee2a94c151eb3673485401c351dc6881c57f88dcadf6b10",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/edr-device-control-intune-ignores-rule-order-so-exclude-explicitly",
+      "judgment": "ok",
+      "reasoning": "Source: defender-endpoint/device-control-policies.md 85-103 says a rule applies only if the device is in all included groups and none of the excluded groups (87) with the USB write/read-only example and default deny (89-99) and descriptive rule names (101), 105-113 says Intune doesn't honor rule ordering so exclude out-of-scope groups explicitly (113), and 190-194 says enforcement entries are evaluated in order, then the next rule, then the default (194); Status words re-read: all included, none of the excluded, doesn't honor, any order, explicitly exclude, default enforcement Deny, all match; Caveat check: 3 limitation signals in source section (Intune ordering, default enforcement when no rules match, no-rules-match fallback), all kept; Not yet known items preserved: yes (how Intune picks between two matching rules)",
+      "recordSha256": "e7bcdf08d22c5f4822591851731998afa23496108ba5ae37e3e8b3c594b3dd86",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/edr-device-control-user-conditions-and-intune-user-targeting-do-not-mix",
+      "judgment": "ok",
+      "reasoning": "Source: defender-endpoint/device-control-policies.md 64-83 says user conditions on Windows come from Entra or AD, locking or signing out can make a user condition unsatisfied (66), the WARNING at 79-80 not to mix rule user conditions with Intune user targeting, and the connectivity NOTE at 83; 205-219 give object id vs SID and whoami /user; 265 gives the Sid property.\nStatus words re-read: Do not use both, should only be used, reliable, expected behavior, object id, SID, all match.\nCaveat check: 4 limitation signals (WARNING 79-80, connectivity NOTE 83, session-based unsatisfied 66, one SID per entry 265), the last is missing from claim and caveat.\nNot yet known items preserved: yes, what happens when both methods are combined beyond the warning Non-blocking nit: Line 265 says 'One entry can have a maximum of one SID and an entry without any SID means to apply the policy over the device'; the record cites 265 but leaves out the one-SID-per-entry limit and that a no-SID entry applies to the whole device.",
+      "recordSha256": "b2b6744ad6426fbb7bafc0203756aeb204e5b0ede0b439347a13ac1e2c83d5bf",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/edr-device-control-windows-needs-av-client-4-18-2103-and-no-servers",
+      "judgment": "ok",
+      "reasoning": "Source: defender-endpoint/device-control-overview.md 221-233 says device control applies to Windows 10 or 11 with anti-malware client 4.18.2103.3 or later (223), servers are not supported (223 and 233), and lists 4.18.2104 SerialNumberId, VID_PID, filepath GPO, ComputerSid (225), 4.18.2105 wildcards, user and machine combos, removable SSD and UAS (226), 4.18.2107 WPD and AccountName (227), 4.18.2205 default enforcement expanded to Printer with the Deny warning (228), 4.18.2207 File and Network and VPN Connection support (229), and Mac pointer (231). Status words re-read: or later, Currently, not supported, Windows 10 or Windows 11, Deny, default enforcement, 4.18.2103.3, 2104, 2105, 2107, 2205, 2207; all match. Caveat check: 3 limitation signals in section (line 223 servers not supported, line 233 repeated, line 228 Deny blocks Printer too), all kept; Currently wording is flagged as possibly changed. Not yet known items preserved: yes (whether later client build changed default enforcement or server support).",
+      "recordSha256": "3a2b21e8deddea27040df4376ad455d3fbff309d537b4cd4371951dcf8df9300",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/ep-eaf-and-iaf-are-deprecated-and-break-dotnet-2-and-3-5-apps",
+      "judgment": "ok",
+      "reasoning": "Source: defender-endpoint/enable-exploit-protection.md 29 and 33-34 say Windows enables several exploit protection mitigations by default in Windows 10 and 11 and each can be turned on, off, or left default (29), and an IMPORTANT says 'Export address filtering (EAF) and import address filtering (IAF) are deprecated and aren't compatible with .NET Framework 2.0 or 3.5 applications' (34).\nStatus words re-read: deprecated, aren't compatible, .NET Framework 2.0 or 3.5, by default, on or off or default, Windows 10 and 11, all match.\nCaveat check: 2 limitation signals in the section (the deprecation IMPORTANT at 34, the WARNING at 45-46 about testing before deploying, which sits in a later section and is out of scope), deprecation kept; the claim does not say what deprecated means, which the caveat flags.\nNot yet known items preserved: yes, whether deprecated means a planned removal and when",
+      "recordSha256": "8c6147fc97e1f8c1612284c818962be68dcd2c9b269771badeffca1ef02d5a2d",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/ep-export-xml-use-on-by-default-not-use-default-and-import-is-powershell-only",
+      "judgment": "ok",
+      "reasoning": "Source: defender-endpoint/import-export-exploit-protection-emet-xml.md 27-33, 43-51, 53-68, 73-97, 101-125 say the XML covers system and app level mitigations from either section (51), export via Windows Security app or Get-ProcessMitigation -RegistryConfigFilePath, use On by default instead of Use Default (On) for correct export (46), import only via PowerShell Set-ProcessMitigation -PolicyFilePath with settings applied instantly (75-77), file must be created for exploit protection (97), and GPO needs a shared location with local, UNC or https examples (104, 118-123). Status words re-read: On by default, Use Default (On), only, instantly applied, specifically for exploit protection, shared location, Enabled; all match except the dropped If condition on line 46. Caveat check: 4 limitation signals in section (line 46 condition, line 75 only PowerShell, line 97 file for exploit protection, lines 71 and 104 shared location), all kept apart from the line 46 condition and app-only scope. Not yet known items preserved: none in record (caveat labels the Use default reading as inference). Non-blocking nit: Source line 46 puts the On by default advice under the Windows Security app Export settings step and conditions it with If you want to use Default configuration; the record states it as a general rule for any export (title and claim) without the condition or the app-only placement. The PowerShell export steps (53-68) carry no such warning.",
+      "recordSha256": "99d417523ec2025d1c6014e0ed9a468fe70c824310dbba45eeccd0bcf0eff8ec",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/ep-needs-crash-monitoring-dump-collection-and-a-test-group-first",
+      "judgment": "ok",
+      "reasoning": "Source: defender-endpoint/enable-exploit-protection.md 30-34 and 36-52 plus exploit-protection.md 40-41 say before deploying you prepare crash monitoring (Event ID 1000 or 1001) and hang monitoring (1002), full user-mode dump collection, an inventory of CFG apps checked with dumpbin /headers /loadconfig, and a test device group, that deploying without testing can cause compatibility issues, the small group then UAT then staged expansion path, the overview WARNING to test in audit mode, and the IMPORTANT note that EAF and IAF are deprecated and not compatible with .NET Framework 2.0 or 3.5 apps.\nStatus words re-read: before, Event ID 1000 or 1001, 1002, full user-mode, dumpbin /headers /loadconfig, without testing can cause, some mitigations might have compatibility issues, audit mode, deprecated, aren't compatible with .NET Framework 2.0 or 3.5, all match\nCaveat check: 4 limitation signals in source sections (34 EAF and IAF deprecated and .NET incompatibility, 46 WARNING, 41 test in audit mode, 50 disable incompatible mitigations and repeat), all kept; the platform support line at exploit-protection.md 25 (Windows 10 1709, Windows 11, Windows Server 1803) is outside the cited lines and not part of this claim\nNot yet known items preserved: yes (which mitigations break which apps, although the caveat ends with a bare 'Not yet known.')",
+      "recordSha256": "5083b0c99df148283bd5b0636e95f2c1f78a3fd4db9df3cb1a56f4bad7d1acb5",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/ep-settings-precedence-override-system-settings-and-notset",
+      "judgment": "ok",
+      "reasoning": "Source: defender-endpoint/enable-exploit-protection.md 152-222, 226-256 the Program settings tab takes precedence only when Override system settings is selected (256), NOTSET means the system-level value applies for an app (171) and the default at system level (200), program name vs full path (238), On by default/Off by default/Use default (250-252), Set-ProcessMitigation -Remove -Disable DEP restores the system value (187-191), audit mode only for supporting mitigations (241).\nStatus words re-read: only, Override system settings, NOTSET, On by default, Off by default, Use default, Audit only, if the mitigation supports audit mode, -Remove, all match.\nCaveat check: 4 limitation signals in source section (only when override ticked, audit only for some mitigations, elevated PowerShell at 154, restart notice at 245), 2 kept plus the audit caveat; the elevation requirement for the cmdlets at 154 is not mentioned but is outside the precedence claim.\nNot yet known items preserved: yes (which mitigations support audit mode; Group Policy and Intune XML interplay).",
+      "recordSha256": "9633a7e8509b5bc33eef05e2639628d300bef7dc495960c936f57a6510e133ff",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/linux-prefs-enforcement-level-default-passive-four-values-audit-is-preview",
+      "judgment": "ok",
+      "reasoning": "Source: defender-endpoint/linux-preferences.md 261-300 lists real_time, audit, on_demand, passive (269), says by default Defender Antivirus is passive (278), describes each level (282-285, Audit marked Preview), the verify command (292) and notes Audit needs 101.26062.0007 or later and a full scan before enabling real-time protection (299-300); 126-127 shows the sample profile with enforcementLevel passive; Status words re-read: by default passive, Preview, four values, or later, we recommend, all match; Caveat check: 4 limitation signals in source section (default passive, Audit preview, Audit version floor, passive/on-demand no real-time), all kept in the body; Not yet known items preserved: yes (default on every distribution and install path) Non-blocking nit: Title says real-time protection 'is off until you set real_time', but linux-preferences.md 283 says Audit mode 'Actively monitors and detects threats in real time without automatically remediating them', so real-time detection also exists under audit (101.26062.0007 or later, line 299). The body text of the record is accurate; only the title overstates.",
+      "recordSha256": "6150e581a1261b4a9b48ee85fe7757d493d4ffbfffac006603d41a85231b9b89",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/macos-intune-onboarding-package-has-licence-no-license-found-means-steps-13-14",
+      "judgment": "ok",
+      "reasoning": "Source: defender-endpoint/mac-install-with-intune.md 472-530, 559-577 and 591-597 say download the package from Settings > Endpoints > Device management > Onboarding (476), the zip holds intune/kext.xml, intune/WindowsDefenderATPOnboarding.xml and jamf/WindowsDefenderATPOnboarding.plist (495-497), step 14 deploys WindowsDefenderATPOnboarding.xml as a custom profile that 'contains license information' (502, 522), step 15c verifies profiles in System Settings > General > Device Management with nine listed entries (565-573) and the Microsoft Defender icon top right (575), and troubleshooting says 'No license found' means onboarding has not completed so complete steps 13 and 14 (593-597).\nStatus words re-read: No license found, has not completed, nine entries (I counted accessibility, background_services, bluetooth, autoupdate2, fulldisk, Management Profile, WindowsDefenderATPOnboarding.xml, netfilter, notif), should appear, all match.\nCaveat check: 2 limitation signals (cause is incomplete onboarding 595, package is the licence carrier at 502), both kept; the step 15c list omits sysext.mobileconfig which the earlier overview table lists, but that is not a claim of this record.\nNot yet known items preserved: yes, the exact profile name Intune shows for the onboarding profile",
+      "recordSha256": "688df6ef0fd72a097dd636d80088298093c0006f0399621482a5080dc2fc4782",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/macos-intune-step-2-only-one-network-filter-profile-or-connectivity-breaks",
+      "judgment": "ok",
+      "reasoning": "Source: defender-endpoint/mac-install-with-intune.md 94-101: line 96 says Defender for Endpoint on macOS inspects socket traffic for EDR and reports to the Microsoft 365 Defender portal with this policy allowing the network extension, line 98 gives the netfilter.mobileconfig download from the mdatp-xplat GitHub repository, and line 101 says only one .mobileconfig for Network Filter is supported, multiple lead to network connectivity issues on macOS, and the issue isn't specific to Defender for Endpoint on macOS.\nStatus words re-read: only one, is supported, multiple, network connectivity issues, isn't specific to Defender for Endpoint, macOS, all match\nCaveat check: 2 limitation signals in section (single-profile rule at 101, external GitHub download at 98), both kept; steps 105-129 are procedure with optional scope tags only\nNot yet known items preserved: yes (how to detect an existing third-party network filter; GitHub profile contents unchecked)",
+      "recordSha256": "119044f00d219735112ee521d54a6a8e8a2cebcbca01aac32d4aa3627a20e239",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/macos-intune-step-3-full-disk-access-via-mdm-not-shown-in-system-settings",
+      "judgment": "ok",
+      "reasoning": "Source: defender-endpoint/mac-install-with-intune.md 131-169 (Step 3) says fulldisk.mobileconfig grants Full Disk Access, the note at 133-136 explains Catalina FDA/TCC via MDM, and line 169 says FDA granted through an Apple MDM profile is not reflected in System Settings; table line 42 gives bundle id com.microsoft.wdav.epsext and line 49 lists DeviceControl.mobileconfig separately while line 432 says Device Control is in the Full disk access template. Status words re-read: macOS Catalina (10.15) or newer, eliminates the risk, recommend, isnt reflected, included, separate row; all match. Caveat check: 3 limitation signals in section (line 169 not reflected, line 136 update earlier deployments, lines 436-437 steps must be created in order 1-11 just outside range); ordering note is not material to this claim and the 432 vs 49 contradiction is kept in the caveat. Not yet known items preserved: yes (which Device Control placement is current).",
+      "recordSha256": "f4613bb2f24a180de3a3bd1f8af06e314eb279fc5401d12df2e8a044aea3682e",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/macos-intune-step-9-use-defender-portal-or-intune-custom-profile-not-both",
+      "judgment": "ok",
+      "reasoning": "Source: defender-endpoint/mac-install-with-intune.md 43 and 353-417 say set passiveMode to true when running non-Microsoft antivirus (43), Step 9 is Defender portal 9a OR Intune 9b with a NOTE 'Complete only one' (355-358), 9a first requires Configure Defender for Endpoint in Intune (364) and uses the Microsoft Defender Antivirus and EDR templates (370, 380), 9b saves the recommended or full profile as com.microsoft.wdav.xml (386) and a CAUTION says the profile name must be correct or preferences won't be recognized (402, 414-415).\nStatus words re-read: only one, OR, must be, passiveMode true, recommended, full, won't be recognized, all match.\nCaveat check: 3 limitation signals in section (complete only one, CAUTION on name, prerequisite step at 364), all kept; passiveMode vs enforcementLevel passive is flagged as our reading.\nNot yet known items preserved: yes, which of passiveMode or enforcementLevel passive is current",
+      "recordSha256": "79d34ad9ba56e61bd7dad435cf2b168ded95cb444b79bff0abe974a52c734c35",
+      "recommendedLabel": "checked-against-docs"
+    }
+  ],
+  "note": "Converted from the offline audit ledger by convert_audits.py. recordSha256 is record_hash of the draft at conversion time. Original file and entry index per record: converter-manifest.json. Filtered for an overview record PR: only entries for records in that PR, hash-matched, judgment ok."
+}

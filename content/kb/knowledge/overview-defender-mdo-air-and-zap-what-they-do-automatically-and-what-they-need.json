@@ -1,0 +1,161 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-defender-mdo-air-and-zap-what-they-do-automatically-and-what-they-need",
+  "kind": "overview",
+  "title": "Defender for Office 365 AIR and ZAP: what they do automatically, what they need, and when they do nothing",
+  "services": [
+    "defender-office-365"
+  ],
+  "claim": "Zero-hour auto purge (ZAP) and automated investigation and response (AIR) are two automatic responses in Defender for Office 365. ZAP quietly removes delivered mail (cloud mailboxes only) when it is later found to be malware, phishing or spam; for spam and phishing (not high confidence phishing, which is always quarantined) it only does what the anti-spam policy verdict action says. AIR is Plan 2 only: alerts start investigations that propose remediation (soft delete of the message or cluster for the common email threats) which your team approves or rejects in the Action center or the investigation. ZAP skips certain mailboxes and entries (SecOps mailboxes, phishing simulation URLs, admin allow entries); the pages read do not say AIR does. ZAP for Teams needs Plan 1 or Plan 2.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. The AIR results and examples pages and the Teams support page were not read; those details come only from linked records. The built-in alert tuning rules include is outside the pin scope and was not cited. Not yet known: whether Defender for Endpoint AIR retirement (1 Sep 2026) changed any Defender for Office 365 AIR behaviour; the page and the XDR include say Office 365 AIR is unaffected.",
+  "overview": {
+    "docsDisagree": [
+      "Auto approval. air-about.md lines 65-66 says AIR automatically approves pending actions for malicious similarity clusters and does not mention a setting. air-auto-remediation.md line 23 says remediation actions by default require approval by SecOps, and lines 36 and 45-60 say cluster auto remediation happens only after you select cluster types under MDO automation settings (selecting opts the organisation in); clusters over 10,000 messages never auto remediate (line 41). [Inference] the two pages are reconcilable: air-about describes the capability, the other page the switch. air-about is the newer page in the frozen copy (05/2026 against 12/2025), and the live air-about page (ms.date 2026-06-02) still says clusters are auto approved with no setting named, so a change of default cannot be ruled out. The live air-auto-remediation page was not captured. Treat default as needs approval (an [Inference]) and check that page live. The linked gotcha mdo-air-starts-from-alerts-closes-empty-investigations-auto-approves-clusters states auto approval without the setting; air-auto-remediation.md supersedes it on this point.",
+      "Spam ZAP scope. zero-hour-auto-purge.md line 85 says ZAP for spam acts on unread messages, while lines 57-59 and 76 say ZAP for phishing and malware acts on read or unread messages. [Inference] a spam message the user already read is not touched by ZAP; the page does not state that outright.",
+      "How old a message ZAP can act on. Line 37 says per-message reevaluation covers 48 hours after delivery, while line 38 says campaign-based remediation can act on messages older than 48 hours. Both are true for different paths."
+    ],
+    "whatItIs": "Two different automatic response features of Defender for Office 365. Zero-hour auto purge (ZAP) retroactively acts on messages already delivered to cloud mailboxes when new signals show they are malware, phishing or spam. It is on by default, needs no special licence for email, and does not work for on-premises mailboxes (zero-hour-auto-purge.md lines 25 and 211-213). Automated investigation and response (AIR) is a Plan 2 feature: an alert starts an investigation, AIR gathers evidence about the message, URL, attachment and user, and then queues remediation actions for your team to approve (air-about.md lines 29-34 and 39-70). For malware, phishing, malicious URLs and ZAP removed phishing the proposed action is soft delete of the message or cluster (air-remediation-actions.md lines 28-33). ZAP is itself one of the things that can start an AIR investigation (air-about.md line 46).",
+    "whenToUse": [
+      "A malicious message was delivered and you want to know why it later disappeared from mailboxes: check ZAP in Threat Explorer (zero-hour-auto-purge.md lines 106-111).",
+      "You want help triaging user reported phish and suspicious mailbox behaviour: AIR, and review the pending actions (air-about.md lines 43-63).",
+      "You are deciding between Plan 1 and Plan 2 for AIR: AIR needs Plan 2 (air-about.md lines 29 and 99)."
+    ],
+    "alternatives": [
+      {
+        "name": "Manual remediation from Threat Explorer",
+        "useWhen": "You want to soft delete or move a specific set of messages yourself. Take action in Threat Explorer can also start an AIR investigation (air-about.md line 57)."
+      },
+      {
+        "name": "Pending actions approved in the Action center",
+        "useWhen": "You approve AIR remediation in the same place as other actions (air-about.md line 63; see the Action center record)."
+      }
+    ],
+    "steps": [
+      "Check licensing and prerequisites for AIR: Defender for Office 365 Plan 2 and audit logging on (it is on by default) (air-about.md lines 37 and 99).",
+      "Check permissions: setting up AIR needs Organization Management or Security Administrator role groups (or the Entra roles Global Administrator or Security Administrator). To start or approve, you may also need the Search and Purge role (the Unified RBAC route at lines 86-87 does not mention it), which by default only Data Investigator and Organization Management hold (air-about.md lines 84-98).",
+      "Review which alert policies can start investigations. The default alert policies in the Threat management category with Automated investigation set to Yes can; disabled alerts and alerts replaced by custom alerts do not (air-about.md lines 51-55).",
+      "Open the investigation, review the findings and recommended actions, then approve or reject. After that the investigation completes. It closes by itself if no action is recommended (air-about.md lines 59-72).",
+      "ZAP: no setup is needed for the defaults. Confirm the verdict actions in the anti-spam policy, because ZAP follows them for spam and phishing (zero-hour-auto-purge.md lines 59-72 and 85-104).",
+      "To see whether ZAP acted: Mailflow status report for counts, or Threat Explorer All email tab filtered on Additional action = ZAP (zero-hour-auto-purge.md lines 108-111)."
+    ],
+    "prerequisites": [
+      "AIR: Defender for Office 365 Plan 2 (air-about.md line 99) and audit logging on (line 37).",
+      "ZAP for email: no special licence, cloud mailboxes only (zero-hour-auto-purge.md lines 211-213).",
+      "ZAP for Teams: Defender for Office 365 Plan 1 or Plan 2 (zero-hour-auto-purge.md lines 126 and 215).",
+      "Roles: see step 2. Role names in the page differ by portal and you may need both an Entra or role group role and Search and Purge (air-about.md lines 84-98)."
+    ],
+    "pitfalls": [
+      {
+        "text": "ZAP for phishing (not high confidence phishing, which is quarantined, line 76) and for spam only does what the anti-spam policy verdict action says. Add X-header, Prepend subject, Redirect and Delete mean ZAP takes no action; Move to Junk and Quarantine mean ZAP does the same (zero-hour-auto-purge.md lines 59-68 and 85-98).",
+        "record": "knowledge/mdo-zap-spam-and-phish-result-follows-the-verdict-action-in-the-anti-spam-policy"
+      },
+      {
+        "text": "ZAP rescans for 48 hours; campaign remediation can go further back (zero-hour-auto-purge.md lines 37-38).",
+        "record": "knowledge/mdo-zap-rescans-for-48-hours-and-campaign-remediation-goes-further"
+      },
+      {
+        "text": "ZAP is skipped for SecOps mailboxes and phishing simulation URLs in the Advanced delivery policy, for a mail flow rule bypass behind another MX, and while an allow entry exists from an admin submission (zero-hour-auto-purge.md lines 197-207).",
+        "record": "knowledge/mdo-zap-skips-secops-mailboxes-phish-sims-mx-bypass-and-allow-entries"
+      },
+      {
+        "text": "ZAP for Teams covers internal messages only for chats and standard channels, and when it blocks a chat message the message is blocked for everyone in the chat (zero-hour-auto-purge.md lines 130-138 and 156-161).",
+        "record": "knowledge/mdo-zap-for-teams-needs-plan-1-or-2-internal-only-and-blocks-for-whole-chat"
+      },
+      {
+        "text": "Recipients cannot release messages ZAP quarantined as malware or high confidence phishing; at most they can request a release (zero-hour-auto-purge.md lines 52-53 and 78-79)."
+      },
+      {
+        "text": "AIR is Plan 2 only and also needs audit logging and the Search and Purge role (air-about.md lines 37 and 90-99).",
+        "record": "knowledge/mdo-air-is-plan-2-only-and-needs-audit-logging-and-search-and-purge-role"
+      },
+      {
+        "text": "By default AIR remediation needs approval (air-auto-remediation.md line 23). Cluster auto remediation is opt in under MDO automation settings, soft delete is the only action, and clusters over 10,000 messages are never auto remediated (air-auto-remediation.md lines 36-64). The default is an [Inference] reconciling this page with air-about.md lines 65-66. The live air-about page (ms.date 2026-06-02) was read on 2026-12-09 and still says clusters are auto approved with no setting named; the live air-auto-remediation page was not captured, so this default stays an [Inference].",
+        "record": "knowledge/mdo-air-auto-remediation-is-opt-in-soft-delete-only-skips-clusters-over-10000"
+      },
+      {
+        "text": "Investigations start only from specific alerts or a manual Take action, so a silent alert policy means no investigation (air-about.md lines 43-57). The linked gotcha also says clusters are auto approved; air-auto-remediation.md supersedes that.",
+        "record": "knowledge/mdo-air-starts-from-alerts-closes-empty-investigations-auto-approves-clusters"
+      },
+      {
+        "text": "Pending AIR actions expire after about a week, and the investigation can end Terminated By System. Detail from the linked record.",
+        "record": "knowledge/mdo-air-results-terminated-by-system-pending-actions-expire-after-one-week"
+      },
+      {
+        "text": "Dynamic Delivery in Safe Attachments: ZAP does not quarantine messages still in Dynamic Delivery scanning, and falls back to Move to Junk in some cases (zero-hour-auto-purge.md lines 116-121)."
+      }
+    ],
+    "asOf": {
+      "sourceSnapshot": "2026-09-08 (frozen defender-docs fork commit 3d56088, pin defender-docs-3d560885; copy read 2026-12-09)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (the live air-about page, ms.date 2026-06-02, read in the batch 4 capture, permissions and licensing included; the other three cited pages had no changed sentences; not a read of every line): the changed sentences are reworded or had icon text removed, and the meaning is the same. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    }
+  },
+  "related": [
+    "knowledge/mdo-zap-spam-and-phish-result-follows-the-verdict-action-in-the-anti-spam-policy",
+    "knowledge/mdo-zap-rescans-for-48-hours-and-campaign-remediation-goes-further",
+    "knowledge/mdo-zap-skips-secops-mailboxes-phish-sims-mx-bypass-and-allow-entries",
+    "knowledge/mdo-zap-for-teams-needs-plan-1-or-2-internal-only-and-blocks-for-whole-chat",
+    "knowledge/mdo-air-is-plan-2-only-and-needs-audit-logging-and-search-and-purge-role",
+    "knowledge/mdo-air-auto-remediation-is-opt-in-soft-delete-only-skips-clusters-over-10000",
+    "knowledge/mdo-air-starts-from-alerts-closes-empty-investigations-auto-approves-clusters",
+    "knowledge/mdo-air-results-terminated-by-system-pending-actions-expire-after-one-week",
+    "knowledge/overview-defender-office-365-plans-built-in-vs-plan-1-vs-plan-2",
+    "knowledge/overview-defender-anti-spam-and-anti-malware-policies-what-you-can-change",
+    "knowledge/overview-defender-threat-explorer-and-real-time-detections-hunting-email",
+    "knowledge/overview-defender-admin-submissions-and-false-positive-handling-in-email",
+    "knowledge/overview-defender-action-center-pending-actions-history-and-undo"
+  ],
+  "sources": [
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-office-365/air-about.md",
+      "lines": "23-100",
+      "url": "https://learn.microsoft.com/defender-office-365/air-about",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-office-365/zero-hour-auto-purge.md",
+      "lines": "21-228",
+      "url": "https://learn.microsoft.com/defender-office-365/zero-hour-auto-purge",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-office-365/air-remediation-actions.md",
+      "lines": "26-36",
+      "url": "https://learn.microsoft.com/defender-office-365/air-remediation-actions",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-office-365/air-auto-remediation.md",
+      "lines": "21-69",
+      "url": "https://learn.microsoft.com/defender-office-365/air-auto-remediation",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-batch4-part1-2026-12-09",
+      "path": "plain-live-text-batch4-part1-2026-12-09.md",
+      "lines": "3133-3216",
+      "url": "https://learn.microsoft.com/defender-office-365/air-about",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Defender overview batch 4 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

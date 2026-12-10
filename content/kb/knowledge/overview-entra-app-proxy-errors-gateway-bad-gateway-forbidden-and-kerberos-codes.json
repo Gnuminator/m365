@@ -1,0 +1,137 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-app-proxy-errors-gateway-bad-gateway-forbidden-and-kerberos-codes",
+  "kind": "overview",
+  "title": "Application Proxy errors: Gateway time-out vs Bad gateway vs Forbidden, user-facing error messages, Kerberos codes 12008, 13016, 13019, 13020, 13022, and the debug flowchart",
+  "services": [
+    "entra"
+  ],
+  "claim": "The error page for a published app shows a status code at the bottom left. Gateway time-out: the service cannot reach the connector within the time-out, typically an app assigned to a connector group with no working connectors, or the required ports are not open. Bad gateway: the connector cannot reach the back-end app, caused by a typo in the internal URL, a root of the app that is not published (publishing http://expenses/reimbursement but opening http://expenses), Kerberos constrained delegation problems or a back-end problem. Forbidden: the user is not assigned to the app in Entra ID or lacks permission on the back end. Kerberos errors: 12008 means Microsoft Entra exceeded the maximum number of permitted Kerberos authentication attempts to the back-end server (the back end declined the Kerberos ticket: check configuration between Entra ID and the back end, and that time and date are synchronised on both); 13016 means no UPN in the edge token or access cookie (fix the UPN claim in the STS); 13019 is a general API error getting a Kerberos ticket (check SPN configuration, domain trust and time sync with the domain controller); 13020 means the back-end server SPN is not defined; 13022 means the back end answered Kerberos authentication attempts with HTTP 401. A page that renders badly usually means content outside the published path: publish the highest level path you need. An app that works only without SSO has a KCD problem. If an error takes longer than 20 seconds to appear there might be a connectivity issue.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-10; the troubleshooting page is dated 03/10/2026, the bad gateway page 03/11/2026, the debug page 03/11/2026). Not tested in a tenant. Added to close SC-300 round 6 question 36 (error 12008). Not yet known: whether the live troubleshooting pages have more error rows.",
+  "overview": {
+    "whatItIs": "The troubleshooting pages for Application Proxy apps: the corporate app can't be accessed page with its three status codes (application-proxy-sign-in-bad-gateway-timeout-error.md line 17), the troubleshooting page with configuration errors, an app user error table and a Kerberos error table, and a debugging flowchart (application-proxy-debug-apps.md line 15).",
+    "whenToUse": [
+      "Use it when users see This corporate app can't be accessed: read the status code under Status Code at the bottom left (application-proxy-sign-in-bad-gateway-timeout-error.md line 23).",
+      "Use it when connector tests are fine but the app misbehaves: start with the connector pages, then come back here (application-proxy-troubleshoot.md line 19)."
+    ],
+    "steps": [
+      "Check the connector first: the Microsoft Entra private network connector service is running, the connector Admin event log shows no errors, and consider turning on the Session log (application-proxy-troubleshoot.md line 23; application-proxy-troubleshoot.md line 26; application-proxy-troubleshoot.md line 27).",
+      "For a gateway time-out check the app's connector group has working connectors and that required ports are open; for bad gateway check the internal URL under Enterprise Applications, Application proxy, the published root, and KCD (application-proxy-sign-in-bad-gateway-timeout-error.md line 48; application-proxy-sign-in-bad-gateway-timeout-error.md line 52; application-proxy-sign-in-bad-gateway-timeout-error.md line 58).",
+      "If IWA is used, test without SSO: set Single sign-on to Microsoft Entra single sign-on disabled; if you can then authenticate the problem is KCD. Also open the internal URL in a browser on the connector server (application-proxy-sign-in-bad-gateway-timeout-error.md line 68; application-proxy-sign-in-bad-gateway-timeout-error.md line 70; application-proxy-sign-in-bad-gateway-timeout-error.md line 72).",
+      "For a page that does not render, load the page with the network tracker (Fiddler or F12) and look for HTTP 404; publish the highest level path so all referenced content is included (application-proxy-troubleshoot.md line 41; application-proxy-troubleshoot.md line 47)."
+    ],
+    "prerequisites": [
+      "Access to the connector server and to the app's Enterprise application page (application-proxy-sign-in-bad-gateway-timeout-error.md line 48)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Gateway time-out means the service could not reach the connector within the time-out window, e.g. a connector group with no working connectors; Bad gateway means the connector could not reach the back end (application-proxy-sign-in-bad-gateway-timeout-error.md line 29; application-proxy-sign-in-bad-gateway-timeout-error.md line 33). Forbidden is an assignment or permission problem in Entra ID or on the back end (application-proxy-sign-in-bad-gateway-timeout-error.md line 42)."
+      },
+      {
+        "text": "Kerberos error 12008: Microsoft Entra exceeded the maximum number of permitted Kerberos authentication attempts to the back-end server; the back-end server declined the Kerberos ticket, so check the Entra ID and back-end configuration and synchronise date and time on both (application-proxy-troubleshoot.md line 91)."
+      },
+      {
+        "text": "13016 no UPN in the edge token or access cookie: fix the UPN claim configuration in the security token service. 13019 general API error getting a Kerberos ticket: check SPN configuration, that the domain controller trusts Entra and both use the same domain, and time sync. 13020 back-end server SPN is not defined. 13022 back end responded to Kerberos attempts with HTTP 401 (application-proxy-troubleshoot.md line 92; application-proxy-troubleshoot.md line 93; application-proxy-troubleshoot.md line 94; application-proxy-troubleshoot.md line 95)."
+      },
+      {
+        "text": "Microsoft account and guest users cannot access IWA apps; they get 'You are not authorized to access the application' and must sign in with a corporate account matching the app's domain, and the user or group must be assigned under Users and Groups (application-proxy-troubleshoot.md line 105)."
+      },
+      {
+        "text": "The 'not authorized ... Make sure that the user has a license for Microsoft Entra ID P1 or P2' error means the user was not explicitly assigned a Premium licence; check the Licenses tab (application-proxy-troubleshoot.md line 107)."
+      },
+      {
+        "text": "'A server with the specified host name could not be found' points to a custom domain that is not configured correctly: check the certificate and the DNS record (application-proxy-troubleshoot.md line 108)."
+      },
+      {
+        "text": "Forbidden ... 'The user could not be authorized' can be fixed by adding the connector machine account to the Windows Authorization Access Group built-in domain group (application-proxy-troubleshoot.md line 109)."
+      },
+      {
+        "text": "ConnectorError:Unauthorized (InternalServerError) happens when the connector client certificate fails to reach the endpoint, for example because a device performs TLS inspection or breaks the TLS connection; avoid inline inspection and termination of outbound TLS between connectors and the service (application-proxy-troubleshoot.md line 110)."
+      },
+      {
+        "text": "'The connector timed out' is attributed to the user not being properly defined for the app in the on-premises configuration; make sure the user has on-premises permissions (application-proxy-troubleshoot.md line 106)."
+      },
+      {
+        "text": "'Failed to retrieve the current execution policy for running PowerShell scripts' during connector install means the PowerShell execution policy is disabled (application-proxy-troubleshoot.md line 90)."
+      },
+      {
+        "text": "If you cannot publish all resources as one app, publish several apps and link them, ideally with custom domains, which needs a certificate you own and fully qualified domain names (application-proxy-troubleshoot.md line 59). Slow apps are a network topology question (application-proxy-troubleshoot.md line 55)."
+      },
+      {
+        "text": "In the debug flowchart: an error after more than 20 seconds suggests a connectivity issue between proxy and connector; if the page does not display check the custom domain; make sure the publishing path includes images, scripts and style sheets (application-proxy-debug-apps.md line 34; application-proxy-debug-apps.md line 36)."
+      }
+    ],
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. Learn is not reachable from the cloud session, a live check on the owner's PC is needed before publishing."
+      }
+    },
+    "docsDisagree": [
+      "None found. The three cited pages (bad gateway and time-out page, debug page, troubleshoot page) describe the same error codes without conflict, and a keyword search of the frozen copy found error 12008 only in the cited troubleshoot page. This is a search plus a read of the cited ranges, not a read of every App Proxy page."
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-app-proxy-kcd-sso-spnego-delegated-identity-timeouts-websockets",
+    "knowledge/overview-entra-connector-functional-troubleshooting-faq-and-advanced-logging"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/app-proxy/application-proxy-sign-in-bad-gateway-timeout-error.md",
+      "lines": "17-72",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-sign-in-bad-gateway-timeout-error",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/app-proxy/application-proxy-debug-apps.md",
+      "lines": "15-15",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-debug-apps",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/app-proxy/application-proxy-debug-apps.md",
+      "lines": "34-36",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-debug-apps",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/app-proxy/application-proxy-troubleshoot.md",
+      "lines": "19-27",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-troubleshoot",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/app-proxy/application-proxy-troubleshoot.md",
+      "lines": "41-59",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-troubleshoot",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/app-proxy/application-proxy-troubleshoot.md",
+      "lines": "90-110",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-troubleshoot",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Cover App Proxy and private networks fully)"
+    }
+  ],
+  "created": "2026-12-10",
+  "updated": "2026-12-10"
+}

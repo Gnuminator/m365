@@ -1,0 +1,225 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-bulk-operations-users-groups-csv-templates-limits-and-powershell",
+  "kind": "overview",
+  "title": "Entra bulk operations: users, groups and devices with CSV, the one-hour limit and the PowerShell route",
+  "services": [
+    "entra"
+  ],
+  "claim": "The Entra admin center can create, delete and restore users, add or remove group members, and download lists of users, groups, group members, devices and role assignments, all with CSV files. You download the template from the portal, keep the column headers exactly as downloaded, fill one object per row, upload it, and watch the job on the Bulk operation results page. Bulk create needs only Name, User name and Initial password, creates internal member accounts with the passwords in the file and sends no invitation emails (guests are invited with the bulk invite tool instead). Bulk delete takes a user principal name or object ID, bulk restore takes object IDs from the Deleted users page, group member import and removal take an object ID or UPN. The role needed is at least User Administrator for user operations and at least Groups Administrator for group member operations (group owners can import members into groups they own); any user, admin or not, can download user, group and member lists. The portal jobs can time out if they do not finish within the hour, so on large tenants split the file or filter the download, or use Microsoft Graph PowerShell (Get-MgUser -All, New-MgUser, Remove-MgUser, New-MgGroupMember, Remove-MgGroupMemberByRef). A newer bulk operations preview adds groups, devices, administrative units and role assignments.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0), not tested in a tenant. The live pages were not read (liveCheck not done). Several of these pages are dated September 2026 and the new bulk experience is labelled Preview with a stated 'future update' list, so the portal paths and the preview scope can change; recheck the live pages before relying on menu names. The exam skill 'Automate bulk operations' is read here as the admin center CSV jobs plus PowerShell; that mapping is an Inference. Not yet known: the exact CSV column list for the optional user columns, the size limit of a file, and the preview's licence.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "frozen entra-docs copy (pin entra-docs-670712f0), copy read 2026-12-09. Pages: users-bulk-add.md, users-bulk-delete.md, users-bulk-restore.md and users-bulk-download.md (ms.date 09/25/2026 for the first three, 08/19/2025 for the download page), groups-bulk-import-members.md and groups-bulk-remove-members.md, bulk-operations.md (ms.date 06/18/2026, Preview) and bulk-operations-service-limitations.md (ms.date 12/05/2025).",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-10 on the owner's PC (sentence comparison of the bulk operations limitations include only, not a full read): live ms.date 2025-12-05 (frozen 2025-01-31). The sentences match in meaning: a bulk operation such as import or create might hit a problem if it does not complete within the hour, the advice is to split the number of records processed per batch, and refining filters limits the data returned. The live text drops the word recommend and calls it a note. The other cited pages (CSV templates, limits, PowerShell) were not compared; everything else here still comes from the frozen copy."
+      }
+    },
+    "docsDisagree": [
+      "The older pages say bulk operations that do not finish within the hour can fail and recommend splitting the work (bulk-operations-limitations.md line 13), while the new Preview page says the new service 'removes scaling limitations for large tenants' (bulk-operations.md line 15). [Inference] Both can be true: the limit belongs to the older experience, the preview is the fix, but the preview currently covers only groups, devices, users export, administrative units and role assignments (bulk-operations.md line 18).",
+      "The user download page lists a fixed attribute set and then describes an improved download (Preview) that mirrors the columns you pick and adds 27 attributes (users-bulk-download.md lines 34-60 and 76-80). Which one you see depends on the tenant; the pages do not say how the rollout works."
+    ],
+    "whatItIs": "Bulk operations let an admin act on many objects at once from a CSV file instead of one by one. Entra ID supports bulk user create and delete, downloading lists of users, and bulk restore of deleted users (users-bulk-add.md line 17; users-bulk-restore.md line 17). The common flow is the same everywhere: download the latest template, preserve the column headers exactly (and the version row if the template has one), add one record per row, upload, wait for validation, fix any errors before Submit, then check the Bulk operation results page for status and the error file (bulk-operations-csv-guidance.md lines 14-17; users-bulk-add.md lines 72-75; bulk-operations-error-results.md line 13; bulk-operations-check-status.md line 13). Extra columns you add are ignored, not processed (bulk-operations-csv-guidance.md line 16). CSV template formats vary by operation and can change, so download the template again each time (bulk-operations-csv-template-note.md line 15). Bulk create: required columns are Name [displayName], User name [userPrincipalName] and Initial password [passwordProfile]; the password must satisfy the active password policy; the operation creates internal member accounts and sends no invitation emails (users-bulk-add.md lines 36, 44 and 77-79). Bulk delete: one column, user principal name or object ID (users-bulk-delete.md lines 32 and 46-47). Bulk restore: one column, Object ID, started from Users > All users > Deleted > Bulk restore (users-bulk-restore.md lines 33 and 56-61). Download: all admins and nonadmin users can download user, group and group member lists, and the file respects any filters you applied (users-bulk-download.md lines 19 and 31-32; groups-bulk-download-members.md line 15; groups-bulk-download.md line 15). Group members: Bulk import and Bulk remove use a one-column template of member object ID or user principal name, one member per row, and the Download members export is the quickest way to build a removal list (groups-bulk-import-members.md lines 36 and 76; groups-bulk-remove-members.md lines 35 and 49). The newer Preview service also exports groups and devices, adds or removes users, devices and groups in an administrative unit, downloads role assignments and lets you delete finished bulk jobs; guest users cannot start bulk operations in it (bulk-operations.md lines 15-18, 127-141 and 167-210).",
+    "whenToUse": [
+      "Onboarding a batch of employees who have no accounts yet: Users > Bulk create with the CSV template (users-bulk-add.md lines 64-75).",
+      "Offboarding or cleaning up a list of accounts: Bulk delete with UPNs or object IDs; if you delete the wrong ones, Bulk restore from Deleted users with object IDs (users-bulk-delete.md lines 25-35; users-bulk-restore.md lines 54-66).",
+      "Adding or removing many members of a group, for example after a reorganisation: Bulk import or Bulk remove group members, starting from a Download members file (groups-bulk-remove-members.md line 49).",
+      "An auditor needs the full user, group, device or role list as a file: use the download operations (users-bulk-download.md line 26; bulk-operations.md lines 24-42 and 148-163; view-assignments.md lines 77-99).",
+      "A tenant is large and the portal job times out: switch to Microsoft Graph PowerShell (bulk-operations-service-limitations.md lines 20 and 30)."
+    ],
+    "alternatives": [
+      {
+        "name": "Bulk invite B2B guests",
+        "useWhen": "The people are external and need invitation emails; bulk create makes internal members and sends no emails (users-bulk-add.md line 78).",
+        "record": "knowledge/overview-entra-b2b-invitation-guest-properties-bulk-invite-and-guest-cleanup"
+      },
+      {
+        "name": "Microsoft Graph PowerShell",
+        "useWhen": "The portal job fails or times out, or you need a loop with your own logic. The service page gives examples: Get-MgUser -All with ConsistencyLevel eventual for downloads, New-MgUser from Import-Csv for create, Remove-MgUser for delete, New-MgGroupMember and Remove-MgGroupMemberByRef for group membership (bulk-operations-service-limitations.md lines 30, 51, 82-120, 126-158 and 235-292)."
+      },
+      {
+        "name": "Dynamic membership rules or HR-driven provisioning",
+        "useWhen": "Membership should follow user attributes automatically rather than be loaded from a file. This is a different mechanism and not described on the bulk pages (Inference).",
+        "record": "knowledge/overview-entra-users-and-groups-types-and-dynamic-membership"
+      }
+    ],
+    "steps": [
+      "Sign in to the Entra admin center as at least User Administrator for user jobs (users-bulk-add.md line 64) or at least Groups Administrator for group member jobs (groups-bulk-import-members.md line 65).",
+      "Create users: Entra ID > Users > Bulk create > Download, fill Name, User name and Initial password (no spaces before userPrincipalName and passwordProfile, keep the .csv extension), upload, Submit after validation passes (users-bulk-add.md lines 29-30, 65-74).",
+      "Delete users: Users > All users > Bulk operations > Bulk delete > Download template, enter UPN or object ID per row, upload, Submit (users-bulk-delete.md lines 27-35).",
+      "Restore users: Users > All users > Deleted > Bulk restore, put object IDs in the template, upload, Submit (users-bulk-restore.md lines 56-65).",
+      "Group members: Groups > All groups > the group > Members > Bulk operations > Import members or Remove members, download the template, one UPN or object ID per row, upload, Submit (groups-bulk-import-members.md lines 69-78; bulk-operations.md lines 83-95 and 107-117).",
+      "Downloads: Users > All users > Download users > Start, or Groups > Download groups, or the group's Members > Download members; open the file from the job in Bulk operation results (users-bulk-download.md lines 26-27; bulk-operations.md lines 30-42).",
+      "Check the result: Bulk operation results lists every pending and finished job and the error file with the reason for each failed row (bulk-operations-check-status.md line 13; bulk-operations-error-results.md line 13). A failed import with reason NotAllRowsSuccessfullyProcessed means some rows were bad; download the report for per-object status (bulk-operations.md lines 99-101 and 123).",
+      "Verify with PowerShell if you like: Get-MgUser -Filter \"UserType eq 'Member'\" (users-bulk-add.md lines 103-105)."
+    ],
+    "prerequisites": [
+      "At least User Administrator for bulk create, delete and restore of users (users-bulk-add.md line 21; users-bulk-delete.md line 21; users-bulk-restore.md line 21).",
+      "At least Groups Administrator for group member import and removal; group owners can import into groups they own (groups-bulk-import-members.md line 68).",
+      "Privileged Role Administrator to add or remove administrative unit members in bulk in the preview (bulk-operations.md lines 169 and 204).",
+      "Microsoft Graph PowerShell with scopes User.ReadWrite.All or GroupMember.ReadWrite.All for the scripts (bulk-operations-service-limitations.md lines 89, 133, 241 and 270)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Bulk jobs that do not complete within the hour can fail. Split the file into batches, or filter the download by group type or user name to shrink the result (bulk-operations-limitations.md line 13; bulk-operations-service-limitations.md line 26)."
+      },
+      {
+        "text": "Do not edit the column headers or add columns. Headers must match the downloaded template exactly; added columns are ignored (bulk-operations-csv-guidance.md lines 14-16; bulk-operations-error-results.md line 13)."
+      },
+      {
+        "text": "Bulk create sets the initial password from the file and sends nothing to the user, so you must deliver the sign-in details yourself; it also fails if the password does not meet the active password policy or there is stray whitespace around the UPN (users-bulk-add.md lines 43-44 and 77-79)."
+      },
+      {
+        "text": "Invalid or already-assigned object IDs make the whole job show Failed with NotAllRowsSuccessfullyProcessed, but the valid rows are still processed; verify afterwards instead of rerunning the whole file (bulk-operations.md lines 99-101 and 199-200). In the results CSV for a bulk add to an administrative unit, the failure reason reads 'The request was malformed or contains invalid parameters'; the page says this is most likely because the object was already assigned to the unit before the operation (bulk-operations.md line 200)."
+      },
+      {
+        "text": "The group member import template (portal bulk import members) starts with the column header row, not a version:v1.0 row. The header is Member object ID or user principal name [memberObjectIdOrUpn] Required, kept exactly as downloaded, and the rows can hold either object IDs or UPNs. Remove the example row if the template has one, enter one member per row (no semicolons), add at least two entries or the upload does not succeed, and sign in as at least a Groups Administrator (group owners can also bulk import members of groups they own) (groups-bulk-import-members.md lines 20, 26-27, 35-36 and 65-68)."
+      },
+      {
+        "text": "[Inference] Bulk delete is the same as deleting each user (the delete and restore pages only describe the steps), so a mistake is only recoverable through the Deleted users list and bulk restore by object ID; keep your input file (users-bulk-delete.md lines 25-35; users-bulk-restore.md lines 54-61). How long deleted users stay restorable is Not yet known from these pages."
+      },
+      {
+        "text": "The Preview bulk service does not support guest users starting jobs, does not export hidden memberships, and does not yet cover enterprise applications (bulk-operations.md line 18)."
+      },
+      {
+        "text": "A bulk user download of a very large tenant may fail in the portal; the recommended workaround is Get-MgUser -All and Get-MgGroup -All (bulk-operations-service-limitations.md line 30)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-b2b-invitation-guest-properties-bulk-invite-and-guest-cleanup",
+    "knowledge/overview-entra-users-and-groups-types-and-dynamic-membership",
+    "knowledge/overview-entra-administrative-units",
+    "knowledge/overview-entra-offboard-a-leaver-disable-revoke-devices-and-restore-window",
+    "knowledge/overview-entra-effective-permissions-role-assignments-scopes-and-where-to-look"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/users/users-bulk-add.md",
+      "lines": "17-111",
+      "url": "https://learn.microsoft.com/entra/identity/users/users-bulk-add",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/users/users-bulk-delete.md",
+      "lines": "17-94",
+      "url": "https://learn.microsoft.com/entra/identity/users/users-bulk-delete",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/users/users-bulk-restore.md",
+      "lines": "17-101",
+      "url": "https://learn.microsoft.com/entra/identity/users/users-bulk-restore",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/users/users-bulk-download.md",
+      "lines": "15-80",
+      "url": "https://learn.microsoft.com/entra/identity/users/users-bulk-download",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/users/groups-bulk-import-members.md",
+      "lines": "16-85",
+      "url": "https://learn.microsoft.com/entra/identity/users/groups-bulk-import-members",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/users/groups-bulk-remove-members.md",
+      "lines": "16-83",
+      "url": "https://learn.microsoft.com/entra/identity/users/groups-bulk-remove-members",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/users/groups-bulk-download-members.md",
+      "lines": "15-70",
+      "url": "https://learn.microsoft.com/entra/identity/users/groups-bulk-download-members",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/users/groups-bulk-download.md",
+      "lines": "15-77",
+      "url": "https://learn.microsoft.com/entra/identity/users/groups-bulk-download",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/fundamentals/bulk-operations.md",
+      "lines": "15-210",
+      "url": "https://learn.microsoft.com/entra/fundamentals/bulk-operations",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/fundamentals/bulk-operations-service-limitations.md",
+      "lines": "18-292",
+      "url": "https://learn.microsoft.com/entra/fundamentals/bulk-operations-service-limitations",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/includes/bulk-operations-limitations.md",
+      "lines": "13-13",
+      "url": "https://learn.microsoft.com/entra/fundamentals/bulk-operations-service-limitations",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/includes/bulk-operations-csv-guidance.md",
+      "lines": "14-17",
+      "url": "https://learn.microsoft.com/entra/identity/users/users-bulk-add",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/includes/bulk-operations-csv-template-note.md",
+      "lines": "15-15",
+      "url": "https://learn.microsoft.com/entra/identity/users/groups-bulk-import-members",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/includes/bulk-operations-error-results.md",
+      "lines": "13-13",
+      "url": "https://learn.microsoft.com/entra/identity/users/users-bulk-add",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/includes/bulk-operations-check-status.md",
+      "lines": "13-13",
+      "url": "https://learn.microsoft.com/entra/identity/users/users-bulk-add",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/role-based-access-control/view-assignments.md",
+      "lines": "77-99",
+      "url": "https://learn.microsoft.com/entra/identity/role-based-access-control/view-assignments",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "SC-300 last checklist gaps thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

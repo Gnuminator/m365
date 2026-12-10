@@ -1,0 +1,145 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-cross-tenant-synchronization-how-it-works-and-what-it-needs",
+  "kind": "overview",
+  "title": "Entra cross-tenant synchronization: how it works, who configures what, licences and limits",
+  "services": [
+    "entra"
+  ],
+  "claim": "Cross-tenant synchronization automatically creates, updates and deletes B2B collaboration users (and, with the right licence, security groups) in a target tenant from a source tenant, so that users in a multitenant organization can use apps across tenants without invitation emails or consent prompts. It is a push from the source tenant, built on the Microsoft Entra provisioning engine. The target tenant allows it with the inbound Allow user synchronization into this tenant checkbox and automatic redemption; the source tenant owns the configuration, the users in scope and the attribute mappings. It runs about every 40 minutes. Users need an Entra ID P1 licence in the source tenant; syncing groups or cross-cloud sync needs Entra ID Governance or the Entra Suite. It syncs internal members as external members (default) or external guests; it cannot sync photos, custom security attributes, devices or contacts.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0), not tested in a tenant. The live page was not read (liveCheck not done). Role-enabled group sync is marked preview on the configure page and the groups licence rules are recent, so check the live licence table. Not yet known: whether the 40 minute interval is still fixed.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "frozen entra-docs copy (pin entra-docs-670712f0), copy read 2026-12-09",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. The live Learn pages were not read; everything here comes from the frozen copy."
+      }
+    },
+    "docsDisagree": [
+      "The overview FAQ says you cannot synchronize internal guests from a source tenant, only internal members (cross-tenant-synchronization-overview.md line 203), but the topology page lists internal Guest source users to external Member or Guest targets as a supported scenario (cross-tenant-synchronization-topology.md lines 75-76). [Inference] The topology table is about credentials and user type combinations; follow the FAQ for what is in scope, and check the live pages.",
+      "The licence table says Entra ID P1 for users (cross-tenant-synchronization-overview.md line 129) while the configure prerequisites say P1 or P2 (cross-tenant-synchronization-configure.md line 70). [Inference] P2 includes P1."
+    ],
+    "whatItIs": "Cross-tenant synchronization automates creating, updating and deleting B2B collaboration users and groups across tenants in an organization (cross-tenant-synchronization-overview.md line 18). It is based on the Microsoft Entra provisioning engine, is a push process from the source tenant (not a pull from the target), supports pushing only internal members, has users in scope and attribute mapping configured in the source tenant, supports extension attributes, and lets target tenant administrators stop a synchronization at any time (cross-tenant-synchronization-overview.md lines 62-68). Which tenant configures what: the target tenant sets the cross-tenant access settings and automatic redemption; the source tenant sets automatic redemption, the sync configuration and the users in scope (cross-tenant-synchronization-overview.md lines 72-75). The target's checkboxes are inbound-only: Allow user synchronization into this tenant, Allow group synchronization into this tenant, and, where available, Allow role-enabled group synchronization into this tenant (cross-tenant-synchronization-include.md lines 13-15). Automatic redemption is required for cross-tenant synchronization and, if set on both sides, users get no invitation email and no consent prompt (automatic-redemption-include.md lines 24-31). A sync cycle starts about every 40 minutes, and the first cycle takes much longer (cross-tenant-synchronization-overview.md line 183). Users are matched to existing B2B users by the internal attribute alternativeSecurityIdentifier; an internal user in the source cannot be matched with an internal user in the target (cross-tenant-synchronization-overview.md lines 175-177).",
+    "whenToUse": [
+      "You own several tenants (mergers, regulation, separate Azure resource tenants) and want users to reach apps and Teams across them without manual invitations (cross-tenant-synchronization-overview.md lines 40 and 50-52; cross-tenant-synchronization-topology.md lines 16 and 39).",
+      "You want leavers removed from other tenants automatically: when a user leaves scope in the source, the target soft deletes them (cross-tenant-synchronization-overview.md lines 24 and 191-193).",
+      "You want governance on top of the sync, for example lifecycle workflows and access packages for synced users, which needs Entra ID Governance (cross-tenant-synchronization-governance.md lines 17 and 49-53).",
+      "You need the topology to fit your structure: hub and spoke (application hub or user hub), mesh (partial or full) or just-in-time through connected organizations and entitlement management (cross-tenant-synchronization-topology.md lines 18-21 and 58-59)."
+    ],
+    "alternatives": [
+      {
+        "name": "Manual or bulk B2B invitation",
+        "useWhen": "You have a few guests or work with organizations you do not own; cross-tenant sync is aimed at tenants in one organization (cross-tenant-synchronization-overview.md lines 40-42)."
+      },
+      {
+        "name": "Connected organizations with entitlement management",
+        "useWhen": "Collaboration is between independent organizations and access should be requested just in time (cross-tenant-synchronization-topology.md lines 58-62)."
+      }
+    ],
+    "steps": [
+      "Plan: choose the topology, learn how provisioning works, decide who is in scope and what to map (cross-tenant-synchronization-configure.md lines 90-98).",
+      "Target tenant: Entra ID > External Identities > Cross-tenant access settings > Organizational settings > Add organization (source tenant ID or domain) > Inbound access > Cross-tenant sync tab > select Allow user synchronization into this tenant (and optionally the group boxes), Save, and answer Yes to the auto-redemption prompt (cross-tenant-synchronization-configure.md lines 149-185).",
+      "Target tenant: on the inbound Trust settings tab check Automatically redeem invitations with the tenant (cross-tenant-synchronization-configure.md lines 195-203).",
+      "Source tenant: add the target organization, open Outbound access > Trust settings and check Automatically redeem invitations with the tenant (cross-tenant-synchronization-configure.md lines 211-229).",
+      "Source tenant: Entra ID > Cross-tenant synchronization > New configuration, enter the target Tenant ID under Admin credentials, Test connection, Create (cross-tenant-synchronization-configure.md lines 235-291).",
+      "Set the scope (all users or only assigned users and groups), assign users and groups, optionally add scoping filters, and review attribute mappings including the userType constant (default Member) (cross-tenant-synchronization-configure.md lines 319-343, 355-373 and 403-405).",
+      "Set a notification email and Prevent accidental deletion (default threshold 500), test with Provision on demand for one user, then Start provisioning and monitor the overview (cross-tenant-synchronization-configure.md lines 486-490 and 502-548)."
+    ],
+    "prerequisites": [
+      "Source tenant: Entra ID P1 (P1 or P2 on the configure page) for user sync; Entra ID Governance or Entra Suite for group sync and for cross-cloud sync; Security Administrator for cross-tenant access settings, Hybrid Identity Administrator for the sync configuration, Cloud Application Administrator or Application Administrator to assign users to the configuration (cross-tenant-synchronization-configure.md lines 70-74; cross-tenant-synchronization-overview.md lines 129-133).",
+      "Target tenant: Security Administrator for cross-tenant access settings; no licence is needed for the sync itself, although other features used in the target might need one (cross-tenant-synchronization-configure.md line 87; cross-tenant-synchronization-overview.md line 135)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Only internal members are synchronized; you cannot sync photos, custom security attributes or attributes outside the directory, and devices and contacts are not supported (cross-tenant-synchronization-overview.md lines 199-203 and 235)."
+      },
+      {
+        "text": "Existing B2B users are matched and updated, but userType is not changed from guest to member by default; change it in the attribute mappings (cross-tenant-synchronization-overview.md line 211). The match uses the internal attribute alternativeSecurityIdentifier, which pairs an internal user in the source with an external or B2B user in the target, so each person ends up with one account (cross-tenant-synchronization-overview.md line 175). To make an existing guest a member, open the Member (userType) mapping (constant Member by default, or Guest) and set Apply this mapping to Always; otherwise an existing B2B user is not changed to Member (cross-tenant-synchronization-configure.md lines 403-415)."
+      },
+      {
+        "text": "Cross-tenant synchronization cannot match an internal user in the source tenant with an internal user in the target tenant, for both type member and type guest (cross-tenant-synchronization-overview.md line 177). So a source user who corresponds to an existing internal member in the target is not merged into it. [Inference] The page does not say whether the result is an error, a skipped user or a second account; the provisioning logs show the outcome, and the monitoring gotcha records describe a conflict error when a proxy address matches an internal user. When a user is later removed from the sync scope in the source, the target tenant soft deletes the user (cross-tenant-synchronization-overview.md lines 191-193)."
+      },
+      {
+        "text": "Changes made to a synced user in the target persist until the user changes in the source; then the next cycle overwrites them. A sign-in block set in the target is re-enabled when the source user changes (cross-tenant-synchronization-overview.md lines 247-251)."
+      },
+      {
+        "text": "Group sync: only security groups (static and dynamic) and Microsoft 365 groups can be sources, targets are static security groups, nested groups are not supported, and the scope must be Sync only assigned users and groups (cross-tenant-synchronization-overview.md lines 269-270 and 284-288)."
+      },
+      {
+        "text": "Role-enabled group sync copies only the ability to receive role assignments, not the role assignments, and isAssignableToRole is set only when the target group is created (cross-tenant-synchronization-overview.md lines 276-278 and 282)."
+      },
+      {
+        "text": "Cross-cloud synchronization does not support the manager attribute, and manager sync needs both the user and the manager in scope (cross-tenant-synchronization-overview.md lines 165 and 219)."
+      },
+      {
+        "text": "[Inference] Because the sync checkboxes are inbound-only settings in the target tenant, a source tenant admin cannot start a sync into a tenant that has not allowed it (cross-tenant-synchronization-include.md line 13).",
+        "record": "knowledge/overview-entra-cross-tenant-access-settings-trust-and-redemption"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-cross-tenant-access-settings-trust-and-redemption",
+    "knowledge/overview-entra-b2b-invitation-guest-properties-bulk-invite-and-guest-cleanup",
+    "knowledge/overview-entra-lifecycle-workflows-joiner-mover-leaver-automation",
+    "knowledge/overview-entra-entitlement-management-access-packages"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/multi-tenant-organizations/cross-tenant-synchronization-overview.md",
+      "lines": "18-300",
+      "url": "https://learn.microsoft.com/entra/identity/multi-tenant-organizations/cross-tenant-synchronization-overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/multi-tenant-organizations/cross-tenant-synchronization-configure.md",
+      "lines": "65-548",
+      "url": "https://learn.microsoft.com/entra/identity/multi-tenant-organizations/cross-tenant-synchronization-configure",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/multi-tenant-organizations/cross-tenant-synchronization-topology.md",
+      "lines": "14-84",
+      "url": "https://learn.microsoft.com/entra/identity/multi-tenant-organizations/cross-tenant-synchronization-topology",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/multi-tenant-organizations/cross-tenant-synchronization-governance.md",
+      "lines": "15-53",
+      "url": "https://learn.microsoft.com/entra/identity/multi-tenant-organizations/cross-tenant-synchronization-governance",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/includes/cross-tenant-synchronization-include.md",
+      "lines": "13-15",
+      "url": "https://learn.microsoft.com/entra/identity/multi-tenant-organizations/cross-tenant-synchronization-overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/includes/automatic-redemption-include.md",
+      "lines": "12-40",
+      "url": "https://learn.microsoft.com/entra/identity/multi-tenant-organizations/cross-tenant-synchronization-overview",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "SC-300 checklist batch 2 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

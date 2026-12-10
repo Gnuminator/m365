@@ -1,0 +1,101 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-service-limits-apps-app-roles-schema-extensions-and-manifest",
+  "kind": "overview",
+  "title": "Entra service limits for apps: 100 owners, 1,500 app role assignments, 48 password SSO apps, 700 permission definitions, 1,200 manifest entries and schema extension sizes",
+  "services": [
+    "entra"
+  ],
+  "claim": "The service limits table has these numbers for applications. Owners: at most 100 users and service principals can own one application (include file line 22). App role assignments: a user, group or service principal can have at most 1,500 app role assignments, counted across all app roles and including assignments where the resource service principal was soft-deleted (line 22). Password-based single sign-on: a user can have credentials configured for at most 48 apps, and so can a group; the user limit counts only credentials set when the user is assigned the app directly, not through a group (line 22). Permission definitions: a default maximum of 700 per application or service principal, shared between app roles and exposed delegated permission scopes, with enabled and disabled definitions both counting; this is separate from the 1,200 entry application manifest limit and from the app role assignment limit (line 21). Manifest: at most 1,200 entries (line 23). Schema extensions: string values up to 256 characters, binary values up to 256 bytes, only 100 extension values across all types and apps on any one resource, only User, Group, TenantDetail, Device, Application and ServicePrincipal can be extended, and DateTime extensions support only the equals operator (line 20). The 250 object cap for non-admins also applies to app registrations: the permission microsoft.directory/applications/createAsOwner makes the creator the first owner and counts against the creator's 250 quota, while microsoft.directory/applications/create does not add an owner and does not count against the 250, and wins if both are assigned (quickstart page lines 66 and 67).",
+  "caveat": "Source is the frozen Entra docs copy: the service limits include file (ms.date 2026-11-13) and the quickstart page for the unlimited app registrations custom role (ms.date 2025-01-03, so older than the table). The 700 permission definition and 48 password SSO figures look recent or easy to confuse, check them on the live page. Not live-checked. Not yet known: what exactly happens to an existing app already above 700 definitions, the include file points to a separate app role limits page which was not read.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "Frozen entra-docs copy (commit 670712f0, taken 2026-12-03): docs/includes/entra-service-limits-include.md (ms.date 2026-11-13) and docs/identity/role-based-access-control/quickstart-app-registration-limits.md (ms.date 2025-01-03).",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. Learn is not reachable from the cloud session, a live check on the owner's PC is needed before publishing."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read. The quickstart page (2025) only mentions the 250 created objects quota, the include file (2026) states the same 250 number for non-admins, so they agree."
+    ],
+    "whatItIs": "The application rows of the Entra service limits table plus the one extra fact from the app registration quickstart that explains how the 250 object cap interacts with the two create permissions (quickstart page lines 66 and 67).",
+    "whenToUse": [
+      "A question asks how many owners an app can have (100), how many app role assignments a user or group can hold (1,500) or how many password-SSO apps a user or group can have credentials for (48) (include file line 22).",
+      "An app fails to add more app roles or scopes: check the 700 permission definition limit, shared between roles and scopes, and the 1,200 manifest entry limit (include file lines 21 and 23).",
+      "Designing directory schema extensions: 256 characters or bytes, 100 values per resource, equals only for DateTime (include file line 20).",
+      "A developer cannot register more apps: look at the 250 cap and the create versus createAsOwner permission (quickstart page lines 66 and 67)."
+    ],
+    "alternatives": [
+      {
+        "name": "Entra group limits record",
+        "useWhen": "The number concerns group membership counts, token group claims or nested groups."
+      }
+    ],
+    "steps": [
+      "Match the symptom to a row: owners, app role assignments, password SSO credentials, permission definitions, manifest entries or extension values (include file lines 20 to 23).",
+      "For an app that needs more roles or scopes, count enabled and disabled definitions together against 700 (line 21).",
+      "To lift the 250 app registration cap for a developer, assign a custom role with microsoft.directory/applications/create, which needs a role admin such as Privileged Role Administrator (quickstart page lines 66 and 67).",
+      "[Advice, not in source] Prefer createAsOwner when you want the developer to own what they create and accept the 250 cap."
+    ],
+    "prerequisites": [
+      "For the custom role route: Entra ID P1 or P2 and Privileged Role Administrator, according to the quickstart page, which also lists the Graph PowerShell module for the script path.",
+      "Read access to the app registration or manifest to count the entries."
+    ],
+    "pitfalls": [
+      {
+        "text": "The 1,500 limit is per assigned principal across all app roles, it is not a limit on how many users one app role can have (include file line 22)."
+      },
+      {
+        "text": "Credentials for password-based SSO assigned through a group do not count against the user's 48, only direct assignment does (include file line 22)."
+      },
+      {
+        "text": "The 700 and 1,200 limits are different limits: 700 is app roles plus delegated scopes, 1,200 is manifest entries (include file lines 21 and 23)."
+      },
+      {
+        "text": "Using microsoft.directory/applications/create removes the owner and the quota count, so it can create apps without limit until the tenant object quota is reached (quickstart page line 67)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-app-registrations-vs-enterprise-applications",
+    "knowledge/overview-entra-service-limits-tenants-domains-and-directory-object-quota"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/includes/entra-service-limits-include.md",
+      "lines": "13-23",
+      "url": "https://learn.microsoft.com/entra/identity/users/directory-service-limits-restrictions",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/role-based-access-control/quickstart-app-registration-limits.md",
+      "lines": "11-20",
+      "url": "https://learn.microsoft.com/entra/identity/role-based-access-control/quickstart-app-registration-limits",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/role-based-access-control/quickstart-app-registration-limits.md",
+      "lines": "62-67",
+      "url": "https://learn.microsoft.com/entra/identity/role-based-access-control/quickstart-app-registration-limits",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 30,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Exam limits and error-code records thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-10",
+  "updated": "2026-12-10"
+}

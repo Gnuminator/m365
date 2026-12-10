@@ -1,0 +1,129 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-entitlement-request-states-alt-approvers-reprocess-visibility",
+  "kind": "overview",
+  "title": "Entitlement management requests: states, timeouts, alternate approvers, reprocessing, extensions and package visibility",
+  "services": [
+    "entra"
+  ],
+  "claim": "An access package request that no approver decides within the timeout does not get approved: the page that sets the decision days says it is automatically denied, while the process page calls the state Expired; either way the user must submit a new request. Alternate approvers can be added per approval stage, only after a day has passed since the request started, and alternate approval needs a request timeout of at least four days; if the first approver is the Manager, a Second level manager as alternate approver option appears and a fallback approver is then required. Requests in the Partially Delivered or Failed state can be reprocessed for up to 14 days after the original request completed; after that the user must cancel and request again in My Access. If extensions are allowed, users get an email 14 days and one day before their assignment expires, and an extension cannot go past an explicit policy end date.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0), not tested in a tenant. Page dates in the copy: approval policy 06/26/2025, request process 07/15/2024, request approve 06/18/2025, reprocess requests 07/15/2024, access package visibility 06/12/2025, the lifecycle policy include 02/27/2023 (old). The live pages were not read (liveCheck not done). The visibility page says earlier announced changes to package visibility were cancelled, so only the current flow is described here.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "frozen entra-docs copy (pin entra-docs-670712f0), copy read 2026-12-09",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. The live Learn pages were not read; everything here comes from the frozen copy."
+      }
+    },
+    "docsDisagree": [
+      "What happens when nobody decides in time: the approval policy page says that if a request is not approved within the days set under Decision must be made in how many days, it is automatically denied (entitlement-management-access-package-approval-policy.md line 86). The same page says in the alternate approver steps that the request expires (timeout) (line 148), and the request process page lists the state Expired, with Denied as a separate state for an approver's denial (entitlement-management-process.md lines 35-36), and the approve-requests page says the user is told the request has expired (entitlement-management-request-approve.md line 82). [Inference] Expired is the request state and 'automatically denied' is looser wording for the same outcome, but no page says so. In both wordings the user has to submit a new request."
+    ],
+    "whatItIs": "How an access package request moves and how admins keep it moving. States (entitlement-management-process.md lines 31-42): Submitted, Pending approval, Expired, Denied, Approved, Delivering, Delivered, Partially Delivered, Access extended and Access expired. The reprocess page also speaks of requests in a Failed state, which that state table does not list (entitlement-management-reprocess-access-package-requests.md line 28; not settled). Approval settings per stage: the days approvers have to decide, an approver justification toggle, and optional alternate approvers who receive a forwarded request by email when the primary approvers do not act; the primary approvers can still decide after forwarding and everyone uses the My Access site (entitlement-management-access-package-approval-policy.md lines 84-133). Who can request: Self, Admin or Manager, and optionally Allow managers to request on behalf of their employees (preview) (lines 154-160).",
+    "whenToUse": [
+      "Approvers are often away and requests time out: add alternate approvers on each stage and set the forward time, remembering the timeout must be at least four days (entitlement-management-access-package-approval-policy.md lines 125-150).",
+      "A user's request shows Partially Delivered or Failed after a resource was fixed: reprocess it from the access package > Requests instead of making the user ask again (entitlement-management-reprocess-access-package-requests.md lines 11-14 and 28-40).",
+      "A package does not show in My Access for a user: walk the visibility checks in order (entitlement-management-access-package-visibility.md lines 33-47)."
+    ],
+    "alternatives": [
+      {
+        "name": "Direct assignment by an admin",
+        "useWhen": "The user cannot or should not request; a policy of None (administrator direct assignments only) lets an admin assign, but such a policy does not make a package visible in My Access (entitlement-management-access-package-visibility.md line 43).",
+        "record": "knowledge/overview-entra-entitlement-management-access-packages"
+      }
+    ],
+    "steps": [
+      "To add alternate approvers: on the policy's approver stage choose Show advanced request settings, set If no action taken, forward to alternate approvers to Yes, add the alternate approvers, and set Forward to alternate approver(s) after how many days (entitlement-management-access-package-approval-policy.md lines 136-150).",
+      "To allow extensions: on the policy Lifecycle tab set Allow users to extend access to Yes, and optionally Require approval to grant extension, which reuses the approval settings from the Requests tab (docs/includes/entra-entitlement-management-lifecycle-policy.md lines 31-41).",
+      "To reprocess: sign in as at least Identity Governance Administrator (Catalog owner, Access package manager and Access package assignment manager also work), open the access package, Requests, select the users and reprocess (entitlement-management-reprocess-access-package-requests.md lines 28-40)."
+    ],
+    "prerequisites": [
+      "Microsoft Entra ID P2 or Microsoft Entra ID Governance, or an Enterprise Mobility + Security E5 licence, to use entitlement management (entitlement-management-reprocess-access-package-requests.md lines 18-23).",
+      "For alternate approvers: a different set of people from the first and second approvers, so list different people on each (entitlement-management-access-package-approval-policy.md lines 133-134)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Alternate approvers: requests can only be forwarded a day after the request was initiated and the request timeout must be at least four days. Choosing Manager as first approver adds Second level manager as alternate approver, and then you must add a fallback approver in case the second level manager cannot be found (entitlement-management-access-package-approval-policy.md lines 146-150)."
+      },
+      {
+        "text": "Reprocessing works for 14 days from the time the original request completed. For older requests the user must cancel and make a new request in My Access (entitlement-management-reprocess-access-package-requests.md lines 13-14)."
+      },
+      {
+        "text": "Extension emails go out 14 days and one day before expiry. The user must still be in scope of the policy when asking, and if the policy has an explicit end date the requested extension must be at or before it (a June 30 end date caps extensions at June 30). The page does not say how late a user can still extend (docs/includes/entra-entitlement-management-lifecycle-policy.md lines 33-37)."
+      },
+      {
+        "text": "Visibility in My Access needs all of: the catalog is enabled; for an external user the catalog is also enabled for external users; the package is not hidden; and at least one enabled policy whose scope includes the user and whose Who can request access has Self checked (Manager checked if a manager requests for a direct report). A policy of None (administrator direct assignments only) does not make a package visible (entitlement-management-access-package-visibility.md lines 33-47)."
+      },
+      {
+        "text": "Expiry settings accept On date, Number of days (0 to 3660), Number of hours or Never (docs/includes/entra-entitlement-management-lifecycle-policy.md lines 17-21)."
+      },
+      {
+        "text": "If an admin directly assigns a user, the user gets no email when the request completes or is denied; emails are sent only when a user makes a request (entitlement-management-process.md line 51)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-entitlement-management-access-packages",
+    "knowledge/overview-entra-entitlement-approval-connected-orgs-and-terms-of-use",
+    "knowledge/overview-entra-entitlement-limits-roles-catalog-creation-and-adding-resources",
+    "knowledge/overview-entra-external-user-lifecycle-sponsors-inactivity-and-removal"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/entitlement-management-access-package-approval-policy.md",
+      "lines": "84-160",
+      "url": "https://learn.microsoft.com/entra/id-governance/entitlement-management-access-package-approval-policy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/entitlement-management-process.md",
+      "lines": "31-53",
+      "url": "https://learn.microsoft.com/entra/id-governance/entitlement-management-process",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/entitlement-management-request-approve.md",
+      "lines": "82-82",
+      "url": "https://learn.microsoft.com/entra/id-governance/entitlement-management-request-approve",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/entitlement-management-reprocess-access-package-requests.md",
+      "lines": "11-40",
+      "url": "https://learn.microsoft.com/entra/id-governance/entitlement-management-reprocess-access-package-requests",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/entitlement-management-access-package-visibility.md",
+      "lines": "33-47",
+      "url": "https://learn.microsoft.com/entra/id-governance/entitlement-management-access-package-visibility",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/includes/entra-entitlement-management-lifecycle-policy.md",
+      "lines": "15-41",
+      "url": "https://learn.microsoft.com/entra/id-governance/entitlement-management-access-package-lifecycle-policy",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "SC-300 depth pass thread, part 2 (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

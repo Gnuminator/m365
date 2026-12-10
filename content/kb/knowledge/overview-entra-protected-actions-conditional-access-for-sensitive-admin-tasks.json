@@ -1,0 +1,122 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-protected-actions-conditional-access-for-sensitive-admin-tasks",
+  "kind": "overview",
+  "title": "Entra protected actions and Conditional Access authentication context",
+  "services": [
+    "entra"
+  ],
+  "claim": "A protected action is a sensitive Entra permission (for example creating or changing Conditional Access policies, cross-tenant access settings, named locations, or permanently deleting directory objects) that you tie to a Conditional Access authentication context. The policy is checked at the moment the admin tries the action, not at sign-in or role activation, regardless of which role gave the permission. The setup order matters: create an authentication context (with Publish to apps selected) and a Conditional Access policy that uses it and is On, then add the protected action (Entra ID > Roles & admins > Protected actions), then test. You need Conditional Access Administrator or Security Administrator and Entra ID P1. Keep an emergency account excluded from the policy. Azure PowerShell cannot do step-up authentication, so it fails on protected actions; Microsoft Graph PowerShell and Graph Explorer work.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0), not tested in a tenant. The live page was not read (liveCheck not done); the permission list is described as the initial set and may have grown. Not yet known: whether more permissions are protectable now.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "frozen entra-docs copy (pin entra-docs-670712f0), copy read 2026-12-09",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. The live Learn pages were not read; everything here comes from the frozen copy."
+      }
+    },
+    "docsDisagree": [
+      "Licence: the overview points to the Entra ID P1 licence include (protected-actions-overview.md line 135) while the add page says P1 or P2 (protected-actions-add.md line 19). [Inference] P2 includes P1, so both mean at least P1."
+    ],
+    "whatItIs": "Protected actions add a layer of protection to permissions that need strong Conditional Access, independent of the role used or how the user got the permission; enforcement happens when the user tries the action, not during sign-in or role activation (protected-actions-overview.md line 17). Typical stronger policies are phishing-resistant or passwordless authentication strengths, privileged access workstations through device filters, and shorter sign-in frequency (protected-actions-overview.md lines 23-25). Permissions that can be protected cover Conditional Access policy management, cross-tenant access settings management, hard deletion of some directory objects, custom rules that define network locations, and protected action management itself (protected-actions-overview.md lines 31-35). Examples: microsoft.directory/conditionalAccessPolicies/create, update and delete, microsoft.directory/crossTenantAccessPolicy/partners/create, microsoft.directory/namedLocations/create and microsoft.directory/deletedItems/delete (protected-actions-overview.md lines 42-62). Soft-deleted objects stay 30 days in the recycle bin; a protected action on microsoft.directory/deletedItems/delete guards the permanent deletion of users, Microsoft 365 groups, cloud security groups and applications (protected-actions-overview.md lines 67-71). Authentication context secures data and actions in apps (custom apps, SharePoint, Defender for Cloud Apps) and can be used with PIM to enforce Conditional Access at role activation (concept-conditional-access-cloud-apps.md line 248). Up to 99 authentication contexts (c1 to c99) can be created, with a display name, description, Publish to apps checkbox and a read-only ID (concept-conditional-access-cloud-apps.md lines 260-265). In a policy, pick Target resources > Authentication context (concept-conditional-access-cloud-apps.md line 269). Authentication context works with users or workload identities but not in the same policy (concept-conditional-access-cloud-apps.md line 252). PIM role activation can enforce the same policies, but only at activation; protected actions are enforced only when the user takes an action that needs the permission (protected-actions-overview.md line 75).",
+    "whenToUse": [
+      "You want admins to prove phishing-resistant MFA before they change Conditional Access policies, cross-tenant access or named locations, even if they are already signed in (protected-actions-overview.md lines 17 and 23).",
+      "You want to guard against permanent deletion of users, groups or apps from the recycle bin (protected-actions-overview.md lines 69-71).",
+      "You want a SharePoint site, a custom app or a PIM role activation to demand more than the rest of the tenant: use an authentication context (concept-conditional-access-cloud-apps.md lines 248-250)."
+    ],
+    "alternatives": [
+      {
+        "name": "PIM role activation with an authentication context",
+        "useWhen": "You want the extra requirement only when the role is activated, which the overview calls the most comprehensive protection (protected-actions-overview.md line 75).",
+        "record": "knowledge/overview-entra-pim-for-roles-and-groups"
+      },
+      {
+        "name": "Role assignment",
+        "useWhen": "You want to block a permission based on identity or group membership; protected actions are not for that, it is an authorization decision (protected-actions-overview.md line 131)."
+      }
+    ],
+    "steps": [
+      "Check you hold Conditional Access Administrator or Security Administrator (protected-actions-overview.md line 84).",
+      "Entra ID > Conditional Access > Authentication context > New authentication context: enter a name and description, select Publish to apps, Save (protected-actions-add.md lines 28-32; concept-conditional-access-cloud-apps.md line 264).",
+      "Create a Conditional Access policy that targets that authentication context (for example require passwordless MFA and exclude an emergency account) and set it to On, not Off or Report-only (protected-actions-add.md lines 36-38 and 50; protected-actions-overview.md line 88).",
+      "Entra ID > Roles & admins > Protected actions > Add protected actions, select the authentication context, Select permissions, Add, Save (protected-actions-add.md lines 52-68).",
+      "Test as a user who must satisfy the policy: the protected page shows 'Editing is protected by an additional access requirement. Click here to reauthenticate.' (protected-actions-add.md lines 72-94).",
+      "To remove: Protected actions > select the permission > Remove (protected-actions-add.md lines 104-110)."
+    ],
+    "prerequisites": [
+      "Microsoft Entra ID P1 (or P2) (protected-actions-add.md line 19).",
+      "Conditional Access Administrator or Security Administrator role to add or remove protected actions (protected-actions-add.md line 20).",
+      "A published authentication context and a Conditional Access policy in the On state that uses it (protected-actions-add.md lines 24 and 50)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Do the steps in order; otherwise users can be stuck in repeated reauthentication prompts. If you cannot open the Conditional Access page because of this, use https://aka.ms/MSALProtectedActions (protected-actions-overview.md line 80; protected-actions-add.md lines 13 and 172-186)."
+      },
+      {
+        "text": "If no authentication context can be selected, none has been created with Publish to apps selected (protected-actions-add.md lines 138-148)."
+      },
+      {
+        "text": "If the policy is not triggered, the user may not be in scope of the policy (check with What If, selecting the authentication context) or has already satisfied it earlier in the session (protected-actions-add.md lines 152-170)."
+      },
+      {
+        "text": "Azure PowerShell fails on protected actions because it has no step-up authentication; use Microsoft Graph PowerShell or Graph Explorer. Creating a new terms of use page or custom control in the portal can also fail, because those are registered with Conditional Access and fall under its create, update and delete protected actions (protected-actions-overview.md lines 102-109; protected-actions-add.md line 204)."
+      },
+      {
+        "text": "Always keep an emergency account excluded from the policy to avoid lockout (protected-actions-overview.md line 119).",
+        "record": "knowledge/overview-entra-break-glass-emergency-access-accounts"
+      },
+      {
+        "text": "Conditional Access permissions are not used when managing ID Protection risk policies, and named location permissions are not used for MFA trusted IPs; move risk policies to Conditional Access and use named locations (protected-actions-overview.md lines 123-127)."
+      },
+      {
+        "text": "Before deleting an authentication context make sure no policy or app still uses it, otherwise the app data is unprotected; deletion needs no assigned policy and Publish to apps off (concept-conditional-access-cloud-apps.md lines 275-277)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-conditional-access-building-blocks",
+    "knowledge/overview-entra-authentication-strengths-and-phishing-resistant-mfa",
+    "knowledge/overview-entra-pim-for-roles-and-groups",
+    "knowledge/overview-entra-cross-tenant-access-settings-trust-and-redemption",
+    "knowledge/overview-entra-break-glass-emergency-access-accounts",
+    "knowledge/overview-entra-ca-what-if-tool-and-troubleshooting-a-blocked-user"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/role-based-access-control/protected-actions-overview.md",
+      "lines": "17-135",
+      "url": "https://learn.microsoft.com/entra/identity/role-based-access-control/protected-actions-overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/role-based-access-control/protected-actions-add.md",
+      "lines": "13-210",
+      "url": "https://learn.microsoft.com/entra/identity/role-based-access-control/protected-actions-add",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/concept-conditional-access-cloud-apps.md",
+      "lines": "248-277",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-conditional-access-cloud-apps",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "SC-300 checklist batch 2 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

@@ -1,0 +1,143 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-defender-mdvm-remediation-requests-exceptions-and-software-inventory",
+  "kind": "overview",
+  "title": "Vulnerability Management: remediation requests, exceptions and the software inventory",
+  "services": [
+    "defender-vulnerability-management"
+  ],
+  "claim": "After Defender Vulnerability Management shows you recommendations, three things decide what happens next. A remediation request sends a recommendation to your IT team through Intune (it asks, it does not fix anything by itself). An exception removes a recommendation or a single CVE from your remediation work for a set time, either globally or for chosen device groups, and needs a justification. The software inventory is the list of known software with its weaknesses and exposed devices, refreshed every three to four hours. Exceptions cannot be extended, take up to an hour to apply, and also suppress threat analytics and alerts for that item, so use them carefully.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. The Intune side of remediation (the linked Intune page) was not read. Not yet known: the maximum exception duration and the exact roles for exceptions beyond what the pages state. Portal menu names differ for the preview (Exposure management) and existing (Endpoints) customers. Our reading: advice marked [Advice, not in source] is ours.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-08 (frozen defender-docs fork commit 3d56088, pin defender-docs-3d560885; copy read 2026-12-09)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed; not a read of the whole page): the software inventory page has a newer ms.date (2026-10-14, frozen 2025-04-29) but the only differing sentence is a spacing fix in a search example (windows10 or windows11 became windows 10 or windows 11), no change in meaning. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Software inventory timing: tvm-software-inventory.md line 36 says discovery is real time and you see vulnerability information within minutes, while line 50 says the inventory data updates every three to four hours with no way to force a sync. Not yet known which applies to which data. Also, CVE exceptions: exception overview line 45 says create them from the Weaknesses page, exception page line 93 says Vulnerabilities or Weaknesses depending on whether you are an Exposure management preview customer. One thing to know: tvm-exception.md line 50 says you need the exceptions handling permission in the Defender for Endpoint roles, while tvm-exception-overview.md line 62 says Security Administrator or a custom role with that permission can create global exceptions. These fit together (the permission is held by those roles) but the pages name them differently."
+    ],
+    "whatItIs": "Remediation request: a security admin selects a recommendation, chooses Request remediation and fills in what to remediate, whether to open an Intune ticket, priority, due date and notes. Submitting creates a remediation activity to monitor progress and an Intune security task if the Microsoft Intune connection is on. It does not change devices; the IT admin must approve or reject it in Intune and start a deployment (tvm-remediation.md lines 51-59). The Intune connection is turned on in Settings > Endpoints > General > Advanced features, and is off by default (line 35). Exceptions: two types, a security recommendation exception (all CVEs linked to that recommendation) and a CVE exception (from the Weaknesses page, or the Vulnerabilities page for preview customers) (tvm-exception-overview.md lines 39-45; tvm-exception.md line 93). Scope is global (all current and future device groups) or specific device groups (future groups are not included) (lines 49-62). Justifications are Third party control, Alternate mitigation, Risk accepted, Planned remediation (grace), and for CVE exceptions only CVE with no patch and False positive (lines 85-90). Software inventory: a list of known software with vendor, weaknesses, threats, exposed devices and impact on exposure score; by default only software with an official CPE is shown (tvm-software-inventory.md lines 25-27 and 50).",
+    "whenToUse": [
+      "You are a security admin who found a vulnerable app and need IT to patch it: submit a remediation request, which creates the tracked task (tvm-remediation.md lines 31-59).",
+      "The risk is covered another way, accepted, or the CVE does not apply: create an exception with the right justification (tvm-exception-overview.md lines 28-30 and 85-90).",
+      "You want to see what is installed and where: open the software inventory, filter by CPE, weaknesses, threats or tags such as end of support (tvm-software-inventory.md lines 50-54).",
+      "The software list shows something odd: use Report inaccuracy on the software flyout (tvm-software-inventory.md lines 156-177)."
+    ],
+    "alternatives": [
+      {
+        "name": "Attention required remediation option",
+        "useWhen": "You want to flag a recommendation without creating something trackable. It has no due date, progress bar or ticket status, because it creates no remediation action (tvm-remediation.md lines 55 and 76)."
+      },
+      {
+        "name": "Block vulnerable applications",
+        "useWhen": "You need to stop a vulnerable app from running instead of patching it. See the linked records on blocking and their limits."
+      },
+      {
+        "name": "Alert tuning rule or antivirus exclusion",
+        "useWhen": "[Advice, not in source] The noise comes from alerts, not from the vulnerability list. Exceptions are only for the recommendation or CVE view."
+      }
+    ],
+    "steps": [
+      "Turn on Microsoft Intune connection in Settings > Endpoints > General > Advanced features if you want Intune tasks (tvm-remediation.md lines 35-38).",
+      "Open Recommendations (Exposure management > Recommendations for preview customers, Endpoints > Vulnerability management > Recommendations for existing customers), select a recommendation and choose Request remediation (lines 47-51).",
+      "Fill in the form, review it and select Submit. Tell the IT admin, who approves or rejects in Intune. Follow the request on the Remediation page (lines 53-61).",
+      "For an exception: select the recommendation (or CVE) and choose Exception options, then give the justification and duration, choose global or device groups and select Confirm and apply (tvm-exception.md lines 59-109 and 100-109).",
+      "Wait up to an hour. Then check the Exposed devices (after exceptions) and Impact (after exceptions) columns on Recommendations (tvm-exception.md lines 111 and 148-152).",
+      "To review or cancel, open the Exceptions tab on the Remediation page, filter by justification, type or status, and select Cancel exception (tvm-exception.md lines 125-144).",
+      "For software: open Inventories > Software, select an item and use Open software page or Report inaccuracy (tvm-software-inventory.md lines 40-58)."
+    ],
+    "prerequisites": [
+      "Defender Vulnerability Management in the tenant, and devices onboarded (see linked MDVM records for licences and offers).",
+      "For exceptions: the exceptions handling permission in the Defender for Endpoint roles. Global exceptions need Security Administrator or a custom role with that permission (tvm-exception.md line 50 and tvm-exception-overview.md line 62).",
+      "For Intune tasks: the Intune connection is on (tvm-remediation.md lines 35-38) and an IT admin who handles requests in Intune."
+    ],
+    "pitfalls": [
+      {
+        "text": "Exception durations cannot be extended. To continue after expiry you must create a new exception. After you cancel one you can create a new one at once. It can take up to an hour for the exposed asset count and exposure score to change (tvm-exception.md lines 103, 111 and 121-123).",
+        "record": "knowledge/mdvm-exceptions-cannot-be-extended-and-take-up-to-an-hour-to-apply"
+      },
+      {
+        "text": "An exception also suppresses threat analytics and alerts related to the recommendation or CVE (tvm-exception.md line 116). [Advice, not in source] Do not use a broad exception for an actively exploited CVE.",
+        "record": "knowledge/mdvm-exceptions-suppress-threat-analytics-and-alerts-for-that-item"
+      },
+      {
+        "text": "A global exception suspends device group exceptions, and while a global exception exists new device group exceptions are suspended until it expires or is cancelled. The Recommendations > Misconfigurations page does not show recommendations under a global exception (tvm-exception-overview.md lines 76-78 and 105)."
+      },
+      {
+        "text": "Only some justifications lower the impact value (the page names Third party control and Alternate mitigation). Others might not change the exposure score or secure score. For CVE exceptions the justification does not affect the impact score (tvm-exception-overview.md lines 113 and 121)."
+      },
+      {
+        "text": "The Exposed devices column can still show the number before the exception, and the flyout shows total exposed devices before the exception. Use the after-exceptions columns (tvm-exception-overview.md lines 110-112)."
+      },
+      {
+        "text": "A remediation request does not fix or change anything. It needs the IT admin to approve in Intune. If it covers more than 10,000 devices only 10,000 are sent to Intune. Completed remediation activities are removed after 180 days (tvm-remediation.md lines 57-59, 63-64 and 83)."
+      },
+      {
+        "text": "The software inventory refreshes every three to four hours and cannot be forced (tvm-software-inventory.md line 50).",
+        "record": "knowledge/mdvm-software-inventory-refreshes-every-3-to-4-hours-and-cannot-be-forced"
+      },
+      {
+        "text": "Software without a CPE is listed but has no weaknesses, exposed device counts or recommendations. On Linux only software from native package managers is listed (tvm-software-inventory.md lines 30, 62-74).",
+        "record": "knowledge/mdvm-software-without-cpe-is-listed-but-has-no-vulnerability-data"
+      },
+      {
+        "text": "Exceptions are supported only in the Defender portal, not through the public API (tvm-exception.md line 57)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/mdvm-exceptions-cannot-be-extended-and-take-up-to-an-hour-to-apply",
+    "knowledge/mdvm-exceptions-suppress-threat-analytics-and-alerts-for-that-item",
+    "knowledge/mdvm-software-inventory-refreshes-every-3-to-4-hours-and-cannot-be-forced",
+    "knowledge/mdvm-software-without-cpe-is-listed-but-has-no-vulnerability-data",
+    "knowledge/mdvm-block-action-creates-file-hash-indicators-and-can-hit-indicator-limit",
+    "knowledge/overview-defender-vulnerability-management-exposure-score-and-recommendations"
+  ],
+  "sources": [
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-vulnerability-management/tvm-remediation.md",
+      "lines": "26-101",
+      "url": "https://learn.microsoft.com/defender-vulnerability-management/tvm-remediation",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-vulnerability-management/tvm-exception-overview.md",
+      "lines": "28-121",
+      "url": "https://learn.microsoft.com/defender-vulnerability-management/tvm-exception-overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-vulnerability-management/tvm-exception.md",
+      "lines": "28-155",
+      "url": "https://learn.microsoft.com/defender-vulnerability-management/tvm-exception",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-vulnerability-management/tvm-software-inventory.md",
+      "lines": "25-177",
+      "url": "https://learn.microsoft.com/defender-vulnerability-management/tvm-software-inventory",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Defender overview batch 3 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

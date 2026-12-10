@@ -1,0 +1,99 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-entitlement-separation-of-duties-incompatible-access-packages",
+  "kind": "overview",
+  "title": "Separation of duties in entitlement management: incompatible access packages and groups",
+  "services": [
+    "entra"
+  ],
+  "claim": "In entitlement management, you can stop a user from requesting an access package if they already hold something that conflicts with it. On the access package, under Separation of duties, you list incompatible access packages (a user who already has an assignment to any of them cannot request this package) and incompatible groups (a user who is already a member of any of those security groups cannot request it). Each incompatible access package relationship goes one way only: if Western Territory lists Eastern Territory as incompatible, you must also add Western Territory to Eastern Territory to block the reverse. The check stops requests. The page says users who already hold both cannot re-request; it does not say that existing access is removed. The Additional access column and a CSV download show who already has both. You need Entra ID P2 or Entra ID Governance (or an EMS E5 licence), and at least Identity Governance Administrator, Catalog owner or Access package manager to configure it.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-09). The page is dated 08/23/2024, so portal labels may have moved since. Not tested in a tenant. Live page not read (liveCheck not done). Not yet known: whether the request check also applies to automatic assignment policies (the page speaks only of requests).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. The frozen copy was read 2026-12-09; the live page was not compared."
+      }
+    },
+    "docsDisagree": [
+      "None found in the page read. Note, not a conflict: the page speaks only of preventing a user from requesting a package; it does not say what happens to a user who already holds both, other than that they cannot re-request (entitlement-management-access-package-incompatible.md lines 101 and 124). The page does not say whether existing assignments are removed. [Inference] They are not removed, since the page describes downloading the list of such users to act on them; the page does not say so outright."
+    ],
+    "whatItIs": "Separation of duties settings on an access package. They let you configure that a user who is a member of a security group, or who already has an assignment to one access package, cannot request another access package (entitlement-management-access-package-incompatible.md line 14). Typical cases from the page: an access package for outside people running a marketing campaign that marketing staff should not request; or two access packages giving the Western Sales and Eastern Sales app roles, where a user may hold only one territory at a time (lines 21-25). An access package can also be made incompatible with a security group, including an AD security group from an on-premises identity management system (line 27).",
+    "whenToUse": [
+      "You need a user to hold only one of two sets of access, such as the page's two sales territories example (entitlement-management-access-package-incompatible.md lines 23-25). [Advice, not in source] The same pattern fits any two sets of access that must not be held together.",
+      "People who are already in a group should not be able to request a package meant for others, for example employees in a department that already has the access (lines 21 and 58).",
+      "You already have users in an access package and want to find who would be affected before you add an incompatible package: use the Additional access column or compare two assignment downloads (lines 99-120 and 122-153).",
+      "Not for: removing access that has already been granted. The page describes request prevention and ways to find existing overlaps (lines 101 and 124). [Inference] Clean up existing overlaps by hand or with another process."
+    ],
+    "alternatives": [
+      {
+        "name": "Incompatible group instead of incompatible access package",
+        "useWhen": "The conflicting access is held through a security group rather than another access package. Use Add group on the Incompatible groups tab (entitlement-management-access-package-incompatible.md line 58)."
+      },
+      {
+        "name": "Graph or PowerShell",
+        "useWhen": "You want to set many relationships by script. The page shows New-MgEntitlementManagementAccessPackageIncompatibleAccessPackageByRef with the EntitlementManagement.ReadWrite.All scope, module version 1.16.0 or later (lines 62-82)."
+      },
+      {
+        "name": "Separate policies and approvers on one package",
+        "useWhen": "The difference is who may request or approve, not what they already hold. The page's own opening example is one package with different policies for employees and guests (line 12). See overview-entra-entitlement-management-access-packages."
+      }
+    ],
+    "steps": [
+      "Sign in to the Microsoft Entra admin center as at least Identity Governance Administrator. The page says Catalog owner and Access package manager are least privilege roles that can also do this (entitlement-management-access-package-incompatible.md lines 41-43).",
+      "ID Governance > Entitlement management > Access package. Open the access package users will request (lines 44-46).",
+      "In the left menu select Separation of duties (line 48).",
+      "On the Incompatible access packages tab, select Add access package and choose the package a user would already hold. A user with an assignment to a listed package cannot request this one (lines 50-52).",
+      "To block by group membership, select Add group on the Incompatible groups tab and pick the security-enabled group (line 58).",
+      "Because each relationship is one way, open the other access package and add this one as incompatible too, if you want to block both directions (line 60).",
+      "To see which packages have marked this one as incompatible, open the package, Separation of duties, then Incompatible With (lines 86-97).",
+      "To find users who already hold both: on the Separation of duties page a non-zero value in the Additional access column means some users have both assignments. Select the count to view the list and Download for a CSV (lines 114-120)."
+    ],
+    "prerequisites": [
+      "Entra ID P2 or Entra ID Governance, or an Enterprise Mobility + Security E5 licence (entitlement-management-access-package-incompatible.md lines 31-34).",
+      "At least Identity Governance Administrator, or Catalog owner or Access package manager for the package (lines 41-43).",
+      "For Graph: the EntitlementManagement.ReadWrite.All permission, or a catalog role (line 64)."
+    ],
+    "pitfalls": [
+      {
+        "text": "The relationship goes one way. Listing B as incompatible on A stops people with B requesting A, but not people with A requesting B. Add the entry on both packages to block both ways (entitlement-management-access-package-incompatible.md line 60)."
+      },
+      {
+        "text": "Users who already hold both are not removed and cannot re-request. The page says users with an assignment to the incompatible package will not be able to re-request access, and gives a way to list them (entitlement-management-access-package-incompatible.md lines 101 and 124). [Inference] Plan a clean-up of existing overlaps."
+      },
+      {
+        "text": "Groups must be security-enabled. The page says to select the security-enabled group the user would already be in (entitlement-management-access-package-incompatible.md line 58)."
+      },
+      {
+        "text": "The manual comparison of two assignment downloads uses only assignments with Delivered status, so assignments in other states are not in that comparison (entitlement-management-access-package-incompatible.md lines 137 and 147)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-entitlement-management-access-packages"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/entitlement-management-access-package-incompatible.md",
+      "lines": "12-153",
+      "url": "https://learn.microsoft.com/entra/id-governance/entitlement-management-access-package-incompatible",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Close SC-300 test gaps)"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

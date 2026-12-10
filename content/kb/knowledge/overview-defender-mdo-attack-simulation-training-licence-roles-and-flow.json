@@ -1,0 +1,175 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-defender-mdo-attack-simulation-training-licence-roles-and-flow",
+  "kind": "overview",
+  "title": "Attack simulation training: licence, roles, how a simulation runs and how to stop one",
+  "services": [
+    "defender-office-365"
+  ],
+  "claim": "Attack simulation training, in the Defender portal under Email and collaboration, sends harmless phishing to your own users, records what they do, and assigns training. It needs Microsoft 365 E5 or Defender for Office 365 Plan 2 (E3 gets only a trial subset), and an Entra role such as Attack Simulation Administrator to create simulations. A simulation has one social engineering technique (credential harvest, attachment, link, OAuth consent grant, how-to guide and others), a payload, targets, training assignment and a launch schedule of 2 to 30 days. Training campaigns assign training without a test. Cancelling a simulation already in progress does not stop messages already being delivered.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; the get started page is dated July 2026), not tested in a tenant. Only the get started page and the create simulation page were read; the payload, landing page, notification, settings, automation, insights and FAQ pages were not read and are covered only by linked records. Region and country lists change; check the live page. Not yet known: current E3 trial limits. Our reading: tags mark inferences and advice.",
+  "overview": {
+    "docsDisagree": [
+      "Role scope. attack-simulation-training-get-started.md lines 49-54 list Global Administrator, Security Administrator, Attack Simulation Administrator, Attack Payload Author, and Security Operator and Reader as the Entra roles, and footnote 2 (line 59) says adding users to the Attack Simulation Administrator role group in Email and collaboration permissions is currently unsupported. Use the Entra role, not the portal role group.",
+      "Licensing wording. Line 27 says Plan 2 add-on licences or subscriptions such as Microsoft 365 E5, line 39 says Microsoft 365 E5 or Plan 2, and line 87 says E3 customers get only a trial subset. These agree but are easy to read as Plan 1 being enough. Plan 1 is not listed anywhere on the page."
+    ],
+    "whatItIs": "Attack simulation training lets you send harmless phishing messages to your own users, track what each person does (delete, report, open the payload, enter credentials), and assign training based on the result. It is in the Defender portal at Email and collaboration > Attack simulation training (attack-simulation-training-get-started.md lines 27 and 43). A simulation is one campaign with one social engineering technique, a payload, a target list, training and a schedule (lines 91-98). The seven techniques are Credential Harvest, Malware Attachment, Link in Attachment, Link to Malware, Drive-by-url, OAuth Consent Grant and How-to Guide; some links can be QR codes (lines 100-116). Training campaigns skip the test and assign training only (lines 232-241).",
+    "whenToUse": [
+      "You want to measure which users or departments are vulnerable to phishing: run identical simulations scoped by department and compare reports (attack-simulation-training-get-started.md line 186).",
+      "You want regular awareness training without tricking users: use a training campaign or a How-to Guide simulation (lines 239-248).",
+      "You want training based on real phishing seen in your tenant: payload automations harvest harmless versions of detected messages (line 195)."
+    ],
+    "alternatives": [
+      {
+        "name": "Simulation automations",
+        "useWhen": "You want several techniques and scheduled repeats instead of one campaign (attack-simulation-training-get-started.md lines 178-184)."
+      },
+      {
+        "name": "Training campaigns",
+        "useWhen": "You only want to assign training (attack-simulation-training-get-started.md lines 241-244)."
+      },
+      {
+        "name": "Third party phishing simulation",
+        "useWhen": "[Advice, not in source] You already have a tool. If you use non-Microsoft simulations, the Advanced delivery policy has a setting for their URLs (see the order and precedence and AIR and ZAP records)."
+      }
+    ],
+    "steps": [
+      "Check licence: Microsoft 365 E5 or Defender for Office 365 Plan 2. E3 gets only a trial subset (attack-simulation-training-get-started.md lines 39 and 87).",
+      "Check roles: Security Administrator, Attack Simulation Administrator to create, Attack Payload Author for payloads only, Security Operator and Reader to view (lines 49-54).",
+      "Open Attack simulation training and start a new simulation. Pick the social engineering technique, name it, pick a payload and login page (attack-simulation-training-simulations.md lines 43-80).",
+      "Target all users or specific users and groups (Microsoft 365 groups, static distribution groups and static mail-enabled security groups; hidden membership groups are not supported), and exclude any that should not be included (attack-simulation-training-simulations.md lines 196-298).",
+      "Assign training. The default is Microsoft training experience with Assign training for me, with a due date of 30, 15 or 7 days after the simulation ends. Redirect to a custom URL and No training are the other options (attack-simulation-training-simulations.md lines 299-328).",
+      "Pick the landing page and end user notifications, then set launch details: now or scheduled, end after 2 to 30 days (default and minimum 2), optional region aware delivery (attack-simulation-training-simulations.md lines 373-428 and 596-613).",
+      "Use Send a test to receive a copy, then Submit (attack-simulation-training-simulations.md lines 619-625).",
+      "Review reports and insights, including the predicted compromise rate against the actual rate (attack-simulation-training-get-started.md lines 202-226)."
+    ],
+    "prerequisites": [
+      "Microsoft 365 E5 or Defender for Office 365 Plan 2 (attack-simulation-training-get-started.md lines 27 and 39).",
+      "A permitted role. Unified RBAC is not supported (line 75). There are no PowerShell cmdlets (line 77).",
+      "Available in APC, EUR and NAM regions; GCC, GCC High and DoD also have it, with fewer advanced features in GCC High and DoD (lines 79-84).",
+      "On-premises mailboxes are supported with reduced reporting (line 41)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Only Plan 2 or E5. E3 gets a trial subset: a Credential Harvest payload and the ISA Phishing or Mass Market Phishing training experiences (attack-simulation-training-get-started.md line 87).",
+        "record": "knowledge/mdo-ast-licence-plan-2-or-e5-and-e3-gets-only-a-trial-subset"
+      },
+      {
+        "text": "Attack Simulation Administrator creates and manages everything. Payload Author and the reader roles are limited (attack-simulation-training-get-started.md lines 49-73).",
+        "record": "knowledge/mdo-ast-roles-attack-sim-admin-creates-payload-author-and-readers-are-limited"
+      },
+      {
+        "text": "Simulation length is 2 to 30 days, default 2 (attack-simulation-training-simulations.md line 612).",
+        "record": "knowledge/mdo-ast-simulation-draft-launch-and-end-date-two-to-30-days"
+      },
+      {
+        "text": "Cancelling a scheduled simulation stops everything. Cancelling an in-progress one keeps delivering messages that are already queued; links are deactivated, except the Malware Attachment technique whose landing page stays visible (attack-simulation-training-simulations.md lines 832-843).",
+        "record": "knowledge/mdo-ast-cancel-scheduled-is-total-but-cancel-in-progress-keeps-delivering"
+      },
+      {
+        "text": "Click tracking uses Safe Links even when Track user clicks is off in Safe Links policies (attack-simulation-training-get-started.md line 229).",
+        "record": "knowledge/mdo-ast-click-tracking-uses-safe-links-even-when-track-user-clicks-is-off"
+      },
+      {
+        "text": "Predicted compromise rate is an estimate from history in Microsoft 365, not a guarantee (attack-simulation-training-get-started.md lines 213-221).",
+        "record": "knowledge/mdo-ast-predicted-compromise-rate-is-an-estimate-from-microsoft-365-history"
+      },
+      {
+        "text": "There are no PowerShell cmdlets and on-premises mailboxes have reduced reporting (attack-simulation-training-get-started.md lines 41 and 77).",
+        "record": "knowledge/mdo-ast-no-powershell-cmdlets-and-onprem-mailboxes-have-reduced-reporting"
+      },
+      {
+        "text": "Phishing simulation URLs can be blocked by some browsers' safe browsing. Test the simulated URL in your browsers first (attack-simulation-training-get-started.md lines 167-168)."
+      },
+      {
+        "text": "Gov clouds: payload automation, recommended payloads and predicted compromise rate are not in GCC High and DoD (attack-simulation-training-get-started.md line 84).",
+        "record": "knowledge/mdo-ast-gov-clouds-available-but-gcc-high-and-dod-lack-advanced-features"
+      }
+    ],
+    "asOf": {
+      "sourceSnapshot": "2026-09-08 (frozen defender-docs fork commit 3d56088, pin defender-docs-3d560885; copy read 2026-12-09)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (the live create simulation page, ms.date 2026-11-03, read in the batch 4 capture and compared on training due dates, hidden membership groups, simulation length 2 to 30 days, region aware delivery and cancel behaviour; the get started page had no changed sentence; not a read of every line): the changed sentences are mostly removed icon text. One wording difference: the live page calls the page for the payload step Select payload and login page and says login page where the frozen copy said landing page for the Credential Harvest and Link in Attachment pages; the separate Select a landing page step still exists. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    }
+  },
+  "related": [
+    "knowledge/mdo-ast-licence-plan-2-or-e5-and-e3-gets-only-a-trial-subset",
+    "knowledge/mdo-ast-roles-attack-sim-admin-creates-payload-author-and-readers-are-limited",
+    "knowledge/mdo-ast-simulation-draft-launch-and-end-date-two-to-30-days",
+    "knowledge/mdo-ast-cancel-scheduled-is-total-but-cancel-in-progress-keeps-delivering",
+    "knowledge/mdo-ast-click-tracking-uses-safe-links-even-when-track-user-clicks-is-off",
+    "knowledge/mdo-ast-predicted-compromise-rate-is-an-estimate-from-microsoft-365-history",
+    "knowledge/mdo-ast-no-powershell-cmdlets-and-onprem-mailboxes-have-reduced-reporting",
+    "knowledge/mdo-ast-gov-clouds-available-but-gcc-high-and-dod-lack-advanced-features",
+    "knowledge/overview-defender-office-365-plans-built-in-vs-plan-1-vs-plan-2",
+    "knowledge/overview-defender-safe-links-and-safe-attachments-what-they-cover-and-miss",
+    "knowledge/overview-defender-mdo-order-and-precedence-which-policy-and-which-allow-wins"
+  ],
+  "sources": [
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-office-365/attack-simulation-training-get-started.md",
+      "lines": "17-256",
+      "url": "https://learn.microsoft.com/defender-office-365/attack-simulation-training-get-started",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-office-365/attack-simulation-training-simulations.md",
+      "lines": "43-80",
+      "url": "https://learn.microsoft.com/defender-office-365/attack-simulation-training-simulations",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-office-365/attack-simulation-training-simulations.md",
+      "lines": "196-328",
+      "url": "https://learn.microsoft.com/defender-office-365/attack-simulation-training-simulations",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-office-365/attack-simulation-training-simulations.md",
+      "lines": "373-428",
+      "url": "https://learn.microsoft.com/defender-office-365/attack-simulation-training-simulations",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-office-365/attack-simulation-training-simulations.md",
+      "lines": "596-637",
+      "url": "https://learn.microsoft.com/defender-office-365/attack-simulation-training-simulations",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-office-365/attack-simulation-training-simulations.md",
+      "lines": "821-845",
+      "url": "https://learn.microsoft.com/defender-office-365/attack-simulation-training-simulations",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-batch4-part1-2026-12-09",
+      "path": "plain-live-text-batch4-part1-2026-12-09.md",
+      "lines": "3219-3852",
+      "url": "https://learn.microsoft.com/defender-office-365/attack-simulation-training-simulations",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Defender overview batch 4 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

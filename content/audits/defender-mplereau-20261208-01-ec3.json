@@ -1,0 +1,73 @@
+{
+  "schema": "audit/1",
+  "type": "audit",
+  "id": "defender-mplereau-20261208-01-ec3",
+  "batch": "Converted offline defender audit ledger entries, auditor helpersubage, dated 2026-12-08, part 1. Only current ok entries (record hash matches). Source files are listed in converter-manifest.json.",
+  "auditor": {
+    "kind": "agent",
+    "ref": "helper subagent sample-reaudit-H10 spawned by thread Sample re-audit of old-format audits (no own session id)"
+  },
+  "date": "2026-12-08",
+  "commit": "df767ab0f82a61563f9dcad4b7a883021c6ca3d7",
+  "sampleRule": "Every record in this file was audited one by one in the offline drafting process (procedure section 4). Entries were converted from the offline ledger, reasoning kept as written.",
+  "batchSize": 8,
+  "records": [
+    {
+      "record": "knowledge/cfa-blocks-raise-no-alerts-so-use-hunting-timeline-or-event-viewer",
+      "judgment": "ok",
+      "reasoning": "Source: defender-endpoint/controlled-folder-access-monitor.md 27-56 says CFA blocks do not generate alerts in the Alerts queue (30), advanced hunting needs Plan 2 (43), covers up to 30 days (47), and uses DeviceEvents with the two ActionTypes (55); 68-84 timeline needs Plan 2 or Defender for Business (73) with the ASR events filter (82) under an unresolved TODO comment (70); 98-106 Event IDs 5007, 1123, 1124, 1127, 1128.\nStatus words re-read: do not generate alerts, requires Plan 2, Plan 2 or Defender for Business, up to 30 days, ASR events, 1123 blocked, 1124 audited, all match\nCaveat check: 3 limitation signals (Plan 2 note line 43, timeline note line 73, TODO comment line 70), all kept\nNot yet known items preserved: yes, which Event group shows CFA events",
+      "recordSha256": "45dceabc5d6dc819572e344e7d67ae30b1c7c9e377f48eb0fe225bae191dcf60",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/cfa-default-protected-folders-are-fixed-and-follow-redirection",
+      "judgment": "ok",
+      "reasoning": "Source: defender-endpoint/controlled-folder-access-overview.md 138-168 lines 142-152 list boot sectors plus nine default folders (five per-user and four Public), line 155 says redirected folders are protected at the redirected location with OneDrive Known Folder Move as the example, line 157 says the default list can't be modified, and lines 161-168 give the Windows Security app and Get-MpPreference views with output only when CFA is on. Status words re-read: by default, nine, can't modify, redirected, only when CFA is turned on, elevated, Desktop not listed, all match. Caveat check: 3 limitation signals (line 157 can't modify, line 168 only when CFA on kept, lines 52-56 Active mode requirement missing); the Desktop ambiguity is kept. Not yet known items preserved: yes (whether Desktop is protected by default) Non-blocking nit: Claim opens 'By default CFA protects...' without the page's precondition in lines 50-60 that CFA requires Microsoft Defender Antivirus enabled and in Active mode ('CFA doesn't work in any other modes, including Passive ... Off') and real-time protection on. The list, redirection and unmodifiable statements (lines 143-157, 168) match.",
+      "recordSha256": "1bc61200a71a34e2e92298ce35b95ebf8599675c396dd3f4823f83bc5b485181",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/cfa-powershell-set-overwrites-lists-so-use-add-or-remove-mppreference",
+      "judgment": "ok",
+      "reasoning": "Source: defender-endpoint/controlled-folder-access-configure.md 248-262 say in the note that Set-MpPreference overwrites existing protected folders or allowed apps (253), Add-MpPreference adds and Remove-MpPreference removes without touching others with identical syntax (259), and the lists take effect only when EnableControlledFolderAccess is not 0 or Disabled (261); attack-surface-reduction-rules-configure.md line 38 says local settings have the lowest precedence and policy overwrites them on startup.; Status words re-read: overwrites, without affecting, identical, only when CFA is turned on, not 0 or Disabled, lowest precedence, all match; Caveat check: 3 limitation signals (overwrite, only when CFA on, elevated session) with the elevated session missing, the policy-vs-local question is kept as a not-yet-known; Not yet known items preserved: yes (policy-set lists vs local Set-MpPreference) Non-blocking nit: controlled-folder-access-configure.md line 229 and line 253 say the commands run from an elevated PowerShell session; the record does not mention elevation. A non-elevated run fails rather than misleads, so minor.",
+      "recordSha256": "587805a7809884c6b397507992621bb7399e526852d54e26c03bba9ba5d8518d",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/ep-deployment-methods-xml-intune-csp-configmgr-gpo-and-restart-rules",
+      "judgment": "ok",
+      "reasoning": "Source: defender-endpoint/enable-exploit-protection.md 58-144 gives the Intune ASR Exploit Protection profile steps (62-73), the Policy CSP OMA-URI string and restart rule (91-95), the ConfigMgr Exploit Guard steps plus the keep-XML-secure warning (105-113) and the Group Policy path, Enabled option and XML path/UNC/URL (127-139); Status words re-read: Configured, Enabled, system-level need restart, app-level do not, version 2004, not included in all subscriptions, all match; Caveat check: 3 limitation signals in source section (test-before-deploy WARNING 45-46, keep-XML-secure WARNING 112-113, Intune licensing 9 of include), 2 kept and test-before-deploy missing; Not yet known items preserved: yes (XML creation steps not read) Non-blocking nit: Source lines 45-46 (WARNING: 'Deploying exploit protection mitigations without testing can cause app compatibility issues and affect user productivity') and the safe-deployment advice at 48-52 (pilot group, then UAT) are not in claim or caveat; they sit just before the cited range 58-77 but apply to every deployment method described.",
+      "recordSha256": "c33ddc03c20f4147ddae8ff0539a3213dc8f3d76a74186d9f9065ee8805c284a",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/ep-emet-ended-support-2018-and-nine-mitigations-have-no-emet-equivalent",
+      "judgment": "ok",
+      "reasoning": "Source: defender-endpoint/exploit-protection.md 25, 35-41, 108-141: exploit protection supported from Windows 10 1709, Windows 11 and Windows Server 1803 (25); EMET end of support July 31, 2018 with advice to consider replacing it (38); EMET profiles can be converted and imported (35); the comparison table has exactly nine mitigations with No for EMET (130-138); ROP note (141) and heap spray ineffective (129); WARNING at 41 about compatibility and testing in audit mode.\nStatus words re-read: reached end of support, July 31 2018, 1709 or later, 1803, nine, No, superseded by ACG, ineffective, might have compatibility issues, audit mode, all match\nCaveat check: 3 limitation signals in section (compatibility WARNING, heap spray note, ROP superseded), all kept; page ms.date 03/25/2025 not mentioned but not a limitation\nNot yet known items preserved: yes (generic 'Not yet known', end-of-support blog link unread)",
+      "recordSha256": "665a524238d9bb7b88fb2e957e944eac3857c221935e0145e7690d5358f6a8cb",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/macos-intune-step-1-allow-two-system-extensions-epsext-netext-team-ubf8t346g9",
+      "judgment": "ok",
+      "reasoning": "Source: defender-endpoint/mac-install-with-intune.md 59-92 walk through Step 1 in Intune: macOS Settings catalog profile, System Configuration > System Extensions > Allowed System Extensions with com.microsoft.wdav.epsext and com.microsoft.wdav.netext, both Team Identifier UBF8T346G9 (lines 83-84), then assign to a group (line 90). Status words re-read: optional (scope tags, not in claim), Team ID UBF8T346G9, two entries, assigned to group of devices or users, all match. Caveat check: 1 limitation signal in section (scopes optional, out of scope), none relevant missing; the Step 2 only-one-network-filter IMPORTANT note at line 101 belongs to the next heading. Not yet known items preserved: yes (newer builds may add identifiers)",
+      "recordSha256": "88445b39012ec3df12cb52b77bd764c0c6753191e86889256304b677942a904c",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/mdi-sensor-licence-needs-an-e5-class-licence-and-f5-needs-a-base",
+      "judgment": "ok",
+      "reasoning": "Source: defender-for-identity/deploy/deploy-sensor-v3.md 50-67 lists EMS E5/A5, Microsoft 365 E5/A5/G5, Microsoft 365 E5/A5/G5/F5 Security and F5 Security + Compliance as the licences, both F5 licences needing Microsoft 365 F1/F3 or Office 365 F3 plus EMS E3, and the Security Administrator or Unified RBAC permissions; licenses.md 8-14 adds a standalone Defender for Identity license (line 12) that v3 omits; Status words re-read: requires one of, both F5 licenses require, F1/F3 or Office 365 F3 and EMS E3, Security Administrator, System settings (Read and manage), Security settings (All permissions), standalone license only in the include, all match; Caveat check: 4 limitation signals in source section (F5 base licence line 59, tenant and role need lines 63-64, v3 list missing standalone licence versus licenses.md line 12, v3 requirements for Defender for Endpoint and July 2026 update lines 31-34 held in a related record), all kept or linked; Not yet known items preserved: yes (which page is current)",
+      "recordSha256": "857299155e7f0399ce45937ed2ed89f640e5e20e3e078381b4c8e5f1a309042e",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/mdi-sensor-v3-uses-localsystem-only-and-health-alerts-linger-in-mixed-workspaces",
+      "judgment": "ok",
+      "reasoning": "Source: defender-for-identity/deploy/deploy-sensor-v3.md 98-113 say v3.x uses LocalSystem for reading AD and remediation, does not use DSA or gMSA, LocalSystem is the only supported identity, select Automatically use the sensor's local system account for all sensors if any is v3.x, and the 'Directory services user credentials are incorrect' alert is raised on v3.x sensors by design while a workspace DSA or gMSA remains for v2.x sensors; 132 recommends automatic auditing; manage-action-accounts.md 14-26 repeat the v3.x local system behavior.\nStatus words re-read: only supported identity, doesn't use, ignore, by design, all sensors, remove after no v2.x sensor needs it, recommended automatic auditing, all match.\nCaveat check: 3 limitation signals in section (IMPORTANT 106 all-sensors setting, by-design workspace validation 111, removal condition 113), all kept.\nNot yet known items preserved: yes (portal removing credentials on migration)",
+      "recordSha256": "afa90ebe3887b0ab39aae495672a912b3437c87a9feb7b6e54311bfa41cad0dd",
+      "recommendedLabel": "checked-against-docs"
+    }
+  ],
+  "note": "Converted from the offline audit ledger by convert_audits.py. recordSha256 is record_hash of the draft at conversion time. Original file and entry index per record: converter-manifest.json. Filtered for an overview record PR: only entries for records in that PR, hash-matched, judgment ok."
+}

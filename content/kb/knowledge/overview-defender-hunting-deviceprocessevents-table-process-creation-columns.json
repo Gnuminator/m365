@@ -1,0 +1,101 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-defender-hunting-deviceprocessevents-table-process-creation-columns",
+  "kind": "overview",
+  "title": "Advanced hunting DeviceProcessEvents table: what it records and the columns you use most",
+  "services": [
+    "defender"
+  ],
+  "claim": "In advanced hunting, the DeviceProcessEvents table holds process creation and related events from Microsoft Defender for Endpoint devices (advanced-hunting-deviceprocessevents-table.md lines 28 and 33; advanced-hunting-schema-tables.md line 85). Columns starting with Process describe the newly created process, for example ProcessCommandLine (line 59). Columns starting with InitiatingProcess describe the process that started it, for example InitiatingProcessFileName and InitiatingProcessCommandLine (lines 80 and 89), and the parent of that initiating process has its own columns such as InitiatingProcessParentFileName (line 93). The table only returns results if Defender for Endpoint is deployed (line 33).",
+  "caveat": "Based on a frozen docs copy (Sep 2026). The table page is dated 08/07/2026. Not tested in a tenant. This record names the main columns only; the page lists many more (version info, session, remote session and account columns), and the in-portal schema reference is the place to see the live column list and ActionType values (line 31). The portal shows the current schema and may have added columns since the snapshot.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen defender-docs fork commit 3d56088; copy read 2026-12-09). Page date: advanced-hunting-deviceprocessevents-table 08/07/2026.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not yet done. Cloud threads cannot reach learn.microsoft.com."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read. The table page lists the column LogonId and also a column spelled LogonID near the end of the table (lines 68 and 110); line 68 describes LogonId as a logon session identifier that is unique on the same device only between restarts, and line 110 describes LogonID as a unique identifier for the user initiating the event, located inside AdditionalFields/InitiatingProcessPosixEffectiveUser. The descriptions differ, so they may be two columns, but the page does not say. Not yet known."
+    ],
+    "whatItIs": "One of the device tables in the advanced hunting schema. Its schema-list description is 'Process creation and related events' (advanced-hunting-schema-tables.md line 85). Each row is an event about a process, with the file it ran from, its command line and the account, and with matching columns for the process that initiated it (deviceprocessevents table page lines 28 and 40 to 110). The table is populated by Defender for Endpoint records, and queries on it do not work or return results if the service is not deployed (line 33). [Inference] Devices not onboarded to Defender for Endpoint therefore have no rows.",
+    "whenToUse": [
+      "You want to find what ran on a device and with what command line, for example a PowerShell or cmd launch with certain arguments: filter on FileName and ProcessCommandLine.",
+      "You want to know what started a process: read InitiatingProcessFileName, InitiatingProcessCommandLine and the parent columns (lines 80, 89 and 93).",
+      "You want the account behind a process: AccountName, AccountUpn or AccountSid for the new process, and the InitiatingProcessAccount columns for the initiator (lines 64 to 66 and 70)."
+    ],
+    "alternatives": [
+      {
+        "name": "DeviceFileEvents, DeviceNetworkEvents, DeviceLogonEvents",
+        "useWhen": "The question is about files, network connections or sign-ins, not process creation (advanced-hunting-schema-tables.md lines 79, 82 and 83)."
+      },
+      {
+        "name": "DeviceFileCertificateInfo",
+        "useWhen": "You need the signing information of the created process. The page says the ProcessVersionInfo columns are version metadata, not proof of a signature, and to join the process SHA1 with DeviceFileCertificateInfo (line 38; example query from line 112)."
+      }
+    ],
+    "steps": [
+      "In the Defender portal open Hunting, Advanced hunting and start a query with DeviceProcessEvents (see the linked overview record).",
+      "Filter by time first, then by FileName or ProcessCommandLine, then add project for the columns you need, for example Timestamp, DeviceName, FileName, ProcessCommandLine, InitiatingProcessFileName, AccountName.",
+      "To see the process tree, add the initiating process and parent columns. Follow one process with ProcessUniqueId (line 108) instead of the process ID, which can be reused (see the linked record).",
+      "To check signing, join SHA1 to DeviceFileCertificateInfo as in the page's example query (line 112 onward)."
+    ],
+    "prerequisites": [
+      "Microsoft Defender for Endpoint deployed and devices onboarded. Without it, queries on this table do not work or return nothing (line 33).",
+      "Access to advanced hunting in the Defender portal (see the linked overview record)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Do not mix up the two sets of columns. InitiatingProcessSignerType and InitiatingProcessSignatureStatus describe the initiating process, not the newly created one, and the ProcessVersionInfo columns are file version metadata that do not say whether the created process is signed (line 38)."
+      },
+      {
+        "text": "The SHA256 and InitiatingProcessSHA256 columns are usually not populated, and the page says to use the SHA1 column when available (lines 49 and 78)."
+      },
+      {
+        "text": "ProcessUniqueId is the unique identifier of the process and equals the Process Start Key on Windows devices (line 108). The linked record, not this page, says process IDs are reused on Windows and that ProcessUniqueId, or the device, process ID and creation time together, should be used to follow a process.",
+        "record": "knowledge/xdr-hunting-process-ids-are-reused-so-use-processuniqueid-on-windows"
+      },
+      {
+        "text": "ReportId is a repeating counter, so to identify a unique event use it together with DeviceName and Timestamp (line 97)."
+      },
+      {
+        "text": "AccountName and AccountUpn can show the Microsoft Entra user name or UPN when the device is registered in Entra ID (lines 64 and 66)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-defender-advanced-hunting-and-kql-basics",
+    "knowledge/xdr-hunting-process-ids-are-reused-so-use-processuniqueid-on-windows"
+  ],
+  "sources": [
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/advanced-hunting-deviceprocessevents-table.md",
+      "lines": "28-135",
+      "url": "https://learn.microsoft.com/defender-xdr/advanced-hunting-deviceprocessevents-table",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/advanced-hunting-schema-tables.md",
+      "lines": "79-85",
+      "url": "https://learn.microsoft.com/defender-xdr/advanced-hunting-schema-tables",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "MD-102 round 2 gaps thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

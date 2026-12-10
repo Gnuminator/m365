@@ -1,0 +1,115 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-authentication-context-step-up-for-apps-pim-and-labels",
+  "kind": "overview",
+  "title": "Conditional Access authentication context: step-up for sensitive data and actions (apps, PIM, sensitivity labels)",
+  "services": [
+    "entra"
+  ],
+  "claim": "Authentication context lets you demand stronger sign-in only when a user touches something sensitive, instead of for a whole app. It secures data and actions in custom line-of-business apps, SharePoint, apps protected by Microsoft Defender for Cloud Apps, and PIM role activation (concept-conditional-access-cloud-apps.md lines 248-250). You define up to 99 contexts, named c1 to c99, under Entra ID, Conditional Access, Authentication context. Each has a display name, a description, a Publish to apps checkbox and a read-only ID (lines 256-265). You then build a Conditional Access policy that targets the context: Assignments, Target resources, Select what this policy applies to, Authentication context (lines 267-271). An app, label or PIM role setting is tagged with the context and the user gets the policy's controls at that moment. Authentication context works with users or with workload identities, but not both in the same policy (line 252). For PIM, create and enable the Conditional Access policy before you set the context in the role settings, and do not scope one policy to both the context and a directory role (live PIM page, plain-live-text-exam-gaps-part2-2026-12-09.md lines 4523-4531).",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-09; concept-conditional-access-cloud-apps.md ms.date 03/24/2026), the frozen defender-docs copy for the step-up session action, and the live PIM role settings page (ms.date 2026-04-23) captured 2026-12-09 on the owner's PC. Not tested in a tenant. The sensitivity label route, the Teams and SharePoint site setup and the custom app developer steps are only linked from the source page and were not read. Not yet known: how authentication context interacts with Conditional Access policies that exclude the user, beyond what the PIM page states.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03), plus the live PIM page https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-how-to-change-default-settings (ms.date 2026-04-23, read 2026-12-09).",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Done for the PIM role settings page only, 2026-12-09 from the PC capture. The authentication context sections of the Conditional Access page were not read live."
+      }
+    },
+    "docsDisagree": [
+      "None found between the pages read. One difference of wording: the Conditional Access page says authentication context can be used with PIM to enforce policies during role activation (concept-conditional-access-cloud-apps.md line 248), and the PIM page says the policy should target all or eligible users for the role and not the role itself (live PIM text lines 4525-4526). They describe the same two-step setup."
+    ],
+    "whatItIs": "A label (c1 to c99) you attach to a policy and to a resource. When something tagged with that context is used, Conditional Access evaluates the policies that target the context. For example everyone can open the lunch menu site, but the secret recipe site needs a managed device and agreement to terms of use, and a PIM role activation can require MFA or a compliant device (concept-conditional-access-cloud-apps.md lines 250-251). Use generic names such as trusted devices so a few contexts serve many resources and users see fewer redirects (line 262).",
+    "whenToUse": [
+      "You need stronger controls on part of an app, such as one SharePoint site, one label or one action, and not on the whole app (lines 248-250).",
+      "You want PIM activation to require a specific authentication method or a compliant device: use the PIM setting On activation, require Microsoft Entra Conditional Access authentication context, often with authentication strengths (live PIM text lines 4517-4522).",
+      "You want Defender for Cloud Apps session policies to demand step-up authentication: the session policy action Require step-up authentication uses a Conditional Access authentication context (defender-for-cloud-apps/session-policy-aad.md lines 185 and 201).",
+      "Not for: protecting a whole application. Use a normal Conditional Access policy on the application for that."
+    ],
+    "alternatives": [
+      {
+        "name": "A normal Conditional Access policy on the app",
+        "useWhen": "The whole app needs the same control for everyone."
+      },
+      {
+        "name": "A second policy that targets the directory role",
+        "useWhen": "You also want to restrict use of a role after activation. The PIM page says the context check happens only at activation, so create a second policy that targets directory roles (live PIM text lines 4535-4541)."
+      }
+    ],
+    "steps": [
+      "Create the context: Entra ID, Conditional Access, Authentication context, New authentication context. Enter a name and description and tick Publish to apps so apps can use it (concept-conditional-access-cloud-apps.md lines 256-265).",
+      "Create a Conditional Access policy that targets it: Assignments, Target resources, Authentication context, and choose the published context. Put the requirements (for example an authentication strength or a compliant device) in the grant controls (lines 267-271).",
+      "Tag the resource: sensitivity labels for Teams, Microsoft 365 groups and SharePoint sites, a Defender for Cloud Apps session policy, a custom application, or the PIM role setting (lines 279-286).",
+      "For PIM: enable the policy first, then set On activation, require Microsoft Entra Conditional Access authentication context in the role settings. To force a new sign-in every activation, set sign-in frequency to Every time in that policy (live PIM text lines 4524-4532).",
+      "To delete a context, first remove it from all policies and unpublish it from apps. Check the sign-in logs that nothing still uses it (lines 275-277)."
+    ],
+    "prerequisites": [
+      "Conditional Access (Entra ID P1 or higher). [Assumption: licence not stated on the pages read]",
+      "A resource that can be tagged with a context (a label, a custom app, a Defender for Cloud Apps session policy or a PIM role).",
+      "For PIM activation: the Privileged Role Administrator role to edit role settings (live PIM text line 4499)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Never scope one Conditional Access policy to both the authentication context and a directory role. During activation the user does not yet have the role, so the policy would not apply (live PIM text line 4525)."
+      },
+      {
+        "text": "Create and enable the policy before you set the context in PIM. If no policy targets the context there is a fallback that requires MFA, but it does not trigger when the policy is off, in report-only mode, or excludes an eligible user (live PIM text lines 4530-4531)."
+      },
+      {
+        "text": "Delete a context only after it has no policies and is not published. Deleting one still in use leaves app data unprotected (concept-conditional-access-cloud-apps.md lines 275-277)."
+      },
+      {
+        "text": "Policies that can edit or remove the context requirements, such as Conditional Access Administrators or Security Administrators, can block or weaken PIM activation, so treat them as highly privileged (live PIM text line 4529)."
+      },
+      {
+        "text": "After a user reauthenticates for one activation there is a 10-minute window across Entra roles, Azure resource roles and PIM for Groups, so another activation inside it does not prompt again (live PIM text line 4533)."
+      },
+      {
+        "text": "Many contexts mean many redirects. Keep a small reusable set (concept-conditional-access-cloud-apps.md line 262)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-pim-for-roles-and-groups",
+    "knowledge/overview-entra-conditional-access-building-blocks",
+    "knowledge/overview-entra-authentication-strengths-and-phishing-resistant-mfa",
+    "knowledge/overview-defender-cloud-apps-access-policies-vs-session-policies"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/concept-conditional-access-cloud-apps.md",
+      "lines": "246-286",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-conditional-access-cloud-apps",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-for-cloud-apps/session-policy-aad.md",
+      "lines": "185-208",
+      "url": "https://learn.microsoft.com/defender-cloud-apps/session-policy-aad",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-exam-gaps-part2-2026-12-09",
+      "path": "plain-live-text-exam-gaps-part2-2026-12-09.md",
+      "lines": "4494-4542",
+      "url": "https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-how-to-change-default-settings",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Write SC-300 records from PC captures thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

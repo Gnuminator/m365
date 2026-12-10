@@ -1,0 +1,208 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-defender-macos-and-linux-requirements-deployment-and-proxy-differences",
+  "kind": "overview",
+  "title": "Defender for Endpoint on macOS and Linux: requirements, deployment methods and the traps",
+  "services": [
+    "defender-endpoint"
+  ],
+  "claim": "Defender for Endpoint runs on macOS (Intel and Apple Silicon) and on Linux servers and, since desktop support went GA, Linux desktops, reporting to the same Defender portal. On macOS it needs two approved system extensions, Full Disk Access and an onboarding package, usually pushed with Intune, JAMF or another MDM. On Linux the recommended way is the Defender Deployment Tool, with other options for config tools, golden images and Defender for Cloud. Both need a Defender for Endpoint licence (on Linux, servers use the server licensing and desktops need Defender for Endpoint Plan 2, per the live page). Proxies differ: macOS accepts PAC, WPAD or static; Linux accepts static or transparent only. Neither supports authenticated proxies or SSL inspection. Controlled folder access is not available on either.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. The supported macOS releases and Linux distribution tables change often, so treat the lists as history and check the live page before quoting them. The Linux install pages, the macOS JAMF and manual pages and the update pages were not read; those details come only from linked records. The live Linux prerequisites page says desktop Linux is generally available from Defender version 101.26102.0001 (the older sentence that it was servers only is history); the frozen Linux overview text that says server workloads was not re-read live, so treat it as unconfirmed. Our reading: pilot advice marked [Advice, not in source] is ours.",
+  "overview": {
+    "docsDisagree": [
+      "Proxy support differs between the two platforms. macOS allows PAC, WPAD or a static proxy (microsoft-defender-endpoint-mac-prerequisites.md lines 113-117) while Linux says PAC and WPAD are not supported and only static or transparent proxies work (mde-linux-prerequisites.md lines 67-69). Both say authenticated proxies and SSL inspection are not supported. This is a platform difference, not a conflict, but it surprises people who copy one setup to the other.",
+      "mde-linux-prerequisites.md lines 78-86 says to connect through a transparent proxy or manual static proxy, and then a note says transparent proxy configuration is not needed for Defender for Endpoint. [Inference] it means no extra Defender setting is required for a transparent proxy; the page does not spell this out."
+    ],
+    "whatItIs": "Defender for Endpoint also runs on macOS and Linux, with antivirus, EDR, vulnerability management and the same Defender portal for alerts and response (microsoft-defender-endpoint-mac.md lines 28-38; microsoft-defender-endpoint-linux.md lines 26-44). On macOS it uses two Apple system extensions: an Endpoint Security extension for real-time protection and a Network extension for network protection, web content filtering and custom indicators (macOS prerequisites lines 58-63). On Linux the sensor is eBPF based, without kernel modules, and the frozen page describes it as aimed at Linux server workloads (Linux overview lines 26-28); the live page also covers Linux desktops (GA). Updates: macOS through Microsoft AutoUpdate (macOS overview line 85) and Linux through monthly platform updates where each release expires after nine months (Linux overview line 111). Windows-only features such as controlled folder access are not available on them (controlled-folder-access-overview.md lines 80-81).",
+    "whenToUse": [
+      "You manage Mac laptops with Intune and need Defender protection and EDR on them: deploy through Intune with the profiles listed in the Intune deployment page (mac-install-with-intune.md lines 34-52).",
+      "You run Linux servers on premises or in the cloud: use the Defender Deployment Tool from the Defender portal, which the Linux prerequisites page recommends (mde-linux-prerequisites.md lines 162-166).",
+      "Linux servers already covered by Defender for Cloud: the Linux overview lists Defender for Cloud deployment as an automatic onboarding option (Linux overview line 97)."
+    ],
+    "alternatives": [
+      {
+        "name": "Other MDM or JAMF for macOS",
+        "useWhen": "You do not use Intune. The prerequisites page lists JAMF, other MDM and manual deployment (macOS prerequisites lines 67-72)."
+      },
+      {
+        "name": "Security Settings Management",
+        "useWhen": "You want to manage Defender policy for Macs or Linux from the Defender portal without full Intune enrollment (macOS overview line 84; Linux overview line 110)."
+      },
+      {
+        "name": "Config tools for Linux",
+        "useWhen": "You already use Ansible, Chef, Puppet or SaltStack, or build golden images (mde-linux-prerequisites.md lines 166-174)."
+      }
+    ],
+    "steps": [
+      "macOS: check the OS is one of the three most recent major macOS releases (the live page, ms.date 2026-09-19, lists macOS 27 Golden Gate, 26 Tahoe and 15 Sequoia; History: before the live check on 2026-12-09 this record listed 26 Tahoe, 15.0.1 Sequoia and 14 Sonoma from the frozen copy, macOS prerequisites lines 41-51), x64 or ARM64, with 1 GB free disk. Beta macOS releases are not supported, and new major releases are supported from the day Apple makes them generally available. This list ages fast, so check the live page.",
+      "macOS in Intune: create the profiles (approve the two system extensions, network filter, Full Disk Access, background services, notifications, accessibility, Bluetooth, AutoUpdate), then the Defender settings, then publish the app and deploy the onboarding package (mac-install-with-intune.md lines 34-52, 353-360 and 472-530).",
+      "macOS: verify connectivity with mdatp connectivity test (macOS prerequisites lines 154-158). The Intune page has verification steps for antivirus and EDR detections at lines 579-587, not read in detail.",
+      "Linux: check the distribution against the supported table, at least 1 CPU core, 1 GB RAM and 2 GB disk, systemd, and that no other Fanotify based security tool is running (mde-linux-prerequisites.md lines 38-48 and 92-130).",
+      "Linux: deploy with the Defender Deployment Tool (recommended) or the installer script, a config tool, a golden image or manually (mde-linux-prerequisites.md lines 160-176).",
+      "Linux: if the server needs to run next to another Fanotify based product, set the antivirus enforcement level to passive (mde-linux-prerequisites.md lines 126-129).",
+      "Both: confirm the device appears in the Defender portal. [Advice, not in source] Do this on a pilot group before a fleet rollout."
+    ],
+    "prerequisites": [
+      "macOS licence: a Defender for Endpoint subscription; the live page says the available features depend on the subscription, that a user licence covers up to five client or mobile devices assigned to the user, and that servers need server licensing, and it sends you to the Defender licensing guidance for current entitlements. It no longer lists the individual offers in the text read (History: before the live check on 2026-12-09 this record listed Microsoft 365 E5, Defender Suite, Microsoft 365 Business Premium, Defender for Endpoint P2 or P1 from macOS prerequisites lines 94-107; those offers are unconfirmed on the live page).",
+      "Linux licence: server licences are required for servers: Defender for Servers Plan 1 or 2, Defender for Endpoint for servers, or Defender for Business servers (mde-linux-prerequisites.md lines 26-30). The live page adds that desktops need Defender for Endpoint P2 (also in Microsoft 365 E5 and E7), and that Linux desktops are generally available from Defender version 101.26102.0001, with the same distributions as servers; a device is classed as a server unless workstation signals are found, and devices auto provisioned through Defender for Servers are classed as servers (live page, License requirements and Supported Linux distributions).",
+      "Network: devices must reach the Defender for Endpoint cloud service (macOS prerequisites lines 109-111; mde-linux-prerequisites.md lines 61-65). Authenticated proxies and SSL interception are not supported on either (macOS prerequisites lines 121-123; mde-linux-prerequisites.md lines 67-72).",
+      "Administrator rights on the device for manual installs (macOS prerequisites line 35; mde-linux-prerequisites.md line 157). Keep macOS System Integrity Protection on (macOS prerequisites lines 53-54)."
+    ],
+    "pitfalls": [
+      {
+        "text": "On macOS, both system extensions (epsext and netext) should be preapproved by an MDM profile, otherwise macOS prompts the user at manual install (macOS prerequisites line 65).",
+        "record": "knowledge/macos-intune-step-1-allow-two-system-extensions-epsext-netext-team-ubf8t346g9"
+      },
+      {
+        "text": "Only one network filter profile may exist or connectivity breaks. Detail from the linked record; Step 2 of the Intune page was only skimmed.",
+        "record": "knowledge/macos-intune-step-2-only-one-network-filter-profile-or-connectivity-breaks"
+      },
+      {
+        "text": "Full Disk Access has to be granted through MDM and then does not show in System Settings. Detail from the linked record.",
+        "record": "knowledge/macos-intune-step-3-full-disk-access-via-mdm-not-shown-in-system-settings"
+      },
+      {
+        "text": "Use the Defender portal or an Intune custom profile for Defender settings, not both (mac-install-with-intune.md lines 353-360).",
+        "record": "knowledge/macos-intune-step-9-use-defender-portal-or-intune-custom-profile-not-both"
+      },
+      {
+        "text": "A Mac showing no license found after install: the linked record says the troubleshooting table gives the onboarding package steps 13 and 14 as the cause and fix (mac-install-with-intune.md lines 472-530). Detail from the linked record.",
+        "record": "knowledge/macos-intune-onboarding-package-has-licence-no-license-found-means-steps-13-14"
+      },
+      {
+        "text": "On Linux the default antivirus enforcement is passive, so a fresh install may not block anything until real-time mode is set. The linked record says it is Not yet known whether this holds on every distribution and install path. Detail from the linked record; the Linux settings page was not read for this record.",
+        "record": "knowledge/linux-prefs-enforcement-level-default-passive-four-values-audit-is-preview"
+      },
+      {
+        "text": "Servers onboarded through Defender for Cloud start with Defender Antivirus in passive mode. Detail from the linked record.",
+        "record": "knowledge/mde-linux-via-defender-for-cloud-starts-with-defender-antivirus-in-passive-mode"
+      },
+      {
+        "text": "Other Fanotify based security software on the same Linux host is not supported and can hang the system; the page's workaround is passive mode (mde-linux-prerequisites.md lines 126-130)."
+      },
+      {
+        "text": "HISTORY: before the live check on 2026-12-09 the frozen page said support for Amazon Linux 2 on ARM64 was to end on 31 October 2026, last supported version 101.25122.0004 (mde-linux-prerequisites.md lines 110-115). The live page now says support for Amazon Linux 2 on ARM64 has been deprecated on 31 October 2026 and advises migrating to a supported distribution; AMD64 and x86_64 are not affected."
+      }
+    ],
+    "asOf": {
+      "sourceSnapshot": "2026-09-08 (frozen defender-docs fork commit 3d56088, pin defender-docs-3d560885; copy read 2026-12-09)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (the live macOS overview, macOS prerequisites, Intune macOS deployment and Linux prerequisites pages read in the batch 4 capture, ms.dates 2026-09-19 and 2026-09-22; the Linux overview page and the controlled folder access page were not re-read; not a read of every line). Real changes made: supported macOS releases, macOS licensing wording, Linux desktop support and the Amazon Linux 2 ARM64 date (each with History). The Intune steps 1 to 14 are unchanged. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    }
+  },
+  "related": [
+    "knowledge/macos-intune-step-1-allow-two-system-extensions-epsext-netext-team-ubf8t346g9",
+    "knowledge/macos-intune-step-2-only-one-network-filter-profile-or-connectivity-breaks",
+    "knowledge/macos-intune-step-3-full-disk-access-via-mdm-not-shown-in-system-settings",
+    "knowledge/macos-intune-step-9-use-defender-portal-or-intune-custom-profile-not-both",
+    "knowledge/macos-intune-onboarding-package-has-licence-no-license-found-means-steps-13-14",
+    "knowledge/linux-prefs-enforcement-level-default-passive-four-values-audit-is-preview",
+    "knowledge/mde-linux-via-defender-for-cloud-starts-with-defender-antivirus-in-passive-mode",
+    "knowledge/overview-defender-mde-onboarding-options-which-method-to-use",
+    "knowledge/overview-defender-mde-plan-1-vs-plan-2-vs-defender-for-business-which-licence",
+    "knowledge/overview-intune-macos-apps-dmg-pkg-lob-and-defender-edge",
+    "knowledge/overview-intune-defender-security-settings-management-for-devices-not-enrolled"
+  ],
+  "sources": [
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/microsoft-defender-endpoint-mac.md",
+      "lines": "24-106",
+      "url": "https://learn.microsoft.com/defender-endpoint/microsoft-defender-endpoint-mac",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/microsoft-defender-endpoint-mac-prerequisites.md",
+      "lines": "24-158",
+      "url": "https://learn.microsoft.com/defender-endpoint/microsoft-defender-endpoint-mac-prerequisites",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/mac-install-with-intune.md",
+      "lines": "34-52",
+      "url": "https://learn.microsoft.com/defender-endpoint/mac-install-with-intune",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/mac-install-with-intune.md",
+      "lines": "353-360",
+      "url": "https://learn.microsoft.com/defender-endpoint/mac-install-with-intune",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/mac-install-with-intune.md",
+      "lines": "472-587",
+      "url": "https://learn.microsoft.com/defender-endpoint/mac-install-with-intune",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/microsoft-defender-endpoint-linux.md",
+      "lines": "24-112",
+      "url": "https://learn.microsoft.com/defender-endpoint/microsoft-defender-endpoint-linux",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/mde-linux-prerequisites.md",
+      "lines": "24-197",
+      "url": "https://learn.microsoft.com/defender-endpoint/mde-linux-prerequisites",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-batch4-part1-2026-12-09",
+      "path": "plain-live-text-batch4-part1-2026-12-09.md",
+      "lines": "2340-2428",
+      "url": "https://learn.microsoft.com/defender-endpoint/microsoft-defender-endpoint-mac",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-batch4-part1-2026-12-09",
+      "path": "plain-live-text-batch4-part1-2026-12-09.md",
+      "lines": "2429-2531",
+      "url": "https://learn.microsoft.com/defender-endpoint/microsoft-defender-endpoint-mac-prerequisites",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-batch4-part1-2026-12-09",
+      "path": "plain-live-text-batch4-part1-2026-12-09.md",
+      "lines": "2532-2813",
+      "url": "https://learn.microsoft.com/defender-endpoint/mac-install-with-intune",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-batch4-part1-2026-12-09",
+      "path": "plain-live-text-batch4-part1-2026-12-09.md",
+      "lines": "2814-3014",
+      "url": "https://learn.microsoft.com/defender-endpoint/mde-linux-prerequisites",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/controlled-folder-access-overview.md",
+      "lines": "80-81",
+      "url": "https://learn.microsoft.com/defender-endpoint/controlled-folder-access-overview",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Defender overview batch 4 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

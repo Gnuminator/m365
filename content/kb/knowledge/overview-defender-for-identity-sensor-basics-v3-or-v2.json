@@ -1,0 +1,260 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-defender-for-identity-sensor-basics-v3-or-v2",
+  "kind": "overview",
+  "title": "Defender for Identity sensor basics: which sensor to deploy and where",
+  "services": [
+    "defender"
+  ],
+  "claim": "Defender for Identity watches identity activity in on-premises Active Directory (and other identity systems) using sensors on your identity servers plus a cloud service managed in the Defender portal. There are two sensor generations. On the live page (checked 2026-12-09) sensor v3.x is the recommended sensor for any supported server type (domain controllers, and AD FS, AD CS and Microsoft Entra Connect servers) that runs Windows Server 2019 or later with the September 2026 or later cumulative update (sensor version 3.0.10 or later). Sensor v2.x is for servers on Windows Server 2016 or earlier. Both can run in the same workspace. v3.x on AD FS, AD CS and Entra Connect servers that are not domain controllers is in preview (live activation page), and migration from v2.x to v3.x is for domain controllers only. VPN integration and syslog notifications work only with v2.x. History: before the live check, our frozen copy (Sep 2026) said v3.x needed the July 2026 update and was for domain controllers, with AD FS, AD CS and Entra Connect servers that are not domain controllers on v2.x. The live page has replaced that.",
+  "caveat": "Based on a frozen docs copy (Sep 2026, merge commit dated 2026-09-08), not tested in a tenant. The v3.x sensor and its requirements are new and moving fast: the frozen copy said July 2026 update and sensor 3.0.8, the live pages (checked 2026-12-09) say September 2026 update and sensor 3.0.10, so check the live pages before deploying. Not yet known: whether the standalone sensor is still a recommended option. It was in the frozen docs table of contents and the live deployment table does not offer it as a choice (not re-read live: the standalone prerequisites page changed only in date). Not yet known: whether the live deployment page still describes v3.x on AD FS, AD CS and Entra Connect servers as preview (only the activation page says preview, ms.date 2026-11-17). Our reading: the advice marked [Advice, not in source] is ours.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-08 (frozen defender-docs fork commit 3d56088, pin defender-docs-3d560885; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed, then verbatim live text read, clipped in places, for the deploy, deploy-sensor-v3, migrate-to-sensor-v3 and activate-sensor pages; the v2.x prerequisites, sensor settings, standalone and notifications pages were compared by sentence only): the sensor selection table, the update condition (July became September 2026, sensor 3.0.10) and the support for AD FS, AD CS and Entra Connect servers changed and are fixed below. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Licences: the v3.x deployment page (deploy-sensor-v3.md lines 52-59) lists four licence options. The v2.x prerequisites page pulls in a shared licence list (prerequisites-sensor-version-2.md lines 22-28, includes/licenses.md lines 8-14) with a fifth option, a standalone Defender for Identity licence. The pages do not say whether that fifth option also applies to v3.x. This record does not decide."
+    ],
+    "whatItIs": "A Defender for Identity sensor is a small agent that runs on your identity infrastructure, captures and parses relevant network traffic and Windows events locally, and sends only the signals needed to the cloud service. The cloud service analyses them with behavioural analytics, threat intelligence and known attack patterns, and feeds alerts and incidents into the Defender portal, where they are correlated with endpoint, email and cloud data. Sensors cover domain controllers (including read-only domain controllers) and, for AD FS, AD CS and Microsoft Entra Connect servers that are not domain controllers, a sensor on those servers. API connectors bring in other identity systems such as Okta.",
+    "whenToUse": [
+      "You run on-premises Active Directory and want detections for reconnaissance, compromised credentials, lateral movement and domain dominance (for example Golden Ticket and DCShadow).",
+      "You want identity posture assessments through Microsoft Secure Score and lateral movement path analysis.",
+      "You want identity alerts to appear in the same incidents as endpoint and email alerts in the Defender portal."
+    ],
+    "alternatives": [
+      {
+        "name": "Sensor v3.x",
+        "useWhen": "The server (domain controller, or AD FS, AD CS or Entra Connect server) runs Windows Server 2019 or later with the September 2026 or later cumulative update. It can be onboarded through Defender for Endpoint, or through the v3.x onboarding package without a full Defender for Endpoint deployment. On servers that are not domain controllers, v3.x is in preview per the activation page. You do not need VPN integration or syslog notifications. History: before 2026-12-09 our copy said v3.x was for domain controllers with the July 2026 update and always needed Defender for Endpoint."
+      },
+      {
+        "name": "Sensor v2.x",
+        "useWhen": "The server runs Windows Server 2016 or earlier, or you need VPN integration or syslog notifications on a domain controller. History: before 2026-12-09 our copy also sent every AD FS, AD CS and Entra Connect server that is not a domain controller to v2.x; the live table does not do that any more."
+      },
+      {
+        "name": "Standalone sensor",
+        "useWhen": "Earlier docs copy (Sep 2026), not confirmed live: a standalone sensor on a dedicated server that monitors domain controller traffic through port mirroring. The standalone prerequisites page (live ms.date changed 2023-11-26 to 2026-11-11, not read) then recommended the regular sensor for full coverage because standalone sensors do not collect ETW log entries."
+      }
+    ],
+    "steps": [
+      "Pick the sensor version per server with the table on the deployment page: any supported server type on Windows Server 2019 or later with the September 2026 or later update gets v3.x, and Windows Server 2016 or earlier gets v2.x. (The live table, checked 2026-12-09, no longer splits by domain controller or not. Before that our copy sent AD FS, AD CS and Entra Connect servers that are not domain controllers to v2.x.)",
+      "Check licences and roles: one of the listed Microsoft 365 or EMS E5 style licences, a Microsoft Entra tenant, and the Security Administrator role or the Unified RBAC permissions System settings (read and manage) and Security settings (all permissions).",
+      "For v3.x, check that Defender for Endpoint is onboarded on the server (or that you use the v3.x onboarding package, see the next step), there is no v2.x sensor on it, the OS and update level are met, and the server can reach the same URLs as Defender for Endpoint. Run the Test-MdiReadiness.ps1 script to check prerequisites.",
+      "Activate v3.x in the Defender portal on the Sensor management tab of the On-premises page (the frozen copy said System, Settings, Identities, Activation: not re-checked): select the eligible server and select Activate. For a server without Defender for Endpoint deployment, download the onboarding package on that tab instead; the live page says it runs the Windows Sense platform in restricted identity-only mode, needs no full Defender for Endpoint licence, but still needs connectivity to Defender for Endpoint cloud services. Automatic activation for eligible servers onboarded to Defender for Endpoint (domain controllers, AD FS, AD CS, Entra Connect, Windows Server 2019 or later) is the Automatic sensor v3.x activation toggle on the Advanced features page. Earlier copy, unconfirmed live: the first activation can take up to an hour to show as Running, later ones about five minutes, and no restart is needed.",
+      "Turn on automatic Windows event auditing (recommended for v3.x). RPC auditing is automatic from sensor version 3.0.8. The live page says to install the September 2026 or later Windows Server cumulative update before you install or upgrade to sensor 3.0.10 or later.",
+      "In Manage action accounts, select Automatically use the sensor's local system account if any sensor is v3.x.",
+      "For v2.x, follow the v2.x path: prerequisites, capacity planning, connectivity, install, configure the sensor, Windows event auditing, Directory Service accounts, and the AD FS, AD CS or Entra Connect step if it applies.",
+      "To move an existing v2.x domain controller to v3.x, the existing v2.x sensor must be version 2.254.19112.470 or later (migrate-to-sensor-v3.md line 29), then use the Migrate action on the Sensors page for servers marked Ready for migration. The live page (2026-12-09) says migration still needs Defender for Endpoint and is supported only for domain controllers (including domain controllers that also run AD FS, AD CS or Entra Connect), on Windows Server 2019 or later with the September 2026 or later update. The docs say it typically takes up to 20 minutes and the v2.x sensor keeps running until v3.x is ready.",
+      "[Advice, not in source] Start with one or two domain controllers, confirm the sensor shows as running and health issues are clear, then roll out to the rest."
+    ],
+    "prerequisites": [
+      "A licence listed on the deployment page (Enterprise Mobility + Security E5 or A5, Microsoft 365 E5, A5 or G5, Microsoft 365 E5, A5, G5 or F5 Security, or Microsoft 365 F5 Security + Compliance; both F5 licences need Microsoft 365 F1 or F3 or Office 365 F3 plus Enterprise Mobility + Security E3).",
+      "A Microsoft Entra ID tenant and the Security Administrator role or the Unified RBAC permissions named above.",
+      "For v3.x (live page, 2026-12-09): Defender for Endpoint onboarded on the server (Defender Antivirus can be active or passive), or for eligible servers the v3.x onboarding package instead; Windows Server 2019 or later; and the September 2026 or later cumulative update (sensor 3.0.10 or later). The page lists KB5122876 for Windows Server 2019, KB5122882 for 2022 and KB5122871 for 2025. History: the frozen copy said July 2026.",
+      "For v2.x: roughly two cores, 6 GB RAM and 6 GB disk (10 GB recommended) beyond what the domain controller already uses, outbound HTTPS to the workspace sensor API address, and a maintenance window because a restart can be needed. The page recommends at least one Directory Service account.",
+      "Time on servers with sensors synchronised to within five minutes of each other, and the High Performance power option as recommended."
+    ],
+    "pitfalls": [
+      {
+        "text": "Sensor v3.x needs Windows Server 2019 or later with the September 2026 or later cumulative update (history: July 2026 before the live check on 2026-12-09), and Defender for Endpoint onboarded on the same server unless you use the v3.x onboarding package. It does not support VPN integration or syslog notifications and has limits with Azure ExpressRoute. The linked record was updated to the same wording on 2026-12-09.",
+        "record": "knowledge/mdi-sensor-v3-needs-defender-for-endpoint-server-2019-and-the-july-2026-update"
+      },
+      {
+        "text": "Sensor v3.x on AD FS, AD CS and Entra Connect servers that are not domain controllers is in preview (live activation page, 2026-12-09). Two parts of the older record are unconfirmed on the live pages we read: 'supports only manual activation' (the live page says automatic activation also covers these servers when they are onboarded to Defender for Endpoint) and 'needs at least one v3.x sensor on a domain controller' (not seen in the live text we read). Treat both as unconfirmed until the live prerequisites are read in full.",
+        "record": "knowledge/mdi-sensor-v3-on-adfs-adcs-entra-connect-is-preview-and-needs-a-dc-sensor"
+      },
+      {
+        "text": "Sensor v3.x uses only the local system account. In a workspace that still has a DSA or gMSA for v2.x sensors, the credentials are checked on all sensors, so a failure shows the health alert on v3.x sensors too. Select the local system account option for all sensors.",
+        "record": "knowledge/mdi-sensor-v3-uses-localsystem-only-and-health-alerts-linger-in-mixed-workspaces"
+      },
+      {
+        "text": "Sensor v3.x limits itself to 30 percent CPU and 1.5 GB memory, and throttles or restarts if it hits the limits. Virtual machines need all memory allocated.",
+        "record": "knowledge/mdi-sensor-v3-resource-caps-cpu-30-percent-memory-1-5-gb"
+      },
+      {
+        "text": "Migration from v2.x to v3.x is only for domain controllers that run a v2.x sensor of version 2.254.19112.470 or later, Windows Server 2019 or later with the September 2026 or later update (history: July 2026 before 2026-12-09), and have Defender for Endpoint. Servers that are not domain controllers cannot be migrated yet (the live page says migration is currently supported only for domain controllers, including those that also run AD FS, AD CS or Entra Connect).",
+        "record": "knowledge/mdi-v2-to-v3-migration-eligibility-needs-dc-server-2019-july-2026-update-and-mde"
+      },
+      {
+        "text": "Sensor v3.x updates through Windows Update and has no delayed update option. The delayed update ring (72 hours later) exists only for v2.x.",
+        "record": "knowledge/mdi-sensor-v3-updates-through-windows-update-and-delayed-ring-is-v2-only"
+      },
+      {
+        "text": "RPC auditing is turned on automatically for sensor 3.0.8 and later. The manual tag is no longer needed, and an existing tag can stay.",
+        "record": "knowledge/mdi-v3-rpc-auditing-is-automatic-from-sensor-3-0-8"
+      },
+      {
+        "text": "VPN integration is supported only with sensor v2.x and not in FIPS environments.",
+        "record": "knowledge/mdi-vpn-integration-is-v2-only-radius-accounting-udp-1813-not-with-fips"
+      },
+      {
+        "text": "Defender for Identity notifications (email and syslog) are marked as supported only by sensor v2.x on the notifications page.",
+        "record": "knowledge/mdi-notifications-are-v2-only-health-mail-only-and-one-syslog-endpoint"
+      },
+      {
+        "text": "Licence lists differ between the v3.x and v2.x pages (see docsDisagree). F5 licences need a base licence.",
+        "record": "knowledge/mdi-sensor-licence-needs-an-e5-class-licence-and-f5-needs-a-base"
+      },
+      {
+        "text": "For v2.x, sensors on Windows Server 2012 and 2012 R2 still report and update after end of support but some features might not work. The shared requirements text (includes/server-requirements.md line 11) says Windows Server 2019 needs KB4487044 or newer, and lists Windows Server 2016, 2019, 2022 and 2025 as installable for sensors, while the live deployment table (2026-12-09) sends Windows Server 2016 or earlier servers to v2.x. The pages do not say what a 2019 or later server without the September 2026 update should run (frozen copy: July 2026 update); prerequisites-sensor-version-2.md lines 17-20 only recommend v3.x for 2019 and later. The sensor needs outbound HTTPS 443 to the workspace sensor API address, and SSL inspection is not supported on the proxy option.",
+        "record": "knowledge/mdi-sensor-v2-os-support-ports-and-legacy-server-2012"
+      },
+      {
+        "text": "A standalone sensor is shown as a sensor type, but it monitors domain controller traffic via port mirroring and does not collect ETW entries, so some detections are missing.",
+        "record": "knowledge/mdi-sensor-types-and-standalone-sensor-monitor-port-mirrored-dc-traffic"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/mdi-sensor-v3-needs-defender-for-endpoint-server-2019-and-the-july-2026-update",
+    "knowledge/mdi-sensor-v3-on-adfs-adcs-entra-connect-is-preview-and-needs-a-dc-sensor",
+    "knowledge/mdi-sensor-v3-uses-localsystem-only-and-health-alerts-linger-in-mixed-workspaces",
+    "knowledge/mdi-sensor-v3-resource-caps-cpu-30-percent-memory-1-5-gb",
+    "knowledge/mdi-v2-to-v3-migration-eligibility-needs-dc-server-2019-july-2026-update-and-mde",
+    "knowledge/mdi-sensor-v3-updates-through-windows-update-and-delayed-ring-is-v2-only",
+    "knowledge/mdi-v3-rpc-auditing-is-automatic-from-sensor-3-0-8",
+    "knowledge/mdi-vpn-integration-is-v2-only-radius-accounting-udp-1813-not-with-fips",
+    "knowledge/mdi-notifications-are-v2-only-health-mail-only-and-one-syslog-endpoint",
+    "knowledge/mdi-sensor-licence-needs-an-e5-class-licence-and-f5-needs-a-base",
+    "knowledge/mdi-sensor-v2-os-support-ports-and-legacy-server-2012",
+    "knowledge/mdi-sensor-types-and-standalone-sensor-monitor-port-mirrored-dc-traffic"
+  ],
+  "sources": [
+    {
+      "pin": "live-plain-entra-defender-2026-12-09",
+      "path": "plain-live-text-entra-defender-2026-12-09.md",
+      "lines": "39-79",
+      "url": "https://learn.microsoft.com/defender-for-identity/deploy/deploy-defender-identity",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-entra-defender-2026-12-09",
+      "path": "plain-live-text-entra-defender-2026-12-09.md",
+      "lines": "80-131",
+      "url": "https://learn.microsoft.com/defender-for-identity/deploy/deploy-sensor-v3",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-entra-defender-2026-12-09",
+      "path": "plain-live-text-entra-defender-2026-12-09.md",
+      "lines": "132-172",
+      "url": "https://learn.microsoft.com/defender-for-identity/deploy/migrate-to-sensor-v3",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-entra-defender-2026-12-09",
+      "path": "plain-live-text-entra-defender-2026-12-09.md",
+      "lines": "173-209",
+      "url": "https://learn.microsoft.com/defender-for-identity/deploy/activate-sensor",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-for-identity/what-is.md",
+      "lines": "14-99",
+      "url": "https://learn.microsoft.com/defender-for-identity/what-is",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-for-identity/deploy/deploy-defender-identity.md",
+      "lines": "15-70",
+      "url": "https://learn.microsoft.com/defender-for-identity/deploy/deploy-defender-identity",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-for-identity/deploy/deploy-sensor-v3.md",
+      "lines": "19-148",
+      "url": "https://learn.microsoft.com/defender-for-identity/deploy/deploy-sensor-v3",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-for-identity/deploy/activate-sensor.md",
+      "lines": "13-87",
+      "url": "https://learn.microsoft.com/defender-for-identity/deploy/activate-sensor",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-for-identity/deploy/prerequisites-sensor-version-2.md",
+      "lines": "11-71",
+      "url": "https://learn.microsoft.com/defender-for-identity/deploy/prerequisites-sensor-version-2",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-for-identity/includes/licenses.md",
+      "lines": "8-14",
+      "url": "https://learn.microsoft.com/defender-for-identity/deploy/prerequisites-sensor-version-2",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-for-identity/includes/server-requirements.md",
+      "lines": "8-19",
+      "url": "https://learn.microsoft.com/defender-for-identity/deploy/prerequisites-sensor-version-2",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-for-identity/deploy/migrate-to-sensor-v3.md",
+      "lines": "17-57",
+      "url": "https://learn.microsoft.com/defender-for-identity/deploy/migrate-to-sensor-v3",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-for-identity/sensor-settings.md",
+      "lines": "56-90",
+      "url": "https://learn.microsoft.com/defender-for-identity/sensor-settings",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-for-identity/sensor-settings.md",
+      "lines": "136-164",
+      "url": "https://learn.microsoft.com/defender-for-identity/sensor-settings",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-for-identity/deploy/prerequisites-standalone.md",
+      "lines": "16-27",
+      "url": "https://learn.microsoft.com/defender-for-identity/deploy/prerequisites-standalone",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-for-identity/vpn-integration.md",
+      "lines": "14-20",
+      "url": "https://learn.microsoft.com/defender-for-identity/vpn-integration",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-for-identity/notifications.md",
+      "lines": "14-17",
+      "url": "https://learn.microsoft.com/defender-for-identity/notifications",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Defender overview batch 1 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

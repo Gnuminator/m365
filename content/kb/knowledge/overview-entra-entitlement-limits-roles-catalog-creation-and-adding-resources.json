@@ -1,0 +1,142 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-entitlement-limits-roles-catalog-creation-and-adding-resources",
+  "kind": "overview",
+  "title": "Entitlement management: service limits, roles, who creates catalogs and who can add which resources",
+  "services": [
+    "entra"
+  ],
+  "claim": "Entitlement management has fixed default limits per tenant (for example 20,000 access packages, 7,500 catalogs, 2,500 connected organizations, 25,000 policies, 300,000 assignments, 200,000 requests in three months) and per policy (1,000 connected organizations, 500 users and groups, 15,000 assignments from one automatic assignment policy); Microsoft Support can raise them. An administrator (Identity Governance Administrator at least) or a Catalog creator can create a catalog; the person who creates it becomes its first catalog owner and can add more owners (users, groups or application service principals). A Catalog creator cannot see or manage catalogs they do not own and cannot add resources they do not own. To add a group, app or SharePoint site to a catalog a non-Global Administrator needs both the Catalog owner role on that catalog and the rights to act on the resource. Adding a Microsoft Entra role to a catalog needs Global Administrator or Privileged Role Administrator with Catalog Owner permissions, even for an app with EntitlementManagement.RW.All (the spelling the roles page uses).",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0), not tested in a tenant. Page dates in the copy: service limits 12/10/2024, roles page 06/27/2025, catalog create 07/15/2024, delegate page 02/20/2024. The Entra role capability is labelled preview and the roles page says it is changing (see docsDisagree). The pages were read in plain text on 2026-12-10 (see liveCheck); the limits numbers match the frozen copy.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "frozen entra-docs copy (pin entra-docs-670712f0), copy read 2026-12-09",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Done 2026-12-10 on the owner's PC (plain text read of four full pages, plain-live-text-livecheck-fixes-2026-12-10-20261210T134915-7190.md lines 523 to 1222): service limits (live ms.date 2025-10-31), entitlement management roles (2026-01-28), delegate page (2025-11-20) and catalog create (2026-04-14). Matches this record: every tenant and per policy limit number, Limits can be increased through Microsoft Support, the role names and the Catalog creator role definition ID, the required roles table (Groups Administrator and Intune Administrator add security and Microsoft 365 groups, Exchange Administrator adds Microsoft 365 groups only, SharePoint Administrator adds Microsoft 365 groups and sites, all alongside Catalog owner for groups, Application Administrator plus Catalog owner for apps, Identity Governance Administrator alone adds apps only, plain user only if owner), the User Administrator note, on-premises AD and Exchange distribution groups cannot be catalog resources, and who can add Entra roles to a catalog. The roles page still carries both notes (privileged Entra roles will only be allowed through PIM, and eligibility for high privileged roles can still be set up through access packages), so the docsDisagree stays Not yet known. The 21 role permission matrix rows that the earlier sentence comparison could not see are present live with tick marks; the cell positions did not survive the capture, so no per role claim beyond the role descriptions is made. Lifecycle Workflows rows on the limits page (100 workflows per tenant) disagree with the licensing page (50), see the lifecycle workflows record."
+      }
+    },
+    "docsDisagree": [
+      "Privileged Entra roles in access packages: a note on the roles page says entitlement management will in future only allow access packages to contain Microsoft Entra roles that do not have privileged permissions, and that privileged roles should be managed through Privileged Identity Management (entitlement-management-roles.md lines 21-24). A later note on the same page says that while Privileged Identity Management is recommended for high-privileged roles, you can set up eligibility for those roles through access packages (lines 41-42). [Inference] The first note describes a coming restriction and the second describes the older behaviour, but the page does not say which applies today. Not yet known; check the live page before advising on privileged roles."
+    ],
+    "whatItIs": "The planning facts for entitlement management. Limits (governance-service-limits.md lines 22-33): 20,000 access packages per tenant; 300,000 access package assignments per tenant; 15,000 assignments from one automatic assignment policy; 7,500 catalogs; 2,500 connected organizations; 500 custom extensions; 25,000 policies; 1,000 connected organizations referenced in one policy's 'Users who can request access' definition; 500 combined users and groups explicitly referenced in one policy; 200,000 requests within three months. Limits can be increased by contacting Microsoft Support (line 15). Roles (entitlement-management-delegate.md lines 70-91): tenant-wide Catalog creator (role definition ID ba92d953-d8e0-4e39-a797-0cbedb0a89e8) and Connected Organization Administrator, and per-catalog Catalog owner, Catalog reader, Access package manager and Access package assignment manager. By default Global Administrator and Identity Governance Administrator can manage everything (line 23).",
+    "whenToUse": [
+      "You are sizing a rollout, for example a policy that names many groups or connected organizations: check the per-policy limits of 500 users and groups and 1,000 connected organizations first (governance-service-limits.md lines 31-32).",
+      "You want department managers to run their own access: put them in a group, add the group to the Catalog creator role, and let each create a catalog for the resources they own; they cannot see each other's catalogs (entitlement-management-delegate.md lines 41-53).",
+      "You want a project manager to build packages without owning the catalog: give them Access package manager on the catalog; an Access package assignment manager can only assign and remove users and cannot create or edit packages (entitlement-management-delegate.md lines 83-84)."
+    ],
+    "alternatives": [
+      {
+        "name": "Privileged Identity Management for privileged Entra roles",
+        "useWhen": "A role is marked privileged and needs just-in-time elevation; the roles page recommends it over access packages for such roles (entitlement-management-roles.md lines 21-24 and 41-42)."
+      }
+    ],
+    "steps": [
+      "Create a catalog: ID Governance > Catalogs > New catalog, enter a unique name and description, set Enabled to Yes to make its packages requestable at once, and set Enabled for external users to Yes only if people from connected organizations should request packages in it (entitlement-management-catalog-create.md lines 22-44).",
+      "Add resources: open the catalog, Resources > Add resources, choose Groups and Teams, Applications or SharePoint sites, select them and Add (entitlement-management-catalog-create.md lines 86-108).",
+      "Delegate: add other catalog owners, and assign Access package manager or Access package assignment manager roles on the catalog (entitlement-management-delegate.md lines 51-53 and 77-84)."
+    ],
+    "prerequisites": [
+      "At least Identity Governance Administrator, or a delegated Catalog creator, to create a catalog (entitlement-management-catalog-create.md lines 18-24).",
+      "To add a resource: Global Administrator, or both the Catalog owner role and the right to act on the resource. A security or Microsoft 365 group needs the group members/update and owners/update actions, an app needs the servicePrincipals appRoleAssignedTo/update action, and a SharePoint Online site needs SharePoint Administrator or site administrator rights (entitlement-management-delegate.md lines 127-138).",
+      "To add a Microsoft Entra role to a catalog: Global Administrator or Privileged Role Administrator with Catalog Owner permissions. Once added, Identity Governance Administrators and Access Package Managers can build packages with it, and an application with EntitlementManagement.RW.All cannot add Entra roles unless it also holds one of those two roles with the needed entitlement management permissions (entitlement-management-roles.md lines 48-49)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Groups that originate in on-premises Active Directory cannot be catalog resources because their owner and member attributes cannot be changed in Microsoft Entra ID; Exchange Online distribution groups cannot be added either. Use a cloud-created Microsoft 365 group or Entra security group, or change the source of authority or use group writeback (entitlement-management-catalog-create.md lines 65-71)."
+      },
+      {
+        "text": "A Catalog creator who owns nothing sees nothing: they cannot manage or see catalogs they do not own and cannot add resources they do not own to a catalog; they must be made catalog owner (entitlement-management-delegate.md line 74)."
+      },
+      {
+        "text": "The User Administrator role no longer lets someone create catalogs or manage access packages in a catalog they do not own; the page says to assign Identity Governance Administrator instead. A User Administrator who is a catalog owner can add or remove any group or application in the catalog they own, except a role-assignable group (entitlement-management-catalog-create.md line 24; entitlement-management-delegate.md line 130)."
+      },
+      {
+        "text": "A plain user who is catalog owner can add a group only if they own the group and an app only if they own the app; other combinations such as Groups Administrator plus Catalog owner cover groups, Application Administrator plus Catalog owner covers apps, and Identity Governance Administrator alone adds apps only (entitlement-management-delegate.md lines 142-152)."
+      },
+      {
+        "text": "Enabled for external users only controls self-service requests by external users; administrators can still directly assign external users, which is controlled by the access package policy (entitlement-management-catalog-create.md lines 37-40)."
+      },
+      {
+        "text": "Entitlement management roles do not change tenant-wide admin center access: if Restrict access to Microsoft Entra administration portal is on, a delegated user may first need to be allowed into the admin center (entitlement-management-delegate.md line 123)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-entitlement-management-access-packages",
+    "knowledge/overview-entra-entitlement-approval-connected-orgs-and-terms-of-use",
+    "knowledge/overview-entra-entitlement-request-states-alt-approvers-reprocess-visibility"
+  ],
+  "sources": [
+    {
+      "pin": "live-plain-livecheck-fixes-2026-12-10",
+      "path": "plain-live-text-livecheck-fixes-2026-12-10-20261210T134915-7190.md",
+      "lines": "523-633",
+      "url": "https://learn.microsoft.com/entra/id-governance/entitlement-management-roles",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-livecheck-fixes-2026-12-10",
+      "path": "plain-live-text-livecheck-fixes-2026-12-10-20261210T134915-7190.md",
+      "lines": "635-981",
+      "url": "https://learn.microsoft.com/entra/id-governance/entitlement-management-delegate",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-livecheck-fixes-2026-12-10",
+      "path": "plain-live-text-livecheck-fixes-2026-12-10-20261210T134915-7190.md",
+      "lines": "983-1050",
+      "url": "https://learn.microsoft.com/entra/id-governance/governance-service-limits",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-livecheck-fixes-2026-12-10",
+      "path": "plain-live-text-livecheck-fixes-2026-12-10-20261210T134915-7190.md",
+      "lines": "1052-1222",
+      "url": "https://learn.microsoft.com/entra/id-governance/entitlement-management-catalog-create",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/governance-service-limits.md",
+      "lines": "15-33",
+      "url": "https://learn.microsoft.com/entra/id-governance/governance-service-limits",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/entitlement-management-roles.md",
+      "lines": "21-49",
+      "url": "https://learn.microsoft.com/entra/id-governance/entitlement-management-roles",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/entitlement-management-catalog-create.md",
+      "lines": "18-108",
+      "url": "https://learn.microsoft.com/entra/id-governance/entitlement-management-catalog-create",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/entitlement-management-delegate.md",
+      "lines": "23-152",
+      "url": "https://learn.microsoft.com/entra/id-governance/entitlement-management-delegate",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "SC-300 depth pass thread, part 2 (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

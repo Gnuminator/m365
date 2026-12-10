@@ -1,0 +1,143 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-ca-device-based-grant-controls-compliant-and-hybrid-joined",
+  "kind": "overview",
+  "title": "Conditional Access device grant controls: require compliant device or hybrid joined device",
+  "services": [
+    "entra"
+  ],
+  "claim": "Two Conditional Access grant controls decide access by device state. Require device to be marked as compliant uses the compliance result that Intune (or a non-Microsoft device compliance partner for Windows) sends to Entra ID; the device must be registered in Entra ID, and the control supports Windows 10 and later, iOS, Android, macOS and Linux Ubuntu devices registered in Entra and enrolled in Intune. Require Microsoft Entra hybrid joined device needs devices that are already hybrid joined and supports domain-joined Windows down-level and Windows 10 and later. Neither control works with the device code flow. Edge InPrivate counts as non-compliant and not hybrid joined. Several controls can be combined as require all (the default) or require one. Without an Intune compliance policy the compliant-device policy does not work as intended.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0), not tested in a tenant. Page dates: grant controls 10/06/2026, device compliance policy how-to 03/24/2026, the compliant or hybrid or MFA template page 03/24/2026. Live page not read (liveCheck not done). The Intune compliance policy pages were not read. Not yet known: how long a changed compliance state takes to reach Conditional Access. The coverage map treats this as the exam skill device-enforced restrictions only by Inference; it is the allow or block version of device state, not the app limited-experience control.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "frozen entra-docs copy (pin entra-docs-670712f0), copy read 2026-12-09",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. The live Learn pages were not read; everything here comes from the frozen copy."
+      }
+    },
+    "docsDisagree": [
+      "Authenticator and the compliant-device check: the grant controls page says that when Microsoft Authenticator uses the UserAuthenticationMethod.ReadWrite permission in a delegated context, credential registration is not blocked by Require device to be marked as compliant, and the exception does not apply to application permissions (concept-conditional-access-grant.md line 98). The device compliance how-to says Authenticator access to the UserAuthenticationMethod.Read scope is not blocked, but access to UserAuthenticationMethod.ReadWrite to register credentials does not bypass the compliance check (policy-all-users-device-compliance.md line 55). The two pages conflict on ReadWrite. Not yet known which is current; the grant controls page is dated 10/06/2026 and the how-to 03/24/2026, so the grant controls page is newer, but that is an Inference.",
+      "Supported platforms differ by control: compliant device supports Windows 10+, iOS, Android, macOS and Linux Ubuntu (concept-conditional-access-grant.md line 84), hybrid joined supports only domain-joined Windows down-level and Windows 10+ (concept-conditional-access-grant.md line 110). These are two different lists, not a conflict.",
+      "A device can be marked compliant by Intune for any operating system, but by a non-Microsoft management system only for Windows devices (concept-conditional-access-grant.md line 78), while line 84 says the control supports devices enrolled with Intune. [Inference] Non-Microsoft compliance partners are the exception for Windows."
+    ],
+    "whatItIs": "In a Conditional Access policy an admin can grant or block access; when granting, controls include Require multifactor authentication, Require authentication strength, Require device to be marked as compliant, Require Microsoft Entra hybrid joined device, Require approved client app, Require app protection policy, Require password change and Require identity verification (concept-conditional-access-grant.md lines 33-44). Multiple controls can be combined as require all selected controls (and) or require one of the selected controls (or); the default is all (concept-conditional-access-grant.md lines 46-51). Require device to be marked as compliant: Intune sends compliance information to Entra ID so Conditional Access can grant or block access (concept-conditional-access-grant.md line 76). Devices must be registered in Entra ID before they can be marked compliant (concept-conditional-access-grant.md line 80). Require Microsoft Entra hybrid joined device uses the device identity as part of the policy (concept-conditional-access-grant.md line 104). Compliance can cover, for example, a PIN to unlock, device encryption, a minimum or maximum operating system version and no jailbroken or rooted device (policy-alt-all-users-compliant-hybrid-or-mfa.md lines 12-17). Policy order matters for logs: MFA is validated first, then device state, then terms of use (concept-conditional-access-grant.md lines 264-272).",
+    "whenToUse": [
+      "You manage devices with Intune and want only compliant devices to reach company data: Require device to be marked as compliant (policy-all-users-device-compliance.md lines 12 and 28).",
+      "You have a traditional on-premises domain and Entra hybrid joined Windows devices: Require Microsoft Entra hybrid joined device (concept-conditional-access-grant.md lines 104-111). [Advice, not in source] This suits organisations that want to trust hybrid joined devices without Intune.",
+      "You are not ready to require compliance for everyone: require a compliant or hybrid joined device for administrators, or require compliant device, hybrid joined device or multifactor authentication for all users with Require one of the selected controls (policy-all-users-device-compliance.md lines 14-17; policy-alt-all-users-compliant-hybrid-or-mfa.md lines 44-47)."
+    ],
+    "alternatives": [
+      {
+        "name": "Application enforced restrictions",
+        "useWhen": "You want a limited experience in SharePoint or Exchange on unmanaged devices instead of blocking them (see the app enforced restrictions record)."
+      },
+      {
+        "name": "Require approved client app or app protection policy",
+        "useWhen": "Mobile apps on devices you do not manage; the page says the approved client app grant is retiring in early March 2026 and policies must move to the app protection policy grant (concept-conditional-access-grant.md lines 113-118). The page still says retiring; Not yet known whether the retirement has completed."
+      },
+      {
+        "name": "Require multifactor authentication",
+        "useWhen": "The device cannot give its state, for example the device code flow, where the page tells you to use MFA instead (concept-conditional-access-grant.md line 106)."
+      }
+    ],
+    "steps": [
+      "Create an Intune compliance policy first and have at least one compliant device (policy-all-users-device-compliance.md lines 30-31).",
+      "Sign in to the Microsoft Entra admin center as at least Conditional Access Administrator and browse to Entra ID > Conditional Access > Policies > New policy (policy-all-users-device-compliance.md lines 33-36).",
+      "Include All users and exclude emergency access accounts, and if you use Entra Connect or Cloud Sync also exclude the Directory Synchronization Accounts role (policy-all-users-device-compliance.md lines 37-42).",
+      "Under Target resources include All resources (policy-all-users-device-compliance.md line 43).",
+      "Under Access controls > Grant select Require device to be marked as compliant. For the mixed template, also select Require multifactor authentication and Require Microsoft Entra hybrid joined device and choose Require one of the selected controls (policy-all-users-device-compliance.md lines 44-46; policy-alt-all-users-compliant-hybrid-or-mfa.md lines 44-47).",
+      "Set Enable policy to Report-only, review results, then turn it on (policy-all-users-device-compliance.md lines 47-48)."
+    ],
+    "prerequisites": [
+      "At least the Conditional Access Administrator role (policy-all-users-device-compliance.md line 33).",
+      "For compliance: Intune (or a supported non-Microsoft compliance partner for Windows) with a compliance policy, and devices registered in Entra ID and enrolled (concept-conditional-access-grant.md lines 76-84).",
+      "For hybrid join: devices already Microsoft Entra hybrid joined (policy-alt-all-users-compliant-hybrid-or-mfa.md line 21).",
+      "Microsoft Entra ID P1 for Conditional Access is an Assumption, not stated on these pages."
+    ],
+    "pitfalls": [
+      {
+        "text": "Without a compliance policy in Intune the compliant-device policy does not work as intended; create the compliance policy and have a compliant device before enabling it (policy-all-users-device-compliance.md lines 30-31)."
+      },
+      {
+        "text": "Requiring compliance for All users and All resources does not block Intune enrollment, and does not block Microsoft Authenticator access to the UserAuthenticationMethod.Read scope, so new devices can still enroll (policy-all-users-device-compliance.md lines 52-55)."
+      },
+      {
+        "text": "The device code OAuth flow does not support the managed device grant or a device state condition, because the device authenticating cannot pass its state to the device showing the code; use Require multifactor authentication instead (concept-conditional-access-grant.md line 106)."
+      },
+      {
+        "text": "Microsoft Edge in InPrivate mode on Windows is treated as non-compliant and as not hybrid joined (concept-conditional-access-grant.md lines 85 and 111)."
+      },
+      {
+        "text": "On Windows, iOS, Android, macOS and some non-Microsoft browsers, Entra ID identifies the device with a client certificate created at registration, and users are prompted to choose it the first time they sign in through the browser (concept-conditional-access-grant.md line 92; policy-all-users-device-compliance.md line 59)."
+      },
+      {
+        "text": "If you use Subscription Activation, the page says you may want to exclude the Windows Store for Business app (45a330b1-b1ec-4cc1-9161-9f03992aa49f) from the device compliance policy (policy-all-users-device-compliance.md line 67)."
+      },
+      {
+        "text": "Policies are evaluated in a set order: MFA first, then device state, then terms of use. A user who still needs MFA can show an interrupt and a failure for the later controls in the sign-in log (concept-conditional-access-grant.md lines 264-272)."
+      },
+      {
+        "text": "For B2B guests, you can choose to trust the other organisation's device compliance claims through cross-tenant access inbound trust settings (policy-all-users-device-compliance.md line 63)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-defender-cloud-apps-app-enforced-restrictions-and-session-controls",
+    "knowledge/overview-entra-conditional-access-building-blocks",
+    "knowledge/overview-entra-conditional-access-exclusions-service-accounts-guests-break-glass",
+    "knowledge/overview-entra-device-identity-registered-joined-hybrid",
+    "knowledge/overview-entra-hybrid-join-plan-configure-and-requirements"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/concept-conditional-access-grant.md",
+      "lines": "33-111",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-conditional-access-grant",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/concept-conditional-access-grant.md",
+      "lines": "113-118",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-conditional-access-grant",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/concept-conditional-access-grant.md",
+      "lines": "264-272",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-conditional-access-grant",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/policy-all-users-device-compliance.md",
+      "lines": "12-67",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-all-users-device-compliance",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/policy-alt-all-users-compliant-hybrid-or-mfa.md",
+      "lines": "12-47",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-alt-all-users-compliant-hybrid-or-mfa",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "SC-300 checklist batch 1 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

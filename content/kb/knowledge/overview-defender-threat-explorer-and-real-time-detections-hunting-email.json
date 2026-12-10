@@ -1,0 +1,161 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-defender-threat-explorer-and-real-time-detections-hunting-email",
+  "kind": "overview",
+  "title": "Threat Explorer and Real-time detections: finding and removing malicious email",
+  "services": [
+    "defender-office-365"
+  ],
+  "claim": "Threat Explorer (Explorer, Plan 2) and Real-time detections (Plan 1) are the Defender for Office 365 tools to see what email was detected and what happened to it. Explorer has the same data as Real-time detections plus more views, more filters, saved queries and more actions. Real-time detections show malicious email detections at the time of delivery only, while Explorer also shows post-delivery activity such as ZAP and remediation. Typical jobs: search for a sender or URL, check who got a phish, see click verdicts from Safe Links, then use Take action to move, delete, release or submit messages. Only Plan 2 can start automated investigations or move and delete messages from here.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. The page is very long and only the permissions, views, export limits, Take action wizard and saved queries were read in detail, not every property list or pivot. Mail flow rule and inbound connector sections were not read. Not yet known: whether data retention or limits changed after Sep 2026. Our reading: advice marked [Advice, not in source] is ours.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-08 (frozen defender-docs fork commit 3d56088, pin defender-docs-3d560885; copy read 2026-12-09)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (the live text of the about page, ms.date 2025-09-08 unchanged, and the threat hunting page (2026-07-03) and email security page (2026-07-17) were read in the batch 3 capture for permissions, views, date range, export limit, Take action limits, saved queries, Top clicks and the submit as clean path; not a read of every property list or pivot): the 3 unmatched sentences were reworded text with the same meaning. One detail added from the live page: Entra roles (see prerequisites). See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Menu name: threat-explorer-real-time-detections-about.md line 29 and line 152 place the tools under Email and collaboration, while threat-explorer-email-security.md lines 58-59 say Email and Security > Explorer. Both give the same direct URLs (threatexplorerv3 and realtimereportsv3), so the URL is the safe way to open them.",
+      "Who can move and delete: about page lines 63-67 list Security Administrator and Organization Management role groups as full access, but also say the Search and Purge role (assigned by default only to Data Investigator and Organization Management) is needed to move or delete, and Preview role for previews, so full access in the first sentence does not include all actions."
+    ],
+    "whatItIs": "Explorer (also Threat Explorer) is in Defender for Office 365 Plan 2 at security.microsoft.com/threatexplorerv3; Real-time detections is in Plan 1 at security.microsoft.com/realtimereportsv3 (threat-explorer-real-time-detections-about.md lines 27-37). Explorer contains the same information as Real-time detections plus more views, more property filtering options including saved queries, and more actions (lines 39-43). Views: All email (Explorer only, default; inbound, outbound and intra-org mail including clean mail), Malware (default in Real-time detections), Phish, Campaigns (Explorer only), Content malware (in both Explorer and Real-time detections) and URL clicks (Explorer only) (lines 97-104). Real-time detections show malicious email detections at the time of delivery only, Explorer shows detections at delivery plus post-delivery activities (line 109). The date filter defaults to yesterday and today and can reach back up to 30 days (line 111). You can export up to 200,000 filtered or unfiltered results from a table to CSV (line 137). Take action works from the Email tab in All email, Malware or Phish views; with up to 100 entries you can do several actions, with 101 to 200,000 entries only some (threat-explorer-threat-hunting.md lines 151-165). Actions in the wizard: Move or delete (Plan 2), release quarantined messages (Plan 2), Submit to Microsoft for review including allow and block entries (Plan 1 and 2), Initiate automated investigation (Plan 2) and Propose remediation (Plan 2) (lines 176-183).",
+    "whenToUse": [
+      "A phishing email was reported and you need to know who else received it, from which sender and what happened to each copy (about page lines 99-100 and the Email tab; email-security page lines 46-95).",
+      "You want to find users who clicked a bad link: filter the Phish view on Click verdict values such as Blocked and Blocked overridden and look at Top URLs and Top clicks (email-security lines 161-193).",
+      "You need to pull a delivered malicious message out of mailboxes: Take action > Move or delete (Plan 2) (threat-hunting lines 147-183).",
+      "A message was blocked and you believe it is clean: Take action > Submit to Microsoft for review > I've confirmed it's clean (email-security lines 144-159).",
+      "You want to keep watching a pattern: save the query and tick Track query (Plan 2) (about page lines 1571-1597)."
+    ],
+    "alternatives": [
+      {
+        "name": "Advanced hunting in Defender XDR",
+        "useWhen": "You need KQL, longer joins or custom detections. The plans table lists advanced hunting on email under Plan 2 (see the linked plans record)."
+      },
+      {
+        "name": "Submissions page",
+        "useWhen": "You want Microsoft to analyse an item and create allow or block entries (see the linked submissions record)."
+      },
+      {
+        "name": "Automated investigation and response",
+        "useWhen": "You want AIR to investigate. Explorer can start it in Plan 2 (email-security line 218; see the linked AIR record)."
+      }
+    ],
+    "steps": [
+      "Open Explorer or Real-time detections from the direct URL, or from the Email and collaboration menu (about page lines 31-35; email-security lines 58-59).",
+      "Pick the view: All email, Malware or Phish (Explorer only for All email). Choose the date range, up to 30 days back (about lines 97-111).",
+      "Add property filters, for example Sender address, Detection technology, Impersonated user, Click verdict. Select Refresh (email-security lines 63-83 and 175-185).",
+      "Open the Email tab, select a Subject to see the Email summary panel, or a Recipient for recipient details (email-security lines 85-95).",
+      "Select one or more messages and use Take action. Plan 2 can move or delete, release from quarantine, propose remediation or start an investigation (threat-hunting lines 151-183).",
+      "If you need to keep the query, save it and decide whether to track it. Saved queries appear on the Threat tracker page (about page lines 1578-1597).",
+      "[Advice, not in source] Export the results to CSV before removing messages, so you have a record of who received what."
+    ],
+    "prerequisites": [
+      "A Defender for Office 365 licence assigned to the users; Explorer and Real-time detections only contain data for users who have a licence assigned (about page lines 85-87).",
+      "Permission: Unified RBAC under Security operations (metadata read for headers, content read for preview and download, advanced actions manage for remediation), or Email and collaboration roles: Organization Management or Security Administrator for full access, Security Reader read-only. Preview needs the Preview role, and moving or deleting needs the Search and Purge role (about page lines 58-73). The live page adds the Entra roles: Global Administrator or Security Administrator for full access (Global Administrator is marked as a role to limit to emergency use), Global Reader or Security Reader for read-only, Preview still needs the Preview role (default only Data Investigator or eDiscovery Manager), and searching mail flow rules by name needs Security Administrator or Security Reader (live about page, Permissions and licensing).",
+      "Audit log entries are generated when admins preview or download email (AdminMailAccess) (about page line 81)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Real-time detections show detections at delivery only. They do not show what happened after delivery, such as post-delivery removal. Use Explorer for that (about page line 109)."
+      },
+      {
+        "text": "End-user spam notifications and system generated messages are not available in Explorer unless a mail flow rule overrides. Moderator actions on moderated mailboxes and groups are not shown (about page lines 79-83)."
+      },
+      {
+        "text": "With more than 100 selected messages the Take action wizard offers fewer actions. In Explorer you can only Move or delete or Propose remediation, not both. In Real-time detections only Submit to Microsoft for review and Tenant Allow/Block List entries (threat-hunting lines 160-165)."
+      },
+      {
+        "text": "Move, delete and preview need extra roles that Security Administrator does not have by default. Search and Purge is only in Data Investigator and Organization Management by default (about page lines 65-67)."
+      },
+      {
+        "text": "Top clicks lists only links wrapped by Safe Links. Clicks on unwrapped links do not appear (email-security line 189)."
+      },
+      {
+        "text": "Saved queries and tracked queries are Plan 2 only, and Save query is not in Real-time detections (about page line 1574)."
+      },
+      {
+        "text": "AIR results show email counts that are historical and can differ from what Explorer shows now.",
+        "record": "knowledge/mdo-air-results-email-counts-are-historical-and-differ-from-explorer"
+      },
+      {
+        "text": "Starting an investigation from Explorer is a Plan 2 feature (Take action > Initiate automated investigation).",
+        "record": "knowledge/mdo-air-threat-explorer-start-investigation-and-siem-via-management-api"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/mdo-air-results-email-counts-are-historical-and-differ-from-explorer",
+    "knowledge/mdo-air-threat-explorer-start-investigation-and-siem-via-management-api",
+    "knowledge/mdo-air-is-plan-2-only-and-needs-audit-logging-and-search-and-purge-role",
+    "knowledge/mdo-submissions-admin-submission-raises-alert-and-explorer-links-vary-by-tab",
+    "knowledge/overview-defender-office-365-plans-built-in-vs-plan-1-vs-plan-2",
+    "knowledge/overview-defender-admin-submissions-and-false-positive-handling-in-email"
+  ],
+  "sources": [
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-office-365/threat-explorer-real-time-detections-about.md",
+      "lines": "27-143",
+      "url": "https://learn.microsoft.com/defender-office-365/threat-explorer-real-time-detections-about",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-office-365/threat-explorer-real-time-detections-about.md",
+      "lines": "1571-1605",
+      "url": "https://learn.microsoft.com/defender-office-365/threat-explorer-real-time-detections-about",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-office-365/threat-explorer-threat-hunting.md",
+      "lines": "136-215",
+      "url": "https://learn.microsoft.com/defender-office-365/threat-explorer-threat-hunting",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-office-365/threat-explorer-email-security.md",
+      "lines": "28-220",
+      "url": "https://learn.microsoft.com/defender-office-365/threat-explorer-email-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-batch3-2026-12-09",
+      "path": "plain-live-text-batch3-2026-12-09-20261209T131102-4b0d.md",
+      "lines": "1533-3843",
+      "url": "https://learn.microsoft.com/defender-office-365/threat-explorer-real-time-detections-about",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-batch3-2026-12-09",
+      "path": "plain-live-text-batch3-2026-12-09-20261209T131102-4b0d.md",
+      "lines": "3844-4160",
+      "url": "https://learn.microsoft.com/defender-office-365/threat-explorer-threat-hunting",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-batch3-2026-12-09",
+      "path": "plain-live-text-batch3-2026-12-09-20261209T131102-4b0d.md",
+      "lines": "4161-4306",
+      "url": "https://learn.microsoft.com/defender-office-365/threat-explorer-email-security",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Defender overview batch 3 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

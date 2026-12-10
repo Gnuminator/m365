@@ -1,0 +1,109 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-b2b-redemption-order-invitation-email-language-and-custom-domain",
+  "kind": "overview",
+  "title": "B2B guests: default redemption order, invitation email language, sender and custom domain requirements",
+  "services": [
+    "entra"
+  ],
+  "claim": "When a guest selects Accept invitation, Microsoft Entra ID redeems the invitation in a default order. (1) User-based discovery: does the user already exist in a managed Entra tenant? Unmanaged Entra accounts cannot be used for redemption. If the user's UPN matches both an Entra account and a personal Microsoft account (MSA), the user chooses which to redeem with. (2) If SAML/WS-Fed federation is enabled and the user's domain suffix matches a configured identity provider, the user is redirected to it. (3) If Google federation is enabled and the domain is gmail.com or googlemail.com, the user is redirected to Google. (4) If the user has an existing personal MSA, they sign in with it. (5) Once the home directory is identified, the user signs in at that identity provider. (6) If no home directory is found and email one-time passcode for guests is enabled, a passcode is emailed to the invited address. (7) If no home directory is found and email one-time passcode is disabled, the user is prompted to create a consumer MSA with the invited email (work emails in domains not verified in Entra are allowed). After sign-in the user goes through the consent experience. Direct SAML/WS-Fed federation between two Entra tenants is not supported or recommended: Entra still uses its native Entra-to-Entra B2B model. Invitation email language: the language is chosen from these settings in order, and an unset setting falls through to the next: (1) the messageLanguage property of invitedUserMessageInfo in the Create invitation API, (2) the preferredLanguage property on the guest's user object, (3) the Notification language set in the properties of the guest's home tenant (Entra tenants only), (4) the Notification language of the resource tenant. If none is set, the language is English (US). Email layout: the subject is 'username invited you to collaborate with primary domain'. The From address is 'Microsoft Invitations on behalf of primary domain' at invites@primary-domain.onmicrosoft.com (history: before December 2025 invitations came from invites@microsoft). In the 21Vianet China cloud the sender domain is primary-domain.partner.onmschina.cn and in Entra for government it is primary-domain.onmicrosoft.us. Reply-To is the inviter's email when available. The footer links the organization's privacy statement if one is configured. Custom domain sending: invitation emails can be sent from your own domain instead of the default MOERA (onmicrosoft.com) domain. The tenant must be mail-enabled with an Exchange Online licence, or invitation emails cannot be sent from a custom domain. MOERA domains are strongly discouraged because they are throttled and likely to be filtered as spam; the page advises setting a verified custom domain as the tenant default domain. Verifying the domain in Entra is not enough: SPF, DKIM and DMARC records must be in DNS. If outbound mail goes straight through Exchange Online, set them up as in Microsoft 365. If it goes through a third-party gateway such as Proofpoint or Mimecast, set them up for that provider and do not add Microsoft 365 SPF or DKIM records.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-09). The redemption page (ms.date 04/21/2026) and the invitation email page (ms.date 12/05/2025) were not read live and nothing was tested in a tenant, so the sender address, which changed in December 2025 according to the page, and the custom domain requirements may have changed. Not yet known: whether the redemption order changed after configurable redemption settings are used (the cross-tenant access settings record covers those); the page does not give the per-step failure messages.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-10 on the owner's PC (sentence comparison of the invitation email page, not a full read): live ms.date is still 2025-12-05. The sender pattern sentences match the live page (Microsoft Invitations on behalf of the primary domain, with the primary domain name inserted; the lowercased comparison lost the angle bracket placeholders), including the China (21Vianet) and Entra for government variants. The redemption page was not part of the comparison and is still frozen copy only; the live text was not read in plain text."
+      }
+    },
+    "docsDisagree": [
+      "No disagreement found between the two cited pages. Other B2B pages in the frozen copy, not cited here (b2b-fundamentals.md, what-is-b2b.md and one-time-passcode.md), say email one-time passcode is on by default for new tenants, which fits step 6 of the order. Not yet known: whether every other B2B page describes the redemption order the same way; only keyword searches were done, not a full read."
+    ],
+    "whatItIs": "The redemption flow is the default order (the page also has a Configurable redemption section that can change it) in which Entra ID tries to work out how an invited guest should sign in, ending in either their home identity provider, an emailed passcode, or a new personal Microsoft account (redemption-experience.md lines 59-80). The invitation email is the message that carries the Accept invitation link. Its language, sender and layout follow documented rules (invitation-email-elements.md lines 24-77).",
+    "whenToUse": [
+      "Use it when a guest ends up signing in with the wrong account or is asked to choose between two accounts: the first redemption step finds an existing Entra account and a personal MSA with the same UPN and asks the user which to use (redemption-experience.md line 63).",
+      "Use it when a guest is asked to create a Microsoft account or gets a passcode: no home directory was found, and email one-time passcode decides which (redemption-experience.md lines 76-78).",
+      "Use it when invitation emails arrive in the wrong language or in spam: check the four language settings in order, and the sender domain and DNS records (invitation-email-elements.md lines 70-107).",
+      "Use it when designing guest onboarding for a partner that uses Google Workspace or a SAML IdP: federation steps come before the MSA check (redemption-experience.md lines 65-72)."
+    ],
+    "alternatives": [
+      {
+        "name": "Email one-time passcode",
+        "useWhen": "No home directory is found and the feature is enabled for guests. A passcode is sent to the invited email (redemption-experience.md line 76)."
+      },
+      {
+        "name": "Consumer Microsoft account",
+        "useWhen": "No home directory is found and the passcode feature is disabled, or the user already has a personal MSA for the address (redemption-experience.md lines 72 and 78)."
+      },
+      {
+        "name": "Direct link redemption (no invitation email)",
+        "useWhen": "The page says the invitation email is not mandatory and links to a redemption process through a direct link (invitation-email-elements.md line 16)."
+      }
+    ],
+    "steps": [
+      "To control the email language for one invitation, set messageLanguage on invitedUserMessageInfo in the Create invitation API call; this wins over every other setting (invitation-email-elements.md line 72).",
+      "To set a default for a tenant, set the Notification language in the tenant properties; the guest's home tenant setting is used before the resource tenant setting, and English (US) is the last fallback (invitation-email-elements.md lines 70-77).",
+      "To send invitations from your own domain, make the tenant mail-enabled with an Exchange Online licence, set a verified custom domain as the tenant default domain, and publish SPF, DKIM and DMARC in DNS for the way your outbound mail is routed (invitation-email-elements.md lines 83-107)."
+    ],
+    "prerequisites": [
+      "For a custom sender domain: a tenant with an Exchange Online licence, a verified custom domain, and SPF, DKIM and DMARC records (invitation-email-elements.md lines 85 and 94-107).",
+      "For passcode redemption: email one-time passcode for guests enabled (redemption-experience.md line 76)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Unmanaged Entra accounts cannot be used for the redemption flow. Only a user who exists in a managed Entra tenant is found by the first step (redemption-experience.md line 63)."
+      },
+      {
+        "text": "SAML/WS-Fed federation directly between two Entra tenants is not a supported or recommended configuration. Even if a SAML trust is configured between them, Entra still uses native Entra-to-Entra B2B collaboration (redemption-experience.md lines 67-68)."
+      },
+      {
+        "text": "Sending from a MOERA (onmicrosoft.com) domain is strongly discouraged: those domains are subject to throttling limits and a high likelihood of spam filtering (invitation-email-elements.md lines 89-92)."
+      },
+      {
+        "text": "Owning and verifying a custom domain in Entra ID is not enough for invitation email delivery. DNS authentication records must also be in place, and they must match how outbound mail is routed; adding Microsoft 365 SPF or DKIM records when a third-party gateway sends your mail is the wrong setup (invitation-email-elements.md lines 98-107)."
+      },
+      {
+        "text": "The language setting list is in order of precedence and an unset setting falls to the next one. [Inference] A guest whose home tenant is not an Entra tenant skips the third setting, since the page limits it to Entra tenants; the page does not say this outright (invitation-email-elements.md lines 70-77)."
+      },
+      {
+        "text": "History: before December 2025 invitation emails were sent from invites@microsoft; the page now gives invites@primary-domain.onmicrosoft.com as the pattern, [Advice, not in source] so mail rules written for the old sender may need updating (invitation-email-elements.md lines 31-34)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-b2b-email-one-time-passcode-default-guest-sign-in",
+    "knowledge/overview-entra-cross-tenant-access-settings-trust-and-redemption",
+    "knowledge/overview-entra-b2b-invitation-guest-properties-bulk-invite-and-guest-cleanup",
+    "knowledge/overview-entra-external-idps-saml-ws-fed-google-and-facebook"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/external-id/redemption-experience.md",
+      "lines": "57-80",
+      "url": "https://learn.microsoft.com/entra/external-id/redemption-experience",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/external-id/invitation-email-elements.md",
+      "lines": "16-107",
+      "url": "https://learn.microsoft.com/entra/external-id/invitation-email-elements",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Depth pass on SC-300 skills)"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

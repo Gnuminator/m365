@@ -1,0 +1,141 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-app-proxy-kcd-sso-spnego-delegated-identity-timeouts-websockets",
+  "kind": "overview",
+  "title": "Application Proxy: Kerberos SSO (KCD), SPNEGO, delegated login identity, backend timeout and WebSockets",
+  "services": [
+    "entra"
+  ],
+  "claim": "Single sign-on to an on-premises app that uses integrated Windows authentication works through Kerberos Constrained Delegation (KCD): the connector is given permission in Active Directory to impersonate users and gets a Kerberos ticket for the app on their behalf. Publish the app with Microsoft Entra ID pre-authentication, open the app under Single sign-on, set the mode to Integrated Windows authentication, enter the Internal Application SPN of the app server (for example http/www.contoso.com) and pick the Delegated Login Identity. Before you start: the app uses integrated Windows authentication, it has a Service Principal Name, the connector server and the app server are domain joined in the same or trusting domains, and the connector server can read the TokenGroupsGlobalAndUniversal attribute of users (if security hardening blocks that, add the connector servers to the Windows Authorization Access group). Where you configure delegation depends on the domains. Connector and app server in the same domain: in Active Directory Users and Computers open the connector server, Delegation tab, choose Trust this computer for delegation to specified services only, choose Use any authentication protocol, and add the SPN of the app server. Connector and app server in different domains: use resource-based constrained delegation. Run PowerShell on a domain controller (Windows Server 2012 R2 or later) in the same domain as the web application service account, use flat (non-UPN) names, and set the PrincipalsAllowedToDelegateToAccount property on the service account to the connector computer account (Set-ADComputer if the service account is a computer account, Set-ADUser if it is a user account). The delegation permissions sit on the target web server and service account, and there is no UI for it. Most non-Windows servers expect a SPNEGO token. SPNEGO is supported but disabled by default ([Inference] so a connector sends a standard Kerberos token until you enable it): set the UseSpnegoAuthentication registry value to 1 on the connector server and restart the connector service. A connector is either SPNEGO or standard Kerberos, not both, so every connector in a connector group must be set the same way, and apps that expect a standard token should use other connectors. Delegated Login Identity: by default Application Proxy assumes users have the same identity in the cloud and on-premises. If they differ (several internal domains, a non-routable internal domain, no internal domain, different aliases), set the identity per app: User Principal Name, Alternate User Principal Name, Username part of UPN, Username part of Alternate UPN, or On-premises SAM account name. If you use the SAM account name, the connector machine must be joined to the domain that holds the user account. Backend timeout: the default is 85 seconds. The Long setting (Backend Application Timeout under Additional settings) is 180 seconds, and the limit cannot be extended. Use Long only for apps that are slow to authenticate and connect. WebSockets: apps that use the WebSocket protocol, for example Qlik Sense and the Remote Desktop web client (HTML5), are supported. If an app uses WebSockets, all connectors in its connector group must be version 1.5.612.0 or later. Known limits: Application Proxy discards the cookie that the server sets in the response while opening the WebSocket connection, no single sign-on is applied to the WebSocket request, and the Event logs, PowerShell and Remote Desktop Services features of Windows Admin Center do not work through Application Proxy. The app is otherwise published like any other Application Proxy app.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-09). The KCD how-to is dated 03/25/2026, the Application Proxy FAQ and the add-on page are in the same frozen copy. None of these pages was read live and nothing was tested in a tenant, so the SPNEGO registry value, the 1.5.612.0 connector version and the timeout values may have changed. The KCD page names the property PrincipalsAllowedToDelegateTo in its prose but the commands use PrincipalsAllowedToDelegateToAccount (see docsDisagree). Not yet known: the exact list of apps that need SPNEGO, and whether the WebSocket cookie limit still holds today.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. Frozen copy only (KCD how-to ms.date 03/25/2026)."
+      }
+    },
+    "docsDisagree": [
+      "The cross-domain KCD step names the property PrincipalsAllowedToDelegateTo in the sentence (how-to-configure-sso-with-kcd.md line 59), but every command on the same page uses -PrincipalsAllowedToDelegateToAccount (lines 66 to 78), and the FAQ names PrincipalsAllowedToDelegateToAccount (application-proxy-faq.yml line 219). [Inference] The commands and the FAQ are what you run, so use PrincipalsAllowedToDelegateToAccount; the page does not say the sentence is a typo."
+    ],
+    "whatItIs": "Kerberos Constrained Delegation is how Application Proxy gives single sign-on to apps that use integrated Windows authentication. After the user signs in to Entra ID, the connector takes the user's UPN from the validated token, negotiates KCD with Active Directory, impersonates the user to get a Kerberos ticket for the app, and sends the original request to the app server with that ticket (how-to-configure-sso-with-kcd.md lines 16-34). Separately from SSO, two per-app settings matter for slow or chatty apps: the backend application timeout (85 seconds, or 180 seconds with Long) and WebSocket support (application-proxy-faq.yml lines 123-125 and 307-312).",
+    "whenToUse": [
+      "Use it when an app is published through Application Proxy and users should not be asked for a Windows password again: choose Integrated Windows authentication as the single sign-on mode (how-to-configure-sso-with-kcd.md lines 82-86).",
+      "Use it when the connector and the app server are in different domains: the page says to use resource-based delegation on the service account (application-proxy-faq.yml lines 217-223; how-to-configure-sso-with-kcd.md lines 57-79).",
+      "Use it when a non-Windows web app wants a SPNEGO token, or when users sign in with a different name on-premises than in the cloud (how-to-configure-sso-with-kcd.md lines 96-143).",
+      "Use it when users report a published app timing out while it signs in or connects: the page's setting for this is Long, and the timeout cannot be extended past 180 seconds (application-proxy-add-on-premises-application.md line 76; application-proxy-faq.yml lines 123-125).",
+      "Use it when a WebSocket app such as Qlik Sense or the Remote Desktop web client is published, to check the connector version and the known limits (application-proxy-add-on-premises-application.md line 70; application-proxy-faq.yml lines 307-312)."
+    ],
+    "alternatives": [
+      {
+        "name": "Same domain: Delegation tab on the connector computer account",
+        "useWhen": "The connector server and the app server are in the same domain. Use Active Directory Users and Computers, Delegation tab, Trust this computer for delegation to specified services only, Use any authentication protocol, and add the app server SPN (how-to-configure-sso-with-kcd.md lines 47-53)."
+      },
+      {
+        "name": "Different domains: resource-based constrained delegation",
+        "useWhen": "The connector server and the web application service account are in different domains. Set PrincipalsAllowedToDelegateToAccount on the service account from a domain controller in the service account's domain (how-to-configure-sso-with-kcd.md lines 57-79; application-proxy-faq.yml lines 219-222)."
+      },
+      {
+        "name": "SPNEGO token instead of a standard Kerberos token",
+        "useWhen": "The backend is a non-Windows server that expects SPNEGO. Enable it per connector server with the UseSpnegoAuthentication registry value, and keep all connectors in the group the same (how-to-configure-sso-with-kcd.md lines 96-109)."
+      },
+      {
+        "name": "Header-based SSO or PingAccess",
+        "useWhen": "The app reads identity from HTTP headers instead of Kerberos. See the related Application Proxy connector record for that option."
+      }
+    ],
+    "steps": [
+      "Check the prerequisites: the app uses integrated Windows authentication and has an SPN, the connector server and the app server are domain joined in the same or trusting domains, and the connector server can read TokenGroupsGlobalAndUniversal (add it to the Windows Authorization Access group if hardening blocks that) (how-to-configure-sso-with-kcd.md lines 39-42).",
+      "Configure Active Directory delegation: the Delegation tab if both servers share a domain, or Set-ADComputer or Set-ADUser with -PrincipalsAllowedToDelegateToAccount from a domain controller in the service account's domain, with flat names (how-to-configure-sso-with-kcd.md lines 47-79).",
+      "Publish the app with Microsoft Entra ID as the pre-authentication method (how-to-configure-sso-with-kcd.md line 82).",
+      "In the enterprise application, open Single sign-on, set the mode to Integrated Windows authentication, enter the Internal Application SPN (it must be in the connector's delegation list) and choose the Delegated Login Identity (how-to-configure-sso-with-kcd.md lines 83-86).",
+      "For a non-Windows app that needs SPNEGO, run REG ADD for UseSpnegoAuthentication with the value 1 under the connector's registry key, then stop and start the WAPCSvc service, on every connector in the group (how-to-configure-sso-with-kcd.md lines 96-109).",
+      "If an app is slow to authenticate, set Backend Application Timeout to Long under Additional settings (application-proxy-add-on-premises-application.md line 76)."
+    ],
+    "prerequisites": [
+      "A published Application Proxy app with Microsoft Entra ID pre-authentication (how-to-configure-sso-with-kcd.md line 82).",
+      "Connector and app server domain joined in the same domain or trusting domains (how-to-configure-sso-with-kcd.md line 41).",
+      "For cross-domain delegation, a domain controller on Windows Server 2012 R2 or later in the service account's domain (how-to-configure-sso-with-kcd.md line 59)."
+    ],
+    "pitfalls": [
+      {
+        "text": "A connector is either SPNEGO or standard Kerberos, not both. If one connector in a group is switched to SPNEGO, every other connector in that group must also be switched, and apps that expect a standard Kerberos token must be routed through other connectors that are not configured for SPNEGO. Some web apps accept both formats and need no change (how-to-configure-sso-with-kcd.md lines 96-98)."
+      },
+      {
+        "text": "A delegated login identity may not be unique across all the domains or forests in the organization. The page's way around it is to publish the app twice, with two different connector groups, because each app then has a different user audience and its connectors can join a different domain (how-to-configure-sso-with-kcd.md line 127)."
+      },
+      {
+        "text": "If you choose On-premises SAM account name as the delegated login identity, the computer that hosts the connector must be joined to the domain in which the user account is located (how-to-configure-sso-with-kcd.md line 129)."
+      },
+      {
+        "text": "Troubleshooting a wrong identity: if the backend answers with unexpected HTTP replies, check event 24029 in the Application Proxy session event log on the connector machine; the user field shows the identity used for delegation. The session log is an analytic and debug log, so in Event Viewer open the View menu and choose Show analytic and debug logs (how-to-configure-sso-with-kcd.md line 143)."
+      },
+      {
+        "text": "The backend timeout cannot be extended past 180 seconds. Long is not a general fix: the page says to use it only if the app is slow to authenticate and connect (application-proxy-add-on-premises-application.md line 76; application-proxy-faq.yml lines 123-125)."
+      },
+      {
+        "text": "WebSocket apps need all connectors in the connector group at version 1.5.612.0 or later, and even then Application Proxy drops the cookie set in the WebSocket opening response and applies no SSO to the WebSocket request. Windows Admin Center features such as Event logs, PowerShell and Remote Desktop Services do not work through Application Proxy (application-proxy-add-on-premises-application.md line 70; application-proxy-faq.yml lines 309-312)."
+      },
+      {
+        "text": "The SPN you type under Single sign-on must be in the list of services to which the connector can present delegated credentials (how-to-configure-sso-with-kcd.md lines 53 and 85). [Inference] Delegation fails if it is missing; the page states the requirement but does not say what error appears."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-app-proxy-connector-outbound-ports-urls-and-server-requirements",
+    "knowledge/entra-apps-f5-kcd-different-domains-uses-rbcd-delegate-property",
+    "knowledge/overview-entra-enterprise-app-sso-methods-saml-oidc-password-linked"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/app-proxy/how-to-configure-sso-with-kcd.md",
+      "lines": "16-148",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/how-to-configure-sso-with-kcd",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/app-proxy/application-proxy-add-on-premises-application.md",
+      "lines": "69-76",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-add-on-premises-application",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/app-proxy/application-proxy-faq.yml",
+      "lines": "122-125",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-faq",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/app-proxy/application-proxy-faq.yml",
+      "lines": "216-223",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-faq",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/app-proxy/application-proxy-faq.yml",
+      "lines": "306-314",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-faq",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Depth pass on SC-300 skills)"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

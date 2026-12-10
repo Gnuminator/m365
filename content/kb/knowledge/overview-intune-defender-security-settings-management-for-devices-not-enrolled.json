@@ -1,0 +1,147 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-defender-security-settings-management-for-devices-not-enrolled",
+  "kind": "overview",
+  "title": "Defender for Endpoint security settings management: Intune endpoint security policy for devices not enrolled in Intune",
+  "services": [
+    "intune",
+    "defender-endpoint"
+  ],
+  "claim": "Defender for Endpoint security settings management lets you use Intune endpoint security policies (antivirus, attack surface reduction rules, EDR, firewall) on devices that are onboarded to Defender for Endpoint but not enrolled in Intune. You enable it per platform in the Defender portal (Settings > Endpoints > Configuration Management > Enforcement scope) and in Intune (Endpoint security > Microsoft Defender for Endpoint > Allow Microsoft Defender for Endpoint to enforce Endpoint Security Configurations = On). Devices get policy through a Microsoft Entra device object; a device that is not fully registered gets a synthetic identity. It works for Windows, Windows Server 2012 R2 and later, Linux and macOS, but an Intune-enrolled device ignores this channel and gets its policy from Intune. Devices managed this way check in with Intune every 90 minutes (a Policy sync button in the Defender portal forces a sync).",
+  "caveat": "Based on a frozen docs copy (Sep 2026; page date in the copy 07/17/2026). Not tested in a tenant. Minimum Defender agent versions and KBs are from the docs copy and change often. Not yet known: whether the domain controller guidance, supported OS list and unsupported settings list have changed since the copy.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 1 frozen sentences differed, 0 with no close live match; the differences read were wording changes, no changed claim found, the unmatched sentences were not read in plain text. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "The page says synthetic registration drops the Entra hybrid join prerequisite (lines 178-184), while a later section says devices joined to Active Directory use their existing infrastructure to complete the Entra hybrid join process (line 533). Likely both true (synthetic only when not fully registered), but the page does not say so. Marked [Inference].",
+      "Synthetic registration is dated June 2023 on one line (line 206) while the opt-in preview of the new behaviour ran July to 25 September 2023 (line 218). The page does not state how they relate."
+    ],
+    "whatItIs": "A way to push Intune endpoint security policy to devices that Intune does not manage as MDM devices. Defender for Endpoint on the device retrieves and enforces the policy, and reports status back to Intune and the Defender portal. Policies and reports can be managed from the Intune admin center or the Defender portal.",
+    "whenToUse": [
+      "You have servers, Linux or macOS machines, or Windows devices that cannot or should not enrol in Intune but are onboarded to Defender for Endpoint, and you want one place for antivirus, ASR, EDR and firewall policy.",
+      "You need to manage domain controllers' Defender settings from Intune (supported, with warnings).",
+      "Not for: devices already enrolled in Intune. They process policy from Intune and ignore this channel."
+    ],
+    "alternatives": [
+      {
+        "name": "Intune enrolment (MDM)",
+        "useWhen": "The device can enrol. Enrolment gives the full set of profile types, including Device Control."
+      },
+      {
+        "name": "Configuration Manager tenant attach",
+        "useWhen": "Servers or clients are managed by Configuration Manager and you want Intune to deliver the endpoint security policy through collections. Use one policy channel only."
+      },
+      {
+        "name": "Group Policy",
+        "useWhen": "[Advice, not in source] You do not use cloud policy for these machines. The docs say not to mix channels, because it creates conflicts."
+      }
+    ],
+    "steps": [
+      "In the Defender portal as a Security Administrator go to Settings > Endpoints > Configuration Management > Enforcement scope and enable the platforms. The page recommends starting with On tagged devices and the MDE-Management tag on a few devices (dynamic asset rules for that tag are in public preview since July 3, 2025, line 335). A device usually enrols within minutes but can take up to 24 hours.",
+      "In the Intune admin center, with at least the Endpoint Security Manager permissions, go to Endpoint security > Microsoft Defender for Endpoint and set Allow Microsoft Defender for Endpoint to enforce Endpoint Security Configurations to On.",
+      "Onboard devices to Defender for Endpoint using your usual method. Devices without an Intune enrolment then enable security settings management.",
+      "Create Microsoft Entra device groups. The page recommends dynamic groups on deviceOSType (Windows, Windows Server, macOS, Linux), or on managementType MicrosoftSense for devices only managed by Defender.",
+      "Create endpoint security policies (Endpoint security > pick policy type > Create Policy) for the Windows, macOS or Linux platform and assign them to those groups. Use the Windows platform for Windows (not Windows 10 and later).",
+      "Check status in Intune (policy node, View report, Per setting status) or the Defender portal (Endpoints > Configuration management > Endpoint security policies). The Defender device inventory Managed by column and the MDE Enrollment status should show the device. In Intune the Managed by column shows MDE."
+    ],
+    "prerequisites": [
+      "A subscription with Defender for Endpoint licences, or a standalone Defender for Endpoint licence. Access only through Defender for servers (Defender for Cloud) is not enough; at least one Defender for Endpoint user licence is required.",
+      "Windows 10 or 11 Pro or Enterprise with the named March 2023 updates, Windows Server 2012 R2 and 2016 with the modern unified solution, Server 2019, 2022 and 2025, Linux agent 101.23052.0009 or later, macOS agent 101.23052.0004 or later. Windows 10 reached end of support on 14 October 2025 [labelled history, source: windows-10-support.md].",
+      "Devices must reach *.dm.microsoft.com.",
+      "Roles: Security Administrator in Defender, Endpoint Security Manager in Intune.",
+      "Supported in GCC, GCC High and DoD."
+    ],
+    "pitfalls": [
+      {
+        "text": "Not supported: Windows Server Core 2016 and earlier, non-persistent VDI, Azure Virtual Desktop, and 32-bit Windows. Devices where PowerShell runs in Constrained Language Mode also do not work (lines 140-145, 560).",
+        "record": "knowledge/intune-mde-ssm-not-supported-on-vdi-avd-32-bit-or-server-core-2016"
+      },
+      {
+        "text": "Only devices with no Intune enrolment use this channel. An Intune-enrolled device ignores it, and a synthetic Entra registration counts as one device object, which can use device quota when All devices is chosen (lines 24, 43-46, 173-184, 228).",
+        "record": "knowledge/intune-mde-ssm-only-non-enrolled-devices-synthetic-entra-registration"
+      },
+      {
+        "text": "Target with deviceOSType or managementType MicrosoftSense groups, not the old MDEJoined and MDEManaged labels, which stopped working after 25 September 2023. Since May 2023 deviceOSType separates Windows from Windows Server, so old equals rules can leave servers out (lines 222-228, 378-411).",
+        "record": "knowledge/intune-mde-ssm-target-by-deviceostype-or-microsoftsense-not-old-labels"
+      },
+      {
+        "text": "Domain controllers are supported but misconfiguration can hurt security and operations, firewall policies are not supported on them, and you should review policies before unenrolling because Defender configuration stays on the device (lines 544-552).",
+        "record": "knowledge/intune-mde-ssm-enforcement-scope-test-with-tags-and-domain-controller-warning"
+      },
+      {
+        "text": "Assignment filters are ignored for these devices, only device objects can be targeted (not users), and the Device Control profile is visible in the Defender portal but not supported on devices managed only through this scenario (lines 275-280, 455-457, 511-513)."
+      },
+      {
+        "text": "Some settings are not supported in this flow, including Expedite telemetry reporting frequency (EDR), AllowIntrusionPreventionSystem and AllowLocalPolicyMerge (antivirus) (lines 538-542)."
+      },
+      {
+        "text": "With Configuration Manager use a single policy channel and turn Manage security settings using Configuration Manager off (lines 360-366)."
+      },
+      {
+        "text": "Check-in frequency: devices managed by this capability check in with Microsoft Intune every 90 minutes to update policy (line 494). You can sync one on demand with the Policy sync button on the device in the Microsoft Defender portal, under Devices (line 496)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-mde-ssm-not-supported-on-vdi-avd-32-bit-or-server-core-2016",
+    "knowledge/intune-mde-ssm-only-non-enrolled-devices-synthetic-entra-registration",
+    "knowledge/intune-mde-ssm-target-by-deviceostype-or-microsoftsense-not-old-labels",
+    "knowledge/intune-mde-ssm-enforcement-scope-test-with-tags-and-domain-controller-warning"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/microsoft-defender/security-settings-management.md",
+      "lines": "12-155",
+      "url": "https://learn.microsoft.com/intune/device-security/microsoft-defender/security-settings-management",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/microsoft-defender/security-settings-management.md",
+      "lines": "165-306",
+      "url": "https://learn.microsoft.com/intune/device-security/microsoft-defender/security-settings-management",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/microsoft-defender/security-settings-management.md",
+      "lines": "308-366",
+      "url": "https://learn.microsoft.com/intune/device-security/microsoft-defender/security-settings-management",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/microsoft-defender/security-settings-management.md",
+      "lines": "369-513",
+      "url": "https://learn.microsoft.com/intune/device-security/microsoft-defender/security-settings-management",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/microsoft-defender/security-settings-management.md",
+      "lines": "515-570",
+      "url": "https://learn.microsoft.com/intune/device-security/microsoft-defender/security-settings-management",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune overview batch 9 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-10"
+}

@@ -1,0 +1,115 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-defender-mdo-order-and-precedence-which-policy-and-which-allow-wins",
+  "kind": "overview",
+  "title": "Defender for Office 365 order and precedence: which protection, which policy and which allow or block wins",
+  "services": [
+    "defender-office-365"
+  ],
+  "claim": "When several protections and policies could act on one message, two rules decide. The type of protection is processed in a fixed order: malware, high confidence phishing, phishing, high confidence spam, spoofing, impersonation, mailbox intelligence, spam, bulk. Policies of the same type apply in this priority: Strict preset, Standard preset, evaluation policies, custom policies by priority number, then built-in and default policies. Only the first policy of a type applies to a recipient and settings are never merged. Allows and blocks (user lists, Advanced delivery, mail flow rules, IP lists, anti-spam lists, Tenant Allow/Block List) override verdicts only in certain combinations, and not for malware or high confidence phishing except through the Advanced delivery policy and entity level allow entries created by submission (a mail flow rule allow also differs for high confidence phishing in complex routing).",
+  "caveat": "Based on a frozen docs copy (Sep 2026; page dated Sep 2025), not tested in a tenant. Lines were read in full, but the filtering stack page, the ASF settings and BCL pages and the preset policy page were not read. The tables use the page wording of who wins (filter, user or organisation); they were not tested. Not yet known: the complex routing exception for mail flow rule allows on high confidence phishing.",
+  "overview": {
+    "docsDisagree": [
+      "Tenant Allow/Block List email address and domain allows. Line 188 says message level allow entries for email addresses and domains override bulk and spam verdicts and high confidence phishing verdicts from machine learning models. The table at lines 191-199 says high confidence phishing is Filter wins (email quarantined) for an email address or domain allow. [Inference] the sentence refers to verdicts from machine learning models only, not every route to a high confidence phishing verdict; the page does not say so. Plan on quarantine for high confidence phishing.",
+      "Gap, not a conflict. Mail flow rule allows: line 150 says a high confidence phishing message is quarantined except in complex routing, but the page does not explain what complex routing is. Not yet known."
+    ],
+    "whatItIs": "This page answers which protection and which policy acts on a message when several apply. Two things decide it. First, the order of processing for the type of protection: malware, then high confidence phishing, phishing, high confidence spam, spoofing, user impersonation, domain impersonation, mailbox intelligence, spam, and bulk. You cannot change this order (how-policies-and-protections-are-combined.md lines 32-47). Second, the priority order of policies of the same type: Strict preset, Standard preset, evaluation policies, custom policies by priority number, and last the Built-in protection preset and the default policies (lines 49-64). Only the first policy of a type applies to a recipient, with no merging of settings (line 67). On top of that, the appendix lists who wins when a user's or the organisation's allow and block entries disagree with the filtering verdict (lines 95-227).",
+    "whenToUse": [
+      "A message was delivered even though a block exists, or blocked even though it was allowed: read the verdict row and the allow or block type in the appendix tables (how-policies-and-protections-are-combined.md lines 106-227).",
+      "A recipient is in a custom policy but gets other settings: check whether a preset policy covers them first (lines 51-54 and 69-75).",
+      "You are planning policies for many groups: use the guidelines on policy membership (lines 89-93)."
+    ],
+    "alternatives": [
+      {
+        "name": "Configuration analyzer",
+        "useWhen": "You want the portal to compare your policies to the Standard and Strict recommendations instead of reasoning about order by hand (see the preset policies record)."
+      },
+      {
+        "name": "Message trace and message headers",
+        "useWhen": "You need to know what actually happened to one message. The policy applied is in the CAT property of the X-Forefront-Antispam-Report header (how-policies-and-protections-are-combined.md line 28)."
+      }
+    ],
+    "steps": [
+      "Find the category of the message in the X-Forefront-Antispam-Report header: CAT:MALW, HPHSH, PHSH, HSPM, SPOOF, UIMP, DIMP, GIMP, SPM or BULK (how-policies-and-protections-are-combined.md lines 28 and 36-45).",
+      "Work out which policy of that type applies to the recipient: Strict preset, Standard preset, evaluation, custom by priority number (lower number is higher priority; newer is the default for a new custom policy), then built-in or default (lines 49-62).",
+      "Check whether the recipient is covered by a preset first: its settings win and custom policy settings are ignored for those recipients (lines 69-75).",
+      "Then check allows and blocks: user safe and blocked lists, Advanced delivery policy, mail flow rules, IP lists, anti-spam allow and block lists, and Tenant Allow/Block List, using the tables per verdict (lines 106-227).",
+      "To fix membership, put fewer users in higher priority policies and make higher priority policies stricter or more specialised (lines 91-92)."
+    ],
+    "prerequisites": [
+      "The page applies to the built-in protection for all cloud mailboxes and to Defender for Office 365 Plans 1 and 2 (how-policies-and-protections-are-combined.md lines 17-18).",
+      "User impersonation, domain impersonation and mailbox intelligence are only in anti-phishing policies in Defender for Office 365 (line 47)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Only the first policy of a type applies to a recipient, and settings are never merged. A recipient in Strict preset and a custom anti-spam policy gets only the preset (how-policies-and-protections-are-combined.md lines 67-75).",
+        "record": "knowledge/mdo-preset-policies-precedence-strict-then-standard-then-custom-then-builtin"
+      },
+      {
+        "text": "Custom policy priority only orders policies of the same type; it does not change where in the order of processing a protection happens (lines 56-57).",
+        "record": "knowledge/mdo-antispam-recipient-filters-and-priority-first-policy-wins"
+      },
+      {
+        "text": "The default policies cannot be given exceptions and apply last; the Built-in protection preset can have exceptions (lines 58-62). Line 62 contrasts only those two."
+      },
+      {
+        "text": "A message with both user impersonation and spoofing is judged as spoofing first, because spoofing is processed before impersonation. Policy A with anti-spoofing off, at higher priority, means no action even though a lower policy had it on (lines 77-87)."
+      },
+      {
+        "text": "Tenant Allow/Block List allows for email addresses and domains do not override malware or high confidence phishing. Those need entity level allows made by submission, due to secure by default (lines 187-194).",
+        "record": "knowledge/mdo-org-allows-cannot-override-malware-or-hphish-except-advanced-delivery"
+      },
+      {
+        "text": "A user's Safe Senders list beats spam, high confidence spam and phishing verdicts but not malware or high confidence phishing (lines 110-118).",
+        "record": "knowledge/mdo-user-safe-senders-beat-spam-verdicts-but-not-malware-or-hphish"
+      },
+      {
+        "text": "In the Tenant Allow/Block List, a block entry beats an allow entry for the same entity. In a user's lists, the Safe Senders entry wins over Blocked Senders (lines 101-102)."
+      },
+      {
+        "text": "When user and organisation settings conflict, organisation block entries in the Tenant Allow/Block List win over the user's Safe Senders list, but most other organisation blocks lose to it (lines 217-227)."
+      }
+    ],
+    "asOf": {
+      "sourceSnapshot": "2026-09-08 (frozen defender-docs fork commit 3d56088, pin defender-docs-3d560885; copy read 2026-12-09)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict unchanged; not a read of the whole page): no cited sentence differed from the live page. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    }
+  },
+  "related": [
+    "knowledge/mdo-preset-policies-precedence-strict-then-standard-then-custom-then-builtin",
+    "knowledge/mdo-antispam-recipient-filters-and-priority-first-policy-wins",
+    "knowledge/mdo-org-allows-cannot-override-malware-or-hphish-except-advanced-delivery",
+    "knowledge/mdo-user-safe-senders-beat-spam-verdicts-but-not-malware-or-hphish",
+    "knowledge/overview-defender-office-365-preset-security-policies-vs-custom-policies",
+    "knowledge/overview-defender-anti-phishing-policies-spoofing-impersonation-and-thresholds",
+    "knowledge/overview-defender-anti-spam-and-anti-malware-policies-what-you-can-change",
+    "knowledge/overview-defender-tenant-allow-block-list-and-quarantine-policies",
+    "knowledge/overview-defender-admin-submissions-and-false-positive-handling-in-email"
+  ],
+  "sources": [
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-office-365/how-policies-and-protections-are-combined.md",
+      "lines": "17-227",
+      "url": "https://learn.microsoft.com/defender-office-365/how-policies-and-protections-are-combined",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Defender overview batch 4 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

@@ -1,0 +1,104 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-connect-health-alert-catalog-sync-ad-fs-and-ad-ds-alerts",
+  "kind": "overview",
+  "title": "Entra Connect Health alert catalog: which alerts exist for sync, AD FS and AD DS, thresholds, and the first fix",
+  "services": [
+    "entra"
+  ],
+  "claim": "The Connect Health alert catalog lists alerts in four groups: General (one alert), Microsoft Entra Connect (Sync), Active Directory Federation Services and Active Directory Domain Services (lines 3698, 3705, 3766 and 3998). Alerts have three stages: Error, Warning and Prewarning (line 3696). An alert resolves when the agent reports the success condition, and for a few alerts the suppression is time-based: if the same error is not seen within 72 hours of the alert being generated, it resolves itself (line 3697). Numbers worth knowing: the General alert 'Health service data isn't up to date' fires when the last data processed is older than 2 hours (line 3703); the sync alert 'Password Hash Synchronization heartbeat was skipped' uses 120 minutes (lines 3732 and 3733); the AD FS certificate alerts for TLS/SSL, token decrypting and token signing fire when the certificate expires within 90 days (lines 3785, 3853 and 3871); the AD FS synthetic transaction alert fires after five failed retries (line 3771); and the proxy congestion alert treats a token request latency above 1500 ms as high (line 3946). The sync alert 'Export to Microsoft Entra ID was Stopped. Accidental delete threshold was reached' means more objects were due to be deleted than the configured threshold, so nothing was exported (lines 3763 to 3765).",
+  "caveat": "Live-only source: the alert catalog page is not in the frozen entra-docs pin. Based on the live Learn page 'Microsoft Entra Connect Health Alert Catalog' (ms.date 2025-04-09) read 2026-12-09 on the owner's PC and kept verbatim in the project file plain-live-text-exam-gaps-part1-2026-12-09.md (line numbers in this record). The page is older than most (April 2025) and still names Windows Server 2008 R2 and AD FS 2.0 in places, and some AD DS fixes link to very old Knowledge Base articles, so some remediation text is dated. The page uses bracketed numbers such as [1500 ms] in the proxy alert, so that figure is read as written. Not tested in a tenant. The catalog is long (about 40 alerts); this record names the groups, the thresholds and the most likely exam alerts, not every row.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "Live Learn page https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/how-to-connect-health-alert-catalog, ms.date 2025-04-09, read 2026-12-09. Live-only, no frozen copy.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "The cited text is the live page itself, read 2026-12-09 on the owner's PC. Pages the live text links to (the Connect Health requirements and AD FS pages) were not read live here; the frozen Connect Health pages are summarised in the linked record."
+      }
+    },
+    "docsDisagree": [
+      "None found on this page. A small point: the page says 'Microsoft Entra Connect Health Agents' report success conditions periodically (line 3697), and the general alert says the health service data is older than 2 hours (line 3703). The frozen AD FS page speaks of the same two hours, so they agree (see the linked Connect Health record). The AD FS alerts say the agent uses the Local Computer Account for the synthetic test (line 3771), which is a detail the frozen pages did not read."
+    ],
+    "whatItIs": "The alert catalog is the reference for what each Connect Health alert means and how to fix it (line 3695). Connect Health sends an alert when the monitored identity infrastructure is not healthy (line 3695). The stages are Error, Warning and Prewarning, and the page says to act at once on triggered alerts (line 3696). The four groups are General alerts (line 3698), alerts for Microsoft Entra Connect Sync (line 3705), alerts for AD FS (line 3766) and alerts for AD DS (line 3998).",
+    "whenToUse": [
+      "You received a Connect Health email or see an alert in the portal and want the meaning and first fix: find the alert name in its group (lines 3698 to 4115).",
+      "You are studying for SC-300 and need to tell the alert groups apart: General (data not received for 2 hours), Sync (service stopped, import and export failures, password hash sync heartbeat, accidental delete threshold), AD FS (certificates, proxy trust, extranet lockout, endpoints, SPN) and AD DS (replication, PDC, global catalog, sysvol, time, services).",
+      "You want to know why an alert disappeared on its own: some resolve when the success condition is seen, and some are suppressed by time (line 3697)."
+    ],
+    "alternatives": [
+      {
+        "name": "Entra Connect Health overview record",
+        "useWhen": "You need what Connect Health monitors, agent requirements and reports rather than individual alerts. See the linked record."
+      },
+      {
+        "name": "Event logs on the server",
+        "useWhen": "Several sync alerts such as import and export failures only say to investigate the event log errors of the operation (lines 3716, 3719, 3722 and 3731)."
+      }
+    ],
+    "steps": [
+      "General alert 'Health service data isn't up to date': one or more health agents are not connected and the last data processed is older than 2 hours. Fix: make sure the agents have outbound connectivity to the required service endpoints (lines 3702 to 3704).",
+      "Sync alerts: if the Sync service is not running, start the Microsoft Entra ID Sync service in services.msc (lines 3709 to 3713). For Password Hash Synchronization stopped or heartbeat skipped in the last 120 minutes, restart the Microsoft Entra ID Sync service, ideally when no synchronization is in progress (lines 3732 to 3737 and 3757 to 3762). For import or export failures, read the event log errors of that operation (lines 3714 to 3731).",
+      "Sync alert 'Accidental delete threshold was reached': the number of objects marked for deletion is greater than the maximum threshold, so no objects were exported. Evaluate the objects pending deletion using the page's prevent accidental deletes guidance (lines 3763 to 3765).",
+      "AD FS alerts on certificates: for an expiring TLS/SSL certificate (within 90 days) update the certificate on each AD FS server, with Enhanced Key Usage at least Server Authentication and the federation service name in the subject or SAN (lines 3784 to 3795). A self-signed TLS certificate raises its own alert because mail client authentication for Microsoft 365 fails (lines 3825 and 3826). For token decrypting or token signing certificates that expire in under 90 days, if auto certificate rollover is enabled AD FS manages it, otherwise add the new certificate, set it as primary and tell partners and relying parties (lines 3852 to 3869 and 3870 to 3884).",
+      "AD FS alert 'Extranet Lockout Protection Disabled': run Set-AdfsProperties -EnableExtranetLockout $true, and if AD DS lockout policies exist, set ExtranetLockoutThreshold below the AD DS lockout threshold (lines 3841 to 3845).",
+      "AD FS proxy alerts: 'The proxy server can't reach the federation server' means check firewall, DNS and the federation metadata endpoint (lines 3778 to 3783). 'Proxy server is dropping requests for congestion control' means check latency between proxy and federation servers (above 1500 ms is high), server load, then the congestion avoidance setting (lines 3943 to 3948). 'The trust between the proxy server and federation server isn't valid' means update the proxy trust certificate and re-run the Proxy Configuration Wizard (lines 3838 to 3840).",
+      "AD DS alerts: replication errors point to the Replication Status dashboard (lines 4011 to 4013). PDC and global catalog alerts use netdom query fsmo and nltest /dnsgetdc: [ForestName] /gc (lines 4014 to 4027). Time out of sync: restart w32time and run w32tm /resync (lines 4031 to 4041). Service-stopped alerts (Netlogon, W32Time, ADWS, LanmanServer, KDC, DNS) say to start the service with net start (lines 4055 to 4096)."
+    ],
+    "prerequisites": [
+      "Connect Health agents installed and reporting from the monitored sync server, AD FS and WAP servers or domain controllers. The agent requirements are in the linked record. Not yet known here: licence needs, because this page does not state them.",
+      "A way to reach the monitored server (RDP or console) to run the fixes, and permission to restart services.",
+      "For the AD FS auditing alert: the AD FS service account needs the Generate security audits right and success and failure audits enabled (lines 3806 to 3820)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Alerts do not clear until the agent sees the success condition, except the time-based ones that resolve if the same error is not seen within 72 hours (line 3697). Do not assume an alert that disappeared was fixed by you."
+      },
+      {
+        "text": "Restarting the Entra ID Sync service interrupts any synchronization running at that moment, so do it when no sync is in progress (lines 3735 and 3760)."
+      },
+      {
+        "text": "'Export to Microsoft Entra ID was Stopped. Accidental delete threshold was reached' blocks the whole export, not just the deletes (lines 3763 and 3764). Check what is being deleted before you raise the threshold."
+      },
+      {
+        "text": "A self-signed AD FS certificate and an expired or missing TLS certificate share one visible symptom, mail client authentication for Microsoft 365 fails (lines 3785, 3826, 3888 and 3891). Look at the alert name to tell them apart."
+      },
+      {
+        "text": "DNS for the AD FS farm name should be an A or AAAA record, not CNAME, so Windows Integrated Authentication works inside the network (lines 3804 and 3805)."
+      },
+      {
+        "text": "An invalid or duplicate Service Principal Name for the AD FS service account breaks seamless Windows Integrated Authentication from domain-joined clients. The page's fix is SETSPN -L, SETSPN -X and SETSPN -d or -s (lines 3846 to 3851)."
+      },
+      {
+        "text": "AD DS alerts such as 'DC had USN Rollback' have long recovery paths (remove and rebuild the domain controller, or restore system state). Those steps refer to very old Windows versions and Knowledge Base articles (lines 4097 to 4115). Treat them as reference, not a current runbook. [Advice, not in source]"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-connect-health-monitor-sync-ad-fs-and-ad-ds",
+    "knowledge/overview-entra-seamless-sso-and-migrating-from-ad-fs-to-cloud-authentication",
+    "knowledge/overview-entra-connect-sync-force-a-sync-delta-vs-full-scheduler"
+  ],
+  "sources": [
+    {
+      "pin": "live-plain-exam-gaps-part1-2026-12-09",
+      "path": "plain-live-text-exam-gaps-part1-2026-12-09.md",
+      "lines": "3692-4118",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/how-to-connect-health-alert-catalog",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Write SC-300 records from PC captures thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}
