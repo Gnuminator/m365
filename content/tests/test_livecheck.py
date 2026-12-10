@@ -68,6 +68,13 @@ class Compare(unittest.TestCase):
         self.assertNotIn("svg", L.md_to_text(md))
         self.assertNotIn("image", L.md_to_text(md))
 
+    def test_emoji_shortcodes_are_not_text(self):
+        md = "| Reset the passwords of individual members of the group | :x: | :white_check_mark: |\nAt 10:30:45 the job runs."
+        t = L.md_to_text(md)
+        self.assertNotIn("check", t)
+        self.assertNotIn(":x:", t)
+        self.assertIn("10:30:45", t)
+
     def test_line_ranges_with_commas(self):
         text = "\n".join("line %d" % i for i in range(1, 21))
         got, _ = L.read_lines(text, "2-3, 10")
