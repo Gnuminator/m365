@@ -18,7 +18,7 @@ Result note for #559 (part of #182, epic #181). Pages read on 2026-12-04, from t
 | Microsoft Terms of Use | https://www.microsoft.com/en-us/legal/terms-of-use | 2026-12-04 | "Last Updated: February 7, 2022" |
 | Microsoft Learn terms of use | https://learn.microsoft.com/en-us/legal/termsofuse | Not read in this session | Not yet known |
 
-Learn is blocked from the sandbox (the egress proxy answered HTTP 403 again today). The Learn connector is not available in this session. The earlier note `docs/design/knowledge-base-and-tools.md` records the Learn terms as read verbatim ("personal and non-commercial use"), but this note does not re-verify that quote. Not yet known: the current wording and date of the Learn terms. Someone with a normal connection (the owner, on his PC) can read that page and add the quote here.
+Learn is blocked from the sandbox (the egress proxy answered HTTP 403 again today). The Learn connector is not available in this session. The earlier note `docs/design/knowledge-base-and-tools.md` records the Learn terms as read verbatim ("personal and non-commercial use"), but this note does not re-verify that quote. Not yet known: the current wording and date of the Learn terms. Someone with a normal connection can read that page and add the quote here.
 
 ## 1. Names
 
