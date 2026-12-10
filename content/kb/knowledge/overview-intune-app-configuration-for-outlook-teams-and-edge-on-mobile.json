@@ -1,0 +1,203 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-app-configuration-for-outlook-teams-and-edge-on-mobile",
+  "kind": "overview",
+  "title": "Configuring Outlook, Teams and Edge on iOS and Android with Intune",
+  "services": [
+    "intune"
+  ],
+  "claim": "Outlook, Teams and Edge for iOS and Android are the three Microsoft apps most admins protect first. For each one you combine three things: a Conditional Access policy that only lets the protected app connect, an app protection policy (the Level 2 enhanced data protection setup is the one the pages recommend for most users), and optionally an app configuration policy with app-specific keys. Managed apps configuration policies (the MAM channel) need the user to sign in to the app but not device enrollment. Managed devices configuration policies (the MDM channel) need enrollment but not a sign-in. The keys are case sensitive and some only work on enrolled devices.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. The Edge page is very long (857 lines) and only its structure, the recommended setup and the settings behind the existing gotcha records were read, not every key. The detailed Outlook configuration keys live on an Exchange documentation page that is not in our copy. App versions and key defaults change often, so check the live pages.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Done 2026-12-09 on the owner's PC (script verdict unchanged): every cited sentence was found on the live page and the ms.date of the cited pages is unchanged. Sentence comparison, not a read of the whole page."
+      }
+    },
+    "docsDisagree": [
+      "Teams lock screen notifications: configure-teams-mobile.md line 107 says Block org data removes the title and replaces the content, while lines 140 to 141 say the notification should display the title but replace the content. Not yet known which is right.",
+      "Duplicate step in the Edge policy steps: configure-edge-ios-android.md lines 758 and 760 repeat the same instruction (App Configuration policies, Add, Managed apps). A docs slip with no effect on the result.",
+      "Edge and Outlook configuration scope: configure-outlook.md line 64 and the Edge page lines 89 to 94 both say configuration can arrive through the MDM channel or the MAM channel, while configure-teams-mobile.md lines 63 and 85 list only one scenario (only allow work or school accounts), which needs enrolled devices. This reflects different feature sets per app, not a conflict. [Inference]"
+    ],
+    "whatItIs": "A recipe, repeated on three pages, for managing Outlook, Teams and Edge on mobile: apply Conditional Access that requires an approved client app or an app protection policy. As history, the Require approved client app grant went read-only on 30 June 2026 (no new policies or edits, only disable or delete; existing enabled policies keep being enforced), so for new policies use the Require app protection policy grant (Entra migrate-approved-client-app.md lines 14 and 17; the three Intune pages below still show the old template, so treat their wording as dated) (configure-outlook.md lines 18 to 33; configure-teams-mobile.md lines 20 to 30; configure-edge-ios-android.md lines 59 to 74); create an app protection policy for iOS and Android that includes all Microsoft 365 mobile apps, is assigned to all users and uses a data protection framework level, most organizations choosing Level 2 enhanced (configure-outlook.md lines 47 to 53); and use app configuration for app-specific behaviour. Outlook supports only allowing work or school accounts, general app settings, S/MIME settings and data protection settings (configure-outlook.md lines 64 to 71). Teams supports only allowing work or school accounts, domain-less sign-in and org data notification settings (configure-teams-mobile.md lines 63, 87 to 120). Edge supports new tab page, bookmark, app behaviour, kiosk (Android) and data protection settings such as sync, restricted sites, proxy and NTLM SSO (configure-edge-ios-android.md lines 118 to 129 and 481 to 490).",
+    "whenToUse": [
+      "You are rolling out Outlook, Teams or Edge to BYOD and managed phones and need a standard protection pattern.",
+      "You need to force work links to open in Edge and block other browsers from Microsoft 365 (configure-edge-ios-android.md lines 52 to 53 and 59 to 67).",
+      "You need Edge restrictions, such as allowed or blocked sites, sync off, NTLM single sign-on or an application proxy (configure-edge-ios-android.md lines 481 to 500).",
+      "Not for: Windows or macOS Edge policies (those use the Windows catalog or settings catalog), or the Microsoft 365 apps that are not covered on these pages (there is a separate Microsoft 365 mobile configuration page in the same folder, not read for this record)."
+    ],
+    "alternatives": [
+      {
+        "name": "App protection vs app configuration",
+        "useWhen": "You are not sure which of the two policy types does what; read overview-intune-app-protection-vs-app-configuration first."
+      },
+      {
+        "name": "MDM channel (Managed devices) app configuration",
+        "useWhen": "Devices are enrolled and you want settings without requiring a sign-in to the app; this needs enrollment and works with any UEM (configure-edge-ios-android.md lines 720 to 724)."
+      },
+      {
+        "name": "MAM channel (Managed apps) app configuration",
+        "useWhen": "Devices are personal or unenrolled; the user must sign in to the app (configure-edge-ios-android.md lines 120 to 129 and 722)."
+      }
+    ],
+    "steps": [
+      "Conditional Access: the three Intune pages point to the Require approved client apps or app protection policy template for mobile devices, which allows Outlook, Teams and Edge but blocks other clients. [Advice, not in source] Because the approved client app grant became read-only on 30 June 2026 (history, Entra migrate-approved-client-app.md lines 14 and 17), build the new policy with the Require app protection policy grant; for Outlook also block Exchange ActiveSync basic authentication and legacy authentication on mobile (configure-outlook.md lines 19 to 30; configure-teams-mobile.md lines 22 to 27; configure-edge-ios-android.md lines 62 to 64).",
+      "Install the broker: Microsoft Authenticator on iOS, and the Intune Company Portal on Android, as app-based Conditional Access needs them (configure-outlook.md line 33).",
+      "Create iOS and Android app protection policies that include all Microsoft 365 mobile apps and are assigned to all users, using the data protection framework level you choose (configure-outlook.md lines 47 to 55).",
+      "Add Company Portal on Android devices that are not enrolled, or the policy will not apply (configure-outlook.md lines 57 to 58).",
+      "Create a managed apps app configuration policy: Apps, App configuration policies, Add, Managed apps; pick the public apps (for Edge select both the iOS and Android apps), set the keys, assign groups and create (configure-edge-ios-android.md lines 756 to 797).",
+      "For Teams notification blocking, set Org data notifications to Block org data in the app protection policy, then create the managed apps configuration policy with the three notification keys set to 1 (configure-teams-mobile.md lines 99 to 132).",
+      "For Outlook configuration keys, use the Exchange documentation page named in configure-outlook.md line 71 (not read for this record)."
+    ],
+    "prerequisites": [
+      "Microsoft Entra ID P1 or P2 for Conditional Access, plus Intune for app protection; the pages describe this as the richest setup under the Enterprise Mobility + Security suite (configure-outlook.md line 16).",
+      "Edge for iOS and Android supports iOS/iPadOS 14.0 or later, and Android 8.0 or later for enrolled devices and Android 9.0 or later for unenrolled devices (configure-edge-ios-android.md lines 17 to 19).",
+      "Android configuration that needs enrollment: Android Enterprise enrolled devices and the app deployed through Managed Google Play (configure-edge-ios-android.md line 97; configure-teams-mobile.md line 66).",
+      "Teams multiple managed accounts: Teams for iOS 8.10.0 or later, and Outlook for iOS 5.2626.0 or later (protection/multiple-managed-accounts.md lines 41 to 42). The page says the feature is rolling out gradually and may not yet be available in your tenant (line 18); Not yet known whether the rollout is complete."
+    ],
+    "pitfalls": [
+      {
+        "text": "Managed apps policies need the user to sign in to the app, while managed devices policies need enrollment but no sign-in. Keys are case sensitive (configure-edge-ios-android.md lines 89 to 116 and 720 to 724; configure-teams-mobile.md lines 70 to 74).",
+        "record": "knowledge/intune-edge-mobile-mam-keys-need-sign-in-mdm-copies-need-enrollment"
+      },
+      {
+        "text": "Edge URL allow and block lists: if both are set only the allow list is honoured. Microsoft sites such as *.microsoft.com are always allowed, and Edge can only block a site accessed directly (configure-edge-ios-android.md lines 510 to 544 and 784 to 785).",
+        "record": "knowledge/intune-edge-mobile-url-allow-and-block-lists-both-set-only-allow-list-honoured"
+      },
+      {
+        "text": "Sub resources of a blocked page are not blocked by default; ManageRestrictedSubresourceEnabled is false by default (configure-edge-ios-android.md lines 569 to 579).",
+        "record": "knowledge/intune-edge-mobile-sub-resource-blocking-off-by-default"
+      },
+      {
+        "text": "Application proxy redirection needs the internal apps in Entra application proxy, the user assigned, an app protection policy on Edge and Microsoft apps set to open links in Edge (configure-edge-ios-android.md lines 645 to 668 and 772).",
+        "record": "knowledge/intune-edge-mobile-app-proxy-redirection-needs-app-protection-and-app-assignment"
+      },
+      {
+        "text": "NTLM single sign-on is off by default, and a proxy used by NTLM sites must be listed with both the https and http scheme (configure-edge-ios-android.md lines 671 to 688).",
+        "record": "knowledge/intune-edge-mobile-ntlm-sso-off-by-default-proxy-needs-both-schemes-720-hours"
+      },
+      {
+        "text": "Kiosk mode keys work only on Android; locked view mode is an MDM-only policy (configure-edge-ios-android.md lines 288 to 327).",
+        "record": "knowledge/intune-edge-mobile-kiosk-mode-android-only-and-locked-view-mode-is-mdm-only"
+      },
+      {
+        "text": "Teams domain-less sign-in keys only work on enrolled devices, and the work-account-only setting also needs enrolled devices (configure-teams-mobile.md lines 63 to 97).",
+        "record": "knowledge/intune-app-config-teams-mobile-domainless-sign-in-enrolled-devices-only"
+      },
+      {
+        "text": "Teams notification blocking needs both the app protection setting and the three IntuneMAMOnly keys (configure-teams-mobile.md lines 99 to 141).",
+        "record": "knowledge/intune-app-config-teams-mobile-notification-block-needs-app-protection-and-keys"
+      },
+      {
+        "text": "Teams for iOS supports multiple managed accounts, each with its own PIN, conditional launch and data transfer rules, and one account can be wiped without the others (configure-teams-mobile.md lines 149 to 161).",
+        "record": "knowledge/intune-app-config-teams-ios-multiple-managed-accounts-separate-pins-wipes"
+      },
+      {
+        "text": "Mixed view apps such as Outlook lock down to the most restrictive behaviour when several managed accounts are used, and also when there is a single managed account plus unmanaged accounts in a mixed view such as an Outlook inbox or calendar: copy and paste and screen capture are blocked, whatever the individual account policies say (protection/multiple-managed-accounts.md lines 49 to 54)."
+      },
+      {
+        "text": "Teams on Microsoft Teams Android devices does not support app protection policies, so exclude those users from the related policies (protection/overview.md lines 374 to 376)."
+      },
+      {
+        "text": "Tokens in managed app configuration (configure-managed-apps.md lines 101 to 117): in the Value field Intune can send generated tokens to the app. Supported tokens with the page's examples: {{userprincipalname}} John@contoso.com, {{mail}} John@contoso.com, {{partialupn}} John, {{accountid}} a GUID, {{userid}} a GUID, {{username}} John Doe, {{PrimarySMTPAddress}} testuser@ad.domain.com. Other custom key/value pairs are not supported as tokens, and the double braces are for token types only and must not be used for anything else."
+      }
+    ],
+    "troubleshooting": [
+      "After creating the app protection policy check Apps, Protection and the Deployed column; if it shows No, refresh and check again after about 10 minutes (configure-teams-mobile.md line 132).",
+      "Edge can show managed app logs and diagnostic logs on the device (configure-edge-ios-android.md headings at lines 799 and 813; not read in detail).",
+      "If policies do not apply on unenrolled Android, check the Intune Company Portal is installed (configure-outlook.md lines 57 to 58)."
+    ]
+  },
+  "related": [
+    "knowledge/intune-edge-mobile-mam-keys-need-sign-in-mdm-copies-need-enrollment",
+    "knowledge/intune-edge-mobile-url-allow-and-block-lists-both-set-only-allow-list-honoured",
+    "knowledge/intune-edge-mobile-sub-resource-blocking-off-by-default",
+    "knowledge/intune-edge-mobile-app-proxy-redirection-needs-app-protection-and-app-assignment",
+    "knowledge/intune-edge-mobile-ntlm-sso-off-by-default-proxy-needs-both-schemes-720-hours",
+    "knowledge/intune-edge-mobile-kiosk-mode-android-only-and-locked-view-mode-is-mdm-only",
+    "knowledge/intune-app-config-teams-mobile-domainless-sign-in-enrolled-devices-only",
+    "knowledge/intune-app-config-teams-mobile-notification-block-needs-app-protection-and-keys",
+    "knowledge/intune-app-config-teams-ios-multiple-managed-accounts-separate-pins-wipes"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/configuration/configure-outlook.md",
+      "lines": "14-71",
+      "url": "https://learn.microsoft.com/intune/app-management/configuration/configure-outlook",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/configuration/configure-teams-mobile.md",
+      "lines": "14-161",
+      "url": "https://learn.microsoft.com/intune/app-management/configuration/configure-teams-mobile",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/configuration/configure-edge-ios-android.md",
+      "lines": "13-129",
+      "url": "https://learn.microsoft.com/intune/app-management/configuration/configure-edge-ios-android",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/configuration/configure-edge-ios-android.md",
+      "lines": "288-327",
+      "url": "https://learn.microsoft.com/intune/app-management/configuration/configure-edge-ios-android",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/configuration/configure-edge-ios-android.md",
+      "lines": "481-813",
+      "url": "https://learn.microsoft.com/intune/app-management/configuration/configure-edge-ios-android",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/protection/multiple-managed-accounts.md",
+      "lines": "15-54",
+      "url": "https://learn.microsoft.com/intune/app-management/protection/multiple-managed-accounts",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/migrate-approved-client-app.md",
+      "lines": "12-18",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/migrate-approved-client-app",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/protection/overview.md",
+      "lines": "374-376",
+      "url": "https://learn.microsoft.com/intune/app-management/protection/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/configuration/configure-managed-apps.md",
+      "lines": "101-117",
+      "url": "https://learn.microsoft.com/intune/app-management/configuration/configure-managed-apps",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Overview batch 10 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-09"
+}

@@ -1,0 +1,184 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-vpn-profiles-and-per-app-vpn",
+  "kind": "overview",
+  "title": "Intune VPN profiles and per-app VPN: what you deploy first and what differs per platform",
+  "services": [
+    "intune"
+  ],
+  "claim": "An Intune VPN profile gives devices the connection settings for your VPN server, but it does not install the VPN client: you deploy the VPN app first. Profiles exist for Android device administrator (deprecated), Android Enterprise, iOS/iPadOS, macOS and Windows, with a list of supported connection types (Cisco AnyConnect, F5, Palo Alto GlobalProtect, Microsoft Tunnel, IKEv2 and others). For some clients on Android Enterprise the VPN is configured with an app configuration policy instead of a VPN profile. Per-app VPN sends traffic from chosen managed apps through the VPN; on iOS/iPadOS it needs a trusted certificate profile, a SCEP or PKCS client certificate profile, a per-app VPN profile and an app assignment linked to that profile, all for the same group.",
+  "caveat": "Based on a frozen docs copy (Sep 2026). Not tested with any VPN product. Each VPN vendor has its own requirements, so the vendor docs decide whether a feature such as per-app VPN works. The connection type table is a snapshot. Not yet known: whether new platforms or vendors were added after Sep 2026.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Done 2026-12-09 on the owner's PC (script verdict unchanged): every cited sentence was found on the live page and the ms.date of the cited pages is unchanged. Sentence comparison, not a read of the whole page."
+      }
+    },
+    "docsDisagree": [
+      "Platform lists: the VPN profile page opens by saying the feature applies to Android device administrator, Android Enterprise personally owned work profile, iOS/iPadOS, macOS and Windows (configure-vpn.md lines 13 to 19), but its own profile creation steps also offer Android Enterprise fully managed, dedicated and corporate-owned work profile (lines 83 to 90), and the connection type table names those devices (lines 56 to 73). The creation steps and the table are the fuller list.",
+      "Android per-app VPN: the Android device administrator page says that on Android Enterprise you can use its steps but it is not recommended and limited to Pulse Secure and Citrix, and to use an app configuration policy instead (configure-per-app-vpn-android.md lines 19, 24). The Android Enterprise VPN page lists six clients that support app configuration policies (configure-vpn-android.md lines 37 to 44). So the two pages agree on direction, but only the second one covers the supported clients."
+    ],
+    "whatItIs": "A VPN device configuration profile (Devices, Manage devices, Configuration, Create, Platform, VPN or Templates, VPN) that assigns VPN settings to users and devices (configure-vpn.md lines 11 to 21, 79 to 91). The connection types and where they work are in a table in the page, for example Cisco AnyConnect, F5 Access, Pulse Secure and SonicWall Mobile Connect on most platforms, IKEv2 on iOS/iPadOS and Windows, L2TP and PPTP on Windows, and Microsoft Tunnel on Android Enterprise and iOS/iPadOS (lines 52 to 73). On Windows the profile can use Always On, and a device tunnel (IKEv2 only) that connects without user sign in for Entra joined devices (ref-vpn-settings-windows.md lines 71 to 76, 109 to 117). Per-app VPN lets selected managed apps use the VPN: on iOS/iPadOS through a per-app VPN profile with Automatic VPN set to Per-app VPN, on Android Enterprise through an app configuration policy (configure-per-app-vpn-ios.md lines 104 to 152; configure-vpn-android.md lines 15 to 17, 52 to 63).",
+    "whenToUse": [
+      "You use a supported VPN client and want users to connect with the right server and authentication already configured (configure-vpn.md lines 21 to 23, 42 to 50).",
+      "You want only some apps to use the VPN on iOS/iPadOS or Android, so personal traffic stays outside it (configure-per-app-vpn-ios.md lines 11 to 20; configure-vpn-android.md line 17).",
+      "You need an always-on or device tunnel VPN on Windows (ref-vpn-settings-windows.md lines 71 to 76, 109 to 117).",
+      "Not for: Microsoft Tunnel gateway set-up. The profile only points at it; see the Microsoft Tunnel records.",
+      "Not for: Android device administrator on devices with Google Mobile Services, because DA management is deprecated and no longer available for them (includes/android-device-administrator-support.md). History, not a method."
+    ],
+    "alternatives": [
+      {
+        "name": "App configuration policy for the VPN client (Android Enterprise)",
+        "useWhen": "The client is Cisco AnyConnect, Citrix SSO, F5 Access, Palo Alto GlobalProtect, Pulse Secure or SonicWall Mobile Connect on Android Enterprise, where configure-vpn-android.md describes the policy and key names (configure-vpn-android.md lines 15 to 17, 37 to 46)."
+      },
+      {
+        "name": "Custom profile (OMA-URI)",
+        "useWhen": "A platform or vendor is not in the template. The page names custom profiles for Android, Windows and Windows Holographic and for custom VPN on iOS/iPadOS and macOS (configure-vpn.md lines 33 to 38, 63)."
+      },
+      {
+        "name": "Microsoft Tunnel",
+        "useWhen": "You want Microsoft's own VPN gateway integrated with Entra for authentication; with Tunnel per-app VPN does not need the trusted certificate or SCEP/PKCS profiles (configure-per-app-vpn-ios.md lines 28 to 30)."
+      }
+    ],
+    "steps": [
+      "Deploy the VPN client app first. The profile only configures it (configure-vpn.md lines 42 to 50).",
+      "If you use certificates, create the trusted root certificate profile and the SCEP or PKCS client certificate profile; assign them to the same groups as the VPN profile (configure-vpn.md lines 29, 123 to 129).",
+      "Create the VPN profile: Devices, Manage devices, Configuration, Create, New policy, pick the platform, profile type VPN; set the connection type and authentication method; add scope tags and assign (configure-vpn.md lines 79 to 117). Skip this step if your client uses an app configuration policy (line 77).",
+      "For per-app VPN on iOS/iPadOS: create a group, a trusted certificate profile (VPN server root .cer), a SCEP or PKCS certificate with client authentication, and a VPN profile with Authentication method Certificates and Automatic VPN set to Per-app VPN (configure-per-app-vpn-ios.md lines 53 to 138).",
+      "Associate the app: Apps, All apps, the app, Properties, Assignments, add the group (Required or Available for enrolled devices) and choose the per-app VPN profile in VPNs (configure-per-app-vpn-ios.md lines 140 to 152).",
+      "Verify: the device should connect when the app opens with no Dynamic Trust prompt and no credentials (configure-per-app-vpn-ios.md lines 167 to 187)."
+    ],
+    "prerequisites": [
+      "The VPN client app deployed and, for per-app VPN, managed apps (configure-vpn.md lines 23, 44 to 50; configure-per-app-vpn-ios.md line 11).",
+      "Policy and Profile Manager role or equivalent (configure-per-app-vpn-ios.md line 51).",
+      "For certificate authentication, the VPN server's trusted root and a client certificate (configure-per-app-vpn-ios.md lines 38 to 49, 87 to 98).",
+      "The VPN vendor's own requirements for per-app VPN, such as hardware or licences (configure-per-app-vpn-ios.md line 36).",
+      "iOS 9 and newer or iPadOS 13.0 and newer for the iOS per-app VPN steps (configure-per-app-vpn-ios.md lines 15 to 16)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Certificates added with a PKCS imported certificate profile are not supported for VPN authentication, because VPN is not a supported intended purpose for imported PFX. Certificates from a PKCS certificates profile are supported (configure-vpn.md lines 131 to 132; imported-pfx-profiles.md line 182).",
+        "record": "knowledge/intune-certs-pkcs-imported-via-powershell-project-purpose-read-only-no-vpn"
+      },
+      {
+        "text": "Apple user enrollment supports only per-app VPN, not a full-device VPN profile, and Safari domains are not supported (configure-vpn.md line 31; user-enrollment-methods-ios.md line 45).",
+        "record": "knowledge/intune-apple-user-enrollment-per-app-vpn-only-no-udid-no-managed-store-apps"
+      },
+      {
+        "text": "Android does not start the VPN client by itself when an app opens. The connection starts manually or through always-on VPN, and key names differ per client (configure-vpn-android.md lines 31, 35, 46).",
+        "record": "knowledge/intune-app-config-vpn-android-no-auto-connect-use-always-on-and-listed-clients"
+      },
+      {
+        "text": "Android Enterprise per-app VPN needs the package IDs of the apps, which come from the Google Play URL for public apps or from the vendor for line-of-business apps (configure-vpn-android.md lines 65 to 73, 117).",
+        "record": "knowledge/intune-app-config-vpn-android-per-app-needs-package-ids-from-play-or-vendor"
+      },
+      {
+        "text": "Android Enterprise VPN with certificates: create the certificate profiles before the VPN policy. Personally owned work profile devices support SCEP and PKCS; fully managed, dedicated and corporate-owned work profile devices support only SCEP. Do not use the All Profile Types option with certificate authentication (configure-vpn-android.md lines 48 to 50, 94 to 97).",
+        "record": "knowledge/intune-app-config-vpn-android-certificate-profiles-first-scep-only-on-corporate"
+      },
+      {
+        "text": "On iOS/iPadOS per-app VPN is not supported for IKEv2 VPN profiles. For Zscaler, opening an associated app does not connect automatically; the user signs in to the Zscaler app first (configure-per-app-vpn-ios.md lines 26, 32)."
+      },
+      {
+        "text": "Windows 11 known issue: a device can lose VPN connectivity when several VPN profile changes arrive together, such as updating an existing profile, two new profiles at once, or removing one while assigning another. It recovers at the next check-in. Configure all or none of the IKE and Child Security Association parameters (configure-vpn.md lines 138 to 163)."
+      },
+      {
+        "text": "Windows: only assign one profile per device with Device Tunnel enabled, and a device tunnel needs IKEv2, Always On and machine certificates (ref-vpn-settings-windows.md lines 99, 109 to 117)."
+      },
+      {
+        "text": "On iOS/iPadOS an app-to-profile association can persist after you remove the per-app VPN setting if the app was an available install the user requested, until the user reinstalls; for required apps it is removed at the next check-in (configure-per-app-vpn-ios.md lines 154 to 165)."
+      },
+      {
+        "text": "[Advice, not in source] Test with one pilot user and one app first: a wrong VPN profile can stop access to the network, and certificate or app assignment mistakes are hard to see from the device."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-certs-pkcs-imported-via-powershell-project-purpose-read-only-no-vpn",
+    "knowledge/intune-apple-user-enrollment-per-app-vpn-only-no-udid-no-managed-store-apps",
+    "knowledge/intune-app-config-vpn-android-no-auto-connect-use-always-on-and-listed-clients",
+    "knowledge/intune-app-config-vpn-android-per-app-needs-package-ids-from-play-or-vendor",
+    "knowledge/intune-app-config-vpn-android-certificate-profiles-first-scep-only-on-corporate"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/configure-vpn.md",
+      "lines": "11-163",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/configure-vpn",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/configure-per-app-vpn-ios.md",
+      "lines": "11-187",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/configure-per-app-vpn-ios",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/configure-per-app-vpn-android.md",
+      "lines": "13-24",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/configure-per-app-vpn-android",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/ref-vpn-settings-windows.md",
+      "lines": "36-38",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-vpn-settings-windows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/ref-vpn-settings-windows.md",
+      "lines": "71-117",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-vpn-settings-windows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/configuration/configure-vpn-android.md",
+      "lines": "15-125",
+      "url": "https://learn.microsoft.com/intune/app-management/configuration/configure-vpn-android",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/certificates/imported-pfx-profiles.md",
+      "lines": "182-182",
+      "url": "https://learn.microsoft.com/intune/device-configuration/certificates/imported-pfx-profiles",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/apple/user-enrollment-methods-ios.md",
+      "lines": "45-45",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/apple/user-enrollment-methods-ios",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/includes/android-device-administrator-support.md",
+      "lines": "6-8",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/configure-vpn",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune overview batch 8 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

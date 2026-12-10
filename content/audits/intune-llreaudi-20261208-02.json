@@ -1,0 +1,178 @@
+{
+ "schema": "audit/1",
+ "type": "audit",
+ "id": "intune-llreaudi-20261208-02",
+ "batch": "Converted offline intune audit ledger entries, auditor helpersubage, dated 2026-12-08, part 2. Only current ok entries (record hash matches). Source files are listed in converter-manifest.json.",
+ "auditor": {
+  "kind": "agent",
+  "ref": "helper subagent full-reaudit-F12 spawned by thread Sample re-audit of old-format audits (no own session id)"
+ },
+ "date": "2026-12-08",
+ "commit": "df767ab0f82a61563f9dcad4b7a883021c6ca3d7",
+ "sampleRule": "Every record in this file was audited one by one in the offline drafting process (procedure section 4). Entries were converted from the offline ledger, reasoning kept as written.",
+ "batchSize": 23,
+ "records": [
+  {
+   "record": "knowledge/intune-compliance-evaluation-defaults-need-user-and-license-and-contact",
+   "judgment": "ok",
+   "reasoning": "Source: intune/device-security/compliance/monitor-policy.md 250-266 says the default compliance policy is evaluated on triggers (new enrollments, periodic evaluation, new compliance information at device sync, assignment changes with removed assignments recalculating on existing service data, and user compliance status checks in Company Portal) while not every device sync causes a calculation (254-260), and a device is noncompliant if it has no applicable compliance policy, is not active (default grace period 30 days), or the enrolled user does not exist or lacks a valid Intune license (262-265).\nStatus words re-read: default, not every sync, any of these false, 30 days, valid Intune license, applicable policy, all match\nCaveat check: 3 limitation signals in section (not every sync triggers, 30 day default, license and user existence), all kept; compliance policy added assignments evaluate after next sync (259) is a minor omission outside the claim\nNot yet known items preserved: none in record",
+   "recordSha256": "5ddc241abb194faf92e6a7358ec20dc253522d9e657c572dea23401f2cc79590",
+   "recommendedLabel": "checked-against-docs"
+  },
+  {
+   "record": "knowledge/intune-compliance-no-policy-assigned-default-is-compliant-change-it-for-ca",
+   "judgment": "ok",
+   "reasoning": "Source: intune/device-security/compliance/overview.md 28-39, 106-112; line 26 gives the path Endpoint security, Device compliance, Compliance policy settings, line 34 says Compliant is the default and the security feature is off so devices without a policy are compliant, line 35 says Not compliant treats them as noncompliant, line 37 says change to Not compliant when using Conditional Access so only confirmed compliant devices get in, line 39 says the Company Portal shows No compliance policies have been assigned, line 110 ties this to the Require device to be marked as compliant control, line 112 says review this option when using CA. Status words re-read: default Compliant, off (security feature), Not compliant, only confirmed compliant devices, all match. Caveat check: 2 limitation signals in section (default compliant line 34, change needed for CA line 37), both kept; the lockout risk is correctly labelled as our inference with the page not warning. Not yet known items preserved: none in record (lockout risk is an inference, not a Not-yet-known item).",
+   "recordSha256": "4bb4e18bbb2d64f589b1c1456a65e44c92f112fa95b1e9c7c25cfa79f6444f9d",
+   "recommendedLabel": "checked-against-docs"
+  },
+  {
+   "record": "knowledge/intune-compliance-report-details-last-user-24h-delay-and-device-reported-values",
+   "judgment": "ok",
+   "reasoning": "Source: intune/device-security/compliance/monitor-policy.md 43-72, 76-82, 108-115, 150-153; line 45 says reports show the last user and System account UPN for device-targeted policies with no signed-in user, line 152 says the Device status chart needs check-in, processing and report and can take up to 24 hours online, lines 69 and 71 say duplicate user/system entries and summary versus detail update at different times, lines 109-115 list Not evaluated as initial state plus no-user devices (DEP no affinity, Android dedicated, DEM), lines 77-82 say device-side setting values are not validated, may be free text or URLs, not the sole basis for action. Status words re-read: last user, up to 24 hours, twice, not evaluated, initial, not validated, must not (sole basis), all match. Caveat check: 4 limitation signals in section (24 hours online line 152, not validated line 77, sole-basis warning line 80, setting column only in custom compliance and Android app config line 75), the first three kept, the scope of the Setting column is not stated but does not make the claim wrong. Not yet known items preserved: none in record.",
+   "recordSha256": "f62c76ec7442abda7d55f84a850099cb5e6ad91ab438d401b31e5728c0871e08",
+   "recommendedLabel": "checked-against-docs"
+  },
+  {
+   "record": "knowledge/intune-compliance-setting-in-error-keeps-old-state-up-to-7-days",
+   "judgment": "ok",
+   "reasoning": "Source: intune/device-security/compliance/monitor-policy.md 209-223 says a compliance setting returning Error leaves the device's compliance state unchanged for up to seven days, after which the device becomes Not compliant or In grace period if a grace period is set, with worked cases of 3 and 7 days including a Not compliant device staying blocked (223).; Status words re-read: up to seven days, unchanged, Not compliant, In grace period, remains blocked until Compliant, 3 days and 7 days examples, all match; Caveat check: 2 limitation signals (line 211 grace-period variant, line 203 and 207 overall compliance versus policy-specific view are about reports, out of scope), grace-period variant kept in claim; Not yet known items preserved: none in record, the tenant test is flagged as a suggestion",
+   "recordSha256": "27f569a4e014c83307f7df7706ba093c7bda08dbfe5d729397336118fa24ee1f",
+   "recommendedLabel": "checked-against-docs"
+  },
+  {
+   "record": "knowledge/intune-compliance-validity-period-default-30-days-range-1-to-120",
+   "judgment": "ok",
+   "reasoning": "Source: intune/device-security/compliance/overview.md 30-35 and 41-47, and monitor-policy.md 262-265, say the validity period default is 30 days with a 1 to 120 range, silence past it makes the device noncompliant, the detail view is Devices > Monitor > Setting compliance 'Is active', the no-policy setting defaults to Compliant, and the evaluation marks noncompliant when no applicable policy, no contact (default 30 days) or no valid enrolled user or licence. Status words re-read: default 30 days, 1 to 120, Compliant (default), Not compliant, must report, noncompliant, all match. Caveat check: 4 limitation signals in section (Compliant default means unassigned devices pass at 34, CA advice at 37, Company Portal message at 39, evaluation conditions at 263-265), 2 kept and the security advice at 37 is missing. Not yet known items preserved: yes (how the two checks interact, whether the two 30-day values are one setting) Non-blocking nit: The claim quotes the Compliant default for 'Mark devices with no compliance policy assigned as' (overview.md 34) but leaves out the adjacent source advice at line 37 that with Conditional Access this should be changed to Not compliant so only confirmed-compliant devices get access, and the 'security feature is off' wording at 34. Numbers and defaults themselves are correct.",
+   "recordSha256": "2a4384329d36f15c0ffc42cca5d68873cbadaff49a0cf9624b16bcae6956d05f",
+   "recommendedLabel": "checked-against-docs"
+  },
+  {
+   "record": "knowledge/intune-dynamic-device-group-targeting-delays-first-policies-at-enrollment",
+   "judgment": "ok",
+   "reasoning": "Source: intune/device-configuration/troubleshoot-device-profiles.md 161-173 says dynamic group membership needs processing after enrollment so apps and policies to that group aren't delivered until the device is added and might wait for the next check-in (165), with user groups, assignment filters on broad groups and enrollment time grouping as alternatives (169-173); assign-device-profile.md 176-190 adds the userless All devices filter (188) and the avoid-dynamic-device-groups-in-Excluded warning (190).\nStatus words re-read: aren't delivered, might not apply until next check-in, pre-populated, avoid, userless, All devices, all match.\nCaveat check: 3 limitation signals in source section (exclusion-group latency line 190 and table row 1 line 204, no stated duration of processing, 'might' wording in 165), all kept in caveat or claim.\nNot yet known items preserved: yes (how long dynamic processing takes)",
+   "recordSha256": "7998240362b929e44e03c9e2d32e9bc085c474ada29630b0b812be88f4392217",
+   "recommendedLabel": "checked-against-docs"
+  },
+  {
+   "record": "knowledge/intune-edge-mobile-app-proxy-redirection-needs-app-protection-and-app-assignment",
+   "judgment": "ok",
+   "reasoning": "Source: intune/app-management/configuration/configure-edge-ios-android.md 645-668 and 772 list the before-you-start items (app proxy publishing, user assigned even with Passthrough, APP assigned to Edge, Microsoft apps with Restrict web content transfer set to Microsoft Edge), the one-hour refresh note, AppProxyRedirection false (default), and the UI Disable (default). Status words re-read: false by default, true enables, even if Passthrough, must have, set to Microsoft Edge, one hour, Disable default, all match. Caveat check: 4 limitation signals (user assignment, APP requirement, restrict web content transfer, refresh note), all kept. Not yet known items preserved: none in record.",
+   "recordSha256": "05580cabc1d76cf2c5bf60eb6b56f31b73429370651ae6fe26ea940757697c10",
+   "recommendedLabel": "checked-against-docs"
+  },
+  {
+   "record": "knowledge/intune-edge-mobile-kiosk-mode-android-only-and-locked-view-mode-is-mdm-only",
+   "judgment": "ok",
+   "reasoning": "Source: intune/app-management/configuration/configure-edge-ios-android.md 288-327 say the three kiosk keys default to false, kiosk is not supported on iOS/iPadOS, and Locked View Mode is MDM policy only via EdgeLockedViewModeEnabled (default false) with new tabs allowed only by EdgeLockedViewModeAllowedActions=newtabs. Status words re-read: default false, not supported, MDM policy only, disabled, not allowed by default, all match (lines 294-299, 307, 311-327). Caveat check: 3 limitation signals in source section (iOS kiosk unsupported line 299, new tabs not allowed line 327, usage with custom new tab URL line 324), all kept. Not yet known items preserved: none in record.",
+   "recordSha256": "85f4b1253f6192c59ba10acacb2c352d8225db681804a0887a2c95a5623c4e36",
+   "recommendedLabel": "checked-against-docs"
+  },
+  {
+   "record": "knowledge/intune-edge-mobile-mam-keys-need-sign-in-mdm-copies-need-enrollment",
+   "judgment": "ok",
+   "reasoning": "Source: intune/app-management/configuration/configure-edge-ios-android.md 89-116 and 720-750 say Edge app configuration comes via the MDM OS channel on enrolled devices or the MAM channel, managed devices vs managed apps policy names (105), signed-in users for managed apps and not for managed devices (722), device enrollment so any UEM (724), Android needs Android Enterprise plus Managed Google Play (97), keys case sensitive (102), and the MAM to MDM key table including NewTabPage.CustomURL to EdgeNewTabPageCustomURL (728) and SmartScreenEnabled (739); Status words re-read: must sign in, not required to sign in, needs enrollment, any UEM supported, only works with enrolled devices (116), case sensitive, regardless of enrollment status, all match; Caveat check: 5 limitation signals in source section (97 Android Enterprise requirement, 102 case sensitive, 116 only enrolled devices, 129 and 490 regardless of enrollment, 722 sign-in), all kept; Not yet known items preserved: none in record",
+   "recordSha256": "5f5bc9ceff4300a6d5889dc54cf08563f1994073b31fb379dad17ea1fa27476a",
+   "recommendedLabel": "checked-against-docs"
+  },
+  {
+   "record": "knowledge/intune-edge-mobile-ntlm-sso-off-by-default-proxy-needs-both-schemes-720-hours",
+   "judgment": "ok",
+   "reasoning": "Source: intune/app-management/configuration/configure-edge-ios-android.md 673-688 say NTLM credential caching is disabled by default so users are prompted each time, NTLMSSOURLs enables caching for listed sites for 30 days by default, durationOfNTLMSSO defaults to 720 hours, and a proxy needs both https and http scheme entries (host:port is not sufficient) with no wildcard.; Status words re-read: by default, disabled, 30 days, 720 hours, both https and http, isn't sufficient, wildcard isn't supported, Currently, all match; Caveat check: 4 limitation signals (default prompt, 30 day cache, two-scheme rule, no wildcard for proxies) all kept, with the word Currently noted in the caveat; Not yet known items preserved: none in record",
+   "recordSha256": "e8e86330fc00583bfac2b0fd9415de720eaceb7d723303559db6371f6df8d298",
+   "recommendedLabel": "checked-against-docs"
+  },
+  {
+   "record": "knowledge/intune-edge-mobile-url-allow-and-block-lists-both-set-only-allow-list-honoured",
+   "judgment": "ok",
+   "reasoning": "Source: intune/app-management/configuration/configure-edge-ios-android.md 510, 525, 527-534, 537-544, 567-579, 784-785 says impose either an allowed or a blocked list and if both are imposed only the allowed list is honored (510, 785), the always-allowed Microsoft sites except copilot.microsoft.com (537-544), both URL keys are limited to 1000 entries with later entries ignored and pipe-separated (531-532), transitions and openInPrivateIfBlocked defaults (533-534), sub resources are not blocked unless ManageRestrictedSubresourceEnabled is true and an allow list then needs every sub resource listed (570-579), and edge:// URLs and intermediate services are not covered (525). Status words re-read: only, not both, honored, 1000 entries, ignored, default false, must, not supported, all match. Caveat check: 8 limitation signals in source section, all kept in claim or caveat; the http:// or https:// prefix rule at 585 is a format detail outside this precedence record. Not yet known items preserved: none in record.",
+   "recordSha256": "9e71c029895995b6371e23d72c8b2278126af760bc8703656430d255329f5e1b",
+   "recommendedLabel": "checked-against-docs"
+  },
+  {
+   "record": "knowledge/intune-edge-windows-unassign-leaves-edge-and-install-plus-uninstall-keeps-app",
+   "judgment": "ok",
+   "reasoning": "Source: intune/app-management/deployment/add-edge-windows.md 81-104 says unassigning Edge leaves it on the device (82), an Uninstall assignment only removes Edge installed by Intune via Available or Required in the same deployment (93), and a group assigned to both install and uninstall keeps the app (104).\nStatus words re-read: remain, Uninstall, Available for enrolled devices, Required, same deployment, only, remain and not removed, all match; 'Currently' on line 82 dropped.\nCaveat check: 3 limitation signals in source section (Currently at 82, previously installed by Intune at 93, IMPORTANT install/uninstall conflict at 104), the first is not kept.\nNot yet known items preserved: none in record Non-blocking nit: Line 82 says 'Currently, if you unassign the deployment of Microsoft Edge, it will remain on the device.' The record states it as a flat fact and drops the time-limited word 'Currently'; the caveat does not flag it as present-tense behaviour that may change.",
+   "recordSha256": "d6534a64fee4a3322f90b2506514ceacf49477d24a7105487366bc65262a11da",
+   "recommendedLabel": "checked-against-docs"
+  },
+  {
+   "record": "knowledge/intune-edr-auto-onboarding-needs-connector-manual-for-multi-tenant-air-gapped",
+   "judgment": "ok",
+   "reasoning": "Source: intune/device-configuration/endpoint-security/deploy-edr.md 52-81, 124-173, 181-215, 299-317, 413-417 say Auto from connector needs the Defender connection showing Connected (up to 15 minutes, 142 and 416), Endpoint Security Manager or custom CRUD for Endpoint security plus Security Administrator or custom application/service principal rights (74-79), manual Onboard package paste for no connection, multiple tenants, air-gapped or strict change control (168-172, 200-213), package stable (162), and the preconfigured policy deploys to all applicable devices (316).\nStatus words re-read: Auto from connector, Connected, up to 15 minutes, Endpoint Security Manager, Security Administrator, create/delete applications and create service principals, recommends manual, stable and rarely updated, all applicable devices, Intune Plan 1, Defender for Endpoint Plan 1 per user, M365 E5/A5/G5, Defender XDR, all match.\nCaveat check: 4 limitation signals in source section (licensing 58-64, roles 72-79, 15-minute delay 142/416, Windows 10 end-of-support note 50 which is peripheral), all kept or out of scope; the inference label for 'scope matters' is honest.\nNot yet known items preserved: none in record (inference and licensing recheck flagged)",
+   "recordSha256": "b1d9ed00579cf572ea4e8c43040641140f3d1655650234b723e8f98d55b42c1e",
+   "recommendedLabel": "checked-against-docs"
+  },
+  {
+   "record": "knowledge/intune-edr-onboarding-status-report-states-and-troubleshooting",
+   "judgment": "ok",
+   "reasoning": "Source: intune/device-configuration/endpoint-security/deploy-edr.md 270-297, 365-374, 405-419: lines 287-297 list Managed by, sensor state Active, Inactive and Impaired, onboarding status Onboarded, Not onboarded and Pending, last check-in and primary UPN; lines 409-411 give the Defender portal troubleshooting (reach *.securitycenter.windows.com and *.protection.outlook.com, check EDR policy status, service running); lines 415-417 give the Auto from connector steps with the 15 minute wait; line 283 and 367 say Windows devices.\nStatus words re-read: Active, Inactive, Impaired, Onboarded, Not onboarded, Pending, Connected, up to 15 minutes, for example endpoints, Windows devices, appropriate administrative permissions, all match (283, 287-297, 367-374, 409-417)\nCaveat check: 4 limitation signals in section (409 'for example' endpoints, 283 Windows only chart, 367 Windows MDM devices, 417 permissions), all kept in claim or caveat\nNot yet known items preserved: yes (macOS and Linux in the device list)",
+   "recordSha256": "048347b865361b1ff76ad94d89b7c20e16135d7fec932a119890d16a7cc29622",
+   "recommendedLabel": "checked-against-docs"
+  },
+  {
+   "record": "knowledge/intune-filevault-key-retrieval-company-portal-website-is-the-reliable-path",
+   "judgment": "ok",
+   "reasoning": "Source: intune/device-configuration/endpoint-security/encrypt-filevault-macos.md 295-330: lines 298-304 list the Company Portal website as the primary and most reliable retrieval method with iOS/iPadOS, Android and Intune mobile apps also showing the key, and line 316 says the mobile flow opens the web Company Portal; lines 327-330 give 1-12 month rotation and invalid previous keys; line 433 says all key access is logged in Entra audit logs.\nStatus words re-read: primary, most reliable, must be enrolled and encrypted through Intune, 1 to 12 months, previous key invalid, users must retrieve, all access logged, all match (298, 304, 327-330, 433)\nCaveat check: 3 limitation signals in section (line 304 device must be enrolled and encrypted with FileVault through Intune, 329 previous keys invalid, 286-287 admins cannot view personal-device keys which is an admin view and out of scope for this user-retrieval claim), all kept or out of scope\nNot yet known items preserved: none in record",
+   "recordSha256": "85815862f651a90462e403c547f63dbcd454189195fc1dc256bc38c9817019f4",
+   "recommendedLabel": "checked-against-docs"
+  },
+  {
+   "record": "knowledge/intune-filevault-limits-aes-128-user-approved-mdm-deprecated-protection-template",
+   "judgment": "ok",
+   "reasoning": "Source: intune/device-configuration/endpoint-security/encrypt-filevault-macos.md 11-50, 96-101, 173-177 and 410-414 say FileVault uses a fixed XTS-AES 128-bit that can't be raised to 256 (16), needs macOS 10.13 or later and user-approved MDM enrollment (48-50), exposes only template and settings catalog options (40), the Endpoint protection macOS template is deprecated for new profiles (101), Defer must be Enabled in the settings catalog (177), two-stage application (34-35), and error 0x87d1138d means the prompt was not accepted (412).; Status words re-read: fixed 128-bit, 10.13 or later, user-approved MDM required, deprecated, no longer supports creating new profiles, required Defer Enabled, two stages, error -2016341107, all match; Caveat check: 4 limitation signals (line 40 not every capability, 49 macOS 14 for Setup Assistant enforcement, 408 personal devices recovery key privacy, 177 Defer required), the first and last kept, macOS 14 and BYOD key points are outside the claimed scope; Not yet known items preserved: yes (only one error code listed on the page)",
+   "recordSha256": "309162c83160d27960d28190810b3a2fe9adcae666af3c0d807ce4642207d14a",
+   "recommendedLabel": "checked-against-docs"
+  },
+  {
+   "record": "knowledge/intune-filevault-setup-assistant-enforcement-needs-macos-14-defer-await-config",
+   "judgment": "ok",
+   "reasoning": "Source: intune/device-configuration/endpoint-security/encrypt-filevault-macos.md 190-218 says Setup Assistant enforcement needs macOS 14 or later, ABM or ASM enrollment, Await final configuration Yes, a device filter on EnrollmentProfileName, and FileVault Force Enable in Setup Assistant and Defer both Enabled, with Defer required for macOS 14.4; 84-94 says it is unique to the Settings Catalog; 404-408 gives the check order. Status words re-read: unique to Settings Catalog, macOS 14 or later, Yes, Enabled, must be Enabled on 14.4, Administrator before 14.4, all match (lines 91, 196, 201-211, 406). Caveat check: 5 limitation signals in source section (supervised line 67, user-approved MDM line 50, Administrator before 14.4 line 196, Defer on 14.4 line 211, Settings Catalog only line 91), the last four kept, supervised and user-approved MDM missing. Not yet known items preserved: none in record (caveat notes Apple behaviour not read). Non-blocking nit: The sentence 'Setup Assistant enrollment escrows the key automatically' is supported only at lines 239-242 (Recovery key is automatically escrowed to Intune), which are not in the cited ranges 84-94, 190-218, 404-408. The page's Apple Business Manager considerations (line 67) also require enrollment profiles configured for supervised device management and line 50 requires user-approved MDM enrollment; neither is in the claim. Nits only, the stated prerequisites match lines 200-208.",
+   "recordSha256": "0153ae5f4fd9d9099212231a6f53cae68d297ddeed111cd210cf9f293a1108a1",
+   "recommendedLabel": "checked-against-docs"
+  },
+  {
+   "record": "knowledge/intune-lob-windows-appx-update-needs-higher-version-in-manifest",
+   "judgment": "ok",
+   "reasoning": "Source: intune/app-management/deployment/add-lob-windows.md 35-39, 87-88, 99 say the upload step names .msi/.appx/.appxbundle, the note lists five extensions, the Version in AppxManifest.xml must be incremented, and store-signed LOB apps can go to Surface Hub. Status words re-read: must, only, can be deployed, five extensions, Surface Hub, all match. Caveat check: 2 limitation signals in source section (extension mismatch line 35 vs 39, Autopilot mixing note lines 19-21 out of scope), all kept or out of scope. Not yet known items preserved: yes (docs disagree on picker extensions, not tested).",
+   "recordSha256": "b6a1dc71caf78f5798955e584b74594a46ef9b323453e4abbf9e65eff45483d6",
+   "recommendedLabel": "checked-against-docs"
+  },
+  {
+   "record": "knowledge/intune-lob-windows-mixing-with-win32-breaks-autopilot-but-not-device-prep",
+   "judgment": "ok",
+   "reasoning": "Source: intune/app-management/deployment/add-lob-windows.md 19-21 say .msi Win32 packages should consider the Intune management extension, mixing Win32 and LOB apps during Autopilot may fail because both use the Trusted Installer service, and Autopilot device preparation does support the mix.; Status words re-read: consider, not supported, may fail, at the same time, does support, all match in the claim, title 'breaks' is stronger than 'may fail'; Caveat check: 2 limitation signals in source section (may fail, Autopilot vs device preparation), all kept; Not yet known items preserved: none in record Non-blocking nit: The record id/title says mixing 'breaks' Autopilot, but add-lob-windows.md line 19 says only that 'the app installation may fail'. The claim body keeps 'may fail' correctly, so only the title overstates.",
+   "recordSha256": "cd0d77a75305ea5ad7837ce4b9ba4814bec96d3b3bced17bfa22405d1ca430fa",
+   "recommendedLabel": "checked-against-docs"
+  },
+  {
+   "record": "knowledge/intune-mam-conditional-launch-model-and-manufacturer-lists-intersect",
+   "judgment": "ok",
+   "reasoning": "Source: intune/app-management/protection/configure-conditional-launch.md 53-64 and 84-98 says Device model(s) and Device manufacturer(s) take semicolon-separated, case-insensitive lists (53, 84), matching is simple string matching on what the device reports so test with a small group (56, 90), the default is Not configured (56, 90), actions are Allow specified with block or wipe of nonspecified (58-59, 92-93), and conflicting policies for the same app and user resolve to the intersection (62, 96). Status words re-read: not case-sensitive, Allow specified, Not configured, typically most restrictive, intersection, all match except that 'typically' is dropped. Caveat check: 4 limitation signals in source section (device-reported string matching, test small group, default Not configured, conflict intersection), all kept; the third-party gist note is kept in the caveat. Not yet known items preserved: none in record. Non-blocking nit: Source lines 62 and 96 say that on conflict Intune 'typically takes the most restrictive approach' and then give the intersection example; the claim states the intersection result flatly and drops the word 'typically'. Wording nit, example outcome matches.",
+   "recordSha256": "8d72c7393c027ce7f9a16d3c2ab2795c0d35bbdae93b0d323487795e3a6cabc1",
+   "recommendedLabel": "checked-against-docs"
+  },
+  {
+   "record": "knowledge/intune-mam-policy-cannot-mix-app-groups-with-custom-apps",
+   "judgment": "ok",
+   "reasoning": "Source: intune/app-management/protection/create-policy.md 56-62 say at least one app must be added, Target policy to offers All Apps, Microsoft Apps, Core Microsoft Apps or Selected apps, and a custom app by Bundle ID cannot be chosen together with the predefined groups; 94 and 101 say the policy takes effect only once applied to a user group and enforcement is only in the work context with new files counting as personal.; Status words re-read: must add at least one, cannot choose together, must apply to a group, only in work context, personal file, all match; Caveat check: 4 limitation signals (at least one app, no mixing, assignment needed, work-context only) all kept, and the delivery-delay note at line 104 is general timing, not a condition of the claim; Not yet known items preserved: yes (Core Microsoft Apps list not copied)",
+   "recordSha256": "e0f07a026b4b5b908a041158511e4dad80f245eac3ce35ceef911b51a7309871",
+   "recommendedLabel": "checked-against-docs"
+  },
+  {
+   "record": "knowledge/intune-mam-selective-wipe-needs-app-open-and-takes-up-to-30-minutes",
+   "judgment": "ok",
+   "reasoning": "Source: intune/app-management/protection/wipe-corporate-data.md 13-22, 47-57, 66-67 and protection/overview.md 331-334; line 14 limits wipe to iOS/iPadOS, Android and Windows SDK apps with APP deployed on Android and iOS, line 19 says wipe happens next time the app runs, line 22 says contacts synced directly to native address book are removed but contacts synced onward to another source cannot be wiped, Outlook only, line 47 says user-level wipe keeps issuing commands at every check-in until the user is removed, line 56 gives 4 days for completed and 94 days by default for pending, line 67 says the user must open the app and the wipe may take up to 30 minutes, overview line 334 says the SDK checks every 30 minutes while in use, plus first launch and sign-in. Status words re-read: only when app opened, up to 30 minutes, about every 30 minutes, 94 days by default, 4 days, not removed, need, all match. Caveat check: 6 limitation signals in section (platforms line 14, licensed account line 14 missing, APP required on Android and iOS line 14, Outlook-only contacts line 22, app must be open line 67, 94-day default line 56), 5 kept, licensed user account missing. Not yet known items preserved: none in record (94-day arithmetic is labelled as default-dependent). Non-blocking nit: wipe-corporate-data.md line 14 says Intune managed apps are those that include the Intune App SDK 'and have at least one enabled and licensed user account in your organization'; the record keeps the SDK condition and app protection policy requirement but omits the enabled and licensed user account condition. Line 67 also says the wipe 'may take up to 30 minutes after the request was made' (record phrases it as SDK check cadence), a small framing difference.",
+   "recordSha256": "afd210c59636189f97c041e4511c576c9a555a7fb2d461e21003e2d9998ccc77",
+   "recommendedLabel": "checked-against-docs"
+  },
+  {
+   "record": "knowledge/intune-microsoft-store-new-app-type-needs-two-cores-ime-and-store-access",
+   "judgment": "ok",
+   "reasoning": "Source: intune/app-management/deployment/add-microsoft-store.md 26-30 require at least two cores, IME support and access to the Store and content; 13-22 list search, required install/uninstall, monitoring and system or user context for UWP with Entra registered needing system; 59-69 give the US default catalog, region and paid-app limits; 99-100 the region move behaviour; 236-238 ARM64 not supported.; Status words re-read: at least two, must be system context, by default United States, paid apps not supported, not available in region, ARM64 not supported, install later after region move, all match; Caveat check: 6 limitation signals in source section, 5 kept and the Win32 preview status at line 20 missing; Not yet known items preserved: none in record Non-blocking nit: add-microsoft-store.md line 20 (inside cited 13-22) says 'Win32 store apps are supported (in preview)' and line 11 says the type now handles .exe and .msi Win32 packages; the claim lists the feature set but leaves out that Win32 store app support is preview, which a reader choosing this type for Win32 apps would need.",
+   "recordSha256": "d56aac990160df7d069cac6ac4df986c0211b8b145e2b14f43da9141bd20a879",
+   "recommendedLabel": "checked-against-docs"
+  }
+ ],
+ "note": "Converted from the offline audit ledger by convert_audits.py. recordSha256 is record_hash of the draft at conversion time. Original file and entry index per record: converter-manifest.json."
+}

@@ -1,0 +1,213 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-co-management-and-tenant-attach",
+  "kind": "overview",
+  "title": "Co-management vs tenant attach: Configuration Manager with Intune",
+  "services": [
+    "intune"
+  ],
+  "claim": "Both connect an existing Configuration Manager (ConfigMgr) estate to Intune, but they do different jobs. Tenant attach uploads ConfigMgr devices to the Intune admin center so you can see them, run actions and scripts, and deploy Intune endpoint security policies (antivirus, firewall, EDR) to them, without enrolling them in Intune. Co-management enrolls the same Windows devices in Intune too, so you can switch workloads (compliance, updates, device configuration, Endpoint Protection, Microsoft 365 Apps, client apps) from ConfigMgr to Intune one slider at a time. Devices must be Entra joined or hybrid joined for co-management, and they must have the Configuration Manager client as well as being enrolled in Intune (overview.md lines 20 and 29 to 35). There are two paths: existing Configuration Manager clients that you hybrid join and enroll into Intune, or new Entra joined devices that automatically enroll to Intune and then get the Configuration Manager client installed (overview.md lines 33 and 35).",
+  "caveat": "Based on a frozen docs copy (Sep 2026) of ConfigMgr pages, which Microsoft updates on a different schedule than Intune pages (co-management overview dated 12/04/2024, tenant attach page 10/10/2024, cloud attach overview 12/01/2021). Some of this text is old. The co-management overview, workloads, how-to-switch-workloads, cloud attach overview, tenant attach and licensing pages were read live in full on 2026-12-09 (plain-live-text-batch5b-2026-12-09.md lines 1049-1155, 1158-1255, 1258-1291, 1294-1348, 1351-1576 and 1577-1674). The live tenant attach page lists minimum ConfigMgr versions: Antivirus current branch 2006 or later, Endpoint detection and response 2002 or later with hotfix KB4563473, Firewall 2006 or later with hotfix KB4578605 (lines 1383, 1398-1399 and 1418); other policy types were not checked. Global Administrator is still on the live tenant attach page for setup, with the warning to limit that role, and the page does not say whether a lesser role works (lines 1370-1372), so that stays Not yet known. Two of the pages are old: how-to-switch-workloads (live ms.date 2023-03-21) and the cloud attach overview (2023-06-26). I read only the co-management overview, workloads, switch workloads, cloud attach overview and the tenant attach page, not the quickstarts. Not tested.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Done 2026-12-09 on the owner's PC: six pages read in full in the batch 5b capture (co-management overview live ms.date 2026-10-26, workloads 2026-11-09, how-to-switch-workloads 2023-03-21, cloud attach overview 2023-06-26, tenant attach 2026-04-15, licensing 2026-08-06). Every item that the script had flagged was found live and matches: Intune remote actions and the cloud connect quickstarts pointer (now under Benefits), switching workloads individually, BitLocker pointer, exception for settings not yet in Intune, tattooing, 24 hour Office updates, Mobile apps name, Company Portal and Software Center, PowerShell scripts on 1903, Defender for Endpoint wording, only Intune policies after the device configuration workload moves, the two update features, and Microsoft 365 not installed again. Two live pages are old: how-to-switch-workloads (ms.date 2023-03-21, source entry lines 1258-1291) and the cloud attach overview (2023-06-26, against 12/01/2021 in the copy). The live licensing page now says Intune Plan 1 is included automatically for co-management auto-enrollment and you no longer need to assign individual Intune licenses for that scenario. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "The workloads page lists Resource access policies as a supported co-management workload, then says that from version 2203 these features and the workload are no longer supported, and that from version 2403 the node is removed and the slider is forced to Intune (workloads.md lines 23, 53 and 61; overview.md lines 139 to 145 still list it). The list was not updated.",
+      "Tenant attach setup needs a Global Administrator to sign in (tenant-attach.md lines 32 and 90) while the same page warns that Microsoft recommends the fewest permissions and Global Administrator should be limited to emergency scenarios (line 35). The co-management overview lists Global Administrator only for creating Entra apps from ConfigMgr (overview.md line 127). The docs do not say if a lesser role works."
+    ],
+    "whatItIs": "Two cloud attach features of Configuration Manager (the cloud attach overview names three: tenant attach, endpoint analytics and co-management). Tenant attach is about visibility and remote actions from the cloud. Co-management is about moving workload authority to Intune.",
+    "whenToUse": [
+      "You still run ConfigMgr and want to start using Intune without a big migration: use co-management and move one workload at a time, starting with compliance policies and Conditional Access.",
+      "You want to manage Defender endpoint security (antivirus, firewall, EDR) from Intune on ConfigMgr devices, or run scripts and install apps from the Intune admin center: tenant attach.",
+      "You want Autopilot, Conditional Access with device compliance, and Intune remote actions on current ConfigMgr clients: co-management.",
+      "Not for: managing remote Windows devices that cannot reach the ConfigMgr site. Co-management alone does not solve that; a cloud management gateway (CMG) does, and neither needs the other."
+    ],
+    "alternatives": [
+      {
+        "name": "Tenant attach only",
+        "useWhen": "You want to see and act on ConfigMgr devices and push Intune endpoint security policy, but do not want to enroll them."
+      },
+      {
+        "name": "Co-management",
+        "useWhen": "You want to move workloads to Intune over time and pilot with a collection first."
+      },
+      {
+        "name": "Cloud management gateway (CMG)",
+        "useWhen": "You need ConfigMgr to manage internet-connected clients."
+      },
+      {
+        "name": "Full move to Intune (Autopilot, no ConfigMgr client)",
+        "useWhen": "New devices where you do not need ConfigMgr at all."
+      }
+    ],
+    "steps": [
+      "Check prerequisites: Entra ID P1 or P2, one Intune licence for the admin signing in, Windows devices that are Entra joined or hybrid joined (Entra registered only is not supported), Windows automatic enrollment turned on, and a supported ConfigMgr current branch version.",
+      "In the ConfigMgr console go to Administration > Cloud Services > Co-management and run the Configure co-management wizard. For tenant attach only, choose AzurePublicCloud, sign in, keep Upload to Microsoft Intune admin center ticked and untick Enable automatic client enrollment for co-management. Azure Government is not supported in this wizard.",
+      "Accept the Create Microsoft Entra Application prompt (creates a service principal and app registration for the sync), then choose which collections to upload (default: all devices managed by ConfigMgr).",
+      "For Intune endpoint security policy on tenant attached devices, enable the collections for endpoint security policies (task 4 on the tenant attach page).",
+      "For co-management workloads, open the co-management properties, go to the Workloads tab and set each slider: Configuration Manager, Pilot Intune (pilot collection on the Staging tab) or Intune. Configure the matching Intune policy first.",
+      "Check Tenant administration > Connectors and tokens > Microsoft Endpoint Configuration Manager for a Healthy connector, and use Devices > All devices (Managed by shows ConfigMgr, Co-managed or Intune)."
+    ],
+    "prerequisites": [
+      "Microsoft Entra ID P1 or P2 (an EMS subscription includes both Entra ID and Intune).",
+      "At least one Intune licence for the admin who signs in to the admin center, otherwise sign in can fail with 'An unanticipated error occurred'.",
+      "Permissions: Global Administrator to create Entra apps from ConfigMgr; ConfigMgr Full Administrator with All scope rights to enable co-management; Azure Subscription Manager to set up a CMG.",
+      "Windows devices Entra joined or Entra hybrid joined; a supported Windows version; Windows automatic enrollment enabled in Intune.",
+      "The Configuration Manager client on the device. The page defines co-management as a Windows device that has the Configuration Manager client and is enrolled in Intune (overview.md line 20). [Inference] A device that is only enrolled in Intune with no Configuration Manager client is not co-managed.",
+      "For Intune endpoint security policies on tenant attached devices: Defender for Endpoint integrated with Intune and minimum ConfigMgr versions per policy type."
+    ],
+    "pitfalls": [
+      {
+        "text": "Devices that are only Entra registered (workplace joined) are not supported for co-management (overview.md line 104)."
+      },
+      {
+        "text": "The docs say customers often confuse co-management and Microsoft Entra hybrid join: co-management is a management option, while Microsoft Entra ID is an identity option (overview.md line 109)."
+      },
+      {
+        "text": "Co-management alone does not manage internet-only devices. Internet-based ConfigMgr clients still need a CMG, and a CMG needs the site onboarded to Entra (overview.md lines 60 and 93)."
+      },
+      {
+        "text": "Switching a workload back to ConfigMgr is possible, but Windows and Office versions stay at the later version if Intune installed them (workloads.md line 15)."
+      },
+      {
+        "text": "The Device configuration workload also moves Resource access and Endpoint Protection. A settings catalog policy is controlled by the Device configuration slider no matter what it contains (workloads.md lines 96 and 105)."
+      },
+      {
+        "text": "To use Windows Autopatch on co-managed devices, the Windows Update workload (and the device configuration and Microsoft 365 Apps workloads) must be moved to Intune and ConfigMgr software update client settings set to No (workloads.md lines 46, 100 and 132)."
+      },
+      {
+        "text": "With Pilot Intune for Endpoint Protection or Device Configuration, Intune deploys policies but does not remove them on unassignment. Only the Intune setting removes policies on unassignment (how-to-switch-workloads.md line 36)."
+      },
+      {
+        "text": "The Microsoft Defender Antivirus profile in endpoint security works on co-managed devices only when the Endpoint Protection slider is set to Intune.",
+        "record": "knowledge/intune-antivirus-profile-co-managed-needs-endpoint-protection-slider-on-intune"
+      },
+      {
+        "text": "Licensing: Entra ID P1 or P2 is listed as a co-management prerequisite (overview.md lines 73 to 85). The linked gotcha record adds that Intune Plan 1 is included for enrolling ConfigMgr devices through Entra auto-enrollment (fundamentals/licensing.md lines 108 to 115).",
+        "record": "knowledge/intune-comanagement-licence-entra-p1-and-plan-1-included"
+      },
+      {
+        "text": "Tenant attach device timeline only shows events after the client got the Enable Endpoint analytics data collection policy, and events are sent once a day (tenant-attach.md lines 292 to 306)."
+      },
+      {
+        "text": "[Advice, not in source] Move compliance policies first, test with a pilot collection, and only then move Device configuration and Endpoint Protection, because the later sliders drag other workloads with them."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-antivirus-profile-co-managed-needs-endpoint-protection-slider-on-intune",
+    "knowledge/intune-comanagement-licence-entra-p1-and-plan-1-included"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/licensing.md",
+      "lines": "108-115",
+      "url": "https://learn.microsoft.com/intune/fundamentals/licensing",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/configmgr/comanage/overview.md",
+      "lines": "13-169",
+      "url": "https://learn.microsoft.com/intune/configmgr/comanage/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/configmgr/comanage/workloads.md",
+      "lines": "13-149",
+      "url": "https://learn.microsoft.com/intune/configmgr/comanage/workloads",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/configmgr/comanage/how-to-switch-workloads.md",
+      "lines": "13-49",
+      "url": "https://learn.microsoft.com/intune/configmgr/comanage/how-to-switch-workloads",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/configmgr/cloud-attach/overview.md",
+      "lines": "11-24",
+      "url": "https://learn.microsoft.com/intune/configmgr/cloud-attach/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/tenant-attach.md",
+      "lines": "14-113",
+      "url": "https://learn.microsoft.com/intune/fundamentals/tenant-attach",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/tenant-attach.md",
+      "lines": "157-313",
+      "url": "https://learn.microsoft.com/intune/fundamentals/tenant-attach",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-batch5b-2026-12-09",
+      "path": "plain-live-text-batch5b-2026-12-09.md",
+      "lines": "1049-1155",
+      "url": "https://learn.microsoft.com/intune/configmgr/comanage/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-batch5b-2026-12-09",
+      "path": "plain-live-text-batch5b-2026-12-09.md",
+      "lines": "1158-1255",
+      "url": "https://learn.microsoft.com/intune/configmgr/comanage/workloads",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-batch5b-2026-12-09",
+      "path": "plain-live-text-batch5b-2026-12-09.md",
+      "lines": "1258-1291",
+      "url": "https://learn.microsoft.com/intune/configmgr/comanage/how-to-switch-workloads",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-batch5b-2026-12-09",
+      "path": "plain-live-text-batch5b-2026-12-09.md",
+      "lines": "1294-1348",
+      "url": "https://learn.microsoft.com/intune/configmgr/cloud-attach/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-batch5b-2026-12-09",
+      "path": "plain-live-text-batch5b-2026-12-09.md",
+      "lines": "1351-1576",
+      "url": "https://learn.microsoft.com/intune/fundamentals/tenant-attach",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-batch5b-2026-12-09",
+      "path": "plain-live-text-batch5b-2026-12-09.md",
+      "lines": "1577-1674",
+      "url": "https://learn.microsoft.com/intune/fundamentals/licensing",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune overview batch 11 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-09"
+}

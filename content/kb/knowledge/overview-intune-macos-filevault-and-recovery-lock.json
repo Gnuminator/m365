@@ -1,0 +1,169 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-macos-filevault-and-recovery-lock",
+  "kind": "overview",
+  "title": "macOS FileVault and Recovery Lock in Intune: encrypt Macs and protect the recovery partition",
+  "services": [
+    "intune"
+  ],
+  "claim": "FileVault is the built-in macOS disk encryption. Intune turns it on with a policy (the endpoint security Disk encryption profile for standard deployments, or the settings catalog if you need Setup Assistant enforcement on macOS 14 and later), escrows the personal recovery key in Intune, and can rotate it. Admins can read recovery keys only for Macs marked Corporate. Recovery Lock is a separate settings catalog policy: Intune sets a random password on the Mac's recovery environment to protect against unauthorized reinstallation and wiping. It needs Apple silicon Macs on macOS 11.5 or later that are enrolled and supervised, and Intune stores and rotates the password.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. The FileVault page is long and partly written as guidance rather than reference (it uses two labels for the rotation setting and contradicts itself on admin rotation for personal Macs, see docsDisagree). Not yet known: the exact minimum Intune role for the Recovery Lock policy (the page pulls it in from a shared include), and how Recovery Lock behaves on Macs enrolled without supervision.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Done 2026-12-09 on the owner's PC (script verdict unchanged): every cited sentence was found on the live page and the ms.date of the cited pages is unchanged. Sentence comparison, not a read of the whole page."
+      }
+    },
+    "docsDisagree": [
+      "Admin rotation for personal Macs: line 272 says admins can manage and rotate the FileVault recovery keys for any managed macOS device using the encryption report, while line 273, the important note at lines 282-283 and line 343 say admins can view and manually rotate keys only for devices marked Corporate. This record follows the Corporate-only reading. Not yet known which is current.",
+      "FileVault key rotation setting name: the endpoint security policy steps call it Recovery Key Rotation In Months (encrypt-filevault-macos.md line 124) and the settings catalog steps use Recovery Key Rotation In Months (line 186), while the automatic rotation section calls it Personal recovery key rotation with an interval of 1 to 12 months (line 327). Probably the same setting under different labels; the page does not say.",
+      "Role name: the page names Endpoint Security Administrator as a built-in role that can rotate FileVault keys (encrypt-filevault-macos.md line 59). The built-in roles reference has a role named Endpoint Security Manager and none named Endpoint Security Administrator (ref-built-in-roles.md line 111). Probably the same role; the page does not say."
+    ],
+    "whatItIs": "FileVault: whole-disk encryption included with macOS, XTS-AES 128-bit, fixed by Apple and not changeable to 256-bit through Intune (encrypt-filevault-macos.md lines 11-16). Intune applies the policy in two stages: first it prepares key escrow so Intune can back up the recovery key, then encryption starts (lines 32-35). A personal recovery key is created and shown once to the user (line 37). Recovery Lock: a Recovery Lock policy makes Intune generate a strong random password and set it on the Mac; users must enter it to reach the recovery partition and to change or remove it, and access to Startup Options is protected (configure-recovery-lock-macos.md lines 11-18).",
+    "whenToUse": [
+      "Encrypt company Macs and keep a recoverable copy of the key: FileVault policy.",
+      "Encrypt Macs automatically at first setup: settings catalog policy with Setup Assistant enforcement, on macOS 14 or later, ADE with Await final configuration (encrypt-filevault-macos.md lines 190-218).",
+      "Bring Macs that users already encrypted under Intune control: use the upload or regenerate key methods (lines 345-396).",
+      "Stop unauthorized wipe or reinstall from recovery on supervised Apple silicon Macs: Recovery Lock (configure-recovery-lock-macos.md lines 11-18 and 37-42).",
+      "Not for: Intel Macs for Recovery Lock (the page says it is not available for Intel chips, line 42)."
+    ],
+    "alternatives": [
+      {
+        "name": "Device configuration, Endpoint protection template (deprecated)",
+        "useWhen": "Never for new work. The page says the macOS Endpoint protection template no longer supports creating new profiles (encrypt-filevault-macos.md lines 96-101)."
+      },
+      {
+        "name": "Endpoint security Disk encryption policy",
+        "useWhen": "Standard deployments with simpler setup and encryption reporting (lines 73-82)."
+      },
+      {
+        "name": "Settings catalog policy",
+        "useWhen": "You need Setup Assistant enforcement or the full list of FileVault options (lines 84-94)."
+      }
+    ],
+    "steps": [
+      "FileVault, endpoint security route: Endpoint security > Disk encryption > Create policy, platform macOS, profile macOS FileVault. Set Enable to On and Use Recovery Key to Enabled, choose the rotation interval, enter a Location message that tells users how to retrieve the key, and set the deferral options (encrypt-filevault-macos.md lines 109-131).",
+      "Write the Location message: the page suggests telling users to sign in to the Intune Company Portal website, open the device and select Get recovery key (lines 143-155).",
+      "Assign the policy, for example to device groups for company devices and a pilot group first (lines 133-141).",
+      "FileVault, settings catalog route: create a macOS Settings catalog policy, add Full Disk Encryption settings, set FileVault Enable to On and Defer to Enabled (the page says Defer is required for successful application), and add the escrow location message (lines 163-186).",
+      "Setup Assistant enforcement (macOS 14 and later): need ADE enrollment, Await final configuration set to Yes, and a device filter on the EnrollmentProfileName attribute. In FileVault settings enable Force Enable in Setup Assistant and Defer (lines 190-218).",
+      "Existing encrypted Macs: deploy the FileVault policy, then either the user opens the Company Portal website, selects the Mac, chooses Store recovery key and enters the current key, or the user runs sudo fdesetup changerecovery -personal in Terminal and the Mac checks in (lines 345-389).",
+      "Rotate keys: set automatic rotation in policy (1 to 12 months), or rotate by hand from Devices > the device > Monitor > Recovery keys > Rotate FileVault recovery key, which works for Corporate Macs only (lines 320-343).",
+      "Recovery Lock: Devices > Manage devices > Configuration > Create > New policy, platform macOS, profile type Settings catalog. Add settings, search Recovery Lock, select all in the Recovery Lock Password category, set Enable Recovery Lock Password to Enabled, and set the rotation schedule of 1 to 12 months (configure-recovery-lock-macos.md lines 69-96).",
+      "Assign the Recovery Lock policy. If you do not choose groups the policy is created but not deployed (lines 102-110). View the password in the per setting status report under Passwords and keys > Recovery Lock Password, or rotate it with the Rotate recovery lock passcode device action (lines 114-124)."
+    ],
+    "prerequisites": [
+      "FileVault: macOS 10.13 or later and user-approved MDM enrollment; macOS 14 or later for Setup Assistant enforcement (encrypt-filevault-macos.md lines 46-50).",
+      "FileVault admin rights: an Intune role with Remote tasks permission and Rotate FileVault key set to Yes; the page names Help Desk Operator and Endpoint Security Administrator (lines 54-59).",
+      "Setup Assistant enforcement: Apple Business Manager or Apple School Manager enrollment, Await final configuration, and supervised enrollment profiles (lines 63-67).",
+      "Recovery Lock: macOS 11.5 or later, Apple silicon, enrolled in Intune and supervised; a role that can create the policy and, for the device actions, the Intune Administrator role or a custom role with Rotate macOS recovery lock password and View macOS recovery lock password (configure-recovery-lock-macos.md lines 37-61)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Admins can view and manually rotate FileVault keys only for devices marked Corporate. For Personal (BYOD) Macs the key is still escrowed and users retrieve it themselves (encrypt-filevault-macos.md lines 273-274, 282-288 and 342-343; line 272 words it more broadly, see docsDisagree).",
+        "record": "knowledge/intune-filevault-admins-can-read-recovery-keys-only-for-corporate-macs"
+      },
+      {
+        "text": "The Company Portal website is the reliable place for users to get the key. Automatic rotation makes the previous key invalid, so users must fetch the new one (encrypt-filevault-macos.md lines 295-330).",
+        "record": "knowledge/intune-filevault-key-retrieval-company-portal-website-is-the-reliable-path"
+      },
+      {
+        "text": "Setup Assistant enforcement needs macOS 14 or later, Await final configuration, a device filter on EnrollmentProfileName, and Force Enable in Setup Assistant plus Defer. On macOS 14.4 Defer must be Enabled (encrypt-filevault-macos.md lines 190-218).",
+        "record": "knowledge/intune-filevault-setup-assistant-enforcement-needs-macos-14-defer-await-config"
+      },
+      {
+        "text": "Macs encrypted by the user before Intune policy are not escrowed until the user uploads the key or generates a new one (encrypt-filevault-macos.md lines 345-396).",
+        "record": "knowledge/intune-filevault-existing-encryption-needs-policy-and-key-upload-or-new-key"
+      },
+      {
+        "text": "FileVault stays at 128-bit, needs user-approved MDM enrollment, and only the options in templates or the settings catalog are available. The old endpoint protection template cannot create new profiles (encrypt-filevault-macos.md lines 11-50 and 96-101).",
+        "record": "knowledge/intune-filevault-limits-aes-128-user-approved-mdm-deprecated-protection-template"
+      },
+      {
+        "text": "Recovery Lock is removed when you unenroll the Mac, and Intune attempts to clear it when you unassign the Mac from the policy (configure-recovery-lock-macos.md lines 130-133). [Advice, not in source] Rotate rather than unassign when you only need a new password, because unassigning attempts to clear it."
+      },
+      {
+        "text": "A short Recovery Lock rotation interval is safer if a password leaks but can increase help desk calls when users often need the recovery partition (configure-recovery-lock-macos.md line 96)."
+      },
+      {
+        "text": "Read-only roles may still carry a permission to get the FileVault key. The roles reference lists Get FileVault key under Read Only Operator, although it describes the role as unable to change Intune; whether it reveals a key is not tested (see the linked record).",
+        "record": "knowledge/intune-rbac-read-only-operator-includes-get-filevault-key"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-filevault-admins-can-read-recovery-keys-only-for-corporate-macs",
+    "knowledge/intune-filevault-key-retrieval-company-portal-website-is-the-reliable-path",
+    "knowledge/intune-filevault-setup-assistant-enforcement-needs-macos-14-defer-await-config",
+    "knowledge/intune-filevault-existing-encryption-needs-policy-and-key-upload-or-new-key",
+    "knowledge/intune-filevault-limits-aes-128-user-approved-mdm-deprecated-protection-template",
+    "knowledge/intune-rbac-read-only-operator-includes-get-filevault-key"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/endpoint-security/encrypt-filevault-macos.md",
+      "lines": "11-141",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/encrypt-filevault-macos",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/endpoint-security/encrypt-filevault-macos.md",
+      "lines": "143-218",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/encrypt-filevault-macos",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/endpoint-security/encrypt-filevault-macos.md",
+      "lines": "263-396",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/encrypt-filevault-macos",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/endpoint-security/encrypt-filevault-macos.md",
+      "lines": "402-453",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/encrypt-filevault-macos",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/settings-catalog/configure-recovery-lock-macos.md",
+      "lines": "11-133",
+      "url": "https://learn.microsoft.com/intune/device-configuration/settings-catalog/configure-recovery-lock-macos",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/role-based-access-control/ref-built-in-roles.md",
+      "lines": "111-111",
+      "url": "https://learn.microsoft.com/intune/fundamentals/role-based-access-control/ref-built-in-roles",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/role-based-access-control/ref-built-in-roles.md",
+      "lines": "419-423",
+      "url": "https://learn.microsoft.com/intune/fundamentals/role-based-access-control/ref-built-in-roles",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune overview batch 7 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

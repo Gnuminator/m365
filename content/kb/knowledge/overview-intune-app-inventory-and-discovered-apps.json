@@ -1,0 +1,128 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-app-inventory-and-discovered-apps",
+  "kind": "overview",
+  "title": "Which apps are on my devices: discovered apps and app inventory in Intune",
+  "services": [
+    "intune"
+  ],
+  "claim": "Intune has two ways to see what software is installed on enrolled devices. Discovered apps is the older, automatic report for every platform (Apps, Monitor, Discovered apps) and refreshes about every seven days per device, every 24 hours for Windows Win32 apps through the Intune management extension. App inventory is the newer Windows-only feature that collects richer details several times a day, but only after you create and assign a Properties catalog policy, and only on Microsoft Entra joined devices. The two run side by side, and the source pages call app inventory the intended long-term replacement.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. The source says macOS, iOS/iPadOS and Android support for app inventory is planned, so the platform list may have grown since the snapshot. The page about discovered apps still lists very old platforms (Windows 8.1 and Windows RT). Counts in the discovered apps report will not match install status reports, which is normal.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Done 2026-12-09 on the owner's PC (script verdict unchanged): every cited sentence was found on the live page and the ms.date of the cited pages is unchanged. Sentence comparison, not a read of the whole page."
+      }
+    },
+    "docsDisagree": [
+      "AOSP: discovered-apps.md line 57 says AOSP enrollments are Not yet supported and line 63 says AOSP enrollments do not display discovered apps, while enhanced-app-inventory.md line 155 lists AOSP among the platforms supported by Discovered apps. Not yet known which is current.",
+      "Join type for app inventory: enhanced-app-inventory.md line 27 and line 163 say devices must be enrolled in Intune and Microsoft Entra joined, but neither says what happens on Entra hybrid joined or Entra registered devices. Not yet known whether hybrid joined devices are included.",
+      "Per-device refresh wording: discovered-apps.md line 15 says the report refreshes every seven days from each device's enrollment date, while line 48 and the same paragraph say Win32 apps collected by the Intune management extension refresh every 24 hours. The page itself describes the second as the only exception, so this is not a conflict. [Inference]"
+    ],
+    "whatItIs": "Discovered apps is an aggregated, tenant-wide software list: app name, platform, version, device count and publisher, under Apps, Monitor, Discovered apps, plus a per-device Discovered apps view under Devices, All devices, Monitor (discovered-apps.md lines 15 to 40). What it collects depends on ownership: for personal devices only managed apps (macOS, iOS and Android), for company-owned devices all apps or all non-system apps (lines 46 to 56). App inventory is a Windows feature that expands the device inventory agent to read Win32 apps from the uninstall registry keys (including per-user and 32-bit keys) and Store apps from the package manager, uploading a full set first and then only changes (enhanced-app-inventory.md lines 15 to 20 and 140 to 142). It adds details such as install location, estimated size, uninstall and modify commands, languages and install scope (lines 51 to 63). It shows under Devices, All devices, the device, All Apps, App Inventory tab (lines 97 to 102).",
+    "whenToUse": [
+      "You need a tenant-wide list of software and versions across Windows, iOS, macOS and Android (Discovered apps).",
+      "You need richer Windows detail, quicker refresh, and a record of who installed what for which user (app inventory; enhanced-app-inventory.md lines 148 to 159).",
+      "You want to see which versions of an app are out there before deciding to deploy a new version or remove an app.",
+      "Not for: checking whether your own deployment succeeded; use the app install status reports instead, since discovered apps is a separate report (discovered-apps.md line 15)."
+    ],
+    "alternatives": [
+      {
+        "name": "Discovered apps",
+        "useWhen": "You want a no-setup, multi-platform list and can live with a weekly refresh (discovered-apps.md lines 15 and 46 to 56)."
+      },
+      {
+        "name": "App inventory (Properties catalog policy)",
+        "useWhen": "Windows devices that are Entra joined and you need faster, richer data (enhanced-app-inventory.md lines 11 to 28)."
+      },
+      {
+        "name": "Device query and Advanced Analytics",
+        "useWhen": "[Advice, not in source] You need ad hoc queries on installed software. See overview-intune-advanced-analytics-and-device-query."
+      }
+    ],
+    "steps": [
+      "For Discovered apps: nothing to configure. Open Apps, Monitor, Discovered apps; you can export to CSV (discovered-apps.md lines 21 to 25).",
+      "For app inventory: check devices are Windows 10 or 11, enrolled in Intune and Microsoft Entra joined (enhanced-app-inventory.md lines 27 to 28).",
+      "Create the policy: Devices, Manage devices, Configuration, Create, New policy; platform Windows 10 and later, profile type Properties catalog (lines 34 to 39).",
+      "Add properties, select ApplicationProperties, and choose which optional properties to collect (lines 41 to 63).",
+      "Assign the policy to the device or user groups you want inventoried, then create it (lines 78 to 79).",
+      "Wait for the next device check-in; collection then repeats several times a day on active devices (line 81).",
+      "View the results on a device under All Apps, App Inventory tab (lines 97 to 100)."
+    ],
+    "prerequisites": [
+      "Discovered apps: enrolled devices. Windows Win32 data needs the Intune management extension on the device (discovered-apps.md line 48).",
+      "App inventory: Windows 10 or 11, enrolled and Entra joined (enhanced-app-inventory.md lines 27 to 28), and a Properties catalog policy assigned to them (lines 22 to 23).",
+      "App inventory is supported in GCC High and not in the Microsoft Azure operated by 21Vianet cloud (enhanced-app-inventory.md line 164)."
+    ],
+    "pitfalls": [
+      {
+        "text": "App inventory collects nothing until you create and assign a Properties catalog policy with ApplicationProperties. Discovered apps needs no policy (enhanced-app-inventory.md lines 22 to 23 and 150 to 152). Devices must also be Entra joined (lines 27 and 163).",
+        "record": "knowledge/intune-app-inventory-needs-properties-catalog-policy-and-entra-join"
+      },
+      {
+        "text": "Discovered apps is not the same as install status. The counts can differ because changing targeting of an installed app lowers the install count but the app stays detected, multiple instances of an app are counted separately, and the two reports are collected at different times (discovered-apps.md lines 68 to 72)."
+      },
+      {
+        "text": "Personal devices only report managed apps. Intune never collects unmanaged apps from personal devices, and on iOS and macOS with the Restricted apps setting Intune collects but does not store the full inventory (discovered-apps.md lines 15, 46 to 56 and 66)."
+      },
+      {
+        "text": "Windows Win32 inventory in Discovered apps depends on the Intune management extension. Co-managed devices with the client apps workload still in Configuration Manager do not collect app inventory on the IME schedule; switch that workload to Intune (discovered-apps.md lines 60 to 61)."
+      },
+      {
+        "text": "New Windows devices without an Entra user signed in can have up to a seven day initial delay in Win32 software inventory (discovered-apps.md line 61)."
+      },
+      {
+        "text": "AOSP is unclear: discovered-apps.md (lines 57 and 63) says AOSP enrollments do not show discovered apps, but enhanced-app-inventory.md line 155 lists AOSP among the supported platforms for Discovered apps; see docsDisagree. On Android Enterprise personally owned work profile devices, system apps are included in the report even if the user cannot see them in the Work tab (line 64)."
+      },
+      {
+        "text": "Not every app property has data for every app, because it depends on what the uninstall registry key or package manager exposes (enhanced-app-inventory.md line 75). App names in inventory reflect installed values and may not match your managed app names (line 102)."
+      },
+      {
+        "text": "If you remove the app inventory policy, devices keep collecting for about three days as an offline buffer, then collection stops and the data is removed from the service (enhanced-app-inventory.md lines 144 to 146)."
+      },
+      {
+        "text": "If several inventory policies target one device, the settings merge and collect wins over do not collect (enhanced-app-inventory.md lines 83 to 91)."
+      }
+    ],
+    "troubleshooting": [
+      "Windows app list empty or old: check that the Intune management extension is on the device and, for app inventory, that the Properties catalog policy reached it and the device is Entra joined (discovered-apps.md line 48; enhanced-app-inventory.md lines 22 to 28).",
+      "Required properties map to report columns with different names (for example Install Scope User Id appears as User Entra ID and Platform Specific App Id as Package Name or Uninstall Registry Key Name) (enhanced-app-inventory.md lines 106 to 116).",
+      "App counts that do not match install status are expected, see pitfalls (discovered-apps.md lines 68 to 72)."
+    ]
+  },
+  "related": [
+    "knowledge/intune-app-inventory-needs-properties-catalog-policy-and-entra-join"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/discovered-apps.md",
+      "lines": "10-72",
+      "url": "https://learn.microsoft.com/intune/app-management/discovered-apps",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/enhanced-app-inventory.md",
+      "lines": "10-164",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/enhanced-app-inventory",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Overview batch 10 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

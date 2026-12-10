@@ -1,0 +1,228 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-users-and-groups-types-and-dynamic-membership",
+  "kind": "overview",
+  "title": "Entra users and groups: user types, group types, membership types and dynamic groups",
+  "services": [
+    "entra"
+  ],
+  "claim": "Every person or partner in Entra ID is a user object with a UserType of Member or Guest (that value says how they relate to your organisation, not how they sign in). Groups come in two types you manage in the admin center: security groups (for access to resources, can hold users, devices and service principals) and Microsoft 365 groups (for collaboration, users only). Each group has a membership type: Assigned (you add people), Dynamic user (a rule adds and removes users) or Dynamic device (a rule adds and removes devices). [Advice, not in source] Use groups, not single users, when you assign access, licences, roles or policies. The groups page only says that groups let an owner assign a set of permissions to all members (concept-learn-about-groups.md line 57). Token limits to remember: with optional groups claims, SAML assertions carry up to 150 groups and JWT tokens up to 200, and above that an overage claim is sent instead (entra-service-limits-include.md line 24). Dynamic groups need an Entra ID P1 (or Intune for Education) licence for each unique user who is a member. A role-assignable group is a special group for assigning Entra roles to a set of people: you set Microsoft Entra roles can be assigned to the group (isAssignableToRole) to Yes when you create it, it cannot be changed afterwards and cannot be set on an existing group, and a tenant can have at most 500 of them (groups-concept.md lines 21-34).",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, commit read 2026-12-03; page dates in the copy run from 12/2024 to 11/2026), not tested in a tenant. Not yet known: whether the Microsoft 365 admin center or Exchange admin center behave the same for the group types the Entra admin center cannot manage. Not yet known: the exact meaning of the nested-group note at concept-learn-about-groups.md lines 41-42.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03); newest cited page date 11/16/2026",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): the flagged groups concept page has an unchanged ms.date (2026-03-16) and no unmatched sentence, only wording differences. No meaning change found. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Dynamic group limit: the dynamic membership page says a tenant can have at most 15,000 dynamic membership groups (groups-dynamic-membership.md line 16), while the group troubleshooting page says the maximum is 5,000 dynamic groups per organization and that the limit cannot be raised (see the gotcha record knowledge/entra-users-dynamic-group-limit-5000-per-tenant, page date 01/15/2025 against 11/16/2026 for the dynamic membership page). The pages do not reconcile this. [Inference] The troubleshooting figure is probably older; it is Not yet known which limit is enforced, so check the tenant before planning to either figure.",
+      "One page quirk, not a conflict: in concept-learn-about-groups.md the best-practice bullet 'Conduct Periodic Access Reviews' (lines 97-99) links to the dynamic group article, not to an access review article."
+    ],
+    "whatItIs": "Users are the identities in your tenant; groups bundle them (and devices) so you give access once to the group. Two group types exist in the Entra admin center (security, Microsoft 365). Distribution lists and mail-enabled security groups exist too but can only be managed in the Exchange or Microsoft 365 admin center, and groups synced from on-premises Active Directory can only be managed on-premises (lines 16-20 of the concept page). Membership can be assigned by hand or by a rule (dynamic). Guests and members are told apart by the UserType property.",
+    "whenToUse": [
+      "Use a security group when the purpose is access: app assignment, Conditional Access targeting, licences, role assignment (role-assignable groups only) (concept page lines 24-33, 59-65). [Advice, not in source] Intune assignments also target groups.",
+      "Use a Microsoft 365 group when the purpose is collaboration, or when you need a group that can have people outside the organisation as members (concept page lines 35-39; the page says this for Microsoft 365 groups and does not say either way for security groups [Inference: do not assume security groups work the same]). Its members can only be users.",
+      "Use a dynamic user group when membership should follow user attributes such as department or job title, so joiners and leavers are handled without manual work.",
+      "Use a dynamic device group when you want devices to follow device attributes (for example Entra joined, or company owned).",
+      "Use an assigned group when the membership is a hand-picked list, or when the group must be role-assignable (role-assignable groups must be Assigned).",
+      "[Advice, not in source] Prefer groups over direct assignment for anything you will have to review or remove later; one place to change is easier to audit."
+    ],
+    "alternatives": [
+      {
+        "name": "Direct assignment (user to resource)",
+        "useWhen": "Only a few people and no reason to track them as a set (concept page lines 69-79 list direct, group, rule-based and external-authority assignment as the four ways)."
+      },
+      {
+        "name": "Access packages (entitlement management)",
+        "useWhen": "You want approval, expiry and review around group membership instead of a hand-maintained list (concept page lines 100-104)."
+      },
+      {
+        "name": "Group-based licensing",
+        "useWhen": "The goal is licences: assign the licence to a group and members get it automatically (user-model page lines 32-38)."
+      }
+    ],
+    "steps": [
+      "Sign in to the Microsoft Entra admin center as at least Groups Administrator (User Administrator also works for basic group management).",
+      "Go to Entra ID > Groups > All groups > New group (how-to-manage-groups.md lines 38-42).",
+      "Pick the Group type (Security or Microsoft 365), a name (it cannot start with a space, or it will not show up when adding role assignments), an optional description, and owners or members (lines 46-67).",
+      "Pick the Membership type: Assigned, Dynamic user or Dynamic device (how-to-manage-groups.md line 65; groups-create-rule.md line 56).",
+      "For a dynamic group, choose Add dynamic query. The rule builder takes up to five expressions; for more than five, for direct reports, for -contains or -notContains, for operator precedence or complex expressions, and for every device rule, use the text box (groups-create-rule.md lines 56-58; groups-dynamic-membership.md lines 66-75).",
+      "Save the rule, then Create. If the rule is invalid the portal explains why (groups-create-rule.md lines 66-70).",
+      "Check the Dynamic rule processing status on the group overview page (Evaluating, Processing, Update complete, Processing error, Update paused, Not started) (groups-create-rule.md lines 101-114).",
+      "To mark a group as usable for role assignment, switch 'Microsoft Entra roles can be assigned to the group' to Yes at creation. It needs P1 or P2 and at least Privileged Role Administrator, and forces Assigned membership (how-to-manage-groups.md lines 58-63)."
+    ],
+    "prerequisites": [
+      "Roles: Groups Administrator or User Administrator for basic group work; Privileged Role Administrator to create a role-assignable group (how-to-manage-groups.md lines 25 and 58-60; groups-concept.md line 44).",
+      "Licences: Entra ID P1 (or Intune for Education) for each unique user who is a member of any dynamic group. You do not have to assign the licence to those users, but you must own enough licences to cover them. No licence is needed for devices in a device dynamic group (groups-dynamic-membership.md lines 50-56).",
+      "Licences: role-assignable groups need Entra ID P1 (how-to-manage-groups.md line 59). Group-based app assignment needs Entra ID P1 or P2 (assign-user-or-group-access-portal.md line 20).",
+      "Limits: a tenant can have at most 15,000 dynamic membership groups (groups-dynamic-membership.md line 16). The service limits include (line 24) adds that this number also counts groups from entitlement management automatic assignment policies and dynamic administrative units together. Same line: a non-admin can create at most 250 groups; at most 100 users can own one group; a user or group in more than 2,048 groups (direct and nested) might be blocked."
+    ],
+    "pitfalls": [
+      {
+        "text": "A dynamic group is for users or for devices, never both, and a device rule can only use device attributes, not the owner's user attributes (groups-dynamic-membership.md lines 29-34). You cannot add or remove members of a dynamic group by hand.",
+        "record": "knowledge/entra-users-dynamic-group-no-manual-edits-and-users-or-devices-not-both"
+      },
+      {
+        "text": "Dynamic group licences are counted by owning enough Entra ID P1 licences for all unique users in all dynamic groups, not by assigning one to each user (groups-dynamic-membership.md lines 50-56). Group-based licensing is not supported with nested groups (see the linked record).",
+        "record": "knowledge/entra-users-dynamic-groups-need-p1-and-group-license-assignment"
+      },
+      {
+        "text": "The rule user.objectId -ne null adds guests as well as members. To keep guests out add and (user.userType -eq \"Member\") (groups-dynamic-membership.md lines 409-423).",
+        "record": "knowledge/entra-users-dynamic-all-users-rule-includes-guests-unless-member-added"
+      },
+      {
+        "text": "Device rules use fixed words: deviceOwnership must be Company (Intune shows Corporate), and deviceTrustType is AzureAD for Entra joined, ServerAD for hybrid joined, Workplace for registered (lines 498-500 and 526-528).",
+        "record": "knowledge/entra-users-dynamic-device-rule-value-mapping-ownership-trust-type"
+      },
+      {
+        "text": "A role-assignable group must be Assigned, cannot be dynamic, cannot be nested, can only be created that way (the setting cannot be changed later), and a tenant can have 500 (groups-concept.md lines 31-34, 44-49). Entra roles cannot be assigned to on-premises groups (lines 61-65).",
+        "record": "knowledge/entra-rbac-role-assignable-group-no-dynamic-no-nesting"
+      },
+      {
+        "text": "Assigning an app to a group does not reach members of nested groups, and group-based assignment needs P1 or P2 (assign-user-or-group-access-portal.md lines 18-20).",
+        "record": "knowledge/entra-apps-group-assignment-needs-p1-p2-and-does-not-cascade-to-nested"
+      },
+      {
+        "text": "A dynamic rule that fails shows Processing error. While that lasts, membership is not updated: old members stay and new people are not added, so any policy or assignment that targets the group misses them (groups-create-rule.md lines 112 and 132)."
+      },
+      {
+        "text": "Dynamic membership is only as safe as who can edit the attributes in the rule. Attributes synced from on-premises Active Directory may be writable by the user themselves, so check write permissions before using an attribute in a rule that guards sensitive access (groups-dynamic-membership.md lines 36-45)."
+      },
+      {
+        "text": "The UserType value (Member or Guest) says how the person relates to your organisation. It has no connection to how they sign in or to their directory role, and Identities and UserType are independent (user-properties.md lines 64-80). [Inference] So do not assume a Guest is an outside account, or that a Member is an employee: an internal guest and an external member both exist (lines 22-25)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/entra-users-dynamic-group-no-manual-edits-and-users-or-devices-not-both",
+    "knowledge/entra-users-dynamic-groups-need-p1-and-group-license-assignment",
+    "knowledge/entra-users-dynamic-all-users-rule-includes-guests-unless-member-added",
+    "knowledge/entra-users-dynamic-device-rule-value-mapping-ownership-trust-type",
+    "knowledge/entra-rbac-role-assignable-group-immutable-and-500-cap",
+    "knowledge/entra-rbac-role-assignable-group-no-dynamic-no-nesting",
+    "knowledge/entra-apps-group-assignment-needs-p1-p2-and-does-not-cascade-to-nested"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/fundamentals/concept-learn-about-groups.md",
+      "lines": "16-112",
+      "url": "https://learn.microsoft.com/entra/fundamentals/concept-learn-about-groups",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/fundamentals/how-to-manage-groups.md",
+      "lines": "25-73",
+      "url": "https://learn.microsoft.com/entra/fundamentals/how-to-manage-groups",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/users/groups-create-rule.md",
+      "lines": "17-22",
+      "url": "https://learn.microsoft.com/entra/identity/users/groups-create-rule",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/users/groups-create-rule.md",
+      "lines": "56-70",
+      "url": "https://learn.microsoft.com/entra/identity/users/groups-create-rule",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/users/groups-create-rule.md",
+      "lines": "101-132",
+      "url": "https://learn.microsoft.com/entra/identity/users/groups-create-rule",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/users/groups-dynamic-membership.md",
+      "lines": "16-75",
+      "url": "https://learn.microsoft.com/entra/identity/users/groups-dynamic-membership",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/users/groups-dynamic-membership.md",
+      "lines": "409-423",
+      "url": "https://learn.microsoft.com/entra/identity/users/groups-dynamic-membership",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/users/groups-dynamic-membership.md",
+      "lines": "498-500",
+      "url": "https://learn.microsoft.com/entra/identity/users/groups-dynamic-membership",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/users/groups-dynamic-membership.md",
+      "lines": "526-528",
+      "url": "https://learn.microsoft.com/entra/identity/users/groups-dynamic-membership",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/users/directory-overview-user-model.md",
+      "lines": "23-38",
+      "url": "https://learn.microsoft.com/entra/identity/users/directory-overview-user-model",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/role-based-access-control/groups-concept.md",
+      "lines": "21-65",
+      "url": "https://learn.microsoft.com/entra/identity/role-based-access-control/groups-concept",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/enterprise-apps/assign-user-or-group-access-portal.md",
+      "lines": "18-20",
+      "url": "https://learn.microsoft.com/entra/identity/enterprise-apps/assign-user-or-group-access-portal",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/includes/entra-service-limits-include.md",
+      "lines": "24",
+      "url": "https://learn.microsoft.com/entra/identity/users/directory-service-limits-restrictions",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/external-id/user-properties.md",
+      "lines": "18-25",
+      "url": "https://learn.microsoft.com/entra/external-id/user-properties",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/external-id/user-properties.md",
+      "lines": "64-80",
+      "url": "https://learn.microsoft.com/entra/external-id/user-properties",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Entra overview records thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-09"
+}

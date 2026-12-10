@@ -1,0 +1,140 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-microsoft-store-apps-new-and-windows-lob-apps",
+  "kind": "overview",
+  "title": "Intune Windows apps from the Microsoft Store (new) and line-of-business packages",
+  "services": [
+    "intune"
+  ],
+  "claim": "Intune has two easy ways to add a Windows app that is not a packaged Win32 app. The Microsoft Store app (new) type lets you search the Store from inside Intune and deploy UWP, MSIX and (in preview) Win32 Store apps, with install, uninstall and monitoring, and Intune keeps them updated. The Line-of-business (LOB) type uploads your own package file for in-house apps. The upload step names .msi, .appx and .appxbundle, and a note lists .msix and .msixbundle among Windows app file extensions, so whether those two are accepted at upload is Not yet known. The older Microsoft Store app (legacy) type is history and the docs point you to the new type. For complex installers, the docs point to Win32 app management. Mixing LOB and Win32 app installs during Windows Autopilot can fail.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; page dates in the copy: 06/25/2026 for the Store page and 04/14/2026 for the LOB page). Not tested in a tenant. Win32 Store apps were still labelled preview in the copy, so check the live page before relying on them. Not yet known: whether paid Store apps or ARM64 installers are supported today; the copy says they are not.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Done 2026-12-09 on the owner's PC (script verdict unchanged): every cited sentence was found on the live page and the ms.date of the cited pages is unchanged. Sentence comparison, not a read of the whole page."
+      }
+    },
+    "docsDisagree": [
+      "Who updates Store apps: the opening of the Store page says that on deployment Intune automatically keeps the apps up to date (add-microsoft-store.md line 11), the update section says apps are kept up to date and that automatic updates must not be turned off for UWP apps (lines 121 to 123), the UWP note says UWP apps are kept up to date by the Store with or without an Intune assignment unless the Store policy blocks auto-update (line 152), and the Win32 note says Win32 Store apps are updated by Intune only if they are assigned in Intune (line 141). The pages describe different app types, but the opening sentence reads as covering all of them. Read it as: UWP updated by the Store, Win32 Store apps updated by Intune when assigned. [Inference]",
+      "winget and the Turn off the Store application policy: the note at add-microsoft-store.md line 207 says winget.exe is not affected by this policy, but lines 219 to 221 say that Turn off the Store application set to Enabled or Not configured, together with automatic updates left on, blocks users from installing apps from the Microsoft Store or winget.exe. The linked gotcha record names the same conflict. Not yet known which is right.",
+      "LOB file types: the upload step says to select an .msi, .appx or .appxbundle file (add-lob-windows.md line 35), and the note below it lists .msi, .appx, .appxbundle, .msix and .msixbundle as the file extensions for Windows apps (line 39). The page does not say whether .msix and .msixbundle are accepted at upload. Not yet known."
+    ],
+    "whatItIs": "Two app types in Apps, All apps, Create. Microsoft Store app (new): you pick the Store app (UWP or Win32 type, default region United States, other regions selectable), choose System or User install behaviour, assign it as Required, Available for enrolled devices or Uninstall, and Intune handles install and uninstall (add-microsoft-store.md lines 11 to 22, 36 to 62, 102 to 108). Paid apps are not supported (lines 64 to 69). Line-of-business app: you upload a package file you own; this is typically an in-house app (add-lob-windows.md lines 16, 27 to 41). Store apps need the Intune management extension (add-microsoft-store.md line 29); the LOB page does not say whether LOB apps use it, and its line 19 only concerns Win32 apps packaged as .intunewin. The legacy Store app type is the older method, and the legacy page tells you to use the new one (add-microsoft-store-legacy.md lines 12 to 15). History, not a method.",
+    "whenToUse": [
+      "You want a public Store app on Windows devices without packaging it yourself, with Intune keeping it up to date (add-microsoft-store.md lines 11, 121 to 123).",
+      "You have an in-house MSI or MSIX package (add-lob-windows.md lines 16, 35 to 41). [Inference] The LOB type offers no custom detection or requirements rules, unlike a Win32 app.",
+      "You want a store-signed LOB app on Surface Hub devices (add-lob-windows.md lines 98 to 99).",
+      "Not for: an app with several MSI command-line arguments or complex install logic. The LOB page says only one command-line argument can be specified and to consider Win32 app management otherwise (add-lob-windows.md line 51).",
+      "Not for: Store apps with an ARM64 installer; the Store page lists them as unsupported (add-microsoft-store.md lines 234 to 238)."
+    ],
+    "alternatives": [
+      {
+        "name": "Win32 app (packaged with the Content Prep Tool)",
+        "useWhen": "You need detection rules, requirements, dependencies or multiple install arguments. The LOB page points to Win32 app management for these cases (add-lob-windows.md lines 51, 109). See the Win32 packaging record."
+      },
+      {
+        "name": "Enterprise App Catalog or Enterprise App Management",
+        "useWhen": "[Advice, not in source] You want Microsoft-maintained packages of common Win32 apps; this is covered in the app deployment types record."
+      }
+    ],
+    "steps": [
+      "Store app: Apps, All apps, Create, Microsoft Store app (new), Select. Search the Store (by name, publisher, type or app ID), pick the app, choose System or User install behaviour, then assign (add-microsoft-store.md lines 36 to 114).",
+      "LOB app: Apps, All apps, Create, Windows, Line-of-business app, Select. Select the package file, fill in app information, scope tags and assignments, then Create (add-lob-windows.md lines 25 to 79).",
+      "Assign as Required, Available for enrolled devices or Uninstall; the Store type lets you use filters on assignments (add-microsoft-store.md lines 102 to 113; add-lob-windows.md line 71).",
+      "To update a LOB app edit the app, select the new package file and check the app version (add-lob-windows.md lines 83 to 85; includes/shared-proc-lob-updateapp.md)."
+    ],
+    "prerequisites": [
+      "Store apps: devices with at least two processor cores, the Intune management extension, and access to both the Microsoft Store and the destination content (add-microsoft-store.md lines 26 to 30).",
+      "An Intune role with the rights to manage apps. [Advice, not in source] The pages cited here point to the built-in roles list rather than naming one.",
+      "LOB apps: a package file with a supported extension (add-lob-windows.md lines 35 to 39)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Store app (new) needs two or more cores, the Intune management extension and Store and content access. A device in a region where the app is not available does not install it, but installs it if moved to a supported region. Paid apps and some platforms do not appear in the search (add-microsoft-store.md lines 26 to 30, 64 to 69, 99 to 100).",
+        "record": "knowledge/intune-microsoft-store-new-app-type-needs-two-cores-ime-and-store-access"
+      },
+      {
+        "text": "On Microsoft Entra registered devices the install behaviour must be System. A UWP app set to User and made Available gives Requirements Not Met in the Company Portal. Assigning a UWP app in System context to a device that already has it can show error 0x87D1041C although the app is installed (add-microsoft-store.md lines 21 to 22, 145 to 150).",
+        "record": "knowledge/intune-microsoft-store-new-entra-registered-devices-must-use-system-context"
+      },
+      {
+        "text": "Win32 Store apps are preview, not all are searchable, and the publisher hosts the content, so firewalled devices may need extra network rules. A Required Win32 Store app that is not detected is reinstalled; an Available one is only managed after the user installs it, and it is updated only when assigned in Intune (add-microsoft-store.md lines 127 to 141).",
+        "record": "knowledge/intune-microsoft-store-new-win32-apps-preview-updated-only-when-assigned"
+      },
+      {
+        "text": "The Windows policy Turn off the Store application blocks users from installing from the Store app but does not stop Intune installs or automatic UWP updates, and one note says winget.exe is not affected by it (line 207), while the guidance a few lines later says the setting combination blocks users from winget.exe (lines 219 to 221); see docsDisagree. Automatic UWP updates stop if Turn off Automatic Download and Install of updates is enabled (add-microsoft-store.md lines 154 to 232).",
+        "record": "knowledge/intune-microsoft-store-turn-off-store-app-policy-does-not-block-intune-or-winget"
+      },
+      {
+        "text": "Mixing Win32 and LOB app installs during Windows Autopilot enrollment can make installs fail because both use the Trusted Installer service; Autopilot device preparation supports mixing them (add-lob-windows.md lines 18 to 21).",
+        "record": "knowledge/intune-lob-windows-mixing-with-win32-breaks-autopilot-but-not-device-prep"
+      },
+      {
+        "text": "To update an APPX LOB app the Version string in AppxManifest.xml must be higher than the installed one, otherwise Intune does not deploy the new file (add-lob-windows.md lines 87 to 88).",
+        "record": "knowledge/intune-lob-windows-appx-update-needs-higher-version-in-manifest"
+      },
+      {
+        "text": "Set Ignore app version to Yes for MSI apps that update themselves (for example Google Chrome), to avoid a race where the app's updater and Intune both try to enforce a version (add-lob-windows.md lines 50, 90 to 96).",
+        "record": "knowledge/intune-lob-windows-ignore-app-version-avoids-update-race-for-self-updating-apps"
+      },
+      {
+        "text": "App names should be unique: if two apps have the same name only one appears in the Company Portal (add-microsoft-store.md line 79; add-lob-windows.md line 46)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-microsoft-store-new-app-type-needs-two-cores-ime-and-store-access",
+    "knowledge/intune-microsoft-store-new-entra-registered-devices-must-use-system-context",
+    "knowledge/intune-microsoft-store-new-win32-apps-preview-updated-only-when-assigned",
+    "knowledge/intune-microsoft-store-turn-off-store-app-policy-does-not-block-intune-or-winget",
+    "knowledge/intune-lob-windows-mixing-with-win32-breaks-autopilot-but-not-device-prep",
+    "knowledge/intune-lob-windows-appx-update-needs-higher-version-in-manifest",
+    "knowledge/intune-lob-windows-ignore-app-version-avoids-update-race-for-self-updating-apps"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/add-microsoft-store.md",
+      "lines": "11-238",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-microsoft-store",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/add-lob-windows.md",
+      "lines": "16-109",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-lob-windows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/add-microsoft-store-legacy.md",
+      "lines": "12-15",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-microsoft-store-legacy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/includes/shared-proc-lob-updateapp.md",
+      "lines": "6-13",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-lob-windows",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune overview batch 8 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

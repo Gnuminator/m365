@@ -1,0 +1,256 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-pim-for-roles-and-groups",
+  "kind": "overview",
+  "title": "Privileged Identity Management (PIM): just-in-time Entra roles and group membership",
+  "services": [
+    "entra"
+  ],
+  "claim": "PIM turns standing admin access into just-in-time access. Instead of giving someone a role permanently (active permanent), you make them eligible. When they need the role they activate it for a limited time, and PIM can require MFA, a justification, a ticket number or an approval first. PIM has providers for Microsoft Entra roles, Azure resource roles, PIM for Groups (just-in-time membership or ownership of a group, which in turn can carry Entra roles, Azure roles or app access) and, in preview, app roles. Role settings (the PIM policy) are set per role. One of them is Activation maximum duration: a slider from 1 to 24 hours that sets the longest time an activation stays active before it expires (this is separate from assignment duration, which sets how long the eligible or active assignment itself lasts). PIM needs Entra ID P2 or Entra ID Governance licences for the users it governs.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-03), not tested in a tenant. Several PIM features (app roles, My Access activation, agent identities, session recordings) are labelled preview in the copy and are left out here. Not yet known: how the licence is counted per tenant beyond the user categories the docs list; current preview status. Added 2026-12-09 from the frozen copy only, not covered by the live check noted in asOf: the three pitfalls on extend and renew, PIM for Groups 5 minute rules and nesting. Page dates in the copy: renew and extend 04/23/2026, groups assign member or owner 11/17/2026, PIM for groups concept 04/23/2026. Added 2026-12-10 from the frozen copy only: who can manage role-assignable versus non-role-assignable groups.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict unchanged): every cited sentence was found on the live page and the ms.date of the cited pages is unchanged. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Agent identities and Entra roles. pim-how-to-add-role-to-user.md line 50 says you can select users, groups or agent identities when assigning a role. The support table in pim-configure.md lines 124-129 says Microsoft Entra roles are Not supported for agents and agent identities (they are supported for Azure roles, Groups and, in preview, App roles, and the table labels agents as preview with an E7 licence). This record does not rely on agent identities for Entra roles. Which page is right is Not yet known.",
+      "Two related-looking facts are not in conflict: role-assignable groups need only Entra ID P1 (groups-concept.md line 78), while PIM needs P2 or Governance (licensing-pim.md lines 13-15); the PIM for Groups page says the role-assignable feature is not part of PIM (concept-pim-for-groups.md line 42)."
+    ],
+    "whatItIs": "A service that governs privileged access: eligible and active assignments, time-bound access, approval and MFA on activation, notifications, access reviews and an audit history. It also prevents removal of the last active Global Administrator and Privileged Role Administrator assignments (pim-configure.md lines 37-47).",
+    "whenToUse": [
+      "You want admins to hold roles only when they need them (just-in-time) rather than permanently.",
+      "You want approval, MFA, justification or a Conditional Access authentication context on role activation.",
+      "You want one activation to give access to several roles or resources: put the access on a group and use PIM for Groups, so a user with 5 or 6 eligible roles activates once (best-practices.md lines 85-89).",
+      "You want time-limited access to a group that gives access to Azure SQL, Key Vault, Intune, or an app (concept-pim-for-groups.md lines 13 and 17).",
+      "Not for: just-in-time access to SharePoint, Exchange or the Purview portal through a group. Use PIM for Entra roles instead, because the group route can cause activation delays (concept-pim-for-groups.md lines 63-65).",
+      "Not for: emergency access accounts. The emergency access page says their Global Administrator assignment should be active permanent, not eligible (security-emergency-access.md line 65; line 24 gives the reason, that MFA may be unavailable)."
+    ],
+    "alternatives": [
+      {
+        "name": "Permanent role assignment (no PIM)",
+        "useWhen": "Emergency access accounts (security-emergency-access.md line 65). [Advice, not in source] Also tenants without P2 or Governance, where PIM is not available. A Global Administrator can make permanent assignments outside PIM (pim-how-to-add-role-to-user.md line 17)."
+      },
+      {
+        "name": "Access packages (entitlement management)",
+        "useWhen": "You want a requester to ask for access with approval and expiry across many resources. PIM is for privileged roles and groups; entitlement management is for general access (see the record overview-entra-entitlement-management-access-packages)."
+      },
+      {
+        "name": "Role-assignable groups without PIM",
+        "useWhen": "You want to assign a role to a group with extra protections but without activation. 'Role-assignable' and 'enabled for PIM for Groups' are independent properties of a group (concept-pim-for-groups.md lines 45-49)."
+      }
+    ],
+    "steps": [
+      "Sign in to the Microsoft Entra admin center as at least Privileged Role Administrator and go to ID Governance > Privileged Identity Management (pim-how-to-change-default-settings.md lines 25-27).",
+      "Set the role settings first (PIM policy): Microsoft Entra roles > Roles > pick the role > Role settings > Edit. Options include activation maximum duration (1 to 24 hours), require MFA on activation, require a Conditional Access authentication context, justification, ticket information (information only, not checked), and approval (pim-how-to-change-default-settings.md lines 27-60, 113-123). Settings are per role.",
+      "Assign: Microsoft Entra roles > Roles > Add assignments. Pick the role and the member (users or groups; one page also lists agent identities, which another page says are not supported for Entra roles, see docsDisagree). Choose Eligible or Active, then a start and end or permanent (pim-how-to-add-role-to-user.md lines 36-60; pim-configure.md lines 107-116).",
+      "The user activates the role when needed from PIM: they pick a duration within the maximum and give a reason. If approval is needed the request waits for the approvers (pim-configure.md lines 133-141).",
+      "For groups: ID Governance > Privileged Identity Management > Groups > Discover groups > pick the group > Manage groups. Then give users eligibility to the group membership or ownership (groups-discover-groups.md lines 33-46; concept-pim-for-groups.md line 19).",
+      "To let a group of users be eligible for an Entra role there are two routes: (1) make users active members of a group and make the group eligible for the role, or (2) give the group an active role assignment and make users eligible for membership of the group (concept-pim-for-groups.md lines 58-61). For Exchange, SharePoint or Purview roles use route 1 (lines 63-65).",
+      "Check results in the PIM audit history and email notifications (pim-configure.md lines 44-46 and 101)."
+    ],
+    "prerequisites": [
+      "Licences: Entra ID P2 or Entra ID Governance for users with eligible or time-bound assignments (Entra roles, Azure roles, PIM for Groups), users who approve or reject activation requests, users assigned to an access review and users who perform access reviews (licensing-pim.md lines 13-25).",
+      "Roles: Privileged Role Administrator or Global Administrator manage Entra role assignments in PIM. For Azure resource roles, a subscription administrator, a resource Owner or a resource User Access Administrator manages assignments (pim-configure.md lines 71-73).",
+      "PIM for Groups: a security group or Microsoft 365 group that is not dynamic and not synced from on-premises, and permissions to bring it into PIM. For role-assignable groups you need a role with groupsAssignableToRoles owners and members update permissions, such as Privileged Role Administrator or Global Administrator, or be an active owner of the group (groups-discover-groups.md lines 19-23). For non-role-assignable groups you need a role with the groups owners and members update permissions, such as Groups Administrator or Identity Governance Administrator, or be an active owner of the group; these role assignments can be scoped at directory or administrative unit level, and built-in and custom roles are supported (same line 23).",
+      "When the P2 or Governance licence or trial expires, PIM is no longer available: eligible assignments are removed, active time-bound assignments become active permanent, and PIM settings are removed (licensing-fundamentals.md lines 117-126; licensing-pim.md lines 27-35)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Do not make emergency access accounts eligible. Keep their Global Administrator assignment active permanent, because they must work when MFA or approval cannot be completed (security-emergency-access.md lines 24 and 65).",
+        "record": "knowledge/entra-rbac-emergency-accounts-pim-permanent-active-not-eligible"
+      },
+      {
+        "text": "Lock-out case: if every Global Administrator and Privileged Role Administrator assignment is eligible, activation needs approval, and no approvers are chosen, active admins are the default approvers but none exist, so nobody can approve (security-emergency-access.md line 27; pim-how-to-change-default-settings.md line 123).",
+        "record": "knowledge/entra-rbac-pim-approval-with-no-approvers-locks-tenant"
+      },
+      {
+        "text": "Role-assignable groups and PIM for Groups are independent. Any security or Microsoft 365 group (not dynamic, not synced from on-premises) can be managed in PIM, but only role-assignable groups can be given an Entra role. Only up to 500 groups can be role-assignable, though more can be enabled in PIM (concept-pim-for-groups.md lines 45-52)."
+      },
+      {
+        "text": "Once a group is under PIM management it cannot be taken out of management. Groups in restricted management administrative units are not supported (groups-discover-groups.md lines 27 and 53-54)."
+      },
+      {
+        "text": "For groups that elevate into Entra roles, require approval for eligible member assignments. Without it, a less-privileged admin who can reset a user's credentials could activate the assignment on the user's behalf. Such groups must be created as role-assignable (pim-for-groups-include.md lines 12-15).",
+        "record": "knowledge/entra-rbac-role-assignable-groups-licence-p1-pim-needs-p2"
+      },
+      {
+        "text": "Authentication context on activation: create and enable the Conditional Access policy before you set the context in PIM. If no policy targets the context, a fallback MFA prompt applies, but not if the policy is turned off, is report-only, or excludes an eligible user. Do not scope one policy to both the context and a directory role, because the user has no role yet during activation. Anyone who can manage Conditional Access policies can change or remove the requirement or block eligible users from activating, so treat them as highly privileged (pim-how-to-change-default-settings.md lines 72-77 and 81-87)."
+      },
+      {
+        "text": "The activation requirement is checked only at activation. An activated role can be used from another device or session. To require compliant devices while the role is in use, add a second Conditional Access policy that targets the directory role, or scope policies to eligible users directly (pim-how-to-change-default-settings.md lines 99-107)."
+      },
+      {
+        "text": "Two ways to put MFA on admin roles exist: PIM role settings and Conditional Access. The page names both (best-practices.md lines 35-45).",
+        "record": "knowledge/entra-rbac-pim-jit-and-admin-mfa-two-ways"
+      },
+      {
+        "text": "Activation maximum duration and assignment duration are different settings. Activation maximum duration (1 to 24 hours, a slider in Role settings) limits how long one activation of an eligible role stays active before it expires, for Entra roles and for Azure resource roles. Assignment duration (allow permanent or expire after, set separately for eligible and for active assignments) sets the default maximum length of the assignment itself (pim-how-to-change-default-settings.md lines 46-48 and 134-150; pim-resource-roles-configure-role-settings.md lines 48-50). For an Azure role chosen at a lower privilege through least-privilege activation (a Preview feature), the eligible role's policy, including its activation maximum duration, still applies (pim-resource-roles-configure-role-settings.md line 60)."
+      },
+      {
+        "text": "A new assignment cannot be shorter than 5 minutes and cannot be removed within 5 minutes of being made (pim-how-to-add-role-to-user.md lines 23-26)."
+      },
+      {
+        "text": "Live page additions (PC capture 2026-12-09, role settings page ms.date 2026-04-23, lines 4499 to 4584 of plain-live-text-exam-gaps-part2-2026-12-09.md): role settings are also called PIM policies and need at least Privileged Role Administrator (lines 4499 and 4500). To force reauthentication on every activation, point the authentication context Conditional Access policy at sign-in frequency Every time. After one reauthentication a 10-minute window applies across Microsoft Entra roles, Azure resource roles and PIM for Groups, so a second activation inside it does not prompt again (lines 4532 and 4533). The ticket information field is information only and is not checked against any ticket system (line 4546). MFA on an active assignment is asked when the assignment is created, because PIM cannot enforce MFA later while the user already holds the active role (line 4574). One event sends at most 1000 notifications, and only the first 1000 recipients get an email (line 4584). The notification option Critical emails only keeps only mails that need action, for example approving an extension request (line 4582). Default values: the live page gives the 1 to 24 hour range for activation maximum duration (line 4513) but no default value, so the default is Not yet known here. Approvers do not need any role (line 4548)."
+      },
+      {
+        "text": "Who can extend or renew a Microsoft Entra role assignment: only Global Administrators or Privileged Role Administrators resolve requests. The affected user or group can ask to extend a role about to expire and request to renew one that has expired. PIM emails administrators and the affected user or group 14 days and one day before expiry, and again when the assignment expires. On the My roles page (Eligible or Active tab) the Extend link becomes active only when the assignment ends within 14 days, and for a group assigned to a role the Extend link is never available, so a user with an inherited assignment cannot extend the group's assignment (pim-how-to-renew-extend.md lines 16-39)."
+      },
+      {
+        "text": "PIM for Groups assignments follow the same 5 minute rules, stated on the groups page itself: a membership or ownership assignment cannot be shorter than five minutes and cannot be removed within five minutes of being made. Every user eligible for membership or ownership needs Microsoft Entra ID P2 or Microsoft Entra ID Governance (groups-assign-member-owner.md lines 16-24)."
+      },
+      {
+        "text": "Nesting in PIM for Groups: a role-assignable group cannot have other groups nested inside it, so one group cannot be an active member of a role-assignable group. One group can be an eligible member of another, even if one is role-assignable. If a user is an active member of Group A and Group A is an eligible member of Group B, the user can activate their own membership in Group B; that does not make all of Group A an active member of Group B (concept-pim-for-groups.md lines 69-73)."
+      },
+      {
+        "text": "Who can manage a group depends on whether it is role-assignable (concept-pim-for-groups.md lines 35 to 38). For a role-assignable group only the Global Administrator, the Privileged Role Administrator or the group Owner can manage the group, and no other users can change the credentials of its members and owners, including eligible members and owners who have not activated yet; this stops an admin from reaching a higher privileged role without a request and approval. For a non-role-assignable group various Entra roles can manage it, including Exchange Administrators, Groups Administrators and User Administrators, and various roles can change the credentials of active members, including Authentication Administrators, Helpdesk Administrators and User Administrators. [Inference] So Groups Administrator can manage a normal group but not a role-assignable one. The role-assignable group feature itself is not part of Entra PIM for licensing purposes (line 42)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/entra-rbac-emergency-accounts-pim-permanent-active-not-eligible",
+    "knowledge/entra-rbac-pim-approval-with-no-approvers-locks-tenant",
+    "knowledge/entra-rbac-role-assignable-groups-licence-p1-pim-needs-p2",
+    "knowledge/entra-rbac-pim-jit-and-admin-mfa-two-ways",
+    "knowledge/entra-rbac-pim-for-groups-activate-many-roles-at-once",
+    "knowledge/entra-rbac-pim-first-user-and-role-assignment-management"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/privileged-identity-management/pim-configure.md",
+      "lines": "15-141",
+      "url": "https://learn.microsoft.com/entra/id-governance/privileged-identity-management/pim-configure",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/privileged-identity-management/pim-how-to-change-default-settings.md",
+      "lines": "15-150",
+      "url": "https://learn.microsoft.com/entra/id-governance/privileged-identity-management/pim-how-to-change-default-settings",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/privileged-identity-management/pim-resource-roles-configure-role-settings.md",
+      "lines": "48-60",
+      "url": "https://learn.microsoft.com/entra/id-governance/privileged-identity-management/pim-resource-roles-configure-role-settings",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/privileged-identity-management/pim-how-to-add-role-to-user.md",
+      "lines": "17-60",
+      "url": "https://learn.microsoft.com/entra/id-governance/privileged-identity-management/pim-how-to-add-role-to-user",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/privileged-identity-management/concept-pim-for-groups.md",
+      "lines": "13-73",
+      "url": "https://learn.microsoft.com/entra/id-governance/privileged-identity-management/concept-pim-for-groups",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/privileged-identity-management/groups-discover-groups.md",
+      "lines": "14-54",
+      "url": "https://learn.microsoft.com/entra/id-governance/privileged-identity-management/groups-discover-groups",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/includes/licensing-pim.md",
+      "lines": "10-35",
+      "url": "https://learn.microsoft.com/entra/id-governance/licensing-fundamentals",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/licensing-fundamentals.md",
+      "lines": "117-126",
+      "url": "https://learn.microsoft.com/entra/id-governance/licensing-fundamentals",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/includes/pim-for-groups-include.md",
+      "lines": "12-15",
+      "url": "https://learn.microsoft.com/entra/id-governance/privileged-identity-management/concept-pim-for-groups",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/role-based-access-control/groups-concept.md",
+      "lines": "76-78",
+      "url": "https://learn.microsoft.com/entra/identity/role-based-access-control/groups-concept",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/role-based-access-control/security-emergency-access.md",
+      "lines": "24-27",
+      "url": "https://learn.microsoft.com/entra/identity/role-based-access-control/security-emergency-access",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/role-based-access-control/security-emergency-access.md",
+      "lines": "65",
+      "url": "https://learn.microsoft.com/entra/identity/role-based-access-control/security-emergency-access",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/role-based-access-control/best-practices.md",
+      "lines": "35-45",
+      "url": "https://learn.microsoft.com/entra/identity/role-based-access-control/best-practices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/role-based-access-control/best-practices.md",
+      "lines": "85-89",
+      "url": "https://learn.microsoft.com/entra/identity/role-based-access-control/best-practices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/privileged-identity-management/pim-how-to-renew-extend.md",
+      "lines": "16-39",
+      "url": "https://learn.microsoft.com/entra/id-governance/privileged-identity-management/pim-how-to-renew-extend",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/privileged-identity-management/groups-assign-member-owner.md",
+      "lines": "16-24",
+      "url": "https://learn.microsoft.com/entra/id-governance/privileged-identity-management/groups-assign-member-owner",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-exam-gaps-part2-2026-12-09",
+      "path": "plain-live-text-exam-gaps-part2-2026-12-09.md",
+      "lines": "4494-4596",
+      "url": "https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-how-to-change-default-settings",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Entra overview records thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-10"
+}
