@@ -1,0 +1,170 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-built-in-roles-least-privilege-which-role-for-which-job",
+  "kind": "overview",
+  "title": "Built-in Entra roles and least privilege: which role for which job",
+  "services": [
+    "entra"
+  ],
+  "claim": "Microsoft publishes a task table that names the least privileged Entra role for each job, so you rarely need Global Administrator. Examples from that table: create or delete users is User Administrator, resetting passwords of non-admins is Password Administrator (User Administrator is listed as an additional role), assign licences is License Administrator, create Conditional Access policies and named locations is Conditional Access Administrator, change per-user MFA and authentication methods is Authentication Administrator, manage MFA service settings is Authentication Policy Administrator, configure password reset properties is User Administrator (Authentication Policy Administrator is listed as an additional role), reading BitLocker keys or deleting devices is Cloud Device Administrator, and adding users to roles is Privileged Role Administrator. For password resets, which admin can reset which user depends on the role of the target, so check the matrix before delegating. For read-only work, use Global Reader or Security Reader instead of a write role.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-09), not tested in a tenant. The task table covers many tasks but not all; for a task that is not listed, read the role text in the permissions reference. Not yet known: the exact number of built-in roles and whether the live task table has changed since the page date of 06/17/2026.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (retrieved 2026-12-03); least privileged roles page dated 06/17/2026, permissions reference list read as of the same commit",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): the privileged roles permissions page has an unchanged ms.date (2026-06-05) and the 11 unmatched lines are probably table checkmark cells that the comparison cannot read (an inference, not confirmed by reading them). The role table itself was not compared and the pages were not read in full. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Global Reader and Microsoft Purview: the role text lists Purview among the portals it works with (includes/global-reader.md line 11), while a later note in the same file says Purview does not support the role (includes/global-reader.md line 27). Treated as an open conflict, not resolved here.",
+      "Number of built-in roles: about 60 (concept-understand-roles.md line 12) against over 65 (best-practices.md line 17). Use the permissions reference list, which this record did not count."
+    ],
+    "whatItIs": "Entra has a large set of built-in roles, each with a fixed set of permissions that cannot be edited (custom-overview.md line 29). The permissions reference lists every role with a description, a template ID and a Privileged label on the roles that carry privileged permissions (permissions-reference.md lines 21-165). A separate page, Least privileged roles by task, lists for each task the lowest role that can do it, plus other non Global Administrator roles that can also do it (delegate-by-task.md lines 12-14).",
+    "whenToUse": [
+      "You must delegate one admin job and want the smallest role that can do it: open the task table first (delegate-by-task.md lines 12-14).",
+      "You want to replace standing Global Administrator use with narrower roles for helpdesk, licence, device, MFA and Conditional Access work (best-practices.md lines 15-17).",
+      "You need a read-only role for auditors or analysts: Global Reader is the read-only counterpart to Global Administrator, and Security Reader is the least privileged role to read Conditional Access configuration (includes/global-reader.md line 11; delegate-by-task.md line 420).",
+      "Not for: tasks where a built-in role is still too broad. Then use a custom role or scope the assignment to an administrative unit or object (delegate-by-task.md line 14)."
+    ],
+    "alternatives": [
+      {
+        "name": "Custom role",
+        "useWhen": "No built-in role fits. Only a subset of the permissions in the permissions reference can be used in custom roles (permissions-reference.md line 17)."
+      },
+      {
+        "name": "Role scoped to an administrative unit or object",
+        "useWhen": "The role is right but should cover only part of the directory (delegate-by-task.md line 14)."
+      }
+    ],
+    "steps": [
+      "Find the task in the least privileged roles page, grouped by feature area such as Users, Licenses, Devices, Multifactor authentication, Password reset or Conditional Access (delegate-by-task.md headings at lines 141, 212, 304, 348, 399 and 481).",
+      "Take the role in the Least privileged role column. Check the Additional roles column for roles you already use, so you do not add a new role holder (delegate-by-task.md lines 141-154 as an example).",
+      "In the Entra admin center go to Entra ID > Roles & admins > All roles, use the Service filter, and read the role's permissions in the permissions reference (best-practices.md lines 23-33).",
+      "For password and refresh token resets, look up the target's role in the Who can reset passwords table and make sure the delegated role is allowed to act on it (privileged-roles-permissions.md lines 457-482).",
+      "Assign the role, ideally eligible through PIM instead of permanent, and review it on a schedule (best-practices.md lines 35-55)."
+    ],
+    "prerequisites": [
+      "Roles: someone who can assign Entra roles. The page for the Privileged Role Administrator says it can manage assignments for all Entra roles including Global Administrator (includes/privileged-role-administrator.md lines 11-14).",
+      "Licences: PIM needs Entra ID P2 or Entra ID Governance, custom roles need P1, as listed on the best practices page (best-practices.md line 116).",
+      "Not yet known from these pages: every role in the permissions reference was not read. The role descriptions and the task table are the source of the examples in this record."
+    ],
+    "pitfalls": [
+      {
+        "text": "Password reset depends on the target's role. A Password Administrator can reset passwords only for users with no admin role and for Directory Readers, Guest Inviter and Password Administrator. Users who are members or owners of a role-assignable group, or hold a role scoped to a restricted management administrative unit, can be reset only by Privileged Authentication Administrator or Global Administrator. Security Administrator, Security Operator and Entra SOC Identity Responder are limited to non-admin accounts (privileged-roles-permissions.md lines 457-482).",
+        "record": "knowledge/entra-rbac-who-can-reset-passwords-matrix-key-rules"
+      },
+      {
+        "text": "Helpdesk Administrator, User Administrator and Authentication Administrator cannot change credentials or reset MFA for members and owners of a role-assignable group (includes/helpdesk-administrator.md line 15).",
+        "record": "knowledge/entra-rbac-helpdesk-user-auth-admins-cannot-reset-role-group-members"
+      },
+      {
+        "text": "Privileged Role Administrator is close to Global Administrator in effect. It does not create users, but its holders can assign themselves or others additional roles, including Global Administrator (includes/privileged-role-administrator.md lines 13-14).",
+        "record": "knowledge/entra-rbac-privileged-role-admin-can-grant-self-global-admin"
+      },
+      {
+        "text": "Global Reader is read only, but it has gaps by workload: for example no access to the Purchase Services area of the Microsoft 365 admin center, and the OneDrive admin center does not support it (includes/global-reader.md lines 11-27).",
+        "record": "knowledge/entra-rbac-global-reader-limits-by-workload"
+      },
+      {
+        "text": "Many of the roles in this record are marked Privileged: Helpdesk Administrator, User Administrator, Password Administrator, Conditional Access Administrator, Global Reader, Security Administrator, Privileged Role Administrator and Intune Administrator all carry the Privileged label in the roles list. Microsoft recommends fewer than 10 privileged role assignments, because these roles can lead to elevation of privilege (permissions-reference.md lines 57, 81, 86, 92, 115, 123, 133 and 156; best-practices.md lines 69-71).",
+        "record": "knowledge/entra-rbac-privileged-role-assignments-under-ten-warning"
+      },
+      {
+        "text": "The least privileged role is the lowest role listed, but several tasks also accept more than one role. For devices, deleting, disabling and enabling devices is Cloud Device Administrator, with Intune Administrator as an additional role; reading BitLocker keys is also Cloud Device Administrator (delegate-by-task.md lines 141-154)."
+      },
+      {
+        "text": "Some settings need a high role even though they sound minor. Changing user settings for guest user access and default user role permissions needs Privileged Role Administrator, and the administration center, LinkedIn and keep me signed in settings need Global Administrator (delegate-by-task.md lines 508-512)."
+      },
+      {
+        "text": "[Advice, not in source] Use the task table as a starting point, then test the role with a non-production account before you rely on it."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/entra-rbac-who-can-reset-passwords-matrix-key-rules",
+    "knowledge/entra-rbac-helpdesk-user-auth-admins-cannot-reset-role-group-members",
+    "knowledge/entra-rbac-privileged-role-admin-can-grant-self-global-admin",
+    "knowledge/entra-rbac-global-reader-limits-by-workload",
+    "knowledge/entra-rbac-privileged-role-assignments-under-ten-warning"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/role-based-access-control/delegate-by-task.md",
+      "lines": "12-513",
+      "url": "https://learn.microsoft.com/entra/identity/role-based-access-control/delegate-by-task",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/role-based-access-control/permissions-reference.md",
+      "lines": "10-165",
+      "url": "https://learn.microsoft.com/entra/identity/role-based-access-control/permissions-reference",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/role-based-access-control/privileged-roles-permissions.md",
+      "lines": "457-492",
+      "url": "https://learn.microsoft.com/entra/identity/role-based-access-control/privileged-roles-permissions",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/role-based-access-control/best-practices.md",
+      "lines": "15-116",
+      "url": "https://learn.microsoft.com/entra/identity/role-based-access-control/best-practices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/role-based-access-control/concept-understand-roles.md",
+      "lines": "12-12",
+      "url": "https://learn.microsoft.com/entra/identity/role-based-access-control/concept-understand-roles",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/role-based-access-control/custom-overview.md",
+      "lines": "29-29",
+      "url": "https://learn.microsoft.com/entra/identity/role-based-access-control/custom-overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/role-based-access-control/includes/global-reader.md",
+      "lines": "11-27",
+      "url": "https://learn.microsoft.com/entra/identity/role-based-access-control/permissions-reference#global-reader",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/role-based-access-control/includes/helpdesk-administrator.md",
+      "lines": "11-15",
+      "url": "https://learn.microsoft.com/entra/identity/role-based-access-control/permissions-reference#helpdesk-administrator",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/role-based-access-control/includes/privileged-role-administrator.md",
+      "lines": "11-14",
+      "url": "https://learn.microsoft.com/entra/identity/role-based-access-control/permissions-reference#privileged-role-administrator",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Write Entra overview records, batch 2)"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

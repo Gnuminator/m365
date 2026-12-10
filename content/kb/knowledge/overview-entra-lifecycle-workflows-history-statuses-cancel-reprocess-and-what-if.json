@@ -1,0 +1,154 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-lifecycle-workflows-history-statuses-cancel-reprocess-and-what-if",
+  "kind": "overview",
+  "title": "Lifecycle workflows: history views and statuses, 30 day filters, cancel a run, reprocess 10 users, what-if for 10 users, run on demand",
+  "services": [
+    "entra"
+  ],
+  "claim": "Lifecycle workflows give three history views: Users, Runs and Tasks summaries, each filterable from 24 hours up to 30 days by date and by completed date. Statuses are Completed, In Progress, Queued, Canceled, Completed with errors and Failed. A user is Completed with errors when a task with continueOnError true failed, and Failed when a task with continueOnError false failed. You can cancel a run only while it is In progress or Queued, one run at a time, and nothing already done is rolled back. You can reprocess up to 10 users at a time, or one run at a time. The What-if tool simulates a workflow for up to 10 users without touching them, but it does not support attribute change or group membership change triggers. Running on demand also works for up to 10 users, ignores the execution conditions, and needs the workflow to be enabled. A deleted workflow is soft deleted for 30 days and can be restored in that time.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-10; the history, cancel, reprocess, on-demand and what-if pages). The Lifecycle workflows history page is dated 03/12/2026 and the delete page was read without a date check. Not tested in a tenant. Not yet known: whether the two 10 user limits (reprocess, on demand) are raised in newer builds. The cancel, what-if and delete pages include the governance licence file, which names Entra ID Governance or Entra Suite.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. Learn is not reachable from the cloud session, a live check on the owner's PC is needed before publishing."
+      }
+    },
+    "docsDisagree": [
+      "The Execution User Scope page says the engine has a retroactive window, while the execution conditions page says new workflows with the updated time based trigger have no automatic three day catch-up (lifecycle-workflow-execution-conditions.md line 196). This is covered in the lifecycle workflows record; read both as 'old workflows keep it, new ones do not' [Inference]."
+    ],
+    "whatItIs": "Lifecycle workflows record what they did in three summaries (lifecycle-workflow-history.md lines 16-26). The Users summary shows, per user, how many tasks ran and failed. The Runs summary shows each run of a workflow. The Tasks summary shows each task across the users it ran for. They are quicker to read than the audit log, which can get too large to use (lines 18-20). The same page lists the status values. Around the history sit the operations that act on it: cancel a run, reprocess a failed run or user, run on demand, simulate with What-if, and restore or permanently delete a deleted workflow.",
+    "whenToUse": [
+      "You need to see for whom a workflow ran and whether it worked: use the history summaries. For the raw event trail use the audit log (see the versioning, audit logs and insights record).",
+      "A scheduled run is about to do the wrong thing: cancel the In progress or Queued run (cancel-workflow-runs.md lines 19-23).",
+      "A run or some users failed and you fixed the cause: reprocess them (reprocess-workflow.md lines 28-39).",
+      "You are building a workflow and want to see who is in scope and which tasks might fail without changing anyone: use What-if (simulate-workflow-execution.md lines 14-18).",
+      "You want to test a workflow on a few named users before turning on the schedule: run on demand (on-demand-workflow.md lines 14-22)."
+    ],
+    "steps": [
+      "Open the workflow, then Workflow history. The Users tab is open first; Runs and Tasks are the other tabs (reprocess-workflow.md lines 24-30; cancel-workflow-runs.md lines 41-46).",
+      "Filter by Date (24 hours up to 30 days), Status and Completed date; the Runs and Users views also offer the execution type (lifecycle-workflow-history.md lines 49-52 and 90-93). The Tasks view also filters by task name (line 135-137).",
+      "To cancel: Workflow history, Runs tab, select one run with status In progress or Queued, select Cancel. The Cancel button is not available on the Users or Tasks tabs (cancel-workflow-runs.md lines 41-50).",
+      "To reprocess: select users on the Users tab and Reprocess, or select a run on the Runs tab and Reprocess (reprocess-workflow.md lines 28-39).",
+      "To simulate: workflow overview, What if on the command bar, Users in Scope tab, select up to 10 users, Simulate Workflow Execution (simulate-workflow-execution.md lines 29-72).",
+      "To run on demand: select the workflow, Run on demand, add users, confirm, Run workflow (on-demand-workflow.md lines 24-40)."
+    ],
+    "prerequisites": [
+      "Microsoft Entra ID Governance or Microsoft Entra Suite licence (entra-entra-governance-license.md, included by the cancel, what-if and delete pages), and a role that can manage workflows (the pages name the Lifecycle Workflows Administrator elsewhere, see the lifecycle workflows record).",
+      "To run on demand the workflow must be enabled (on-demand-workflow.md line 22). Scheduling can be off."
+    ],
+    "pitfalls": [
+      {
+        "text": "Date filters on all three history views go from as short as 24 hours up to 30 days (lifecycle-workflow-history.md lines 49, 52, 90, 93, 134, 137)."
+      },
+      {
+        "text": "User status values (lifecycle-workflow-history.md lines 58-65): Completed means every task succeeded for the user. In Progress means tasks have started and not all are processed. Queued means the engine found the user meets the execution conditions and the workflow has not started for them yet. Canceled includes these cases: the workflow was deleted, disabled, had its schedule disabled, or got a new version with all tasks disabled; the page (lifecycle-workflow-history.md line 63) lists two more, users who no longer meet the execution conditions of a new version and a profile change just before the run. Completed with errors means one or more tasks that have continueOnError set to true failed. Failed means a task with continueOnError set to false failed."
+      },
+      {
+        "text": "Run status values (lifecycle-workflow-history.md lines 100-107): Queued the first time a workflow is set to run, In Progress when the first task starts, Completed when it succeeded for every user, Completed with errors when it succeeded for some users and not others, and Failed only when all tasks failed for all users. Canceled users are not counted as failures in the report."
+      },
+      {
+        "text": "Task status values (lifecycle-workflow-history.md lines 144-151): the Failed task status means all tasks failed, and Completed with errors means a task was processed for a user but not every task succeeded. The page says whether a task runs after a failed one depends on continueOnError and on its place in the workflow (line 153)."
+      },
+      {
+        "text": "Cancel rules (cancel-workflow-runs.md lines 19-23): canceling an In progress run cancels tasks not yet processed, canceling a Queued run cancels the whole upcoming execution, there is no rollback of completed changes, only one run can be selected at a time, and you cannot cancel individual tasks or users, only a whole run."
+      },
+      {
+        "text": "Reprocess limits (reprocess-workflow.md lines 34 and 39): up to 10 users at a time, and only a single run at a time. The execution limits page adds that you cannot reprocess individual users of a quarantined workflow, only all users of a run (lifecycle-workflow-execution-limits.md line 94)."
+      },
+      {
+        "text": "What-if limits (simulate-workflow-execution.md lines 18, 20-22 and 63-70): up to 10 users at a time (the Simulate button is disabled for more than 10), no support for workflows that use attribute changes or group membership changes as the trigger, results can take a few seconds to a couple of minutes, and results are cleared when you run another simulation."
+      },
+      {
+        "text": "On-demand runs (on-demand-workflow.md line 14, and the scheduled default of 3 hours): a workflow can run on demand for any user and does not check whether the user meets the execution conditions, for up to 10 users at a time. Scheduled workflows run every 3 hours by default."
+      },
+      {
+        "text": "Execution user scope (check-workflow-execution-scope.md lines 14-35): the Execution conditions page, Execution User Scope tab, lists users who currently meet the scope whether or not they were already processed. The page notes the engine has a retroactive window that lets workflows run for users who met the conditions earlier (see the catch-up window in the lifecycle workflows record for the newer rule)."
+      },
+      {
+        "text": "Deleted workflows (delete-lifecycle-workflow.md lines 15-17, 43-48 and 68): soft deleted for 30 days, visible on Deleted workflows with a permanent delete date 30 days after deletion, restorable with Restore workflow, and can be removed at once with Delete permanently. A permanently deleted workflow cannot be restored."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/lifecycle-workflow-history.md",
+      "lines": "14-163",
+      "url": "https://learn.microsoft.com/entra/id-governance/lifecycle-workflow-history",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/cancel-workflow-runs.md",
+      "lines": "14-56",
+      "url": "https://learn.microsoft.com/entra/id-governance/cancel-workflow-runs",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/reprocess-workflow.md",
+      "lines": "14-51",
+      "url": "https://learn.microsoft.com/entra/id-governance/reprocess-workflow",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/simulate-workflow-execution.md",
+      "lines": "12-76",
+      "url": "https://learn.microsoft.com/entra/id-governance/simulate-workflow-execution",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/on-demand-workflow.md",
+      "lines": "12-55",
+      "url": "https://learn.microsoft.com/entra/id-governance/on-demand-workflow",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/delete-lifecycle-workflow.md",
+      "lines": "12-73",
+      "url": "https://learn.microsoft.com/entra/id-governance/delete-lifecycle-workflow",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/check-workflow-execution-scope.md",
+      "lines": "12-44",
+      "url": "https://learn.microsoft.com/entra/id-governance/check-workflow-execution-scope",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/lifecycle-workflow-execution-conditions.md",
+      "lines": "12-216",
+      "url": "https://learn.microsoft.com/entra/id-governance/lifecycle-workflow-execution-conditions",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/lifecycle-workflow-execution-limits.md",
+      "lines": "14-122",
+      "url": "https://learn.microsoft.com/entra/id-governance/lifecycle-workflow-execution-limits",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Cover SC-300 governance and monitoring fully)"
+    }
+  ],
+  "created": "2026-12-10",
+  "updated": "2026-12-10"
+}

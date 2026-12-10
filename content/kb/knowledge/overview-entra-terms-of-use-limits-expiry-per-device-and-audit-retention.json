@@ -1,0 +1,95 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-terms-of-use-limits-expiry-per-device-and-audit-retention",
+  "kind": "overview",
+  "title": "Entra terms of use: 40 terms per tenant, PDF, expire consents or re-accept after N days, per-device limits, acceptance counts kept for the policy lifetime but audit logs 30 days",
+  "services": [
+    "entra"
+  ],
+  "claim": "Entra terms of use shows a PDF to users before they get access, enforced through a Conditional Access grant control. It needs Entra ID P1. You can have up to 40 terms per tenant. Expiry can be set on a schedule (Expire consents, starting date and frequency) or as days before re-acceptance, and expired users are asked again only when their session has expired. Per-device terms need registered devices and do not support B2B users or the Microsoft Intune Enrollment app. Acceptance counts and who accepted or declined are kept for the life of the policy, while Entra audit logs about terms of use are kept 30 days. You cannot edit the document itself, only add a new version, and users must sign out and in after a Conditional Access policy is enabled on terms or a second terms policy is created.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-10; the terms of use page dated 03/24/2026). Not tested in a tenant. The existing Intune terms and conditions record covers the Intune side and only partly this Entra feature. Home of the retention fact: this record. The record overview-entra-terms-of-use-retention-audit-logs-30-days-counts-for-policy-life covers the same retention, 40 terms and the PowerShell point in a shorter form; keep one at freeze (suggestion: keep this one and drop the short one).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. Learn is not reachable from the cloud session, a live check on the owner's PC is needed before publishing."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read."
+    ],
+    "whatItIs": "A Conditional Access based way to make users accept a statement before they use apps. The terms are PDF documents, can be per language, can expire, and acceptance is recorded and reported. Unlike Intune terms and conditions it applies at sign-in to the cloud apps you choose.",
+    "whenToUse": [
+      "You must show and record acceptance of a policy before access to cloud apps, for all users, a group or guests.",
+      "You need acceptance per device: use Require users to consent on every device (terms-of-use.md lines 94-102).",
+      "You need re-acceptance on a schedule: Expire consents or Duration before re-acceptance required (days) (lines 51-76)."
+    ],
+    "steps": [
+      "Prepare a PDF (24 point font is recommended for mobile). Entra ID, Conditional Access, Terms of use, New terms, upload the PDF, set name, display name and language (terms-of-use.md lines 29 and 35-50).",
+      "Set Require users to expand the terms, per device consent, and expiry. Choose a Conditional Access template, Custom policy or Create Conditional Access policy later (lines 50-90).",
+      "View acceptance on the Terms of use page; select the ellipsis for View History per user (lines 178-192)."
+    ],
+    "prerequisites": [
+      "Microsoft Entra ID P1. At least Security Reader to read terms and Conditional Access policies, and at least Conditional Access Administrator to create or edit them (terms-of-use.md lines 26-28)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Service limit: no more than 40 terms per tenant (terms-of-use.md line 33). The document must be a PDF (line 29)."
+      },
+      {
+        "text": "Expiry: Expire consents with Expire starting on and Frequency (for example monthly), or Duration before re-acceptance required (days), which follows each user's own acceptance date. You can use both but typically one. Users whose consent expires are prompted again only if their session expired (lines 51-76)."
+      },
+      {
+        "text": "Per-device terms: the device must be registered in Entra ID. Not supported: the Microsoft Intune Enrollment app (application ID d4ebce55-015a-49b5-a083-c84d1797ae8c, exclude it) and B2B users. Without per-device terms, users might be asked at every sign-in on Microsoft Edge unless they sync their work profile to the Edge profile for single sign-on (lines 94-102 and 351-353)."
+      },
+      {
+        "text": "Policy changes: Conditional Access policies take effect immediately. Users in scope must sign out and back in if a Conditional Access policy is enabled on a terms policy or a second terms policy is created (lines 104-112). Conditional Access terms do not apply to service accounts, so exclude them (line 86)."
+      },
+      {
+        "text": "You can edit name, display name and Require users to expand, add a language or a new version, but you cannot modify an existing document. If you do not require re-accept, previous consent stays current, and Require reaccept does not require acceptance until the session expires (lines 114-150)."
+      },
+      {
+        "text": "Retention: the user counts and who accepted or declined are stored for the life of the terms of use policy, and the Entra audit logs are stored for 30 days (lines 180 and 314-318)."
+      },
+      {
+        "text": "Acceptance records are deleted when an admin deletes the terms, when the tenant loses its Entra ID P1 or P2 licences, or when the tenant is deleted (lines 193-200)."
+      },
+      {
+        "text": "The details overview shows aggregated acceptances of the current version, updated once a day. When expiry is on or a version needs re-acceptance the count resets, while the CSV report keeps all history (lines 320-321)."
+      },
+      {
+        "text": "Two sign-ins appear for a user who has not accepted yet, one interrupt and one success, sharing a correlation ID, by design (lines 297-303)."
+      },
+      {
+        "text": "Language: upload several PDFs tagged by language, the matching browser language is shown and otherwise the first document uploaded is the default. Links inside the PDF to sections within the document are not supported and hyperlinks do not work from My Apps or MyAccount (lines 323-328)."
+      },
+      {
+        "text": "For B2B guests the terms are shown at invitation redemption, but not for guests who share through SharePoint external sharing without a guest account (lines 276-282). For iOS and iPadOS automated device enrollment a custom URL cannot be opened in Setup Assistant; read it later in the Company Portal (lines 291-293)."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/terms-of-use.md",
+      "lines": "10-357",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/terms-of-use",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Cover SC-300 governance and monitoring fully)"
+    }
+  ],
+  "created": "2026-12-10",
+  "updated": "2026-12-10"
+}

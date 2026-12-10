@@ -1,0 +1,48 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "ca-resilience-defaults-not-testable",
+  "kind": "limit",
+  "title": "You cannot test resilience defaults, but you can see in the sign-in logs whether the backup service issued a token",
+  "services": ["entra"],
+  "claim": "There is no dry run and no simulation of a Conditional Access policy with resilience defaults on or off. Microsoft runs monthly tests of the Backup Authentication Service, but not on every tenant every month. To see whether tokens in your tenant were ever issued by the backup service, open Entra ID > Monitoring & health > Sign-in Logs and filter on 'Token issuer type == Microsoft Entra Backup Auth'.",
+  "caveat": "Stated by the docs, not tested. Disabling resilience defaults has a cost: the page says sign-ins within the scope of the policy are blocked during a Microsoft Entra outage (source line 82; line 61 says access is denied when a policy condition cannot be evaluated in real time). Its WARNING says that disabling it for a policy that applies to a group or role reduces resilience for all users in the tenant, because group and role membership cannot be evaluated in real time (source lines 65-66). The page says Microsoft recommends keeping resilience defaults enabled (source line 27). Our reading: disabling it on a broad policy risks an outage-time lockout. The setting itself can be changed in the admin centre (session controls > Disable resilience defaults), through Microsoft Graph (PATCH on the policy, beta endpoint at the time of the snapshot) or PowerShell; the page names these three routes. The Graph beta endpoint may change or move to v1.0, check before scripting.",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/resilience-defaults.md",
+      "lines": "26-27",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/resilience-defaults",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/resilience-defaults.md",
+      "lines": "61",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/resilience-defaults",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/resilience-defaults.md",
+      "lines": "65-70",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/resilience-defaults",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/resilience-defaults.md",
+      "lines": "74-92",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/resilience-defaults",
+      "changes": "restructured"
+    }
+  ],
+  "trust": { "label": "unverified" },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "related": ["knowledge/ca-resilience-defaults-outage-behaviour"],
+  "authors": [{ "kind": "agent", "ref": "offline drafting thread, session_01SuueLQfggZ3NJMzVDMe7vG" }],
+  "created": "2026-12-06",
+  "updated": "2026-12-08"
+}

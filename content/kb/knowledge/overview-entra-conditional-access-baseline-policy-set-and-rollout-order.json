@@ -1,0 +1,173 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-conditional-access-baseline-policy-set-and-rollout-order",
+  "kind": "overview",
+  "title": "Conditional Access baseline policy set and the order to roll it out",
+  "services": [
+    "entra"
+  ],
+  "claim": "Microsoft's planning guide proposes a three-phase rollout of a small set of core Conditional Access policies over about four weeks. Phase 1 (weeks 1-2): block legacy authentication, protect the MFA registration page, and require phishing-resistant MFA for privileged roles. Phase 2 (weeks 2-3): MFA for all users and guests, approved apps or app protection on mobile, and MFA for device join and registration. Phase 3 (weeks 3-4): risk-based policies (these need Entra ID P2), token protection, restricting device code flow, blocking authentication transfer, and privileged access workstation policies. Every policy starts in Report-only for at least a week, break-glass accounts are excluded, a pilot group goes first, and users must have registered their MFA methods before enforcement. The single most important policy is the baseline: all users, all resources with no app exclusions, require multifactor authentication.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-09; the planning page and the two policy pages are dated 09/02/2025 and 03/24/2026 in places), not tested in a tenant. The week numbers are Microsoft's suggestion and the page says you can adjust them. Not yet known: whether the live planning page still lists the same three phases, and the exact JSON size limit of a policy.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (retrieved 2026-12-03); policy recipe pages dated 03/24/2026",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict unchanged; not a read of the whole page): every cited sentence was found on the live page and the ms.date of the cited pages is unchanged. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "None found that change a decision. Two notes: the planning guide tells you to run each policy in Report-only for at least one week (plan-conditional-access.md line 278), while the recipe pages only say to move the policy from Report-only to On after you confirmed the results (includes/conditional-access-report-only-mode.md). The week is a minimum suggestion, not a conflict. And the planning guide refers to the policies by short names that link to other Microsoft pages (the Zero Trust pages) that are not in the frozen copy, so the details of those linked policies are Not yet known here."
+    ],
+    "whatItIs": "A staged way to deploy Conditional Access: start with a few core policies, test each in report-only mode, then turn it on, rather than creating many policies at once. The guide stresses that flexibility means you need to plan carefully to avoid undesirable results (plan-conditional-access.md lines 20 and 232-234).",
+    "whenToUse": [
+      "You are building Conditional Access in a tenant for the first time, or replacing security defaults, and need a sensible order (plan-conditional-access.md lines 28 and 230-234).",
+      "You want Microsoft's recommended baseline: one policy for all users, all resources, no app exclusions, require MFA (policy-all-users-mfa-strength.md lines 53-54).",
+      "You need to protect admins first: require phishing-resistant MFA for at least the listed admin roles (policy-admin-phish-resistant-mfa.md lines 17-21).",
+      "Not for: a quick fix for one app. The guide warns that block plus all resources in a single policy can lock out admins, and exclusions cannot be configured for important endpoints such as Microsoft Graph (plan-conditional-access.md line 154)."
+    ],
+    "alternatives": [
+      {
+        "name": "Conditional Access policy templates",
+        "useWhen": "You want ready-made policies. Each policy created from a template is in report-only mode by default (plan-conditional-access.md line 232)."
+      },
+      {
+        "name": "Microsoft-managed policies",
+        "useWhen": "You let Microsoft create and later enable preconfigured policies (see the security defaults record)."
+      }
+    ],
+    "steps": [
+      "Prepare: a test user who is not an admin, a group with that user, and the roles. Security Reader can read policies and Conditional Access Administrator can create, change or restore them. Tell users what changes (plan-conditional-access.md lines 32-44).",
+      "Before any policy: exclude emergency access accounts, test with a pilot group, make sure users have registered the needed methods, and communicate (plan-conditional-access.md lines 236-241).",
+      "Phase 1, weeks 1-2: block legacy authentication, secure the MFA registration (My Security Info) page, and require phishing-resistant methods for privileged roles (plan-conditional-access.md lines 243-251).",
+      "Phase 2, weeks 2-3: strong authentication for all users, strong authentication for guests, approved client apps or app protection for mobile users, and MFA for device join and registration using the user action (plan-conditional-access.md lines 253-262).",
+      "Phase 3, weeks 3-4: restrict high risk sign-ins and users (P2), token protection, restrict device code flow, block authentication transfer, and privileged access workstation policies (plan-conditional-access.md lines 264-281).",
+      "Create the baseline MFA policy: Include All users. Exclude emergency access accounts and, if you use Entra Connect or Cloud Sync, the Directory Synchronization Accounts role. Target All resources. Grant Require authentication strength with the built-in Multifactor authentication strength. Set Enable policy to Report-only (policy-all-users-mfa-strength.md lines 40-60).",
+      "Create the admin policy: include Directory roles (at least the listed roles), exclude emergency access accounts, target All resources, require the Phishing-resistant MFA strength, start Report-only (policy-admin-phish-resistant-mfa.md lines 47-63).",
+      "Review the results in report-only (sign-in logs, Report-only tab, Insights and Reporting workbook), then move Enable policy from Report-only to On (plan-conditional-access.md lines 178-182; includes/conditional-access-report-only-mode.md).",
+      "Roll back if needed by disabling the policy, excluding a trusted user or group briefly, or deleting a disabled policy (plan-conditional-access.md lines 299-309)."
+    ],
+    "prerequisites": [
+      "Licences: Entra ID P1 or P2. P2 is needed to include ID Protection risk in policies, so the phase 3 risk policies need P2 (plan-conditional-access.md lines 32-33 and 266-275).",
+      "Roles: Security Reader to read, Conditional Access Administrator to create, modify or restore (plan-conditional-access.md lines 34-38). The guide suggests PIM to activate such roles just in time.",
+      "Optional: an Azure Monitor subscription and sign-in logs streamed to a Log Analytics workspace for the Insights and Reporting workbook (plan-conditional-access.md lines 180-182)."
+    ],
+    "pitfalls": [
+      {
+        "text": "If no policy triggers a control, a token is issued. An MFA policy for the finance group means users outside the group get through without MFA. Use a separate block policy for everyone else, and aim for at least one policy on every app, ideally one that covers all resources (plan-conditional-access.md lines 122-154).",
+        "record": "knowledge/ca-no-matching-policy-means-access-token-issued"
+      },
+      {
+        "text": "The three phases, the one-week report-only tip, and testing your exclusion criteria. Excluded users can still be prompted for MFA by other policies, so test exclusions (plan-conditional-access.md lines 230-293).",
+        "record": "knowledge/ca-rollout-phases-report-only-week-and-test-exclusions"
+      },
+      {
+        "text": "The baseline MFA policy targets all users and all resources with no app exclusions, and excludes break-glass and sync accounts (policy-all-users-mfa-strength.md lines 40-60).",
+        "record": "knowledge/ca-all-users-mfa-baseline-policy"
+      },
+      {
+        "text": "Requiring phishing-resistant MFA for admins can lock you out if admins have not registered a suitable method. Use Temporary Access Pass or a passkey to register first (policy-admin-phish-resistant-mfa.md lines 14-15).",
+        "record": "knowledge/ca-admin-phish-resistant-mfa-lockout-risk"
+      },
+      {
+        "text": "A policy that targets directory roles is enforced only for built-in roles, not for administrative unit scoped roles or custom roles (policy-admin-phish-resistant-mfa.md lines 54-55).",
+        "record": "knowledge/ca-roles-policy-built-in-roles-only"
+      },
+      {
+        "text": "External authentication methods are currently incompatible with authentication strengths. Use the Require multifactor authentication grant control instead (policy-all-users-mfa-strength.md lines 37-38; policy-admin-phish-resistant-mfa.md lines 44-45).",
+        "record": "knowledge/ca-auth-strength-external-methods-incompatible"
+      },
+      {
+        "text": "Template policies exclude only the person who creates them and start in report-only, so add break-glass exclusions before turning them on. [Inference] Turning a template policy on without those exclusions risks lockout (plan-conditional-access.md line 232; concept-conditional-access-policy-common.md lines 106-110).",
+        "record": "knowledge/ca-templates-exclude-only-creator-and-start-report-only"
+      },
+      {
+        "text": "Conditional Access has a limit of 240 policies per tenant in any state, and a policy file has a size limit that a long list of GUIDs can hit. Use groups, roles and filter for applications, and consolidate policies (plan-conditional-access.md lines 156-171).",
+        "record": "knowledge/ca-limit-240-policies-and-policy-json-size"
+      },
+      {
+        "text": "Name policies with a sequence number, the apps, the response, who and when. Keep disabled contingency policies for outages with the name ENABLE IN EMERGENCY, and turn on protected actions to gate policy changes (plan-conditional-access.md lines 188-224).",
+        "record": "knowledge/ca-rollback-options-and-protected-actions-for-policy-changes"
+      },
+      {
+        "text": "Conditional Access and security defaults are not meant to be combined: creating Conditional Access policies prevents you from enabling security defaults (plan-conditional-access.md line 28)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/ca-no-matching-policy-means-access-token-issued",
+    "knowledge/ca-rollout-phases-report-only-week-and-test-exclusions",
+    "knowledge/ca-all-users-mfa-baseline-policy",
+    "knowledge/ca-admin-phish-resistant-mfa-lockout-risk",
+    "knowledge/ca-roles-policy-built-in-roles-only",
+    "knowledge/ca-auth-strength-external-methods-incompatible",
+    "knowledge/ca-templates-exclude-only-creator-and-start-report-only",
+    "knowledge/ca-limit-240-policies-and-policy-json-size",
+    "knowledge/ca-rollback-options-and-protected-actions-for-policy-changes"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/plan-conditional-access.md",
+      "lines": "20-44",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/plan-conditional-access",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/plan-conditional-access.md",
+      "lines": "122-224",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/plan-conditional-access",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/plan-conditional-access.md",
+      "lines": "230-309",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/plan-conditional-access",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/policy-all-users-mfa-strength.md",
+      "lines": "16-62",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-all-users-mfa-strength",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/policy-admin-phish-resistant-mfa.md",
+      "lines": "12-65",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-admin-phish-resistant-mfa",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/concept-conditional-access-policy-common.md",
+      "lines": "102-116",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-conditional-access-policy-common",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/includes/conditional-access-report-only-mode.md",
+      "lines": "9-9",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/plan-conditional-access",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Write Entra overview records, batch 2)"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

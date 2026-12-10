@@ -1,0 +1,45 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "entra-auth-strength-multiple-policies-all-must-pass-registration-first",
+  "kind": "behaviour",
+  "title": "Several authentication strength policies must all be satisfied, except that the Register security information action takes precedence for registration",
+  "services": [
+    "entra"
+  ],
+  "claim": "When more than one strength applies to a sign-in, the user must satisfy all of them, so two strengths with different method sets force multiple methods, and two that both allow FIDO2 can be met with one security key. For sign-in that interrupts to register security info, a strength targeted at the Register security information user action is preferred over strengths targeting All resources, while other grant controls such as compliant device still apply. The page's example creates a Bootstrap and recovery strength including Temporary Access Pass and a separate MFA for sign-in strength without TAP, so TAP works to register but not to access other resources. If several policies target registration with a strength, all must be satisfied. The next section lists the methods that can't be registered as part of Interrupt mode in combined registration: Microsoft Authenticator (phone sign-in, registered from the Authenticator app), Passkey (FIDO2, registered via Managed mode and enforced by a strength via Interrupt mode), certificate-based authentication (needs administrator setup, the user can't register it) and Windows Hello for Business (registered in Windows OOBE or Settings) (source lines 82-89). A user who isn't registered for these methods can't access the resource until the required method is registered (source line 82). Users need to register only one method that satisfies the strength; if the strength has no method the user can register and use, Microsoft Entra ID blocks sign-in to the resource (source line 78).",
+  "caveat": "Stated by the docs, not tested in a tenant. Our reading: a strength that allows only the methods in the Interrupt-mode list above would leave an unregistered user blocked during an interrupted sign-in; the page says this for the resource (lines 78, 82) but does not say it about the Register security information action itself. Not yet known how the preference works for user actions other than registering security information.",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/concept-authentication-strength-how-it-works.md",
+      "lines": "36-59",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/concept-authentication-strength-how-it-works",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/concept-authentication-strength-how-it-works.md",
+      "lines": "76-89",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/concept-authentication-strength-how-it-works",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 60,
+  "related": [
+    "knowledge/ca-security-info-registration-tap-and-guest-gaps"
+  ],
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "offline drafting thread, session cse_01SuueLLdHTiw9KLhrCLDprN"
+    }
+  ],
+  "created": "2026-12-06",
+  "updated": "2026-12-08"
+}

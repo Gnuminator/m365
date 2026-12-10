@@ -1,0 +1,59 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "ca-named-location-limits-and-private-ip-gotcha",
+  "kind": "limit",
+  "title": "Named locations by IP range have hard limits, and the IP that counts is the public address, not the device's internal one",
+  "services": [
+    "entra"
+  ],
+  "claim": "IP based named locations are limited to 195 named locations in total, 2000 IP ranges per named location, and only CIDR masks greater than /8 for a range. IPv6 ranges must be entered in CIDR notation. The page says that for a device on a private network the address that counts is the one the network uses to reach the public internet, not the device's internal address (its example contrasts 10.55.99.3 with 198.51.100.3), so a location must list public egress ranges. With a cloud-hosted proxy or VPN, the address used when evaluating a policy is the proxy's address, and the X-Forwarded-For header is not used because nothing validates that it comes from a trusted source. Locations marked as trusted cannot be deleted until the trusted mark is removed, and a deleted policy or location can be restored within the 30 day soft-delete period.",
+  "caveat": "Stated by the docs, not tested in a tenant. Limits may change. Our inference, not on the page: because the proxy or VPN address is the one evaluated, a trusted location must cover that service's public range. The page says 'greater than /8', so whether /8 itself is allowed is read from that wording only.",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/concept-assignment-network.md",
+      "lines": "74-97",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-assignment-network",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/concept-assignment-network.md",
+      "lines": "106",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-assignment-network",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/concept-assignment-network.md",
+      "lines": "148-150",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-assignment-network",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/concept-assignment-network.md",
+      "lines": "160",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-assignment-network",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "related": [
+    "knowledge/ca-block-by-location-countries-setup"
+  ],
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "offline drafting thread, session cse_01SuueLPDjxBspGd1mCGjFc5"
+    }
+  ],
+  "created": "2026-12-06",
+  "updated": "2026-12-07"
+}

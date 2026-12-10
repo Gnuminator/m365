@@ -1,0 +1,135 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-device-registration-os-provisioning-certs-and-device-roles",
+  "kind": "overview",
+  "title": "Entra registered devices: OS support, how each OS registers, the device certificate, TPM and FIPS, and who can disable or delete",
+  "services": [
+    "entra"
+  ],
+  "claim": "Detail facts for Microsoft Entra device registration and device management. Registered (BYOD) devices support Windows 10 or newer, macOS 10.15 or newer, iOS 15 or newer, Android, and Linux (Ubuntu 22.04/24.04, RHEL 8/9). Each OS registers a different way: Windows through Settings, iOS and Android through the Company Portal or Microsoft Authenticator, macOS through the Company Portal, Linux through the Intune Agent. On Windows the MS-Organization-Access certificate is in Current User for registered devices and in Local Computer for joined and hybrid joined devices, with a default life of 10 years. Entra join and hybrid join support a FIPS-compliant TPM 2.0 but not TPM 1.2. Intune Administrator and Cloud Device Administrator can enable or disable a device; Cloud Device Administrator, Intune Administrator and Windows 365 Administrator can delete one.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-09), not tested in a tenant. Not read live. OS lists and role lists change; the Linux lists differ between pages (see docsDisagree). Not yet known: whether the live pages still list the same roles for enable, disable and delete.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, frozen copy read 2026-12-09)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. The frozen pages were not compared with the live Learn pages. Not yet known: whether OS minimums or the role lists changed after the snapshot."
+      }
+    },
+    "docsDisagree": [
+      "Linux support. The registered-device page (concept-device-registration.md line 19, ms.date 06/27/2025) lists Ubuntu 22.04/24.04 and RHEL 8/9 under registered devices. The Entra join page (concept-directory-join.md lines 33-34, ms.date 06/27/2025) lists Ubuntu 22.04/24.04/26.04 and RHEL 9/10 as joined with sign-in options (RHEL 9/10 smart card is marked preview). The planning page (plan-device-deployment.md line 116, ms.date 11/25/2024) lists Ubuntu 20.04/22.04/24.04 and RHEL 8/9 with a tick under registered only. The version lists differ and the planning page is the oldest. Not resolved here."
+    ],
+    "whatItIs": "A set of lookup facts about the registered device state and device administration. Registered means the device is known to Entra ID without an organization account signing in to the device (concept-device-registration.md lines 12-20). The table on that page gives, per OS, the supported versions and the way a user registers: Windows 10 or newer through Settings; iOS and Android through the Company Portal or the Microsoft Authenticator app; macOS through the Company Portal; Linux through the Intune Agent (line 19 and line 20). Registration is not the same as device enrollment; admins can additionally enroll a registered device in an MDM such as Intune if they let users enroll (line 29).",
+    "whenToUse": [
+      "You are asked which OS version a BYOD device needs to register: macOS 10.15 or newer, iOS 15 or newer, Windows 10 or newer (concept-device-registration.md line 19).",
+      "You are asked how a user registers a specific device type: pick the provisioning row for the OS (concept-device-registration.md line 20).",
+      "A user on a Windows device loses sign in after a certificate was removed: the MS-Organization-Access certificate was issued during registration and is used to request a Primary Refresh Token. If it is deleted by mistake, authentication fails and the device must be re-registered (faq.yml line 108).",
+      "You are asked which role can disable, enable or delete a device (manage-device-identities.md lines 58 and 71).",
+      "Devices with a FIPS-compliant TPM 1.2 must have FIPS mode switched off before Entra join or hybrid join (device-join-plan.md line 88; hybrid-join-plan.md line 101)."
+    ],
+    "alternatives": [
+      {
+        "name": "Entra join or hybrid join",
+        "useWhen": "The device is organization-owned and users sign in with their organization account. Registration is the BYOD and mobile route."
+      }
+    ],
+    "steps": [
+      "Windows 10 or newer: the user adds a work or school account under Settings (concept-device-registration.md line 20 and line 31).",
+      "iOS or Android: the user signs in through the Company Portal app or the Microsoft Authenticator app (line 20). iOS needs version 15 or newer (line 19).",
+      "macOS: the user registers through the Company Portal (line 20). macOS needs 10.15 or newer (line 19).",
+      "Linux: the Intune Agent registers the device (line 20). Supported editions on this page are Ubuntu 22.04/24.04 LTS and Red Hat Enterprise Linux 8/9 LTS (line 19).",
+      "To disable or enable a device, select it on All devices or drill into it, then use the toolbar (manage-device-identities.md lines 50-57). You must be an Intune Administrator or Cloud Device Administrator (line 58). Disabling stops the device authenticating with Entra ID, so device-based Conditional Access and Windows Hello for Business credentials no longer work from it, and revokes the Primary Refresh Token and any refresh tokens on it (lines 59-60). Printers cannot be enabled or disabled (line 61).",
+      "To delete a device you must be a Cloud Device Administrator, Intune Administrator or Windows 365 Administrator (manage-device-identities.md line 71). Windows 365 Administrator is therefore a delete role but not an enable or disable role (compare lines 58 and 71). Printers must be deleted from Universal Print first, and Windows Autopilot devices must be deleted from Intune first (lines 72-73)."
+    ],
+    "prerequisites": [
+      "Device registration is not MDM enrollment. If enrollment is wanted, administrators must allow users to enroll (concept-device-registration.md line 29).",
+      "Entra join is supported for FIPS-compliant TPM 2.0 and not for TPM 1.2. A FIPS-compliant TPM 1.2 must have FIPS mode disabled before join. Microsoft gives no tool for that because it depends on the TPM maker; ask the hardware OEM (device-join-plan.md line 88). The same rule is stated for hybrid join (hybrid-join-plan.md line 101).",
+      "The three-account limit and the certificate: Windows 10/11 allows at most three Entra accounts under one user session, to limit the size of token requests and keep single sign-on reliable. Multiple accounts have been supported since Windows 10 1803, and a fourth account gives the error 'Add account operation is blocked because account limit is reached'. The certificate named MS-Organization-Access is issued to all Windows join types (faq.yml lines 104 and 108)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Certificate store depends on join type. For Entra joined and hybrid joined devices the MS-Organization-Access certificate is in Local Computer\\Personal\\Certificates; for registered devices it is in Current User\\Personal\\Certificates. The default lifetime is 10 years for all of them. The certificate is deleted from the store when the device is unregistered (faq.yml line 108).",
+        "record": "knowledge/entra-faq-list-views-duplicates-and-three-account-limit"
+      },
+      {
+        "text": "Disabling a device is stronger than it sounds: it revokes the Primary Refresh Token and refresh tokens on the device, so the user is signed out of Entra resources protected by device-based Conditional Access (manage-device-identities.md lines 59-60).",
+        "record": "knowledge/entra-stale-device-cleanup-rules"
+      },
+      {
+        "text": "Registered devices do not support the Unified Write Filter (concept-device-registration.md line 40).",
+        "record": "knowledge/entra-registered-device-is-not-enrolled-and-no-uwf"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/entra-faq-list-views-duplicates-and-three-account-limit",
+    "knowledge/entra-stale-device-cleanup-rules",
+    "knowledge/entra-registered-device-is-not-enrolled-and-no-uwf",
+    "knowledge/entra-device-comparison-matrix-and-linux-support-differs-by-page"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/devices/concept-device-registration.md",
+      "lines": "12-40",
+      "url": "https://learn.microsoft.com/entra/identity/devices/concept-device-registration",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/devices/manage-device-identities.md",
+      "lines": "50-80",
+      "url": "https://learn.microsoft.com/entra/identity/devices/manage-device-identities",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/devices/faq.yml",
+      "lines": "102-108",
+      "url": "https://learn.microsoft.com/entra/identity/devices/faq",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/devices/device-join-plan.md",
+      "lines": "82-90",
+      "url": "https://learn.microsoft.com/entra/identity/devices/device-join-plan",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/devices/concept-directory-join.md",
+      "lines": "29-34",
+      "url": "https://learn.microsoft.com/entra/identity/devices/concept-directory-join",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/devices/plan-device-deployment.md",
+      "lines": "114-116",
+      "url": "https://learn.microsoft.com/entra/identity/devices/plan-device-deployment",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/devices/hybrid-join-plan.md",
+      "lines": "99-102",
+      "url": "https://learn.microsoft.com/entra/identity/devices/hybrid-join-plan",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Depth pass MD-102 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

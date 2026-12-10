@@ -1,0 +1,66 @@
+{
+  "schema": "audit/1",
+  "type": "audit",
+  "id": "entra-audit2u0-20261208-01-c",
+  "batch": "Converted offline entra audit ledger entries, auditor helpersubage, dated 2026-12-08, part 1. Only current ok entries (record hash matches). Source files are listed in converter-manifest.json.",
+  "auditor": {
+    "kind": "agent",
+    "ref": "helper subagent reaudit2-U02 spawned by thread Sample re-audit of old-format audits (no own session id)"
+  },
+  "date": "2026-12-08",
+  "commit": "df767ab0f82a61563f9dcad4b7a883021c6ca3d7",
+  "sampleRule": "Every record in this file was audited one by one in the offline drafting process (procedure section 4). Entries were converted from the offline ledger, reasoning kept as written.",
+  "batchSize": 7,
+  "records": [
+    {
+      "record": "knowledge/ca-azure-management-mfa-policy-targets-service-management-api",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/conditional-access/policy-old-require-mfa-azure-mgmt.md 12-24 and 33-48 say Azure portal, PowerShell and CLI are grouped under the Windows Azure Service Management API suite and for Azure Government the suite should be the Azure Government Cloud Management API app (24), and the recipe includes all users, excludes break-glass accounts, targets that app and grants Require multifactor authentication (43-46). Status words re-read: should be (24), All users, Require multifactor authentication, Report-only (47), Conditional Access Administrator at least (38), don't create conditions that could block your own access (36), all match. Caveat check: 3 limitation signals in source section (caution 36, report-only versus Create enables 47-48, Government app name 24), all kept. Not yet known items preserved: yes (whether Azure Government needs any other change).",
+      "recordSha256": "c9c61a8ebc692dfdc20b1592a71f7d4cb8823775d24b26a56bb494f9215ef2cf",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/ca-security-info-registration-tap-and-guest-gaps",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/conditional-access/policy-all-users-security-info-registration.md 36-57 and 61 say the policy includes all users, excludes all guest and external users and emergency access accounts, targets Register security information, includes any location and excludes trusted locations, grants with authentication strength, starts in Report-only, and that admins have to issue TAP to new users; line 45 says TAP does not work for guest users and line 29 warns external methods are currently incompatible with authentication strength.\nStatus words re-read: All users, excludes, any location, trusted locations, Require authentication strength, Report-only, have to issue, does not work for guest users, must be enabled for combined registration, currently incompatible, July 6, 2026, might choose, Block access; all match except 'handled by a second policy' versus 'might choose' (optional).\nCaveat check: 5 limitation signals in source section (line 15 July 6 2026 WHfB and PSSO scope and default MFA, line 29 external methods incompatible, line 39 combined registration, line 45 TAP not for guests, line 63 step 8a mismatch), 4 kept; the line 15 default-MFA sentence and the optional nature of the guest policy (line 67) are not kept.\nNot yet known items preserved: none in record (only the inference flag and 'Currently incompatible may change'). Non-blocking nit: Claim says guests are 'handled by a second policy that blocks guest registration from outside trusted locations'; source line 67 says 'you might choose to block registration from outside of trusted network locations', so the guest block is optional, not part of the recipe. Also, 'which is why guests are excluded' links the line 45 TAP note to the exclusion; the page places the note under the exclusion but does not spell out the reason. Line 15 also says MFA is still required by default to register passwordless credentials regardless of any CA policy, which the caveat leaves out.",
+      "recordSha256": "87c4b268d94963243f7e8110f44754375ce789b5fbb006534799f314f365bd3b",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/ca-token-protection-supported-resources",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/conditional-access/concept-token-protection.md 20-72 says Token Protection is a CA session control that attempts to reduce replay by accepting only device-bound tokens, lists Exchange, SharePoint, Teams natively plus AVD and Windows 365 on Windows, ARM-only browser preview, Windows and Apple device requirements, and the pilot/report-only rollout steps.\nStatus words re-read: attempts to reduce, only, Generally Available, Preview, Not supported, supported, MDM-managed only, macOS 14.0, iOS 16.0, Windows 10, Server 2019, hybrid joined; all match (the Apple Preview heading at line 59 versus GA table at lines 32-33 is the inconsistency the record flags).\nCaveat check: 5 limitation signals in source section (line 36 limited to selected apps, line 54 unsupported device types, line 57 extra browser requirements, line 60-61 MDM-only, line 25 defense in depth), 4 kept, line 57 extra OS/browser/extension requirements only partly kept; 'will fail' is an inference not in source.\nNot yet known items preserved: yes (which Windows device types are unsupported). Non-blocking nit: Caveat says apps that do not support binding 'will fail when enforced'; source line 67 only says to follow the pilot steps 'to minimize the likelihood of user disruption due to app or device incompatibility', no failure is stated. Line 57 and 63 also say browser-based support has extra OS, browser and extension requirements, which the claim only partly reflects ('selected web apps').",
+      "recordSha256": "6496508323fddef1d7fcbe0b81431b3e6f53d196734f760f11e8953f429a0805",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-phish-resistant-start-with-report-only-ca-before-enforcing",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/how-to-deploy-phishing-resistant-passwordless-authentication.md 225-244 and 334-372 say to create the report-only Phishing-resistant MFA policy for all users minus break glass as early as possible, feed workbook lists into per-platform groups, run five per-platform policies (Windows, macOS, iOS, Android, Any except those four), and later enable the report-only policy for all and drop the per-OS ones; the readiness table is at 338-345 with fallback options at 347-352.\nStatus words re-read: report-only, as early as possible, preferably before enrollment campaigns, Preview, optionally, if possible, each user should be in one of the groups, 10+, 17+, 14+, 13+ (Ventura), 8.1 and earlier, 16 and earlier, 13 and earlier, 12 and earlier, Depends, five policies, Any except Windows macOS iOS Android; all match.\nCaveat check: 6 limitation signals in source section (line 179 and 181 Preview, line 181 only for logs in Azure Monitor and optional, line 276 fallback reports when workbook cannot be used, line 334 'if possible', lines 347-352 not-ready options, line 372 group membership), all kept; the lock-out risk is marked as inference from the readiness table, which is fair.\nNot yet known items preserved: yes (what happens to users in no group before the final all-users policy is enabled).",
+      "recordSha256": "3663be5bf09d6c39f3a0abda52615d42d89fad0e7d79c456cce2e1b97b5d2257",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-smart-lockout-pta-no-hash-tracking-and-ad-threshold-rules",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/howto-password-smart-lockout.md 23-26 and 43-50 say smart lockout tracks the last three bad password hashes but that hash tracking isn't available with pass-through authentication, and that with PTA the Entra threshold must be less than (at least two or three times lower than) the AD DS threshold while the Entra duration (seconds) must be longer than the AD DS duration (minutes), with the 120 s vs 60 s and 10 vs 20 examples; lines 59-62 give the Group Policy path.\nStatus words re-read: tracks the last three, isn't available, pass-through authentication, less, at least two or three times greater, longer, seconds versus minutes, 120 seconds, 60 seconds, 10, 20, P1 or higher, isn't available for 21Vianet, default 10 Azure Public and 21Vianet, three for Azure US Government, always on; all match (line 78 lists only Azure Public and US Government for defaults, while line 18 adds 21Vianet; the record follows line 18, a source inconsistency not an error).\nCaveat check: 5 limitation signals in source section (line 26 PTA no hash tracking, line 30 and 70 P1 licence for customizing, line 70 21Vianet, lines 18-19 US Government default of three, line 32 smart lockout does not guarantee), 4 directly kept and line 32 is general background; the example-does-not-hold note for US Government is a fair inference.\nNot yet known items preserved: yes (interaction of Entra and AD DS counters when close to equal, effect with password hash sync).",
+      "recordSha256": "8ce60aed519f20ec3b7ad8e1e148ac95b74906714f8b292f1ff02006419dd2df",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-strength-multiple-policies-all-must-pass-registration-first",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/concept-authentication-strength-how-it-works.md 36-59 and 76-89 say the user must satisfy all applicable authentication strengths (38), two FIDO2 strengths can be met with one key (40), strengths on Register security information are preferred over All resources strengths in Interrupt mode while other grant controls apply (44), the Bootstrap and recovery TAP example (48-53), multiple registration policies must all be satisfied (57), and the non-registrable-in-Interrupt methods table (82-89) with blocking when no registrable method exists (78).\nStatus words re-read: all of them, must, different sets of methods force multiple methods, preferred, still apply, TAP works to register not for other resources, can't be registered as part of Interrupt mode, user can't register CBA, only one method, blocks, all match.\nCaveat check: 4 limitation signals in source section (Interrupt mode registration exclusions at 82, block when no usable method at 78, all-policies rule at 57, other-grant-controls at 44), all kept in claim or caveat; the federated-user rule at line 93 sits under a separate heading and outside the claim.\nNot yet known items preserved: yes, how the preference works for user actions other than registering security information is marked Not yet known, and the blocked-registration reading is labelled our reading.",
+      "recordSha256": "185d593542ceddff30227685aa61b71cabb0c143cd8017f05c3fe65f40391b49",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-rbac-emergency-accounts-exclude-from-blocking-ca-policies",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/role-based-access-control/security-emergency-access.md 45, 79-85, 100, 102-110: line 79 says exclude emergency accounts from CA policies that block or restrict sign-in, report-only policies need no exclusion, enforced MFA or compliant-device policies might make the account unusable; line 83 EmergencyAccess group; line 84 test for example every quarter; line 102 and 110 validate at least every 90 days; line 85 contingency policies. Status words re-read: must, report-only, block or restrict, quarter, at least every 90 days, EmergencyAccess, all match except 'must' slightly stronger than imperative wording. Caveat check: 4 limitation signals in source section (report-only exception line 79, quarterly versus 90 days line 84/102, phishing-resistant method relied on line 45, MFA enforcement page line 184), all kept but line 184 scope (Azure) not stated. Not yet known items preserved: yes, how the exclusion interacts with mandatory MFA enforcement. Non-blocking nit: Claim and cited lines 45, 79-85, 100, 102-110 match. Caveat says exclusions in MFA policies 'no longer apply' so an exclusion cannot exempt emergency accounts from MFA, citing mandatory MFA line 184 without scope: that page limits enforcement to Azure sign-ins (line 14) and named apps (lines 31, 35), and line 68 says emergency accounts must also sign in with MFA once enforcement begins. Also 'must be excluded' in the claim is stronger than the imperative 'Exclude' at line 79.",
+      "recordSha256": "1b376c554afbba16a4f4aed083611c6fabbc04674b1ea95b023320ce5175fb3b",
+      "recommendedLabel": "checked-against-docs"
+    }
+  ],
+  "note": "Converted from the offline audit ledger by convert_audits.py. recordSha256 is record_hash of the draft at conversion time. Original file and entry index per record: converter-manifest.json. Filtered for the third record PR: only entries for records in that PR, hash-matched, judgment ok."
+}

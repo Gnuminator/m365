@@ -1,0 +1,80 @@
+{
+  "schema": "audit/1",
+  "type": "audit",
+  "id": "entra-mplereau-20261208-01-c",
+  "batch": "Converted offline entra audit ledger entries, auditor helpersubage, dated 2026-12-08, part 1. Only current ok entries (record hash matches). Source files are listed in converter-manifest.json.",
+  "auditor": {
+    "kind": "agent",
+    "ref": "helper subagent sample-reaudit-H07 spawned by thread Sample re-audit of old-format audits (no own session id)"
+  },
+  "date": "2026-12-08",
+  "commit": "df767ab0f82a61563f9dcad4b7a883021c6ca3d7",
+  "sampleRule": "Every record in this file was audited one by one in the offline drafting process (procedure section 4). Entries were converted from the offline ledger, reasoning kept as written.",
+  "batchSize": 9,
+  "records": [
+    {
+      "record": "knowledge/ca-sign-in-frequency-default-90-days",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/conditional-access/concept-session-lifetime.md 30-51: line 35 says the default user sign-in frequency is a rolling window of 90 days and that frequent prompts can backfire, line 37 says policy violations like a password change, noncompliant device or disabled account revoke the session and admins can revoke via Revoke-MgUserSignInSession, line 39 says it works with apps that implement OAuth2 or OIDC per standard (listed web apps at 41-49), line 51 says SAML and OAuth2/OIDC apps work only if they don't drop their own cookies and regularly redirect to Entra. I read 18-80; the PRT four-hour behaviour at 61 concerns a configured SIF policy, not the default. Status words re-read: default, rolling 90 days, revokes, works with, as long as they don't drop cookies, all match. Caveat check: 3 limitation signals in section (standards-compliant apps only, cookie condition, listed apps), all kept. Not yet known items preserved: yes (whether rolling resets on every or only interactive sign-ins).",
+      "recordSha256": "c049eb263a655110a4e4d1aaa3db0e876b0d26e357af934f0f1e4ff790023350",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/ca-what-if-tool-limits",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/conditional-access/what-if-tool.md 13-15, 19-28, 42, 56-58, 64-71 and 77-89 say What If simulates a sign-in for user/agent identity (Preview)/single tenant service principal, ignores service dependencies (Teams vs Exchange Online), evaluates only enabled and report-only policies, requires identity/resource/platform/client app, the API expects all parameters and needs the App ID not group names, and the example table where only example 4 applies under the new API.\nStatus words re-read: Only enabled and report-only, doesn't test, required, default none, all parameters, don't result in a match, preview, Applies/Does not apply, all match.\nCaveat check: 4 limitation signals in section (IMPORTANT line 26, line 28 enabled/report-only, line 68 all params, NOTE line 71), all kept; line 13 'estimates' is soft wording not carried.\nNot yet known items preserved: none in record",
+      "recordSha256": "4f4fae62a1919cb9166dc52b0501fa90c1d0db4d2a20af5b43206cd56bf7b214",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-apps-consent-workflow-assignment-required-forces-admin-consent",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/enterprise-apps/admin-consent-workflow-faq.md 35-37 asks why an assigned user on an app requiring user assignment is asked to request admin consent, and answers that with the 'user assignment required' setting an administrator needs to consent to all permissions requested; the page ends at line 37 so the whole FAQ was read. Status words re-read: user assignment required, administrator needs to consent, all the permissions, all match. Caveat check: 2 limitation signals on page (line 17 up to 60 minutes for the prompt, line 5 ms.date 05/27/2022 old page), neither changes this answer, and the record flags the 'all the permissions' ambiguity. Not yet known items preserved: yes (permissions a user could normally consent to).",
+      "recordSha256": "1fdcdf70eca5f34dcd4d841de02f290060f348caadf0bd05135324f8dd88473d",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-default-lockout-10-attempts-and-smart-lockout-hashes",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/concept-sspr-policy.md 33-35 says by default an account locks out after 10 wrong-password attempts for one minute, duration grows with further bad attempts, smart lockout tracks the last three bad password hashes so the same bad password does not increment the counter, and threshold and duration can be defined. Status words re-read: default, 10, one minute, increases, last three, same bad password not locked out, can define, all match. Caveat check: 3 limitation signals in section (line 33 scope to accounts managed directly in Entra ID, line 37 'Unless noted, you can't change these settings', line 52-54 synced-user policy flag and unicode lockout risk), scope limitation missing from the record, though it does not change the quoted numbers. Not yet known items preserved: yes (per account or per location). Non-blocking nit: Source line 33 scopes the section: 'A password policy is applied to all user accounts that are created and managed directly in Microsoft Entra ID', and line 52 says the cloud password policy applies to synced users only if EnforceCloudPasswordPolicyForPasswordSyncedUsers is enabled, with a line 54 warning of lockout when a unicode password meets smart lockout; the record says 'an account' with no cloud-managed scope.",
+      "recordSha256": "552736d0cb216d8f0802b06e0e18ac5bde44890b40ab3d78ff6126ae4c5057f8",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-mandatory-mfa-postponement-dates-and-global-admin",
+      "judgment": "ok",
+      "reasoning": "Source: concept-mandatory-multifactor-authentication.md 5, 198-213, 292: 5 is the 04/03/2026 date; 200 and 210 give postponement until September 30, 2025 (Phase 1) and July 1st, 2026 (Phase 2); 202 says a Global Administrator selects a start date per tenant at aka.ms/managemfaforazure; 206 cautions about extra risk; 210 gives aka.ms/postponePhase2MFA and the Help and Support request by a Global Administrator; 213 says Phase 2 moves to the Phase 1 date and a later date can be chosen; 292 requires elevated access first.\nStatus words re-read: until Sept 30 2025 (200), until July 1st 2026 (210), Global Administrator (202, 210, 292), elevated access (292), same date (213), temporarily lift (210), extra risk (206): all match except Phase 2 postponement role not stated\nCaveat check: 4 limitation signals in source section (200 complex environments or technical barriers only, 210 request must be by Global Administrator, 292 elevated access first, 206 extra risk); all kept, outcome of out-of-date dates handled in the caveat\nNot yet known items preserved: yes, current status, whether postponement is still possible and whether pages still exist are kept Non-blocking nit: The claim says a Global Administrator postponed per tenant at aka.ms/postponePhase2MFA for Phase 2, but concept-mandatory-multifactor-authentication.md line 210 only says you can request more time there; the Global Administrator requirement at 210 is for the Help and Support request to lift enforcement after it starts, and 202/292 name Global Administrator only for the Phase 1 aka.ms/managemfaforazure page. The Phase 2 role is not stated in the cited lines.",
+      "recordSha256": "1cc0760f57fc996aa83916bebc5e32bdae63ece37848fda5bd8cb271c72f4f16",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-per-user-mfa-do-not-combine-with-conditional-access",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/howto-mfa-userstates.md 11-25 says Conditional Access (P1 or P2) is the best way, Free tenants use security defaults (13), per-user MFA prompts each sign-in with trusted IP and remember-MFA exceptions (15), changing user states is not recommended unless licenses lack Conditional Access and security defaults are unwanted (17), and Conditional Access does not change user state (23) with the bold do-not-combine line (25); howto-mfa-getstarted.md 104-106 recommends enabling Conditional Access for all users then manually disabling per-user MFA.\nStatus words re-read: best way, P1 or P2, Free, not recommended, unless, Don't enable or enforce, doesn't change state, recommend, all match\nCaveat check: 3 limitation signals (unless-license condition, state unchanged, do-not-combine warning), all kept\nNot yet known items preserved: yes, behavior when Enforced plus CA, and reason for the order",
+      "recordSha256": "eee1fd80a1538ec1abe34c2fa658db16f7ed618ae3342fb0e077a752d0f1e029",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-smart-lockout-us-gov-default-3-and-p1-for-custom-values",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/howto-password-smart-lockout.md 16-21, 30 and 70-85 lines 18-19 give 10 failed attempts for Azure Public and 21Vianet and three for Azure US Government, line 21 gives one minute that grows at an undisclosed rate, line 30 and 70 say custom values need Entra ID P1 or higher and are not available for 21Vianet, line 74-82 give the path, fields and 60 second default, line 85 says a failed first sign-in after expiry locks again. Status words re-read: always on, default, 10, three, 60 seconds, P1 or higher, not available, at least Authentication Policy Administrator, all match. Caveat check: 3 limitation signals in source section (line 70 21Vianet no customisation kept, line 30 P1 kept, line 26 hash tracking unavailable with pass-through authentication); the PTA note is a separate behaviour outside this claim. Not yet known items preserved: yes (other sovereign clouds)",
+      "recordSha256": "e1b91a79e195b89b73a13c2e2d822365761d43e7bb773d862d1b7fa35f71a5f5",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-dsregcmd-prejoin-tests-and-sync-join-fallback",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/devices/troubleshoot-device-dsregcmd.md 245-279, 307-308 and 324-331 say the pre-join section shows only if domain-joined and unable to hybrid join (247), AD Connectivity maps to pre-check (257), AD Configuration to discover with 0x801c001d (258), DRS Discovery to discover (259), Token Acquisition to authentication with sync-join fallback unless FallbackToSyncJoin is 0 and no key means enabled (261-269), fallback from Windows 10 1803 (272), and a sync-join directory error is expected until Connect sync finishes (307, 329).; Status words re-read: likely, unless disabled, 0x0 disabled, default no key enabled, 1803 and later, federated, expected, only failed attempts, all match; Caveat check: 3 limitation signals (likely wording, federated only token test, 1803 and later) kept and SYSTEM context note at 254 missing; Not yet known items preserved: yes (builds before 1803) Non-blocking nit: troubleshoot-device-dsregcmd.md line 254 (inside cited 245-279) says the join is done in SYSTEM context and 'To run diagnostics in SYSTEM context, the dsregcmd /status command must be run from an elevated command prompt'; the record omits the context condition. A reader running unelevated sees a less representative result, not a wrong action, so minor.",
+      "recordSha256": "4bfcbade75308d727563d99abfaeae2907384d0a4f0a3fe81c71d021aa680645",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-join-mdm-scope-failure-rolls-back-join",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/devices/device-join-plan.md line 101 says MDM enrollment is automated in Entra join for P1, P2 or EMS customers, lines 256-265 say scoped users with P1 or P2 get automated enrollment, need an appropriate MDM licence, and a failed enrollment rolls the join back while out-of-scope users get an unmanaged device, and line 281 says MAM does not apply to Entra join.; Status words re-read: P1 or P2, automated, all scoped users must have, rolled back, without any MDM enrollment, unmanaged, doesn't apply, all match; Caveat check: 3 limitation signals in section (licence 264, rollback 264, MAM 281), all kept; Not yet known items preserved: yes (failure causes not listed; licence as cause is flagged as inference)",
+      "recordSha256": "ce302bfaa0be88df27180ca29f23ea77ed769d4d9557dbfad9bfffddf3a148b3",
+      "recommendedLabel": "checked-against-docs"
+    }
+  ],
+  "note": "Converted from the offline audit ledger by convert_audits.py. recordSha256 is record_hash of the draft at conversion time. Original file and entry index per record: converter-manifest.json. Filtered for the third record PR: only entries for records in that PR, hash-matched, judgment ok."
+}

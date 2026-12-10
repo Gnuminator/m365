@@ -1,0 +1,151 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-break-glass-emergency-access-accounts",
+  "kind": "overview",
+  "title": "Break-glass (emergency access) accounts: what to create, protect and test",
+  "services": [
+    "entra"
+  ],
+  "claim": "Break-glass accounts are two or more cloud-only Global Administrator accounts that you keep for the day normal admin sign-in fails, for example a federation outage, an MFA outage, or a PIM approval lockout. Microsoft's current page says to make them cloud-only on the onmicrosoft.com domain, not tied to one person or device, protected by a passkey (FIDO2) or certificate-based authentication that is different from your normal admin methods, assigned Global Administrator as permanent active (not eligible) in PIM, excluded from Conditional Access policies that block or restrict sign-in, monitored with an alert on every sign-in, and tested at least every 90 days. Mandatory MFA applies to admin sign-ins once enforcement begins for the tenant (check the portal for your tenant's status), so plan a phishing-resistant method for these accounts (concept-mandatory-multifactor-authentication.md line 68).",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-09; the emergency access page is dated 06/04/2026), not tested in a tenant. Older Microsoft pages may still describe a username and password break-glass account, so do not mix guidance from different pages. Not yet known: how a passkey or certificate-based break-glass account behaves if the passkey or certificate service itself is down, because the page does not discuss that. Update 2026-12-10 (thread Cover SC-300 governance and monitoring fully): added the 12 character action group display name limit from the frozen copy only.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (retrieved 2026-12-03); emergency access page dated 06/04/2026",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict unchanged; not a read of the whole page): every cited sentence was found on the live page and the ms.date of the cited pages is unchanged. See LIVECHECK-FIXES-2026-12-09.md. Added 2026-12-10 and not live-checked: the action group Display name 12 character sentence (line 218, frozen copy only)."
+      }
+    },
+    "docsDisagree": [
+      "Employee devices: the configuration requirements say do not connect emergency accounts to employee-supplied devices such as phones (security-emergency-access.md line 57), while the validation list allows MFA registered to a device if every administrator who may need it can reach it and the device has two independent network paths (line 252). The page gives no rule for which applies.",
+      "Links in the authentication step: the certificate-based authentication bullet on line 38 points to the passkeys (FIDO2) page, while the registration step on line 43 points to the certificate-based authentication page. Treat the text, not the link, as the source.",
+      "Testing interval: the Conditional Access section says test sign-in for example every quarter (line 84), while the checklist sets at least every 90 days (lines 102 and 257). These are close but not identical."
+    ],
+    "whatItIs": "An emergency access account is a highly privileged Global Administrator account used only for emergency or break-glass scenarios where normal administrative accounts cannot be used. You create two or more to reduce the chance of locking yourself out of the tenant (security-emergency-access.md lines 13-17).",
+    "whenToUse": [
+      "Every tenant should have them. The page lists the lockout cases: federation or identity provider outage, MFA unavailable for admins, the last Global Administrator leaves, disaster scenarios, and all admin role assignments eligible with approval required and no approvers (security-emergency-access.md lines 21-27).",
+      "Use them only when normal admin accounts cannot be used. Restrict use to when it is absolutely necessary (security-emergency-access.md line 15).",
+      "Not for: day-to-day admin work or service automation. [Inference] The page treats them as emergency-only accounts that must trigger an alert on every sign-in."
+    ],
+    "alternatives": [
+      {
+        "name": "Individual emergency accounts per administrator",
+        "useWhen": "You want accountability and remote use. The page offers this as an alternative to shared accounts not tied to individuals (security-emergency-access.md lines 57-59)."
+      },
+      {
+        "name": "Contingency Conditional Access policies",
+        "useWhen": "You want to restore access for critical users during an outage. The page tells you to prepare policies you can enable in an outage (security-emergency-access.md line 85). These supplement break-glass accounts."
+      }
+    ],
+    "steps": [
+      "Create two or more cloud-only users on the onmicrosoft.com domain that are not federated or synchronized, and assign them the Global Administrator role (security-emergency-access.md lines 31-33).",
+      "Choose a passwordless method: passkey (FIDO2), recommended, or certificate-based authentication if you already have a PKI, and register it. Use a method that your normal admins do not use (security-emergency-access.md lines 35-43 and 61).",
+      "In PIM, make the Global Administrator assignment active permanent, not eligible (security-emergency-access.md line 65).",
+      "Exclude the accounts from Conditional Access policies that block or restrict sign-in, for example by adding them to an EmergencyAccess security group and excluding it. Report-only policies need no exclusion (security-emergency-access.md lines 45 and 79-83).",
+      "Store the credentials in secure, fireproof safes in separate locations, known only to authorized people. Use a designated secure workstation to use the accounts (security-emergency-access.md lines 67 and 75).",
+      "Set up an alert on every sign-in. The page's example sends Entra sign-in logs to Azure Monitor, uses a custom log search on SigninLogs for the account's object ID, a static threshold greater than 0, and severity 0 Critical (security-emergency-access.md lines 115-119, 151-169 and 184-196).",
+      "Validate the accounts at least every 90 days and after IT staff or Entra subscription changes: sign in, do an admin task, check that the alert fires, update the authorized-user list, and change safe combinations when someone leaves (security-emergency-access.md lines 244-259)."
+    ],
+    "prerequisites": [
+      "Licences: Not yet known from the cited pages for the break-glass accounts themselves. Conditional Access exclusions need Conditional Access, which the best practices page says needs Entra ID P1 (best-practices.md line 116). PIM needs Entra ID P2 or Governance (best-practices.md line 116).",
+      "Roles: at least User Administrator to find the object IDs and Monitoring Contributor in Azure to create the alert rule (security-emergency-access.md lines 123 and 135).",
+      "For the alert example: Entra sign-in logs must be sent to Azure Monitor first (security-emergency-access.md line 119)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Emergency accounts must be cloud-only and independent from federation. Entra prevents deleting the last Global Administrator, but does not prevent that account from being deleted or disabled on-premises (security-emergency-access.md lines 25, 31 and 71).",
+        "record": "knowledge/entra-rbac-emergency-accounts-cloud-only-and-separate-from-onprem"
+      },
+      {
+        "text": "Exclude the accounts from Conditional Access policies that block or restrict sign-in. An enforced policy requiring MFA, a compliant device or another control might make the account unusable in the exact emergency it exists for (security-emergency-access.md lines 45 and 79-85).",
+        "record": "knowledge/entra-rbac-emergency-accounts-exclude-from-blocking-ca-policies"
+      },
+      {
+        "text": "Do not tie the accounts to one person or an employee phone. Check at validation that nobody registered MFA or SSPR to an individual's device or personal details (security-emergency-access.md lines 57-59 and 251-252).",
+        "record": "knowledge/entra-rbac-emergency-accounts-not-tied-to-individuals-or-devices"
+      },
+      {
+        "text": "Make the Global Administrator assignment permanent active in PIM, not eligible. An eligible assignment would need activation, and the page lists administrators who cannot complete MFA to activate a role as a lockout case (security-emergency-access.md lines 24 and 65).",
+        "record": "knowledge/entra-rbac-emergency-accounts-pim-permanent-active-not-eligible"
+      },
+      {
+        "text": "Use a passkey (FIDO2) or certificate-based authentication, different from your normal admin methods, and make sure the device or credential does not expire or fall into automated cleanup for lack of use (security-emergency-access.md lines 35-38, 61 and 63).",
+        "record": "knowledge/entra-rbac-emergency-accounts-use-passwordless-different-methods"
+      },
+      {
+        "text": "Alert on every sign-in with a Log Analytics query on the account's object ID, a threshold of greater than 0 and severity 0, then review each use as a planned drill, a real emergency or misuse (security-emergency-access.md lines 115-119, 151-175, 184-196 and 232-240).",
+        "record": "knowledge/entra-rbac-emergency-access-sign-in-alert-rule"
+      },
+      {
+        "text": "Validate at least every 90 days and after staff or subscription changes. Do not wait for a real emergency to find a dead credential (security-emergency-access.md lines 244-259).",
+        "record": "knowledge/entra-rbac-emergency-accounts-validate-every-90-days"
+      },
+      {
+        "text": "If all Global Administrator and Privileged Role Administrator assignments are eligible, activation needs approval and no approvers exist, nobody can approve and tenant administration is effectively locked (security-emergency-access.md line 27).",
+        "record": "knowledge/entra-rbac-pim-approval-with-no-approvers-locks-tenant"
+      },
+      {
+        "text": "Mandatory MFA does not exempt emergency accounts. A Conditional Access exclusion cannot stop MFA being required, so the accounts need a phishing-resistant method such as a passkey (FIDO2) or certificate-based authentication (security-emergency-access.md line 35; concept-mandatory-multifactor-authentication.md lines 66-68 and 184).",
+        "record": "knowledge/entra-auth-mandatory-mfa-no-exceptions-ca-exclusions-and-break-glass"
+      },
+      {
+        "text": "Alert action group details (security-emergency-access.md lines 207-220): creating the action group for the emergency access alert asks for Subscription, Resource group, Region, an Action group name, and a Display name that is a short name of at most 12 characters shown in notifications (line 218; the longer Action group name is a separate, descriptive field). Notification type Email/SMS message/Push/Voice. The alert rule uses signal Custom log search, query type Aggregated logs, static threshold Greater than 0, and severity 0 Critical (lines 148-200)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/entra-rbac-emergency-accounts-cloud-only-and-separate-from-onprem",
+    "knowledge/entra-rbac-emergency-accounts-exclude-from-blocking-ca-policies",
+    "knowledge/entra-rbac-emergency-accounts-not-tied-to-individuals-or-devices",
+    "knowledge/entra-rbac-emergency-accounts-pim-permanent-active-not-eligible",
+    "knowledge/entra-rbac-emergency-accounts-use-passwordless-different-methods",
+    "knowledge/entra-rbac-emergency-access-sign-in-alert-rule",
+    "knowledge/entra-rbac-emergency-accounts-validate-every-90-days",
+    "knowledge/entra-rbac-pim-approval-with-no-approvers-locks-tenant",
+    "knowledge/entra-auth-mandatory-mfa-no-exceptions-ca-exclusions-and-break-glass"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/role-based-access-control/security-emergency-access.md",
+      "lines": "13-259",
+      "url": "https://learn.microsoft.com/entra/identity/role-based-access-control/security-emergency-access",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/concept-mandatory-multifactor-authentication.md",
+      "lines": "66-68",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/concept-mandatory-multifactor-authentication",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/concept-mandatory-multifactor-authentication.md",
+      "lines": "184-184",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/concept-mandatory-multifactor-authentication",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/role-based-access-control/best-practices.md",
+      "lines": "116-116",
+      "url": "https://learn.microsoft.com/entra/identity/role-based-access-control/best-practices",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Write Entra overview records, batch 2)"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-10"
+}

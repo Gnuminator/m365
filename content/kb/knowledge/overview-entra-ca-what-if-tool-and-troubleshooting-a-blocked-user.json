@@ -1,0 +1,154 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-ca-what-if-tool-and-troubleshooting-a-blocked-user",
+  "kind": "overview",
+  "title": "Conditional Access What If tool and troubleshooting a blocked user",
+  "services": [
+    "entra"
+  ],
+  "claim": "When a user says they are blocked or keep getting prompted, start from the real sign-in, not from guessing. Ask for the error text and the More details information, find the event in the Entra sign-in logs, and read the Conditional Access tab to see which policies applied and why. If the log is not enough, use the What If tool (Entra ID > Conditional Access > Policies > What If) to simulate the sign-in for a user with the app ID, device platform, client app and other conditions, or the sign-in diagnostic. What If only shows enabled and report-only policies, ignores service dependencies, and needs the exact app ID (a group such as Office 365 does not match), so [Inference] treat a 'does not apply' result as a hint, not proof. If everyone is locked out by a bad policy, another admin can disable it, or you open a support request.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-09), not tested in a tenant. The list of common error codes is not complete. Not yet known: how long What If takes for large tenants, the Microsoft support turnaround for a tenant-wide lockout, and whether the portal labels are unchanged on the live pages.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict unchanged; not a read of the whole page): every cited sentence was found on the live page and the ms.date of the cited pages is unchanged. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Role to read the Conditional Access tab in the sign-in log: the troubleshooting page says sign in as at least Reports Reader (troubleshoot-conditional-access.md line 52), and the view-applied-policies page repeats Reports Reader in its steps (how-to-view-applied-conditional-access-policies.md line 77). The same page says admins need permission to view both the logs and the policies and that the least privileged role with both is Security Reader, listing Reports Reader only under log viewers (lines 20-32). If the Conditional Access tab is empty, check the role first (line 82)."
+    ],
+    "whatItIs": "The What If tool simulates a sign-in for a user, agent identity (preview) or single tenant service principal and estimates which Conditional Access policies would apply. It is powered by the What If Evaluation API (what-if-tool.md lines 13-19). The sign-in logs record what really happened, including which policies applied and why (troubleshoot-conditional-access.md lines 44-67).",
+    "whenToUse": [
+      "A user is blocked, prompted for MFA unexpectedly, or not prompted when expected: start with the sign-in log for the real event (troubleshoot-conditional-access.md lines 42-67).",
+      "You want to test an uncommon scenario without making many real sign-ins (what-if-tool.md lines 13 and 38-42).",
+      "You want to know why a policy does not apply: the report lists the reason, which is the first condition that was not satisfied (what-if-tool.md lines 56-58).",
+      "Not for: testing service dependencies. What If does not consider them, for example a Teams test ignores policies that apply to Exchange Online (what-if-tool.md line 26)."
+    ],
+    "alternatives": [
+      {
+        "name": "Report-only mode and the insights workbook",
+        "useWhen": "You want to see real impact over time and for policies that are in report-only mode (what-if-tool.md line 30; see the report-only record)."
+      },
+      {
+        "name": "Sign-in diagnostic",
+        "useWhen": "The sign-in event does not explain the result. It is under Basic info > Troubleshoot Event (troubleshoot-conditional-access.md line 77)."
+      }
+    ],
+    "steps": [
+      "Collect the facts from the user: user principal name, display name, operating system, approximate time, target application, client app type and the correlation ID. If the error shows More details, the user can copy most of this (plan-conditional-access.md lines 317-327; troubleshoot-conditional-access.md lines 46-48).",
+      "Open Entra ID > Monitoring & health > Sign-in logs. Filter by correlation ID, Conditional Access (failures), username, date or resource, and open the event (troubleshoot-conditional-access.md lines 52-60).",
+      "Select the Conditional Access tab to see which policies caused the interruption. Use the Troubleshooting and support tab for the reason, and the policy name to open the policy. Select the ellipsis next to a policy for why it applied or not (troubleshoot-conditional-access.md lines 64-75).",
+      "Check the error code in the list of common codes: 53000 DeviceNotCompliant, 53001 DeviceNotDomainJoined, 53002 ApplicationUsedIsNotAnApprovedApp, 53003 BlockedByConditionalAccess, 53004 ProofUpBlockedDueToRisk, 53009 Application needs to enforce Intune protection policies (troubleshoot-conditional-access.md lines 83-92).",
+      "If needed, check Audience in the log. A sign-in to one app asks for several resources, and a policy can apply because one of them is in scope (troubleshoot-conditional-access.md lines 102-112). Also check service dependencies, where the app and the resource differ (lines 96-100).",
+      "Run What If: Entra ID > Conditional Access > Policies > What If. Fill in identity, target resource (use the app ID), device platform and client app, and every other condition your policies use. Start the evaluation and read the policies that apply and do not apply (what-if-tool.md lines 34-58 and 68-71).",
+      "If you are locked out by a policy, ask another admin who is not blocked to disable it. If none can, submit a support request (troubleshoot-conditional-access.md lines 116-119)."
+    ],
+    "prerequisites": [
+      "Roles: see docsDisagree. At least Reports Reader per the troubleshooting steps, Security Reader to see both logs and policies per the monitoring page (troubleshoot-conditional-access.md line 52; how-to-view-applied-conditional-access-policies.md lines 20-24).",
+      "Licence: Conditional Access needs Entra ID P1 (plan-conditional-access.md line 32).",
+      "What If needs identity, target resource, device platform and client app. Other conditions default to none (what-if-tool.md line 42)."
+    ],
+    "pitfalls": [
+      {
+        "text": "What If ignores service dependencies, only evaluates enabled and report-only policies, and needs an app ID, because groups such as Office 365 or Microsoft Admin Portals do not match. The newer API also expects all sign-in parameters, otherwise conditions that depend on missing details cannot be evaluated. [Inference] Fill in as many fields as your policies use, or a Does not apply result may be an incomplete test (what-if-tool.md lines 26-28, 42 and 64-71).",
+        "record": "knowledge/ca-what-if-tool-limits"
+      },
+      {
+        "text": "To see applied policies in the logs you need permission to view both the logs and the policies. The least privileged built-in role with both is Security Reader. Reports Reader can view logs but is not listed as able to read Conditional Access policies (how-to-view-applied-conditional-access-policies.md lines 20-32 and 82).",
+        "record": "knowledge/ca-activity-logs-viewing-applied-policies-needs-both-log-and-policy-roles"
+      },
+      {
+        "text": "The sign-in log steps, the filters, the ellipsis for why a policy applied, the common error codes and the audience view are described on the troubleshooting page. The error list is common codes, not all (troubleshoot-conditional-access.md lines 44-112).",
+        "record": "knowledge/ca-troubleshoot-sign-in-log-and-error-codes"
+      },
+      {
+        "text": "Do not use these configurations for all users and all resources: Block access, Require device to be marked as compliant (blocks users who have not enrolled a device, including access to the Intune portal, and locks admins out), Require Hybrid Microsoft Entra domain joined device, and Require app protection policy. Block access for all users, all resources and all device platforms also blocks the entire organization (troubleshoot-conditional-access.md lines 15-30).",
+        "record": "knowledge/ca-select-all-lockout-configurations-to-avoid"
+      },
+      {
+        "text": "A policy on a downstream service can hit users through another app. Early-bound dependencies are enforced before the app sign-in, late-bound ones after the app requests a token for the downstream service (troubleshoot-conditional-access.md lines 94-100; service-dependencies.md lines 8-73).",
+        "record": "knowledge/ca-service-dependencies-early-and-late-bound-enforcement"
+      },
+      {
+        "text": "When you submit a support request, include the request ID, time and date from the sign-in event (troubleshoot-conditional-access.md line 79)."
+      },
+      {
+        "text": "[Advice, not in source] Keep a note of the correlation ID for every reported block, so you can find the exact event later instead of searching by username and time."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/ca-what-if-tool-limits",
+    "knowledge/ca-activity-logs-viewing-applied-policies-needs-both-log-and-policy-roles",
+    "knowledge/ca-troubleshoot-sign-in-log-and-error-codes",
+    "knowledge/ca-select-all-lockout-configurations-to-avoid",
+    "knowledge/ca-service-dependencies-early-and-late-bound-enforcement"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/what-if-tool.md",
+      "lines": "13-89",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/what-if-tool",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/troubleshoot-conditional-access.md",
+      "lines": "13-119",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/troubleshoot-conditional-access",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/service-dependencies.md",
+      "lines": "8-73",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/service-dependencies",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/monitoring-health/how-to-view-applied-conditional-access-policies.md",
+      "lines": "18-32",
+      "url": "https://learn.microsoft.com/entra/identity/monitoring-health/how-to-view-applied-conditional-access-policies",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/monitoring-health/how-to-view-applied-conditional-access-policies.md",
+      "lines": "73-83",
+      "url": "https://learn.microsoft.com/entra/identity/monitoring-health/how-to-view-applied-conditional-access-policies",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/plan-conditional-access.md",
+      "lines": "32-32",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/plan-conditional-access",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/plan-conditional-access.md",
+      "lines": "315-332",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/plan-conditional-access",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Write Entra overview records, batch 2)"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

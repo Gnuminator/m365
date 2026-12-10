@@ -1,0 +1,48 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "ca-resilience-defaults-outage-behaviour",
+  "kind": "behaviour",
+  "title": "During an Entra outage, existing sessions keep working but new sessions and guest sign-ins do not",
+  "services": ["entra"],
+  "claim": "If the main Entra sign-in service is down, a Backup Authentication Service hands out access tokens, but only for sessions that already exist. New sessions and sign-ins by guest users get nothing. For an existing session with no Conditional Access policies, or where the required controls such as MFA were already met, access continues. Where the controls were not met earlier, the per-policy 'resilience defaults' setting decides: enabled means the policy is judged on data saved at the start of the session, disabled means access is denied if a condition cannot be checked live. Resilience defaults are on by default for all new and existing policies, and Microsoft recommends leaving them on. With them enabled, sessions that expire during an outage are extended, even past a sign-in frequency setting (for example an hourly reauthentication requirement). Access revoked through CAE still blocks sign-in during the outage.",
+  "caveat": "Stated by the docs, not tested in a tenant. An outage cannot be simulated (see the related record). The page says reauthentication of existing sessions is more than 90 percent of Entra authentications; that is Microsoft's figure, not checked. Lockout risk: the page warns that disabling resilience defaults for a policy that targets a group or role reduces resilience for all users in the tenant, because group and role membership cannot be evaluated in real time during an outage, so even users outside that group or role are denied access to the applications in the policy's scope; it says to apply such a policy to individual users instead. The table row for existing sessions with unmet controls says only 'determined by resilience defaults'. Weaker security during an outage: not all conditions can be re-evaluated in real time, namely group membership, role membership, sign-in risk, user risk, country or region location and authentication strengths (source lines 42-49). The Backup Authentication Service does not evaluate the methods required by an authentication strength, so a user who signed in earlier with a method that is not phishing-resistant is not prompted for MFA during the outage even when the policy requires a phishing-resistant strength (source line 51).",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/resilience-defaults.md",
+      "lines": "66",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/resilience-defaults",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/resilience-defaults.md",
+      "lines": "14-27",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/resilience-defaults",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/resilience-defaults.md",
+      "lines": "33-51",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/resilience-defaults",
+      "changes": "restructured"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/resilience-defaults.md",
+      "lines": "138-138",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/resilience-defaults",
+      "changes": "reworded"
+    }
+  ],
+  "trust": { "label": "unverified" },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "related": ["knowledge/ca-resilience-defaults-not-testable", "knowledge/ca-resilience-defaults-group-policy-hits-everyone"],
+  "authors": [{ "kind": "agent", "ref": "offline drafting thread, session_01SuueLQfggZ3NJMzVDMe7vG" }],
+  "created": "2026-12-06",
+  "updated": "2026-12-08"
+}

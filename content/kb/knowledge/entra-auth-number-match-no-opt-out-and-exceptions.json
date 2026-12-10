@@ -1,0 +1,71 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "entra-auth-number-match-no-opt-out-and-exceptions",
+  "kind": "behaviour",
+  "title": "Number matching cannot be opted out of for Authenticator push, but does not apply to MFA Server, wearables or other default methods",
+  "services": [
+    "entra"
+  ],
+  "claim": "The page says number matching is enabled for all Authenticator push notifications and covers MFA, SSPR, combined registration and the AD FS adapter, which supports it only on Windows Server with the listed updates installed (unpatched versions keep the Approve or Deny prompt). The page lists the NPS extension among the scenarios, but later says NPS does not support number matching: the latest NPS extension (version 1.2.2216.1 or later, with the NPS server configured for PAP) prompts for a time-based one-time password instead, and only users with a TOTP method registered see that. Users cannot opt out. It applies to anyone prompted with Authenticator push regardless of default method, and does not change anything when the prompt is another method such as TOTP. Users enabled for Notification through mobile app in the legacy MFA policy also get number matching, whether or not they are in the Authentication methods policy. Number matching is not enforced for Azure Multifactor Authentication Server, which is deprecated. It is not supported for push notifications on Apple Watch or Android wearables, and those users must approve on their phone. A user on an Authenticator version that does not support number matching cannot authenticate and must upgrade. The page says that since the January 2023 iOS release there is no watchOS companion app and Authenticator cannot be installed on Apple Watch.",
+  "caveat": "Stated by the docs, not tested in a tenant. Docs disagree on the default method: line 144 says number matching applies only if push is the default method, while line 146 says any user prompted with push sees it regardless of default method; our reading is that the second is the rule and the first describes only the default sign-in choice, which the page does not state. Our inference: tenants still running MFA Server push do not get number matching. Corrected from the first draft against the source: NPS gets TOTP and not number matching, users without a registered TOTP method keep Approve or Deny, and MSCHAPv2 does not support TOTP (source lines 55-57 and 84-92); the AD FS adapter needs the patched Windows Server versions listed on the page (source lines 42-51). Remote Desktop Gateway: if a user registered a TOTP code along with Authenticator push, the user cannot meet the Entra MFA challenge and the Remote Desktop Gateway sign-in fails; the page says to set OVERRIDE_NUMBER_MATCHING_WITH_OTP to FALSE to fall back to Approve or Deny (source line 94). The same FALSE fallback is given when PAP is not an option for the NPS server (source line 92). Earlier NPS extension versions (1.2.2131.2, 1.2.1959.1, 1.2.1916.2, 1.1.1892.2, 1.0.1850.1, 1.0.1.41, 1.0.1.40) can be made to require TOTP by setting the registry value OVERRIDE_NUMBER_MATCHING_WITH_OTP to TRUE under HKLM\\SOFTWARE\\Microsoft\\AzureMfa, and versions earlier than 1.0.1.40 do not support TOTP and keep Approve or Deny (source lines 59-80).",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/how-to-mfa-number-match.md",
+      "lines": "10-24",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/how-to-mfa-number-match",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/how-to-mfa-number-match.md",
+      "lines": "32-58",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/how-to-mfa-number-match",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/how-to-mfa-number-match.md",
+      "lines": "59-94",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/how-to-mfa-number-match",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/how-to-mfa-number-match.md",
+      "lines": "138-150",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/how-to-mfa-number-match",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/how-to-mfa-number-match.md",
+      "lines": "154-160",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/how-to-mfa-number-match",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/how-to-mfa-number-match.md",
+      "lines": "166-168",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/how-to-mfa-number-match",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 60,
+  "related": [],
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "offline drafting thread, session cse_01SuueLLdHTiw9KLhrCLDprN"
+    }
+  ],
+  "created": "2026-12-06",
+  "updated": "2026-12-08"
+}

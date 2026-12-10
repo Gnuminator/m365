@@ -1,0 +1,120 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-hybrid-join-plan-configure-and-requirements",
+  "kind": "overview",
+  "title": "Entra hybrid join: plan, configure with Entra Connect, and the limits",
+  "services": [
+    "entra"
+  ],
+  "claim": "Entra hybrid join registers devices that are already joined to on-premises Active Directory with Entra ID too. In a managed domain (password hash sync or pass-through authentication with Seamless SSO) you configure it in Entra Connect under Configure device options. Devices need regular line of sight to a domain controller, or they become unusable. They also need access to enterpriseregistration.windows.net, login.microsoftonline.com and device.login.microsoftonline.com, where the page says device.login.microsoftonline.com and enterpriseregistration.windows.net must be excluded from TLS break and inspect. These URLs are for the public cloud. Unsupported: Windows Server with the domain controller role, Server Core, and USMT. Nonroutable UPNs in a managed domain are not supported.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-09). Both main pages are dated 06/27/2025 in the copy, so they are older than most records here. The pages are not tested in a tenant, and the live pages may have changed. Not yet known: whether the live pages still name Entra Connect as the only configuration tool. Several lines on the plan page are about old Windows 10 releases and are history now, so they are not repeated here.",
+  "overview": {
+    "docsDisagree": [
+      "None found in the pages read. Note: the plan page lists Windows Server 2016, 2019 and 2022 under supported devices (hybrid-join-plan.md lines 47-52) and says Server Core does not support any type of device registration (line 61). The page does not say how those two lines apply to Server Core installs of those versions, so treat Server Core as unsupported. [Inference]"
+    ],
+    "whatItIs": "A device that is joined to on-premises AD DS and also registered in Entra ID as hybrid joined. The page says it is for AD DS domain-joined computers you want to bring to Entra ID (hybrid-join-plan.md line 12). Devices need periodic network line of sight to a domain controller. Without it they become unusable, for example for a device password change, a user password change with cached credentials, or a TPM reset (lines 24-30).",
+    "whenToUse": [
+      "You still have on-premises Active Directory and Windows devices that must stay domain joined, but you want device-based Conditional Access and SSO to cloud resources (how-to-hybrid-join.md line 11).",
+      "[Advice, not in source] Not when the devices can be cloud-only: Entra join with Intune avoids the domain controller dependency. See the join planning record.",
+      "Targeted rollout first: the page recommends a pilot with a sample of users from varying roles (hybrid-join-plan.md lines 111-114)."
+    ],
+    "alternatives": [
+      {
+        "name": "Entra join (cloud only)",
+        "useWhen": "Devices do not need the on-premises domain. See the join planning record."
+      },
+      {
+        "name": "Targeted deployment with SCP set on devices",
+        "useWhen": "You need a pilot, or one forest with several Entra tenants. The page says to set the service connection point on the devices and not in Active Directory (hybrid-join-plan.md lines 90 and 111)."
+      }
+    ],
+    "steps": [
+      "Check prerequisites: Entra Connect 1.1.819.0 or later, default device attributes not excluded from sync, and the computers' OUs included in sync scope. You need Hybrid Identity Administrator in Entra ID and Enterprise Admin credentials for each forest (how-to-hybrid-join.md lines 17-21).",
+      "Open network access for devices to enterpriseregistration.windows.net, login.microsoftonline.com, device.login.microsoftonline.com, autologon.microsoftazuread-sso.com (Seamless SSO) and your STS if federated. Exclude device.login.microsoftonline.com and enterpriseregistration.windows.net from TLS break and inspect (how-to-hybrid-join.md lines 29-36).",
+      "Managed domain: Entra Connect > Configure > Configure device options > Configure Microsoft Entra hybrid join, select device operating systems, then SCP configuration per forest with the authentication service and enterprise admin credentials (how-to-hybrid-join.md lines 55-69).",
+      "Federated domain: same wizard path, but choose AD FS server for the authentication service unless you have only Windows 10 or newer clients and device sync or Seamless SSO, and enter AD FS credentials on the Federation configuration page (how-to-hybrid-join.md lines 92-101).",
+      "Verify with the page's verification article and dsregcmd /status (how-to-hybrid-join.md lines 130 and 137; hybrid-join-plan.md line 84)."
+    ],
+    "prerequisites": [
+      "History, from an old page: the page gives Windows Server 2008 R2 as the minimum domain controller version (hybrid-join-plan.md line 22). Entra Connect 1.1.819.0 or later (how-to-hybrid-join.md line 17).",
+      "Supported devices: Windows 11, Windows 10, Windows Server 2016, 2019 and 2022. The page also has a note that Azure national cloud customers need version 1803 for Server 2016, which the page does not explain further (line 50) (hybrid-join-plan.md lines 47-52).",
+      "Users can register devices in Entra device settings (how-to-hybrid-join.md line 23).",
+      "TPM 2.0 is supported and FIPS-compliant TPM 1.2 must be disabled first (hybrid-join-plan.md line 101).",
+      "For a federated domain: an IdP supporting WS-Trust. With AD FS enable six WS-Trust endpoints, and keep the two windowstransport endpoints intranet only (how-to-hybrid-join.md lines 75-84)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Not supported: Windows Server running the domain controller role, Server Core, and USMT. The page says to make sure a VM snapshot used to create more VMs is not from a VM already hybrid joined, or with Unified Write Filter applied before the join finishes, which unjoins the device at every reboot (hybrid-join-plan.md lines 60-70)."
+      },
+      {
+        "text": "A nonroutable UPN in a managed domain is not supported. A routable UPN in a managed domain works, but SSPR on the Windows lock screen is not supported when the on-premises UPN differs from the Entra UPN, and the on-premises UPN must be synced to onPremisesUserPrincipalName (hybrid-join-plan.md lines 166-167).",
+        "record": "knowledge/entra-auth-sspr-windows-lock-screen-needs-joined-device-and-intune"
+      },
+      {
+        "text": "One forest with several Entra tenants: device writeback, groups writeback, Seamless SSO and on-premises password protection do not work (hybrid-join-plan.md lines 90-95)."
+      },
+      {
+        "text": "Hybrid joined devices have no owner in the device list unless the primary user is set in Intune, so search by device ID. A device that shows Pending in the Registered column has synced from Entra Connect and is waiting for the client to complete registration (manage-device-identities.md lines 40 and 42).",
+        "record": "knowledge/entra-device-overview-counts-lag-and-hybrid-owner-search"
+      },
+      {
+        "text": "TLS inspection on device.login.microsoftonline.com or enterpriseregistration.windows.net can break client certificate authentication, device registration and device-based Conditional Access (how-to-hybrid-join.md line 36)."
+      },
+      {
+        "text": "History (Windows 10 1803 era): if instant join fails for a federated domain, registration relies on Entra Connect syncing the computer object (how-to-hybrid-join.md line 107)."
+      },
+      {
+        "text": "History (Windows 10 1803 era, still on the page): a domain joined device that is also Entra registered is cleaned up automatically when the same domain user signs in. Local accounts are not affected. You can block registration with the BlockAADWorkplaceJoin registry value (hybrid-join-plan.md lines 76-80)."
+      }
+    ],
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict unchanged; not a read of the whole page): no cited sentence differed from the live page. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    }
+  },
+  "related": [
+    "knowledge/entra-auth-sspr-windows-lock-screen-needs-joined-device-and-intune",
+    "knowledge/entra-device-overview-counts-lag-and-hybrid-owner-search",
+    "knowledge/entra-device-max-devices-default-50-and-hybrid-exempt"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/devices/hybrid-join-plan.md",
+      "lines": "12-171",
+      "url": "https://learn.microsoft.com/entra/identity/devices/hybrid-join-plan",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/devices/how-to-hybrid-join.md",
+      "lines": "10-139",
+      "url": "https://learn.microsoft.com/entra/identity/devices/how-to-hybrid-join",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/devices/manage-device-identities.md",
+      "lines": "40-42",
+      "url": "https://learn.microsoft.com/entra/identity/devices/manage-device-identities",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Write Entra overview records, batch 4)"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

@@ -1,0 +1,153 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-assign-users-and-groups-to-an-enterprise-app",
+  "kind": "overview",
+  "title": "Assign users and groups to an enterprise app: app roles and assignment required",
+  "services": [
+    "entra"
+  ],
+  "claim": "Assigning a user or group to an enterprise app puts the app in their My Apps portal and can give them an app role (Default Access if the app defines none). Group-based assignment needs Entra ID P1 or P2 and does not cascade to nested groups. Separately, Assignment required (for SAML SSO apps, Application Proxy apps with Entra pre-authentication, and OAuth or OIDC apps after consent) blocks sign-in for anyone not assigned, whereas if it is off, unassigned users cannot see the app in My Apps but can still sign in to it. For self-service, the Self-service setting lets users request access and puts approved users in a group you choose.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-09; pages dated 04/01/2026, 04/28/2025 and 08/25/2024 in the copy; the later additions on hiding an app and on Enabled for users to sign in come from application-properties.md dated 10/20/2026 and hide-application-from-user-portal.md dated 03/04/2025), not tested in a tenant. Not yet known: how the live portal labels the Assignment required toggle (the pages here describe it by app type, not by label). Not covered here: PowerShell and Graph assignment scripts beyond a mention, and app role definition.",
+  "overview": {
+    "docsDisagree": [
+      "None found in the pages read."
+    ],
+    "whatItIs": "Assignment links a user or group to the app, and optionally to an app role the app exposes. The app then appears in the user's My Apps portal (assign-user-or-group-access-portal.md line 16). Assigning a group gives access only to users in the group, and the assignment does not cascade to nested groups (line 18). It is separate from the Assignment required control, which decides whether unassigned users may sign in at all (what-is-access-management.md lines 42-50).",
+    "whenToUse": [
+      "Give users an app and a role: assign a user or group, and pick the role under Select a role (assign-user-or-group-access-portal.md lines 50-58).",
+      "Lock an app down to named users: turn on Assignment required for apps that support it, so only assigned users, directly or through a group, can sign in (what-is-access-management.md lines 42-48).",
+      "Let business users request access: enable Self-service access so users can discover the app in My Apps and approvers can approve, optionally into a chosen app role (manage-self-service-access.md lines 19-31).",
+      "Bulk or unusual cases (portal limits with groups): use PowerShell or the Graph API instead (assign-user-or-group-access-portal.md line 27)."
+    ],
+    "alternatives": [
+      {
+        "name": "Entitlement management access packages",
+        "useWhen": "You want time-limited, approval-based access bundles instead of standing assignment. See the entitlement management record."
+      },
+      {
+        "name": "Self-service application access",
+        "useWhen": "Users should find and request the app themselves, with up to 10 individual approvers (manage-self-service-access.md lines 27 and 59)."
+      }
+    ],
+    "steps": [
+      "Sign in as at least Cloud Application Administrator. Entra ID > Enterprise apps > All applications > select the app > Users and groups > Add user/group (assign-user-or-group-access-portal.md lines 47-50).",
+      "Select the user or group, then Select a role. The default role is Default Access if none are defined. Select Assign (assign-user-or-group-access-portal.md lines 54-58).",
+      "To restrict sign-in to assigned users, enable assignment required where the app supports it (what-is-access-management.md lines 42-48). Grant tenant-wide admin consent to apps that require assignment, because user consent is not allowed for them (line 55).",
+      "Self-service: open the app, select Self-service, set Allow users to request access to this application to Yes, choose the group approved users are added to, and optionally require approval and pick approvers and a role. Save (manage-self-service-access.md lines 51-66).",
+      "To remove access: Users and groups, select the user or group, Remove (assign-user-or-group-access-portal.md lines 62-64)."
+    ],
+    "prerequisites": [
+      "One of Cloud Application Administrator, Application Administrator, User Administrator, or owner of the service principal (assign-user-or-group-access-portal.md lines 34-38). Self-service needs Cloud Application Administrator or Application Administrator (manage-self-service-access.md line 38).",
+      "Entra ID P1 or P2 for group-based assignment (assign-user-or-group-access-portal.md lines 20 and 39). For self-service, P1 or P2 is needed for users to request to join a self-service app and for owners to approve. Without it users cannot add self-service apps (manage-self-service-access.md line 39).",
+      "Self-service applies to apps from the gallery, Application Proxy, or apps added through user or admin consent (manage-self-service-access.md line 17)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Group assignment does not cascade to nested groups, and nested group membership is not currently supported for assignment (assign-user-or-group-access-portal.md lines 18 and 20).",
+        "record": "knowledge/entra-apps-group-assignment-needs-p1-p2-and-does-not-cascade-to-nested"
+      },
+      {
+        "text": "When assignment is required, user consent for the app is not allowed even if the tenant's consent policy would otherwise allow it. An administrator must consent. The assign page says the same (what-is-access-management.md line 55; assign-user-or-group-access-portal.md line 22).",
+        "record": "knowledge/entra-apps-consent-workflow-assignment-required-forces-admin-consent"
+      },
+      {
+        "text": "When assignment is not required, unassigned users do not see the app in My Apps but can still sign in through the app's own sign-in page or the User Access URL in the app's Properties page. The Assignment required setting does not change whether the app appears in My Apps, and apps appear once a user or group is assigned (what-is-access-management.md lines 50-52).",
+        "record": "knowledge/entra-apps-assignment-required-scope-no-allows-all-and-global-admin-bypass"
+      },
+      {
+        "text": "Only these app types support requiring assignment: SAML SSO apps, Application Proxy apps with Entra pre-authentication, and OAuth 2.0 or OIDC apps on the Entra application platform after consent (what-is-access-management.md lines 44-46).",
+        "record": "knowledge/entra-apps-require-assignment-supported-app-types-and-powershell-fallback"
+      },
+      {
+        "text": "Who can assign users and groups: Cloud Application Administrator, Application Administrator, User Administrator, or the owner of the service principal. Group-based assignment needs Entra ID P1 or P2 (assign-user-or-group-access-portal.md lines 34-39). With no app roles defined the role is Default Access, whose AppRole ID is all zeros, 00000000-0000-0000-0000-000000000000 (assign-user-or-group-access-portal.md lines 57 and 121)."
+      },
+      {
+        "text": "Hiding an app (Visible to users set to No) only removes it from My Apps and the Microsoft 365 launcher. Users can still sign in through shared links or other methods than the My Apps portal (hide-application-from-user-portal.md line 43). Users with the Global Administrator role can sign in to an app whatever the Assignment required setting is (application-properties.md line 91). Whatever the Assignment required value, only assigned users see the app in My Apps (application-properties.md line 103). Without hiding, an assigned user with Assignment required Yes can also use a direct link (what-is-access-management.md line 48)."
+      },
+      {
+        "text": "Enabled for users to sign in set to No (accountEnabled false) blocks sign-in for everyone, even assigned users, no tokens are issued, and service principals can no longer use the app through application permissions (application-properties.md lines 37-41). Assignment required Yes means only assigned users and apps can get an access token for the app; No lets all users, other apps and invited external users in (application-properties.md lines 73-79)."
+      },
+      {
+        "text": "The self-service group setting does not support groups synchronized from on-premises. Approvers must be individuals, not groups, up to ten, and any single approver can approve (manage-self-service-access.md lines 55-62)."
+      },
+      {
+        "text": "Portal limits on managing groups, for example application access policy groups: use PowerShell or the Graph API (assign-user-or-group-access-portal.md line 27). The Graph Explorer does not support batch deletion of app role assignments, so unassigning all requires a script (line 388).",
+        "record": "knowledge/entra-apps-bulk-unassign-needs-script-graph-explorer-no-batch-delete"
+      }
+    ],
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict unchanged; not a read of the whole page): no cited sentence differed from the live page. See LIVECHECK-FIXES-2026-12-09.md. Not live checked: the two pitfalls on hiding an app and on Enabled for users to sign in (application-properties.md and hide-application-from-user-portal.md, added later on 2026-12-09, page dates 10/20/2026 and 03/04/2025 in the copy)."
+      }
+    }
+  },
+  "related": [
+    "knowledge/entra-apps-group-assignment-needs-p1-p2-and-does-not-cascade-to-nested",
+    "knowledge/entra-apps-consent-workflow-assignment-required-forces-admin-consent",
+    "knowledge/entra-apps-assignment-required-scope-no-allows-all-and-global-admin-bypass",
+    "knowledge/entra-apps-require-assignment-supported-app-types-and-powershell-fallback",
+    "knowledge/entra-apps-bulk-unassign-needs-script-graph-explorer-no-batch-delete",
+    "knowledge/entra-apps-assigned-app-also-needs-visible-to-users-yes",
+    "knowledge/entra-apps-myapps-self-service-needs-group-management-sso-and-group"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/enterprise-apps/assign-user-or-group-access-portal.md",
+      "lines": "14-130",
+      "url": "https://learn.microsoft.com/entra/identity/enterprise-apps/assign-user-or-group-access-portal",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/enterprise-apps/assign-user-or-group-access-portal.md",
+      "lines": "388-388",
+      "url": "https://learn.microsoft.com/entra/identity/enterprise-apps/assign-user-or-group-access-portal",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/enterprise-apps/what-is-access-management.md",
+      "lines": "40-55",
+      "url": "https://learn.microsoft.com/entra/identity/enterprise-apps/what-is-access-management",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/enterprise-apps/application-properties.md",
+      "lines": "37-103",
+      "url": "https://learn.microsoft.com/entra/identity/enterprise-apps/application-properties",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/enterprise-apps/hide-application-from-user-portal.md",
+      "lines": "42-43",
+      "url": "https://learn.microsoft.com/entra/identity/enterprise-apps/hide-application-from-user-portal",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/enterprise-apps/manage-self-service-access.md",
+      "lines": "13-72",
+      "url": "https://learn.microsoft.com/entra/identity/enterprise-apps/manage-self-service-access",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Write Entra overview records, batch 4)"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

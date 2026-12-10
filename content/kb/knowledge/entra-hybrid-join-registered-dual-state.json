@@ -1,0 +1,27 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "entra-hybrid-join-registered-dual-state",
+  "kind": "behaviour",
+  "title": "A domain joined PC that was also Entra registered ends up in a dual state, which Windows cleans up per user at sign-in",
+  "services": ["entra", "intune"],
+  "claim": "If a domain joined Windows 10 or newer device is Entra registered and then hybrid joined, it can be in both states. From Windows 10 1803 (with KB4489894) the registered state is removed automatically, but only for a domain user and only after that user signs in, so with several users on one PC each user is cleaned up separately. Registered state on local accounts is not touched. On 1803 with Windows Hello for Business the user must set Hello up again after cleanup (fixed by KB4512509). Before 1803 you must remove the registered state by hand before enabling hybrid join. After an admin removes the registered state, Windows 10 unenrolls the device from Intune or other MDM if the enrolment came from the Entra registration through autoenrollment. The Entra device object is not removed at once if Intune manages it, and you can check removal with dsregcmd /status. To stop domain joined PCs registering at all, set the registry value BlockAADWorkplaceJoin to 1 (DWORD) under HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WorkplaceJoin.",
+  "caveat": "Stated by the docs, not tested. The page states these as behaviours of 1803 and newer, so modern builds should follow the cleanup path, but the doc has no recent test details. Do not change the registry value on a fleet without a pilot (our advice).",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/devices/hybrid-join-plan.md",
+      "lines": "74-85",
+      "url": "https://learn.microsoft.com/entra/identity/devices/hybrid-join-plan",
+      "changes": "reworded"
+    }
+  ],
+  "trust": { "label": "unverified" },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "related": ["knowledge/entra-hybrid-join-unsupported-and-imaging", "knowledge/entra-stale-device-cleanup-rules"],
+  "authors": [{ "kind": "agent", "ref": "offline drafting thread, session_01SuueLQfggZ3NJMzVDMe7vG" }],
+  "created": "2026-12-06",
+  "updated": "2026-12-06"
+}

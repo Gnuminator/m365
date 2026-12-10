@@ -1,0 +1,135 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-dsregcmd-status-and-primary-refresh-token-troubleshooting",
+  "kind": "overview",
+  "title": "Troubleshoot a Windows device with dsregcmd /status and the PRT",
+  "services": [
+    "entra"
+  ],
+  "claim": "Run dsregcmd /status on the Windows device to see its join state, device health, tenant and MDM details, the signed-in user's Windows Hello and PRT state, and join diagnostics. Join state comes from three flags (AzureAdJoined, EnterpriseJoined, DomainJoined). In the SSO State section, AzureAdPrt YES means the user has a Primary Refresh Token, which is valid 90 days and renewed every 4 hours while the device is in use. If AzureAdPrt is NO, read the Attempt Status error code in the same section. Run it as the affected user, and elevated to see pre-join diagnostics in SYSTEM context.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-09). The dsregcmd and PRT concept pages are dated 06/27/2025 and the PRT troubleshooting page 02/23/2026. Not tested on a device. Some fields were added in Windows 10 21H1 and Windows 11 21H2 and are history for current Windows 11. Not yet known: error code meanings, which this record does not cover (the PRT troubleshooting page has a long per-code section, lines 117 to 403).",
+  "overview": {
+    "docsDisagree": [
+      "None found in the pages read. Note, not a conflict: the page says the PRT diagnostics fields were added in Windows 10 21H1 (troubleshoot-device-dsregcmd.md line 181) and that OnPremTGT was named CloudTGT before Windows 11 23H2 (line 379), while the SSO State sample shows CloudTgt (line 237). [Inference] The sample is from an older build."
+    ],
+    "whatItIs": "dsregcmd /status prints the device registration state of a Windows device, in sections: Device State, Device Details, Tenant Details, User State, SSO State, then Diagnostics Data and NGC prerequisites check when relevant. Run it as a domain user account (troubleshoot-device-dsregcmd.md line 11). A PRT is an artifact that enables single sign-on across apps. Once issued it is valid for 90 days and continuously renewed while the user uses the device, with the Entra CloudAP plugin renewing it every 4 hours during Windows sign in (concept-primary-refresh-token.md lines 170 and 180). It is issued to Microsoft first party token brokers, and it carries device and user claims that Conditional Access evaluates (concept-primary-refresh-token.md lines 11 and 29-32).",
+    "whenToUse": [
+      "Find out the device's join state: AzureAdJoined YES, EnterpriseJoined NO, DomainJoined NO is Entra joined. YES, NO, YES is hybrid joined. NO, NO, YES is domain joined only (troubleshoot-device-dsregcmd.md lines 17-22).",
+      "A hybrid join that does not complete: the Diagnostics Data section shows the pre-join tests and error phase (pre-check, discover, auth, join) for a domain joined device that cannot hybrid join (troubleshoot-device-dsregcmd.md lines 247-274).",
+      "SSO or Conditional Access prompts that suggest a missing or stale PRT: check AzureAdPrt and AzureAdPrtUpdateTime (troubleshoot-device-dsregcmd.md lines 171-173; troubleshoot-primary-refresh-token.md lines 53-55).",
+      "Windows Hello for Business does not provision: the NGC prerequisites check lists why (troubleshoot-device-dsregcmd.md lines 357-374)."
+    ],
+    "alternatives": [
+      {
+        "name": "Entra admin center device page and sign-in logs",
+        "useWhen": "You do not have access to the device. The device page shows state, owner and compliance, but not client-side error codes. See the sign-in logs record."
+      },
+      {
+        "name": "Hybrid join troubleshooting guide",
+        "useWhen": "You already know the failure phase and error code and need causes and fixes. See the pages linked from the hybrid join record."
+      }
+    ],
+    "steps": [
+      "Sign in as the affected user and open a command prompt. Run dsregcmd /status. For a hybrid join problem, run from an elevated command prompt so the diagnostics run in SYSTEM context, closest to the real join (troubleshoot-device-dsregcmd.md line 254). For PRT problems, run it in the user's session (troubleshoot-primary-refresh-token.md lines 28-32).",
+      "Read Device State to confirm the join type, then Device Details. DeviceAuthStatus SUCCESS means the device is present and enabled in Entra ID. FAILED. Device is either disabled or deleted means what it says (troubleshoot-device-dsregcmd.md lines 56-59).",
+      "Read SSO State. If AzureAdPrt is NO, an error occurred acquiring the PRT. If AzureAdPrtUpdateTime is more than four hours old, something is likely preventing a refresh, and the page says to lock and unlock the device to force a refresh (troubleshoot-primary-refresh-token.md lines 53-55).",
+      "If AzureAdPrt is NO, read Attempt Status in the AcquirePrtDiagnostics block. That is the client error code, for example 0xc000006d, with Server Error Code and Description (troubleshoot-primary-refresh-token.md lines 66-75 and troubleshoot-device-dsregcmd.md lines 187-199).",
+      "Look the code up in the PRT troubleshooting page, and collect logs if needed (troubleshoot-primary-refresh-token.md lines 117 and 404)."
+    ],
+    "prerequisites": [
+      "Access to the Windows device and a user session. The command must run in the user's context to get valid User State and SSO State. An elevated prompt is needed for pre-join diagnostics in SYSTEM context and for the KeySignTest (troubleshoot-device-dsregcmd.md lines 133, 169, 254 and 342-343).",
+      "Network connectivity to Entra ID under the system context for DeviceAuthStatus (troubleshoot-device-dsregcmd.md line 59).",
+      "History: the PRT diagnostics fields were added in the Windows 10 May 2021 update, so any current Windows 11 build has them (troubleshoot-device-dsregcmd.md line 181)."
+    ],
+    "pitfalls": [
+      {
+        "text": "EnterpriseJoined is about an on-premises DRS join. A device cannot be both EnterpriseJoined and AzureAdJoined. A device with Workplace Join (Entra registered) shows that in the User State section, not in Device State (troubleshoot-device-dsregcmd.md lines 25 and 28).",
+        "record": "knowledge/entra-dsregcmd-join-state-from-three-flags"
+      },
+      {
+        "text": "Device Details and Tenant Details are only displayed for Entra joined or hybrid joined devices, not Entra registered ones (troubleshoot-device-dsregcmd.md lines 48 and 90)."
+      },
+      {
+        "text": "MDM URLs in Tenant Details being present does not prove the device is managed. They appear if the tenant has automatic MDM enrollment configured. Empty MDM URLs mean MDM was not configured or the user is not in scope (troubleshoot-device-dsregcmd.md lines 93-95).",
+        "record": "knowledge/entra-dsregcmd-mdm-urls-do-not-prove-management"
+      },
+      {
+        "text": "PRT diagnostics show only failures that happened after the last successful PRT update. On a shared device the diagnostics may belong to a different user's sign-in attempt (troubleshoot-device-dsregcmd.md lines 184-185).",
+        "record": "knowledge/entra-dsregcmd-prt-diagnostics-limits"
+      },
+      {
+        "text": "Conditional Access policies are not evaluated when a PRT is renewed (concept-primary-refresh-token.md line 215)."
+      },
+      {
+        "text": "AadRecoveryEnabled YES or a failed KeySignTest means the device keys are not usable and the next sign-in triggers a recovery flow that re-registers the device (troubleshoot-device-dsregcmd.md lines 340-341).",
+        "record": "knowledge/entra-dsregcmd-post-join-key-test-triggers-recovery"
+      },
+      {
+        "text": "Pre-join tests can fall back to sync join, unless the FallbackToSyncJoin registry value is set to 0. A directory error that says the device object is not found is expected for sync join until Entra Connect finishes its sync (troubleshoot-device-dsregcmd.md lines 261-272 and 307-329).",
+        "record": "knowledge/entra-dsregcmd-prejoin-tests-and-sync-join-fallback"
+      },
+      {
+        "text": "User State fields mean different things, so read the field name. NgcSet is YES if a Windows Hello key is set for the current logged-in user (troubleshoot-device-dsregcmd.md line 135; NgcKeyId is the ID of that key and CanReset says whether the user can reset it, lines 136-137). WamDefaultSet is YES if a Web Account Manager default WebAccount is created for the logged-in user, and it can show an error if the command is run from an elevated prompt (line 140). AzureAdPrt is the PRT state, in the SSO State section. DomainJoined is the on-premises Active Directory domain join flag in Device State, not a Windows Hello or PRT field. So 'which field shows a Windows Hello key is set' is NgcSet."
+      }
+    ],
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages; the PRT troubleshooting page was checked for the claims the record cites: four hour refresh, lock and unlock, Attempt Status error code; the script's 'no live match' sentences were punctuation differences, the text is on the live page; not a read of the whole page, the other two pages not re-read in full): no cited claim differed. Only cross-reference wording changed. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    }
+  },
+  "related": [
+    "knowledge/entra-dsregcmd-join-state-from-three-flags",
+    "knowledge/entra-dsregcmd-mdm-urls-do-not-prove-management",
+    "knowledge/entra-dsregcmd-prt-diagnostics-limits",
+    "knowledge/entra-dsregcmd-post-join-key-test-triggers-recovery",
+    "knowledge/entra-dsregcmd-prejoin-tests-and-sync-join-fallback",
+    "knowledge/entra-dsregcmd-device-auth-status-failed-means-disabled-or-deleted"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/devices/troubleshoot-device-dsregcmd.md",
+      "lines": "11-406",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-device-dsregcmd",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/devices/concept-primary-refresh-token.md",
+      "lines": "11-215",
+      "url": "https://learn.microsoft.com/entra/identity/devices/concept-primary-refresh-token",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/devices/troubleshoot-primary-refresh-token.md",
+      "lines": "24-404",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-primary-refresh-token",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-batch4-part1-2026-12-09",
+      "path": "plain-live-text-batch4-part1-2026-12-09.md",
+      "lines": "3958-4254",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-primary-refresh-token",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Write Entra overview records, batch 4)"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-10"
+}

@@ -1,0 +1,131 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-access-reviews-reviewer-actions-stop-apply-and-unapplied-results",
+  "kind": "overview",
+  "title": "Access reviews reviewer and admin actions: last decision wins, Don't know keeps access, Stop is per instance, apply states, results that cannot be applied",
+  "services": [
+    "entra"
+  ],
+  "claim": "A reviewer opens the review from the email link or from My Access, Access reviews. Reviewers can approve, deny or choose Don't know, which keeps the user's access and is recorded in the audit logs. A reviewer can change a decision until the review ends. A denied user is not removed straight away: the removal happens when the review period ends or when an administrator stops the review, and with several reviewers the last submitted decision is the one recorded. Accepting recommendations does not change decisions already made. In a multi-stage review a later stage reviewer overwrites the earlier stage, and the next stage only starts when the stage duration has passed, unless an admin uses Stop current stage. The Stop button works on one review instance, not on a recurring series, a stopped review cannot be restarted, and to end a series you edit its end date. Results can be applied automatically or manually, the status goes from Completed through Applying to Result applied, and results cannot be applied to synced on-premises AD groups, mail enabled groups, nested group members, group-assigned applications or dynamic groups.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-10; the perform and complete pages are dated 03/12/2026). Not tested in a tenant. The existing access reviews records cover create settings and recommendations, so this record only adds the reviewer and completion side. The names of the second recommendation differ between pages, see docsDisagree.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. Learn is not reachable from the cloud session, a live check on the owner's PC is needed before publishing."
+      }
+    },
+    "docsDisagree": [
+      "The perform page calls the second recommendation Peer outlier (perform-access-review.md lines 93 and 89-91), while the create page calls it User-to-Group Affiliation (create-access-review.md line 157). They look like the same feature [Inference]. The overview page links the User-to-Group affiliation name (access-reviews-overview.md line 62)."
+    ],
+    "whatItIs": "What reviewers and admins can do while a review runs and after it ends, and the cases where a denial does not remove access. Useful for questions that ask why access was not removed or when it is removed.",
+    "whenToUse": [
+      "A question asks when a denied user loses access: at the end of the review period or when an admin stops the review (perform-access-review.md line 84).",
+      "A question asks what happens with two reviewers who disagree: the last submitted response is recorded (perform-access-review.md line 85).",
+      "A question asks why results were not applied for a group: see the list of unsupported cases (complete-access-review.md lines 116-125)."
+    ],
+    "steps": [
+      "Reviewer: open the Start review link in the email or go to myaccess.microsoft.com, Access reviews, pick the review, select users, Approve, Deny or Don't know, add a reason if needed, Submit (perform-access-review.md lines 28-79).",
+      "Admin: ID Governance, Access Reviews, select the review, Overview shows the Current instance, Results shows Stop, Reset and Download (complete-access-review.md lines 37-47).",
+      "Apply: if Auto apply was off, open Review history under Series after the duration ends or the review was stopped, select the instance and Apply (complete-access-review.md lines 101-107)."
+    ],
+    "prerequisites": [
+      "To manage reviews of groups and applications: User Administrator or Identity Governance Administrator; Privileged Role Administrator for reviews of role-assignable groups; Security readers have read access; group owners can create and manage reviews of their own groups when that setting is turned on (preview) (complete-access-review.md lines 22-23; manage-access-review.md lines 24-28).",
+      "Licence: the complete page names Entra ID P2 or Entra ID Governance (complete-access-review.md line 21); the overview page adds that inactive users, user-to-group affiliation and multi-resource catalog reviews need ID Governance (access-reviews-overview.md line 62)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Review emails can be delayed up to 24 hours; add MSSecurity-noreply@microsoft.com to the safe senders (perform-access-review.md line 26)."
+      },
+      {
+        "text": "Don't know keeps the user's access, and comments are visible to other reviewers (perform-access-review.md line 73)."
+      },
+      {
+        "text": "A reviewer who finishes on day 1 of a 10 day review does not trigger changes early: access changes take effect only at the end of the review period or a manual stop (access-reviews-faqs.md lines 29-34)."
+      },
+      {
+        "text": "If reviewers miss the deadline, the admin configured default (no change, remove, approve or take recommendations) is applied to users not reviewed (access-reviews-faqs.md line 38)."
+      },
+      {
+        "text": "Stop is only for a review instance. To stop a recurring series, edit the series and set an earlier End date. A stopped review cannot be restarted. Delete removes the review (complete-access-review.md lines 59-65; access-reviews-faqs.md line 20)."
+      },
+      {
+        "text": "Stop current stage on a multi-stage review closes the active stage and starts the next one without waiting for the stage duration (perform-access-review.md line 119; complete-access-review.md line 77)."
+      },
+      {
+        "text": "Statuses after completion: Completed, then Applying, then Result applied. Denied users are normally removed in a few minutes (complete-access-review.md line 111). Applying has no effect on an on-premises sourced group; download the results and change the group on-premises (line 113)."
+      },
+      {
+        "text": "Results cannot be applied for: synced on-premises AD groups, mail enabled groups, users who are members through a nested group (membership of the nested group stays), applications that use group assignment, users not found, and dynamic groups (rules decide membership) (complete-access-review.md lines 116-125; access-reviews-faqs.md lines 45-49)."
+      },
+      {
+        "text": "Results: Download gives a UTF-8 CSV. The Graph decisions call has a default page size of 100 decision items (complete-access-review.md lines 87 and 97)."
+      },
+      {
+        "text": "B2B direct connect users and teams have no recommendations based on last sign-in, and denied ones lose access to all shared channels of the team (perform-access-review.md lines 130-132; complete-access-review.md line 135)."
+      },
+      {
+        "text": "A denied guest: either their membership of the resource is removed (default), or they are blocked from sign-in for 30 days then deleted from the tenant, during which an admin can restore them, and a Global Administrator can permanently delete a recently deleted user (complete-access-review.md lines 129-131)."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/perform-access-review.md",
+      "lines": "15-138",
+      "url": "https://learn.microsoft.com/entra/id-governance/perform-access-review",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/complete-access-review.md",
+      "lines": "19-135",
+      "url": "https://learn.microsoft.com/entra/id-governance/complete-access-review",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/manage-access-review.md",
+      "lines": "23-46",
+      "url": "https://learn.microsoft.com/entra/id-governance/manage-access-review",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/access-reviews-faqs.md",
+      "lines": "18-58",
+      "url": "https://learn.microsoft.com/entra/id-governance/access-reviews-faqs",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/create-access-review.md",
+      "lines": "155-158",
+      "url": "https://learn.microsoft.com/entra/id-governance/create-access-review",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/access-reviews-overview.md",
+      "lines": "57-63",
+      "url": "https://learn.microsoft.com/entra/id-governance/access-reviews-overview",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Cover SC-300 governance and monitoring fully)"
+    }
+  ],
+  "created": "2026-12-10",
+  "updated": "2026-12-10"
+}

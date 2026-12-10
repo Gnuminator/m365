@@ -1,0 +1,151 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-reset-or-re-register-a-users-mfa-methods",
+  "kind": "overview",
+  "title": "Reset or re-register a user's MFA methods (lost phone, new device)",
+  "services": [
+    "entra"
+  ],
+  "claim": "When a user loses a phone or cannot complete MFA, an admin works from the user's Authentication methods page in Entra ID > Users. Require re-register MFA deactivates the user's hardware OATH tokens and deletes their phone numbers, Microsoft Authenticator apps and software OATH tokens, so they are asked to set up a new MFA method at the next sign-in. Revoke sessions invalidates refresh tokens so every active session must reauthenticate. Reset password assigns a temporary password that must be changed at next sign-in. You can also add a method for the user (for example a phone number) or a Temporary Access Pass, and delete a user's app passwords. Users can manage their own methods in Security info. The page says nothing about passkeys or security keys being removed by Require re-register MFA. Per-user MFA states (Disabled, Enabled, Enforced) are a different switch and are not changed by Conditional Access.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-09; the user device settings page is dated 02/27/2025), not tested in a tenant. Not yet known: whether Require re-register MFA also removes passkeys, FIDO2 keys, Windows Hello for Business or a Temporary Access Pass (the page lists only phone numbers, Authenticator apps, software OATH tokens and deactivates hardware OATH tokens). Not yet known: which role is actually required, because two pages name different roles.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict unchanged; not a read of the whole page): no cited sentence differed from the live page. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Role for Require re-register MFA: the user device settings page says Authentication Administrators can do it and tells you to sign in as at least an Authentication Administrator (howto-mfa-userdevicesettings.yml lines 21, 94-97), while the combined registration troubleshooting page says to sign in as at least an Authentication Policy Administrator (howto-registration-mfa-sspr-combined-troubleshoot.md line 47). The pages do not say which is right. Not yet known."
+    ],
+    "whatItIs": "Admin actions on one user's authentication methods. Authentication Administrators can add authentication methods for a user including phone numbers used for MFA, reset a user's password, require the user to re-register for MFA, revoke sessions and delete a user's app passwords (howto-mfa-userdevicesettings.yml lines 21-27). Require re-register MFA deactivates hardware OATH tokens and deletes phone numbers, Authenticator apps and software OATH tokens for that user; if needed the user is asked to set up a new MFA method at the next sign-in (line 103). Revoke sessions invalidates refresh tokens and forces reauthentication across active sessions and applications (line 104). Methods no longer available after a re-register show in the user's list as non-usable (concept-authentication-methods-manage.md lines 46-50).",
+    "whenToUse": [
+      "A user lost or replaced a phone and can no longer approve MFA: Require re-register MFA, then give them a way to sign in and register, such as a Temporary Access Pass (howto-mfa-userdevicesettings.yml line 103; howto-authentication-temporary-access-pass.md line 16).",
+      "You suspect an account is compromised: [Advice, not in source] Revoke sessions and reset the password (the actions are described in howto-mfa-userdevicesettings.yml lines 102 and 104). The ID Protection page lists generating a temporary password, requiring a password change, dismissing risk, confirming compromise and unblocking as admin options (howto-identity-protection-remediate-unblock.md lines 107-113).",
+      "A user needs a phone method added on their behalf, for example for MFA (howto-mfa-userdevicesettings.yml lines 49-55). The page says not to use the public contact fields for MFA, users should populate authentication method numbers (line 45).",
+      "Not for: switching MFA on or off for a tenant that uses Conditional Access. Per-user MFA states are a separate mechanism. Conditional Access does not change a user's state, so users can look Disabled even when MFA is required (howto-mfa-userstates.md lines 19-25)."
+    ],
+    "alternatives": [
+      {
+        "name": "Temporary Access Pass",
+        "useWhen": "The user has no working method and needs to sign in once to register a new one. Covered in its own record (howto-authentication-temporary-access-pass.md line 16)."
+      },
+      {
+        "name": "User fixes it themselves in Security info",
+        "useWhen": "The user can still sign in. Users add or edit their own methods at Security info, for example to change a phone number (howto-mfa-userdevicesettings.yml lines 57-58)."
+      },
+      {
+        "name": "Add a method for the user",
+        "useWhen": "You only need to add a phone or email method. Email may be used for self-service password reset but not for authentication (howto-mfa-userdevicesettings.yml line 54)."
+      }
+    ],
+    "steps": [
+      "Sign in to the Entra admin center as at least Authentication Administrator, per the user device settings page. The troubleshooting page says at least Authentication Policy Administrator (see docsDisagree) (howto-mfa-userdevicesettings.yml line 97; howto-registration-mfa-sspr-combined-troubleshoot.md line 47).",
+      "Go to Entra ID > Users, choose the user, select Authentication methods (howto-mfa-userdevicesettings.yml lines 99-101).",
+      "At the top choose Require re-register MFA and confirm with OK (howto-mfa-userdevicesettings.yml line 103; howto-registration-mfa-sspr-combined-troubleshoot.md lines 48-50).",
+      "[Advice, not in source] If the account may be compromised, also choose Revoke sessions and, if needed, Reset password (the actions are described in howto-mfa-userdevicesettings.yml lines 102 and 104).",
+      "Give the user a way to sign in and register a new method, for example a Temporary Access Pass created from the same Authentication methods page (howto-authentication-temporary-access-pass.md lines 68-76).",
+      "Check the user's methods afterwards: usable methods are listed first, non-usable ones after (concept-authentication-methods-manage.md line 46)."
+    ],
+    "prerequisites": [
+      "Role: Authentication Administrator or Authentication Policy Administrator, depending on which page you follow (see docsDisagree).",
+      "Entra multifactor authentication is enabled by default (howto-mfa-userdevicesettings.yml line 35).",
+      "[Advice, not in source] Know the user's identity before you reset: the page does not describe how to verify the caller."
+    ],
+    "pitfalls": [
+      {
+        "text": "Require re-register MFA deletes phone numbers, Authenticator apps and software OATH tokens and deactivates hardware OATH tokens. If your MFA policy relies on those, the user can be locked out until they register again or use a Temporary Access Pass. [Advice, not in source] Check what other methods the user has before you press it (howto-mfa-userdevicesettings.yml line 103)."
+      },
+      {
+        "text": "Deleting app passwords stops the non-browser apps that used them until a new app password is created (howto-mfa-userdevicesettings.yml line 109)."
+      },
+      {
+        "text": "Do not enable or enforce per-user MFA if you use Conditional Access. A user enabled for per-user MFA does MFA each time they sign in unless an exception such as trusted IP applies. Enabled users move to Enforced after they register, and the page says not to move someone to Enforced manually unless they are already registered or interruption to legacy authentication is acceptable (howto-mfa-userstates.md lines 15, 19-25 and 73).",
+        "record": "knowledge/entra-auth-per-user-mfa-do-not-combine-with-conditional-access"
+      },
+      {
+        "text": "Per-user MFA states: Disabled is the default and affects nothing. Enabled users can still use their password for legacy authentication until they register. Enforced requires MFA at sign-in for browser and modern clients, and legacy apps require app passwords (howto-mfa-userstates.md lines 35-37).",
+        "record": "knowledge/entra-auth-per-user-mfa-states-enabled-vs-enforced-legacy-auth"
+      },
+      {
+        "text": "If per-user MFA is re-enabled on a user and they do not re-register, the state does not move from Enabled to Enforced in the MFA management screen. The admin must move the user directly to Enforced (howto-mfa-userstates.md line 42)."
+      },
+      {
+        "text": "For risk remediation, cloud and hybrid users can complete a secure password change only if they can perform MFA. For users that are not registered, this option is not available (howto-identity-protection-remediate-unblock.md line 89). Not yet known whether re-registering MFA clears the risk."
+      },
+      {
+        "text": "The user device settings page notes that the legacy experience in the Entra admin center retired on 30 September 2025 and that the modern experience manages modern methods such as Temporary Access Pass and passkeys. (howto-mfa-userdevicesettings.yml lines 30-31)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/entra-auth-per-user-mfa-do-not-combine-with-conditional-access",
+    "knowledge/entra-auth-per-user-mfa-states-enabled-vs-enforced-legacy-auth"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/howto-mfa-userdevicesettings.yml",
+      "lines": "19-109",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-mfa-userdevicesettings",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/howto-registration-mfa-sspr-combined-troubleshoot.md",
+      "lines": "45-50",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-registration-mfa-sspr-combined-troubleshoot",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/concept-authentication-methods-manage.md",
+      "lines": "46-50",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/concept-authentication-methods-manage",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/howto-mfa-userstates.md",
+      "lines": "15-73",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-mfa-userstates",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/howto-authentication-temporary-access-pass.md",
+      "lines": "16-16",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-authentication-temporary-access-pass",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/howto-authentication-temporary-access-pass.md",
+      "lines": "68-76",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-authentication-temporary-access-pass",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-protection/howto-identity-protection-remediate-unblock.md",
+      "lines": "89-113",
+      "url": "https://learn.microsoft.com/entra/id-protection/howto-identity-protection-remediate-unblock",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Write Entra overview records, batch 3)"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

@@ -1,0 +1,45 @@
+{
+  "schema": "audit/1",
+  "type": "audit",
+  "id": "second-audit-2026-12-09-c",
+  "batch": "Second audit of 217 older linked gotcha records plus the edited driver blocklist record (offline, nothing pushed)",
+  "auditor": {
+    "kind": "agent",
+    "ref": "audit session session_01SuueLM6L9vFz3KBYasuhW8"
+  },
+  "date": "2026-12-09",
+  "commit": "df767ab0f82a61563f9dcad4b7a883021c6ca3d7",
+  "sampleRule": "One record at a time under AUDIT-RULES-ADDENDUM.md, Check A and Check B with a whole-section and page-level note scan; real readAt per entry. Format lines (Caveat check label, Not yet known items preserved) were added to entries written without them; no verdict or finding was changed.",
+  "batchSize": 4,
+  "records": [
+    {
+      "record": "knowledge/ca-report-only-user-action-required-means-no-prompt",
+      "recordSha256": "d325764e623e30ee802b5cbdba289a214b21874720c31cfb88c8e742ad0f35f0",
+      "judgment": "ok",
+      "recommendedLabel": "unverified",
+      "reasoning": "Source: docs/identity/conditional-access/concept-conditional-access-report-only.md 21-27, 35-40, 88: line 22 says policies in report-only mode are evaluated at sign-in but not enforced; line 39 says Report-only: User action required means all conditions were satisfied but user action would be needed for the grant or session controls and the user isn't prompted, for example for MFA or terms of use; line 38 says Failure means not all required non-interactive controls were satisfied, for example a block control or a failing compliant-device check; line 40 says Not applied means not all conditions were satisfied, for example the user is excluded; lines 21 and 88 say items in the User Actions scope can't be evaluated this way; line 27 warns that report-only policies requiring a compliant device can prompt users on macOS, iOS and Android to select a device certificate, the prompts can repeat until compliant, and advises excluding those platforms from report-only compliance policies.\nStatus words re-read: not enforced, aren't prompted, would be required, Failure, Not applied, except User Actions, can prompt, exclude, all match.\nCaveat check: 4 limitation signals in source sections (User Actions scope, certificate prompt exception, user action meaning, evaluation not enforcement), all kept.\nNot yet known items preserved: none in record"
+    },
+    {
+      "record": "knowledge/ca-resilience-defaults-not-testable",
+      "recordSha256": "65b8b9c5269811962ac8519726b5635e5b53b4dac025a6ef351b6a13b505e6da",
+      "judgment": "ok",
+      "recommendedLabel": "unverified",
+      "reasoning": "Source: docs/identity/conditional-access/resilience-defaults.md 26-27, 61, 65-70, 74-92: line 70 says you can't conduct a dry run or simulate a policy with resilience defaults on or off, Microsoft Entra runs monthly Backup Authentication Service tests whose scope varies and not every tenant every month, and the sign-in log path Entra ID, Monitoring & health, Sign-in Logs with filter Token issuer type == Microsoft Entra Backup Auth shows tokens issued by the backup service; line 27 says defaults are on for all policies and Microsoft recommends keeping them on; line 61 says when disabled, access is denied during an outage if a condition can't be evaluated in real time; lines 65-66 warn that disabling for a group or role policy reduces resilience for all users in the tenant; line 82 says sign-ins within the policy scope are blocked during an outage; line 74 names the admin center, Graph and PowerShell routes and line 92 shows PATCH on the beta endpoint.\nStatus words re-read: can't, no dry run, monthly, not every tenant, recommends keeping enabled, denied, blocked, reduces resilience for all users, beta, all match.\nCaveat check: 5 limitation signals in source sections (no testing, partial monthly tests, cost of disabling, group or role warning, beta endpoint), all kept.\nNot yet known items preserved: none in record"
+    },
+    {
+      "record": "knowledge/entra-device-settings-roles-read-only-for-intune-admin",
+      "recordSha256": "31bf736f7eaef5c4510b72acb76d56abf3bd369ee3321c7c848942517f892839",
+      "judgment": "ok",
+      "recommendedLabel": "unverified",
+      "reasoning": "Source: docs/identity/devices/manage-device-identities.md 149-160: line 151 says devices need to be registered or joined to Entra ID to be managed in the admin center; lines 153-157 say you must be assigned one of Cloud Device Administrator (read and modify), Intune Administrator (read only) or Windows 365 Administrator (read only) to read or modify device settings; line 160 says if users see errors when registering or joining devices, ensure the register or join settings are configured appropriately for their supported OS platforms.\nStatus words re-read: must be assigned one of, read and modify, read only, registered or joined, ensure, all match.\nCaveat check: 2 limitation signals in source section (three roles listed, read-only roles), both kept; the page does not mention other roles such as Global Administrator and the caveat states that as not known.\nNot yet known items preserved: yes, whether Global Administrator can also change the settings"
+    },
+    {
+      "record": "knowledge/entra-rbac-emergency-access-sign-in-alert-rule",
+      "recordSha256": "edf4afd387bf7cd37c1892431e3bba61b3e78243764b1b9c0b5c10bbd2ebf02d",
+      "judgment": "ok",
+      "recommendedLabel": "unverified",
+      "reasoning": "Source: security-emergency-access.md lines 115-119, 151-175, 184-187, 196 and 232-240 read with context. Status words re-read: monitor sign-in and audit logs, Azure Monitor or Sentinel, sign-in logs sent to Azure Monitor first, custom log search on SigninLogs by UserId or UPN, extra or UserId clause per account (line 154), static threshold greater than 0, severity 0 Critical, post-mortem with planned drill, real emergency or misuse all match. Caveat check: section 113-241 read and the whole page grepped for NOTE, IMPORTANT, WARNING and limit words; only line 153 NOTE exists and is in the claim. The evaluation frequency is left to the reader (line 187) and the caveat says so. Azure Monitor only and the licensing assumption are labelled. No missing limit found.\nNot yet known items preserved: yes. The record's caveat keeps: Not yet known: how quickly alerts fire;"
+    }
+  ],
+  "note": "Verdicts: ok or needs-fix only. Records were not edited. Needs-fix findings are also in first-overview-pr/SECOND-AUDIT-NEEDS-FIX.md. Filtered for the third record PR: only entries for records in that PR, hash-matched, judgment ok."
+}

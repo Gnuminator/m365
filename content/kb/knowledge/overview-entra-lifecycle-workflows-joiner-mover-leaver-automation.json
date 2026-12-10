@@ -1,0 +1,202 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-lifecycle-workflows-joiner-mover-leaver-automation",
+  "kind": "overview",
+  "title": "Lifecycle workflows: automating joiner, mover and leaver tasks",
+  "services": [
+    "entra"
+  ],
+  "claim": "Lifecycle workflows (Entra ID Governance) run tasks automatically against users at the joiner, mover and leaver points, for example enabling an account on the hire date or disabling it on the leave date. A workflow is tasks plus an execution condition (who is in scope and what triggers it). You build one in the admin center from one of the built-in templates (the templates page lists 16 [Inference: counted from its headings]) or by cloning one, or from scratch only through Microsoft Graph. It needs an Entra ID Governance or Entra Suite licence. A new workflow from the admin center is enabled but not scheduled, so you can run it on demand for a small group first. Scheduled runs happen on a tenant schedule that defaults to three hours. The trigger says when a scheduled workflow runs. The supported scheduled triggers are Time based attribute, Attribute changes, Group membership change and Sign-in inactivity (a template can also be on-demand only). The Time based attribute trigger runs relative to a date attribute such as employeeHireDate, employeeLeaveDateTime or createdDateTime (or a DateTime directory extension attribute): an exact offset (Equal to), a range (Between) or up to a number of days (Within), before or after the date, with 0 to 365 days. For example, seven days before the hire date is Equal to, 7 days, Before. Dates are compared in UTC. Mover is the category for a user who moves between boundaries inside the organization and may need more or different access, for example someone who was in marketing and is now in sales, so a department or job change is the typical Mover case. The Mover templates are Employee job profile change (Attribute changes or Group membership change trigger), Employee group membership changes, and Real-time employee change (on demand only, with a custom task extension), plus a template for agent sponsorships when a sponsor changes roles. Typical Mover tasks are to email the manager about the move, remove access package assignments (scheduled removal defaulting to 15 days) and group or Teams memberships from the old role, and request or add access for the new role. The Microsoft tutorial for a department change uses the Employee job profile change template with the Attribute changes trigger and a scope rule on the department being Sales.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-09; pages dated 11/03/2026, 11/10/2026, 06/23/2026 and 03/12/2026), not tested in a tenant. The template list and counts (16 templates; workflow limit 100 on the frozen page but 50 on the live licensing page, unconfirmed) change often. Two templates are preview. Not yet known: your tenant's current schedule and limits. The Mover text added 2026-12-09 (SC-300 round 2 gaps) comes from the frozen copy only, including the tutorial page (dated 03/12/2026). Not covered here: individual task settings, custom task extensions with Logic Apps, and the on-premises update task (preview in the page). Update 2026-12-10 (thread Cover SC-300 governance and monitoring fully): added the offset range conflict (0 to 365 portal versus -180 to 180 API) to docsDisagree and a triggers summary pitfall, from the frozen copy only.",
+  "overview": {
+    "docsDisagree": [
+      "Workflow limit, unconfirmed: the frozen what-are-lifecycle-workflows page says up to 100 workflows (line 77), but the live licensing fundamentals page, read on 2026-12-09, says up to the total limit of 50 workflows under Lifecycle Workflows. The frozen governance-service-limits.md page (ms.date 12/10/2024, line 39) also says 100 workflows per tenant. The live governance service limits page (ms.date 2025-10-31, read 2026-12-10) also says 100 workflows per tenant, 25 tasks per workflow and 100 custom task extensions per tenant, so two live pages disagree (100 on service limits, 50 on the licensing page). The live what-are page was not captured, so it is Not yet known which number is current. Check the limits in your tenant before you plan around either.",
+      "Time based trigger offset range differs between pages. The admin center fields Days from event and Days to event take 0 through 365 days (lifecycle-workflow-execution-conditions.md lines 53-54). The service limits page says the offsetInDays range of triggerAndScopeBasedConditions executionConditions is 180 days, and that creating or updating a workflow through the API takes -180 to 180 days, negative meaning before the timeBasedAttribute (governance-service-limits.md lines 42 and 49). Read the portal fields and the API field as different views, with 0 through 365 in the portal and -180 to 180 in the API [Inference, unconfirmed]. For planning, keep API offsets inside -180 to 180 and portal offsets inside 0 to 365, and check in your tenant."
+    ],
+    "whatItIs": "Lifecycle workflows are identity governance capabilities for the three user lifecycle phases: Joiner, Mover and Leaver. A workflow consists of tasks and execution conditions. The execution condition says who is in scope and when the workflow triggers, for example sending a manager an email seven days before the employeeHireDate value (what-are-lifecycle-workflows.md lines 14-26). Automatic workflows are scoped through user and extended attributes (line 28).",
+    "whenToUse": [
+      "Joiner: onboarding on the hire date, such as the Onboard new hire employee template with tasks Add User To Group, Enable User Account and Send Welcome Email (lifecycle-workflow-templates.md lines 113-130).",
+      "Leaver: offboarding on the leave date, such as the Offboard an employee template with tasks Disable User Account, Remove user from all groups and Remove user from all Teams (lifecycle-workflow-templates.md lines 204-221).",
+      "Mover: a user changes department or job, such as marketing to sales. Use the Employee job profile change template with the Attribute changes trigger, scoped to the new department. Mover is defined as an individual moving between boundaries within an organization, which might require more access or authorization (what-are-lifecycle-workflows.md line 17; lifecycle-workflow-templates.md lines 258-274; tutorial-mover-custom-workflow-portal.md lines 13-16 and 61-63). The other Mover templates are Employee group membership changes (lines 242-256), Real-time employee change, which is on demand with no execution condition (lines 151-166), and the agent sponsor role change template, which the page says is available for tenants with the Microsoft Agent 365 licence (lines 331-343; the same licence note is on the sponsor leaves template, line 316).",
+      "Mover tasks in the job profile change template: send email to notify manager of user move, remove all access package assignments (scheduled removal defaulting to 15 days), remove user from selected groups, remove user from selected Teams, and request user access package assignment (lifecycle-workflow-templates.md line 272). In the tutorial the groups and Teams removals are swapped for Add user to groups (tutorial-mover-custom-workflow-portal.md lines 16-20 and 65). A new workflow still has the three hour tenant schedule, so a department change is processed on the next run (tutorial-mover-custom-workflow-portal.md line 73).",
+      "Audit trail: the page lists the Employee job profile change and Employee group membership changes templates and says workflow history and audit logs help with troubleshooting and compliance (what-are-lifecycle-workflows.md lines 47 and 66, lifecycle-workflow-templates.md lines 242 and 258).",
+      "Automating access package assignment and removal, and extending with Logic Apps for more complex cases (what-are-lifecycle-workflows.md lines 68-69)."
+    ],
+    "alternatives": [
+      {
+        "name": "Dynamic groups",
+        "useWhen": "You only need group membership to follow user attributes. The page says lifecycle workflows can also act relative to a date attribute (for example days before employeeHireDate) and can act on the group, which dynamic membership rules do not (what-are-lifecycle-workflows.md lines 61-65)."
+      },
+      {
+        "name": "Manual leaver steps",
+        "useWhen": "You have no governance licence or only occasional leavers. See the leaver offboarding record."
+      }
+    ],
+    "steps": [
+      "Check licence and role: Entra ID Governance or Entra Suite, and at least Lifecycle Workflows Administrator (create-lifecycle-workflow.md lines 25 and 35 and the licence include line 9).",
+      "Make sure the date attributes are populated. Automatic scheduling is based on employeeHireDate and employeeLeaveDateTime (how-to-lifecycle-workflow-sync-attributes.md line 13). The page advises a hire time at the start of the day and a leave time at the end of the day (line 79).",
+      "ID Governance > Lifecycle workflows > Create a workflow (or select a workflow and Clone). Choose a template (create-lifecycle-workflow.md lines 31-39 and 63-67).",
+      "Basics tab: unique display name, description and administrative scope. Configure scope tab: trigger type and Rule with Property, Operator and Value (create-lifecycle-workflow.md lines 73-81).",
+      "Review tasks: Add task, Enable, Disable or Remove tasks (line 95). On Review and create, leave the scheduling checkbox cleared to test first, then Create (line 103).",
+      "Run the workflow on demand for a small audience, then enable scheduling (create-lifecycle-workflow.md line 108; understanding-lifecycle-workflows.md lines 154-155)."
+    ],
+    "prerequisites": [
+      "Microsoft Entra ID Governance or Microsoft Entra Suite licence (frozen entra-entra-governance-license.md line 9; the live version of that include, checked by sentence on 2026-12-10, is now written for Account Discovery, so the live source for this line is the licensing fundamentals page read on 2026-12-09). With it you can have up to 100 custom task extensions (what-are-lifecycle-workflows.md line 80; live licensing fundamentals page agrees). The workflow limit is unconfirmed: the frozen page says 100 (line 77), the live licensing fundamentals page says 50 (checked 2026-12-09). Using the feature for member users needs the Governance subscription, except agent ID sponsor reassignment tasks, and guest users need guest billing (live licensing fundamentals page, Lifecycle Workflows section). History: before the live check on 2026-12-09 this record said up to 100 workflows.",
+      "Lifecycle Workflows Administrator at least (create-lifecycle-workflow.md line 35).",
+      "Hire and leave date attributes populated, for synced users through Entra Connect. The page says Entra Connect 2.0.3.0 or later has employeeHireDate and 2.1.19.0 or later has employeeLeaveDateTime in the default rule. Setting employeeLeaveDateTime by hand for cloud-only users needs special permissions (how-to-lifecycle-workflow-sync-attributes.md lines 27 and 147-148)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Time based attribute triggers use UTC dates and whole days, not a time of day. A matching day starts at 00:00 UTC and users in scope fall in at the first scheduled evaluation that day, so in some time zones the date begins on the previous local calendar day. The offset is 0 to 365 days, and to match the event date itself you choose Equal to, 0 days and On. The event date attribute must be set on each user before they need to match (lifecycle-workflow-execution-conditions.md lines 28-34, 43-46 and 52-59)."
+      },
+      {
+        "text": "Scope rule evaluation is case-sensitive (lifecycle-workflow-execution-conditions.md line 92). The time based trigger processes only users whose accounts also meet the scope rules (line 67)."
+      },
+      {
+        "text": "A workflow created in the admin center is enabled but its scheduling is off (isSchedulingEnabled false) unless you select the scheduling checkbox. Turning the workflow itself off (isEnabled false) stops scheduled and on-demand runs. For API creation set both values explicitly, because the admin center defaults do not apply to API requests (create-lifecycle-workflow.md lines 108 and 114)."
+      },
+      {
+        "text": "Scheduled runs are delayed by the tenant schedule, default 3 hours. Workflows do not run earlier than the attribute time, but can run later (how-to-lifecycle-workflow-sync-attributes.md line 80; understanding-lifecycle-workflows.md line 155)."
+      },
+      {
+        "text": "New workflows that use the updated Time based attribute trigger have no automatic three day catch-up window. The page advises a relative time range with Between or Within to allow for delayed user data updates (understanding-lifecycle-workflows.md line 160)."
+      },
+      {
+        "text": "A scheduled run that exceeds an execution limit puts the workflow in quarantine and it does not run again until an administrator approves it. Limits apply only to scheduled runs. On-demand runs bypass them (lifecycle-workflow-execution-limits.md lines 18, 22 and 94)."
+      },
+      {
+        "text": "Service limits for Lifecycle Workflows (governance-service-limits.md lines 35 to 46): at most 25 tasks per workflow, 100 workflows per tenant (see the docsDisagree about a live figure of 50), 100 custom task extensions per tenant, 5 administrative scopes per workflow, 10 users per on-demand selection, a workflow schedule interval of 1 to 24 hours, a custom task extension durationBeforeTimeout between 30 minutes and 3 hours, and an offsetInDays range of 180 days for the trigger and scope conditions. When you create or update a workflow through the API the offsetInDays range is -180 to 180 days: the negative value happens before the timeBasedAttribute and the positive value after it (line 49). These are service limits, separate from the quarantine execution limits described next."
+      },
+      {
+        "text": "Workflow-specific limits override tenant-wide limits, and if both a percentage and a user count are set, exceeding either quarantines the workflow (lifecycle-workflow-execution-limits.md lines 45 and 49)."
+      },
+      {
+        "text": "You cannot create a workflow from scratch in the admin center. Use a template or clone, or Microsoft Graph. The identity verification templates are preview, and their three tasks exist only in Graph beta, which is not supported for production use (create-lifecycle-workflow.md lines 21, 116 and 119)."
+      },
+      {
+        "text": "A custom task extension that calls a Logic App needs an Azure role on the Logic App as well as the Entra role.",
+        "record": "knowledge/entra-rbac-lifecycle-workflow-custom-extension-needs-azure-role"
+      },
+      {
+        "text": "Triggers in one place (lifecycle-workflow-execution-conditions.md lines 20-31 and 147-160): Time based attribute, Attribute changes (only detected for scheduled workflows), Group membership change (action Added to group or Removed from group, group based scope), Sign-in inactivity (days since the last sign-in, rule based scope, determined by lastSuccessfulSignInDateTime per lifecycle-workflow-inactive-users.md line 37) and On-demand only. The workflow and its schedule must both be enabled for scheduled triggers to be evaluated. Before processing, the engine checks again that the user still meets the execution conditions. History, cancel, reprocess, what-if, versioning and task prerequisites are in the separate lifecycle workflow records."
+      }
+    ],
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Update 2026-12-10: the live governance service limits page (plain-live-text-livecheck-fixes-2026-12-10-20261210T134915-7190.md lines 983 to 1050, live ms.date 2025-10-31) says 100 workflows per tenant, which disagrees with the licensing page figure of 50, so the workflow limit stays unconfirmed with both live figures noted. Re-run 2026-12-10 (sentence comparison of the governance licence include, no new plain text read): the include's live text (diff date 2026-07-29, an include has no published date) is now written for the Account Discovery feature (requires the Entra ID Governance add-on or Entra Suite) and links the guest licensing page, so it no longer states the Lifecycle Workflows licence by itself; the licence line in this record rests on the licensing fundamentals page read on 2026-12-09, not on that include. Earlier stamp: Partly done 2026-12-09 on the owner's PC (the live licensing fundamentals page was read for the Lifecycle Workflows licensing claims; not a read of the whole page, and the other cited pages were not re-read in full): licence wording changed (guest billing; Account Discovery, a different feature not used in this record, is not covered) and the workflow limit differs (50 live vs 100 frozen, unconfirmed). See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    }
+  },
+  "related": [
+    "knowledge/entra-rbac-lifecycle-workflow-custom-extension-needs-azure-role"
+  ],
+  "sources": [
+    {
+      "pin": "live-plain-livecheck-fixes-2026-12-10",
+      "path": "plain-live-text-livecheck-fixes-2026-12-10-20261210T134915-7190.md",
+      "lines": "983-1050",
+      "url": "https://learn.microsoft.com/entra/id-governance/governance-service-limits",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/what-are-lifecycle-workflows.md",
+      "lines": "12-87",
+      "url": "https://learn.microsoft.com/entra/id-governance/what-are-lifecycle-workflows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/create-lifecycle-workflow.md",
+      "lines": "14-124",
+      "url": "https://learn.microsoft.com/entra/id-governance/create-lifecycle-workflow",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/lifecycle-workflow-templates.md",
+      "lines": "14-351",
+      "url": "https://learn.microsoft.com/entra/id-governance/lifecycle-workflow-templates",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/lifecycle-workflow-execution-limits.md",
+      "lines": "14-122",
+      "url": "https://learn.microsoft.com/entra/id-governance/lifecycle-workflow-execution-limits",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/how-to-lifecycle-workflow-sync-attributes.md",
+      "lines": "13-148",
+      "url": "https://learn.microsoft.com/entra/id-governance/how-to-lifecycle-workflow-sync-attributes",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/understanding-lifecycle-workflows.md",
+      "lines": "102-160",
+      "url": "https://learn.microsoft.com/entra/id-governance/understanding-lifecycle-workflows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/lifecycle-workflow-execution-conditions.md",
+      "lines": "14-216",
+      "url": "https://learn.microsoft.com/entra/id-governance/lifecycle-workflow-execution-conditions",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/includes/entra-entra-governance-license.md",
+      "lines": "9-9",
+      "url": "https://learn.microsoft.com/entra/id-governance/licensing-fundamentals",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/tutorial-mover-custom-workflow-portal.md",
+      "lines": "13-90",
+      "url": "https://learn.microsoft.com/entra/id-governance/tutorial-mover-custom-workflow-portal",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/governance-service-limits.md",
+      "lines": "35-49",
+      "url": "https://learn.microsoft.com/entra/id-governance/governance-service-limits",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-batch4-part1-2026-12-09",
+      "path": "plain-live-text-batch4-part1-2026-12-09.md",
+      "lines": "4255-5016",
+      "url": "https://learn.microsoft.com/entra/id-governance/licensing-fundamentals",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/lifecycle-workflow-inactive-users.md",
+      "lines": "12-50",
+      "url": "https://learn.microsoft.com/entra/id-governance/lifecycle-workflow-inactive-users",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Write Entra overview records, batch 4)"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-10"
+}

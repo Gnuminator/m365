@@ -1,0 +1,102 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-recommendations-status-priority-daily-refresh-and-secure-score",
+  "kind": "overview",
+  "title": "Entra recommendations: status values, priority, daily refresh with 50 impacted resources in the portal, which are Identity Secure Score, which are preview",
+  "services": [
+    "entra"
+  ],
+  "claim": "Entra recommendations check the tenant daily against best practice and show each with a description, value, action plan and impacted resources. Status is Active, Completed, Dismissed or Postponed. Completed is set only by the system when all impacted resources are addressed, so you cannot mark it by hand, and it flips back to Active if the service finds an active resource later. Postponed can be up to a year. Priority is High (must do, severe risk or downtime), Medium (should do) or Low (might do). The admin center shows at most 50 impacted resources, and Graph returns the full list. Data refreshes every 24 hours with a one day lag, and rarely up to 72 hours. The overview table marks a set of recommendations with Identity Secure Score yes, but the Identity Secure Score page lists a shorter set (see docsDisagree), and a recommendation that is ignored does not count in the score. Many security recommendations are still preview, while generally available ones include Designate more than one Global Administrator, Require MFA for administrative roles and Enable policy to block legacy authentication. Completing a recommendation is the only action written to the audit log.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-10; recommendations overview dated 04/28/2026, how to use dated 08/22/2025, Identity Secure Score page 02/09/2026). Not tested in a tenant. The availability column (preview or generally available) changes often, so treat the table counts as a snapshot. Not yet known: the role list in the included roles file (the included recommendations roles file is not in the pages read).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. Learn is not reachable from the cloud session, a live check on the owner's PC is needed before publishing."
+      }
+    },
+    "docsDisagree": [
+      "The overview table (overview-recommendations.md lines 43-95) marks many recommendations Identity Secure Score = Yes that the Identity Secure Score page list (concept-identity-secure-score.md lines 32-54) does not name, for example the Insider Risk Conditional Access policy, Edit misconfigured Certificate Authority ACL, Disable Print spooler service on domain controllers, Ensure privileged accounts are not delegated, and Remove access rights on suspicious accounts with the Admin SDHolder permission. The score page also names Edit misconfigured agent certificate templates, a name the table does not have. Which list is complete is Not yet known."
+    ],
+    "whatItIs": "Recommendations are Entra's built in advice list. Identity Secure Score is the same list filtered to security items, with points. They differ from Defender's Secure Score recommendations, which are about the whole Microsoft 365 tenant.",
+    "whenToUse": [
+      "You want a list of tenant improvements ranked by priority: Entra ID, Overview, Recommendations (howto-use-recommendations.md lines 29-31).",
+      "You want a percentage score for identity security that you can track: Identity Secure Score (concept-identity-secure-score.md lines 14 and 64-65)."
+    ],
+    "steps": [
+      "Open a recommendation, follow the Action plan, then check that the status changes to Completed automatically, or use Mark as to Dismiss (with a reason), Postpone (a date within a year) or set back to Active (howto-use-recommendations.md lines 87-103).",
+      "For Identity Secure Score: Entra ID, Identity Secure Score, or Recommendations filtered by Security (concept-identity-secure-score.md lines 64-65)."
+    ],
+    "prerequisites": [
+      "Reports Reader at least to view recommendations (howto-use-recommendations.md line 29). For Identity Secure Score: Service Support Administrator to view improvement actions, SharePoint Administrator to update their status, Global Reader to open the dashboard (concept-identity-secure-score.md lines 22-23 and 64).",
+      "Some recommendations need a paid licence; Identity Secure Score is available to free and paid customers (concept-identity-secure-score.md lines 20-21)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Status: a recommendation cannot be marked Completed by hand; the system does it when all impacted resources are addressed. Dismissed needs a reason. Postponed returns to Active on the date, at most a year ahead (howto-use-recommendations.md lines 41-47 and 95-102)."
+      },
+      {
+        "text": "Priority: High means must do (severe security implications or potential downtime), Medium should do, Low might do (howto-use-recommendations.md lines 49-54)."
+      },
+      {
+        "text": "The admin center lists at most 50 impacted resources; use GET /directory/recommendations/{recommendationId}/impactedResources for all (howto-use-recommendations.md line 78)."
+      },
+      {
+        "text": "Data refreshes every 24 hours with a one day lag, rarely up to 72 hours (howto-use-recommendations.md line 35). Entra analyses the tenant daily (overview-recommendations.md line 26)."
+      },
+      {
+        "text": "Identity Secure Score recalculates every 24 hours. Scoring is binary for some actions and proportional for others (for example MFA coverage), and [Not Scored] actions give no credit. An ignored recommendation does not count. Third party status Resolved through third party or alternate mitigation earns the points, Risk accepted earns none and hides the action (concept-identity-secure-score.md lines 58-76 and 82-88). Microsoft Defender XDR shows the full Microsoft secure score and its history, and the Identity Secure Score is the Identity category of five (Identity, Data, Devices, Infrastructure, Apps) (lines 92 and 106-116)."
+      },
+      {
+        "text": "Examples in the overview table: Generally available and counted in Identity Secure Score: Designate more than one Global Administrator, Do not allow users to grant consent to unreliable applications, Do not expire passwords, Enable password hash sync if hybrid, Enable policy to block legacy authentication, Enable self-service password reset, Ensure all users can complete MFA, Protect all users with a sign-in risk policy and a user risk policy, Require MFA for administrative roles, Use least privileged administrative roles, and Protect your tenant with Insider Risk Conditional Access policy (overview-recommendations.md lines 43-95). Generally available but not scored: Convert per-user MFA to Conditional Access MFA, Migrate applications from AD FS, Migrate from MFA server, Minimize MFA prompts from known devices."
+      },
+      {
+        "text": "Preview examples: Remove unused applications, Remove unused credentials, Renew expiring application and service principal credentials, Migrate to Microsoft Authenticator, Review inactive users with Access Reviews and the Microsoft LAPS recommendation (overview-recommendations.md lines 68, 74, 81-84 and 89)."
+      },
+      {
+        "text": "Email notifications (preview) are sent when a new recommendation is generated to the target roles in the table, and if you use PIM the recipient must be elevated to the role to get the email (overview-recommendations.md lines 113-117)."
+      },
+      {
+        "text": "Completing a recommendation is the only action collected in the audit log, under the service Microsoft Entra recommendations (howto-use-recommendations.md line 103)."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/monitoring-health/overview-recommendations.md",
+      "lines": "10-117",
+      "url": "https://learn.microsoft.com/entra/identity/monitoring-health/overview-recommendations",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/monitoring-health/howto-use-recommendations.md",
+      "lines": "11-156",
+      "url": "https://learn.microsoft.com/entra/identity/monitoring-health/howto-use-recommendations",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/monitoring-health/concept-identity-secure-score.md",
+      "lines": "9-116",
+      "url": "https://learn.microsoft.com/entra/identity/monitoring-health/concept-identity-secure-score",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Cover SC-300 governance and monitoring fully)"
+    }
+  ],
+  "created": "2026-12-10",
+  "updated": "2026-12-10"
+}

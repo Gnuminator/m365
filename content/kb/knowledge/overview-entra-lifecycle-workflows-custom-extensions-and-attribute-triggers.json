@@ -1,0 +1,125 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-lifecycle-workflows-custom-extensions-and-attribute-triggers",
+  "kind": "overview",
+  "title": "Lifecycle workflows: custom task extensions with Logic Apps (launch and continue, launch and wait) and custom attribute triggers (up to 4 hours delay)",
+  "services": [
+    "entra"
+  ],
+  "claim": "A custom task extension lets a lifecycle workflow call an Azure Logic App (consumption based). It has two deployment scenarios: Launch and continue, where the next task runs at once and the task succeeds if the Logic App starts, and Launch and wait, where the workflow waits for a response for a duration you set, and the task fails if none arrives. The wait duration for durationBeforeTimeout is between 30 minutes and 3 hours. To link a Logic App you need Logic App Contributor, Contributor or Owner on it or a higher scope, and Logic App Operator is not enough. Response authorization is system assigned managed identity (default), no authorization, or an existing application. Custom attribute triggers use Attribute changes with custom security attributes, directory extension attributes, on-premises extension attributes 1 to 15 or EmployeeOrgData attributes. Attribute changes are only detected for scheduled workflows, and a custom attribute change can take up to 4 hours to reach Lifecycle workflows, after which the workflow runs at the next scheduled run.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-10; extensibility page dated 03/12/2026, custom triggers and FAQ pages). Not tested in a tenant. A link text in lifecycle-workflow-execution-conditions.md line 104 calls the custom attribute trigger page Preview, so read it as preview [Inference]. Not covered here: the full Logic App authorization policy JSON on the configure Logic App page.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. Learn is not reachable from the cloud session, a live check on the owner's PC is needed before publishing."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read."
+    ],
+    "whatItIs": "Two ways to go beyond the built-in templates. A custom task extension calls out to an external system through an Azure Logic App during a workflow, for example to create an account in a system Entra cannot reach. A custom attribute trigger starts a workflow when a custom attribute changes, instead of only the built-in attributes such as department.",
+    "whenToUse": [
+      "You need a step the built-in tasks do not offer: use the Run a custom task extension task with a Logic App. The FAQ says you cannot create new task types, so a Logic App is the way (workflows-faqs.md lines 38-40).",
+      "A workflow must start when a custom security attribute, directory extension, on-premises extension attribute (1 to 15) or EmployeeOrgData attribute changes (workflow-custom-triggers.md lines 12-20).",
+      "The response can come from a third party system that the Logic App only fronts (lifecycle-workflow-extensibility.md line 45)."
+    ],
+    "steps": [
+      "Create a consumption based Logic App, configure it to be compatible with Lifecycle workflows, build the business logic, create the customTaskExtension that references it, then add the Run a custom task extension task to a workflow (lifecycle-workflow-extensibility.md lines 62-70). Creating the extension in the admin center automates most of this (line 64).",
+      "For a custom attribute trigger: pick a template, enter basics, under Trigger type choose Attribute changes, choose the attribute, finish and save. The workflow and its schedule must both be enabled (workflow-custom-triggers.md lines 28-60)."
+    ],
+    "prerequisites": [
+      "For a Logic App: an Azure subscription, a resource group, and permission to create or access a consumption based Logic App. One of Logic App Contributor, Contributor or Owner on the Logic App or a higher scope. Logic App Operator is not sufficient (lifecycle-workflow-extensibility.md lines 19-32).",
+      "Service limits: 100 custom task extensions per tenant, and durationBeforeTimeout for a custom task extension from 30 minutes to 3 hours (governance-service-limits.md lines 41 and 45).",
+      "Custom security attributes in a trigger need active attributes in the tenant and the Attribute Assignment Administrator or Attribute Assignment Reader role to be visible (workflows-faqs.md lines 42-44)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Launch and continue: the Logic App is started and the next task continues at once; success means the Logic App started. Launch and wait: the next task waits for the response, and no response within the duration you set means the task failed (lifecycle-workflow-extensibility.md lines 40-41)."
+      },
+      {
+        "text": "Response authorization choices (lifecycle-workflow-extensibility.md lines 52-58): System assigned managed identity (default), No authorization (you must assign the LifecycleWorkflows.ReadWrite.All permission or the Lifecycle Workflows Administrator role separately, and the page says this is not recommended for an application because it breaks least privilege), and Existing application (a regular application, or a system or user assigned managed identity)."
+      },
+      {
+        "text": "A custom task extension that calls a Logic App needs an Azure role on the Logic App, not only an Entra role (see the existing lifecycle workflows record and the RBAC gotcha it links)."
+      },
+      {
+        "text": "Attribute changes are only detected for scheduled workflows (workflow-custom-triggers.md line 45), and the workflow and its schedule must both be enabled (line 64)."
+      },
+      {
+        "text": "Timing: custom attributes can take up to 4 hours to be updated by the underlying service, then Lifecycle workflows picks the change up within seconds, and the workflow runs in the next target run (workflow-custom-triggers.md lines 64-66). The FAQ says 4 hours is the expected upper limit, not a fixed time (workflows-faqs.md lines 66-69). The page example: department change at 12:10 is processed at the 1 pm run, but a custom security attribute change at 12:10 reaches the service at 3:55 pm, is detected at 4:00 pm (too late for the 4 pm run) and is processed in the 5 pm run (workflow-custom-triggers.md lines 70-90)."
+      },
+      {
+        "text": "Custom security attribute rule evaluation is case sensitive, so the value must match exactly (workflows-faqs.md lines 50-52). If a user has a multi valued attribute and one value matches the rule, the user is in scope (lines 54-56)."
+      },
+      {
+        "text": "A red x with 'This rule contains invalid properties' means the custom security attribute is no longer active, so the rule is invalid and the workflow will not be processed until you remove the expression (workflows-faqs.md lines 46-48)."
+      },
+      {
+        "text": "Several workflows using the same custom attribute trigger are processed at the same time when the change is processed (workflows-faqs.md lines 71-73)."
+      },
+      {
+        "text": "To use employeeHireDate with HR provisioning apps such as Workday you must map the attribute in provisioning (workflows-faqs.md lines 26-32). Some tasks update attributes without sharing which, and TAP writes to temporaryAccessPassAuthenticationMethod (lines 34-36)."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/lifecycle-workflow-extensibility.md",
+      "lines": "12-78",
+      "url": "https://learn.microsoft.com/entra/id-governance/lifecycle-workflow-extensibility",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/workflow-custom-triggers.md",
+      "lines": "12-97",
+      "url": "https://learn.microsoft.com/entra/id-governance/workflow-custom-triggers",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/workflows-faqs.md",
+      "lines": "12-77",
+      "url": "https://learn.microsoft.com/entra/id-governance/workflows-faqs",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/lifecycle-workflow-tasks.md",
+      "lines": "810-854",
+      "url": "https://learn.microsoft.com/entra/id-governance/lifecycle-workflow-tasks",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/governance-service-limits.md",
+      "lines": "35-49",
+      "url": "https://learn.microsoft.com/entra/id-governance/governance-service-limits",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/lifecycle-workflow-execution-conditions.md",
+      "lines": "104",
+      "url": "https://learn.microsoft.com/entra/id-governance/lifecycle-workflow-execution-conditions",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Cover SC-300 governance and monitoring fully)"
+    }
+  ],
+  "created": "2026-12-10",
+  "updated": "2026-12-10"
+}

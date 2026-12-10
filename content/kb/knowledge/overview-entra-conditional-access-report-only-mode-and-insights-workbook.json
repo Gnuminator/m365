@@ -1,0 +1,150 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-conditional-access-report-only-mode-and-insights-workbook",
+  "kind": "overview",
+  "title": "Conditional Access report-only mode and the insights workbook: test before you enforce",
+  "services": [
+    "entra"
+  ],
+  "claim": "Report-only is a policy state where Conditional Access evaluates a policy at sign-in and writes the result to the sign-in log, but does not enforce it: nobody is blocked and nobody is prompted. It works for most policies, but not for policies that target User actions, such as registering security information. You read the results in the sign-in log (Conditional Access and Report-only tabs), in the Policy impact view (Security Reader or higher, preview) and in the Conditional Access insights and reporting workbook, which needs a Log Analytics workspace that receives the sign-in logs. Beware: a result of 'User action required' means a prompt would have happened, so it does not tell you whether the user would have passed, and moving an enforced policy from On to Report-only turns its enforcement off.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-09), not tested in a tenant. The Policy impact view is labelled preview on the page. Not yet known: whether the 90-day time range of the workbook also depends on your Log Analytics retention, which other policy types cannot be tested in report-only mode, and whether the live pages have changed since the pin date.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict unchanged; not a read of the whole page): every cited sentence was found on the live page and the ms.date of the cited pages is unchanged. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Workbook requirement: the planning guide says you need an Azure Monitor subscription and must stream sign-in logs to a Log Analytics workspace (plan-conditional-access.md lines 180-182), while the workbook page lists a Log Analytics workspace and Entra ID P1 and does not mention an Azure Monitor subscription (howto-conditional-access-insights-reporting.md lines 17-24). These are probably the same requirement worded differently, but the pages do not say so.",
+      "Report-only limits: the concept page says report-only works for most policies except User Actions and mentions that some limitations apply, without listing them (concept-conditional-access-report-only.md lines 21 and 88). The full list is Not yet known."
+    ],
+    "whatItIs": "Report-only mode is a policy state that lets administrators test most Conditional Access policies before enabling them. During sign-in the system evaluates report-only policies but does not enforce them, and the results are logged in the Conditional Access and Report-only tabs of the sign-in log details (concept-conditional-access-report-only.md lines 19-23). The insights and reporting workbook lets you see the impact of individual policies or a subset over time (howto-conditional-access-insights-reporting.md lines 13-15).",
+    "whenToUse": [
+      "Before you turn on any new Conditional Access policy, and before you change an enforced policy (concept-conditional-access-report-only.md lines 79-83).",
+      "To see which users or sign-ins would be blocked or asked for MFA, per condition such as device platform, client app, location, app and sign-in risk (howto-conditional-access-insights-reporting.md lines 71-75).",
+      "Not for: policies that target the Register security information user action. [Inference] Report-only cannot test them (concept-conditional-access-report-only.md line 21).",
+      "Not for: proving a policy is safe by itself. The docs say a simulation is a good idea of the effect but does not replace a real test in a properly configured environment (plan-conditional-access.md line 285)."
+    ],
+    "alternatives": [
+      {
+        "name": "What If tool",
+        "useWhen": "You want to simulate one user and one scenario instead of reading real sign-ins (see the What If record)."
+      },
+      {
+        "name": "Policy impact view",
+        "useWhen": "You want a quick snapshot of potential or existing impact on interactive sign-ins over 24 hours, 7 days or 1 month, with at least Security Reader. No Log Analytics needed on the page (concept-conditional-access-report-only.md lines 54-56). Labelled preview."
+      }
+    ],
+    "steps": [
+      "Set the policy to Report-only: Entra ID > Conditional Access > Policies > select or create a policy > Enable policy: Report-only > Save, as at least Conditional Access Administrator (howto-conditional-access-insights-reporting.md lines 117-123).",
+      "Wait for real sign-ins, then open a sign-in in the sign-in log and look at the Report-only tab for each policy result (concept-conditional-access-report-only.md lines 66-70).",
+      "For the aggregate view, open Entra ID > Conditional Access > Insights and reporting. Choose the policies (Enabled and Report-only are listed separately), a time range from 4 hours to 90 days, a user, an app and whether to count users or sign-ins (howto-conditional-access-insights-reporting.md lines 36-53).",
+      "Read the Impact summary and the breakdown per condition. Compare the report-only policy with enforced policies side by side (howto-conditional-access-insights-reporting.md lines 55-75; concept-conditional-access-report-only.md line 82).",
+      "When you are satisfied, move Enable policy from Report-only to On (includes/conditional-access-report-only-mode.md).",
+      "Before changing an existing enforced policy, make a copy in report-only mode with your changes, compare the results, then update the enforced policy and remove the copy (concept-conditional-access-report-only.md line 83)."
+    ],
+    "prerequisites": [
+      "Licence: Entra ID P1 for Conditional Access and for the workbook (howto-conditional-access-insights-reporting.md line 22).",
+      "A Log Analytics workspace that receives Entra sign-in logs, and access to it (howto-conditional-access-insights-reporting.md lines 21-30).",
+      "Roles: at least Security Reader and a Log Analytics workspace Contributor role for the workbook. At least Conditional Access Administrator to change the policy state (howto-conditional-access-insights-reporting.md lines 24 and 119).",
+      "To download sign-in logs with report-only results, choose JSON format (howto-conditional-access-insights-reporting.md lines 83-84)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Report-only cannot test policies that target User actions, for example registering security information (concept-conditional-access-report-only.md lines 21 and 88).",
+        "record": "knowledge/ca-report-only-excludes-user-actions"
+      },
+      {
+        "text": "Report-only: User action required means the conditions matched and a prompt (MFA, terms of use) would have been needed, but nobody was prompted. It does not say the user would have passed. Report-only: Failure means a requirement such as a block or a compliance check was not met (concept-conditional-access-report-only.md lines 35-40).",
+        "record": "knowledge/ca-report-only-user-action-required-means-no-prompt"
+      },
+      {
+        "text": "A report-only policy that requires a compliant device can still make users on macOS, iOS and Android pick a device certificate, repeatedly, until the device is compliant. The page says to exclude those platforms from report-only policies that check device compliance. [Inference] That means you learn nothing about those platforms from the trial (concept-conditional-access-report-only.md lines 26-27).",
+        "record": "knowledge/ca-report-only-compliant-device-prompts-on-mobile"
+      },
+      {
+        "text": "Changing an enforced policy from On to Report-only disables its enforcement. Use a copy for tests rather than switching the original (howto-conditional-access-insights-reporting.md lines 125-126; concept-conditional-access-report-only.md line 83).",
+        "record": "knowledge/ca-switching-policy-from-on-to-report-only-stops-enforcement"
+      },
+      {
+        "text": "The workbook needs a Log Analytics workspace with Entra sign-in logs, the roles above, and shows only data from after the logs were integrated even if you pick a longer range (howto-conditional-access-insights-reporting.md lines 17-37 and 47).",
+        "record": "knowledge/ca-insights-workbook-prerequisites-and-data-window"
+      },
+      {
+        "text": "How the Impact summary counts: Failure needs at least one failing policy, Success needs the combined result to be success, User action required is the combined report-only result needing an interactive control, and with the users data view one user can be in both Success and Failure (howto-conditional-access-insights-reporting.md lines 53-69).",
+        "record": "knowledge/ca-insights-workbook-summary-definitions-and-user-action-required"
+      },
+      {
+        "text": "A speed-up transformation on SignInLogs only affects new logs, hides any policy results you exclude, and also affects other workbooks that read that table. [Inference] Dropping report-only results would hide them from your readiness review (howto-conditional-access-insights-reporting.md lines 86-113).",
+        "record": "knowledge/ca-insights-workbook-transformation-hides-results-and-other-workbooks"
+      },
+      {
+        "text": "Workbook problems usually come from permissions, extra workspaces attached to the workbook, an empty policy list right after setup, or too long a time range. Try a 4 hour range and keep one workspace (howto-conditional-access-insights-reporting.md lines 128-157).",
+        "record": "knowledge/ca-insights-workbook-troubleshooting-workspaces-and-empty-policy-list"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/ca-report-only-excludes-user-actions",
+    "knowledge/ca-report-only-user-action-required-means-no-prompt",
+    "knowledge/ca-report-only-compliant-device-prompts-on-mobile",
+    "knowledge/ca-switching-policy-from-on-to-report-only-stops-enforcement",
+    "knowledge/ca-insights-workbook-prerequisites-and-data-window",
+    "knowledge/ca-insights-workbook-summary-definitions-and-user-action-required",
+    "knowledge/ca-insights-workbook-transformation-hides-results-and-other-workbooks",
+    "knowledge/ca-insights-workbook-troubleshooting-workspaces-and-empty-policy-list"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/concept-conditional-access-report-only.md",
+      "lines": "15-88",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-conditional-access-report-only",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/howto-conditional-access-insights-reporting.md",
+      "lines": "13-157",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/howto-conditional-access-insights-reporting",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/plan-conditional-access.md",
+      "lines": "178-182",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/plan-conditional-access",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/plan-conditional-access.md",
+      "lines": "283-287",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/plan-conditional-access",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/includes/conditional-access-report-only-mode.md",
+      "lines": "9-9",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/plan-conditional-access",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Write Entra overview records, batch 2)"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

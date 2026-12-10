@@ -1,0 +1,163 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-authentication-strengths-and-phishing-resistant-mfa",
+  "kind": "overview",
+  "title": "Authentication strengths and phishing-resistant MFA: what to require and how to roll it out",
+  "services": [
+    "entra"
+  ],
+  "claim": "An authentication strength is a Conditional Access grant control that says which combinations of sign-in methods satisfy a policy. There are three built-in strengths: Multifactor authentication (the same set as the old Require MFA control), Passwordless MFA, and Phishing-resistant MFA (Windows Hello for Business or platform credential, FIDO2 security key, and multifactor certificate-based authentication). You can also create up to 15 custom strengths. A strength is checked after the first sign-in, so users can still type a password but must then prove themselves with an allowed method. The safe rollout is: pick user groups, check device readiness, register credentials, create the policy in Report-only mode early, then enforce per device platform and keep break-glass accounts out of it. If users cannot register an allowed method at sign-in, they are blocked, so passkeys and Windows Hello for Business need to be registered before you require them.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-09; the strengths concept page is dated 03/04/2025 and the deployment guide 3/26/2026), not tested in a tenant. Microsoft updates the built-in strengths when new methods arrive, so the combinations can change. Not yet known: how those changes are announced, and whether the Phishing-Resistant Passwordless workbook (Preview on the page) is still preview.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (retrieved 2026-12-03); strengths concept page 03/04/2025, how it works and advanced options read from the same commit, deployment guide 3/26/2026",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict unchanged; not a read of the whole page): every cited sentence was found on the live page and the ms.date of the cited pages is unchanged. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Role for custom strengths: the concept page says Conditional Access administrators can create them (concept-authentication-strengths.md line 81), while the how-to says at least Security Administrator (concept-authentication-strength-advanced-options.md line 20). The pages do not say the same thing.",
+      "Otherwise none found that change a decision in the pages read. One wording difference: the strengths page lists Windows Hello for Business or platform credential as one combination, while the deployment guide talks about Windows Hello for Business, macOS platform credential and passkeys as separate readiness items by operating system (concept-authentication-strengths.md line 58; how-to-deploy-phishing-resistant-passwordless-authentication.md lines 33-41). These describe the same methods at different levels of detail."
+    ],
+    "whatItIs": "A Conditional Access control that specifies which combinations of authentication methods users can use to access a resource. Users can satisfy it with any of the allowed combinations. It builds on the authentication methods policy, which scopes which methods users can use at all (concept-authentication-strengths.md lines 11-15).",
+    "whenToUse": [
+      "Require phishing-resistant methods only for sensitive resources, such as admin roles or a sensitive app, while leaving a weaker MFA combination for other resources (concept-authentication-strengths.md lines 13 and 25).",
+      "Require a specific method when a user takes a sensitive action (with authentication context), when they are outside the corporate network, when they are at high risk, or when they are a guest in your tenant (concept-authentication-strengths.md lines 25-29).",
+      "Allow Temporary Access Pass only for registration: use a strength targeted at the Register security information user action (concept-authentication-strength-how-it-works.md lines 46-53).",
+      "Not for: restricting the first sign-in. The strength is checked after initial authentication (concept-authentication-strengths.md lines 85-87)."
+    ],
+    "alternatives": [
+      {
+        "name": "Require multifactor authentication grant control",
+        "useWhen": "Plain MFA is enough. It is equivalent to the built-in Multifactor authentication strength, so you cannot use both in one policy (concept-authentication-strengths.md line 89)."
+      },
+      {
+        "name": "Authentication methods policy",
+        "useWhen": "You want to decide which methods users may use anywhere in the tenant. The strength adds a further restriction for specific scenarios (concept-authentication-strengths.md lines 105-113)."
+      }
+    ],
+    "steps": [
+      "Decide the user personas, for example admins and highly regulated users and non-admins, and put each in an Entra group. Start with one persona (how-to-deploy-phishing-resistant-passwordless-authentication.md lines 16-29).",
+      "Check device readiness. The guide lists Windows 10 22H2, Windows 11 22H2, macOS 13, iOS 17 and Android 14 as minimum versions. Older systems may need FIDO2 security keys (how-to-deploy-phishing-resistant-passwordless-authentication.md lines 31-45).",
+      "Enable the methods in the authentication methods policy for a pilot group, and measure registration with the Authentication Methods Activity report (how-to-deploy-phishing-resistant-passwordless-authentication.md lines 161-170).",
+      "Create a Conditional Access policy in Report-only mode: all users except break-glass accounts, all resources, grant Require authentication strength, Phishing-resistant MFA. Create it as early as possible so sign-in logs show who would have been blocked (how-to-deploy-phishing-resistant-passwordless-authentication.md lines 221-235).",
+      "Use the report or workbook to find user and device pairs that are ready, and add them to per-platform groups (Windows, macOS, iOS, Android, other) (how-to-deploy-phishing-resistant-passwordless-authentication.md lines 236-245 and 358-372).",
+      "Enforce with one policy per platform group, each requiring the Phishing-resistant MFA strength. When most users are in groups, you can switch the report-only policy to On for everyone and remove the per-platform policies (how-to-deploy-phishing-resistant-passwordless-authentication.md lines 360-372 and 245).",
+      "For a custom strength: Entra admin center > Authentication methods > Authentication strengths > New authentication strength (concept-authentication-strength-advanced-options.md lines 12 and 36-38)."
+    ],
+    "prerequisites": [
+      "Licence: Conditional Access needs Entra ID P1 (concept-authentication-strengths.md line 19).",
+      "Roles: to create a custom strength, at least Security Administrator (concept-authentication-strength-advanced-options.md line 20). Not yet known from the cited pages: the role needed to create the Conditional Access policy itself (see the Conditional Access building blocks record).",
+      "Users must be able to register the method. They register only one method that satisfies the strength (concept-authentication-strength-how-it-works.md lines 76-78)."
+    ],
+    "pitfalls": [
+      {
+        "text": "The built-in strengths cannot be edited, and Microsoft updates them. Single-factor certificate-based authentication, SMS sign-in, password alone, federated single-factor and QR code are in none of the built-in strengths (concept-authentication-strengths.md lines 39 and 55-71).",
+        "record": "knowledge/entra-auth-strength-builtin-combinations-and-methods-in-none"
+      },
+      {
+        "text": "A strength is checked only after the first sign-in. You cannot combine Require multifactor authentication and Require authentication strength in one policy. The email one-time passcode for guests is not supported in the combinations, and a user who signed in to Windows with a password is not prompted for Windows Hello for Business and must restart and pick it under Sign-in options (concept-authentication-strengths.md lines 85-93).",
+        "record": "knowledge/entra-auth-strength-does-not-restrict-first-sign-in-and-grant-combination"
+      },
+      {
+        "text": "When several strengths apply to a sign-in, the user must satisfy all of them. For registration, a strength targeted at Register security information is preferred over strengths targeted at all resources, but other grant controls such as compliant device still apply (concept-authentication-strength-how-it-works.md lines 36-59).",
+        "record": "knowledge/entra-auth-strength-multiple-policies-all-must-pass-registration-first"
+      },
+      {
+        "text": "Users can be locked out if the strength has no method they can register at sign-in. Authenticator phone sign-in, passkeys (FIDO2), certificate-based authentication and Windows Hello for Business cannot be registered in Interrupt mode, so users must register them before you require them (concept-authentication-strength-how-it-works.md lines 76-89).",
+        "record": "knowledge/entra-auth-strength-unregistrable-methods-at-sign-in-block-access"
+      },
+      {
+        "text": "Custom strengths: up to 15, a referenced strength cannot be deleted, and edits need confirmation (concept-authentication-strength-advanced-options.md lines 12 and 36-38).",
+        "record": "knowledge/entra-auth-strength-up-to-15-custom-and-no-delete-while-referenced"
+      },
+      {
+        "text": "Start enforcement in Report-only and roll out by user and platform group. The guide recommends five policies (Windows, macOS, iOS, Android, other), each requiring the Phishing-resistant MFA strength, and each user ends up in one of the groups (how-to-deploy-phishing-resistant-passwordless-authentication.md lines 221-245 and 358-372).",
+        "record": "knowledge/entra-auth-phish-resistant-start-with-report-only-ca-before-enforcing"
+      },
+      {
+        "text": "Windows Server, VDI and other systems may not be ready. For devices that are not ready, the guide lists FIDO2 security keys, smart cards, passkeys in the cross-device flow and remote credentials in RDP tunnels. The guide lists Windows 8.1 and earlier, Windows Server, iOS 16 and earlier, Android 13 and earlier and macOS 12 and earlier as not ready (how-to-deploy-phishing-resistant-passwordless-authentication.md lines 338-352). [Advice, not in source] Windows 10 reached end of support on 14 October 2025, so treat Windows 10 readiness as an exception."
+      },
+      {
+        "text": "Phishing-resistant users still need risk detection. The guide recommends Entra ID Protection, exporting risk logs to a SIEM, acting on medium user risk and a policy that blocks high-risk users. It also suggests token protection afterwards (how-to-deploy-phishing-resistant-passwordless-authentication.md lines 374-395)."
+      },
+      {
+        "text": "Mind the sign-in frequency interaction. When a resource needs both a strength and a sign-in frequency, the user can satisfy them at two different times. A passkey sign-in yesterday and a Windows Hello unlock today can together satisfy both (concept-authentication-strengths.md lines 97-101)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/entra-auth-strength-builtin-combinations-and-methods-in-none",
+    "knowledge/entra-auth-strength-does-not-restrict-first-sign-in-and-grant-combination",
+    "knowledge/entra-auth-strength-multiple-policies-all-must-pass-registration-first",
+    "knowledge/entra-auth-strength-unregistrable-methods-at-sign-in-block-access",
+    "knowledge/entra-auth-strength-up-to-15-custom-and-no-delete-while-referenced",
+    "knowledge/entra-auth-phish-resistant-start-with-report-only-ca-before-enforcing"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/concept-authentication-strengths.md",
+      "lines": "11-113",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/concept-authentication-strengths",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/concept-authentication-strength-how-it-works.md",
+      "lines": "30-89",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/concept-authentication-strength-how-it-works",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/concept-authentication-strength-advanced-options.md",
+      "lines": "12-40",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/concept-authentication-strength-advanced-options",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/how-to-deploy-phishing-resistant-passwordless-authentication.md",
+      "lines": "16-45",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/how-to-deploy-phishing-resistant-passwordless-authentication",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/how-to-deploy-phishing-resistant-passwordless-authentication.md",
+      "lines": "157-176",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/how-to-deploy-phishing-resistant-passwordless-authentication",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/how-to-deploy-phishing-resistant-passwordless-authentication.md",
+      "lines": "221-245",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/how-to-deploy-phishing-resistant-passwordless-authentication",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/how-to-deploy-phishing-resistant-passwordless-authentication.md",
+      "lines": "317-395",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/how-to-deploy-phishing-resistant-passwordless-authentication",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Write Entra overview records, batch 2)"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

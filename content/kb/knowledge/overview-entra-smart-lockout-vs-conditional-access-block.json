@@ -1,0 +1,134 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-smart-lockout-vs-conditional-access-block",
+  "kind": "overview",
+  "title": "Smart lockout versus a Conditional Access block: which one stopped the user?",
+  "services": [
+    "entra"
+  ],
+  "claim": "A user who cannot sign in may be hit by one of three different things. Smart lockout is always on and locks the account after repeated bad passwords: 10 failed attempts by default in Azure Public (3 in Azure US Government), with a first lockout of one minute that grows. A Conditional Access block is a policy decision with error 53003 BlockedByConditionalAccess, shown on the Conditional Access tab of the sign-in log. Separately, Entra can block sign-ins it judges malicious, returning AADSTS50053 IdsLocked even with a valid password. For a smart lockout, the user can use self-service password reset: choosing I forgot my password resets the lockout duration to 0 seconds, while I know my password does not, and an admin can unlock a cloud account without waiting. For a Conditional Access block, change or exclude the policy, or if nobody can sign in, an admin with access disables it, or you open a support request. Customizing smart lockout values needs Entra ID P1 or higher, and is not available in Azure operated by 21Vianet.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-09; the smart lockout page is dated 06/03/2026), not tested in a tenant. The docs give the defaults for the first lockout and say the rate at which the duration grows is not disclosed. Not yet known: what the sign-in log shows for a smart lockout, so the sources do not let you say that error 50053 proves it is not smart lockout. Not yet known: which signals trigger the built-in AADSTS50053 block (the page names IP traffic), and whether SSPR must be enabled for the user for the forgot-my-password unlock to work (the page does not say).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict unchanged; not a read of the whole page): no cited sentence differed from the live page. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "No conflict found between the pages. They do not refer to each other: the smart lockout page does not mention Conditional Access, and the Conditional Access troubleshooting page does not mention smart lockout. This record joins them through the error codes. [Inference] Treat AADSTS50053 and AADSTS53003 as different causes and read the sign-in log to tell them apart. The pages themselves do not draw that comparison."
+    ],
+    "whatItIs": "Smart lockout locks an account from sign-in after repeated failed attempts: by default 10 in Azure Public and Azure operated by 21Vianet tenants and 3 in Azure US Government. The account locks again after each further failed attempt, starting at one minute and growing (howto-password-smart-lockout.md lines 16-21). It tracks the last three bad password hashes so repeating the same bad password does not count again, except with pass-through authentication, where there is no hash tracking because authentication happens on-premises (lines 23-26). Familiar and unfamiliar locations have separate counters (line 35). A Conditional Access block is the policy result with error 53003 BlockedByConditionalAccess (troubleshoot-conditional-access.md line 88). ID Protection and Entra also block sign-ins with very high confidence of being risky, returning 50053 (howto-password-smart-lockout.md line 101; howto-identity-protection-remediate-unblock.md lines 226-229).",
+    "whenToUse": [
+      "A user reports an account locked or temporarily locked to prevent unauthorized use: think smart lockout. That is the message shown when the threshold is triggered (howto-password-smart-lockout.md lines 91-93).",
+      "A user reports being blocked or told they cannot access this right now, and the password is right: check the sign-in log Conditional Access tab for the policy that applied (troubleshoot-conditional-access.md lines 64-67).",
+      "Tune smart lockout when you use pass-through authentication: set the Entra lockout threshold lower than the AD DS threshold (the AD DS threshold at least two or three times greater) and the Entra duration longer than the AD DS duration, so Entra stops attacks before AD DS accounts lock (howto-password-smart-lockout.md lines 45-46).",
+      "Not for: unlocking a Conditional Access block with SSPR. SSPR clears a smart lockout (line 39). [Inference] It does not change a Conditional Access policy decision (howto-password-smart-lockout.md line 39)."
+    ],
+    "alternatives": [
+      {
+        "name": "Admin unlock of a cloud account",
+        "useWhen": "Smart lockout locked the user and they cannot wait. An administrator can unlock without waiting for the duration to expire (howto-password-smart-lockout.md line 53)."
+      },
+      {
+        "name": "Exclude the user or edit the Conditional Access policy",
+        "useWhen": "The sign-in log shows a Conditional Access policy blocked a legitimate user. Select the policy name on the Conditional Access tab to review it (troubleshoot-conditional-access.md lines 64-66)."
+      },
+      {
+        "name": "Support request for tenant-wide Conditional Access lock-out",
+        "useWhen": "No admin can update the policy. Microsoft support reviews and, after confirming, updates the policies that prevent access (troubleshoot-conditional-access.md lines 116-119)."
+      }
+    ],
+    "steps": [
+      "Open the sign-in log for the user and read the error code and the Conditional Access tab (troubleshoot-conditional-access.md lines 64-67).",
+      "If the error is 53003 BlockedByConditionalAccess, open the policy from the Conditional Access tab, check the conditions, and use the sign-in diagnostic (Basic info > Troubleshoot Event) if the log is not enough (troubleshoot-conditional-access.md lines 64-66 and 77).",
+      "If it is smart lockout, either wait for the lockout, have the user use SSPR and choose I forgot my password to reset the duration to 0 seconds, or unlock the account as an admin (howto-password-smart-lockout.md lines 39 and 53).",
+      "To change smart lockout values: as at least Authentication Policy Administrator go to Entra ID > Authentication methods > Password protection, set Lockout threshold (default 10 Public, 3 US Government) and Lockout duration in seconds (default 60) (howto-password-smart-lockout.md lines 74-82).",
+      "If the error is 50053 with a valid password, check whether it is the built-in block. The ID Protection page lists adding the IPs to trusted locations or switching to a modern authentication protocol as ways to unblock (howto-identity-protection-remediate-unblock.md lines 226-233).",
+      "On the on-premises side, verify the AD DS account lockout policy in Group Policy under Account Lockout Policy so the pass-through settings stay lower on the Entra side (howto-password-smart-lockout.md lines 55-62)."
+    ],
+    "prerequisites": [
+      "Role to change smart lockout values: at least Authentication Policy Administrator (howto-password-smart-lockout.md line 74).",
+      "Licence: customizing smart lockout needs Entra ID P1 or higher for your users and is not available for Azure operated by 21Vianet tenants (howto-password-smart-lockout.md lines 30 and 70).",
+      "To read Conditional Access results: the sign-in log and its Conditional Access tab (troubleshoot-conditional-access.md lines 64-67). The role needed to view the log is Not yet known from these pages."
+    ],
+    "pitfalls": [
+      {
+        "text": "Lockout counts are not exact. The lockout state is synchronized across Entra data centers, but the number of failed attempts allowed before lockout can vary slightly from the configured threshold. When you test, requests might reach different data centers (howto-password-smart-lockout.md lines 34 and 95).",
+        "record": "knowledge/entra-auth-default-lockout-10-attempts-and-smart-lockout-hashes"
+      },
+      {
+        "text": "Familiar and unfamiliar locations have separate lockout counters. A user locked out from an unfamiliar location should consider SSPR to reset the lockout counter (howto-password-smart-lockout.md lines 35-37).",
+        "record": "knowledge/entra-auth-smart-lockout-familiar-unfamiliar-separate-counters"
+      },
+      {
+        "text": "With pass-through authentication there is no hash tracking, because authentication happens on-premises. Set the Entra threshold below the AD DS threshold and the Entra duration above the AD DS duration. The Entra duration is in seconds and the AD DS duration is in minutes (howto-password-smart-lockout.md lines 26 and 45-50).",
+        "record": "knowledge/entra-auth-smart-lockout-pta-no-hash-tracking-and-ad-threshold-rules"
+      },
+      {
+        "text": "SSPR clears smart lockout only for I forgot my password. If the user chooses I know my password the lockout timer continues (howto-password-smart-lockout.md line 39).",
+        "record": "knowledge/entra-auth-smart-lockout-sspr-forgot-password-clears-lockout"
+      },
+      {
+        "text": "The default for Azure US Government is 3 failed attempts instead of 10, and customizing needs P1 or higher (howto-password-smart-lockout.md lines 16-19 and 30).",
+        "record": "knowledge/entra-auth-smart-lockout-us-gov-default-3-and-p1-for-custom-values"
+      },
+      {
+        "text": "Besides smart lockout, Entra blocks sign-ins it identifies as malicious from signals such as IP traffic and returns AADSTS50053 IdsLocked regardless of password validity. ID Protection lists the same 50053 for very high confidence risk, most commonly legacy authentication or properties of a malicious attempt (howto-password-smart-lockout.md line 101; howto-identity-protection-remediate-unblock.md lines 226-229).",
+        "record": "knowledge/entra-auth-smart-lockout-default-block-returns-aadsts50053"
+      },
+      {
+        "text": "Conditional Access error codes in the troubleshooting list: 53000 DeviceNotCompliant, 53001 DeviceNotDomainJoined, 53002 ApplicationUsedIsNotAnApprovedApp, 53003 BlockedByConditionalAccess, 53004 ProofUpBlockedDueToRisk, 53009 Application needs to enforce Intune protection policies. They appear with an AADSTS prefix (troubleshoot-conditional-access.md lines 85-92)."
+      },
+      {
+        "text": "A Conditional Access policy applies only when all its conditions are satisfied or not configured. Audience reporting shows all resources requested in a sign-in, which can explain why a policy applied (troubleshoot-conditional-access.md lines 75 and 102-112)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/entra-auth-default-lockout-10-attempts-and-smart-lockout-hashes",
+    "knowledge/entra-auth-smart-lockout-familiar-unfamiliar-separate-counters",
+    "knowledge/entra-auth-smart-lockout-pta-no-hash-tracking-and-ad-threshold-rules",
+    "knowledge/entra-auth-smart-lockout-sspr-forgot-password-clears-lockout",
+    "knowledge/entra-auth-smart-lockout-us-gov-default-3-and-p1-for-custom-values",
+    "knowledge/entra-auth-smart-lockout-default-block-returns-aadsts50053"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/howto-password-smart-lockout.md",
+      "lines": "16-101",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-password-smart-lockout",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/troubleshoot-conditional-access.md",
+      "lines": "64-119",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/troubleshoot-conditional-access",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-protection/howto-identity-protection-remediate-unblock.md",
+      "lines": "226-233",
+      "url": "https://learn.microsoft.com/entra/id-protection/howto-identity-protection-remediate-unblock",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Write Entra overview records, batch 3)"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

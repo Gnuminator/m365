@@ -1,0 +1,86 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-entitlement-azure-rbac-roles-and-group-writeback-to-ad",
+  "kind": "overview",
+  "title": "Entitlement management: Azure RBAC roles in access packages (active or eligible, scopes, permissions) and group writeback to on-premises AD",
+  "services": [
+    "entra"
+  ],
+  "claim": "Entitlement management can assign Azure RBAC roles through access packages. A management group or subscription is added to a catalog, and the access package can then grant an Active or Eligible role at the allowed scope: management group to management group, subscription to subscription or to a resource group within it. Eligible roles need activation through PIM. Onboarding a subscription or management group to a catalog checks that the administrator has Microsoft.Authorization/roleassignments read, write and delete at that scope, and adding a role to an access package needs Microsoft.Authorization/roleDefinitions/read at the selected scope. Both built-in and custom Azure roles are supported. For on-premises Active Directory apps, a cloud security group in an access package can be written back with Entra Cloud Sync, and membership changes appear after the Cloud Sync cycle, which runs every 30 minutes by default.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-10; the Azure role page is dated 04/07/2026 and the group writeback page 07/15/2024). Not tested in a tenant. Whether Azure roles in access packages are generally available or preview is Not yet known from these pages.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. Learn is not reachable from the cloud session, a live check on the owner's PC is needed before publishing."
+      }
+    },
+    "docsDisagree": [
+      "The group writeback page says its prerequisites are for Microsoft 365 groups in access packages (entitlement-management-group-writeback.md line 19), but its steps and the introduction to them use a Microsoft Entra security group (lines 25-27). This record follows the security group steps; which group types are supported is Not yet known [Inference]."
+    ],
+    "whatItIs": "How to give people Azure roles through governance, and how access package membership reaches an on-premises AD group for Kerberos apps.",
+    "whenToUse": [
+      "A question asks which scopes an access package can use for Azure roles: management group, subscription, or a resource group inside an onboarded subscription (entitlement-management-azure-role-assignments.md lines 27-31).",
+      "A question asks how an on-premises app gets governed: group writeback with Cloud Sync (entitlement-management-group-writeback.md lines 14-37)."
+    ],
+    "steps": [
+      "Azure roles: Catalogs, open the catalog, Add Resources, Azure Resources, choose Subscription or Management Group, Add. Then in the access package, Resources, Azure Resources, pick the scope, Role Type Active or Eligible, the role, Add (entitlement-management-azure-role-assignments.md lines 71-113).",
+      "Writeback: create an Entra security group, set it to write back, add it as a resource role in an access package, wait for the AD group, configure the app, assign identities, then confirm membership after the Cloud Sync cycle (entitlement-management-group-writeback.md lines 27-41)."
+    ],
+    "prerequisites": [
+      "Entra ID Governance licence (entitlement-management-azure-role-assignments.md line 35). Identity Governance Administrator or Privileged Role Administrator with Catalog Owner permissions to add Azure resources to a catalog (line 69).",
+      "Writeback: group writeback set up in the Entra admin center, the OU used by Cloud Sync, and the Cloud Sync enablement steps (entitlement-management-group-writeback.md lines 19-23)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Active roles are permanent assignments, Eligible roles need PIM elevation (entitlement-management-azure-role-assignments.md lines 106-108)."
+      },
+      {
+        "text": "If the role assignment read, write or delete check fails at the chosen scope, onboarding the Azure resource into the catalog fails (entitlement-management-azure-role-assignments.md lines 41-49)."
+      },
+      {
+        "text": "The access package administrator needs Microsoft.Authorization/roleDefinitions/read at the selected scope to list role definitions (entitlement-management-azure-role-assignments.md lines 59-63)."
+      },
+      {
+        "text": "Entitlement management supports Applications, SharePoint sites, Groups, Teams and Entra roles as well as Azure RBAC roles (entitlement-management-azure-role-assignments.md line 15)."
+      },
+      {
+        "text": "Cloud Sync's default cycle is every 30 minutes, so membership may take that long to show in AD, or you can run the cycle manually (entitlement-management-group-writeback.md line 44)."
+      },
+      {
+        "text": "In AD monitoring, allow only the gMSA account that runs the provisioning agent to change membership of the new AD group (entitlement-management-group-writeback.md line 46)."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/entitlement-management-azure-role-assignments.md",
+      "lines": "15-113",
+      "url": "https://learn.microsoft.com/entra/id-governance/entitlement-management-azure-role-assignments",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/entitlement-management-group-writeback.md",
+      "lines": "14-46",
+      "url": "https://learn.microsoft.com/entra/id-governance/entitlement-management-group-writeback",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Cover SC-300 governance and monitoring fully)"
+    }
+  ],
+  "created": "2026-12-10",
+  "updated": "2026-12-10"
+}

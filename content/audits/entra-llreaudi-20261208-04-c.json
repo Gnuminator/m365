@@ -1,0 +1,122 @@
+{
+  "schema": "audit/1",
+  "type": "audit",
+  "id": "entra-llreaudi-20261208-04-c",
+  "batch": "Converted offline entra audit ledger entries, auditor helpersubage, dated 2026-12-08, part 4. Only current ok entries (record hash matches). Source files are listed in converter-manifest.json.",
+  "auditor": {
+    "kind": "agent",
+    "ref": "helper subagent full-reaudit-F43 spawned by thread Sample re-audit of old-format audits (no own session id)"
+  },
+  "date": "2026-12-08",
+  "commit": "df767ab0f82a61563f9dcad4b7a883021c6ca3d7",
+  "sampleRule": "Every record in this file was audited one by one in the offline drafting process (procedure section 4). Entries were converted from the offline ledger, reasoning kept as written.",
+  "batchSize": 15,
+  "records": [
+    {
+      "record": "knowledge/entra-auth-number-match-adfs-adapter-needs-windows-server-updates",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/how-to-mfa-number-match.md 40-51 say the AD FS adapter requires number matching on supported Windows Server versions, unpatched versions keep the Approve/Deny experience, and the table lists KB5007205 (November 9, 2021, 20348.350, Server 2022), KB5007206 (November 9, 2021, 17763.2300, Server 2019) and KB5006669 (October 12, 2021, 14393.4704, Server 2016); line 156 says number matching isn't enforced for Azure MFA Server, which is deprecated.; Status words re-read: requires, supported versions, unpatched don't support, continue to see Approve/Deny, only after install, KB numbers and OS builds, dates, all match; Caveat check: 3 limitation signals in source section (earlier versions line 42, unpatched NOTE line 45, MFA Server not supported line 156), all kept; Not yet known items preserved: yes (whether the adapter applies to tenants without MFA Server)",
+      "recordSha256": "0eb0524017fbcfb219a7d6ff2a2154fafcf3509233c1ecfe384717b2da8ba934",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-number-match-nps-needs-pap-and-rd-gateway-fallback",
+      "judgment": "ok",
+      "reasoning": "Source: authentication/how-to-mfa-number-match.md 85-92 say the NPS server must be configured for PAP because MSCHAPv2 doesn't support TOTP, failure shows AuthZOptCh challenge-requested events, and if PAP isn't an option set OVERRIDE_NUMBER_MATCHING_WITH_OTP = FALSE to fall back to Approve/Deny; 94 says with Remote Desktop Gateway and a registered TOTP plus Authenticator push the user can't meet the challenge and sign-in fails, same FALSE fix. Status words re-read: must be configured, doesn't support, fails, if PAP isn't an option, can't meet, FALSE, fall back, all match. Caveat check: 5 limitation signals in source section (PAP requirement, MSCHAPv2 IMPORTANT, versions before 1.0.1.40 at 70, TOTP method needed and 1.2.2216.1 at 84, registry/restart at 75-80), 2 missing: version limits (70, 84) and TOTP-method requirement (84). Not yet known items preserved: yes (RD Gateway with only TOTP; the tradeoff is labelled inference). Non-blocking nit: Cited line 84 says 'Users who perform TOTP must have either Authenticator registered ... or some other hardware or software OATH token' and 'earlier than 1.2.2216.1' users always see Approve/Deny; line 70 says NPS extension versions earlier than 1.0.1.40 don't support TOTP enforced by number matching; lines 75-80 show the setting is a registry string under HKLM\\SOFTWARE\\Microsoft\\AzureMfa on the NPS server needing an NPS service restart. The claim names OVERRIDE_NUMBER_MATCHING_WITH_OTP = FALSE without saying it is a registry value or that these version and registration conditions apply. Completeness gap, not a wrong statement.",
+      "recordSha256": "5753e9f40dd83d5b14a5f2bddf56218676efdd2a39c51d91ca1765dce2006829",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-number-match-same-device-approve-deny-in-apps-not-browsers",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/how-to-mfa-number-match.md 96-109 and 111-130 say same-device sign-in to Teams/Outlook gives Approve/Deny, Edge/Chrome/Safari still enter the number, no increased risk because the prompt shows only on the initiating device, no admin config and only latest Authenticator needed, no change on a different device; iOS SSO extension row (119) needs Authenticator opened; browser rows 120 and 130 unchanged. Also read 85-95 (NPS) and FAQs 134-168; line 160 says an older Authenticator without number matching fails, which is consistent with the record's latest-version point.; Status words re-read: same device, only (latest version), no increased risk, no experience change, Safari/Edge/Chrome, all match; Caveat check: 4 limitation signals in source section (latest version only, different-device no change, browser unchanged, SSO extension needs Authenticator), all kept; Not yet known items preserved: yes (minimum Authenticator version; Safari mentioned only in intro)",
+      "recordSha256": "502b7822c32e20959856cb03050b77c6b45a855b8627dbc04f86d330ce848e5f",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-password-protection-portal-path-and-roles",
+      "judgment": "ok",
+      "reasoning": "Source: tutorial-configure-custom-password-protection.md 25-27 requires at least Entra ID P1 or trial and at least Authentication Policy Administrator; 59-67 give the path Entra ID > Authentication methods > Password protection, Enforce custom list Yes, one string per line, up to 1000 terms, case-insensitive, character substitution, 4 to 16 characters; 73-76 leave the Windows Server AD option at No and warn of several hours; 102-105 set Enforce custom list to No to clean up. Status words re-read: at least P1, at least Authentication Policy Administrator, up to 1000, case-insensitive, 4 to 16, Yes, No, may take several hours, all match. Caveat check: 3 limitation signals in source section (line 76 several hours, line 30 SSPR needed only for the test step, line 50 not designed for large lists), the relevant ones kept; the SSPR note is outside this claim. Not yet known items preserved: yes (whether the No for Windows Server AD is a recommendation or tutorial default).",
+      "recordSha256": "f75f7d64efdda9d5e7974588d0472831f611e7a34566bdce78cb76c8ccaa10ff",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-per-user-mfa-states-enabled-vs-enforced-legacy-auth",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/howto-mfa-userstates.md 31-42 gives the three states (Disabled default and unaffected, Enabled can still use password for legacy auth until registration, Enforced requires MFA and app passwords; users registering while Enabled move to Enforced at 37), admins may move users between states (39) and the re-enable-without-re-register note that Enabled does not move to Enforced (42); 72-73 TIP says don't manually Enforce unless already registered or interruption to legacy protocols is acceptable.\nStatus words re-read: Disabled default, Enabled, Enforced, legacy authentication continues, app passwords, automatically moved, doesn't transition, Don't manually change, all match.\nCaveat check: 4 limitation signals in source section (legacy continues until registration at 36, re-enable no transition at 42, manual Enforced interruption warning at 73, app passwords at 37), all kept; the 'Don't enable per-user MFA if you use Conditional Access' at line 25 sits in the intro above this section and is covered by the related record.\nNot yet known items preserved: yes, how long never-browser-signing Enabled users keep legacy access",
+      "recordSha256": "3b2fec058888935f52c4b7c30b7bc8e69c088c662e6bb42c21c7c72a4444acb2",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-security-defaults-mfa-methods-docs-disagree",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/concept-mfa-licensing.md 34, 36-41, 69, 85: lines 34 and 85 say only the mobile authenticator app can be used under Free security defaults, table lines 39-41 give security defaults a dot for mobile app and blanks for phone call and text message (Global Admins column has text message only), while line 69 marks 'Authenticate by phone call or text message' under security defaults.\nStatus words re-read: only, may be a limitation, blank vs marked, Free, Global Administrators only, security defaults, all match.\nCaveat check: 3 limitation signals in source section (34 only the mobile app, 85 mobile app can be used, 69 contradicting row), all kept.\nNot yet known items preserved: yes (which doc is current).",
+      "recordSha256": "fc623273efab1d6e04213a0c03207c3a6dc368ddce3f0ddb933e43d1f653e3ea",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-smart-lockout-default-block-returns-aadsts50053",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/howto-password-smart-lockout.md 28 and 99-101: lines 99-101 say that in addition to smart lockout Entra analyses signals including IP traffic and anomalous behaviour, blocks these malicious sign-ins by default and returns AADSTS50053 IdsLocked regardless of password validity, and line 28 says AD FS 2016 and 2019 can enable similar benefits with Extranet Lockout and Extranet Smart Lockout and it is recommended to move to managed authentication.; Status words re-read: by default, regardless of password validity, AD FS 2016 and 2019, recommended, signals including IP traffic, all match; Caveat check: 3 limitation signals relevant in source section (including implies other signals, similar benefits only for AD FS 2016/2019 federated, hash tracking unavailable with PTA line 26 which is out of scope), all kept or out of scope; Not yet known items preserved: yes (which signals; message for valid users)",
+      "recordSha256": "b775a5f34f122ae3b0a31e35c7b0639ba2d66028596e0703b90ebcb046a776fb",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-smart-lockout-familiar-unfamiliar-separate-counters",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/howto-password-smart-lockout.md 32-39, 53, 89-97 says lockout state is synchronized across data centers but the failed-attempt count before lockout varies slightly, familiar and unfamiliar locations have separate counters, an unfamiliar-location user must use the correct password with few earlier failed attempts, smart lockout doesn't guarantee a genuine user is never locked out, SSPR I forgot my password resets duration to 0 seconds while I know my password does not, admins can unlock cloud accounts, and testing may hit different datacenters; Status words re-read: vary slightly, separate counters, must use the correct password, doesn't guarantee, 0 seconds, all match; Caveat check: 4 limitation signals in source section (no guarantee line 32, varies slightly line 34, I know my password timer continues line 39, hash tracking unavailable with pass-through authentication line 26 and P1 needed for customizing line 30, the latter two outside this record's subject), all kept or out of scope; Not yet known items preserved: yes, how a location becomes familiar kept",
+      "recordSha256": "5191d24a54067604fa276056d49e3749e8649fc8ca21da7a5493b21ce09475ed",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-smart-lockout-sspr-forgot-password-clears-lockout",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/howto-password-smart-lockout.md 37-39 and 52-53 say a locked-out user should consider SSPR to reset the lockout counter, that choosing 'I forgot my password' resets the lockout duration to 0 seconds while 'I know my password' leaves the timer running so the user must change the password or wait, and that an administrator can unlock a user's cloud account without waiting for expiry. Status words re-read: reset to 0 seconds, timer continues, isn't reset, unfamiliar location, cloud account, should either change or wait, all match. Caveat check: 3 limitation signals in source section (SSPR is a 'consider' suggestion for unfamiliar locations, I know my password does not reset, admin unlock applies to cloud accounts only), all kept; PTA hash-tracking and licence notes at 25-30 concern customising, not this behaviour. Not yet known items preserved: yes (whether SSPR must be enabled for the user; no admin steps given).",
+      "recordSha256": "e6dacd832ae7c2ad9e4940689b4f028c6719f2e0beed8550cf44488e14221c5f",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-sspr-windows-lock-screen-needs-joined-device-and-intune",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/concept-sspr-deploy.md 245 lists the Windows 10 lock screen reset as working for Entra joined or hybrid joined devices, 260 says the Reset Password link is missing when the device is not joined or the Intune device policy isn't enabled, and 299-300 point to the Windows sign-in reset how-to for Windows 7, 8, 8.1 and 10; line 5 gives ms.date 03/04/2025.; Status words re-read: joined or hybrid joined, not joined, Intune device policy isn't enabled, Windows 10, Windows 7 8 8.1 and 10, 03/04/2025, all match; Caveat check: 3 limitation signals in source section (device must be joined line 260, Intune policy must be enabled line 260, test case limited to Windows 10 line 245), all kept; the page does not itself state detailed requirements of the linked how-to, which the record does not claim; Not yet known items preserved: yes, behaviour on Windows 11",
+      "recordSha256": "7446dac2243c34c27f0cb16245e11bfdefeb7b4a872bc4f79ea6371b0aadadf7",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-strength-builtin-combinations-and-methods-in-none",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/concept-authentication-strengths.md 37-71, 89, 91: line 39 says built-in strengths are predefined, always available, cannot be modified and updated by Microsoft, lines 41-45 and table lines 57-69 give Phishing-resistant, Passwordless and MFA combinations and the five methods in none (CBA single-factor, SMS sign-in, password, federated single-factor, QR code), line 49 says methods must be registered and enabled in the authentication methods or legacy MFA settings policy, line 51 equates MFA strength to Require multifactor authentication, line 89 says the two grant controls cannot be used together, line 91 says Email one-time pass (Guest) isn't currently supported.; Status words re-read: three, always available, can't be modified, updates, can't use together, isn't currently supported, same set, none, all match; Caveat check: 6 limitation signals in section (lines 39, 49, 85, 89, 91, 93) with 85 and 93 not carried, plus known issue line 97; Not yet known items preserved: yes (how changes are announced) Non-blocking nit: The record presents 'Limits from the page' with only two items (lines 89 and 91), but the same Limitations list also has line 85 (an authentication strength doesn't restrict the user's initial authentication) and line 93 (if the user signed in with a password and the strength requires Windows Hello for Business, the user isn't prompted and must restart the session), plus the sign-in frequency known issue at line 97. These do not change the table of combinations but a reader could take the two listed limits as the full set.",
+      "recordSha256": "0e20bc70251a87cd53b0682c1fd78c269a205ab7409e9659eccaf051fc407f3e",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-strength-does-not-restrict-first-sign-in-and-grant-combination",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/concept-authentication-strengths.md 85-93 (Limitations) says CA is evaluated after initial authentication so a strength doesn't restrict first sign-in, Require MFA and Require authentication strength can't be combined because the built-in MFA strength equals Require MFA, Email one-time pass (Guest) isn't currently supported, and WHfB must be the primary method or the user must restart and choose Sign-in options.\nStatus words re-read: only after initial authentication, can't be used together, isn't currently supported, can satisfy, isn't prompted, restart the session, all match\nCaveat check: 4 limitation signals in source Limitations section (lines 85, 89, 91, 93), all kept; the sign-in frequency known issue at 97-101 is a separate Known issues heading and out of scope\nNot yet known items preserved: yes (Email OTP guest support planned)",
+      "recordSha256": "3c6888c5044cc0d7d3423f47f31d62e8201d27b58125f8334d30e380d65a3963",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-strength-unregistrable-methods-at-sign-in-block-access",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/concept-authentication-strength-how-it-works.md 61-89 says users must register only one method that satisfies the strength and are redirected to combined registration if none (76-78), Entra blocks sign-in if the strength has no method the user can register and use (78), and the Interrupt-mode table at 82-89 lists Authenticator phone sign-in (from the app), passkey FIDO2 (Managed mode then enforced in Interrupt mode), certificate-based authentication (admin setup, user can't register it) and Windows Hello for Business (OOBE or Settings) with the warning to register first.\nStatus words re-read: only one, blocks, can't be registered as part of Interrupt mode, requires administrator setup, can't access until registered, Managed mode, Interrupt mode, all match.\nCaveat check: 4 limitation signals in section (59 some methods can't register from Interrupt mode, 67 methods must be allowed in the authentication methods policy, 78 blocked if no registrable method, 82 register before applying), 3 kept; line 67's policy condition is a minor omission.\nNot yet known items preserved: yes (blocking duration; break-glass exclusion)",
+      "recordSha256": "fce8d3b2d55a38b8513884920881e276bc4ce6e962708d3f974b0cb005109077",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-strength-up-to-15-custom-and-no-delete-while-referenced",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/concept-authentication-strength-advanced-options.md 12-16, 20-30, 36-40: line 12 says up to 15 custom strengths, line 16 says Conditional Access needs Entra ID P1, line 20 says at least Security Administrator, lines 22-24 give the portal path, line 30 gives the QR code example under Single factor authentication, line 38 says a referenced strength cannot be deleted and any edit must be confirmed, line 40 points to the Conditional Access policies column. Status words re-read: up to 15, P1, at least Security Administrator, can't delete, need to confirm, QR code, all match. Caveat check: 3 limitation signals in source section (cap of 15, P1 prerequisite, delete block), all kept. Not yet known items preserved: yes (confirmation prompt text and whether edits affect sign-ins at once).",
+      "recordSha256": "b95c342af2dd9eb927264df48d70405e9e40d95ef023ca05857d134aaff32236",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-ca-policy-exclusions-break-glass",
+      "judgment": "ok",
+      "reasoning": "Source: docs/includes/entra-policy-exclude-user.md 11-16 and docs/identity/conditional-access/policy-block-authentication-flows.md 26: Microsoft recommends excluding emergency access/break-glass accounts to prevent lockout (13) and service accounts and service principals such as the Entra Connect Sync account (15), calls by service principals aren't blocked by user-scoped policies so use workload identities CA (15), replace scripted service accounts with managed identities (16), and the flows page says to audit the exclusion list regularly (26).\nStatus words re-read: recommend excluding, noninteractive, typically, aren't blocked by policies scoped to users, replace with managed identities, audit regularly, 26 of 29 policy pages (checked by grep: 26 policy-*.md use the include, agent-user, autonomous-agents and require-identity-verification do not), all match\nCaveat check: 4 limitation signals in section (unlikely scenario 13, service principals not blocked 15, replace in scripts 16, audit exclusions 26), all kept\nNot yet known items preserved: none in record (caveat states emergency-access building is out of scope and the small-exclusion advice is the authors' own)",
+      "recordSha256": "d03d0adc15e8d4575b76af7955a19a89221eba13c61ace6fb305e0264a28dc40",
+      "recommendedLabel": "checked-against-docs"
+    }
+  ],
+  "note": "Converted from the offline audit ledger by convert_audits.py. recordSha256 is record_hash of the draft at conversion time. Original file and entry index per record: converter-manifest.json. Filtered for the third record PR: only entries for records in that PR, hash-matched, judgment ok."
+}

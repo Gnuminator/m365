@@ -1,0 +1,162 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-security-defaults-vs-conditional-access-vs-per-user-mfa",
+  "kind": "overview",
+  "title": "Security defaults vs Conditional Access vs per-user MFA: which way to require MFA",
+  "services": [
+    "entra"
+  ],
+  "claim": "There are three ways to require MFA in Entra. Security defaults are a free, all-or-nothing preset (MFA for all users, MFA for admins, MFA for Azure management, legacy authentication blocked, device code flow blocked) with no customization. Conditional Access is the recommended way when you have Entra ID P1 or P2: you write your own policies, with exclusions and conditions. Per-user MFA is the old method: you enable accounts one by one and they do MFA at every sign-in, which Microsoft says not to use if you have Conditional Access or want security defaults. You cannot run security defaults and Conditional Access together: creating Conditional Access policies prevents enabling security defaults, and to use Conditional Access you must disable security defaults first. If you use Conditional Access or security defaults, the per-user MFA page will show users as Disabled, and that is normal.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-09), not tested in a tenant. The security defaults page is dated 07/21/2025, so statements about dates in 2026 are future tense on that page. Not yet known: which authentication methods security defaults really allow today (the docs disagree), and which role is the minimum to turn security defaults on or off (the docs disagree).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (retrieved 2026-12-03); security defaults page dated 07/21/2025, per-user MFA page and mandatory MFA how-to read from the same commit",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict unchanged; not a read of the whole page): every cited sentence was found on the live page and the ms.date of the cited pages is unchanged. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Role to turn security defaults on or off: the security defaults page says at least Conditional Access Administrator (security-defaults.md lines 54, 60 and 201), while the mandatory MFA how-to page says at least Security Administrator (how-to-mandatory-multifactor-authentication.md line 87).",
+      "Role for per-user MFA: the per-user MFA page says at least Authentication Policy Administrator (howto-mfa-userstates.md lines 48 and 66), while the mandatory MFA how-to page and the least privileged roles table say Authentication Administrator (how-to-mandatory-multifactor-authentication.md line 97; delegate-by-task.md lines 308-309).",
+      "Methods under security defaults: the security defaults page says users register with the Microsoft Authenticator app using notifications, and may use codes from the app or any OATH TOTP app (security-defaults.md line 182). The licensing page says the mobile app can be used, and its feature table leaves phone call blank for security defaults but later marks phone call or text message as available (concept-mfa-licensing.md lines 34, 39-41, 69 and 85). Not resolved here."
+    ],
+    "whatItIs": "Security defaults are preconfigured identity security settings for tenants that do not have Conditional Access, available at no extra cost (security-defaults.md lines 17-19 and 30-33). Conditional Access is the policy engine in Entra ID P1 and P2 that lets you apply rules to require MFA as needed (howto-mfa-userstates.md line 11). Per-user MFA is a state (Disabled, Enabled, Enforced) that an administrator sets on each account (howto-mfa-userstates.md lines 31-39).",
+    "whenToUse": [
+      "Security defaults: you have Entra ID Free, small tenant, no Conditional Access policies, no need for exceptions (security-defaults.md lines 32-33 and 46-50).",
+      "Conditional Access: you have P1 or P2, or you need exceptions, targeting, or complex requirements. The page says security defaults are probably not right for P1 or P2 organizations (security-defaults.md lines 35-38).",
+      "Per-user MFA: only if your licences do not include Conditional Access and you do not want security defaults (howto-mfa-userstates.md line 17).",
+      "Not for: running two of them at once. Creating Conditional Access policies prevents enabling security defaults (plan-conditional-access.md line 28)."
+    ],
+    "alternatives": [
+      {
+        "name": "Microsoft-managed Conditional Access policies",
+        "useWhen": "You are moving from security defaults. The page lists four managed policies for that upgrade: block legacy authentication, MFA for Azure management, MFA for admins and MFA for all users (managed-policies.md lines 179-188; security-defaults.md line 220). Microsoft creates managed policies in Report-only (see the linked gotcha)."
+      },
+      {
+        "name": "Conditional Access templates and your own policies",
+        "useWhen": "You want to customize. The security defaults page points to the secure foundations templates after you disable security defaults (security-defaults.md lines 207-220)."
+      }
+    ],
+    "steps": [
+      "Check the licence type: Entra ID Overview shows it. Free means security defaults or per-user MFA. P1 or P2 means Conditional Access (how-to-mandatory-multifactor-authentication.md lines 37-43).",
+      "To enable security defaults: Entra ID > Overview > Properties > Manage security defaults > Enabled > Save (security-defaults.md lines 58-64). Revoke existing tokens so users must register: Revoke-MgUserSignInSession (security-defaults.md lines 68-70).",
+      "Before you enable them, make sure admins are not using legacy authentication protocols, because security defaults block them (security-defaults.md lines 124-127).",
+      "To move to Conditional Access: disable security defaults (Set to Disabled, not recommended), then immediately enable Conditional Access policies, for example the Microsoft-managed ones (security-defaults.md lines 195-220).",
+      "To enable per-user MFA: Entra admin center > Users > Per-user MFA > select the user > Enable MFA, and tell the users by email that a registration prompt appears at next sign-in (howto-mfa-userstates.md lines 46-77)."
+    ],
+    "prerequisites": [
+      "Security defaults: no licence needed. Conditional Access: at least Entra ID P1 (security-defaults.md lines 211-216).",
+      "Roles: see docsDisagree. The security defaults page says at least Conditional Access Administrator, the how-to page says Security Administrator.",
+      "Before you enable security defaults, administrators need to sign in and register so they have an authentication method (security-defaults.md lines 89-92)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Security defaults and Conditional Access are not meant to be combined. Creating Conditional Access policies prevents enabling security defaults (plan-conditional-access.md line 28).",
+        "record": "knowledge/ca-policies-block-security-defaults-and-deleted-policies-restore-30-days"
+      },
+      {
+        "text": "Per-user MFA: Enabled users can still use their password for legacy authentication until they register. After registration they become Enforced, and apps then need app passwords. Do not set Enforced manually unless the user is already registered or breaking legacy protocol connections is acceptable (howto-mfa-userstates.md lines 31-42 and 72-73).",
+        "record": "knowledge/entra-auth-per-user-mfa-states-enabled-vs-enforced-legacy-auth"
+      },
+      {
+        "text": "Do not turn on per-user MFA when you use Conditional Access policies. Microsoft says explicitly not to enable or enforce it in that case, and Conditional Access does not change the user state, so users can look Disabled (howto-mfa-userstates.md lines 19-25; security-defaults.md lines 191-193)."
+      },
+      {
+        "text": "The documents disagree on which methods security defaults allow. The security defaults page names the Authenticator app (notifications, or codes), while the licensing page limits it to the mobile app in some places and lists phone call or text in another. Do not plan a rollout that depends on phone-based MFA without testing (security-defaults.md line 182; concept-mfa-licensing.md lines 34, 69 and 85).",
+        "record": "knowledge/entra-auth-security-defaults-mfa-methods-docs-disagree"
+      },
+      {
+        "text": "Do not disable authentication methods while security defaults are on. The page warns this may lock you out of your tenant, and says to leave all methods available to users enabled (security-defaults.md lines 184-185)."
+      },
+      {
+        "text": "Security defaults block legacy authentication, including Exchange ActiveSync basic authentication, and device code flow. The page says that from July 1, 2026 all new tenants block device code flow under security defaults. The page is dated 07/21/2025, so check live that this is still described the same way (security-defaults.md lines 124 and 133-141)."
+      },
+      {
+        "text": "Security defaults also exclude the Entra Connect and Cloud Sync synchronization accounts (the Directory Synchronization Accounts role) from MFA. The page says those accounts should not be used for anything else (security-defaults.md line 170)."
+      },
+      {
+        "text": "Microsoft-managed Conditional Access policies are created in Report-only, and Microsoft turns them on no sooner than 30 days after they appear unless you act first. Admins can edit the state and excluded identities, and the page says to exclude break-glass accounts. [Inference] Review them before you disable security defaults, so you do not end up with no MFA policy enforced (managed-policies.md lines 28-48 and 63-71; security-defaults.md line 220).",
+        "record": "knowledge/ca-managed-policies-auto-enable-after-30-days-report-only"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/ca-policies-block-security-defaults-and-deleted-policies-restore-30-days",
+    "knowledge/entra-auth-per-user-mfa-states-enabled-vs-enforced-legacy-auth",
+    "knowledge/entra-auth-security-defaults-mfa-methods-docs-disagree",
+    "knowledge/ca-managed-policies-auto-enable-after-30-days-report-only"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/fundamentals/security-defaults.md",
+      "lines": "17-220",
+      "url": "https://learn.microsoft.com/entra/fundamentals/security-defaults",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/howto-mfa-userstates.md",
+      "lines": "11-77",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-mfa-userstates",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/how-to-mandatory-multifactor-authentication.md",
+      "lines": "32-102",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/how-to-mandatory-multifactor-authentication",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/concept-mfa-licensing.md",
+      "lines": "32-85",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/concept-mfa-licensing",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/managed-policies.md",
+      "lines": "179-188",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/managed-policies",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/managed-policies.md",
+      "lines": "28-71",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/managed-policies",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/plan-conditional-access.md",
+      "lines": "28-28",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/plan-conditional-access",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/role-based-access-control/delegate-by-task.md",
+      "lines": "304-316",
+      "url": "https://learn.microsoft.com/entra/identity/role-based-access-control/delegate-by-task",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Write Entra overview records, batch 2)"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

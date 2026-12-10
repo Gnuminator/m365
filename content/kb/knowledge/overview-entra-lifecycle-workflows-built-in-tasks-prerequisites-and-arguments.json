@@ -1,0 +1,127 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-lifecycle-workflows-built-in-tasks-prerequisites-and-arguments",
+  "kind": "overview",
+  "title": "Lifecycle workflows built-in tasks: prerequisites per task, TAP 10 to 43200 minutes, 10 attributes per update, 15 day access package removal, group types supported",
+  "services": [
+    "entra"
+  ],
+  "claim": "Built-in lifecycle workflow tasks each have a taskDefinitionId and share common parameters: category, taskDefinitionId, isEnabled (default true), displayName, description, executionSequence (read only) and continueOnError (whether failure of this task stops the later ones), plus task arguments. Many tasks need populated attributes on the user first. Email tasks to a manager need the user's manager attribute and the manager's mail attribute. Welcome email needs a mail attribute. Assign licenses needs usageLocation. Update user attributes takes up to 10 attributes. The Temporary Access Pass task takes a lifetime of 10 to 43200 minutes (30 days), uses the hire date as the start time, needs the TAP policy enabled, and external guests cannot get a TAP in the resource tenant. Add and remove group tasks support Microsoft 365 and cloud only security groups, not mail enabled, distribution, dynamic or role assignable groups. Enable, disable and delete account tasks do not support users with Entra role assignments or role assignable group membership or ownership. Removing all access package assignments in a mover template defaults to 15 days.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-10; the tasks page is dated 11/09/2026). Not tested in a tenant. The page has about 30 tasks and the list changes often; identity verification and sponsor related tasks are preview or tied to a Microsoft Agent 365 licence, and the verification tasks exist only in Graph beta. Not yet known: whether newer tasks were added after the snapshot.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. Learn is not reachable from the cloud session, a live check on the owner's PC is needed before publishing."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read. Lifecycle workflows inactivity: the inactive users page says inactivity uses lastSuccessfulSignInDateTime (lifecycle-workflow-inactive-users.md line 37), while the execution conditions page only says days since the user last signed in (lifecycle-workflow-execution-conditions.md line 149). Read as the same thing [Inference]."
+    ],
+    "whatItIs": "Tasks are the actions a lifecycle workflow performs: sending emails, creating a Temporary Access Pass, adding or removing groups, Teams and licenses, enabling, disabling or deleting accounts, revoking tokens, managing access package assignments, updating attributes and running a custom task extension. Knowing which attributes and roles each task needs is what makes a workflow succeed.",
+    "whenToUse": [
+      "Joiner tasks: welcome email, onboarding reminder email, identity verification tasks (preview), Generate TAP and send email, add to groups or Teams, assign licenses, enable account.",
+      "Mover tasks: email to notify manager of the move, request or remove access package assignments, remove from groups or Teams, update attributes.",
+      "Leaver tasks: disable account, remove from all groups and Teams, remove access package assignments, remove licenses, revoke refresh tokens, delete user, emails before, on and after the last day, inactivity and unsponsored guest emails."
+    ],
+    "steps": [
+      "In the workflow, Review tasks, Add task, then fill in the task settings (see the create workflow steps in the lifecycle workflows record).",
+      "Decide per task whether continueOnError should be true, so that a failure does not stop the later tasks (lifecycle-workflow-tasks.md line 40; lifecycle-workflow-history.md line 65)."
+    ],
+    "prerequisites": [
+      "Common task parameters (lifecycle-workflow-tasks.md lines 28-41): isEnabled defaults to true, executionSequence is read only and gives the run order, continueOnError says whether a failure stops the following tasks.",
+      "Email recipients (lifecycle-workflow-tasks.md lines 43-58): the user (default), the manager (preview), sponsors (preview) or selected users (preview). Extra CC recipients are only available if the recipient is the user or their manager. Multiple CC recipients are copied on the single email. Customization covers subject, body and an email language override.",
+      "Email attributes use the {{user.graphPropertyName}} format, for example {{user.displayName}}, {{managerDisplayName}} and {{temporaryAccessPass}} (only valid in the TAP task). On-premises extension attributes go from extensionAttribute1 to 15 (lifecycle-workflow-tasks.md lines 69-110). Existing customized email tasks keep their older attribute format."
+    ],
+    "pitfalls": [
+      {
+        "text": "Welcome email needs a populated mail attribute (lifecycle-workflow-tasks.md lines 116-130). Onboarding reminder, move notification, before, on and after last day and inactivity emails need the user's manager attribute and the manager's mail attribute (lines 170-190, 524-540, 1421-1620)."
+      },
+      {
+        "text": "Temporary Access Pass task (lifecycle-workflow-tasks.md lines 444-483): tapLifetimeInMinutes is minimum 10 and maximum 43200 (30 days), tapIsUsableOnce controls one time use, the TAP tenant policy must be enabled and the values must be within its allowed range, the user must not already have other authentication methods, sign-ins or Entra role assignments for the task to work, and the employee hire date is the TAP start time (if that time is already past the current time is used). External guest accounts cannot be issued a TAP in the resource tenant, internal guests can."
+      },
+      {
+        "text": "Assign licenses to user needs the usageLocation attribute set on the user (lifecycle-workflow-tasks.md lines 616-620). Remove all license assignments removes only direct assignments, so for group based licensing run a task that removes the user from the group (line 1350-1355)."
+      },
+      {
+        "text": "Add user to groups and Remove user from groups support Microsoft 365 and cloud only security groups, and do not support mail enabled, distribution, dynamic or role assignable groups. On-premises AD group based access needs group writeback (lifecycle-workflow-tasks.md lines 651-660, 893-900 and 935-940). Teams tasks work on static teams only (lines 693 and 971-1010)."
+      },
+      {
+        "text": "Update user attributes: the argument attributeUpdates is a JSON string with up to 10 user attributes to update or clear, from built-in, on-premises extension, directory extension and employee org data attributes. For users synced from on-premises AD only directory extension attributes are supported (lifecycle-workflow-tasks.md lines 731-760)."
+      },
+      {
+        "text": "Enable user account, Disable user account and Delete user: users with Entra role assignments are not supported, nor users who are members or owners of role assignable groups. There is an optional argument per task for on-premises accounts (enableOnPremisesAccount, disableOnPremisesAccount, deleteOnPremisesAccount) (lifecycle-workflow-tasks.md lines 771-800, 855-880 and 1383-1415)."
+      },
+      {
+        "text": "Request user access package assignment: if the access package has an approval process that must take place you must opt in to the Entitlement management setting Enforce policy approval setting for admin direct assignments. Arguments are assignmentPolicyId and accessPackageId (lifecycle-workflow-tasks.md lines 576-600)."
+      },
+      {
+        "text": "Remove all access package assignments for user: the argument daysUntilExpiration is required and for the mover templates it defaults to 15 days (lifecycle-workflow-tasks.md lines 1075-1100). Cancel all pending access package assignment requests is a separate task."
+      },
+      {
+        "text": "Revoke all refresh tokens invalidates refresh and browser session tokens, except for external user sign-in sessions, because external users sign in through their home tenant (lifecycle-workflow-tasks.md lines 1187-1195)."
+      },
+      {
+        "text": "Sign-in inactivity email: Send email about user inactivity goes to the manager after the set number of days since the last sign-in, and Lifecycle workflows determine inactivity from the lastSuccessfulSignInDateTime attribute (lifecycle-workflow-tasks.md lines 1576-1600; lifecycle-workflow-inactive-users.md line 37). Unsponsored guest removal email is preview and only for leaver workflows (lines 1628-1640)."
+      },
+      {
+        "text": "Identity verification tasks (Select verification profile, Send manager verification status email, Verified ID presentation) are preview and available only in Microsoft Graph /beta, not /v1.0. The verification link goes to the otherMails attribute protected by an email one time passcode, and otherMails is the only recommended recipient property (lifecycle-workflow-tasks.md lines 224-300 and 367-440)."
+      },
+      {
+        "text": "Sponsor tasks (Transfer agent identity sponsorships to manager, emails to manager and co-sponsors) relate to agent identities; the transfer task needs a populated manager attribute (lifecycle-workflow-tasks.md lines 1220-1350)."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/lifecycle-workflow-tasks.md",
+      "lines": "14-1685",
+      "url": "https://learn.microsoft.com/entra/id-governance/lifecycle-workflow-tasks",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/lifecycle-workflow-templates.md",
+      "lines": "14-351",
+      "url": "https://learn.microsoft.com/entra/id-governance/lifecycle-workflow-templates",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/lifecycle-workflow-inactive-users.md",
+      "lines": "12-50",
+      "url": "https://learn.microsoft.com/entra/id-governance/lifecycle-workflow-inactive-users",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/lifecycle-workflow-execution-conditions.md",
+      "lines": "12-210",
+      "url": "https://learn.microsoft.com/entra/id-governance/lifecycle-workflow-execution-conditions",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/lifecycle-workflow-history.md",
+      "lines": "14-163",
+      "url": "https://learn.microsoft.com/entra/id-governance/lifecycle-workflow-history",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Cover SC-300 governance and monitoring fully)"
+    }
+  ],
+  "created": "2026-12-10",
+  "updated": "2026-12-10"
+}
