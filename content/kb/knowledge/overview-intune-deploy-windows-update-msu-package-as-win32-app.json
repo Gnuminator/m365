@@ -1,0 +1,97 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-deploy-windows-update-msu-package-as-win32-app",
+  "kind": "overview",
+  "title": "Deploying a Windows update (.msu) as a Win32 app in Intune: when it fits and how it is built",
+  "services": [
+    "intune"
+  ],
+  "claim": "You can deploy a Windows update package (.msu file) to Intune-managed Windows devices by wrapping it as a Win32 app (deploy-win32-update-package.md line 17). The page says plainly that this is not the recommended approach: use Windows Update policies instead, meaning update rings, feature updates and quality updates. The Win32 method gives more granular control when needed but takes more manual effort (deploy-win32-update-package.md line 20). The recipe is: download the .msu from the Microsoft Update Catalog, convert it to .intunewin with the Content Prep Tool, create a Win32 app that installs it with wusa.exe and removes it with dism, add requirement rules for build and revision, use a custom detection script, and assign (lines 26 to 118).",
+  "caveat": "Based on a frozen docs copy (Sep 2026). Not tested in a tenant. Page date 04/14/2026. The page's examples use Windows 10 version 1903 (build 18362) and an example KB, and the page carries a Windows 10 support note through an include that this record did not cite. History: treat the Windows 10 examples as old examples and substitute your own build and revision numbers. The page shows the commands as examples only. Not yet known: whether the live page still carries the same recommendation wording and examples.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-09). Page date: deploy-win32-update-package.md 04/14/2026.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited page, script verdict changed; page text not captured, so not a read of the whole page): same ms.date 2026-04-14. The unmatched lines are the example wusa and DISM command lines and registry key paths, which the plain text comparison drops or splits (code blocks); one DISM uninstall line was found live with the package name written as Package for RollupFix. No change of meaning was seen, unconfirmed. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read. The page itself marks this method as not recommended against Windows Update policies (deploy-win32-update-package.md line 20)."
+    ],
+    "whatItIs": "A packaging pattern: a Windows update (.msu) is treated as an app. The Win32 app installs it with the Windows Update Standalone Installer (wusa.exe) and uninstalls it with dism /online /remove-package, and a detection script checks whether the KB is present (deploy-win32-update-package.md lines 41, 49 and 97 to 110). It relies on the Intune Win32 app management features (line 17).",
+    "whenToUse": [
+      "[Inference] You must push one specific update to specific devices and Windows Update policies cannot do it. The page's own framing is that Win32 gives more granular control when needed (deploy-win32-update-package.md line 20).",
+      "Not for: routine patching. The page's recommendation is update rings, feature updates and quality updates (line 20). See the update rings versus feature and quality policies record in this series."
+    ],
+    "alternatives": [
+      {
+        "name": "Windows Update policies (update rings, feature updates, quality updates)",
+        "useWhen": "Normal update management. This is the recommended approach on the page (deploy-win32-update-package.md line 20)."
+      },
+      {
+        "name": "Expedited quality updates",
+        "useWhen": "[Inference] You need a quality update installed fast. The page lists quality updates (the expedite policy) as one of the recommended policy types (deploy-win32-update-package.md line 20); see the expedited updates record in this series."
+      }
+    ],
+    "steps": [
+      "Download the update from the Microsoft Update Catalog and convert the .msu to .intunewin with the Win32 Content Prep Tool (deploy-win32-update-package.md lines 26 to 27).",
+      "In the admin center go to Apps, All Apps, Create, Windows platform, Windows app (Win32), select the .intunewin file and fill in the app information (lines 31 to 36).",
+      "Program page: install command wusa.exe <full path of the .msu> /quiet /norestart -Wait, and uninstall command dism /online /remove-package /PackageName:<package name> /Quiet /NoRestart (lines 41 and 49). /quiet runs without user interaction, /norestart stops a reboot, and -Wait makes the app install return after wusa.exe exits (lines 59 to 61).",
+      "Requirements page: set a minimum operating system, and optionally registry rules for build number and UBR, for example CurrentBuildNumber equals 18362 and UBR less than 329 under HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion (lines 65 to 85).",
+      "Detection rules page: Use a custom detection script. The sample runs systeminfo.exe, matches the KB number and exits 0 when found, otherwise 1 (lines 89 to 110).",
+      "Assign the app to groups and select Create (lines 112 to 118)."
+    ],
+    "prerequisites": [
+      "The Intune Win32 app management capabilities (deploy-win32-update-package.md line 17), so the Win32 apps record in this series applies: IME on the device, silent installs, detection rules.",
+      "The correct package name for the uninstall command. The page says to look it up using a linked article (line 51), which this record did not read. Not yet known: the lookup steps."
+    ],
+    "pitfalls": [
+      {
+        "text": "The page says this is not the recommended approach. Use Windows Update policies unless you need the granular control (deploy-win32-update-package.md line 20)."
+      },
+      {
+        "text": "The requirement and detection examples are tied to a specific build and KB. Reusing the example values (build 18362, UBR 329, the example KB) would skip or miss your devices. [Advice, not in source] Replace them with the build and KB of the update you deploy (lines 69 to 87 and 98 to 99)."
+      },
+      {
+        "text": "The detection script on the page looks for the KB number text in systeminfo.exe output and returns exit code 0 only when found (lines 97 to 110). The Win32 rule is that a custom script counts as detected only with exit 0 and output on STDOUT; see the Win32 apps record in this series.",
+        "record": "knowledge/intune-win32-custom-detection-script-needs-exit-0-stdout-and-empty-stderr"
+      },
+      {
+        "text": "The uninstall command depends on the exact package name (line 49). A wrong name means the uninstall fails."
+      },
+      {
+        "text": "/norestart stops wusa.exe from restarting the computer (line 59). The update may therefore need a restart that this app does not perform. [Inference] Plan the restart separately."
+      }
+    ],
+    "troubleshooting": [
+      "For Win32 install and detection problems in general, use the Win32 apps record and the app install troubleshooting record in this series."
+    ]
+  },
+  "related": [
+    "knowledge/intune-win32-custom-detection-script-needs-exit-0-stdout-and-empty-stderr"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/deploy-win32-update-package.md",
+      "lines": "17-118",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/deploy-win32-update-package",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune overview batch 12 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

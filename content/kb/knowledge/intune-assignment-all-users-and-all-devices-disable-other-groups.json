@@ -1,0 +1,42 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "intune-assignment-all-users-and-all-devices-disable-other-groups",
+  "kind": "gotcha",
+  "title": "Choosing both All users and All devices disables adding other groups, and Save, not Review + save, applies the assignment",
+  "services": [
+    "intune"
+  ],
+  "claim": "In an assignment, Add all users or Add all devices deploys the policy broadly to all applicable users or devices. If both are selected, the option to add other Entra groups is disabled. The Review + Save step does not assign the policy, only Save does, and groups then receive it at their next check-in. Included groups can be assigned static groups, dynamic user groups and dynamic device groups. Excluded groups can hold users or devices. The Entra group is the limiting group, so use the smallest group scope and refine with assignment filters. Dynamic device groups need processing time: latency in dynamic device group calculation at enrollment can cause unwanted apps and policies to deploy before excluded membership is populated, so the page says to avoid dynamic Entra device groups as Excluded groups (lines 176 and 190); assignment filters are the alternative.",
+  "caveat": "Stated by the docs from a frozen copy (Sep 2026), not tested in a tenant. The page says to use the smallest group scope possible (line 167); it does not say All users should never be used. Excluded groups can hold users or devices (line 174), but the support matrix below it limits mixing: excluding user groups from a device-group assignment is not supported, because Intune does not evaluate user-to-device group relationships and devices of the included users are not excluded (matrix rows 3, 4, 7, 8, source lines 206-207 and 210-211). Excluding device groups from a user-group assignment is not supported (rows 9, 10, 13, 14, source lines 212-213 and 216-217). Excluding dynamic device groups is only partially supported and not recommended where latency matters (rows 1 and 5, source lines 204 and 208). A mixed user and device exclusion can therefore silently fail to exclude.",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/assign-device-profile.md",
+      "lines": "59-65",
+      "url": "https://learn.microsoft.com/intune/device-configuration/assign-device-profile",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/assign-device-profile.md",
+      "lines": "163-218",
+      "url": "https://learn.microsoft.com/intune/device-configuration/assign-device-profile",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune offline drafting thread, cse_01SuueLQDCUkANheq7QfMBLr"
+    }
+  ],
+  "created": "2026-12-06",
+  "updated": "2026-12-08"
+}

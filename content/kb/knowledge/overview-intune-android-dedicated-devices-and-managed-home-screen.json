@@ -1,0 +1,178 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-android-dedicated-devices-and-managed-home-screen",
+  "kind": "overview",
+  "title": "Android dedicated devices and Managed Home Screen: kiosk-style devices in Intune",
+  "services": [
+    "intune"
+  ],
+  "claim": "Android Enterprise dedicated devices are company-owned, single-purpose, kiosk-style devices (signage, ticket printing, inventory) enrolled without a user. You set them up with an enrollment profile (token type default, or with Microsoft Entra shared device mode), then enroll the devices by QR code, token, zero-touch, Knox or NFC. When the device should run several approved apps, you also use the Managed Home Screen (MHS) app as the launcher in multi-app kiosk mode. MHS is configured with an app configuration policy (designer or JSON) and does not lock the device by itself: a device restrictions profile must block system settings and resets. Only apps assigned as Required are installed on a dedicated device.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; the MHS page in the copy is dated 04/21/2026), not tested in a tenant. MHS settings and Android permission behavior change often; check the live page. This record covers the main shape, not every MHS setting (the page lists many keys in several tables). Not yet known: which MHS settings are now in the device configuration profile only; the page marks each key as available or not in the device configuration profile.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 29 frozen sentences differed, 1 with no close live match; the differences read were wording changes, no changed claim found, the unmatched sentences were not read in plain text. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read. Note: the dedicated setup page shows the token expiry sentence twice (setup-dedicated.md lines 94 and 122, same text), and the profile steps say the expiry time is 12:59:59 PM, which reads like a typo; the linked fully managed record treats this as an Assumption."
+    ],
+    "whatItIs": "Dedicated devices are enrolled with no user account and locked down to one app or a small set of apps, including web apps (setup-dedicated.md lines 11-15). A second flavor is set up with Microsoft Authenticator in Microsoft Entra shared device mode, for apps that support shared device sign-in (line 17). Managed Home Screen is the Microsoft launcher app for dedicated devices and for fully managed, user-affiliated devices in multi-app kiosk mode; it lets other approved apps run on top of it (configure-managed-home-screen.md line 14).",
+    "whenToUse": [
+      "Scanners, signage, ticket printers, shared task devices: dedicated enrollment, single app or a few apps.",
+      "More than one approved app and a controlled home screen: add MHS (multi-app kiosk mode).",
+      "Shared devices where staff sign in and out and get single sign-on across apps: use the shared device mode token and MHS sign in settings (configure-managed-home-screen.md lines 170-190).",
+      "Not for: devices without Google Mobile Services (dedicated needs Android 8.0 or later, GMS and Android Enterprise support: setup-dedicated.md lines 44-46). The AOSP record covers those."
+    ],
+    "alternatives": [
+      {
+        "name": "Fully managed (COBO)",
+        "useWhen": "One person uses the device for work only. MHS also works there when the device is user-affiliated and in multi-app kiosk mode (configure-managed-home-screen.md line 14)."
+      },
+      {
+        "name": "Android AOSP devices",
+        "useWhen": "Devices without Google Mobile Services (see the Android enrollment modes record)."
+      }
+    ],
+    "steps": [
+      "Set the MDM authority to Microsoft Intune (once) and connect managed Google Play (setup-dedicated.md lines 70-71; see the managed Google Play record).",
+      "Create an enrollment profile: Devices > Enrollment > Android tab > Enrollment Profiles > Corporate-owned dedicated devices > Create profile. Choose the token type: Corporate-owned dedicated device (default) or Corporate-owned dedicated device with Microsoft Entra ID shared mode. Set an expiry date (up to 65 years). Optionally use a device name template and an enrollment time grouping device group (a static Entra device group, not a user group) (setup-dedicated.md lines 83-133).",
+      "Optional: create a dynamic device group with the rule enrollmentProfileName equals your profile name, to target apps and policies (setup-dedicated.md lines 158-175).",
+      "Get the token (20-digit string and QR code) from the profile's Token page and enroll the devices with a method from the enrollment methods page. Export token gives the JSON for zero-touch or Knox (setup-dedicated.md lines 135-156; see the Knox and zero-touch record).",
+      "Assign apps as Required. Apps come from managed Google Play and update automatically when the developer publishes (setup-dedicated.md lines 187-189). To remove an app delete the required assignment or create an uninstall assignment (lines 191-194).",
+      "For multi-app kiosk: create an app configuration policy: Apps > Configuration > add a policy for Managed devices, platform Android, associated app Managed Home Screen. Use the configuration designer for most keys and JSON data for the bundleArray keys (allow-listed apps, pinned web links, folders, application order, Wi-Fi allow list, offline access, widgets) (configure-managed-home-screen.md lines 24, 34-37, 47-59 and 220-235).",
+      "Also create an Android Enterprise device restrictions profile, because MHS does not block all Android system features (configure-managed-home-screen.md lines 22-28). Some MHS settings exist only in the app configuration, others in the device configuration profile; the page marks which (line 22 and the last column of the tables).",
+      "For troubleshooting, the MHS debug screen opens by pressing back about 15 times; from it you can launch Android Device Policy, view and upload logs, or pause kiosk mode (lines 161 and 779). Keep Enable easy access debug menu False so this entry point stays hidden (line 161)."
+    ],
+    "prerequisites": [
+      "Android Enterprise available in your country or region, MDM authority set to Intune, managed Google Play connected (setup-dedicated.md lines 30-61).",
+      "Devices on Android 8.0 or later with GMS and Android Enterprise support (setup-dedicated.md lines 44-46). MHS also supports Android 8.0 and above (configure-managed-home-screen.md line 20).",
+      "Apps assigned as Required (setup-dedicated.md line 187).",
+      "MHS permissions: overlay for the virtual home button, notification for badges, write settings for brightness and autorotate, exact alarm on Android 14 and later for sign out, screen saver and relaunch. Users are prompted at MHS start up; the page recommends OEMConfig to autogrant them (lines 121-128 and 199-212)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Only Required apps install on dedicated devices, and the Microsoft Intune app installs automatically and cannot be removed. With the shared mode token Microsoft Authenticator and Company Portal are also installed and required. The devices need GMS (setup-dedicated.md lines 44-45 and 181-187).",
+        "record": "knowledge/intune-android-dedicated-installs-required-apps-only-and-needs-gms"
+      },
+      {
+        "text": "MHS is for dedicated or fully managed user-affiliated devices, and does not block all Android system features, so you also need a device restrictions profile (configure-managed-home-screen.md lines 14 and 26-28).",
+        "record": "knowledge/intune-mhs-needs-dedicated-or-fully-managed-and-device-restrictions-too"
+      },
+      {
+        "text": "Keys of type bundleArray are disabled in the designer and need JSON data. Properties added in the designer can be converted to JSON (configure-managed-home-screen.md lines 34-37 and 47).",
+        "record": "knowledge/intune-mhs-bundlearray-keys-disabled-in-designer-need-json"
+      },
+      {
+        "text": "Lock Home Screen is TRUE by default. Application order needs Lock Home Screen enabled, a grid size and Application order enabled (configure-managed-home-screen.md lines 56-59).",
+        "record": "knowledge/intune-mhs-home-screen-layout-defaults-lock-true-order-needs-lock-and-grid"
+      },
+      {
+        "text": "Users cannot switch Wi-Fi on or off in MHS, and cannot auto-connect to Enterprise Wi-Fi selected from the MHS settings menu even if preconfigured (configure-managed-home-screen.md lines 100-110).",
+        "record": "knowledge/intune-mhs-wifi-users-cannot-toggle-wifi-and-enterprise-wifi-not-auto-connect"
+      },
+      {
+        "text": "Bluetooth pairing that needs a key requires Android System Bluetooth, Android System Settings and Android System UI to be enabled on Android 10 and later (configure-managed-home-screen.md lines 112-119).",
+        "record": "knowledge/intune-mhs-bluetooth-pairing-needs-three-android-system-apps-enabled"
+      },
+      {
+        "text": "Virtual home button, notification badge, brightness and autorotate toggles each need an Android permission that users are prompted for (configure-managed-home-screen.md lines 121-128).",
+        "record": "knowledge/intune-mhs-overlay-notification-and-write-settings-permissions-prompt-users"
+      },
+      {
+        "text": "Sign in is off by default. Auto sign out, session PIN and offline access settings need Enable sign in set to True (configure-managed-home-screen.md lines 181, 188-190 and 193-195). The silence apps settings are in the same table (lines 196-197) but the page does not say they need sign in.",
+        "record": "knowledge/intune-mhs-sign-in-off-by-default-and-skippable-with-some-navigation-settings"
+      },
+      {
+        "text": "Auto sign out (default 300 seconds, countdown 60 seconds) needs sign in, overlay and, on Android 14 and later, exact alarm permission (configure-managed-home-screen.md lines 188-190 and 199-212).",
+        "record": "knowledge/intune-mhs-exact-alarm-denied-by-default-on-android-14-affects-timers"
+      },
+      {
+        "text": "The exit lock task password (4 to 6 digits) is set only in a device configuration profile and cannot be viewed again once set (configure-managed-home-screen.md lines 158-161).",
+        "record": "knowledge/intune-mhs-exit-lock-task-password-only-in-device-profile-debug-menu-default-off"
+      },
+      {
+        "text": "[Advice, not in source] Test the full kiosk on one device before rollout: permission prompts (overlay, exact alarm) appear on the device screen, so a kiosk with no way to tap them can stay half configured."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-android-dedicated-installs-required-apps-only-and-needs-gms",
+    "knowledge/intune-mhs-needs-dedicated-or-fully-managed-and-device-restrictions-too",
+    "knowledge/intune-mhs-bundlearray-keys-disabled-in-designer-need-json",
+    "knowledge/intune-mhs-home-screen-layout-defaults-lock-true-order-needs-lock-and-grid",
+    "knowledge/intune-mhs-wifi-users-cannot-toggle-wifi-and-enterprise-wifi-not-auto-connect",
+    "knowledge/intune-mhs-bluetooth-pairing-needs-three-android-system-apps-enabled",
+    "knowledge/intune-mhs-overlay-notification-and-write-settings-permissions-prompt-users",
+    "knowledge/intune-mhs-sign-in-off-by-default-and-skippable-with-some-navigation-settings",
+    "knowledge/intune-mhs-exact-alarm-denied-by-default-on-android-14-affects-timers",
+    "knowledge/intune-mhs-exit-lock-task-password-only-in-device-profile-debug-menu-default-off"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/android/setup-dedicated.md",
+      "lines": "11-61",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/android/setup-dedicated",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/android/setup-dedicated.md",
+      "lines": "66-175",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/android/setup-dedicated",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/android/setup-dedicated.md",
+      "lines": "177-194",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/android/setup-dedicated",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/configuration/configure-managed-home-screen.md",
+      "lines": "12-59",
+      "url": "https://learn.microsoft.com/intune/app-management/configuration/configure-managed-home-screen",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/configuration/configure-managed-home-screen.md",
+      "lines": "56-128",
+      "url": "https://learn.microsoft.com/intune/app-management/configuration/configure-managed-home-screen",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/configuration/configure-managed-home-screen.md",
+      "lines": "154-235",
+      "url": "https://learn.microsoft.com/intune/app-management/configuration/configure-managed-home-screen",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/configuration/configure-managed-home-screen.md",
+      "lines": "779-780",
+      "url": "https://learn.microsoft.com/intune/app-management/configuration/configure-managed-home-screen",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune overview batch 7 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

@@ -1,0 +1,205 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-apple-enrollment-methods-ade-configurator-byod",
+  "kind": "overview",
+  "title": "Apple mobile enrollment in Intune: ADE, Apple Configurator or BYOD enrollment",
+  "services": [
+    "intune"
+  ],
+  "claim": "For Apple mobile devices (the guide covers iOS/iPadOS, tvOS and visionOS; the user-association and BYOD details here are about iPhone and iPad) Intune offers three enrollment routes. Automated device enrollment (ADE) is for new company-owned devices bought through Apple Business or Apple School Manager and gives supervised mode with little hands-on work. Apple Configurator is for company-owned devices, including existing ones, and needs a Mac and a USB cable per device. User and device enrollment is for personal (BYOD) devices; the docs prefer account-driven user enrollment for new BYOD devices because the older Company Portal user enrollment is deprecated, though the guide cautions that account driven enrollment is friendlier to users but might not give admins the feature set and security they need (guide line 377). All three need an active Apple MDM push certificate.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; the guide page date in the copy is 06/09/2025) with a partial live check on 2026-12-08 (guide page only; live ms.date 2026-11-04), not tested in a tenant. Menu names and the list of enrollment options can change. Not yet known: whether Apple Configurator is still recommended for existing devices after the snapshot.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Done in part 2026-12-08 on the owner's PC (sentence comparison, then plain live text of guide-ios-ipados, ms.date 2026-11-04, frozen 2025-06-09). Most unmatched lines were moved or reworded, not removed. Real change: Setup Assistant (legacy) retired. Other pages: setup-account-driven-user 2026-10-27, setup-automated-ios 2026-10-28, create-mdm-push-certificate 2026-11-04; their plain text was not read live. See LIVECHECK-FIXES-2026-12-08.md."
+      }
+    },
+    "docsDisagree": [
+      "The enrollment guide says account driven user enrollment is available 'starting with iOS 13 and newer' (guide-ios-ipados.md line 370), but the user enrollment overview and the setup page say iOS/iPadOS 15 or later (user-enrollment-methods-ios.md line 35, setup-account-driven-user.md line 30). The 15 or later figure is stated twice and is used here; the guide's iOS 13 figure fits the older Company Portal user enrollment, which is deprecated (our reading, not stated by the pages)."
+    ],
+    "whatItIs": "Intune manages Apple phones and tablets only after they enroll. The docs split enrollment by who owns the device: company-owned devices use ADE or Apple Configurator, personal devices use user and device enrollment. The choice decides whether the device is supervised (extra controls such as blocking apps and software update control) and how much Intune can see and do.",
+    "whenToUse": [
+      "New company-owned iPhones or iPads bought from Apple or a reseller, shipped straight to users, many at once: ADE. It needs Apple Business or Apple School Manager and an Apple token (.p7m) in Intune.",
+      "Company-owned devices that already exist, or a country or situation where Apple Business or Apple School Manager is not available, or you want a wired setup: Apple Configurator, with a Mac and USB.",
+      "Personal devices where work apps and data must be separated: account driven user enrollment (iOS/iPadOS 15 or later). Needs Managed Apple IDs and Microsoft Authenticator.",
+      "Personal devices where you want the whole device managed: device enrollment with Company Portal (or the web based variant on iOS 15 and newer).",
+      "Not for: personal devices on ADE, or devices that another MDM still manages (they must unenroll first, or use MAM for specific apps)."
+    ],
+    "alternatives": [
+      {
+        "name": "MAM (app protection without enrollment)",
+        "useWhen": "Personal devices where you only want to protect certain apps and do not want to manage the device. The guide names it as the alternative to ADE for BYOD."
+      },
+      {
+        "name": "Android Enterprise or Windows enrollment",
+        "useWhen": "The device is not an Apple device. See the separate overview records for those."
+      }
+    ],
+    "steps": [
+      "Decide ownership first: company-owned goes to ADE or Apple Configurator, personal goes to user and device enrollment.",
+      "For all three, make sure the Apple MDM push certificate is added to Intune and active. ADE additionally needs an active Apple token (.p7m) and access to the Apple Business or Apple School Manager portal.",
+      "ADE and Apple Configurator: choose how users sign in before creating the enrollment policy: Setup Assistant with modern authentication (recommended for ADE, with just-in-time registration) or the Company Portal app. History: before the October 2026 (2610) service release there was a third option, Setup Assistant (legacy), not recommended. Intune has ended it for ADE with user affinity; existing legacy profiles were updated automatically to Setup Assistant with modern authentication and already enrolled devices stay enrolled. Not yet known: whether the Apple Configurator authentication choice changed (the live page still lists Company Portal or Setup Assistant for it). Also choose Enroll with user affinity or Enroll without user affinity (shared or userless devices).",
+      "Create the enrollment policy in the Intune admin center. For ADE, assign it so devices get it; for BYOD, assign the policy to user groups, not device groups.",
+      "BYOD only: in the policy choose Device enrollment with Company Portal, Web based device enrollment, Account driven user enrollment, or Determine based on user choice.",
+      "Apple Configurator only: when the policy is ready, connect each device to the Mac by USB and open Apple Configurator, which deploys the Intune enrollment policy.",
+      "End users complete sign-in; for Company Portal based paths they then finish Microsoft Entra registration in the Company Portal app so Conditional Access works."
+    ],
+    "prerequisites": [
+      "An active Apple MDM push certificate in Intune (valid one year; renew each year).",
+      "ADE: Apple Business or Apple School Manager access and an active Apple token. ADE is for devices bought through Apple; Configurator is the route for existing devices.",
+      "Apple Configurator: a Mac with a USB port.",
+      "Account driven user enrollment: the MDM authority set, Managed Apple IDs for users, Microsoft Authenticator, and a service discovery file published on the sign-in domain.",
+      "Intune licensing for the users or devices (see the licensing overview record). [Advice, not in source] Confirm the licence before a large rollout."
+    ],
+    "pitfalls": [
+      {
+        "text": "ADE does not support personal devices, the device enrollment manager (DEM) account, or devices still managed by another MDM (guide lines 58 to 61).",
+        "record": "knowledge/intune-ade-supported-scenarios-no-byod-no-dem-no-device-from-other-mdm"
+      },
+      {
+        "text": "Supervised mode is set at enrollment. Making an enrolled device supervised later means using Apple Configurator, which resets it (the guide says existing devices go through Configurator, line 59).",
+        "record": "knowledge/intune-ade-supervised-mode-only-at-enrollment-later-needs-configurator-reset"
+      },
+      {
+        "text": "Do not install the Company Portal from the App Store on ADE devices. Deploy it through Intune with a VPP token (guide lines 112 to 119).",
+        "record": "knowledge/intune-ade-deploy-company-portal-through-intune-vpp-not-the-app-store"
+      },
+      {
+        "text": "Profile based user enrollment with Company Portal is deprecated and no longer available for newly enrolled devices; use account driven user enrollment for new BYOD (user-enrollment-methods-ios.md lines 16 to 17).",
+        "record": "knowledge/intune-apple-user-enrollment-company-portal-method-deprecated-use-account-driven"
+      },
+      {
+        "text": "Account driven user enrollment needs a service discovery file saved without a file extension on the sign-in domain, or users see Sign-in Failed (setup-account-driven-user.md lines 51 to 57).",
+        "record": "knowledge/intune-account-driven-user-enrollment-needs-well-known-file-without-extension"
+      },
+      {
+        "text": "User enrollment supports a limited feature set: per-app VPN only, no UDID or serial number collection, no App Store apps as managed apps (user-enrollment-methods-ios.md lines 45 to 93).",
+        "record": "knowledge/intune-apple-user-enrollment-per-app-vpn-only-no-udid-no-managed-store-apps"
+      },
+      {
+        "text": "Remote actions on Apple User Enrollment devices (account driven or Company Portal): the page lists retire, delete, remote lock and sync for admins (user-enrollment-methods-ios.md line 48), and rename, remove, remote lock and check status for the user in Company Portal (lines 56 to 61). A full device wipe is not in either list. The wipe page lists iOS/iPadOS as a platform and does not mention enrollment types (wipe.md lines 32 to 41), so the lists above are the only evidence. [Inference] An admin cannot factory reset a User Enrollment device whole; retire is the action that removes the company data and leaves the personal data (retire.md line 11). This fits the design: the enrollment keeps work data on a separate managed volume away from personal data (user-enrollment-methods-ios.md line 10)."
+      },
+      {
+        "text": "With account driven user enrollment you cannot later switch the device to device enrollment; the user must unenroll and enroll again. Apps installed before the policy applies are not managed by it (guide lines 385 to 391)."
+      },
+      {
+        "text": "Changes to an ADE enrollment policy do not apply to devices already enrolled until they are reset, except the device name template.",
+        "record": "knowledge/intune-ade-policy-changes-need-factory-reset-except-device-name-template"
+      },
+      {
+        "text": "Web-based device enrollment (iOS/iPadOS) supports iOS/iPadOS 15 or later. If you assign a web-based enrollment profile to users on iOS/iPadOS 14.9 or earlier, Intune enrolls them automatically through app-based device enrollment instead, and that route needs the Company Portal app on the device. [Inference] The app-based fallback is not the same as account driven user enrollment, which also uses Company Portal but is a different method (setup-web-based-ios.md lines 31-35). Authenticator is required for work or school access, and the page recommends telling users to install it before they enroll (lines 53-56)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-ade-supported-scenarios-no-byod-no-dem-no-device-from-other-mdm",
+    "knowledge/intune-ade-supervised-mode-only-at-enrollment-later-needs-configurator-reset",
+    "knowledge/intune-ade-deploy-company-portal-through-intune-vpp-not-the-app-store",
+    "knowledge/intune-apple-user-enrollment-company-portal-method-deprecated-use-account-driven",
+    "knowledge/intune-account-driven-user-enrollment-needs-well-known-file-without-extension",
+    "knowledge/intune-apple-user-enrollment-per-app-vpn-only-no-udid-no-managed-store-apps",
+    "knowledge/intune-ade-policy-changes-need-factory-reset-except-device-name-template"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/apple/guide-ios-ipados.md",
+      "lines": "9-64",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/apple/guide-ios-ipados",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/apple/guide-ios-ipados.md",
+      "lines": "65-150",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/apple/guide-ios-ipados",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/apple/guide-ios-ipados.md",
+      "lines": "211-292",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/apple/guide-ios-ipados",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/apple/guide-ios-ipados.md",
+      "lines": "329-408",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/apple/guide-ios-ipados",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/apple/user-enrollment-methods-ios.md",
+      "lines": "10-93",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/apple/user-enrollment-methods-ios",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/actions/wipe.md",
+      "lines": "32-41",
+      "url": "https://learn.microsoft.com/intune/device-management/actions/wipe",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/actions/retire.md",
+      "lines": "11-11",
+      "url": "https://learn.microsoft.com/intune/device-management/actions/retire",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/apple/setup-account-driven-user.md",
+      "lines": "28-57",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/apple/setup-account-driven-user",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/apple/enable-supervised-mode.md",
+      "lines": "10-18",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/apple/enable-supervised-mode",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/apple/setup-automated-ios.md",
+      "lines": "97-98",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/apple/setup-automated-ios",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/apple/setup-web-based-ios.md",
+      "lines": "31-56",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/apple/setup-web-based-ios",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/apple/create-mdm-push-certificate.md",
+      "lines": "14-16",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/apple/create-mdm-push-certificate",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Overview batch 3 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-10"
+}

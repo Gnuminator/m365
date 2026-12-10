@@ -1,0 +1,161 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-apple-volume-purchased-apps-vpp",
+  "kind": "overview",
+  "title": "Apple volume-purchased apps in Intune: location tokens, licences and assignment",
+  "services": [
+    "intune"
+  ],
+  "claim": "Apps bought in volume through Apple Business Manager or Apple School Manager are managed in Intune through a location token (formerly called a VPP token). You upload the token once, Intune syncs apps and licence counts from Apple, and you assign apps to groups as Required (or Available for user groups). Intune does not install the app: it tells Apple which licence goes to which device or user, and Apple handles the install. Device licensing (the default for new assignments) needs no Apple Account on the device; user licensing needs one per user. A token lasts one year, can serve only one MDM and one Intune tenant, and must be renewed by uploading a new file to the same token.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. Apple portal menu names and the App Store prompts change. Not yet known: how the Prevent automatic updates assignment setting interacts with the Required to Available behaviour described in the docs (see docsDisagree).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-08 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 6 frozen sentences differed, 1 with no close live match; the ones read were wording changes, no changed claim found. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Automatic updates by assignment intent: the token setting note says Apple VPP apps update automatically for both Required and Available intents (manage-vpp-apple.md lines 109 to 112), but the same note then says that if you change an app from Required to Available, apps already installed stop updating automatically until someone installs them again manually (line 116). The text does not say whether the first statement or the second applies in that case. Not yet known."
+    ],
+    "whatItIs": "A connector in Tenant administration, Connectors and tokens, Apple VPP tokens. Apple Business Manager holds the purchased licences (for store apps and custom apps) per location. The token links one location to Intune. Intune tracks how many licences exist and are used, installs only up to the number you own, and can revoke licences. VPP is now called legacy VPP tokens; current purchases live under Apps and Books in Apple Business Manager.",
+    "whenToUse": [
+      "You need paid iOS/iPadOS or macOS apps, or private custom apps from a developer, deployed to managed Apple devices.",
+      "You want to deploy the Company Portal to ADE devices without users using their own Apple Accounts: the enrollment guide recommends a VPP token for that.",
+      "You need user-licensed apps on User Enrollment devices (they need Managed Apple Accounts), since device licensing is not supported there.",
+      "Not for: free apps only (the store app method in Intune is enough; paid apps need volume purchase), or Android apps (those use managed Google Play)."
+    ],
+    "alternatives": [
+      {
+        "name": "iOS store app (free apps)",
+        "useWhen": "The app is free. The iOS store app method works only for free apps; paid apps need the volume purchase program."
+      },
+      {
+        "name": "Line-of-business apps",
+        "useWhen": "[Advice, not in source] You build the app yourself and distribute the file instead of buying licences."
+      }
+    ],
+    "steps": [
+      "In Apple Business Manager or Apple School Manager, put licences on a location and download the location token (Preferences, Payments and Billing, Apps and Books, Content Tokens, Download).",
+      "In Intune: Tenant administration, Connectors and tokens, Apple VPP tokens, Create. Basics: token name, Apple Account (the Managed Apple Account tied to the token) and the token file.",
+      "Settings: choose whether to take control of the token from another MDM, the country or region, management type (MDM, or DDM for iOS/iPadOS 18 and later), account type (Business or Education), Automatic app updates (a per-assignment Prevent automatic updates setting also exists and only works if the token-level setting is Yes, manage-vpp-apple.md line 229), and confirm Microsoft may send user and device data to Apple.",
+      "Optionally add scope tags, then Review + create. Use Sync on the token to refresh app names, metadata and licence counts (Intune also syncs once a day by default).",
+      "Assign an app: Apps, All Apps, select the app, Properties, Edit Assignments. Choose Required or Available for enrolled devices, add groups, pick the license type (device is the default for new assignments).",
+      "Renew yearly: download the token again from Apple and upload it by editing the existing token in Intune, instead of creating a new token."
+    ],
+    "prerequisites": [
+      "An Apple Business Manager or Apple School Manager account, app licences assigned to a location, and the location token.",
+      "A token can be used with only one MDM at a time: revoke and remove it from any other MDM first. Use it with one Intune tenant only.",
+      "Custom role access: the Managed apps permission for tokens and Mobile apps for the apps themselves (Intune for Education tenants still need Managed apps for apps too).",
+      "Up to 3,000 tokens can be uploaded per tenant."
+    ],
+    "pitfalls": [
+      {
+        "text": "Device and user licensing differ (Apple Account prompts, User Enrollment support, books, licences used). Do not assign both license types to the same device or user.",
+        "record": "knowledge/intune-vpp-device-versus-user-licensing-differences-and-never-mix-on-one-device"
+      },
+      {
+        "text": "Licences migrate only from user to device and only for the Required assignment type, never from device to user.",
+        "record": "knowledge/intune-vpp-licence-migration-only-user-to-device-and-only-for-required"
+      },
+      {
+        "text": "A location token works with one MDM and one tenant; importing it into another MDM later can lose licence assignments and user records.",
+        "record": "knowledge/intune-vpp-location-token-one-mdm-one-tenant-and-reuse-loses-licence-records"
+      },
+      {
+        "text": "Intune assigns licences and Apple installs. If you assign an app to more members than you own licences for, the first members get licences and the rest fail.",
+        "record": "knowledge/intune-vpp-intune-assigns-licences-apple-installs-and-oversubscribing-fails"
+      },
+      {
+        "text": "A token shows Invalid if it expired or the Managed Apple Account changed (domain, password, disabled). Renew by uploading the new file to the same token.",
+        "record": "knowledge/intune-vpp-token-invalid-after-apple-account-change-renew-by-reupload"
+      },
+      {
+        "text": "Deleting a token revokes licences but does not uninstall apps, and Intune cannot revoke licences after the token is deleted. To revoke all licences, revoke first, then delete.",
+        "record": "knowledge/intune-vpp-deleting-a-token-revokes-licences-keeps-apps-and-blocks-later-revoke"
+      },
+      {
+        "text": "Removing an assignment does not reclaim the licence until the assignment is changed to Uninstall.",
+        "record": "knowledge/intune-vpp-revoke-licence-needs-uninstall-intent-macos-keeps-app-30-days"
+      },
+      {
+        "text": "Choosing DDM as management type means apps can only be assigned as Required or Uninstall, and it is meant for iOS/iPadOS 18 and later.",
+        "record": "knowledge/intune-vpp-ddm-management-type-needs-ios-18-only-required-and-uninstall"
+      },
+      {
+        "text": "When migrating from legacy VPP to Apps and Books, migrate one purchaser per location and do not delete the old token in Intune, or all assignments must be recreated.",
+        "record": "knowledge/intune-vpp-legacy-to-apps-and-books-one-purchaser-per-location-keep-old-token"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-vpp-device-versus-user-licensing-differences-and-never-mix-on-one-device",
+    "knowledge/intune-vpp-licence-migration-only-user-to-device-and-only-for-required",
+    "knowledge/intune-vpp-location-token-one-mdm-one-tenant-and-reuse-loses-licence-records",
+    "knowledge/intune-vpp-intune-assigns-licences-apple-installs-and-oversubscribing-fails",
+    "knowledge/intune-vpp-token-invalid-after-apple-account-change-renew-by-reupload",
+    "knowledge/intune-vpp-deleting-a-token-revokes-licences-keeps-apps-and-blocks-later-revoke",
+    "knowledge/intune-vpp-revoke-licence-needs-uninstall-intent-macos-keeps-app-30-days",
+    "knowledge/intune-vpp-ddm-management-type-needs-ios-18-only-required-and-uninstall",
+    "knowledge/intune-vpp-legacy-to-apps-and-books-one-purchaser-per-location-keep-old-token"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/manage-vpp-apple.md",
+      "lines": "12-84",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/manage-vpp-apple",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/manage-vpp-apple.md",
+      "lines": "86-147",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/manage-vpp-apple",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/manage-vpp-apple.md",
+      "lines": "173-246",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/manage-vpp-apple",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/manage-vpp-apple.md",
+      "lines": "248-279",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/manage-vpp-apple",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/apple/guide-ios-ipados.md",
+      "lines": "112-119",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/apple/guide-ios-ipados",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/add-store-ios.md",
+      "lines": "14-21",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-store-ios",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Overview batch 3 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

@@ -1,0 +1,139 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-device-actions-notification-activation-lock-recovery-lock",
+  "kind": "overview",
+  "title": "Intune device actions: send custom notification, Activation Lock, Recovery Lock passcode, log out user, remove apps and configuration",
+  "services": [
+    "intune"
+  ],
+  "claim": "Five more Intune remote actions. Four are started from the device overview pane (Devices, All devices, select a device, action row); custom notifications to groups start from Tenant administration, Custom notifications (send-custom-notification.md line 120). Send custom notification delivers short push messages through the Company Portal or Intune app to Android Enterprise personally-owned work profile and iOS/iPadOS devices, and can also target users in groups (send-custom-notification.md lines 11, 27 to 30 and 88 to 127). Disable Activation Lock removes Apple's Activation Lock on supervised devices enrolled through ADE without the user's Apple ID, and Intune stores the bypass code (disable-activation-lock.md lines 28 to 40 and 59 to 62). Rotate Recovery Lock passcode replaces the macOS Recovery Lock passcode on supervised Apple silicon Macs (rotate-recovery-lock-passcode.md lines 14 to 28). Logout current user signs the active user out of a Shared iPad (logout-user.md line 10). Remove apps and configuration temporarily removes selected apps and profiles from a device and restores them later (remove-apps-config.md lines 11 and 99 to 112).",
+  "caveat": "Based on a frozen docs copy (Sep 2026). Page dates: all five 10/27/2025 except rotate Recovery Lock 03/09/2026. Not tested in a tenant. The Recovery Lock page says the feature is gradually rolling out with full availability expected by late April 2026 (rotate-recovery-lock-passcode.md line 12), so check the live page for current status. Not yet known: whether every tenant has it now. The pages use platform tabs that this record flattened. Restart, shut down, rename, deprovision and remove user are in a separate record.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-09). Page dates: send-custom-notification.md, disable-activation-lock.md, logout-user.md, remove-apps-config.md 10/27/2025; rotate-recovery-lock-passcode.md 03/09/2026.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed; page text not captured, so not a read of the pages): disable-activation-lock and remove-apps-config have the same ms.date 2025-10-27 live. The unmatched sentences are reference-marker wording (the live text drops the footnote markers), a platform tab line, and section headings that the live remove-apps-config page now phrases as actions (select Remove data, Remove apps and configurations, Restore previously removed apps and configuration profiles). The live page also adds a section titled Monitoring the device action. No change of meaning was seen, unconfirmed. The other three cited pages showed no changed sentence. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read. Note a difference in role lists: Activation Lock needs the Intune Service Administrator role or a custom role with Remote tasks/Bypass activation lock (disable-activation-lock.md lines 105 to 110), while Recovery Lock lists Intune administrator (rotate-recovery-lock-passcode.md line 41) and the other three list Help Desk Operator. [Inference] Intune Service Administrator and Intune administrator are probably one Microsoft Entra role under old and new names; the pages do not say."
+    ],
+    "whatItIs": "Send custom notification: push alerts of up to 50 characters of title and 500 of body (send-custom-notification.md lines 110 and 111). Disable Activation Lock: Activation Lock is part of Find My on iOS/iPadOS and macOS and stops anyone turning off Find My, erasing or reactivating the device without the user's Apple ID and password (disable-activation-lock.md lines 11 to 15); for supervised devices Apple stores a device-specific bypass code, which Intune stores too and can issue to Apple's activation server (lines 28, 39 to 40). Rotate Recovery Lock passcode: Recovery Lock requires a password to access recoveryOS, and the action makes Intune create a new passcode that becomes the only valid credential for the recovery options (rotate-recovery-lock-passcode.md lines 14 to 16). Remove apps and configuration: uninstalls apps and removes configuration profiles, useful for troubleshooting or temporarily removing settings that might be causing issues (remove-apps-config.md line 11).",
+    "whenToUse": [
+      "Send custom notification: general communication such as building closures, or a targeted message such as prompting a restart (send-custom-notification.md lines 13 to 16).",
+      "Disable Activation Lock: a device is wiped or reassigned and the previous user cannot be reached (disable-activation-lock.md lines 23 to 24). Supervised iOS/iPadOS enrolled through ADE, and macOS enrolled through ADE (lines 61 to 62).",
+      "Rotate Recovery Lock passcode: supervised macOS 11.5 or later on Apple silicon; Intel Macs are not supported (rotate-recovery-lock-passcode.md line 28).",
+      "Logout current user: a Shared iPad needs to be cleaned up for the next user (logout-user.md lines 10 to 11).",
+      "Remove apps and configuration: troubleshooting a device by removing selected apps or profiles for a while. Platforms: Android Enterprise corporate-owned dedicated, fully managed and work profile, and iOS/iPadOS (remove-apps-config.md lines 22 to 26)."
+    ],
+    "alternatives": [
+      {
+        "name": "Turn off Activation Lock in Apple Business Manager or Apple School Manager",
+        "useWhen": "The page tip says you can also do it there (disable-activation-lock.md line 48)."
+      },
+      {
+        "name": "Manual bypass code entry",
+        "useWhen": "You prefer to enter the code on the device. After a wipe, leave the Apple ID blank and enter the bypass code as the password on iOS/iPadOS, or use Recovery Assistant, Activate with MDM key on macOS (disable-activation-lock.md lines 39, 137 and 140)."
+      }
+    ],
+    "steps": [
+      "Custom notification to one device: Devices, All devices, select a device, Send Custom Notification, enter title and body, Send. You do not configure an assignment or review before sending (send-custom-notification.md lines 106 to 112).",
+      "Custom notification to a group: Tenant administration, Custom notifications, enter title and body, pick groups, Review + Create. It targets the users in the group and each supported device enrolled by the user receives it; devices that are members of the group are ignored (send-custom-notification.md lines 118 to 125).",
+      "Activation Lock: first make sure devices allow it. Create a Settings catalog policy with Managed Setting, MDM Options, Activation Lock Allowed While Supervised set to Allowed, and assign it (disable-activation-lock.md lines 73 to 90). Then select Disable Activation Lock on the device, open Hardware and copy the Activation Lock bypass code under Conditional Access (lines 122 to 123). To use the code after a wipe, wipe the device and enter it as described above (lines 135 to 140).",
+      "Recovery Lock: the device must have a policy that enables the Recovery Lock feature (rotate-recovery-lock-passcode.md lines 53 to 55). Select Rotate Recovery Lock Passcode and Yes. View the new passcode under Passwords and keys, View Recovery Lock Passcode (lines 64 to 72).",
+      "Logout current user: select the Shared iPad and Logout current user (logout-user.md line 47).",
+      "Remove apps and configuration: select the action, choose + Add, then Configuration Item or App, select the items, Next, then Remove on the Review + Remove page. You land on the Monitor and restore page (remove-apps-config.md lines 95 to 103)."
+    ],
+    "prerequisites": [
+      "Roles: custom notification needs Help Desk Operator, or a custom role with Remote tasks/Send custom notifications (devices) and Organization/Update (groups) (send-custom-notification.md lines 77 to 80). Activation Lock needs Intune Service Administrator or a custom role with Remote tasks/Bypass activation lock (disable-activation-lock.md lines 107 to 109). Recovery Lock needs Intune administrator or a custom role with Remote tasks/Rotate macOS Recovery Lock password (rotate-recovery-lock-passcode.md lines 41 to 43). Logout current user needs Help Desk Operator or a custom role with Remote tasks/Manage shared device users (logout-user.md lines 37 to 39). Remove apps and configuration needs Help Desk Operator, School Administrator or a custom role with Remote tasks/Change assignments (remove-apps-config.md lines 39 to 42).",
+      "Custom notification devices need the Company Portal (iOS) or Company Portal or Intune app (Android) installed and push permissions granted by the user (send-custom-notification.md lines 48 to 49 and 59 to 60).",
+      "Platform support: see the whenToUse list above."
+    ],
+    "pitfalls": [
+      {
+        "text": "Custom notification limits: up to 25 groups per notification (nested groups do not count), 25 group-targeted notifications per hour per tenant, and 10 notifications per hour to the same device (send-custom-notification.md lines 91 to 93)."
+      },
+      {
+        "text": "Delivery is not guaranteed. Notifications might be delayed or not delivered at all, so the page says they should not be used for urgent communication (send-custom-notification.md lines 139 and 157). That matters for the example of prompting a restart."
+      },
+      {
+        "text": "Intune does not store sent notification text or track delivery. To resend, you must recreate the message. Devices do not log receipt outside the notification center (send-custom-notification.md lines 94 to 95)."
+      },
+      {
+        "text": "On Android, other apps might have access to custom notification data, so avoid sensitive content. Battery optimization can stop delivery; the page suggests disabling it for the Company Portal or Intune app (send-custom-notification.md lines 51 to 52 and 99 to 100)."
+      },
+      {
+        "text": "Activation Lock: if the Find My app is launched after the action, Activation Lock is re-enabled automatically. Have physical possession of the device before you disable it (disable-activation-lock.md lines 117 to 118)."
+      },
+      {
+        "text": "Copy the Activation Lock bypass code before you wipe. If you reset the device settings first, the code is removed from Intune and cannot be retrieved (disable-activation-lock.md lines 125 to 126). In Microsoft Graph you must explicitly select activationLockBypassCode, otherwise it returns null (lines 128 to 129)."
+      },
+      {
+        "text": "Recovery Lock rotation applies the new passcode only when the device next checks in. If the device is offline, the existing passcode stays in effect (rotate-recovery-lock-passcode.md lines 67 to 70)."
+      },
+      {
+        "text": "Remove apps and configuration is temporary: unless you restore, Intune reapplies the items within 8 to 24 hours. Removing Wi-Fi, VPN or certificates can cut the device off from the Intune service, so the page says use it interactively with the affected user (remove-apps-config.md lines 105 to 112)."
+      },
+      {
+        "text": "DDM-based policies are not supported for Remove apps and configuration. The lists of supported configuration profile types differ by platform: the iOS/iPadOS list is longer, the Android list names device restrictions, certificates, VPN and Wi-Fi (remove-apps-config.md lines 62 to 88)."
+      }
+    ],
+    "troubleshooting": [
+      "If a removed item shows an error, the Monitor and restore page has Status and Status detail columns (In Progress, Removed, Restored, Error) (remove-apps-config.md lines 134 to 142).",
+      "[Inference] If a custom notification does not arrive on Android, check push permission and battery optimization first, because the page names both (send-custom-notification.md lines 49 and 52)."
+    ]
+  },
+  "related": [],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/actions/send-custom-notification.md",
+      "lines": "11-157",
+      "url": "https://learn.microsoft.com/intune/device-management/actions/send-custom-notification",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/actions/disable-activation-lock.md",
+      "lines": "11-140",
+      "url": "https://learn.microsoft.com/intune/device-management/actions/disable-activation-lock",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/actions/rotate-recovery-lock-passcode.md",
+      "lines": "12-72",
+      "url": "https://learn.microsoft.com/intune/device-management/actions/rotate-recovery-lock-passcode",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/actions/logout-user.md",
+      "lines": "10-47",
+      "url": "https://learn.microsoft.com/intune/device-management/actions/logout-user",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/actions/remove-apps-config.md",
+      "lines": "11-142",
+      "url": "https://learn.microsoft.com/intune/device-management/actions/remove-apps-config",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune overview batch 12 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

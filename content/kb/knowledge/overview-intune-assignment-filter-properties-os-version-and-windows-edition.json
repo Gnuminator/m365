@@ -1,0 +1,148 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-assignment-filter-properties-os-version-and-windows-edition",
+  "kind": "overview",
+  "title": "Assignment filter properties: filter by OS version and by Windows edition (including multi-session)",
+  "services": [
+    "intune"
+  ],
+  "claim": "An assignment filter narrows who gets an app or policy using rules on device properties. For Windows devices the useful properties are operatingSystemVersion (compare a version with -eq, -ne, -gt, -ge, -lt, -le, for example operatingSystemVersion -gt 10.0.22000.1000), the older osVersion (deprecated: the live page, checked 2026-12-09, says existing filters keep working and osVersion will be removed in the future; it says new filters cannot use it only for the managed app property app.osVersion, so whether you can still create new device filters with osVersion is not confirmed) and operatingSystemSKU (the Windows edition). The SKU values include Professional, Enterprise, EnterpriseS (LTSC), IoTEnterprise (frozen copy only, not in the live capture lines) and ServerRdsh, which is the value for Windows 10 or 11 Enterprise multi-session, so a filter operatingSystemSKU -eq ServerRdsh targets session hosts. The admin center does not show the SKU names, so you type the supported value. Other common device properties are manufacturer, model, deviceOwnership (Personal or Corporate), deviceTrustType (Entra join type), enrollmentProfileName, deviceCategory, deviceName, cpuArchitecture and, on Android, deviceManagementType, plus IsRooted (rooted Android or jailbroken iOS/iPadOS devices).",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. Property lists change as Intune adds more, and the page marks some as preview or not yet supported in enrollment scenarios. The existing record on assignment filters versus applicability rules explains when to use a filter at all. The workload page says enrollment device platform restrictions support a subset of properties, including osVersion, operatingSystemSKU and enrollmentProfileName. Not yet known: whether every other workload supports operatingSystemSKU.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-09)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed, then verbatim live text read, clipped in places, for ref-device-properties and the full ref-supported-workloads page): confirmed the SKU rule, the SKU table rows read (BusinessN, ProfessionalN typo, ServerRdsh 175), the PowerShell SKU command, the Apple security patch letter note and the enrollment platform restrictions property subset. Changed: the osVersion deprecation wording (fixed in claim and pitfall). Not read live: the operatingSystemVersion section and the rest of the property list. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "OS version properties: the page lists osVersion (partial value operators such as -startswith, now deprecated; the live page, 2026-12-09, says existing filters keep working and does not say new device filters are blocked) and operatingSystemVersion (version comparison operators) as two separate properties for the same idea (ref-device-properties.md lines 213 to 252). The deprecation tip says to use operatingSystemVersion, so the two are not equal choices. Not a conflict, but easy to mix up.",
+      "SKU table wording: the Education and EducationN rows both read Windows 10/11 Education, and ProfessionalN reads Professional for workstation N (ref-device-properties.md lines 274, 275 and 294), which [Assumption] looks like a typo for Professional N (49 is listed under BusinessN). The Core row also reads Windows 10/11 Home (10/111), an odd number (line 270). Treat the SKU numbers, not only the descriptions, as the check. Not yet known which is right."
+    ],
+    "whatItIs": "A filter is a saved rule such as (device.operatingSystemSKU -eq \"ServerRdsh\") that you attach to an assignment as include or exclude, so only matching devices (or apps, for managed app filters) receive the assignment. Operators are -eq, -ne, -in, -notIn for exact values and -startsWith, -contains, -notContains for partial values on text properties. operatingSystemVersion is different: it takes version numbers and the comparison operators -gt, -ge, -lt, -le as well. operatingSystemSKU is Windows only and takes a fixed list of SKU names that the admin center does not display. The Windows 10/11 Enterprise multi-session SKU is ServerRdsh (SKU number 175). Windows Enterprise is Enterprise (4), Professional is Professional (48), and Windows 10 Enterprise LTSC is EnterpriseS (125). In PowerShell, Get-WmiObject -Class Win32_OperatingSystem | select operatingsystemSKU returns the SKU number on a device.",
+    "whenToUse": [
+      "You want a policy or app only on Windows 11 builds above a given build number: operatingSystemVersion with -gt or -ge.",
+      "You want to separate Enterprise multi-session session hosts (Azure Virtual Desktop style) from single-session PCs: operatingSystemSKU -eq ServerRdsh as an include or exclude filter.",
+      "You want only Enterprise or only Professional devices: operatingSystemSKU -eq Enterprise or Professional.",
+      "You want to target by Autopilot or ADE profile, ownership or Entra join type: enrollmentProfileName, deviceOwnership or deviceTrustType.",
+      "Not for: identity or membership logic that needs dynamic group features. See the assignment filters versus dynamic groups record linked in the filters overview record."
+    ],
+    "alternatives": [
+      {
+        "name": "Dynamic device group",
+        "useWhen": "You want a reusable group that you can use in more than one place, or you need group membership for reporting. The Intune filters overview record compares the two."
+      },
+      {
+        "name": "Applicability rule on a configuration profile",
+        "useWhen": "You want to skip a profile on devices whose Windows edition or version does not fit, set at the profile itself (see the filters versus applicability rules record)."
+      }
+    ],
+    "steps": [
+      "In the Intune admin center go to Tenant administration, Filters, Create (or create it from the assignment page), and choose the platform (Windows 10 and later for these properties) and Managed devices (fundamentals/filters overview).",
+      "Build the rule in the rule builder or the rule syntax editor. For edition: operatingSystemSKU -eq with the value from the table, for example ServerRdsh. For version: operatingSystemVersion with -ge, -gt, -le or -lt and a full version such as 10.0.22631.3235 (ref-device-properties.md lines 213 to 222 and 255 to 262).",
+      "Save the filter, then add it to an app or policy assignment as Include filtered devices or Exclude filtered devices, with a group or All devices.",
+      "Check the result with the filter preview or the assignment reports (see the filters records)."
+    ],
+    "prerequisites": [
+      "Assignment filters need Intune and a supported assignment type. Filters apply to managed devices and managed apps.",
+      "Devices must report the property. The SKU is reported by Windows devices only (operatingSystemSKU applies to Windows only, ref-device-properties.md lines 296 to 300). The live SKU table (2026-12-09) also lists Windows Server values: ServerDatacenter, ServerDatacenterEval, ServerStandard, ServerStandardEval, ServerTurbine (Windows Server Datacenter: Azure Edition) and ServerRdsh, so the property covers Windows Server as well as client editions. Whether the frozen copy had the Server rows is not recorded here."
+    ],
+    "pitfalls": [
+      {
+        "text": "The admin center does not show the SKU names. You must type a supported value from the table exactly, such as ServerRdsh for multi-session. Values are case insensitive in rules (ref-device-properties.md lines 257 to 262 and 441 to 442)."
+      },
+      {
+        "text": "osVersion is deprecated. Live page (2026-12-09): existing filters that use it keep working and the property will be removed in the future; use operatingSystemVersion instead. For the managed app property app.osVersion the live page also says you cannot create new filters with it. Earlier copy said you cannot create new device filters with osVersion either: unconfirmed live for the device property, so do not rely on it. The operatingSystemVersion operators (-gt, -ge, -lt, -le) were not in the live text we read and are unconfirmed live (lines 232 to 236)."
+      },
+      {
+        "text": "For Apple devices, do not include the Apple security patch letter (for example the a in 14.1.2a) in OS version rules (lines 247 to 250)."
+      },
+      {
+        "text": "Windows 11 builds are written like 10.0.22631.3235. Compare with the full build number, not just 11 or 23H2 (lines 215 to 220)."
+      },
+      {
+        "text": "Filters evaluate at check in and run after group membership. A filter does not add devices to a group. An exclude filter with All devices still excludes only matching devices.",
+        "record": "knowledge/intune-assignment-filters-precedence-exclude-then-no-filter-then-include"
+      },
+      {
+        "text": "Property support differs by workload. The enrollment device platform restriction workload supports only a subset of properties, which the workload page says includes osVersion, operatingSystemSKU and enrollmentProfileName (ref-supported-workloads.md line 174). Other workloads were not checked."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-assignment-filters-precedence-exclude-then-no-filter-then-include"
+  ],
+  "sources": [
+    {
+      "pin": "live-plain-md102-gaps-2026-12-09",
+      "path": "plain-live-text-md102-gaps-2026-12-09.md",
+      "lines": "564-645",
+      "url": "https://learn.microsoft.com/intune/fundamentals/filters/ref-device-properties",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-md102-gaps-2026-12-09",
+      "path": "plain-live-text-md102-gaps-2026-12-09.md",
+      "lines": "646-1158",
+      "url": "https://learn.microsoft.com/intune/fundamentals/filters/ref-supported-workloads",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/filters/ref-device-properties.md",
+      "lines": "12-26",
+      "url": "https://learn.microsoft.com/intune/fundamentals/filters/ref-device-properties",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/filters/ref-device-properties.md",
+      "lines": "29-56",
+      "url": "https://learn.microsoft.com/intune/fundamentals/filters/ref-device-properties",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/filters/ref-device-properties.md",
+      "lines": "113-160",
+      "url": "https://learn.microsoft.com/intune/fundamentals/filters/ref-device-properties",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/filters/ref-device-properties.md",
+      "lines": "213-309",
+      "url": "https://learn.microsoft.com/intune/fundamentals/filters/ref-device-properties",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/filters/ref-device-properties.md",
+      "lines": "435-470",
+      "url": "https://learn.microsoft.com/intune/fundamentals/filters/ref-device-properties",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/filters/ref-supported-workloads.md",
+      "lines": "172-176",
+      "url": "https://learn.microsoft.com/intune/fundamentals/filters/ref-supported-workloads",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Write MD-102 gap topics batch 2 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

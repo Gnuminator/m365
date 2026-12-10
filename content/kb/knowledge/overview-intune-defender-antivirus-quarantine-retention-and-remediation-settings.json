@@ -1,0 +1,118 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-defender-antivirus-quarantine-retention-and-remediation-settings",
+  "kind": "overview",
+  "title": "Defender Antivirus remediation settings in Intune: how long quarantine is kept and what happens to threats",
+  "services": [
+    "intune",
+    "defender-endpoint"
+  ],
+  "claim": "Documented for antivirus profiles created before 5 April 2022 (the older Windows 10 and later profile; the docs keep no per-setting page for newer profiles, so new-profile behaviour and names are Not yet known): Intune sets how long Microsoft Defender Antivirus keeps quarantined malware in the Remediation group of the Microsoft Defender Antivirus profile (Endpoint security, Antivirus). The setting is Number of days (0 to 90) to keep quarantined malware. Zero keeps items in quarantine and never removes them automatically, and a value up to 90 removes them after that many days. The same group sets the action per threat severity (low, moderate, high, severe: Clean, Quarantine, Remove, Allow, User defined or Block), what to do with potentially unwanted apps (PUA: disabled, enabled or audit mode) and sample submission consent. The same quarantine setting also appears in the Windows device restrictions profile as Days before deleting quarantined malware. It maps to the Defender policy DaysToRetainCleanedMalware. The quarantine setting for Defender for Office 365 mail quarantine is a different thing.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. The settings page describes the older Windows 10 and later antivirus profiles created before April 5, 2022. Newer profiles use the settings catalog format, where Intune no longer keeps a per-setting page and the admin center text is the authority. So the names and defaults here may differ slightly in a new profile. Not yet known: the exact name of the quarantine retention setting in the newer profile format.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-09)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict unchanged; not a read of the whole page): every cited sentence was found on the live page and the ms.date of the cited pages is unchanged. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Same setting, two places: the antivirus profile reference (ref-antivirus-defender-settings-windows.md lines 177 to 190) names it Number of days (0-90) to keep quarantined malware, while the Windows device restrictions reference names it Days before deleting quarantined malware (ref-device-restrictions-windows.md lines 1006 to 1010). Both point to the same Defender policy DaysToRetainCleanedMalware, and the device restrictions page says a value of 90 stores items for 90 days. Compatible wording, but which profile wins if both are set is not stated in these pages (see the antivirus profile conflict record).",
+      "Format change: the settings page says it covers antivirus profiles created before April 5, 2022 (the old Windows 10 and later platform) and that Intune no longer maintains a list for the new format (ref-antivirus-defender-settings-windows.md lines 14 to 21). Anything on this page may not match a profile created today. Not yet known."
+    ],
+    "whatItIs": "The Remediation group of the Microsoft Defender Antivirus profile controls what the antivirus does after it finds malware. Quarantine retention: Number of days (0 to 90) to keep quarantined malware, where zero means never auto remove. Action to take on potentially unwanted apps: Not configured (system default, which is PUA protection off), Disable, Enable (detected items are blocked and shown in history) or Audit mode (detected only, events in Event Viewer). Actions for detected threats by severity: Not configured (the action from the security intelligence definition applies), Clean, Quarantine, Remove, Allow, User defined or Block. Submit samples consent: Not configured, Send safe samples automatically, Always prompt, Never send or Send all samples automatically. Quarantine itself is Defender Antivirus moving a file to a safe location so it cannot run, until it is restored or removed.",
+    "whenToUse": [
+      "You want quarantined items to disappear automatically after a set time: set Number of days to keep quarantined malware (1 to 90).",
+      "You want to keep quarantined items for review and not delete them automatically: leave it at 0 (the docs say 0 keeps them and does not remove them automatically).",
+      "You want PUA protection on or only audited: set Action to take on potentially unwanted apps.",
+      "You want a specific action per severity level: set Actions for detected threats.",
+      "Not for: mail quarantine in Microsoft Defender for Office 365. That is a different feature with its own retention and policies."
+    ],
+    "alternatives": [
+      {
+        "name": "Windows device restrictions profile",
+        "useWhen": "You already manage Defender settings from a device restrictions profile (ref-device-restrictions-windows.md lines 1006 to 1010). Same setting, different place. Prefer one place to avoid conflicts."
+      },
+      {
+        "name": "Defender portal / Defender for Endpoint antivirus policy (security settings management)",
+        "useWhen": "[Advice, not in source] Devices are not enrolled in Intune but are managed through Defender for Endpoint security settings management."
+      }
+    ],
+    "steps": [
+      "In the Intune admin center go to Endpoint security, Antivirus. You can no longer create the older profile (the page says existing ones can still be edited); for new profiles see the antivirus policy record.",
+      "In an older profile, open the Remediation group and set Number of days (0 to 90) to keep quarantined malware (0 means never remove). In a profile created after 5 April 2022 the setting name and place are Not yet known; look in the settings picker of the Windows antivirus profile.",
+      "Set PUA action, actions per threat severity and sample submission consent as needed (ref-antivirus-defender-settings-windows.md lines 177 to 227).",
+      "Assign the profile to device groups and check status in the policy reports."
+    ],
+    "prerequisites": [
+      "Windows devices with Microsoft Defender Antivirus managed by Intune.",
+      "A role that can create endpoint security antivirus policies (Endpoint Security Manager is the built-in role named in other records)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Zero means keep forever. On the device restrictions page, leaving the setting unconfigured also leaves malware in quarantine with no automatic removal (ref-device-restrictions-windows.md lines 1006 to 1010). The antivirus profile page states the zero behaviour but not the unconfigured default (ref-antivirus-defender-settings-windows.md lines 185 to 189). Not yet known for the antivirus profile."
+      },
+      {
+        "text": "Maximum is 90 days. Values must be between 0 and 90 (line 185)."
+      },
+      {
+        "text": "Not configured on threat severity does not mean nothing happens. The action from the security intelligence definition applies. Allow means the file is allowed and no further action is taken. Block stops execution (lines 208 to 227)."
+      },
+      {
+        "text": "PUA protection is off by default. Not configured restores the system default, which is PUA protection OFF. Audit mode logs what Defender would have done in the Event Viewer (lines 200 to 207)."
+      },
+      {
+        "text": "Conflicts: antivirus settings set both in an antivirus policy and in a device restrictions profile can conflict. See the linked records for how Intune merges antivirus policies.",
+        "record": "knowledge/intune-antivirus-exclusions-merge-other-conflicts-use-security-then-newest"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-antivirus-exclusions-merge-other-conflicts-use-security-then-newest"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/endpoint-security/ref-antivirus-defender-settings-windows.md",
+      "lines": "12-24",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/ref-antivirus-defender-settings-windows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/endpoint-security/ref-antivirus-defender-settings-windows.md",
+      "lines": "177-227",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/ref-antivirus-defender-settings-windows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/ref-device-restrictions-windows.md",
+      "lines": "1006-1010",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-device-restrictions-windows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/endpoint-security/ref-antivirus-defender-settings-windows-tenant-attach.md",
+      "lines": "145-152",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/ref-antivirus-defender-settings-windows-tenant-attach",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Write MD-102 gap topics batch 2 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

@@ -1,0 +1,122 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-reporting-with-log-analytics-and-diagnostic-settings",
+  "kind": "overview",
+  "title": "Intune reporting with Azure Monitor: diagnostic settings, Log Analytics, workbooks and Event Hubs",
+  "services": [
+    "intune"
+  ],
+  "claim": "The built-in Intune reports cover everyday needs. When you need custom queries, alerts, dashboards, long retention or a SIEM feed, you send Intune logs to Azure Monitor with a diagnostic setting (Intune admin center, Reports, Diagnostic settings). A setting picks which Intune logs to send (AuditLogs, OperationalLogs, DeviceComplianceOrg and IntuneDevices) and where: a Log Analytics workspace for queries, alerts and workbooks, an Azure Storage account for archiving with a retention period, or an Event Hubs namespace for streaming to a SIEM such as Splunk or QRadar. You need an Azure subscription, and the setting is created by someone with the Intune Service Administrator (Intune Administrator) Entra role. Use Log Analytics plus workbooks for custom reports and alerting, Storage for cheap archive, and Event Hubs for a SIEM.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. Costs in the docs are example estimates for West US, not quotes. The log schemas can change, as the page itself warns. Not yet known: what Log Analytics itself costs for your volume (the page only points to the Azure Monitor cost documentation), and how to combine Intune and Microsoft Entra logs in one workbook (the pages only say reports can be correlated with Entra).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-09)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict unchanged; not a read of the whole page): every cited sentence was found on the live page and the ms.date of the cited pages is unchanged. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Which logs can be routed: the FAQ answer says the Audit logs and Operational logs are available for routing (integrate-azure-monitor.md lines 181 to 183), but the same page lists four log categories to select: AuditLogs, OperationalLogs, DeviceComplianceOrg and IntuneDevices (lines 76 to 90), and its own delivery text covers all four (lines 185 to 197). [Inference] The four category list is the more detailed and newer looking text.",
+      "Role needed: the prerequisite names the Intune Service Administrator Microsoft Entra role and links to Intune Administrator (integrate-azure-monitor.md line 38), which are two names for the same Entra role. A further prerequisite line says to configure log collection from Azure Storage you need the Log Analytics Contributor role in the Log Analytics workspace (line 39), which mixes storage and workspace. Not yet known what exact Azure roles the person creating the setting needs on a storage account or Event Hubs beyond ListKeys on the storage account (line 43).",
+      "Export wording: monitor-audit-logs.md lines 49 to 55 sits under a heading about routing logs to Azure Monitor, but the Export button it describes only downloads a .csv file locally. Routing to Azure Monitor is done with Diagnostic settings as described in integrate-azure-monitor.md."
+    ],
+    "whatItIs": "Diagnostic settings in Intune are the bridge from Intune's built-in logs to the Azure Monitor services. Four Intune logs can be sent: Audit Logs (every change, who and when), Operational Logs (successful and failed enrollments and details on noncompliant devices), Device Compliance Organizational Logs (the organizational compliance report) and the IntuneDevices log (device inventory and status). A setting picks the logs and the destination. Log Analytics gives you queries and alerting and is where Azure Monitor workbooks get their data to make interactive reports and dashboards. A storage account archives logs for a set number of days (retention 0 keeps them forever). Event Hubs streams logs to a SIEM or your own application. Intune does not store the data itself once it routes it to Azure Monitor at the authority of your tenant.",
+    "whenToUse": [
+      "You need a custom report or dashboard that the built-in Intune reports do not provide, for example correlating device details and ownership with compliance data: send DeviceComplianceOrg and IntuneDevices to Log Analytics and build a query or a workbook.",
+      "You need alerts on Intune activity, or visualizations and monitoring: Log Analytics.",
+      "You must keep logs longer than Intune shows them, or archive for audit: an Azure Storage account with a retention period.",
+      "You feed a SIEM such as Splunk, QRadar or Sumo Logic, or your own application: stream to Event Hubs.",
+      "Not for: a quick one-off look at a device or policy. The built-in reports and device pages are quicker and need no Azure subscription."
+    ],
+    "alternatives": [
+      {
+        "name": "Built-in Intune reports and the Audit logs page",
+        "useWhen": "The standard reports answer your question. No Azure subscription needed."
+      },
+      {
+        "name": "Microsoft Graph API",
+        "useWhen": "You want to pull data on demand from a script. The audit log page notes you can get two years of audit events from Graph (monitor-audit-logs.md lines 67 to 69)."
+      },
+      {
+        "name": "Export to CSV from a report",
+        "useWhen": "[Inference] You only need a one-off file, not a continuing feed."
+      }
+    ],
+    "steps": [
+      "Have an Azure subscription and the Intune Service Administrator (Intune Administrator) Entra role. Create the destination first: a Log Analytics workspace, a storage account with ListKeys permission (the docs prefer general storage accounts over blob storage accounts) or an Event Hubs namespace (integrate-azure-monitor.md lines 32 to 45).",
+      "In the Intune admin center go to Reports, Diagnostic settings. The first time, turn it on; otherwise add a setting. If your subscription is not shown, switch directory (lines 47 to 54).",
+      "Name the setting, then choose the destination: Archive to a storage account, Stream to an event hub, or Send to Log Analytics (lines 56 to 74). A single setting can define one of each destination type. To send to two workspaces, create two settings (reports/overview.md lines 759 to 766).",
+      "Tick the log categories to send: AuditLogs, OperationalLogs, DeviceComplianceOrg, IntuneDevices. For a storage account, set Retention (days), where 0 means keep forever (integrate-azure-monitor.md lines 76 to 90).",
+      "Save. To change it later select Edit setting and Save (line 96).",
+      "To query: in Reports, select Log analytics to run a query. To make interactive reports select Workbooks (reports/overview.md lines 751 to 757)."
+    ],
+    "prerequisites": [
+      "An Azure subscription. The docs say a subscription is typically free, but you pay for the Azure resources you use (storage, Event Hubs, Log Analytics) (integrate-azure-monitor.md lines 36 and 117).",
+      "Intune Service Administrator (Intune Administrator) Entra role for the person creating the setting (line 38).",
+      "A destination that already exists: Log Analytics workspace, storage account or Event Hubs namespace. Log Analytics Contributor in the workspace is also named as a prerequisite (lines 39 to 45).",
+      "For the example in the reports page: choose Send to Log Analytics together with DeviceComplianceOrg (reports/overview.md lines 745 to 747)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Timing differs by log. Audit and Operational logs are sent immediately. Device Compliance Organizational logs and the IntuneDevices report data go once every 24 hours at any time in that period and can take up to 48 hours to arrive. When Azure Monitor receives data it typically shows within 30 minutes. The docs say not to rely on a fixed time of day (integrate-azure-monitor.md lines 185 to 197)."
+      },
+      {
+        "text": "Duplicates: the export pipeline may duplicate up to 100 percent of the data published in 24 hours. Queries and dashboards must cope with duplicate rows (lines 234 to 236)."
+      },
+      {
+        "text": "Retention changes apply only to logs collected after the change. Earlier logs keep the old rule (lines 199 to 201). Retention applies to the storage account option."
+      },
+      {
+        "text": "Each Azure resource can have up to five diagnostic settings, and one setting holds one destination of each type (reports/overview.md lines 759 to 766)."
+      },
+      {
+        "text": "Cost is on your Azure bill. Audit logs are about 2 KB per event. The docs estimate about 90 GB and about 1.93 USD a month for a 100,000 user tenant in storage, and about 10.83 USD a month for basic Event Hubs. These are estimates only (integrate-azure-monitor.md lines 119 to 171)."
+      },
+      {
+        "text": "Log schemas can change, so queries and workbooks may need updating (line 30)."
+      },
+      {
+        "text": "Complex reporting needs an Azure subscription. The Export button on the Audit logs page only saves a local .csv and does not route anything to Azure Monitor (reports/overview.md lines 731 to 733; monitor-audit-logs.md lines 49 to 55)."
+      }
+    ]
+  },
+  "related": [],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/governance/integrate-azure-monitor.md",
+      "lines": "9-236",
+      "url": "https://learn.microsoft.com/intune/governance/integrate-azure-monitor",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/reports/overview.md",
+      "lines": "723-776",
+      "url": "https://learn.microsoft.com/intune/device-management/reports/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/governance/monitor-audit-logs.md",
+      "lines": "49-69",
+      "url": "https://learn.microsoft.com/intune/governance/monitor-audit-logs",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Write MD-102 gap topics batch 1 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

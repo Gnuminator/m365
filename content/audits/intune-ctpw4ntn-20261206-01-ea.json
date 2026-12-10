@@ -1,0 +1,122 @@
+{
+  "schema": "audit/1",
+  "type": "audit",
+  "id": "intune-ctpw4ntn-20261206-01-ea",
+  "batch": "Converted offline intune audit ledger entries, auditor 01suuelmr5vq, dated 2026-12-06, part 1. Only current ok entries (record hash matches). Source files are listed in converter-manifest.json.",
+  "auditor": {
+    "kind": "agent",
+    "ref": "independent audit subagent of thread Audit Intune and Defender drafts, cse_01SuueLMr5vqJW3fCTpW4NTn"
+  },
+  "date": "2026-12-06",
+  "commit": "df767ab0f82a61563f9dcad4b7a883021c6ca3d7",
+  "sampleRule": "Every record in this file was audited one by one in the offline drafting process (procedure section 4). Entries were converted from the offline ledger, reasoning kept as written.",
+  "batchSize": 15,
+  "records": [
+    {
+      "record": "knowledge/intune-account-driven-user-enrollment-needs-well-known-file-without-extension",
+      "judgment": "ok",
+      "reasoning": "Read setup-account-driven-user.md 14-160 in full. Well-known path and HTTP GET (51), no extension (55), JSON and application/json (57), BaseURL for US Government and 21Vianet (65-75), iOS/iPadOS 15 or later and 14.9 or earlier fallback (30-32), MDM authority, push certificate, Managed Apple IDs (44-46), JIT with Authenticator required app (113), Settings app start (142), Authenticator a few minutes after (155).\nStatus words re-read: needs, without extension, must, 15 or later, 14.9 or earlier, required, a few minutes, application/json, all match except one scope issue below.\nCaveat check: signals: file extension (55), content type (57, 89), Sign-in Failed (84-87), device groups not supported (137, outside cited ranges, concerns profile assignment not this claim), user enrollment fallback (32) which the caveat flags as deprecated for new devices (confirmed by user-enrollment-methods-ios.md line 17, consequence labelled Assumption). Objection: the claim says the file must be served as application/json 'otherwise users see a Sign-in Failed error'. Lines 84-89 say users get Sign-in Failed if service discovery is not configured correctly, and that the fix for it is to host the file with content type application/json; the content type is one validated fix, not the stated sole cause. Reword to: 'If service discovery is not configured correctly, users see a Sign-in Failed error; the page says to make sure the file is served with content type application/json (check with curl -I).' Earlier sweep defect (JSON content type and cloud BaseURL) is resolved. High impact, criterion 1. Re-read after the author fix on 2026-12-06: fix accepted, judgment ok.",
+      "recordSha256": "c5c17550f04719d354bef1bab442e4128c7e627eb57e84961a4136ef2ca4bf59",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-android-cope-nfc-and-afw-setup-token-only-on-android-8-to-10",
+      "judgment": "ok",
+      "reasoning": "Read setup-corporate-work-profile.md 60-125 and ref-corporate-methods.md 40-175 in full. Lines 81 and 144, 151 confirm afw#setup and NFC only supported on Android 8-10 and not available (not supported) on 11. Line 153 and 159 confirm afw#setup is the DPC identifier for Microsoft Intune used with the DPC identifier to set up fully managed devices; the 'only full device management' reading comes from the Google URL text at lines 81 and 165 and is labelled as our reading. Line 58 zero-touch reseller, line 148 token works for all Intune-licensed users and does not expire, line 80 tokens will not expire automatically, line 109 expiry only with staging token, up to 65 years.\nStatus words re-read: only supported, not available, 8 to 10, 11, default, all Intune-licensed users, does not expire, 65 years, authorized, QR code, NFC, token, all match.\nCaveat check: 6 limitation signals (Android 11 exclusions at 81/144/151, zero-touch reseller 58, staging token expiry 109, staging token no enrollment time grouping 107, Android 12+ not stated), all kept or out of scope (107 concerns grouping, not this claim); the Not yet known on Android 12 and later is retained. Earlier sweep defect (default token does not expire versus staging token expiry) is resolved. High impact, criterion 1.",
+      "recordSha256": "ae8c9b00876e2024dc29877f3749689952008c4108860e894a6ef0fc0500b155",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-android-enrollment-token-expiry-staging-token-only-up-to-65-years",
+      "judgment": "ok",
+      "reasoning": "setup-fully-managed.md 85-102, 160-202 and setup-corporate-work-profile.md 160-180 read. Facts match: expiry only with staging token (98), 65 years, MM/DD/YYYY or YYYY-MM-DD, 12:59:59 PM and time zone, revoke (194-198), export (200), no effect on enrolled devices (202 and work profile 175), no dynamic groups with default profile (165), no enrollment time grouping with staging token (96). 12:59:59 PM is labelled Assumption. Status words re-read: only available, up to 65 years, at once, no effect, cannot, not supported, default, staging, all match. Caveat check: 5 signals, one missing: line 185 'Intune supports device staging for Android Enterprise devices running Android 10 or later', which limits the only way to get an expiry date. Sweep defect (no enrollment time grouping with staging) is now resolved. Citation minor: line 96 (time grouping) and line 202 (no effect on enrolled devices) are used but not inside sources[] (98, 165, 194-200, work profile 168-175). Fixes: add sentence 'Device staging needs Android 10 or later (setup-fully-managed.md line 185).' and add source ranges 96-96, 185-185 and 202-202 in setup-fully-managed.md. Not high impact. Re-read after the author fix on 2026-12-06: fix accepted, judgment ok.",
+      "recordSha256": "ebdb31d36de9dc702156caa899f5a9206f73468cb8875fe9fe53d44ee1668e5d",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-antivirus-exclusions-merge-other-conflicts-use-security-then-newest",
+      "judgment": "ok",
+      "reasoning": "antivirus.md 180-282 read around 189-191, 190-196, 226-239, 255-275. Status words re-read: only three settings listed as supporting merge (271-275, 'Some settings' 257), superset (191, 234), most secure then last modified then no policy delivered (265-267), supported only for Linux with Defender security settings management (194), lowers protection, only exclude files known not malicious (237), PreventInstallationOfMatchingDeviceIDs (261): all match. Caveat check: 5 signals (merge superset, Linux Global Exclusions only note 194, conflict may deliver nothing 261, WARNING 237, 'most secure' undefined): all kept, the removal inference and the unexplained 'most secure' are labelled as our inference or not explained. Earlier sweep defect (Linux-only note and warning): resolved. Not high impact.",
+      "recordSha256": "2d474f5d910496c0e4cdc16b5dda3e6cea1e1235155bfec83f6e04ddcfab1c5e",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-app-control-uses-applicationcontrol-csp-not-the-asr-application-profile",
+      "judgment": "ok",
+      "reasoning": "manage-app-control.md 14-110 and 444-450, attack-surface-reduction.md 98-112 and includes/windows-10-support.md read. Facts match: ApplicationControl CSP vs AppLocker CSP (32-33), device scope only (67), Enterprise and Education 1903 or later and Windows 11 (52-54), Professional with Nov 2022 updates (56-60), Windows 11 SE education only (63), AVD multi-session via App Control node (67), slider to Intune (70), US Gov and 21Vianet (101-102), Intune Administrator one time and highly privileged (82, 86), deprecation (446), template format and reboot prompt (108). Status words re-read: still supports, no longer adds, will be deprecated, device scope only, only (education), needs, supported, at least, one-time, all match. Caveat check: 7 signals; kept all except line 21 (managed installer not required to use App Control for Business policies) which is a nit. Sweep defect (template format and reboot prompt) is now resolved. Minor: the caveat says Windows 10 end of support 14 Oct 2025 comes 'per an include not read', but the include is readable and says Windows 10 is an allowed version, devices can still enroll but functionality is not guaranteed and can vary (includes/windows-10-support.md line 6); the date also appears in the claim-adjacent caveat without that source in sources[]. Fix: replace 'per an include not read' with 'the page's include says Windows 10 is an allowed version, devices can still enroll, but functionality is not guaranteed and can vary' and add source includes/windows-10-support.md line 6-6. Not high impact. Re-read after the author fix on 2026-12-06: fix accepted, judgment ok.",
+      "recordSha256": "4581444aaa1e20b543dbe273666d9cf3f3220c362edc55af49648f33c8f79f91",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-appconfig-managed-app-checkin-30-min-or-720-without-app-protection",
+      "judgment": "ok",
+      "reasoning": "overview 17 and 81-82 checked: 30 minutes with an app protection policy, 720 minutes when none is assigned to the user, settings used when the app checks, typically first run. All match. Not high impact.",
+      "recordSha256": "c21c545830af425c8b9d50286917264008c0964294665c960e457981a8ee5960",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-appconfig-two-channels-managed-devices-versus-managed-apps",
+      "judgment": "ok",
+      "reasoning": "overview 17, 28, 45-54, 60-84 checked: Managed devices vs Managed apps definitions, iOS pinned to management profile, Android Managed Google Play or direct LOB, App SDK or wrapping, enrollment state irrelevant, vendor decides keys, Outlook Focused Inbox user override all match. Not high impact.",
+      "recordSha256": "d7c8c75a5b1625535c369b5a9d16f2de07604fb864fc7b8ec599c08ea79e4582",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-assignment-filters-limits-200-per-tenant-and-3072-characters",
+      "judgment": "ok",
+      "reasoning": "overview.md 28-92 and 270-285 read in full, plus include android-device-administrator-support.md lines 8-9 (via page line 54). Status words re-read: up to 200 per tenant (86), 3,072 characters (87), enrolled in Intune (88), only app protection and app configuration (89, 'don't apply to other policies, like compliance or device configuration'), platform lists (39-50), delete after removing assignments with error (279-281), DA deprecated and no longer available on GMS (include line 9), all match. Caveat check: 4 signals (deprecation, limit may change, enrolled only, other policies excluded) kept. Include note also says support remains for some Android 15 and earlier devices without GMS; the caveat says limited use on GMS devices, consistent. Prior defect (DA deprecation) is resolved. Not high impact.",
+      "recordSha256": "0d04b791e8d37294f064c945750a50efc37e9ea041d18b7afe22529b3aeb120d",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-assignment-filters-precedence-exclude-then-no-filter-then-include",
+      "judgment": "ok",
+      "reasoning": "troubleshoot.md 98-215 read in full. Precedence 160-162, OR logic 180, app intent 193, Intune prevents duplicate Entra group assignments 144 and advice against multiple intents 144-146, Not evaluated 113, managed app filters conflict 138, merged Required and Available 204 all match. Status words re-read: Exclude wins over No filter and Include, No filter wins over Include, OR, only needs one match, not recommended, prevents, not applied, merged intent, all match. Caveat check: 6 signals (managed app filters 136-138, race conditions 114-124, results stored 30 days 128, not recommended 144-146, conflict matrix 206-214, same-filter limits 136); the race condition and 30 day items are out of scope, the rest kept. Sweep defect (Required plus Available merged intent exception) is now resolved. Citation minor: the exception sentence cites line 204, which is not inside sources[] (98-111, 113, 134-138, 144-148, 156-193). Fix: add source range 204-204 (and 193-202 if wanted) in troubleshoot.md. Not high impact. Re-read after the author fix on 2026-12-06: fix accepted, judgment ok.",
+      "recordSha256": "dc25e2ce0ddb94844ca1fc9509bbfff2b7851a048e77f4c3e1e1b9eb9d618573",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-cloud-pki-audit-logs-need-service-admin-and-name-odd-graph-permissions",
+      "judgment": "ok",
+      "reasoning": "audit-logs 16-27 (ten rows, matching the title and listed actions), 33-40 (Cloud PKI licence, Intune service administrator role, Graph access token, DeviceManagementApps.Read.All and ReadWrite.All) and 48-64 (Tenant Administration > Audit Logs, beta deviceManagement/auditEvents, filters) match. Problem: 'an odd match for CA data' is the author's judgment stated as fact in the claim; the page says nothing of the kind (only the caveat hedges it). Fix: replace with 'The page names DeviceManagementApps.Read.All and ReadWrite.All as the permissions. Assumption: these Apps permission names look unusual for CA audit data; the page does not comment on it.' Not high impact. Re-read after the author fix on 2026-12-06: fix accepted, judgment ok.",
+      "recordSha256": "a45dd15ff9c0ffec0b3c474219b95a32fbd3457b35f61b6cb40132882071774c",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-knox-efota-needs-license-m365-e3-gms-managed-play-and-public-cloud",
+      "judgment": "ok",
+      "reasoning": "setup-samsung-knox.md 13-20, 27-34, 50-57, 63-103 checked: COSU, COBO, COPE types (30-32), E-FOTA licence and at least Microsoft 365 E3 (55-57), Intune Administrator role plus Knox administrator account, PIM activation only when configuring (71-75), Android FOTA, Mobile apps, Device configurations permissions (79-82), Managed Google Play (93), public cloud (103). Match. Not high impact.",
+      "recordSha256": "06d43638ecf952c878aff32383aae69277cffaced25a1d20ea6bb175e12e2319",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-knox-efota-setup-order-connector-apps-oemconfig-register-accept-terms",
+      "judgment": "ok",
+      "reasoning": "setup-samsung-knox.md 11-185 read. Order connector, apps, OEMConfig, register groups, user accepts terms (109-117, 119-173), the OEMConfig three true settings (152-154), Required assignment to the device groups (136), connector path (124) and Samsung Knox administrator account (126) match. Status words re-read: required, Required, true, only then, same groups, all match. Caveat check, the Knox administrator account is now in, but the same Prerequisites section has licence, platform and cloud limits that change whether the setup works and none are in claim or caveat: Knox E-FOTA licence and at least Microsoft 365 E3 (lines 55-57); only Android Enterprise corporate-owned dedicated, fully managed and work profile enrollments (29-32); public cloud only (103); Intune Administrator role for the connector (71, PIM note 75); Managed Google Play must be configured (93). None are in sources[] (107-173). Fix: add 'Prerequisites from the page: a Samsung Knox E-FOTA licence and at least Microsoft 365 E3 (lines 55-57), Android Enterprise corporate-owned devices only (lines 29-32), public cloud only (line 103), the Intune Administrator role for the connector (line 71) and Managed Google Play configured for the tenant (line 93).' and add source ranges 21-105. Earlier sweep defect (Knox admin account) is resolved, but this wider licence and platform gap remains. Not high impact. Re-read after the author fix on 2026-12-06: fix accepted, judgment ok.",
+      "recordSha256": "3f8afb28631f9a92f964e23b863e330e5dbf61b0463d02d4b64548d627a1d96a",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-knox-mobile-enrollment-needs-custom-json-with-intune-token",
+      "judgment": "ok",
+      "reasoning": "setup-samsung-knox-mobile.md 13-33 checked: three device types (15-17), custom JSON key and required (25-27), system applications wording (32), Samsung approval (19). Fix: line 19 says approval 'can take one to two business days'; claim says 'takes'. Change to 'which can take one to two business days'. Not high impact. Re-read after the author fix on 2026-12-06: fix accepted, judgment ok.",
+      "recordSha256": "b2e179de9ae339b9c2b52326877bc07c0a6d46f110f85b824c8849a8b0612c28",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-knox-mobile-enrollment-upload-via-reseller-or-knox-deployment-app",
+      "judgment": "ok",
+      "reasoning": "Status words re-read: automatically, otherwise, recommended, optional, Bluetooth or NFC, requires approval, one to two business days, custom JSON, Android Enterprise device types. Match setup-samsung-knox-mobile.md 19, 25, 31, 33, 38, 40. Claim 'Otherwise' for the Knox Deployment App is acceptable, source 40 says no reseller needed.\nCaveat check: 5 limitation signals (Knox account needed and approval delay at 19, custom JSON required at 25, supported device types at 13-17, DA deprecation include at 11, recommended for previously set up devices at 40): kept the first, second and fifth. Missing: lines 13-17 say Knox Mobile Enrollment is supported only for Android Enterprise dedicated, fully managed and corporate-owned work profile devices; this is outside sources[] and not in the claim or caveat. The line 11 include (DA deprecated) does not change this claim. Earlier defect (account approval and JSON) is now resolved.\nCitation minor: add lines 13-17 to sources[].\nFix: append to the caveat 'Enrollment is supported for dedicated, fully managed and corporate-owned work profile Android Enterprise devices (lines 13-17).' Not high impact. Re-read after the author fix on 2026-12-06: fix accepted, judgment ok.",
+      "recordSha256": "e2b2201aded277bc877877fc518895e7be4d190a28819054608848349a97c6e2",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-laps-password-view-needs-entra-permission-and-logs-audit-event",
+      "judgment": "ok",
+      "reasoning": "overview.md 103-127, 154-185 and deploy-policy.md 109-150 read. Entra permissions password/read and standard/read (120-121, 113-114), Cloud Device Administrator and Intune Administrator recover passwords (164), metadata roles Security Reader, Cloud Device Admin, Intune Admin, Helpdesk, Security Admin (168-177), audit event (143), on-premises AD not viewable (133-137, 145-148), deleted device credential lost unless external workflow (160), disabled device no rotation or backup (156), Rotate Local Admin Password not in any Intune built-in role or Entra Intune Administrator (113-116), greyed-out button (179-180) match. The role-list disagreement (164 vs deploy-policy 118-119) is real. Fix (citation): the claim cites overview 115-116 and 179-180, but sources[] lists overview 109-109, 118-125, 154-177 and deploy-policy 109-148. Extend the 109-109 range to 109-116 and add overview.md 179-180. Status words re-read: needs, can recover, can read metadata, triggers audit, cannot be viewed, lost, cannot be recovered unless external workflow, does not rotate or back up, also needs, not included, stays unavailable: all match; 'stays unavailable without a custom role' follows line 116 (custom Intune role) and line 180 (requires the permission). Caveat check: 8 limitation signals (Entra permission, Intune permission, role differences, on-premises AD, deleted device, disabled device, audit event, Remote tasks custom role), all kept. Earlier sweep defect for this record is not in intune-defects.json; the record now carries the Intune permission requirement. Not high impact. Re-read after the author fix on 2026-12-06: fix accepted, judgment ok.",
+      "recordSha256": "d264d11ab9c713f017af574b6c7ca44693f5cd31c7f0dc10c4e1fa0b87cd74d1",
+      "recommendedLabel": "checked-against-docs"
+    }
+  ],
+  "note": "Converted from the offline audit ledger by convert_audits.py. recordSha256 is record_hash of the draft at conversion time. Original file and entry index per record: converter-manifest.json. Filtered for an overview record PR: only entries for records in that PR, hash-matched, judgment ok."
+}

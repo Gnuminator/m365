@@ -1,0 +1,35 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "intune-local-group-membership-replace-wins-over-update-entra-groups-skip-rdp",
+  "kind": "precedence",
+  "title": "In the Local user group membership profile, Replace beats Update without a conflict, and Entra groups pushed this way do not apply to Remote Desktop",
+  "services": [
+    "intune"
+  ],
+  "claim": "The Local user group membership profile (Windows 10 20H2 or later, Windows 11) can Add (Update), Remove (Update) or Add (Replace) members of the built-in local groups. Replace works like a Restricted Group and removes members that are not listed. If the same group gets both Replace and Update, Replace wins and this is not counted as a conflict, which can happen with several policies or when the CSP is also set through Microsoft Graph. Other conflicts mean the conflicting settings are not sent and the conflict is reported. Entra groups deployed with this policy do not apply to Remote Desktop connections; for Entra joined devices add the user's SID to the relevant group. Users can be picked from Entra (Entra joined only) or entered manually by SID, domain\\username or username (Entra joined and hybrid joined), with SID the most preferred form. Only six built-in local groups guaranteed to be evaluated at sign-in are offered. Rules that error are skipped, successful ones are still sent, and per-setting status shows the whole rule set as one setting.",
+  "caveat": "Stated by the docs from a frozen copy (Sep 2026), not tested in a tenant. A Replace rule on Administrators removes any admin not listed, including accounts you rely on for recovery; that risk is our inference, not stated. Source rule on values (account-protection.md line 109): values from Active Directory must be used for hybrid joined devices and values from Microsoft Entra ID for Entra joined devices; Entra group SIDs can be read through the Graph API. A value from the wrong directory is a likely reason a rule does not apply.",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/endpoint-security/account-protection.md",
+      "lines": "60-123",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/account-protection",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune offline drafting thread, cse_01SuueLMAcNLN2khUwXNFGRa"
+    }
+  ],
+  "created": "2026-12-06",
+  "updated": "2026-12-09"
+}

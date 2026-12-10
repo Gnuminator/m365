@@ -1,0 +1,100 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-apple-byod-mac-well-known-file-and-direct-enrollment-error",
+  "kind": "overview",
+  "title": "Apple enrollment details: BYOD Mac options, account driven user enrollment file and error, and the direct enrollment restriction error",
+  "services": [
+    "intune"
+  ],
+  "claim": "Detail facts for three Apple enrollment paths in Intune. A user-owned Mac (BYOD) is enrolled by the user, either by signing in to the Company Portal website or by installing the Company Portal app for Mac. Account driven Apple User Enrollment (iOS/iPadOS 15 or later) needs a service discovery file at /.well-known/com.apple.remotemanagement on the sign-in domain: saved with no file extension, served as application/json, with Version set to mdm-byod. Direct enrollment of corporate Macs with Apple Configurator does not support device enrollment restrictions, and a restriction targeted at Apple devices makes the profile download fail with the error File download error. Failed to dynamically fetch target download uri.",
+  "caveat": "Based on the frozen memdocs copy (pin memdocs-4b5429df, read 2026-12-09), not tested in a tenant, not read live. Not yet known: whether the portal wording changed after the snapshot.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "memdocs fork commit 4b5429d (pin memdocs-4b5429df, frozen copy read 2026-12-09)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-10 on the owner's PC (sentence comparison, not a full read of the pages): live ms.date methods-macos 2026-11-05 (frozen 2024-05-15), setup-account-driven-user 2026-10-27 (frozen 2025-06-12). The differences read are wording only: a DEM account still cannot be used for automated device enrollment, direct enrollment is still for devices without user affinity and needs physical access, the service discovery file is still fetched by an HTTP GET to https://contoso.com/.well-known/com.apple.remotemanagement, the content type is still application/json, and the live prerequisites now list iOS/iPadOS 15 or later (as this record says) followed by the 14.9 or earlier sentence. The live text was not read verbatim and 1 frozen sentence had no close live match."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read."
+    ],
+    "whatItIs": "Three small how-to facts that are easy to miss. (1) For personal Macs, Intune supports BYOD: the user enrolls the device himself or herself, and the page lists two ways: the Company Portal website at portal.manage.microsoft.com, or the Company Portal app for Mac at aka.ms/EnrollMyMac (methods-macos.md lines 28-33). Company-owned Macs use Automated Device Enrollment, a device enrollment manager (one DEM account can enroll up to 1,000 devices, and cannot be used for Automated Device Enrollment) or direct enrollment (lines 35-40). (2) Account driven Apple User Enrollment is for personal iOS/iPadOS 15 or later devices; users sign in to their work account in the Settings app (setup-account-driven-user.md lines 11 and 28-32). (3) Direct enrollment enrolls Macs with no user affinity and needs physical access (methods-macos.md line 40).",
+    "whenToUse": [
+      "A user asks how to enroll a personal Mac: send them to the Company Portal website, or have them install the Company Portal app for Mac (methods-macos.md lines 32-33).",
+      "You set up account driven user enrollment and users get Sign-in Failed with 'Your Apple ID does not support the expected services on this device': the service discovery file is not served correctly (setup-account-driven-user.md lines 84-89).",
+      "Direct enrollment with Apple Configurator fails to download the enrollment profile: check for device platform restrictions that target Apple devices (setup-direct-macos.md lines 77-82)."
+    ],
+    "alternatives": [
+      {
+        "name": "Automated Device Enrollment",
+        "useWhen": "The Mac was bought through Apple Business Manager or Apple School Manager and you want over-the-air enrollment without physical access (methods-macos.md line 38)."
+      },
+      {
+        "name": "Device enrollment manager",
+        "useWhen": "Many Macs are enrolled by a few helpers; one DEM account can enroll up to 1,000 devices through the Company Portal or Microsoft Intune app (methods-macos.md line 39)."
+      }
+    ],
+    "steps": [
+      "BYOD Mac: tell licensed users to sign in to the Company Portal website and follow the steps to add a device, or to install the Company Portal app for Mac from aka.ms/EnrollMyMac (methods-macos.md lines 30-33).",
+      "Account driven user enrollment, service discovery: publish an HTTP well-known resource file on the same domain the employees sign in to. Apple fetches https://<your domain>/.well-known/com.apple.remotemanagement with an HTTP GET (setup-account-driven-user.md line 51).",
+      "Save the file without a file extension such as .json (line 55). Make it JSON and serve it with the content type application/json (line 57). The sample has Version mdm-byod and a BaseURL that points to manage.microsoft.com, with your Entra tenant ID in aadTenantId (lines 62-78). US Government uses manage.microsoft.us (line 68) and 21Vianet uses manage.microsoft.cn (line 74).",
+      "Check it with curl -I on the file URL, with and without ?user-identifier=...&model-family=iPhone. Both should return Content-Type: application/json (lines 91-100).",
+      "Direct enrollment of a Mac: the Mac must not be enrolled with another MDM (it must be unenrolled first), you need physical access and administrator rights on the Mac, and no device platform restriction may target Apple devices (setup-direct-macos.md lines 72-82)."
+    ],
+    "prerequisites": [
+      "Account driven user enrollment supports iOS/iPadOS 15 or later. Users on iOS/iPadOS 14.9 or earlier who get an account driven profile are enrolled by user enrollment with Company Portal instead (setup-account-driven-user.md lines 28-32).",
+      "Account driven user enrollment also needs the MDM authority set, an Apple MDM push certificate, and Managed Apple IDs for device users (setup-account-driven-user.md lines 44-46).",
+      "Direct enrollment needs physical access to the Macs and administrator rights on them (setup-direct-macos.md lines 72-73)."
+    ],
+    "pitfalls": [
+      {
+        "text": "A well-known file saved with a .json extension does not work. It must have no extension and be served with Content-Type application/json (setup-account-driven-user.md lines 55-57 and 100).",
+        "record": "knowledge/intune-account-driven-user-enrollment-needs-well-known-file-without-extension"
+      },
+      {
+        "text": "Direct enrollment does not support enrollment restrictions. A platform restriction on Apple devices makes the profile download fail with 'File download error. Failed to dynamically fetch target download uri.' It also fails if the profile was downloaded before the restriction was set and used after (setup-direct-macos.md lines 77-82). [Inference] Remove or re-scope the restriction, then download a new profile; the page states the cause and not this fix."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-account-driven-user-enrollment-needs-well-known-file-without-extension"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/apple/methods-macos.md",
+      "lines": "28-40",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/apple/methods-macos",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/apple/setup-account-driven-user.md",
+      "lines": "10-100",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/apple/setup-account-driven-user",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/apple/setup-direct-macos.md",
+      "lines": "70-82",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/apple/setup-direct-macos",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Depth pass MD-102 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

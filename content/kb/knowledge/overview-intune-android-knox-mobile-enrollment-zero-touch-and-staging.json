@@ -1,0 +1,167 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-android-knox-mobile-enrollment-zero-touch-and-staging",
+  "kind": "overview",
+  "title": "Android bulk enrollment: Samsung Knox Mobile Enrollment, Google zero-touch and device staging",
+  "services": [
+    "intune"
+  ],
+  "claim": "For company-owned Android Enterprise devices that arrive in boxes, Intune offers two out-of-the-box enrollment services: Google zero-touch (devices bought from an authorized reseller) and Samsung Knox Mobile Enrollment (Samsung devices, uploaded through a reseller or the Knox Deployment App). Both work for dedicated, fully managed and corporate-owned work profile devices, and both need the Intune enrollment token placed in the service's configuration. Device staging is a separate choice about the token: a staging token lets you or a vendor complete the setup first, so the user only signs in to the Microsoft Intune app at the end. Zero-touch and Knox are for corporate devices only, so you need managed Google Play connected and an enrollment profile first.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; the Knox page in the copy is dated 12/01/2023, the zero-touch page 12/04/2025, device staging is undated here), not tested in a tenant. Not yet known: which Samsung Knox versions are supported today (the page points to the supported platforms page), and the exact Android version limits for staging and for NFC or token entry on corporate-owned work profile devices (the pages disagree, see below).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 9 frozen sentences differed, 5 with no close live match; the differences read were wording changes, no changed claim found, the unmatched sentences were not read in plain text. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Staging Android version: the device staging page says Android Enterprise devices running Android 8 or later (device-staging.md line 28), while the fully managed setup page says Intune supports device staging on Android 10 or later (setup-fully-managed.md line 185, as recorded in the linked gotcha record).",
+      "Android 11 and manual token or NFC: the enrollment methods page says NFC and token entry are not supported on corporate-owned work profile (COPE) devices running Android version 11.0 (ref-corporate-methods.md lines 144 and 151), while the staging page says manual token entry is not supported on COPE devices running Android 11 and later (device-staging.md line 79). 'Version 11.0' versus 'and later' leaves Android 12 and newer unclear. Not yet known."
+    ],
+    "whatItIs": "Two ways to enroll many corporate devices with almost no steps on the device. In zero-touch, the reseller registers your devices with Google, and when a user powers a device on it enrolls into Intune by itself (ref-corporate-methods.md lines 55-60). In Knox Mobile Enrollment (KME), devices are registered in the Samsung Knox Admin Portal and enroll straight out of the box (setup-samsung-knox-mobile.md line 13). Both end in the same Intune enrollment profile and token you create for the corporate Android modes. Device staging adds a stage where an admin or vendor finishes the setup before the user gets the device (device-staging.md lines 13-15).",
+    "whenToUse": [
+      "You buy many Android devices and want users to power on and be enrolled without typing a token: use zero-touch (any supported brand through a zero-touch reseller) or KME (Samsung).",
+      "A reseller or vendor will unbox and set up devices for you: use the staging token so the user only signs in to the Microsoft Intune app (device-staging.md lines 52-62).",
+      "Not for: personally owned work profile devices (zero-touch and KME enroll corporate-owned devices; the supported types are dedicated, fully managed and corporate-owned work profile: setup-samsung-knox-mobile.md lines 13-17 and ref-corporate-methods.md lines 37-41)."
+    ],
+    "alternatives": [
+      {
+        "name": "QR code",
+        "useWhen": "The page recommends QR code for most scenarios: scan the profile QR code on a wiped device (ref-corporate-methods.md line 47)."
+      },
+      {
+        "name": "Token entry (afw#setup) or NFC",
+        "useWhen": "QR is not available. The page recommends token entry for new or factory reset devices when QR or NFC cannot be used (ref-corporate-methods.md lines 146-163). Not supported on COPE devices on Android 11, see the docs conflict above."
+      }
+    ],
+    "steps": [
+      "First connect managed Google Play and create an enrollment profile for the mode you need (dedicated, fully managed or corporate-owned work profile); choose the default token or, for fully managed and corporate-owned work profile, the staging token (device-staging.md lines 40-50 and 132-143; connection is in the managed Google Play record).",
+      "Zero-touch, simple route: in the Intune admin center add the Update app sync permission to your role (Tenant administration > Roles > role > Properties > Permissions > Android Enterprise), then Devices > Android > Enrollment > Zero-touch enrollment, sign in with the Google account you gave your reseller, select the zero-touch account and Link (ref-corporate-methods.md lines 77-99).",
+      "Read the caution before linking: the default configuration Intune creates uses a fully managed token and overrules the default configuration set in the zero-touch portal. For corporate-owned work profile or dedicated devices, do not link; use the zero-touch portal instead (ref-corporate-methods.md lines 102-103).",
+      "Zero-touch portal route: sign in at the zero-touch portal, add a configuration, select Microsoft Intune as the DPC app, paste the JSON into the DPC extras field with your enrollment token in double quotes, and enter your organization name and support information (ref-corporate-methods.md lines 111-131).",
+      "Knox route: get a Samsung Knox account (Samsung approval takes one to two business days), create a profile in the Knox Admin Portal with Microsoft Intune as the EMM, and enter Custom JSON data with the key com.google.android.apps.work.clouddpc.EXTRA_ENROLLMENT_TOKEN set to your Intune token. Leave system applications enabled, enter a company name, and optionally add a QR code (setup-samsung-knox-mobile.md lines 19-33).",
+      "Upload the devices to Knox through a Samsung-approved reseller, or with the Knox Deployment App using Bluetooth or NFC; the page recommends the app for existing devices that were previously set up in KME (setup-samsung-knox-mobile.md lines 35-40).",
+      "For both services, the token JSON can be copied from the token's Export token option in Intune (device-staging.md line 143).",
+      "With staging: stage 1 the admin creates the profile and token and sets an expiry date; stage 2 the admin or vendor scans the QR or enters the token and finishes the setup, then powers the device off; stage 3 the user signs in to the Microsoft Intune app (device-staging.md lines 58-93)."
+    ],
+    "prerequisites": [
+      "Managed Google Play connected to Intune, and an enrollment profile and token for the device mode.",
+      "Zero-touch: devices bought from an authorized zero-touch reseller that support zero-touch, and the Google account you gave the reseller (ref-corporate-methods.md lines 57-58 and 98).",
+      "KME: a Samsung Knox account, and Samsung devices on supported Knox versions (setup-samsung-knox-mobile.md line 19; ref-corporate-methods.md line 137).",
+      "Zero-touch iframe in Intune: the Update app sync permission (ref-corporate-methods.md lines 68 and 77-89).",
+      "Staging: Android Enterprise devices on Android 8 or later per the staging page, or Android 10 or later per the fully managed page (see the docs conflict)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Knox Custom JSON data looks optional in the Knox Admin Portal but Intune needs it for a successful enrollment (setup-samsung-knox-mobile.md line 25).",
+        "record": "knowledge/intune-knox-mobile-enrollment-needs-custom-json-with-intune-token"
+      },
+      {
+        "text": "Knox devices get uploaded by a Samsung-approved reseller or with the Knox Deployment App over Bluetooth or NFC. The Samsung account approval can take one to two business days, so ask for it early (setup-samsung-knox-mobile.md lines 19 and 35-40).",
+        "record": "knowledge/intune-knox-mobile-enrollment-upload-via-reseller-or-knox-deployment-app"
+      },
+      {
+        "text": "NFC and the afw#setup token entry method are described in the linked record as limited on corporate-owned work profile devices; the docs disagree on the Android version wording (ref-corporate-methods.md lines 143-151; device-staging.md line 79).",
+        "record": "knowledge/intune-android-cope-nfc-and-afw-setup-token-only-on-android-8-to-10"
+      },
+      {
+        "text": "Only the staging token has an expiry date (up to 65 years ahead), and enrollment time grouping is not supported with the staging token (setup-fully-managed.md lines 96-98).",
+        "record": "knowledge/intune-android-enrollment-token-expiry-staging-token-only-up-to-65-years"
+      },
+      {
+        "text": "Revoking, replacing or exporting a token does not affect devices that are already enrolled. During staging the device name starts with Staging_ and changes after the user signs in (device-staging.md lines 145-163)."
+      },
+      {
+        "text": "Do not restart the device in the middle of enrollment: devices that restarted may look enrolled but not be protected by Intune policies (ref-corporate-methods.md line 12).",
+        "record": "knowledge/intune-android-restart-during-enrollment-leaves-device-enrolled-but-unprotected"
+      },
+      {
+        "text": "If a Conditional Access policy requires a compliant device for all cloud apps on Android and browsers, exclude the Microsoft Intune cloud app, because setup uses a Chrome tab to sign in (ref-corporate-methods.md line 17).",
+        "record": "knowledge/intune-android-enrollment-needs-intune-app-excluded-from-compliant-device-ca"
+      },
+      {
+        "text": "Factory reset protection works differently by enrollment type, and an Intune wipe has none (ref-corporate-methods.md lines 19-27).",
+        "record": "knowledge/intune-android-factory-reset-protection-differs-by-method-intune-wipe-has-none"
+      },
+      {
+        "text": "[Advice, not in source] Give zero-touch or KME a one-device test with each profile type before ordering many devices, because the default zero-touch configuration is fully managed and can silently apply to every device without a configuration."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-knox-mobile-enrollment-needs-custom-json-with-intune-token",
+    "knowledge/intune-knox-mobile-enrollment-upload-via-reseller-or-knox-deployment-app",
+    "knowledge/intune-android-cope-nfc-and-afw-setup-token-only-on-android-8-to-10",
+    "knowledge/intune-android-enrollment-token-expiry-staging-token-only-up-to-65-years",
+    "knowledge/intune-android-restart-during-enrollment-leaves-device-enrolled-but-unprotected",
+    "knowledge/intune-android-enrollment-needs-intune-app-excluded-from-compliant-device-ca",
+    "knowledge/intune-android-factory-reset-protection-differs-by-method-intune-wipe-has-none"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/android/ref-corporate-methods.md",
+      "lines": "9-47",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/android/ref-corporate-methods",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/android/ref-corporate-methods.md",
+      "lines": "55-137",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/android/ref-corporate-methods",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/android/ref-corporate-methods.md",
+      "lines": "139-165",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/android/ref-corporate-methods",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/android/setup-samsung-knox-mobile.md",
+      "lines": "11-41",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/android/setup-samsung-knox-mobile",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/android/device-staging.md",
+      "lines": "11-163",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/android/device-staging",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/android/setup-fully-managed.md",
+      "lines": "96-98",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/android/setup-fully-managed",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/android/setup-fully-managed.md",
+      "lines": "183-187",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/android/setup-fully-managed",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune overview batch 7 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

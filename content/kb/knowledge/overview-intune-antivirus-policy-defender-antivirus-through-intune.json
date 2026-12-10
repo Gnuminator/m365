@@ -1,0 +1,151 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-antivirus-policy-defender-antivirus-through-intune",
+  "kind": "overview",
+  "title": "Intune antivirus policy: managing Microsoft Defender Antivirus from endpoint security",
+  "services": [
+    "intune",
+    "defender-endpoint"
+  ],
+  "claim": "Antivirus policy in the Intune admin center (Endpoint security, Antivirus) is the security-focused place to manage Microsoft Defender Antivirus settings for Windows, macOS and Linux, and the Windows Security app experience. It holds only antivirus-related settings, unlike the endpoint protection or device restrictions templates. Its profiles are Microsoft Defender Antivirus, Antivirus exclusions, Windows Security experience (which also carries tamper protection and the preview Controlled Configuration setting) and Defender Update controls. Exclusions from several policies are merged; for most other settings a conflict can leave a device with no policy for that setting.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; the page date in the copy is 07/17/2026), not tested in a tenant. Controlled configuration is called a preview in the copy, so its status may have changed. Antivirus settings are also exposed through device configuration templates and the settings catalog; this record covers the endpoint security policy only. Not yet known: exact licence rules for each platform (the page only says tamper protection needs devices onboarded to Defender for Endpoint P1 or P2).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Re-run 2026-12-10 (sentence comparison of the antivirus page, all three cited line ranges): live ms.date 2026-11-11 (frozen 2026-07-17); 2 frozen sentences have no close live match and were not read, all others matched, so beyond the Insider Preview change no further change of meaning is shown. Earlier stamp: Partly done 2026-12-09 on the owner's PC: antivirus page live ms.date 2026-11-11 (frozen 2026-07-17); Windows Server lines read in plain text: Windows Server only through the Defender for Endpoint security settings management scenario, plus eligible Windows Server Insider Preview devices enrolled in Intune for nonproduction evaluation (new, not in this record). Rest compared by sentence only."
+      }
+    },
+    "docsDisagree": [
+      "Platforms: the intro says antivirus profiles are for Microsoft Defender for Endpoint antivirus on macOS and Windows (antivirus.md line 15), but the applies-to list and the profile list include Linux and Windows Server through security settings management (lines 21 to 26, 184 to 196). The later list is the wider one; the intro is a short form. Live check 2026-12-09 (ms.date 2026-11-11): Windows Server is covered through the Defender for Endpoint security settings management scenario, and the live page adds that eligible Windows Server Insider Preview devices enrolled in Intune can be managed natively for nonproduction evaluation only (the earlier copy said Windows Server was not supported natively)."
+    ],
+    "whatItIs": "An endpoint security policy type, found under Manage in the Endpoint security node. Each profile holds a narrow set of settings for Defender Antivirus (and, for Windows, the Windows Security app). For Windows the policy uses the Windows platform, whose profiles use the settings catalog format and can reach devices enrolled in Intune and devices managed through Defender for Endpoint security settings management. For macOS the Antivirus profile replaces configuring Defender settings with .plist files. Devices managed by Configuration Manager can get policy through tenant attach (preview in the copy).",
+    "whenToUse": [
+      "You want to manage Defender Antivirus on Windows, macOS or Linux from the security area, with only antivirus settings in the profile.",
+      "You want antivirus exclusions that merge across several policies (Excluded Processes, Extensions and Paths).",
+      "You are asked which Windows profiles exist and what each does (frozen antivirus.md lines 218-250): Microsoft Defender Antivirus (a separate instance of the antivirus settings in the device restriction profile, usable on co-managed devices when the Endpoint Protection workload slider is set to Intune, lines 222-224); Microsoft Defender Antivirus exclusions, which manages the CSPs Defender/ExcludedPaths, Defender/ExcludedExtensions and Defender/ExcludedProcesses (lines 226-232); Windows Security experience, the Windows Security app settings and notifications (line 241); and Defender Update controls, which hold the Engine Updates Channel, Platform Updates Channel and Security Intelligence Updates Channel settings taken from the Defender CSP (lines 245-249). The Windows profiles use the settings catalog format, and you can no longer create new versions of the old profiles; existing instances stay available to use and edit (line 216). Exclusions from the Antivirus and the Antivirus exclusions policy types both go through policy merge and create a superset (line 234).",
+      "You want Intune to manage tamper protection on Windows (Windows Security experience profile). macOS appears in the tamper protection OS list (line 63), but the page names no macOS profile for it: Not yet known.",
+      "You manage Windows devices that are co-managed: the antivirus profile works there if the co-management Endpoint Protection workload slider is set to Intune; the device restriction template antivirus settings do not.",
+      "Not for: ASR rules, firewall or EDR (separate policy types), or onboarding devices to Defender for Endpoint (EDR policy; see the linked record)."
+    ],
+    "alternatives": [
+      {
+        "name": "Device restrictions or Endpoint protection templates (device configuration)",
+        "useWhen": "You already use them. The antivirus policy contains the same settings in a separate instance, without the unrelated categories (antivirus.md lines 19 and 222)."
+      },
+      {
+        "name": "Settings catalog policy",
+        "useWhen": "You need Defender settings that are not in the antivirus profiles. [Advice, not in source] Be careful about overlap, because controlled configuration does not cover settings catalog policies."
+      },
+      {
+        "name": "Group Policy or Configuration Manager",
+        "useWhen": "Other channels already manage Defender; Controlled Configuration (preview) is the way to make Intune win over them."
+      }
+    ],
+    "steps": [
+      "Check prerequisites: for macOS, Defender for Endpoint must be installed on the device. For Windows the page lists no extra prerequisites for Intune-enrolled devices. For devices not enrolled in Intune but managed by Defender for Endpoint, set up Defender for Endpoint security settings management.",
+      "In the Intune admin center open Endpoint security, then Antivirus, then create a policy. Choose the platform (Windows, macOS or Linux) and the profile: Microsoft Defender Antivirus, Antivirus exclusions, Windows Security experience or Defender Update controls (Windows).",
+      "Configure the settings, set scope tags and assignments, then create. For the general create flow the page points to the endpoint security policy creation article.",
+      "For tamper protection on Windows use the Windows Security experience profile, and make sure the devices are onboarded to Defender for Endpoint (P1 or P2). Tamper protection turns on at the first device check-in after onboarding.",
+      "Check results: Endpoint security, Antivirus Summary shows policies and whether they are assigned; Unhealthy endpoints lists MDM-managed Windows devices with detected issues. More reports are under Reports, Antivirus (Antivirus agent status, Detected malware)."
+    ],
+    "prerequisites": [
+      "macOS: any supported version, with Defender for Endpoint installed on the device.",
+      "Windows: no extra prerequisites listed for Intune-enrolled devices. Windows 10 reached end of support on October 14, 2025 and is an allowed version, but functionality is not guaranteed (windows-10-support.md include).",
+      "Tamper protection: supported OS list on lines 61 to 67 (macOS, Windows 10 and 11 including Enterprise multi-session, Windows Server 2016 and later, Windows Server version 1803 or later, Windows Server 2012 R2 with the modern unified solution), and devices onboarded to Defender for Endpoint P1 or P2.",
+      "Co-managed devices: the Endpoint Protection workload slider set to Intune.",
+      "Permissions: see the endpoint security RBAC section of the endpoint security policy article; this record does not repeat it. Not yet known: the exact permission names."
+    ],
+    "pitfalls": [
+      {
+        "text": "Tamper protection needs devices onboarded to Defender for Endpoint P1 or P2. If a device was not onboarded, enabling it can be delayed until the first check-in after onboarding (antivirus.md lines 59 to 112).",
+        "record": "knowledge/intune-antivirus-tamper-protection-needs-mde-onboarding-first-check-in-delay"
+      },
+      {
+        "text": "Controlled Configuration (preview): the value Off (the default in the table) turns off both controlled configuration and tamper protection. When Controlled Configuration (On) is set, settings from Intune or Defender security settings management take exclusive precedence over Group Policy, Configuration Manager and local changes, but only for Antivirus and ASR templates. It does not apply to EDR, firewall, settings catalog policies or Account Protection, and settings you do not configure fall back to defaults, and local users can still change settings the policy does not define (lines 113 to 174).",
+        "record": "knowledge/intune-antivirus-controlled-configuration-preview-makes-intune-sole-source"
+      },
+      {
+        "text": "Exclusions from the Antivirus and Antivirus exclusions profiles are merged into one superset. Settings without policy merge support, such as PreventInstallationOfMatchingDeviceIDs, are resolved by: most secure policy wins, then last modified, and if that cannot decide, no policy is delivered (lines 255 to 275). Defining exclusions lowers protection (line 237).",
+        "record": "knowledge/intune-antivirus-exclusions-merge-other-conflicts-use-security-then-newest"
+      },
+      {
+        "text": "On co-managed devices the antivirus profile works only if the Endpoint Protection workload slider is set to Intune; the Windows 10 and later platform was replaced by the Windows platform on April 5, 2022 (history), and you can no longer create new versions of the old profiles (lines 211 to 224).",
+        "record": "knowledge/intune-antivirus-profile-co-managed-needs-endpoint-protection-slider-on-intune"
+      },
+      {
+        "text": "Onboarding a device to Defender for Endpoint through EDR policy does not configure antivirus, ASR or firewall; you create those policies separately (deploy-edr.md lines 19 to 38).",
+        "record": "knowledge/intune-edr-onboarding-does-not-configure-asr-firewall-or-antivirus"
+      },
+      {
+        "text": "[Advice, not in source] Test exclusions on a pilot group first, and keep a note of why each exclusion exists, because the page itself warns they lower protection."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-antivirus-tamper-protection-needs-mde-onboarding-first-check-in-delay",
+    "knowledge/intune-antivirus-controlled-configuration-preview-makes-intune-sole-source",
+    "knowledge/intune-antivirus-exclusions-merge-other-conflicts-use-security-then-newest",
+    "knowledge/intune-antivirus-profile-co-managed-needs-endpoint-protection-slider-on-intune",
+    "knowledge/intune-edr-onboarding-does-not-configure-asr-firewall-or-antivirus"
+  ],
+  "sources": [
+    {
+      "pin": "live-plain-2026-12-09",
+      "path": "plain-live-text-2026-12-09.md",
+      "lines": "64-83",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/antivirus",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/endpoint-security/antivirus.md",
+      "lines": "11-112",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/antivirus",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/endpoint-security/antivirus.md",
+      "lines": "113-174",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/antivirus",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/endpoint-security/antivirus.md",
+      "lines": "176-318",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/antivirus",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/endpoint-security/deploy-edr.md",
+      "lines": "19-38",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/deploy-edr",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/includes/windows-10-support.md",
+      "lines": "6-6",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/antivirus",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune overview batch 5 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

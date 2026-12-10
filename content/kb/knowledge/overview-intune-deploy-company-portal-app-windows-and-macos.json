@@ -1,0 +1,116 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-deploy-company-portal-app-windows-and-macos",
+  "kind": "overview",
+  "title": "Deploying the Company Portal app from Intune on Windows (manual and Autopilot) and macOS",
+  "services": [
+    "intune"
+  ],
+  "claim": "Users can install the Company Portal themselves, but Intune can also deploy it. On Windows there are two routes: for ordinary devices, download the app and its dependencies with winget and upload it as a line-of-business app (add-company-portal-windows.md lines 13 to 50); for Windows Autopilot devices, add it as a Microsoft Store app (new), set Install behavior to System and assign it as Required to the device group, so it installs before the user signs in (add-company-portal-autopilot.md lines 13 to 29). On macOS there are three options: tell users to install it, deploy it as a macOS PKG app, or deploy it with a shell script (add-company-portal-macos.md lines 17 to 20). On macOS it can be installed automatically only on devices that are already enrolled by direct enrollment or Automated Device Enrollment (add-company-portal-macos.md line 25).",
+  "caveat": "Based on a frozen docs copy (Sep 2026). Page dates: Windows 01/06/2026, Windows Autopilot 01/06/2025, macOS 04/14/2026. Not tested in a tenant. The Windows manual page uses a line-of-business upload with winget; whether it is still the recommended route is Not yet known. The end-user experience of the Company Portal is covered by a separate record in this series, not here.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-09). Page dates: add-company-portal-windows.md 01/06/2026, add-company-portal-autopilot.md 01/06/2025, add-company-portal-macos.md 04/14/2026.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict unchanged: no cited sentence differed; page text not captured, so not a read of the whole pages). See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read. The two Windows pages describe different methods for different situations (manual LOB upload versus Microsoft Store app (new) for Autopilot). The Windows page says to use the Autopilot page for Autopilot provisioned devices (add-company-portal-windows.md lines 15 to 16)."
+    ],
+    "whatItIs": "The Company Portal is the app users open to enroll, see apps and manage their devices. Deploying it from Intune removes the manual download step. The macOS page says that on macOS devices with user affinity users must install and sign in to the Company Portal to manage devices, install optional apps and gain access to resources protected by Conditional Access (add-company-portal-macos.md line 15). The app comes with Microsoft AutoUpdate (MAU) on macOS, to keep it up to date (add-company-portal-macos.md line 22).",
+    "whenToUse": [
+      "Windows, not Autopilot: you want to assign the app instead of leaving users to install it from the Microsoft Store (add-company-portal-windows.md line 13).",
+      "Windows Autopilot: you want the Company Portal on the device before the user signs in. The page says it installs in device (system) context when assigned to the Autopilot group (add-company-portal-autopilot.md line 17).",
+      "macOS with user affinity: enrolled devices that need the Company Portal for Conditional Access and compliance. The page names Setup Assistant with modern authentication as a case where the Company Portal sign-in is needed after enrollment (add-company-portal-macos.md lines 58 to 62)."
+    ],
+    "alternatives": [
+      {
+        "name": "Let users install it themselves",
+        "useWhen": "Windows: users can install the Company Portal from the Microsoft Store (add-company-portal-windows.md line 13). macOS: for personal devices or manual enrollment the app must be downloaded and installed by the user to start enrollment (add-company-portal-macos.md line 25)."
+      },
+      {
+        "name": "macOS PKG app",
+        "useWhen": "You want a PKG deployment. The version you download is the version that is always installed and may need to be updated periodically for initial enrollment. Once installed, MAU updates it (add-company-portal-macos.md lines 35 and 42)."
+      },
+      {
+        "name": "macOS shell script",
+        "useWhen": "You want the current version each time. The page says it always installs the current version but gives no application install reporting like macOS LOB apps (add-company-portal-macos.md line 45)."
+      }
+    ],
+    "steps": [
+      "Windows, manual: run winget download \"Company Portal\" --source msstore to get the app with its dependencies (files go to the Downloads folder unless you set --download-directory). In the admin center go to Apps, Platforms, Windows, Add, choose Other, Line-of-business app, select the .appxbundle file, then select all detected dependency files (Shift+click) and check that Yes appears for the architectures you need. Add the app and assign it as Required (add-company-portal-windows.md lines 23 to 50).",
+      "Windows Autopilot: Apps, All Apps, Create, select Microsoft Store app (new), search for Company Portal and select it, set Install behavior to System, set scope tags, assign Required to your device groups, review and create (add-company-portal-autopilot.md lines 21 to 30).",
+      "macOS, PKG: download the Company Portal PKG from the Microsoft link on the page and follow the unmanaged macOS PKG app procedure (add-company-portal-macos.md lines 37 to 39).",
+      "macOS, shell script: download the sample install script from the Microsoft shell samples repository, then deploy it as a macOS shell script with Run script as signed-in user set to No and Maximum number of retries set to 3 (add-company-portal-macos.md lines 47 to 51).",
+      "[Advice, not in source] Test the install on one device per platform before you assign wide, and confirm users can sign in to the Company Portal."
+    ],
+    "prerequisites": [
+      "Windows manual route: the Windows Package Manager command-line tool (add-company-portal-windows.md line 23). Windows Autopilot route: an Autopilot device group to assign to (add-company-portal-autopilot.md lines 17 and 29).",
+      "macOS: devices enrolled with direct enrollment or Automated Device Enrollment for automatic install (add-company-portal-macos.md line 25). The shell script option needs internet access when the script runs (add-company-portal-macos.md line 54).",
+      "macOS with Setup Assistant with modern authentication: deploy the Company Portal by one of the documented methods so that users can finish Microsoft Entra registration (add-company-portal-macos.md line 60)."
+    ],
+    "pitfalls": [
+      {
+        "text": "If you do not add the dependencies when uploading the Windows app package, installation could fail for the selected device types (add-company-portal-windows.md line 45)."
+      },
+      {
+        "text": "Windows Autopilot devices use a different page and method: Microsoft Store app (new) with Install behavior System. The manual Windows page itself points Autopilot provisioned devices to the Autopilot page (add-company-portal-windows.md lines 15 to 16, add-company-portal-autopilot.md lines 17 and 27). The conflict between Win32 and LOB apps during Autopilot enrollment is covered in the Win32 apps record in this series."
+      },
+      {
+        "text": "The macOS PKG is a fixed version: it stays the version you downloaded and might need periodic updates for the best initial enrollment experience (add-company-portal-macos.md line 35)."
+      },
+      {
+        "text": "The macOS shell script gives no install reporting like LOB apps, and needs internet access when it runs (add-company-portal-macos.md lines 45 and 54)."
+      },
+      {
+        "text": "Users on macOS with Setup Assistant with modern authentication need an extra Microsoft Entra sign-in after enrollment in the Company Portal before they get access to Conditional Access protected resources and Intune can assess compliance (add-company-portal-macos.md lines 58 to 62)."
+      },
+      {
+        "text": "For Intel and Apple Silicon Macs the same macOS app installs the right version: universal for Apple Silicon, x64 for Intel (add-company-portal-macos.md line 31)."
+      }
+    ],
+    "troubleshooting": [
+      "[Inference] If the Windows Company Portal does not show up after assignment, check the install behavior and the group type, because the Autopilot page uses System context and a device group (add-company-portal-autopilot.md lines 17, 27 and 29)."
+    ]
+  },
+  "related": [],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/add-company-portal-windows.md",
+      "lines": "11-50",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-company-portal-windows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/add-company-portal-autopilot.md",
+      "lines": "11-30",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-company-portal-autopilot",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/add-company-portal-macos.md",
+      "lines": "13-64",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-company-portal-macos",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune overview batch 12 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

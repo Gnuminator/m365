@@ -1,0 +1,78 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "intune-managed-installer-tags-only-new-apps-and-needs-a-wdac-policy",
+  "kind": "gotcha",
+  "title": "The managed installer tags only apps Intune installs after it is switched on, and the tag does nothing until an App Control policy uses it",
+  "services": [
+    "intune",
+    "defender"
+  ],
+  "claim": "With the Intune Management Extension set as managed installer, apps deployed through Intune from then on carry the managed installer tag. There is no retroactive tagging, so apps deployed earlier are untagged, and a WDAC policy must explicitly allow them. The tag alone does not change what may run. The page recommends deploying new policies in audit mode first where apps were deployed before the managed installer, then reviewing audit results (Defender advanced hunting can query audit events centrally). Excluding devices or deleting the managed installer policy stops new devices from getting it but does not remove it from devices that already have it; disabling the policy stops new tagging while old tags stay. Managed installer policies are device-scope only, so user members of an assigned group are ignored. If several managed installer policies hit one device and any is Enabled, the device treats it as enabled, and scope tags merge. Configuration Manager is not set as managed installer by this, but an existing ConfigMgr AppLocker policy should merge with the Intune one. Since 18 August 2025 managed installer policies can be assigned to groups, and a former tenant-wide policy was converted to target all devices. Enabling the managed installer deploys an AppLocker policy with a dummy rule that is merged with the existing AppLocker policy on the device. The page warns this can cause unexpected problems such as applications failing to start, or failing to boot or sign in to Windows (it advises removing NotConfigured empty RuleCollections first), and that managed installers can re-enable stopped or disabled AppLocker policies enforced from Group Policy on targeted PCs (manage-app-control.md lines 184-193). Enabling the managed installer also deploys AppLocker policy and increases AppLocker events, so check any Log Analytics data cap first (lines 131-138).",
+  "caveat": "Enabling the managed installer needs the Intune Administrator role and is a one-time event (source line 82). Microsoft Entra hybrid-join devices need connectivity to an on-premises Domain Controller to apply the managed installer policy, so without DC connectivity, especially during Windows Autopilot provisioning, the policy won't successfully apply and the tag claim above does not hold there (source line 462). Stated by the docs from a frozen copy (Sep 2026), not tested in a tenant. Delay: up to 10 minutes for the policy to show and up to 30 minutes to reach devices, as stated.",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/endpoint-security/manage-app-control.md",
+      "lines": "82-82",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/manage-app-control",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/endpoint-security/manage-app-control.md",
+      "lines": "104-129",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/manage-app-control",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/endpoint-security/manage-app-control.md",
+      "lines": "140-178",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/manage-app-control",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/endpoint-security/manage-app-control.md",
+      "lines": "131-138",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/manage-app-control",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/endpoint-security/manage-app-control.md",
+      "lines": "182-193",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/manage-app-control",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/endpoint-security/manage-app-control.md",
+      "lines": "195-208",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/manage-app-control",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/endpoint-security/manage-app-control.md",
+      "lines": "432-462",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/manage-app-control",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune offline drafting thread, cse_01SuueLMAcNLN2khUwXNFGRa"
+    }
+  ],
+  "created": "2026-12-06",
+  "updated": "2026-12-08"
+}
