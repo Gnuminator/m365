@@ -1,0 +1,147 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-account-protection-and-windows-hello-for-business",
+  "kind": "overview",
+  "title": "Intune account protection policy and Windows Hello for Business",
+  "services": [
+    "intune"
+  ],
+  "claim": "In Intune, Windows Hello for Business (WHfB) can be set in two places that are easy to confuse. The tenant-wide enrollment policy (Devices, Enrollment, Windows, Windows Hello for Business) applies WHfB settings to all devices at the time they enroll, including Autopilot. After enrollment, or if you do not use that policy, you manage WHfB per group with the endpoint security Account protection policy. That policy has three Windows profiles: Account protection (Windows Hello for Business and Credential Guard), Local admin password solution (Windows LAPS) and Local user group membership. The same settings are also in the settings catalog and in some security baselines.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; page dates in the copy are 10/01/2025 for account-protection.md and 07/23/2024 for the two identity-protection pages, which is old, so they may lag the product), not tested in a tenant. Not yet known: how the tenant-wide enrollment policy and an Account protection policy combine on one device when they set different values (the pages say only that the WHfB policy wins over a device PIN configuration policy, and do not compare these two). Per-setting defaults were read from the tenant-wide page only.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 9 frozen sentences differed, 2 with no close live match; the differences read were wording changes, no changed claim found, the unmatched sentences were not read in plain text. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Who can create the tenant-wide policy: configure-tenant-wide-policy.md line 40 says you must be an Intune Service Administrator and all other Intune roles are read-only. Other pages name the Intune administrator (Microsoft Entra role) for similar tasks (for example import-group-policy-analytics.md lines 49 to 52). Probably the same role under an older name (Not yet known), but the page does not say.",
+      "Conflict handling inside the local group profile: account-protection.md line 95 says Replace wins over Update on the same group and 'is not considered a conflict', while line 113 says conflicting settings from policies are not sent to the device and the conflict is reported. Both can be true for different kinds of overlap; the page does not draw the line."
+    ],
+    "whatItIs": "Two Intune ways to configure how users sign in and how local accounts are protected on Windows. WHfB replaces passwords with strong two-factor sign-in tied to the device (biometric or PIN). Credential Guard helps protect credentials and secrets. The Account protection policy focuses on device-scoped and user-scoped settings for both. The same policy node also holds the LAPS profile and a Local user group membership profile that can add, remove or replace members of built-in local groups such as Administrators.",
+    "whenToUse": [
+      "You want WHfB and PIN rules applied to every device as it enrolls (tenant-wide enrollment policy, also during Autopilot out-of-box experience).",
+      "You want WHfB or Credential Guard settings on specific groups after enrollment (Account protection profile).",
+      "You want to lock down local Administrators membership, or add support staff to a local group (Local user group membership profile).",
+      "Not for: Windows Holographic for Business configuration beyond the listed settings; the pages say to use the DeviceLock CSP for that (deploy-group-policy.md line 42)."
+    ],
+    "alternatives": [
+      {
+        "name": "Settings catalog",
+        "useWhen": "The settings from the Account protection profile are also available there."
+      },
+      {
+        "name": "Security baselines",
+        "useWhen": "Some Windows Hello settings are managed by the baselines (Microsoft Defender for Endpoint baseline, Windows 10 and later baseline)."
+      },
+      {
+        "name": "Windows LAPS profile in Account protection",
+        "useWhen": "You want to manage the local admin password; see the LAPS record."
+      }
+    ],
+    "steps": [
+      "Tenant-wide at enrollment: sign in as an Intune Service Administrator, go to Devices, Enrollment, Windows tab, Enrollment options, Windows Hello for Business. Choose Enabled, Disabled or Not configured. If Enabled, set TPM use (Required is the default, Preferred also allowed), PIN length and character rules, PIN expiration (default 41 days), PIN history (default last 5), biometric authentication, anti-spoofing, phone sign-in, enhanced sign-in security and security keys, then Save.",
+      "After enrollment: Endpoint security, Account protection, Create Policy, Platform Windows, then choose the profile: Account protection, Local admin password solution (Windows LAPS) or Local user group membership.",
+      "For Local user group membership: choose the local groups (the list is limited to six built-in groups), the action (Add (Update), Remove (Update) or Add (Replace)), and how to select users (Users from Entra, Entra joined devices only; or Manual by SID, domain\\username or username, for Entra joined and hybrid joined devices). Prefer the SID format.",
+      "Assign the policy. Each rule in a policy that fails is skipped, each rule that succeeds is sent; the per-setting view shows one status for the whole group of rules.",
+      "Check status as devices check in: success or error per device and user."
+    ],
+    "prerequisites": [
+      "Account protection profile: Windows. Local user group membership: Windows 10 20H2 or later or Windows 11. Windows 10 reached end of support on October 14, 2025 and is an allowed version in Intune, but functionality is not guaranteed (windows-10-support.md include).",
+      "Tenant-wide WHfB policy: Intune Service Administrator to create or edit; other Intune roles read-only.",
+      "Account protection profiles: permissions are in the endpoint security RBAC section on the endpoint security policy page (not read here).",
+      "LAPS prerequisites: see the Intune LAPS overview page, linked from the Account protection page."
+    ],
+    "pitfalls": [
+      {
+        "text": "The Identity protection template (device configuration) and the preview Account protection profile were deprecated in July 2024 and replaced by one Account protection profile in the endpoint security node. Existing instances stay available to use and edit; you cannot create new ones from the old templates (account-protection.md lines 14 to 21). History, not a current limitation.",
+        "record": "knowledge/intune-account-protection-profile-replaced-identity-protection-in-july-2024"
+      },
+      {
+        "text": "In the Local user group membership profile, Replace works like a Restricted Group and removes members not listed. If the same group has both Replace and Update, Replace wins and this is not counted as a conflict. Entra groups deployed this way do not apply to remote desktop connections; for RDP you add the individual user's SID (lines 64 to 123).",
+        "record": "knowledge/intune-local-group-membership-replace-wins-over-update-entra-groups-skip-rdp"
+      },
+      {
+        "text": "If both a device PIN configuration policy and a Windows Hello for Business policy control the PIN, the Windows Hello for Business policy is applied. To avoid conflicts, update the WHfB policy to match the configuration policy and ask users to sync in the Company Portal app (configure-tenant-wide-policy.md lines 27 to 36)."
+      },
+      {
+        "text": "Setting Configure Windows Hello for Business to Disabled in the tenant-wide policy stops users provisioning WHfB, while Not configured leaves existing WHfB settings on devices unchanged and makes the other settings unavailable (lines 52 to 56)."
+      },
+      {
+        "text": "Minimum PIN length can be as low as 4 characters and the maximum is 127; character types default to Not allowed unless you change them (lines 67 to 81). [Inference] A policy that sets only a minimum length can still leave users unable to use uppercase letters."
+      },
+      {
+        "text": "Windows LAPS is configured through this same policy node; a LAPS policy manages one account per device and overrides other LAPS sources (see the LAPS record).",
+        "record": "knowledge/intune-laps-policy-manages-one-account-and-overrides-gpo-and-legacy-laps"
+      },
+      {
+        "text": "[Advice, not in source] Decide which one of the two WHfB paths owns each setting. The tenant-wide enrollment policy and an Account protection policy can set the same things, and the pages do not say which wins."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-account-protection-profile-replaced-identity-protection-in-july-2024",
+    "knowledge/intune-local-group-membership-replace-wins-over-update-entra-groups-skip-rdp",
+    "knowledge/intune-laps-policy-manages-one-account-and-overrides-gpo-and-legacy-laps"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/import-group-policy-analytics.md",
+      "lines": "49-52",
+      "url": "https://learn.microsoft.com/intune/device-configuration/import-group-policy-analytics",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/endpoint-security/account-protection.md",
+      "lines": "10-123",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/account-protection",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/identity-protection/configure-tenant-wide-policy.md",
+      "lines": "13-130",
+      "url": "https://learn.microsoft.com/intune/device-security/identity-protection/configure-tenant-wide-policy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/identity-protection/deploy-group-policy.md",
+      "lines": "12-42",
+      "url": "https://learn.microsoft.com/intune/device-security/identity-protection/deploy-group-policy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/laps/overview.md",
+      "lines": "27-34",
+      "url": "https://learn.microsoft.com/intune/device-security/laps/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/includes/windows-10-support.md",
+      "lines": "6-6",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/account-protection",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune overview batch 5 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

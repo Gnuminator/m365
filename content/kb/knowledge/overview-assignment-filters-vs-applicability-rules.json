@@ -1,0 +1,145 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-assignment-filters-vs-applicability-rules",
+  "kind": "overview",
+  "title": "Assignment filters or applicability rules: narrowing who gets an Intune policy",
+  "services": [
+    "intune"
+  ],
+  "claim": "Both features narrow a policy after you have chosen groups, but they are different tools. An assignment filter is a reusable rule on device (or app) properties such as platform, ownership or manufacturer. You attach it to a single assignment in include mode or exclude mode, and it works for apps, compliance policies, configuration profiles and more. An applicability rule is built into one Windows configuration profile and limits it by Windows edition or OS version; devices that do not match show Not applicable. When two profiles have identical settings, the one without an applicability rule is applied.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. Assignment filter pages mention features marked preview in our copy; check the linked gotcha record on preview properties before using them. The docs say applicability rules are for Windows profiles only; we did not check whether newer pages extend them.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-08 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 2 frozen sentences differed, 1 with no close live match; the ones read were wording changes, no changed claim found. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read. Note: the filter platform list includes Android device administrator, which the docs' include note marks as deprecated. For managed apps, filters apply only to app protection and app configuration policies (filters overview line 89); the linked limits record has this."
+    ],
+    "whatItIs": "Assignment filter: a saved rule (rule builder or rule syntax) on device or app properties, evaluated when a device enrolls, checks in or any time a policy evaluates. Applicability rule: a Rule (Assign profile if, or Don't assign profile if) plus a Property (OS edition, or OS version with both a minimum and a maximum) set inside the profile.",
+    "whenToUse": [
+      "Assignment filter: target corporate-owned only, one OS version, one manufacturer, or exclude meeting-room devices, without making a group for it. Filters also avoid dynamic group calculation delay, because they evaluate at check-in.",
+      "Applicability rule: a Windows profile must only apply to certain editions (Pro or Enterprise) or a range of Windows versions.",
+      "Dynamic group instead of a filter: when you need cross-workload targeting such as Conditional Access or licensing, Autopilot profile assignment, or user-based grouping."
+    ],
+    "alternatives": [
+      {
+        "name": "Assignment filter",
+        "useWhen": "Many policy types (apps, compliance, configuration, app protection; for managed apps only app protection and app configuration); platforms include Android (device administrator is deprecated), iOS/iPadOS, macOS and Windows."
+      },
+      {
+        "name": "Applicability rule",
+        "useWhen": "Windows configuration profile only, by edition or version."
+      },
+      {
+        "name": "Dynamic Entra group",
+        "useWhen": "Targeting needs to be shared across Intune and other services."
+      }
+    ],
+    "steps": [
+      "Filter: Tenant administration, Assignment filters, Create. Pick Managed devices or Managed apps, name it, pick the platform, then write the rule with the rule builder or rule syntax.",
+      "Use the filter: open the policy assignment, pick a users or devices group, choose Edit filter, then Include filtered devices or Exclude filtered devices, and select the filter.",
+      "Applicability rule: open the Windows profile, select Applicability Rules, choose Assign profile if or Don't assign profile if, pick OS edition or OS version, enter both min and max versions for version, then Add."
+    ],
+    "prerequisites": [
+      "Sign in as an Intune administrator (filters overview line 93).",
+      "Filters on managed devices need the devices enrolled in Intune.",
+      "Limits: up to 200 filters per tenant and 3,072 characters per filter."
+    ],
+    "pitfalls": [
+      {
+        "text": "If several apply, exclude filters are applied first, then no filter, then include (precedence record).",
+        "record": "knowledge/intune-assignment-filters-precedence-exclude-then-no-filter-then-include"
+      },
+      {
+        "text": "An All devices assignment with a wrong filter hits every device.",
+        "record": "knowledge/intune-all-devices-assignment-with-filter-hits-every-device-if-filter-is-wrong"
+      },
+      {
+        "text": "Filters evaluate at check-in and can race with device category.",
+        "record": "knowledge/intune-assignment-filters-evaluate-at-check-in-and-category-race"
+      },
+      {
+        "text": "Both min and max versions are required in an OS version applicability rule.",
+        "record": "knowledge/intune-applicability-rule-os-version-needs-both-min-and-max"
+      },
+      {
+        "text": "With identical settings, the profile without an applicability rule wins.",
+        "record": "knowledge/intune-applicability-rule-profile-without-rule-wins-when-settings-identical"
+      },
+      {
+        "text": "Filter limits: 200 per tenant, 3,072 characters.",
+        "record": "knowledge/intune-assignment-filters-limits-200-per-tenant-and-3072-characters"
+      },
+      {
+        "text": "Filter reporting gaps for Conditional Access and available apps.",
+        "record": "knowledge/intune-assignment-filters-reporting-gaps-conditional-access-and-available-apps"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-assignment-filters-precedence-exclude-then-no-filter-then-include",
+    "knowledge/intune-all-devices-assignment-with-filter-hits-every-device-if-filter-is-wrong",
+    "knowledge/intune-assignment-filters-evaluate-at-check-in-and-category-race",
+    "knowledge/intune-applicability-rule-os-version-needs-both-min-and-max",
+    "knowledge/intune-applicability-rule-profile-without-rule-wins-when-settings-identical",
+    "knowledge/intune-assignment-filters-limits-200-per-tenant-and-3072-characters",
+    "knowledge/intune-assignment-filters-reporting-gaps-conditional-access-and-available-apps",
+    "knowledge/intune-assignment-filters-preview-experimental-properties-and-nested-syntax",
+    "knowledge/intune-assignment-filters-versus-dynamic-groups-when-to-use-which"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/filters/overview.md",
+      "lines": "11-33",
+      "url": "https://learn.microsoft.com/intune/fundamentals/filters/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/filters/overview.md",
+      "lines": "56-96",
+      "url": "https://learn.microsoft.com/intune/fundamentals/filters/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/filters/overview.md",
+      "lines": "190-205",
+      "url": "https://learn.microsoft.com/intune/fundamentals/filters/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/create-device-profile.md",
+      "lines": "128-157",
+      "url": "https://learn.microsoft.com/intune/device-configuration/create-device-profile",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/create-device-profile.md",
+      "lines": "159-176",
+      "url": "https://learn.microsoft.com/intune/device-configuration/create-device-profile",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Trial overview records thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

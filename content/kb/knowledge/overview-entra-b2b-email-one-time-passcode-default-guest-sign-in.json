@@ -1,0 +1,95 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-b2b-email-one-time-passcode-default-guest-sign-in",
+  "kind": "overview",
+  "title": "Email one-time passcode: how B2B guests with no Microsoft account or tenant sign in",
+  "services": [
+    "entra"
+  ],
+  "claim": "Email one-time passcode (OTP) is the fallback sign-in for B2B guests who cannot be authenticated any other way. A guest gets a passcode by email when they have no Entra account, no Microsoft account, your tenant has not set up federation with a social or other identity provider for them, they have no other authentication method or password-backed account, and email OTP is enabled. It is on by default for all new tenants and for existing tenants that have not explicitly turned it off. The passcode is valid for 30 minutes and the guest session expires after 24 hours, after which a new passcode is sent. If you turn the feature off, guests are asked to create a Microsoft account instead, and guests who already redeemed with a passcode cannot sign in until you reset their redemption status. You cannot apply authentication strength policies to OTP accounts; use the Require MFA grant control.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-09; the page is dated 03/27/2026). Not tested in a tenant. Live page not read (liveCheck not done). The page says the ability to disable Microsoft Account as an identity provider is not available today; Not yet known whether that has changed.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. The frozen copy was read 2026-12-09; the live page was not compared."
+      }
+    },
+    "docsDisagree": [
+      "None found in the page read."
+    ],
+    "whatItIs": "A way to authenticate B2B collaboration users when they cannot be authenticated through Microsoft Entra ID, a Microsoft account or social identity providers. When the guest redeems an invitation or signs in to shared resources, they request a temporary passcode sent to their email address and enter it to continue (one-time-passcode.md line 16). The guest selects Send code, reads the code from the email and types it into the browser (lines 47-55).",
+    "whenToUse": [
+      "You invite partners whose users have no Microsoft account and whose organization does not use Entra ID: the guest gets a passcode. The page's example is a consultant with a custom domain and no Microsoft account, invited to a tenant without Google federation (one-time-passcode.md lines 62-77).",
+      "You want guests to need no account creation at all. If you turn OTP off, guests are asked to create a Microsoft account instead (lines 22 and 113).",
+      "Not for: guests who already have an Entra or Microsoft account. They sign in with that account. A guest who redeemed with OTP before and later gets another account still uses OTP unless you reset their redemption status (line 73).",
+      "Not for: applying authentication strength through Conditional Access. The page says use the Require MFA grant control instead (line 26)."
+    ],
+    "alternatives": [
+      {
+        "name": "Federation with Google or another identity provider",
+        "useWhen": "You want guests with that provider to sign in with their own accounts. The page lists no federation set up as one of the conditions for getting a passcode (one-time-passcode.md line 66)."
+      },
+      {
+        "name": "Reset redemption status",
+        "useWhen": "A guest redeemed with a passcode but now has another account type, or OTP was turned off and OTP guests cannot sign in. Resetting lets them redeem again with another method (one-time-passcode.md lines 73 and 86)."
+      }
+    ],
+    "steps": [
+      "Check the current setting: sign in as at least Authentication Policy Administrator, go to Entra ID > External Identities > All identity providers, Built-in tab, select Configured next to Email one-time passcode (one-time-passcode.md lines 91-95).",
+      "Under Email one-time passcode for guests choose Yes to keep it on (the default unless explicitly turned off) or No to turn it off, then Save (lines 97-103).",
+      "Invite the guest. At the time of invitation nothing shows that they will use OTP; when they sign in and no other method is available, OTP is the fallback (line 70).",
+      "Give guests sign-in links that include the tenant, such as the My Apps address with your tenant ID, or let them use the common endpoint with Sign-in options > Sign in to an organization (lines 28-38).",
+      "If you disable OTP later, reset the redemption status of guests who used it so they can sign in another way (line 86)."
+    ],
+    "prerequisites": [
+      "A workforce tenant (one-time-passcode.md line 14).",
+      "At least Authentication Policy Administrator to change the setting (line 91). The setting can also be configured through the emailAuthenticationMethodConfiguration resource in Microsoft Graph (line 85)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Turning OTP off locks out guests who redeemed with a passcode. They cannot sign in until you reset their redemption status (one-time-passcode.md line 86)."
+      },
+      {
+        "text": "With OTP off, guests who open a direct application link and were not added to your directory in advance may see a sign-in error (one-time-passcode.md line 115)."
+      },
+      {
+        "text": "Passcodes expire in 30 minutes and sessions in 24 hours. Guests get a new passcode when they access the resource again after 24 hours (one-time-passcode.md line 58)."
+      },
+      {
+        "text": "OTP guests keep OTP even after they get a Microsoft or Entra account. Reset the redemption status to change their method (one-time-passcode.md line 73)."
+      },
+      {
+        "text": "Existing guests are unaffected when you enable OTP; only future redemptions change (one-time-passcode.md line 109)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/ca-guest-auth-strength-only-for-entra-users-mfa-trust-decides-where",
+    "knowledge/overview-entra-b2b-allow-or-block-list-collaboration-restrictions"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/external-id/one-time-passcode.md",
+      "lines": "14-125",
+      "url": "https://learn.microsoft.com/entra/external-id/one-time-passcode",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Close SC-300 test gaps)"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

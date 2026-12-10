@@ -1,0 +1,128 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-app-protection-vs-app-configuration",
+  "kind": "overview",
+  "title": "Intune app protection policies (MAM) versus app configuration policies",
+  "services": [
+    "intune"
+  ],
+  "claim": "App protection policies protect company data inside an app: they control how data is accessed and shared (PIN or biometric, blocking copy and paste into personal apps, restricting data to approved apps), and they work with or without device enrollment. App configuration policies do something different: they supply the app's own settings (a port number, language, branding, security options) before the user opens the app, so the user does not have to set it up. You often use both for the same app, and Conditional Access can require that an approved, protected app is used.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. The docs say the available app configuration settings are decided by the app's developer, so what you can configure varies per app. Not yet known: current Windows MAM details (we read only that Windows is listed with a footnote in the app management overview).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-08 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 12 of 25 frozen sentences had no close live match; mostly icon and table text or unmatched lines not read in plain text, so they are unconfirmed. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read."
+    ],
+    "whatItIs": "MAM (mobile application management) manages and protects the app and its company data, not the whole device. App protection policy: rules applied when a user works with corporate data in a supported app. App configuration policy: key and value settings delivered to the app, through one of two channels: managed devices (the OS management channel, for apps Intune deployed to enrolled devices) or managed apps (apps with the Intune App SDK or wrapping tool, whatever the enrollment state).",
+    "whenToUse": [
+      "App protection: personal (BYOD) phones that are not enrolled, or enrolled devices where you also want data controls on apps. Examples from the docs: require a PIN to open corporate email, stop copying corporate data into personal apps, allow only approved apps.",
+      "App configuration, managed devices channel: apps you deployed to enrolled devices (iOS apps pinned to the management profile, Android apps from Managed Google Play or deployed directly as LOB).",
+      "App configuration, managed apps channel: the app has the Intune App SDK and supports app protection policies; enrollment state does not matter."
+    ],
+    "alternatives": [
+      {
+        "name": "Device compliance and configuration",
+        "useWhen": "You manage the whole enrolled device instead of only the app."
+      },
+      {
+        "name": "Conditional Access",
+        "useWhen": "The docs say to use Conditional Access together with app protection policies to make sure policies are enforced."
+      }
+    ],
+    "steps": [
+      "[Advice, generic; the exact create steps are not in the cited lines] App protection: create the policy for iOS/iPadOS or Android (Apps, Protection, Create policy), choose the apps, set data protection, access and conditional launch settings, assign to user groups, and optionally target by device management state.",
+      "[Advice, generic; the exact create steps are not in the cited lines] App configuration: Apps, Configuration, Create, then choose Managed devices or Managed apps as the type, pick the app, enter the settings (key and value, or designer where offered), and assign. You can use include and exclude assignments, and filters for managed iOS and Android devices.",
+      "[Advice, our reading] Roll out to a small test group first, then check that the app picked up the settings on first run, since the docs say settings are normally read when the app first runs."
+    ],
+    "prerequisites": [
+      "A supported, MAM-capable app (see the list of Intune protected apps) for app protection.",
+      "For app configuration: an app that supports the settings you want; check the app vendor's documentation.",
+      "[Inference] Policies target a user's identity (create-policy.md line 168), so users probably need to sign in with their work account in the app.",
+      "Windows is listed as supported for app protection in the app management table, with a footnote pointing to Windows MAM and Purview."
+    ],
+    "pitfalls": [
+      {
+        "text": "Two channels: managed devices versus managed apps. Pick the channel that matches how the app reaches the device.",
+        "record": "knowledge/intune-appconfig-two-channels-managed-devices-versus-managed-apps"
+      },
+      {
+        "text": "Managed apps check in about every 30 minutes, or 720 minutes without app protection.",
+        "record": "knowledge/intune-appconfig-managed-app-checkin-30-min-or-720-without-app-protection"
+      },
+      {
+        "text": "MAM access checks run in a fixed order: wipe, then block, then warn.",
+        "record": "knowledge/intune-mam-access-checks-order-wipe-then-block-then-warn-and-sdk-version-first"
+      },
+      {
+        "text": "Android direct LOB app configuration is only for fully managed and dedicated devices.",
+        "record": "knowledge/intune-appconfig-android-direct-lob-app-config-only-fully-managed-and-dedicated"
+      },
+      {
+        "text": "Apps may treat a setting as a user preference. For example the Outlook Focused Inbox setting lets the user override the admin choice (configuration overview, line 54)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-appconfig-two-channels-managed-devices-versus-managed-apps",
+    "knowledge/intune-appconfig-managed-app-checkin-30-min-or-720-without-app-protection",
+    "knowledge/intune-mam-access-checks-order-wipe-then-block-then-warn-and-sdk-version-first",
+    "knowledge/intune-appconfig-android-direct-lob-app-config-only-fully-managed-and-dedicated"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/protection/overview.md",
+      "lines": "13-47",
+      "url": "https://learn.microsoft.com/intune/app-management/protection/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/protection/create-policy.md",
+      "lines": "36-60",
+      "url": "https://learn.microsoft.com/intune/app-management/protection/create-policy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/protection/create-policy.md",
+      "lines": "165-195",
+      "url": "https://learn.microsoft.com/intune/app-management/protection/create-policy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/configuration/overview.md",
+      "lines": "15-56",
+      "url": "https://learn.microsoft.com/intune/app-management/configuration/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/overview.md",
+      "lines": "49-66",
+      "url": "https://learn.microsoft.com/intune/app-management/overview",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Trial overview records thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

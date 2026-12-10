@@ -1,0 +1,82 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-co-management-auto-enrollment-pilot-all-none-collection",
+  "kind": "overview",
+  "title": "Co-management automatic enrollment in Intune: Pilot, All or None, the Intune Auto Enrollment collection, and how fast it happens",
+  "services": [
+    "intune"
+  ],
+  "claim": "When you enable co-management in Configuration Manager, the setting Automatic enrollment in Intune has three options. Pilot enrolls only the Configuration Manager clients that are members of the Intune Auto Enrollment collection. All enables automatic enrollment for every client on a supported Windows version. None disables automatic enrollment for all clients. Enrollment is not immediate for all clients: Configuration Manager randomizes it based on the number of clients, so 100,000 clients enroll over several days. If a user unenrolls a device, it is re-enrolled at the next evaluation of the policy. Clean up duplicate device objects in Microsoft Entra ID first or devices may fail to enroll.",
+  "caveat": "Based on the frozen memdocs copy (pin memdocs-4b5429df, read 2026-12-09, page dated 08/29/2025), not tested in a tenant, not read live. Not yet known: whether the live page changed after the snapshot.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "memdocs fork commit 4b5429d (pin memdocs-4b5429df, frozen copy read 2026-12-09; page ms.date 08/29/2025)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. The frozen page was not compared with the live Learn page. Not yet known: whether the wording or the wizard changed after the snapshot."
+      }
+    },
+    "docsDisagree": [
+      "The page disagrees with itself about the wizard. The note at line 27 says that with the new wizard you do not move workloads when you enable co-management; you edit the co-management properties afterwards. The numbered steps (lines 76-86) still show a Workloads page and a Staging page inside the same wizard. This record lists the steps as written and flags the note. Which one matches the current console is Not yet known."
+    ],
+    "whatItIs": "The Enablement page of the Cloud Attach Configuration Wizard in the Configuration Manager console (Administration, Cloud Services, Cloud Attach, Configure Cloud Attach) lets you choose how existing clients are enrolled in Intune (how-to-enable.md lines 24 and 40-56). Automatic enrollment in Intune lets you start with a subset of clients and roll out in phases (line 56). Options: Pilot, All, None (lines 58-60). The Intune Auto Enrollment collection should hold all the clients you want to onboard; it is a superset of the other staging collections (line 62).",
+    "whenToUse": [
+      "You want to try co-management on a few clients first: choose Pilot and put those clients in the Intune Auto Enrollment collection (how-to-enable.md lines 58 and 62).",
+      "You are ready to enroll every eligible client: choose All (line 59).",
+      "You want to stop automatic enrollment: choose None, which disables automatic enrollment for all clients (line 60)."
+    ],
+    "alternatives": [
+      {
+        "name": "Windows automatic enrollment through Group Policy or Entra MDM user scope",
+        "useWhen": "The devices are not Configuration Manager clients, or you do not use co-management. See the Windows automatic enrollment record."
+      }
+    ],
+    "steps": [
+      "Before you start, find and clean up duplicate device objects in Microsoft Entra ID. They mostly come from a device first registered as Entra registered and then hybrid joined, which leaves two objects (how-to-enable.md lines 29-34). If you do not clean up stale devices, devices might fail to enroll with Intune (lines 35-36).",
+      "In the console go to Administration, Cloud Services, Cloud Attach, and select Configure Cloud Attach on the ribbon (line 40). Choose the Azure environment, sign in as a Microsoft Entra Global Administrator (lines 42 and 49; the sign-in is used once for the wizard).",
+      "On the Enablement page choose Automatic enrollment in Intune: Pilot, All or None (lines 56-60), and the Intune Auto Enrollment collection (line 62).",
+      "Wait. Automatic enrollment is not immediate for all clients. Configuration Manager randomizes enrollment by the number of clients; the docs example is 100,000 clients enrolling over several days (line 64).",
+      "A new co-managed device is enrolled automatically from its Microsoft Entra device token and does not wait for a user to sign in (line 66).",
+      "On the Workloads page choose Pilot Intune or Intune per workload, and set the pilot collections on the Staging page (lines 76-86). You do not have to move workloads when you enable co-management (line 77). The note at line 27 says the new wizard does not move workloads at all; see docsDisagree."
+    ],
+    "prerequisites": [
+      "Co-management prerequisites must be in place first (how-to-enable.md line 17). Clients must run a supported Windows version for the All option (line 59).",
+      "The signed-in account for the wizard must be a Microsoft Entra Global Administrator (line 49)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Duplicate Entra device objects (registered plus hybrid joined) can make devices fail to enroll. Clean them up before turning on auto enrollment (how-to-enable.md lines 29-36).",
+        "record": "knowledge/entra-hybrid-join-registered-dual-state"
+      },
+      {
+        "text": "With Pilot, only clients in the Intune Auto Enrollment collection enroll (line 58). Separately, the page says that if the user unenrolls a device, the device will be re-enrolled on the next evaluation of the policy (how-to-enable.md line 56)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/entra-hybrid-join-registered-dual-state"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/configmgr/comanage/how-to-enable.md",
+      "lines": "17-86",
+      "url": "https://learn.microsoft.com/intune/configmgr/comanage/how-to-enable",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Depth pass MD-102 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

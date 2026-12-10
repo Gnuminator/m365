@@ -1,0 +1,95 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-b2b-allow-or-block-list-collaboration-restrictions",
+  "kind": "overview",
+  "title": "B2B collaboration restrictions: the domain allow list or block list for guest invitations",
+  "services": [
+    "entra"
+  ],
+  "claim": "To control which organizations can receive B2B guest invitations from your tenant, set collaboration restrictions in Entra ID > External Identities > External collaboration settings. By default invitations can go to any domain. You can choose either Deny invitations to the specified domains (a block list, the common case, for example to block gmail.com) or Allow invitations only to the specified domains (an allow list, the most restrictive, for partner domains only). You can have one list or the other, never both, and only one policy per tenant; switching from one type to the other discards the existing list. The list is checked at invitation time together with cross-tenant access settings. It does not affect guests who already redeemed, but a pending invitation to a domain you then block will fail to redeem. The whole policy is limited to 25 KB of characters. It is separate from the SharePoint and OneDrive sharing domain lists.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-09; the page is dated 04/24/2026). Not tested in a tenant. Live page not read (liveCheck not done). The page says the policy size limit includes other parameters configured for other features; Not yet known which. The page's steps name Global Administrator but also point to a least privilege note that is not read here; Not yet known whether a lower role can do these steps.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. The frozen copy was read 2026-12-09; the live page was not compared."
+      }
+    },
+    "docsDisagree": [
+      "None found in the page read. Note: the page lists portal options as Deny invitations to the specified domains and Allow invitations only to the specified domains (allow-deny-list.md lines 47 and 68), while the introduction calls them allow list and block list (line 16). Both names are used here for the same two settings."
+    ],
+    "whatItIs": "A tenant-wide policy of domain names that decides which organizations your users and admins may invite as B2B guests. Use it to block personal email domains such as Gmail.com and Outlook.com, or to allow invitations only to partners such as Contoso.com and Fabrikam.com (allow-deny-list.md line 16). In the portal it sits under Collaboration restrictions in External collaboration settings (lines 20 and 45-47). By default the option Allow invitations to be sent to any domain (most inclusive) is on (line 33).",
+    "whenToUse": [
+      "You want to keep working with almost any organization but stop invitations to specific domains: use the block list. The page calls this the most common scenario (allow-deny-list.md line 39).",
+      "You want guests only from named partner organizations: use the allow list. The page calls it more restrictive and says only domains on the list can receive invitations (lines 59-61).",
+      "Not for: restricting file sharing in SharePoint and OneDrive. The list works independently of the SharePoint Online and OneDrive allow and block lists, which you must configure separately (line 27).",
+      "Not for: removing guests who already redeemed. The list does not apply to external users who already redeemed the invitation (line 28)."
+    ],
+    "alternatives": [
+      {
+        "name": "Cross-tenant access settings",
+        "useWhen": "You want per-organization controls on inbound and outbound B2B collaboration and trust settings. The page says both the list and cross-tenant access settings are checked at invitation time (allow-deny-list.md line 29; next steps lines 84-85)."
+      },
+      {
+        "name": "Allow list (instead of block list)",
+        "useWhen": "Your policy is that only named partners may be invited. Evaluate the business need first, because a policy that is too restrictive can push users to email documents or use other unsanctioned ways to collaborate (line 61)."
+      }
+    ],
+    "steps": [
+      "Sign in to the Microsoft Entra admin center. The page's steps name Global Administrator (allow-deny-list.md lines 43 and 66); it also points to a least privilege note (line 35) that is not part of this record.",
+      "Browse to Entra ID > External Identities > External collaboration settings (lines 45 and 67).",
+      "Under Collaboration restrictions choose Deny invitations to the specified domains for a block list, or Allow invitations only to the specified domains for an allow list (lines 47 and 68).",
+      "Under Target domains enter one domain per line, then Save (lines 49-53 and 69-73).",
+      "[Advice, not in source] Test by inviting a user from a listed domain. After saving, blocked invitations fail and the inviter sees a blocked-domain message (lines 55 and 75)."
+    ],
+    "prerequisites": [
+      "A workforce tenant: the page carries the applies-to workforce-only note (allow-deny-list.md line 14).",
+      "An administrator role with permission to change external collaboration settings. The page's steps use Global Administrator (lines 43 and 66)."
+    ],
+    "pitfalls": [
+      {
+        "text": "You cannot have both lists. Choosing the other type discards the existing configuration, so back up the domain list before switching (allow-deny-list.md lines 24 and 77-79)."
+      },
+      {
+        "text": "Only one policy per tenant. Update it to add domains, or delete it to start a new one (allow-deny-list.md line 25)."
+      },
+      {
+        "text": "Size, not count, is the limit. The whole policy can be 25 KB (25,000 characters) including the list and other parameters of other features, so shorter domains allow more entries (allow-deny-list.md line 26)."
+      },
+      {
+        "text": "The list applies from the moment you save. It does not touch guests who already redeemed, but a pending invitation to a newly blocked domain fails when the guest tries to redeem (allow-deny-list.md line 28)."
+      },
+      {
+        "text": "The list is not a SharePoint or OneDrive sharing control. Those have their own domain lists (allow-deny-list.md line 27)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/entra-rbac-b2b-collaboration-settings-role-map",
+    "knowledge/overview-entra-b2b-email-one-time-passcode-default-guest-sign-in"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/external-id/allow-deny-list.md",
+      "lines": "14-85",
+      "url": "https://learn.microsoft.com/entra/external-id/allow-deny-list",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Close SC-300 test gaps)"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

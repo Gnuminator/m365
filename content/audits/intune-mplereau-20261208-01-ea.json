@@ -1,0 +1,73 @@
+{
+  "schema": "audit/1",
+  "type": "audit",
+  "id": "intune-mplereau-20261208-01-ea",
+  "batch": "Converted offline intune audit ledger entries, auditor helpersubage, dated 2026-12-08, part 1. Only current ok entries (record hash matches). Source files are listed in converter-manifest.json.",
+  "auditor": {
+    "kind": "agent",
+    "ref": "helper subagent sample-reaudit-H08 spawned by thread Sample re-audit of old-format audits (no own session id)"
+  },
+  "date": "2026-12-08",
+  "commit": "df767ab0f82a61563f9dcad4b7a883021c6ca3d7",
+  "sampleRule": "Every record in this file was audited one by one in the offline drafting process (procedure section 4). Entries were converted from the offline ledger, reasoning kept as written.",
+  "batchSize": 8,
+  "records": [
+    {
+      "record": "knowledge/autopilot-device-name-template-rules",
+      "judgment": "ok",
+      "reasoning": "Source: autopilot/profiles.md 99: the single line says the device name template requires Microsoft Entra join type, names must be 15 characters or less with letters, numbers and hyphens and can't be all numbers, %SERIAL% adds the hardware serial, %RAND:x% adds x digits, and hybrid devices can only give a prefix in the domain join profile; I read 80-125, which has no further constraint on naming. Status words re-read: requires Entra join type, 15 or less, letters numbers hyphens, can't be all numbers, only a prefix for hybrid, x digits, all match. Caveat check: 3 limitation signals in source section (Entra join requirement, 15-char and all-numbers rules, hybrid prefix only), all kept; the source does not say what happens on overlong results and the record says so. Not yet known items preserved: yes (cut vs deployment fails when serial makes name too long).",
+      "recordSha256": "e61f80b65df46c40b252484467330b8ad90de694752694449acbfa81f09376be",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/autopilot-pre-provisioning-off-still-fails-with-0x80180005",
+      "judgment": "ok",
+      "reasoning": "Source: autopilot/profiles.md 85-89 says with Allow pre-provisioned deployment set to No you can still press the Windows key five times in OOBE to start pre-provisioning, but Intune enforces the setting and error 0x80180005 occurs; Status words re-read: No, still possible, five times, enforces, 0x80180005, Yes allows pre-provisioning support, all match; Caveat check: 1 limitation signal in source section (the note itself at 89; the requirements link at 85 points to another page and is out of scope), kept; Not yet known items preserved: yes (whether device continues as user-driven afterwards)",
+      "recordSha256": "1e5c10a90d2711b19ff4b6b262afccde34448ff0294f297b5c7bebdc8de02536",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-all-devices-assignment-with-filter-hits-every-device-if-filter-is-wrong",
+      "judgment": "ok",
+      "reasoning": "Source: intune/fundamentals/choose-targeting-method.md 169-170: the CAUTION says broad assignments carry risk, before assigning high-impact policies to All devices with a filter validate the filter against a pilot group first, a misconfigured or deleted filter on a broad assignment can affect every device in scope, and to use staged rollout rings and monitor assignment reporting before expanding to production. Status words re-read: high-impact, All devices, can affect every device in scope, pilot group, staged rollout rings, all match. Caveat check: 2 limitation signals in source section (170 caution on misconfigured or deleted filter, 190 do not remove dynamic groups used by other services, which is a different topic), the first kept and the page does not describe what a deleted filter does, as the caveat says. Not yet known items preserved: none in record (the deleted-filter statement is a stated gap).",
+      "recordSha256": "843104b9d952162d7981cf5ababd5edbaec8c32591fa251b567146c058b257b7",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-appconfig-two-channels-managed-devices-versus-managed-apps",
+      "judgment": "ok",
+      "reasoning": "Source: intune/app-management/configuration/overview.md 45-54 say app configuration reaches apps over the MDM OS channel (Managed devices: app pinned to the management profile on iOS, Managed Google Play or direct LOB on Android, and the app supports the keys) or the MAM channel (Managed apps: Intune App SDK or wrapping, enrollment state and delivery method do not matter), with the Focused Inbox user-override example; 17 and 28 say keys are decided by the app developer.\nStatus words re-read: must be pinned, deployed through Managed Google Play or as a direct LOB, supports app protection policies, neither enrollment state nor delivery matter, decided by the developers, all match.\nCaveat check: 3 limitation signals in section (app must support keys 49-50, user override 54, MAM check-in 30 versus 720 minutes at line 82, the last being a timing detail outside this channel-definition claim), main ones kept.\nNot yet known items preserved: none in record",
+      "recordSha256": "d7c8c75a5b1625535c369b5a9d16f2de07604fb864fc7b8ec599c08ea79e4582",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-bitlocker-profile-moved-to-settings-catalog-format-june-2023",
+      "judgment": "ok",
+      "reasoning": "Source: intune/device-configuration/endpoint-security/disk-encryption.md 18-56: from June 19, 2023 the BitLocker profile uses the Settings Catalog format with the same settings (43), no new versions of old profiles but existing ones stay usable and editable, no dedicated settings list and Learn more opens BitLocker CSP (45), old list kept for profiles before that date (47), PDE for Windows 11 22H2 or later releasing keys after Windows Hello for Business sign-in (49), macOS 10.13 or later (20).\nStatus words re-read: June 19 2023, no longer, remain available, same settings, 10.13 or later, 22H2 or later, in addition to, all match except instances versus versions wording\nCaveat check: 3 limitation signals in section (old profile cannot be newly versioned, no dedicated settings list, PDE Windows 11 22H2 floor), all kept\nNot yet known items preserved: yes (old and new profiles on one device conflict, deployment page not read) Non-blocking nit: Line 43 says you 'can no longer create new versions of the old profiles'; the claim rewrites this as 'create new instances of the old BitLocker profile', while the source itself uses 'instances' only for the existing ones that 'remain available to use and edit'. Title keeps the source wording; claim wording is a small drift.",
+      "recordSha256": "e875f3f581d4a1f74c9516666900bbd4da2341246e79c4a82a67db623b66961d",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-mhs-bluetooth-pairing-needs-three-android-system-apps-enabled",
+      "judgment": "ok",
+      "reasoning": "Source: intune/app-management/configuration/configure-managed-home-screen.md 79 shows Show Bluetooth setting bool default FALSE, and 112-119 IMPORTANT says on Android 10+ with MHS, Bluetooth pairing on devices that require a pairing key needs admins to enable Android System Bluetooth, Android System Settings and Android System UI, with a link to manage system apps.\nStatus words re-read: FALSE, Android 10+, must enable, pairing key, three system apps, all match\nCaveat check: 1 limitation signal in section (IMPORTANT line 113), kept; Wi-Fi notes at lines 100-110 concern Wi-Fi not Bluetooth\nNot yet known items preserved: none in record",
+      "recordSha256": "5c194573fa90cbd7eeb00a4bf273e22f8bed35c8b64c9d5a724e55d52d5e4fa8",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-mhs-overlay-notification-and-write-settings-permissions-prompt-users",
+      "judgment": "ok",
+      "reasoning": "Source: intune/app-management/configuration/configure-managed-home-screen.md 94-96 (settings table rows incl. Enable virtual home button FALSE and Enable notifications badge FALSE) and 121-128 (notes at 122-128) say the virtual home button needs overlay permission, badge needs notification permission, brightness, adaptive brightness and autorotate need write settings permission, users are prompted at MHS startup, use OEMConfig to autogrant, a notification may still appear even if autogranted, Notification windows Disable breaks overlay features, and Chromium browsers may block camera and microphone with Edge fix.; Status words re-read: needs, prompted, FALSE by default, autogrant, only configure when necessary, Disable, might, Overlay permission detection False, all match; Caveat check: 4 limitation signals (permission prompts, Notification windows Disable, Chromium camera and mic, OS-dependent notification) all kept; Not yet known items preserved: none in record",
+      "recordSha256": "93ef443046cc08403c49f0ce790c2838836a8652cf9603b1e92117ff0044e37a",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-vpp-token-invalid-after-apple-account-change-renew-by-reupload",
+      "judgment": "ok",
+      "reasoning": "Source: intune/app-management/deployment/manage-vpp-apple.md 210-225 says renew by downloading the token again from Apple Business or School Manager and uploading it on Edit > Basics of the existing token, that Intune may be slow to show the new expiry, and that the token shows invalid after domain change, password change or expiry, disabled account, or token expiry; Status words re-read: invalid, expired, domain change, password changed or expired, disabled, existing token, might take some time, Preferences > Payments and Billing > Apps and Books > Content Tokens, all match; Caveat check: 2 limitation signals in source section (expiry date refresh delay line 223, invalid in listed scenarios line 225), both kept in claim; Not yet known items preserved: none in record",
+      "recordSha256": "77a8f8fee7d19a3033d082cd5627e8a901c9db2958f95a3a8329c671bf1da9f2",
+      "recommendedLabel": "checked-against-docs"
+    }
+  ],
+  "note": "Converted from the offline audit ledger by convert_audits.py. recordSha256 is record_hash of the draft at conversion time. Original file and entry index per record: converter-manifest.json. Filtered for an overview record PR: only entries for records in that PR, hash-matched, judgment ok."
+}

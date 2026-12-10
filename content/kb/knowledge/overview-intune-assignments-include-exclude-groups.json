@@ -1,0 +1,138 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-assignments-include-exclude-groups",
+  "kind": "overview",
+  "title": "Assigning Intune policies: user or device groups, include and exclude, and what works",
+  "services": [
+    "intune"
+  ],
+  "claim": "To deploy an Intune policy or profile you assign it to Entra groups, either as included groups or as excluded groups, or to the built-in All users or All devices. Use device groups when the setting must stay on the device no matter who signs in (shared devices, BIOS settings, kiosks). Use user groups when the setting should follow the person across their devices (email, user certificates, Office settings). Excluding is fully supported for user groups from user groups, for a static device group from a static device group, and for a static device group from a dynamic device group. Two cases are only partly supported and not recommended where timing matters: a dynamic device group excluding another dynamic device group, and a static device group including with a dynamic device group excluded (assign-device-profile.md lines 204 and 208). Mixing a user group exclusion into a device group assignment (or the other way round) is not supported.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. The docs describe the support matrix in a picture plus a table of 16 numbered cells; we read the table text only. Not yet known: whether the app assignment pages follow exactly the same matrix (a separate gotcha says an excluded device group in a user assignment is ignored for apps).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-08 on the owner's PC (sentence comparison, not a full read). Live ms.date of assign-device-profile 2026-06-10, same as the frozen copy. All 16 matrix rows were read on the live page and match this record (an earlier flag for rows 1 and 13 to 16 was a table parsing artifact). No claim changed. See LIVECHECK-FIXES-2026-12-08.md."
+      }
+    },
+    "docsDisagree": [
+      "assign-device-profile.md line 174 says excluded groups can be groups with users or groups with devices, but the support matrix (lines 202-219) says mixing user and device groups is not supported. This record follows the matrix.",
+      "Not yet known: the matrix does not cover the built-in All devices or All users groups. Assumption: including All devices and excluding a device group works, but no sentence in the cited ranges says so. Do not read across the Autopilot-only rule that exclusions are not supported with All Devices (profiles.md line 113): that is a different feature."
+    ],
+    "whatItIs": "An assignment says who or what receives a policy. Included groups are the starting point; excluded groups remove members from that starting point. An assignment filter can then narrow the result using device properties.",
+    "whenToUse": [
+      "Device groups: devices with no dedicated user, device-level settings such as DFCI, or Edge settings that must always apply on specific PCs.",
+      "User groups: features that belong to the user, such as email, user certificates and Office or OneDrive settings.",
+      "All users or All devices: you want a broad deployment; if you pick both All Users and All Devices the option to add other groups switches off.",
+      "Assignment filters: you want to target by device property (platform, owner, model) without waiting for dynamic group calculation."
+    ],
+    "alternatives": [
+      {
+        "name": "Assignment filter",
+        "useWhen": "Targeting by a device property, evaluated at check-in; see the filters and applicability rules overview record."
+      },
+      {
+        "name": "Applicability rule (Windows profiles)",
+        "useWhen": "Limiting a Windows profile to certain OS editions or versions; see the same record."
+      }
+    ],
+    "steps": [
+      "Open the policy or profile, go to Properties, Assignments, Edit (for configuration profiles: Devices, Manage devices, Configuration).",
+      "Under Included groups add one or more Entra groups, or choose Add all users or Add all devices.",
+      "Under Excluded groups add the groups to leave out, staying within the supported combinations in the claim (user groups out of user groups, static device groups out of static device groups).",
+      "Optionally add an assignment filter in include or exclude mode.",
+      "Select Review + Save, then Save. Saving assigns the policy; devices receive it at their next check-in."
+    ],
+    "prerequisites": [
+      "A role that can assign policies (see Intune RBAC).",
+      "Groups already exist in Entra. Dynamic device groups need processing time before devices appear in them."
+    ],
+    "pitfalls": [
+      {
+        "text": "Excluding user groups from a device group assignment (or device groups from a user group assignment) is not supported: Intune does not evaluate user to device group relationships.",
+        "record": "knowledge/intune-apps-excluding-a-device-group-from-a-user-assignment-is-ignored"
+      },
+      {
+        "text": "Dynamic device groups in the excluded list can lag at enrollment, so unwanted policies may land first. The docs recommend an assignment filter instead.",
+        "record": "knowledge/intune-dynamic-device-group-targeting-delays-first-policies-at-enrollment"
+      },
+      {
+        "text": "If you choose All users and All devices, the option to add more groups is turned off.",
+        "record": "knowledge/intune-assignment-all-users-and-all-devices-disable-other-groups"
+      },
+      {
+        "text": "Rule of thumb record for user versus device groups.",
+        "record": "knowledge/intune-assign-to-user-groups-or-device-groups-rule-of-thumb"
+      },
+      {
+        "text": "An All devices assignment with a wrong filter reaches every device.",
+        "record": "knowledge/intune-all-devices-assignment-with-filter-hits-every-device-if-filter-is-wrong"
+      },
+      {
+        "text": "For Autopilot profiles, exclusions cannot be used with All devices.",
+        "record": "knowledge/autopilot-all-devices-assignment-cannot-use-exclusions"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-apps-excluding-a-device-group-from-a-user-assignment-is-ignored",
+    "knowledge/intune-dynamic-device-group-targeting-delays-first-policies-at-enrollment",
+    "knowledge/intune-assignment-all-users-and-all-devices-disable-other-groups",
+    "knowledge/intune-assign-to-user-groups-or-device-groups-rule-of-thumb",
+    "knowledge/intune-all-devices-assignment-with-filter-hits-every-device-if-filter-is-wrong",
+    "knowledge/autopilot-all-devices-assignment-cannot-use-exclusions",
+    "knowledge/intune-assignment-filters-versus-dynamic-groups-when-to-use-which"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/profiles.md",
+      "lines": "113-113",
+      "url": "https://learn.microsoft.com/autopilot/profiles",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/assign-device-profile.md",
+      "lines": "13-26",
+      "url": "https://learn.microsoft.com/intune/device-configuration/assign-device-profile",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/assign-device-profile.md",
+      "lines": "46-65",
+      "url": "https://learn.microsoft.com/intune/device-configuration/assign-device-profile",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/assign-device-profile.md",
+      "lines": "90-126",
+      "url": "https://learn.microsoft.com/intune/device-configuration/assign-device-profile",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/assign-device-profile.md",
+      "lines": "152-219",
+      "url": "https://learn.microsoft.com/intune/device-configuration/assign-device-profile",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Trial overview records thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

@@ -1,0 +1,155 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-android-updates-fota-vs-system-update-profile-and-freeze-periods",
+  "kind": "overview",
+  "title": "Android updates in Intune: FOTA deployments (Samsung Knox E-FOTA, Zebra LifeGuard) versus the System update setting with freeze periods",
+  "services": [
+    "intune"
+  ],
+  "claim": "For corporate-owned Android Enterprise devices Intune offers two ways to manage updates: Firmware Over-the-Air (FOTA), which works for some OEMs, and the System update setting in a Device restrictions profile, which the page says works for all OEMs although it also says not all device manufacturers support over-the-air updates (manage-fota.md lines 47 to 54 and 70). Intune supports FOTA for Samsung (Knox E-FOTA) and Zebra (LifeGuard Over-the-Air) (lines 60 to 63). FOTA is supported on Android Enterprise dedicated (COSU), fully managed (COBO) and, for the Samsung page, corporate-owned work profile (COPE) devices, and needs Intune Plan 2 or an add-on (manage-fota.md lines 27 to 41; includes/licensing/additional-licensing-plan2.md line 6). The System update setting has four values, Device Default, Automatic, Postponed (30 days) and Maintenance window, and an optional Freeze period of up to 90 days, with several recurring freeze periods at least 60 days apart (ref-device-restrictions-android-enterprise.md lines 115 to 134). A Zebra LifeGuard deployment is fire and forget, not a persistent policy, and cannot be edited after creation (setup-zebra-lifeguard.md lines 204 and 305).",
+  "caveat": "Based on a frozen docs copy (Sep 2026). The FOTA and Zebra pages are dated 07/23/2026, the planning guide 05/29/2024 and the licensing include 05/21/2026. Not tested in a tenant. The Samsung Knox E-FOTA setup is covered in more detail by the older Knox E-FOTA gotcha records, which were not re-read for this record. The Zebra page is labelled Preview in one place (line 281) and not in others. Not yet known: whether the Zebra pages' wording of the device conditions matches the portal today, and the exact Zebra device list (it is on Zebra's own pages, not in the frozen copy). This record has not been checked on the live page.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-09). Page dates: manage-fota.md and setup-zebra-lifeguard.md 07/23/2026, planning-guide.md 05/29/2024, ref-device-restrictions-android-enterprise.md as in the frozen copy (date not read).",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not yet done. Cloud threads cannot reach learn.microsoft.com."
+      }
+    },
+    "docsDisagree": [
+      "manage-fota.md says the Device restrictions route works for all OEMs (line 54) and, a few lines later, that not all device manufacturers support over-the-air updates (line 70). The page does not reconcile the two. Not yet known which devices ignore the setting.",
+      "manage-fota.md lists corporate-owned dedicated, fully managed and corporate-owned work profile (lines 28 to 30). The Zebra page lists only dedicated and fully managed (setup-zebra-lifeguard.md lines 29 to 30). [Inference] Zebra LifeGuard does not list work profile (COPE) as supported; the page does not say why.",
+      "setup-zebra-lifeguard.md line 281 calls the report Android FOTA deployments (Preview) while line 207 and manage-fota.md call it Android FOTA deployments. Whether it is still in preview is Not yet known.",
+      "The Zebra page says a deployment runs for 28 days if no end time is set (lines 228 and 232). Not in conflict, but note it next to the Postponed 30 days of the System update setting, which is a different thing."
+    ],
+    "whatItIs": "FOTA means Firmware Over-the-Air: updating device firmware remotely over a wireless connection, as scheduled or on-demand deployments, which can carry software and security patches and feature updates (manage-fota.md line 14). In FOTA, a deployment is an update policy with the firmware to deploy and settings such as schedule type and charging requirements (line 16). The manufacturer integrations are in the Intune admin center under Tenant administration, Connectors and tokens, Firmware over-the-air update (setup-zebra-lifeguard.md lines 117 and 326), and deployments are managed under Devices, By platform, Android, Manage updates, Android FOTA deployments (line 207). The other route is the Device restrictions template for Android Enterprise, whose System update setting defines how the device handles over-the-air updates (ref-device-restrictions-android-enterprise.md line 115).",
+    "whenToUse": [
+      "You have Samsung or Zebra corporate devices and want to manage firmware updates (on Zebra you pick the latest release or a custom firmware): use FOTA (manage-fota.md lines 56 to 63).",
+      "Manufacturer FOTA might offer more controls beyond what device restrictions profiles offer (line 58).",
+      "Your devices are from other manufacturers, or FOTA is not available: use a Device restrictions profile (manage-fota.md line 54).",
+      "You want updates held back during a busy period (holiday, stocktake): set a freeze period in the Device restrictions profile (ref-device-restrictions-android-enterprise.md lines 125 to 134).",
+      "You have kiosks or other dedicated devices and want updates in a fixed daily window: Maintenance window, and the page says to use this option for dedicated devices such as kiosks, because single-app dedicated device foreground apps can be updated (line 123).",
+      "Some rugged devices: the planning guide also says OEMConfig can configure firmware updates if the OEM provides an OEMConfig app (planning-guide.md lines 82 to 88)."
+    ],
+    "alternatives": [
+      {
+        "name": "System update setting in Device restrictions (all OEMs)",
+        "useWhen": "No FOTA integration for your OEM, or you only need install timing, not firmware choice. Values: Device Default (installs automatically when on Wi-Fi, charging and idle), Automatic (installs without user interaction, and any pending update installs immediately), Postponed (30 days, then Android prompts the user; manufacturers or carriers may exempt important security updates), Maintenance window (daily window, tried for 30 days, can fail on low space or battery, then Android prompts) (ref-device-restrictions-android-enterprise.md lines 116 to 119)."
+      },
+      {
+        "name": "OEMConfig app for the OEM",
+        "useWhen": "The OEM has a supported OEMConfig app and you want its firmware update settings. Contact the manufacturer for the schema (planning-guide.md lines 82 to 88)."
+      }
+    ],
+    "steps": [
+      "Samsung or Zebra FOTA: confirm the device type is dedicated or fully managed (and for Samsung, work profile too) and that you have Intune Plan 2 or an add-on (manage-fota.md lines 27 to 41). Samsung also needs a Samsung Knox E-FOTA license and at least a Microsoft 365 E3 plan (setup-samsung-knox.md lines 55 to 57). Zebra needs the appropriate Zebra licenses and entitlements (setup-zebra-lifeguard.md line 55).",
+      "Set up the connector for the OEM under Tenant administration, Connectors and tokens, Firmware over-the-air update (setup-zebra-lifeguard.md lines 116 to 120).",
+      "Zebra: deploy the Zebra Enrollment Manager and Zebra Common Transport Layer apps as Required from Managed Google Play, and create an app configuration policy for each, with the Claim Device action and token on Enrollment Manager (lines 139 to 148 and 166 to 195). Devices must be enrolled in the LG OTA service before they can be updated (line 108). Zebra devices on Android 11 need a package enabled as a system app depending on the build: builds earlier than 11-20-18.00-RG-U00 need com.symbol.tool.stagenow, builds 11-20-18.00-RG-U00 or 11-20-18.00-RG-U02 need com.zebra.devicemanager, and later builds need none (lines 150 to 158).",
+      "Create a deployment under Android FOTA deployments: Basics, Settings (release latest or custom, model, deployment schedule, installation schedule, device conditions such as minimum battery 30 to 100 percent, charger required, network type), Assignments, Review + create (lines 207 to 250).",
+      "Watch progress in the same area. The report shows only eligible devices and refreshes every hour (lines 283 to 291).",
+      "System update route: Devices, Android, Manage devices, Configuration, Create, New policy, Platform Android Enterprise, Policy type Templates, Device restrictions, then set System update and optional freeze periods (manage-fota.md lines 74 to 79; planning-guide.md lines 57 to 74)."
+    ],
+    "prerequisites": [
+      "Android Enterprise corporate-owned devices enrolled in Intune (manage-fota.md lines 27 to 30).",
+      "Intune Plan 2 or an add-on for FOTA (manage-fota.md line 41, via the licensing include).",
+      "Managed Google Play connected to the tenant for the Zebra route (setup-zebra-lifeguard.md line 77).",
+      "Role permissions for Zebra: Mobile apps and Android FOTA (lines 65 to 67).",
+      "Devices powered on, plugged in, connected and idle for updates to arrive without delay (planning-guide.md lines 28 to 33)."
+    ],
+    "pitfalls": [
+      {
+        "text": "A Zebra LG OTA deployment is fire and forget, not a persistent policy. If an update fails and the cause is fixed later, LG OTA does not retry (setup-zebra-lifeguard.md line 204)."
+      },
+      {
+        "text": "Zebra deployments cannot be edited after creation, and only eligible Zebra devices in the group at creation time are included. Devices added to the group later are not part of the deployment, and devices removed later may still be updated. For new devices create a new deployment with the same settings (lines 254 to 260 and 305)."
+      },
+      {
+        "text": "A device can be in only one deployment at a time, deployments target devices not users, assignment filters are not supported, and a deployment assigned to an empty group or to a group with no eligible devices fails (lines 272 to 277)."
+      },
+      {
+        "text": "Zebra does not support firmware downgrades through LG OTA. Downgrading causes an Enterprise Reset that wipes all user data and may leave the device unmanaged (lines 212 to 213)."
+      },
+      {
+        "text": "Freeze periods only work when System update is set to Automatic, Postponed or Maintenance window. During a freeze all incoming system updates and security patches are blocked, including manual update checks. A freeze can be at most 90 days, and recurring freezes must be separated by at least 60 days (ref-device-restrictions-android-enterprise.md lines 125 to 134)."
+      },
+      {
+        "text": "Postponed holds updates for 30 days, then Android prompts the user. Manufacturers or carriers can exempt important security updates from being postponed, so expect those to show a notification (line 118)."
+      },
+      {
+        "text": "Not all device manufacturers support over-the-air updates (manage-fota.md line 70), and a changed Zebra firmware list can take up to 24 hours to populate (line 52)."
+      },
+      {
+        "text": "The time zone in the Installation schedule must match the time zone in the Deployment schedule if you set a deployment schedule (setup-zebra-lifeguard.md line 237). Delay installation until does nothing on Android 11 and later (line 239)."
+      },
+      {
+        "text": "Disconnecting the Zebra connector does not affect existing deployments (setup-zebra-lifeguard.md line 327)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-intune-android-enterprise-enrollment-modes",
+    "knowledge/overview-intune-android-dedicated-devices-and-managed-home-screen",
+    "knowledge/overview-intune-device-restrictions-profiles",
+    "knowledge/intune-knox-efota-campaigns-pick-model-sales-code-csc-firmware-and-hourly-status",
+    "knowledge/intune-knox-efota-needs-license-m365-e3-gms-managed-play-and-public-cloud",
+    "knowledge/intune-knox-efota-setup-order-connector-apps-oemconfig-register-accept-terms"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/android/manage-fota.md",
+      "lines": "12-79",
+      "url": "https://learn.microsoft.com/intune/device-updates/android/manage-fota",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/android/setup-zebra-lifeguard.md",
+      "lines": "12-327",
+      "url": "https://learn.microsoft.com/intune/device-updates/android/setup-zebra-lifeguard",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/android/setup-samsung-knox.md",
+      "lines": "15-57",
+      "url": "https://learn.microsoft.com/intune/device-updates/android/setup-samsung-knox",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/android/planning-guide.md",
+      "lines": "26-88",
+      "url": "https://learn.microsoft.com/intune/device-updates/android/planning-guide",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/ref-device-restrictions-android-enterprise.md",
+      "lines": "115-134",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-device-restrictions-android-enterprise",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/includes/licensing/additional-licensing-plan2.md",
+      "lines": "1-6",
+      "url": "https://learn.microsoft.com/intune/device-updates/android/manage-fota",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "MD-102 checklist gaps thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

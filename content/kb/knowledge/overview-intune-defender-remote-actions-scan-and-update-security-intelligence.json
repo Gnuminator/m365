@@ -1,0 +1,145 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-defender-remote-actions-scan-and-update-security-intelligence",
+  "kind": "overview",
+  "title": "Intune remote actions for Microsoft Defender: quick scan, full scan and update security intelligence",
+  "services": [
+    "intune",
+    "defender-endpoint"
+  ],
+  "claim": "From the Intune admin center you can start three Microsoft Defender Antivirus actions on a managed Windows device: Quick scan, Full scan and Update Windows Defender security intelligence. Quick scan checks common malware locations such as memory, startup folders and running processes. Full scan also scans every file and folder. Update Windows Defender security intelligence makes the device fetch the latest malware definitions (signatures) right away and does not start a scan. The scans need the Remote tasks permission Windows Defender, and the custom role list describes that permission as initiating a signature update, so [Inference] the same permission covers all three actions. The Help Desk Operator and Endpoint Security Manager built-in roles have it. They apply to devices that Intune manages. They are not available for devices that are only managed through Defender for Endpoint security settings management. To isolate a device or contain a threat you use the Defender portal instead.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. The actions work through the Defender configuration service provider and the Graph windowsDefenderScan action, and depend on Microsoft Defender Antivirus being present and enabled on the device. Not yet known: whether the update action is limited to certain Windows versions, and whether results of a scan reach the Intune admin center beyond a status (the page says the device submits results to Intune but not where you read them).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-09)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison, script verdict moved, then verbatim live text of the new endpoint security devices page and the device actions index): the security admin page moved to learn.microsoft.com/intune/device-security/endpoint-security-devices (live ms.date 2026-09-28; the old URL redirects). Quick scan, Full scan and Update Windows Defender security intelligence are still listed (the update row now has the text 'Updates the security intelligence files for Microsoft Defender Antivirus'), devices managed only by Defender for Endpoint security settings management still do not support remote actions, and options take effect at check in. The quick scan, full scan, role and Graph pages were not read live. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Pages for the actions: the security admin page links Quick scan and Full scan to the Windows device restrictions reference rather than to the dedicated action pages (manage-endpoint-security-devices.md lines 127 to 129), and Update Windows Defender security intelligence has no dedicated page in the copy, only a table row that links to the Windows Defender Antivirus signature update documentation (actions/index.md lines 57 and 291). The dedicated pages for quick scan and full scan exist (actions/quick-scan.md, actions/full-scan.md). The content agrees; only the links differ.",
+      "Role naming: the custom role permission for these actions is listed as Remote tasks, Windows Defender, described as Initiates a Windows Defender signature update (create-custom-role.md line 509), while the quick scan and full scan pages name the same permission Remote tasks/Windows defender for scans (quick-scan.md line 41). So one permission covers both scanning and the signature update; the description wording mentions only the update. This is an [Inference] from the matching permission name."
+    ],
+    "whatItIs": "Three device actions that talk to Microsoft Defender Antivirus on a Windows device through the Defender CSP. Quick scan starts a targeted malware scan of key system areas. Full scan scans every file and folder as well. Update Windows Defender security intelligence refreshes the antivirus definitions on the device and does not scan. They are listed with other remote actions on a device's Overview page in Devices, All devices (or Endpoint security, All devices for security admins). Like all Intune actions, they take effect when the device checks in with Intune.",
+    "whenToUse": [
+      "You want a routine health check or to confirm a new policy works: Quick scan.",
+      "You respond to a low risk alert or suspect something deeper: Full scan, which takes longer.",
+      "A device is behind on definitions, for example after being offline, or you want the latest signatures before a scan: Update Windows Defender security intelligence, then run a scan if needed.",
+      "Not for: isolating a device or collecting an investigation package. Those are Defender for Endpoint response actions in the Defender portal (see the response actions record).",
+      "Not for: devices managed only through Defender for Endpoint security settings management. The page says those devices are not managed by Intune and do not support remote actions."
+    ],
+    "alternatives": [
+      {
+        "name": "Defender portal Run antivirus scan",
+        "useWhen": "You work in the Defender portal and want to choose quick or full scan there, with results in the Action center and device timeline. See the response actions record in this series."
+      },
+      {
+        "name": "Scheduled scans in antivirus policy",
+        "useWhen": "[Advice, not in source] You want scans on a schedule rather than on demand. Set them in an Intune antivirus policy."
+      }
+    ],
+    "steps": [
+      "Make sure the account has the Help Desk Operator or Endpoint Security Manager role, or a custom role with Remote tasks, Windows Defender plus read access to devices (Organization Read, Managed devices Read) (actions/quick-scan.md lines 36 to 43).",
+      "In the Intune admin center go to Devices, All devices and select the Windows device (quick-scan.md lines 47 to 49).",
+      "In the row of actions at the top of the Overview pane choose Quick scan or Full scan. Use the ellipsis if the action does not fit on screen (manage-endpoint-security-devices.md lines 94 to 98).",
+      "To refresh definitions choose Update Windows Defender security intelligence (same row; actions/index.md line 57).",
+      "Wait for the device to check in. The page says options you manage do not take effect until the device checks in with Intune (manage-endpoint-security-devices.md line 142)."
+    ],
+    "prerequisites": [
+      "A Windows device that Intune manages, with Microsoft Defender Antivirus (quick-scan.md lines 23 to 25).",
+      "Permission Remote tasks, Windows Defender (create-custom-role.md line 509). The Help Desk Operator and Endpoint Security Manager built-in roles include it (ref-built-in-roles.md lines 205 and 308).",
+      "Reference links: Graph windowsDefenderScan action and the Defender CSP (quick-scan.md lines 51 to 54)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Update Windows Defender security intelligence does not start a scan. If you want to scan after updating, send a quick or full scan separately (manage-endpoint-security-devices.md line 131)."
+      },
+      {
+        "text": "Actions do not apply instantly. They wait for the device to check in. An offline device does nothing until it reconnects (line 142). [Inference] Use Sync device if you need the check in sooner."
+      },
+      {
+        "text": "Devices managed only by Defender for Endpoint security settings management do not support Intune remote actions, and Configuration Manager devices only get the Configuration Manager actions (Sync Machine Policy, Sync User Policy, App Evaluation Cycle). Co-managed devices get both sets (lines 100 to 111)."
+      },
+      {
+        "text": "These are Intune actions on the antivirus, not response actions. Isolate, contain, restrict app execution and collect investigation package live in the Defender portal and need Defender for Endpoint (see the response actions record)."
+      },
+      {
+        "text": "Quick scan supports Windows only per its page. The full scan page lists the same role requirement (quick-scan.md lines 23 to 25; full-scan.md lines 30 to 42)."
+      }
+    ]
+  },
+  "related": [],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/manage-endpoint-security-devices.md",
+      "lines": "92-142",
+      "url": "https://learn.microsoft.com/intune/device-security/endpoint-security-devices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/actions/quick-scan.md",
+      "lines": "8-54",
+      "url": "https://learn.microsoft.com/intune/device-management/actions/quick-scan",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/actions/full-scan.md",
+      "lines": "30-45",
+      "url": "https://learn.microsoft.com/intune/device-management/actions/full-scan",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/actions/index.md",
+      "lines": "50-60",
+      "url": "https://learn.microsoft.com/intune/device-management/actions/",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/actions/index.md",
+      "lines": "291-291",
+      "url": "https://learn.microsoft.com/intune/device-management/actions/",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/role-based-access-control/create-custom-role.md",
+      "lines": "505-510",
+      "url": "https://learn.microsoft.com/intune/fundamentals/role-based-access-control/create-custom-role",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/role-based-access-control/ref-built-in-roles.md",
+      "lines": "205-205",
+      "url": "https://learn.microsoft.com/intune/fundamentals/role-based-access-control/ref-built-in-roles",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/role-based-access-control/ref-built-in-roles.md",
+      "lines": "308-308",
+      "url": "https://learn.microsoft.com/intune/fundamentals/role-based-access-control/ref-built-in-roles",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Write MD-102 gap topics batch 2 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

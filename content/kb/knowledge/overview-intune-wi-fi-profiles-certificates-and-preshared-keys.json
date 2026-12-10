@@ -1,0 +1,148 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-wi-fi-profiles-certificates-and-preshared-keys",
+  "kind": "overview",
+  "title": "Intune Wi-Fi profiles: basic, enterprise with certificates, and preshared keys",
+  "services": [
+    "intune"
+  ],
+  "claim": "A Wi-Fi profile gives managed devices the settings for your company network (SSID, security type, authentication) so users do not enter them. Intune has Wi-Fi profiles for Android (device administrator, Enterprise, AOSP), iOS/iPadOS, macOS and Windows. A basic profile uses WPA/WPA2 with an optional preshared key (PSK). An enterprise profile uses EAP (for example EAP-TLS with a SCEP or PKCS client certificate) and needs the trusted root and client certificate profiles deployed to the same groups. For a PSK on some platforms the docs use a custom OMA-URI profile with XML, and on Windows you can also import a profile exported with netsh.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; configure-wifi.md is dated 07/22/2024 and create-wifi-preshared-key.md 05/28/2025). Not tested on a network. The settings references list many EAP and proxy options that this record does not walk through. The docs disagree on how to do a PSK on Windows, see docsDisagree. Not yet known: whether newer Intune releases changed which platforms accept a PSK directly in the template.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 12 frozen sentences differed, 1 with no close live match; the differences read were wording changes, no changed claim found, the unmatched sentences were not read in plain text. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "PSK on Windows: the Windows Wi-Fi settings reference lets you pick WPA/WPA2-Personal and type a pre-shared key directly in the profile (ref-wifi-settings-windows.md lines 47 to 54), while the preshared key page says to use a custom OMA-URI profile and lists Windows as a platform for it (create-wifi-preshared-key.md lines 13 to 24, 64 to 67). The custom route is the older workaround and the template route appears newer, but the pages do not say so. Not yet known which to prefer. [Inference]",
+      "Remediation error with PSK on Windows: the preshared key page and the import page both say a PSK on Windows can show a remediation error in Intune although the profile is assigned and works (create-wifi-preshared-key.md lines 28 to 30; import-wifi-settings-windows.md line 50), and the XML example page names the error as x87D1FDE8 (create-wifi-preshared-key.md line 107). The reference page for the Windows template does not mention it."
+    ],
+    "whatItIs": "A device configuration profile of type Wi-Fi (or Templates, Wi-Fi). Platforms: Android device administrator (deprecated), Android Enterprise and kiosk, Android (AOSP), iOS/iPadOS, macOS, Windows and Windows Holographic for Business (configure-wifi.md lines 31 to 41). Apple profiles have basic and enterprise settings (ref-wifi-settings-apple.md line 14). On Windows the Wi-Fi type is Basic (WPA/WPA2 with an optional PSK) or Enterprise (EAP), with options such as connect automatically, connect to a more preferred network, hidden SSID, metered connection and a proxy (ref-wifi-settings-windows.md lines 23 to 61, 63 to 90). For EAP-TLS the profile points at a root certificate profile for server validation and at a SCEP or PKCS client certificate profile (lines 123 to 134).",
+    "whenToUse": [
+      "You want devices to join the corporate Wi-Fi without users typing a key or choosing settings (configure-wifi.md lines 16 to 22).",
+      "You use certificate based Wi-Fi authentication (EAP-TLS) and want Intune to deploy the certificate and the Wi-Fi profile together (configure-wifi.md line 94).",
+      "You already have a working Wi-Fi profile on a Windows PC and want to reuse it: export it with netsh and import it (import-wifi-settings-windows.md lines 13, 31 to 52).",
+      "Not for: Windows 8.1 and Windows Holographic for Business templates built from scratch. For Windows 8.1 you must export and import the settings (import-wifi-settings-windows.md lines 22 to 25; configure-wifi.md line 79 lists Windows Holographic for Business with the import route). History: Windows 8.1 is legacy.",
+      "Not for: Android device administrator on devices with Google Mobile Services, because DA management is deprecated and no longer available for them (includes/android-device-administrator-support.md)."
+    ],
+    "alternatives": [
+      {
+        "name": "Custom profile with Wi-Fi XML (OMA-URI)",
+        "useWhen": "The docs use it for a PSK on Android device administrator (deprecated), Android Enterprise personally owned work profile and Windows, and for EAP examples (create-wifi-preshared-key.md lines 13 to 24)."
+      },
+      {
+        "name": "Wi-Fi import (Windows)",
+        "useWhen": "You have the Wi-Fi settings as XML exported from a Windows PC (import-wifi-settings-windows.md lines 13, 31 to 52)."
+      }
+    ],
+    "steps": [
+      "Collect the network settings: SSID, security type, EAP type if any (configure-wifi.md line 28). You need at least the Policy and Profile Manager role (line 29).",
+      "For certificate-based Wi-Fi first create the trusted root certificate profile and the SCEP or PKCS client certificate profile (ref-wifi-settings-windows.md lines 129 to 133).",
+      "Devices, Manage devices, Configuration, Create, New policy. Choose the platform and the profile type Wi-Fi, or Templates, Wi-Fi. For Android dedicated devices choose Fully Managed, Dedicated, and Corporate-Owned Work Profile, then Wi-Fi (configure-wifi.md lines 45 to 64).",
+      "Name it and open the settings for your platform: pick basic or enterprise, enter the SSID and connection name, the security type and, for enterprise, the EAP type, server validation root certificate and client certificate (lines 67 to 80; ref-wifi-settings-windows.md lines 63 to 134).",
+      "Add scope tags and assign to groups; assign the Wi-Fi profile, the certificate profile and the trusted root profile to the same groups (configure-wifi.md lines 83 to 94).",
+      "Create the profile and monitor it; the Wi-Fi page links to the monitor page and to a Wi-Fi troubleshooting article (lines 96 to 99)."
+    ],
+    "prerequisites": [
+      "A supported platform (configure-wifi.md lines 31 to 41).",
+      "The network details, for example SSID and security type (configure-wifi.md line 28).",
+      "For EAP-TLS: trusted root and SCEP or PKCS certificate profiles on the devices (ref-wifi-settings-windows.md lines 126 to 134; ref-wifi-settings-apple.md lines 147 to 152).",
+      "A PSK must be 64 hexadecimal digits or a passphrase of 8 to 63 printable ASCII characters; some characters such as the asterisk are not supported (create-wifi-preshared-key.md line 42; ref-wifi-settings-windows.md line 51)."
+    ],
+    "pitfalls": [
+      {
+        "text": "The PSK is the same for every device targeted by the profile. If it leaks, any device can join the network. If you export a profile with a PSK, the key is in plain text, so protect the file (ref-wifi-settings-windows.md lines 53 to 54; create-wifi-preshared-key.md line 31)."
+      },
+      {
+        "text": "When you export a Windows profile with a PSK you must add key=clear to the netsh command, otherwise the key is not exported in a usable form (import-wifi-settings-windows.md lines 40 to 48)."
+      },
+      {
+        "text": "For a Wi-Fi import profile, the profile name in Intune must match the name attribute in the Wi-Fi XML. A different name makes the profile fail (import-wifi-settings-windows.md line 71)."
+      },
+      {
+        "text": "In a custom OMA-URI Wi-Fi profile the SSID in the OMA-URI is the friendly name (the name in the WLANProfile), a space in it is written as %20, the path starts with a period, and the profile can be assigned only to user groups (create-wifi-preshared-key.md lines 69 to 76, 90 to 91)."
+      },
+      {
+        "text": "In the Wi-Fi XML, protected must be false, otherwise the device can expect an encrypted password and fail to connect. XML special characters such as the ampersand break the XML (create-wifi-preshared-key.md lines 105 to 109)."
+      },
+      {
+        "text": "Certificate-based Wi-Fi needs the Wi-Fi profile, the certificate profile and the trusted root profile on the same groups, so each device can trust the certificate authority (configure-wifi.md line 94)."
+      },
+      {
+        "text": "iOS/iPadOS: the preshared key page says to use Apple Configurator on a Mac for a PSK profile instead of the OMA-URI method (create-wifi-preshared-key.md line 41)."
+      },
+      {
+        "text": "[Advice, not in source] Test a new Wi-Fi profile on a pilot group before assigning widely: a wrong profile can stop devices joining the corporate network."
+      }
+    ]
+  },
+  "related": [],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/configure-wifi.md",
+      "lines": "16-99",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/configure-wifi",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/create-wifi-preshared-key.md",
+      "lines": "13-109",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/create-wifi-preshared-key",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/import-wifi-settings-windows.md",
+      "lines": "13-90",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/import-wifi-settings-windows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/ref-wifi-settings-windows.md",
+      "lines": "14-134",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-wifi-settings-windows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/ref-wifi-settings-apple.md",
+      "lines": "12-16",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-wifi-settings-apple",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/ref-wifi-settings-apple.md",
+      "lines": "147-152",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-wifi-settings-apple",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/includes/android-device-administrator-support.md",
+      "lines": "6-8",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/configure-wifi",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune overview batch 8 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

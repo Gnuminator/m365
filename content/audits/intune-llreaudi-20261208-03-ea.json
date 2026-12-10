@@ -1,0 +1,87 @@
+{
+  "schema": "audit/1",
+  "type": "audit",
+  "id": "intune-llreaudi-20261208-03-ea",
+  "batch": "Converted offline intune audit ledger entries, auditor helpersubage, dated 2026-12-08, part 3. Only current ok entries (record hash matches). Source files are listed in converter-manifest.json.",
+  "auditor": {
+    "kind": "agent",
+    "ref": "helper subagent full-reaudit-F13 spawned by thread Sample re-audit of old-format audits (no own session id)"
+  },
+  "date": "2026-12-08",
+  "commit": "df767ab0f82a61563f9dcad4b7a883021c6ca3d7",
+  "sampleRule": "Every record in this file was audited one by one in the offline drafting process (procedure section 4). Entries were converted from the offline ledger, reasoning kept as written.",
+  "batchSize": 10,
+  "records": [
+    {
+      "record": "knowledge/intune-silent-bitlocker-encryption-type-follows-modern-standby-or-set-in-catalog",
+      "judgment": "ok",
+      "reasoning": "Source: intune/device-configuration/endpoint-security/encrypt-bitlocker-windows.md 151-154 and 234-288: line 152 says silent BitLocker uses full disk on non-modern-standby and used space only on modern standby and cannot be customized, while 244-247 give the same default when SystemDrivesEncryptionType is not configured and 280-288 show the Settings Catalog Enforce drive encryption type setting.\nStatus words re-read: not configured, cannot be customized, Enabled, Full encryption, Used Space Only, modern standby, available, all match\nCaveat check: 4 limitation signals in section (line 152 can't be customized, 244 isn't configured, 260 isn't supported, 138-149 silent prerequisites outside scope), all kept or out of scope; the self-contradiction is flagged as Assumption\nNot yet known items preserved: yes (Assumption check in a tenant)",
+      "recordSha256": "4b1c6db70c0d15b239038eb3bc59e46f7fa0f8b5163836aac6f218bbd34d758c",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-vpp-ddm-management-type-needs-ios-18-only-required-and-uninstall",
+      "judgment": "ok",
+      "reasoning": "Source: intune/app-management/deployment/manage-vpp-apple.md 100-106 say Management type is MDM (default) or DDM, DDM targets iOS/iPadOS 18 and later with real-time status and per-app associated domains options, earlier versions must use MDM (100), DDM doesn't yet support available assignments so only Required or Uninstall (103), and changing country/region updates metadata and App Store URL at next sync with apps missing from the new store not updating (106).\nStatus words re-read: MDM (default), DDM, iOS/iPadOS 18 and later, earlier versions MDM, only Required or Uninstall, doesn't yet support Available, doesn't update if not in new store, all match.\nCaveat check: 3 limitation signals in source section (iOS 18 floor at 100, no Available at 103, country/region warning at 106), all kept.\nNot yet known items preserved: yes (whether DDM now supports Available)",
+      "recordSha256": "fd1d197c95fc425ded7b86c36d7a1df7ee74c69ad28a8395de7a05833cffc9f5",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-vpp-deleting-a-token-revokes-licences-keeps-apps-and-blocks-later-revoke",
+      "judgment": "ok",
+      "reasoning": "Source: intune/app-management/deployment/manage-vpp-apple.md 202-208 say deleting a token deletes its apps and assignments, revokes licences without uninstalling, and Intune cannot revoke afterwards so revoke first then delete; 231-246 give the single-app delete steps with an error if licences remain and the books note.; Status words re-read: also deletes, revokes, doesn't uninstall, can't revoke after deletion, must first revoke, error displayed, books aren't deleted, only supports (187), all match; Caveat check: 5 limitation signals in source section (revoke-condition list 187-190, licences not reclaimed when device removed 185, Uninstall intent prerequisite 179-180, ABM check 196, V2 token note 198), all kept; Not yet known items preserved: yes (books on token deletion, V2 note, licences outside conditions as Assumption)",
+      "recordSha256": "196461fe0260284e8185bc9bd30ad438b0fe7a6b8e6ab0f664eba41da933cbc8",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-vpp-device-versus-user-licensing-differences-and-never-mix-on-one-device",
+      "judgment": "ok",
+      "reasoning": "Source: intune/app-management/deployment/manage-vpp-apple.md 31-54 gives the device versus user licensing table (sign-in 39, App Store block 40, User Enrollment 42, books 43, licence use 44, migration 45) plus notes that device-licensed apps install via MDM only (35), default is now device (49), and never mix both types (54). Status words re-read: not needed/Not required, not supported, must, only, up to five, two licences, Required assignment type, cannot migrate, default device, Do not mix, all match. Caveat check: 6 limitation signals in source section (35, 40, 48, 51, 54, 45), all kept; line 49 'Existing assignments remain unchanged' is implied by the word New. Not yet known items preserved: none in record.",
+      "recordSha256": "234f02d9c67193426875d4109ce3b6e6d0285b5156a38d491f34ebbafc331b6f",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-vpp-intune-assigns-licences-apple-installs-and-oversubscribing-fails",
+      "judgment": "ok",
+      "reasoning": "Source: intune/app-management/deployment/manage-vpp-apple.md 139-147 and 270-279 say Available intent is not supported for device groups, Intune does not install VPP apps but tells Apple which licences go to which devices (144), Available apps are not managed until the user starts install (142), one app appears once per token (140), the licence count should update within a few hours and stays assigned if the user removes the app (272), oversubscribing 100 licences to 500 members fails for the rest (276), and an enrollment alert appears at 50 percent or more used (279).\nStatus words re-read: not supported, only user groups, doesn't actually install, should be updated, still assigned, greater than or equal to 50%, fail, all match except 'should' dropped in the claim.\nCaveat check: 4 limitation signals in source section (140 Available user groups only, 142 not managed until install, 262 Duplicate token licences may not be reflected, 272 should), 3 kept, 'should' hedge and the Duplicate token note not kept.\nNot yet known items preserved: none in record. Non-blocking nit: manage-vpp-apple.md line 272 says the licence count 'should be updated within a few hours'; the claim states 'Licence counts update within a few hours' as fact and the caveat is a generic stub, so the hedge is lost.",
+      "recordSha256": "f0d82aaededb595065c61c493f91fff10df2df5f0ad7e599064c56ec8d5b2d34",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-vpp-legacy-to-apps-and-books-one-purchaser-per-location-keep-old-token",
+      "judgment": "ok",
+      "reasoning": "Source: intune/app-management/deployment/manage-vpp-apple.md 75-76 say to migrate only one VPP purchaser per location (unique locations move all assigned and unassigned licences), and not to delete the legacy VPP token or its apps and assignments because that requires recreating all assignments; 83-84 give downloading the new location token and manually uploading it under Apple VPP tokens; 223 says the expiry date may take time to update.; Status words re-read: only one purchaser per location, all licenses assigned and unassigned, don't delete, require recreating, manually upload, might take some time, all match; Caveat check: 4 limitation signals (one purchaser per location, no deletion, manual upload, lagging expiry) all kept, and the one-MDM and one-tenant token limits at 67-70 apply to all token use rather than this migration; Not yet known items preserved: none in record",
+      "recordSha256": "e19f05c883c4bb962b5d33ad2905e8ea5d1bf91a785ff7a54191aaabafb01ff3",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-vpp-licence-migration-only-user-to-device-and-only-for-required",
+      "judgment": "ok",
+      "reasoning": "Source: intune/app-management/deployment/manage-vpp-apple.md 45-51: row 45 says apps can migrate silently from user to device licenses only with Required assignment type and can't migrate from device to user for any type, line 48 says Company Portal hides device-licensed apps on User Enrollment devices, line 51 says not to use user licensing for the same Managed Apple Account across account-driven and non-account-driven enrollments.\nStatus words re-read: only, Required, silently, can't migrate, any assignment type, doesn't show, Don't use, all match (lines 45, 48, 51)\nCaveat check: 3 limitation signals not kept: line 54 isn't supported to mix device and user licences, line 49 default licence type is now device for new assignments, line 35 device-licensed apps via MDM channel only; main claim signals kept\nNot yet known items preserved: none in record Non-blocking nit: manage-vpp-apple.md 54 says 'Don't assign both device licenses and user licenses to the same device or user. This scenario isn't supported and can result in issues with app installation and updates', and line 49 says new VPP assignments now default to the device licence type. Both bear on a licence migration and are not in the claim; the caveat is the generic stub.",
+      "recordSha256": "9105b644b51a2a1f94d19a448d949b9ee4897f65a0500ffe1b822d4417c745df",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-vpp-location-token-one-mdm-one-tenant-and-reuse-loses-licence-records",
+      "judgment": "ok",
+      "reasoning": "Source: intune/app-management/deployment/manage-vpp-apple.md 26, 66-70, 97, 262 says each token is valid for one year (26), a location token works with only one device management solution so existing tokens used with other MDMs must be revoked and removed (67), only one Intune tenant at a time (68), syncs once a day by default with manual sync (69), importing the same token into another solution after Intune can lose license assignment and user records (70), Take control of token from another MDM set to yes reassigns it (97), and a Duplicate status stops syncing until the duplicate is removed and new purchases might not show (262). Status words re-read: only one at a time, once a day by default, one year, yes, Duplicate, might not be reflected, all match. Caveat check: 6 limitation signals in source section, all kept; line 262 also says licenses can still be assigned and revoked on duplicate tokens, a harmless omission. Not yet known items preserved: none in record.",
+      "recordSha256": "e7403608b8cb781d2485728a2a9884e41b5fd462bbac2fe21f689496bc6f34c0",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-vpp-revoke-licence-needs-uninstall-intent-macos-keeps-app-30-days",
+      "judgment": "ok",
+      "reasoning": "Source: intune/app-management/deployment/manage-vpp-apple.md 173-190 says removing an assignment is a prerequisite to revoking and the licence is not reclaimed until the assignment is changed to Uninstall (179), the macOS app with a revoked licence stays usable but can't update and Apple removes it after a 30-day grace period (180), Uninstall intent reclaims and uninstalls (184), licences are not reclaimed when the device leaves management (185), and revocation only works for Intune-assigned licences on Intune-managed devices whose record still exists (187-190).\nStatus words re-read: prerequisite, doesn't reclaim until Uninstall, remains installed but no longer offered, remains usable, can't be updated, 30-day grace period, aren't reclaimed, only supports, all match.\nCaveat check: 4 limitation signals in source section (not reclaimed when device removed line 185, the three revocation conditions 188-190, token deletion makes revocation impossible line 205, delete-VPP-app prerequisites 195-198), the first two kept, the last two are other tasks outside this claim.\nNot yet known items preserved: none in record",
+      "recordSha256": "0a8331f88308aa313448c64c414ad6c33054da96cd23f275ad8743fa7241e683",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-win32-custom-detection-script-needs-exit-0-stdout-and-empty-stderr",
+      "judgment": "ok",
+      "reasoning": "Source: intune/app-management/deployment/add-win32.md 249-260 say the custom detection script is judged on STDOUT, STDERR and exit code: nonzero means not installed, exit 0 with STDOUT data means installed, any STDERR data means not installed (line 257), no particular string is looked for (line 260), UTF-8 BOM recommended.\nStatus words re-read: nonzero, not installed, installed, any data in STDERR, does not look for a particular string, recommend UTF-8 BOM, Yes requires trusted publisher, No (default) 64-bit, 32-bit clients run 32-bit, all match.\nCaveat check: 2 limitation signals in source section (all rules must be met at 205, 24-hour re-offer for required intent at 207, both about rule sets not the script and out of scope), all kept or out of scope.\nNot yet known items preserved: none in record",
+      "recordSha256": "87a444bcceee206d04ca376abb8656dbd6691814c78299a11f5affe607135f3a",
+      "recommendedLabel": "checked-against-docs"
+    }
+  ],
+  "note": "Converted from the offline audit ledger by convert_audits.py. recordSha256 is record_hash of the draft at conversion time. Original file and entry index per record: converter-manifest.json. Filtered for an overview record PR: only entries for records in that PR, hash-matched, judgment ok."
+}

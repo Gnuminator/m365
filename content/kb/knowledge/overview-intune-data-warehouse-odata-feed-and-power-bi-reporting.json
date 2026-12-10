@@ -1,0 +1,151 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-data-warehouse-odata-feed-and-power-bi-reporting",
+  "kind": "overview",
+  "title": "Intune Data Warehouse: the OData feed and Power BI reports for history beyond the admin center",
+  "services": [
+    "intune"
+  ],
+  "claim": "The Intune Data Warehouse is a daily-refreshed, historical copy of your Intune data that you read through an OData v4 feed, mostly from Power BI. You use it when the Intune admin center reports are not enough, for example for trends over time or custom reports (create-reports.md lines 14 to 25). You find your feed URL in the Intune admin center under Reports, Intune Data warehouse, Data warehouse (connect-power-bi.md lines 66 to 69). Access needs an Intune service administrator or a role with access to the Intune data warehouse resource, plus an Intune licence (reports-credential-reqs.md lines 8 to 18). It holds only Intune data, so co-managed devices need their Configuration Manager data from Configuration Manager (create-reports.md line 28).",
+  "caveat": "Based on a frozen docs copy (Sep 2026). create-reports.md and connect-power-bi.md are dated 03/31/2026, the data model and API endpoint pages 10/30/2024. Page contents on the Power BI connector can change quickly because connector v1 is being retired, so check the live page before relying on the migration steps. Not tested in a tenant. Not yet known: the exact retention per fact table (the data model page only says 7 days, 30 days or longer, ref-data-model.md line 42).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-09). Page dates: create-reports and connect-power-bi 03/31/2026, ref-api-endpoints and ref-data-model 10/30/2024, reports-credential-reqs include 09/08/2025, configure-app-only-auth 11/18/2024.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict unchanged: no cited sentence differed; page text not captured, so not a read of the whole pages). See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read. One thing to watch: the pages mix two ways to the same data, the Power BI Compliance app from AppSource and your own OData feed in Power BI Desktop. They use the same warehouse (connect-power-bi.md lines 14 and 64)."
+    ],
+    "whatItIs": "A separate reporting store that Intune fills from your tenant data. It gives you historical Intune data, data refreshed on a daily cadence, and a data model built on the OData standard (create-reports.md lines 21 to 25). Intune takes a daily snapshot at midnight UTC and keeps it for a time that differs per fact table: some seven days, some 30 days, some longer (ref-data-model.md line 42). The data is organised as a star schema: large fact tables that typically limit information to 30 days, and smaller dimension tables, such as User, that can keep data longer (ref-data-model.md line 36). The main areas are app protection enabled apps and usage, enrolled devices and inventory, apps and software inventory, and device configuration and compliance policies (ref-data-model.md lines 14 to 19). Any client that supports OAuth 2.0 and OData v4.0 can read it, not only Power BI Desktop (connect-power-bi.md line 64).",
+    "whenToUse": [
+      "You need trend reports, for example users enrolling over time, app and OS version breakdowns, or enrollment and compliance trends (create-reports.md lines 14 to 17).",
+      "You want prebuilt reports quickly: the Power BI Intune Compliance (Data Warehouse) app has sample reports on devices, enrollment, app protection, compliance, device configuration, software updates and device inventory logs (connect-power-bi.md lines 14 to 22 and 39).",
+      "You want your own report or tool: load the OData feed into Power BI Desktop, or call the REST endpoint from your own code (connect-power-bi.md lines 62 to 80, ref-api-endpoints.md lines 21 to 24)."
+    ],
+    "alternatives": [
+      {
+        "name": "Intune admin center reports and the Reports blade",
+        "useWhen": "You need current state or a quick answer. The warehouse is for history and custom reporting, and the page says it gives more information than the admin center (create-reports.md line 21)."
+      },
+      {
+        "name": "Diagnostic settings to Log Analytics",
+        "useWhen": "You want to stream logs to Azure Monitor and query them with KQL. See the reporting with Log Analytics record in this series. [Inference] The two are different tools, because the warehouse is read through OData and Log Analytics through KQL."
+      },
+      {
+        "name": "Configuration Manager reporting",
+        "useWhen": "The devices are co-managed and you need Configuration Manager data. The warehouse only has Intune data (create-reports.md line 28)."
+      }
+    ],
+    "steps": [
+      "Make sure the account has access: an Intune service administrator, or a role with access to the Intune data warehouse resource, and an Intune licence (reports-credential-reqs.md lines 8 to 18).",
+      "Quick start with the sample app: in the Intune admin center go to Reports, Intune Data warehouse, Data warehouse, select Get Power BI App, then install and connect the Intune Compliance (Data Warehouse) app and sign in (connect-power-bi.md lines 55 to 60 and 44 to 53).",
+      "Own report: in the same Data warehouse page, copy the custom feed URL. It looks like https://fef.{yourtenant}.manage.microsoft.com/ReportingService/DataWarehouseFEService/dates?api-version=v1.0 (connect-power-bi.md lines 66 to 69).",
+      "In Power BI Desktop choose Get Data, OData feed, Basic, paste the URL, sign in with an Organizational account (OAuth 2.0 through Microsoft Entra ID) and choose Load (connect-power-bi.md lines 70 to 80).",
+      "Limit the data you pull: add maxhistorydays to the endpoint, or a DateKey filter on collections that have dateKey as a key. Only $filter, $select, $skip and $top are supported, and $filter works only on DateKey or RowLastModifiedDateTimeUTC (ref-api-endpoints.md lines 36 and 46 to 53).",
+      "For a background process with no signed-in user, use application-only authentication (reports-credential-reqs.md line 15, configure-app-only-auth.md line 10)."
+    ],
+    "prerequisites": [
+      "Microsoft Entra credentials and Intune RBAC. All Intune Administrators have access by default. Others need a role that gives access to the Intune data warehouse resource (reports-credential-reqs.md line 8).",
+      "An Intune licence for the user, to be assigned an Intune role and reach the warehouse (reports-credential-reqs.md lines 17 to 18).",
+      "Power BI Desktop for the OData route (connect-power-bi.md line 35). The sample Power BI app is not supported in Azure Government cloud (connect-power-bi.md line 42)."
+    ],
+    "pitfalls": [
+      {
+        "text": "The Data Warehouse connector in Power BI, called connector v1, is being retired. Reports that show Intune.Contents(x) in the Advanced Editor use v1 and need to move to the OData Feed connector or Intune connector v2. Reports made after November 2025 already use v2 (connect-power-bi.md lines 12 and 89)."
+      },
+      {
+        "text": "When you copy the endpoint for the migration, do not include the api-version segment. The migration example sets api-version=v1.0 as a query option (connect-power-bi.md lines 90 to 96)."
+      },
+      {
+        "text": "Use api-version=v1.0 for stable use. The beta version can change behaviour and data contracts, and custom code that depends on it may break (create-reports.md lines 31 to 32, ref-api-endpoints.md lines 40 to 42)."
+      },
+      {
+        "text": "[Inference] The data is a daily snapshot, not live, so do not use it to see what a device did a minute ago (ref-data-model.md line 42, create-reports.md line 24)."
+      },
+      {
+        "text": "Jamf devices are not synced to the Data Warehouse (ref-data-model.md line 45)."
+      },
+      {
+        "text": "The devicePropertyHistory entity has the same properties as the devices table, with a daily snapshot of each device record per day for the past 60 days, and the DateKey column shows the day of each row (ref-devices.md lines 257 to 259). Other fact tables keep snapshots for their own period (7 days, 30 days or longer), so 60 days is specific to this entity."
+      },
+      {
+        "text": "A filter on any column other than DateKey or RowLastModifiedDateTimeUTC triggers a bad request (ref-api-endpoints.md line 46)."
+      }
+    ],
+    "troubleshooting": [
+      "If a Power BI report stops refreshing after the connector change, check the Advanced Editor for Intune.Contents and replace it with OData.Feed as shown on the page (connect-power-bi.md lines 86 to 96). [Inference] This is the likely cause given the retirement notice, but the page does not list refresh failure as a symptom.",
+      "If a user can sign in but sees no data, check the role and licence first (reports-credential-reqs.md lines 12 to 18). [Inference] The pages do not list this symptom."
+    ]
+  },
+  "related": [
+    "knowledge/overview-intune-reporting-with-log-analytics-and-diagnostic-settings"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/developer/data-warehouse/create-reports.md",
+      "lines": "9-38",
+      "url": "https://learn.microsoft.com/intune/developer/data-warehouse/create-reports",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/developer/data-warehouse/connect-power-bi.md",
+      "lines": "9-110",
+      "url": "https://learn.microsoft.com/intune/developer/data-warehouse/connect-power-bi",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/developer/data-warehouse/ref-api-endpoints.md",
+      "lines": "19-66",
+      "url": "https://learn.microsoft.com/intune/developer/data-warehouse/ref-api-endpoints",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/developer/data-warehouse/ref-data-model.md",
+      "lines": "10-45",
+      "url": "https://learn.microsoft.com/intune/developer/data-warehouse/ref-data-model",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/developer/includes/reports-credential-reqs.md",
+      "lines": "6-18",
+      "url": "https://learn.microsoft.com/intune/developer/data-warehouse/connect-power-bi",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/developer/data-warehouse/configure-app-only-auth.md",
+      "lines": "10-10",
+      "url": "https://learn.microsoft.com/intune/developer/data-warehouse/configure-app-only-auth",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/developer/data-warehouse/ref-devices.md",
+      "lines": "257-259",
+      "url": "https://learn.microsoft.com/intune/developer/data-warehouse/ref-devices",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "MD-102 split-roles gap thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

@@ -1,0 +1,211 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-audit-logs-who-changed-what",
+  "kind": "overview",
+  "title": "Intune audit logs: who changed what, who can read them and how long they are kept",
+  "services": [
+    "intune"
+  ],
+  "claim": "Intune audit logs record activities that change something: create, update (edit), delete, assign and remote actions. Auditing is on for every tenant and cannot be turned off. You read them in the Intune admin center under Tenant administration, Audit logs, and filter by date range, Category (for example Compliance, Device or Role) and Activity. To read them you need either the Intune Administrator Entra role or an Intune role with the permission Audit data, Read. Intune keeps audit logs for two years, admins cannot delete them, and you can pull two years of events with the Microsoft Graph auditEvents API. For longer retention or alerting, route them to Azure Monitor with a diagnostic setting.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. The two year retention appears on the privacy pages and may be described differently in the admin center. Not yet known: whether every Intune workload writes audit events (the audit page says most workloads, not all).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-09)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): only the two Windows LAPS pages cited here (deploy-policy, overview) have a newer ms.date, with no unmatched sentence; the audit log pages themselves were unchanged. No meaning change found, but the pages were not read in full. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Where the audit logs are: the audit log page says you can review audit logs in the monitoring group of each Intune workload and also under Tenant administration, Audit logs (monitor-audit-logs.md lines 25 to 28). The page does not say whether the per-workload views show the same events as the central list. Not yet known.",
+      "Where Windows LAPS events are logged: laps/monitor.md lines 74 to 80 says LAPS events (rotations, password view requests) are audited and logged in Microsoft Entra ID, while the macOS LAPS page says password viewing and rotation create Intune audit events you can see under Tenant administration, Audit logs (laps/setup-macos.md lines 160 to 162), and laps/overview.md line 125 points to Entra audit logs and events. The pages do not say whether Windows LAPS events also appear in the Intune audit list. Not yet known.",
+      "Export wording: monitor-audit-logs.md lines 49 to 55 sits under a heading about routing logs to Azure Monitor, but the Export button it describes only creates a local .csv file. Real routing to Azure Monitor is done with diagnostic settings (integrate-azure-monitor.md lines 47 to 96)."
+    ],
+    "whatItIs": "The audit log is Intune's change history. Each audit event says what was done (activity type such as Create, Delete, Patch or Action), by whom (initiated by, actor type), on what (targets and the properties that changed), in which Category (for example Enrollment, Compliance, DeviceConfiguration, Device, Application, ConditionalAccess, Role, SoftwareUpdates, AssignmentFilter, RemoteHelp, EndpointPrivilegeMgmt) and whether it worked (ActivityResult). It is separate from the operational logs, which show enrollment and compliance outcomes, not admin changes. You can view it in the admin center, use Export (which creates a local .csv file), pull it with Graph, or send it to Azure Monitor (storage, Event Hubs or Log Analytics) through a diagnostic setting.",
+    "whenToUse": [
+      "Someone asks who changed or deleted a policy, app or assignment, and when: filter by date, Category and Activity.",
+      "A device was wiped, retired or had its password rotated and you need to know who triggered it: remote actions create audit events.",
+      "You need change evidence for a security review or audit: the logs cover create, update, delete, assign and remote actions.",
+      "Not for: finding out why a policy failed on a device. Use device and report pages for that. Audit logs record admin actions, not whether settings applied."
+    ],
+    "alternatives": [
+      {
+        "name": "Microsoft Graph auditEvents API",
+        "useWhen": "You want to query or script audit events. The page says you can get two years of events (monitor-audit-logs.md lines 67 to 69)."
+      },
+      {
+        "name": "Diagnostic settings to Azure Monitor (AuditLogs)",
+        "useWhen": "You need alerts, long term storage, a SIEM feed or Log Analytics queries. See the reporting overview record in this series."
+      },
+      {
+        "name": "Entra audit logs",
+        "useWhen": "[Advice, not in source] The change was made in Microsoft Entra, for example group membership or role assignments. The Intune audit log covers Intune activities. The Windows LAPS monitor page says LAPS rotation and password view events are logged in Microsoft Entra ID (laps/monitor.md lines 74 to 80)."
+      }
+    ],
+    "steps": [
+      "Make sure you have access: the Intune Administrator Entra role, or an Intune role that includes Audit data, Read (monitor-audit-logs.md lines 16 to 21).",
+      "Sign in to the Intune admin center and open Tenant administration, Audit logs (lines 27 to 29).",
+      "Narrow the list. Select Date and set a start and end date, or add a Category filter (for example Compliance, Device or Role) and an Activity filter, which depends on the Category (lines 30 to 41).",
+      "Select a log row to see the activity details: who did it, what the targets were and the changed properties (lines 29, 57 to 64).",
+      "To keep a copy, use Export, which creates a .csv file saved locally, or use Graph, or set up a diagnostic setting for AuditLogs (lines 49 to 69)."
+    ],
+    "prerequisites": [
+      "Intune Administrator Microsoft Entra role, or an Intune role with Audit data, Read. The built-in Intune roles that include it in the frozen role reference are Endpoint Security Manager, Help Desk Operator, Policy and Profile manager, Read Only Operator and School Administrator (ref-built-in-roles.md lines 135, 229, 345, 430 and 491).",
+      "For a custom role: the permission Audit data, Read, described as view all Intune audit data for this tenant (create-custom-role.md lines 102 to 106)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Auditing cannot be turned off, and admins cannot delete audit logs. Intune keeps audit logs for two years and then deletes them automatically. If you need them longer, route them to a storage account yourself (monitor-audit-logs.md line 14; manage-data-requests.md lines 25 to 31; data-storage-processing.md line 72)."
+      },
+      {
+        "text": "Audit logs mainly record changes. Activity types in the property table are Create, Delete, Patch, Action, SetReference, RemoveReference, Get and Search (integrate-azure-monitor.md lines 104 to 113). One documented case of a read being audited: viewing a managed local admin password (LAPS) triggers an audit event (laps/deploy-policy.md line 143). For Windows LAPS the monitor page says these events are logged in Microsoft Entra ID (laps/monitor.md lines 74 to 80), so look in the Entra audit logs; whether they also show in the Intune list is not stated.",
+        "record": "knowledge/intune-laps-password-view-needs-entra-permission-and-logs-audit-event"
+      },
+      {
+        "text": "Two permission routes only: the Intune Administrator Entra role, or an Intune role with Audit data, Read (monitor-audit-logs.md lines 18 to 21). [Inference] A role without either probably cannot open the page, but the page does not say what happens."
+      },
+      {
+        "text": "The Export button saves a local .csv. It does not send anything to Azure Monitor. In the file, Initiated by (actor) shows who ran the task and where. If the activity was run in the Azure portal extension, Application shows Microsoft Intune portal extension (lines 49 to 63)."
+      },
+      {
+        "text": "When routed to Azure Monitor, audit and operational logs are sent immediately, and the data usually shows within 30 minutes. The routing can duplicate data (integrate-azure-monitor.md lines 185 to 197 and 234 to 236)."
+      },
+      {
+        "text": "Cloud PKI has its own audit logs with their own access rules. Check the linked record before assuming the main audit permission covers them.",
+        "record": "knowledge/intune-cloud-pki-audit-logs-need-service-admin-and-name-odd-graph-permissions"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-laps-password-view-needs-entra-permission-and-logs-audit-event",
+    "knowledge/intune-cloud-pki-audit-logs-need-service-admin-and-name-odd-graph-permissions"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/governance/monitor-audit-logs.md",
+      "lines": "10-69",
+      "url": "https://learn.microsoft.com/intune/governance/monitor-audit-logs",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/governance/integrate-azure-monitor.md",
+      "lines": "47-113",
+      "url": "https://learn.microsoft.com/intune/governance/integrate-azure-monitor",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/governance/integrate-azure-monitor.md",
+      "lines": "185-197",
+      "url": "https://learn.microsoft.com/intune/governance/integrate-azure-monitor",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/governance/integrate-azure-monitor.md",
+      "lines": "234-236",
+      "url": "https://learn.microsoft.com/intune/governance/integrate-azure-monitor",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/privacy/personal-data/manage-data-requests.md",
+      "lines": "21-31",
+      "url": "https://learn.microsoft.com/intune/privacy/personal-data/manage-data-requests",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/privacy/data-handling/data-storage-processing.md",
+      "lines": "72-72",
+      "url": "https://learn.microsoft.com/intune/privacy/data-handling/data-storage-processing",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/role-based-access-control/create-custom-role.md",
+      "lines": "102-106",
+      "url": "https://learn.microsoft.com/intune/fundamentals/role-based-access-control/create-custom-role",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/role-based-access-control/ref-built-in-roles.md",
+      "lines": "135-135",
+      "url": "https://learn.microsoft.com/intune/fundamentals/role-based-access-control/ref-built-in-roles",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/role-based-access-control/ref-built-in-roles.md",
+      "lines": "229-229",
+      "url": "https://learn.microsoft.com/intune/fundamentals/role-based-access-control/ref-built-in-roles",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/role-based-access-control/ref-built-in-roles.md",
+      "lines": "345-345",
+      "url": "https://learn.microsoft.com/intune/fundamentals/role-based-access-control/ref-built-in-roles",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/role-based-access-control/ref-built-in-roles.md",
+      "lines": "430-430",
+      "url": "https://learn.microsoft.com/intune/fundamentals/role-based-access-control/ref-built-in-roles",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/role-based-access-control/ref-built-in-roles.md",
+      "lines": "491-491",
+      "url": "https://learn.microsoft.com/intune/fundamentals/role-based-access-control/ref-built-in-roles",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/laps/deploy-policy.md",
+      "lines": "140-144",
+      "url": "https://learn.microsoft.com/intune/device-security/laps/deploy-policy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/laps/setup-macos.md",
+      "lines": "160-162",
+      "url": "https://learn.microsoft.com/intune/device-security/laps/setup-macos",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/laps/monitor.md",
+      "lines": "72-80",
+      "url": "https://learn.microsoft.com/intune/device-security/laps/monitor",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/laps/overview.md",
+      "lines": "125-125",
+      "url": "https://learn.microsoft.com/intune/device-security/laps/overview",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Write MD-102 gap topics batch 1 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

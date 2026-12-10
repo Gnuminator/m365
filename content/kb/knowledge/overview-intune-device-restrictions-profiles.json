@@ -1,0 +1,191 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-device-restrictions-profiles",
+  "kind": "overview",
+  "title": "Intune device restrictions profiles: what they control on each platform and where the settings list lives",
+  "services": [
+    "intune"
+  ],
+  "claim": "A device restrictions profile is the Intune configuration profile for allowing or blocking device features: camera, app stores, cloud backup, built-in apps, password rules and more. It exists for Android (Enterprise, AOSP and the deprecated device administrator), iOS/iPadOS, macOS and Windows 10 and later, and each platform has its own long settings reference. Which settings apply depends on the platform and, on Apple and Android, on the enrollment type. For Android Enterprise and for Windows the settings catalog can hold more or newer settings than the template, so if a setting is missing in one, look in the other.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; configure-device-restrictions.md is dated 10/14/2025). Not tested in a tenant. The settings references run to several thousand lines in total; this record summarises how to choose and structure a profile, not each setting. Not yet known: which individual settings have moved to the settings catalog since the copy.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 2 frozen sentences differed, 1 with no close live match; the differences read were wording changes, no changed claim found, the unmatched sentences were not read in plain text. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Android coverage: the main page lists the covered platforms as Android device administrator, AOSP, Android Enterprise personally owned devices with a work profile, iOS/iPadOS, macOS and Windows (configure-device-restrictions.md lines 23 to 30), while the Android Enterprise settings reference covers corporate-owned work profile (COPE), fully managed (COBO), dedicated (COSU), personally owned (BYOD) and AOSP (ref-device-restrictions-android-enterprise.md lines 17 to 24). The main page wording leaves out the corporate-owned Android Enterprise types even though its platform list includes Android Enterprise. The reference page is the fuller one.",
+      "Targeting: the Windows reference says most settings in a Windows device restrictions profile are deployed at the device level using device groups, and that user group policies apply to targeted users and to users with an Intune licence who sign in to the device (ref-device-restrictions-windows.md lines 22 to 25). The ADMX page describes the effect of user groups versus device groups per setting type (configure-admx-templates-windows.md lines 73 to 77). The pages do not conflict outright but give different emphasis. Not yet known which wording is current."
+    ],
+    "whatItIs": "A configuration profile of type Device restrictions (or Templates, Device restrictions). The settings are grouped by area, for example App Store, Cloud and Storage, Connectivity, Password and Kiosk. Examples named on the main page are allowing or blocking the camera, controlling access to Google Play and app stores, blocking built-in apps or listing allowed and prohibited apps, preventing backup to cloud accounts, and setting a minimum password length and blocking simple passwords (configure-device-restrictions.md lines 13 to 21). For Apple devices the reference sorts settings by which enrollment types they apply to (all enrollment types, device enrollment, automated device enrollment supervised, user approved) (ref-device-restrictions-apple.md lines 53 to 59, 81 to 96). For Android Enterprise corporate-owned work profile devices, some settings apply only inside the work profile and have (work profile-level) in the name (ref-device-restrictions-android-enterprise.md line 62).",
+    "whenToUse": [
+      "You want to block or allow a feature on managed devices, such as the camera, a store, a built-in app or backup (configure-device-restrictions.md lines 13 to 21).",
+      "You want password rules for a device or work profile (configure-device-restrictions.md line 19; Android Enterprise reference has Device password and Work profile password areas, lines 535 to 589, 735 to 777).",
+      "You want to protect corporate documents from leaking into unmanaged apps on iOS/iPadOS: the Block viewing corporate documents in unmanaged apps setting (ref-device-restrictions-apple.md lines 59 to 64).",
+      "Not for: Android device administrator on devices with Google Mobile Services, because the management mode is deprecated and no longer available for them (includes/android-device-administrator-support.md). History, not a method.",
+      "Not for: Microsoft Teams devices running AOSP, where device configuration profiles are not supported (ref-device-restrictions-android-enterprise.md lines 1157 to 1160)."
+    ],
+    "alternatives": [
+      {
+        "name": "Settings catalog",
+        "useWhen": "You need a setting that the template does not offer, or newer settings. The Android reference says that if you cannot find a setting in the templates, check the settings catalog and the other way round (ref-device-restrictions-android-enterprise.md lines 35 to 42)."
+      },
+      {
+        "name": "Custom profile",
+        "useWhen": "A setting is in neither place. The Android device administrator page suggests a custom profile for settings that are not available (ref-device-restrictions-android.md lines 19 to 20)."
+      },
+      {
+        "name": "Endpoint security policies or security baselines",
+        "useWhen": "[Advice, not in source] The setting is a security setting such as antivirus or firewall, which has its own policy types; see the endpoint security policies record."
+      }
+    ],
+    "steps": [
+      "Devices, Manage devices, Configuration, Create, New policy. Pick the platform (Android device administrator, Android (AOSP), Android Enterprise, iOS/iPadOS, macOS, Windows 10 and later) and the profile type Device restrictions, or Templates, Device restrictions (configure-device-restrictions.md lines 36 to 51).",
+      "On Basics enter a name and description (lines 52 to 56).",
+      "On Configuration settings open the reference for your platform and pick the settings. The setting choices differ by platform (lines 59 to 64).",
+      "Add scope tags if you use them, then assign to users or groups (lines 67 to 73).",
+      "Review and create. The profile is assigned when you create it (line 75).",
+      "Assign and monitor as for any profile; the page links to the assign and monitor pages (lines 77 to 80)."
+    ],
+    "prerequisites": [
+      "A supported platform: Android, iOS/iPadOS, macOS or Windows 10 and later (configure-device-restrictions.md lines 23 to 30).",
+      "An Intune role that can create profiles. The Apple reference names the Policy and Profile Manager built-in role (ref-device-restrictions-apple.md lines 35 to 41).",
+      "Windows: some settings need specific Windows editions such as Enterprise; check the Windows policy CSPs (ref-device-restrictions-windows.md lines 22 to 23).",
+      "Apple: many settings need supervised devices (automated device enrollment); the reference marks each group of settings with the enrollment types they apply to (ref-device-restrictions-apple.md lines 57 to 96)."
+    ],
+    "pitfalls": [
+      {
+        "text": "On Apple platforms a setting set to Not configured (the default) means Intune does not change or update it, so the OS default applies, and some settings only work on supervised or ADE devices. Check the Settings apply to heading before relying on a setting (ref-device-restrictions-apple.md lines 57 to 59, 96 to 128)."
+      },
+      {
+        "text": "Blocking viewing of corporate documents in unmanaged apps on iOS/iPadOS also blocks third-party keyboards installed from the App Store (ref-device-restrictions-apple.md lines 59 to 64)."
+      },
+      {
+        "text": "Android Enterprise corporate-owned work profile devices: settings marked (work profile-level) apply only inside the work profile, while on fully managed and dedicated devices they apply device-wide (ref-device-restrictions-android-enterprise.md lines 52 to 64)."
+      },
+      {
+        "text": "Windows: the Microsoft Edge Legacy settings in the profile use the browser policy CSP and apply only to Edge version 45 and older. For current Edge use the settings catalog Edge policy. These legacy settings are history, not a method for new devices (ref-device-restrictions-windows.md lines 331 to 336)."
+      },
+      {
+        "text": "Windows settings are deployed mostly at the device level, so assign to device groups for predictable results; user group assignment also reaches users who sign in on the device (ref-device-restrictions-windows.md lines 22 to 25). [Inference] Mixing user and device group assignment of restrictions can give different outcomes per user."
+      },
+      {
+        "text": "Some settings exist only in the settings catalog or only in the template (ref-device-restrictions-android-enterprise.md lines 35 to 42). The Windows and Apple references include a note that Intune might support more settings than those listed, that not all settings are documented and won't be documented, and that the settings catalog shows the settings you can configure (ref-device-restrictions-windows.md lines 12 to 13; ref-device-restrictions-apple.md lines 12 to 13; includes/not-all-settings-are-documented.md line 8)."
+      },
+      {
+        "text": "[Advice, not in source] Start with a small pilot group: restrictions such as blocking camera or app stores can stop line-of-business workflows, and some take effect only after a restart."
+      }
+    ]
+  },
+  "related": [],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/configure-device-restrictions.md",
+      "lines": "13-80",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/configure-device-restrictions",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/ref-device-restrictions-windows.md",
+      "lines": "9-29",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-device-restrictions-windows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/ref-device-restrictions-windows.md",
+      "lines": "331-336",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-device-restrictions-windows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/ref-device-restrictions-apple.md",
+      "lines": "10-96",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-device-restrictions-apple",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/ref-device-restrictions-apple.md",
+      "lines": "81-128",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-device-restrictions-apple",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/ref-device-restrictions-android-enterprise.md",
+      "lines": "11-66",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-device-restrictions-android-enterprise",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/ref-device-restrictions-android-enterprise.md",
+      "lines": "535-589",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-device-restrictions-android-enterprise",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/ref-device-restrictions-android-enterprise.md",
+      "lines": "735-777",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-device-restrictions-android-enterprise",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/ref-device-restrictions-android-enterprise.md",
+      "lines": "1155-1160",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-device-restrictions-android-enterprise",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/ref-device-restrictions-android.md",
+      "lines": "9-26",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-device-restrictions-android",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/includes/not-all-settings-are-documented.md",
+      "lines": "8-8",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-device-restrictions-windows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/includes/android-device-administrator-support.md",
+      "lines": "6-8",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/configure-device-restrictions",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/settings-catalog/configure-admx-templates-windows.md",
+      "lines": "73-77",
+      "url": "https://learn.microsoft.com/intune/device-configuration/settings-catalog/configure-admx-templates-windows",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune overview batch 8 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

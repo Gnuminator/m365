@@ -1,0 +1,153 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-conditional-access-with-app-protection-and-exchange-access",
+  "kind": "overview",
+  "title": "App-based Conditional Access: protecting Exchange Online on phones that Intune does not manage",
+  "services": [
+    "intune",
+    "entra"
+  ],
+  "claim": "App-based Conditional Access combines Intune app protection policies with a Microsoft Entra Conditional Access policy so that only apps that support app protection can reach Exchange Online and other Microsoft 365 services from iOS/iPadOS and Android. It works on enrolled and unenrolled devices. The policy uses the grant control Require app protection policy. The older grant Require approved client app was due to become read-only on June 30, 2026 according to the Entra migration page, which says new policies should use only the app protection policy grant. Whether that has happened is Not yet known, and later Entra pages in the copy still describe the old setup. This is a legacy-labelled item; the Intune page in the same docs copy still shows the old two-grant example.",
+  "caveat": "Based on a frozen docs copy (Sep 2026). The Intune page for app-based Conditional Access is dated 09/18/2023, the Exchange page is marked archived (11/07/2024), the Entra migration page is dated 05/29/2026, and two later Entra pages (10/06/2026 and 11/16/2026) still describe the old setup. Conditional Access is an Entra feature, so the live Entra pages decide how it behaves now. Not tested in a tenant. Not yet known: the exact state of the approved client app control today (the copy only says it was to become read-only on June 30, 2026).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08). The Entra pages come from the entra-docs copy (pin entra-docs-670712f0).",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 6 frozen sentences differed, 1 with no close live match; the differences read were wording changes, no changed claim found, the unmatched sentences were not read in plain text. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Approved client app: the Intune app-based Conditional Access page (09/18/2023) tells you to select Require approved client app and Require app protection policy with Require one of the selected controls (app-based-policies.md line 92), while the Entra migration page (05/29/2026) says the approved client app grant moves to read-only on June 30, 2026 and that new policies should apply only the app protection policy grant (migrate-approved-client-app.md lines 14 to 17). The Intune page was not updated in this copy. The Entra pages also disagree among themselves: concept-conditional-access-grant.md (dated 10/06/2026) line 118 still says retiring in early March 2026, and policy-all-users-approved-app-or-app-protection.md (dated 11/16/2026) lines 44 to 46 still tell you to select both grants with Require one of the selected controls (line 20 explains the OR). So two later dated pages still describe the old setup. Not yet known which is current; a live page check settles it. History: the older approved client app method was due to go read-only on June 30, 2026.",
+      "Retirement date: an earlier warning on the Entra grant page says early March 2026, which the migration page (05/29/2026) extends to June 30, 2026. The grant page itself is dated 10/06/2026, later than the migration page, so the later page keeps the March wording (see the linked gotcha record).",
+      "Inside the Entra migration page, line 14 says new policies should apply only the app protection policy grant, yet its own create steps still select both grants with Require one of the selected controls (lines 63 to 65). Not yet known which the page intends; the safer reading for a new policy is the line 14 statement. [Inference]",
+      "The Exchange page says to set up app-based policies by following create-app-based-policy.md, a page that is not in this docs copy (manage-exchange-access.md lines 22 to 26). The page itself is marked archived, so its steps are incomplete here."
+    ],
+    "whatItIs": "Conditional Access is Microsoft Entra's access decision engine and needs Entra ID P1 or P2 (overview.md line 12). Intune adds device compliance and app protection data as signals. App-based Conditional Access works with a broker app (Microsoft Authenticator on iOS, Company Portal on Android) that registers the device with Entra, and Entra checks that the app is on the approved list before it grants access (app-based-policies.md lines 11 to 13, 65 to 67). The Intune app protection policy protects the data inside the app (PIN, limits on copy and paste, save locations); the Conditional Access policy decides which apps may sign in. The related device-based approach requires an enrolled, compliant device instead (overview.md lines 23 to 35).",
+    "whenToUse": [
+      "Staff use their own phones or tablets and you do not want to enrol them, but you want to protect Exchange Online mail (manage-exchange-access.md lines 12 to 18).",
+      "You want to block mail clients that cannot be protected, for example apps that use basic authentication (block-no-modern-auth.md lines 16 to 20; manage-exchange-access.md lines 25 to 26).",
+      "You also want to protect SharePoint Online from unmanaged apps (manage-exchange-access.md line 26).",
+      "Not for: Windows or macOS apps, because the platforms listed are Android and iOS/iPadOS (app-based-policies.md lines 53 to 54); the Entra page also says app protection on Windows is in preview for the Edge browser and Windows App only (Entra copy, policy-all-users-approved-app-or-app-protection.md line 17)."
+    ],
+    "alternatives": [
+      {
+        "name": "Device-based Conditional Access (require device to be marked compliant)",
+        "useWhen": "Devices are enrolled and you want to gate on compliance. The Intune pages describe both methods side by side (overview.md lines 23 to 35)."
+      },
+      {
+        "name": "Both together",
+        "useWhen": "[Advice, not in source] You have enrolled corporate devices and unmanaged personal ones, and want different rules for each. Use separate Conditional Access policies and test in report-only."
+      }
+    ],
+    "steps": [
+      "Create and assign Intune app protection policies for the apps first (app-based-policies.md line 77).",
+      "In the admin center go to Endpoint security, Conditional Access, Create new policy (app-based-policies.md lines 82 to 84). Name it and assign users and groups.",
+      "Under Target resources choose the cloud apps to protect, for example Office 365 or Exchange Online (lines 86 to 88).",
+      "Under Conditions, Client apps, apply it to browsers and mobile apps and desktop clients as needed (line 90).",
+      "Under Grant, use Require app protection policy. The Entra migration page says new policies should apply only this grant, and report-only mode is used while testing (migrate-approved-client-app.md lines 14, 43 to 69 of the Entra copy).",
+      "Block apps that do not support modern authentication, which cannot be managed by app protection (block-no-modern-auth.md lines 16 to 20).",
+      "Tell users to install Outlook for iOS/iPadOS or Android (or SharePoint) and that unsupported apps will be blocked (manage-exchange-access.md lines 28 to 31)."
+    ],
+    "prerequisites": [
+      "Microsoft Entra ID P1 or P2 licences for the users (app-based-policies.md line 27).",
+      "An Entra role of Security administrator or Conditional Access administrator (app-based-policies.md lines 39 to 41).",
+      "iOS/iPadOS or Android devices (app-based-policies.md lines 53 to 54).",
+      "Intune licences and a supported device (manage-exchange-access.md line 16).",
+      "Apps that use modern authentication; the page names LOB apps as supported if they do (app-based-policies.md line 63)."
+    ],
+    "pitfalls": [
+      {
+        "text": "If an app does not support Require app protection policy, users of that app are blocked. Check the list of supported apps before enforcing and test in report-only mode (migrate-approved-client-app.md lines 40 to 41, 71 to 72 of the Entra copy).",
+        "record": "knowledge/ca-app-protection-grant-blocks-apps-without-support"
+      },
+      {
+        "text": "The old approved client app grant was due to become read-only on June 30, 2026 (current state Not yet known): the page says admins can then no longer create or edit policies that use it, but existing ones keep being enforced and can be disabled or deleted. Migrate policies that use only that grant (migrate-approved-client-app.md lines 14 to 17).",
+        "record": "knowledge/ca-approved-client-app-grant-read-only-from-30-june-2026"
+      },
+      {
+        "text": "Dates differ between Entra pages (early March 2026 versus June 30, 2026), and later dated pages still describe the old setup; check the live page before relying on either.",
+        "record": "knowledge/ca-grant-approved-client-app-retired-march-2026"
+      },
+      {
+        "text": "The compliant network location condition only works for devices enrolled in MDM. If you use it, users on unenrolled devices might fail the check and be blocked, so exclude affected users or devices (overview.md lines 37 to 38)."
+      },
+      {
+        "text": "The Exchange page is archived, so treat its action plan as background only. It still gives the useful warning to block apps that do not use the Microsoft Authentication Library (MSAL) (manage-exchange-access.md lines 20 to 26)."
+      },
+      {
+        "text": "[Advice, not in source] Exclude at least one break-glass account from the policy and start in report-only mode, so a wrong rule cannot lock out every user. The Entra create steps say at least one account must be excluded or you cannot create the policy (migrate-approved-client-app.md line 57 of the Entra copy)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/ca-app-protection-grant-blocks-apps-without-support",
+    "knowledge/ca-approved-client-app-grant-read-only-from-30-june-2026",
+    "knowledge/ca-grant-approved-client-app-retired-march-2026"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/conditional-access-integration/app-based-policies.md",
+      "lines": "11-94",
+      "url": "https://learn.microsoft.com/intune/device-security/conditional-access-integration/app-based-policies",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/conditional-access-integration/manage-exchange-access.md",
+      "lines": "12-31",
+      "url": "https://learn.microsoft.com/intune/device-security/conditional-access-integration/manage-exchange-access",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/conditional-access-integration/block-no-modern-auth.md",
+      "lines": "16-20",
+      "url": "https://learn.microsoft.com/intune/device-security/conditional-access-integration/block-no-modern-auth",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/conditional-access-integration/overview.md",
+      "lines": "10-38",
+      "url": "https://learn.microsoft.com/intune/device-security/conditional-access-integration/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/migrate-approved-client-app.md",
+      "lines": "12-72",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/migrate-approved-client-app",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/concept-conditional-access-grant.md",
+      "lines": "118-118",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-conditional-access-grant",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/policy-all-users-approved-app-or-app-protection.md",
+      "lines": "14-46",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-all-users-approved-app-or-app-protection",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune overview batch 8 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

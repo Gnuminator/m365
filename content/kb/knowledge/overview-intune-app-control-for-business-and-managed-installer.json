@@ -1,0 +1,134 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-app-control-for-business-and-managed-installer",
+  "kind": "overview",
+  "title": "App Control for Business in Intune: policies, supplemental policies and the managed installer",
+  "services": [
+    "intune"
+  ],
+  "claim": "App Control for Business (formerly WDAC) in Intune decides which apps may run on enrolled Windows devices. You create policies under Endpoint security > App Control for Business. Anything not explicitly allowed is blocked unless you use Audit only. A policy is either custom XML or the simpler Built-in controls (trust Windows components and Store apps, optionally apps with a good reputation and apps from a managed installer). A managed installer policy tags apps that Intune deploys through the Intune management extension as trusted, but the tag does nothing by itself until an App Control policy that trusts managed installers is deployed. App Control policies use the ApplicationControl CSP and are device scope only.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; page date in the copy 09/17/2025, so changes after that are not known). Not tested in a tenant. The App Control feature itself (rule authoring, Windows editions and licensing) is in Windows documentation, not in this record. Not yet known: current Windows edition and licensing rules (the Intune page points to Windows docs for them).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 37 of 71 frozen sentences with no close live match, not read in plain text and not confirmed (they may be rewording or moved text); treat the record as unconfirmed against the live page until that is read. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "The Attack surface reduction page lists an Application control profile as a current ASR profile, while the App Control for Business page says those older Application control policies under Attack surface reduction and under Devices > Configuration will be deprecated in a future release (attack-surface-reduction.md lines 105-110 vs manage-app-control.md lines 444-446). Both are labelled as they appear; the newer node is App Control for Business.",
+      "None other found in the pages read."
+    ],
+    "whatItIs": "An allow-list approach for Windows: only apps the policy trusts can run. In Intune it has two parts. The managed installer is a tag mechanism for apps Intune deploys. App Control for Business policies are the allow-list itself, as built-in controls or custom XML, plus supplemental policies that widen a base policy.",
+    "whenToUse": [
+      "You want to stop untrusted or unknown executables from running on managed Windows devices.",
+      "You deploy apps through Intune and want them automatically trusted (managed installer plus a policy that trusts managed installers).",
+      "Not for: managing AppLocker rules on devices by Group Policy. Intune's App Control for Business uses the ApplicationControl CSP, and the older Application control profile in ASR uses the AppLocker CSP."
+    ],
+    "alternatives": [
+      {
+        "name": "Older Application control profile under Attack surface reduction",
+        "useWhen": "You already have it and it works. The docs say it will be deprecated in a future release."
+      },
+      {
+        "name": "Defender for Endpoint restrict app execution",
+        "useWhen": "You need a quick lock-down of one device. That is a response action, not an Intune policy [Advice, not in source]."
+      }
+    ],
+    "steps": [
+      "[Advice, based on the page's FAQ] Set the managed installer first: Endpoint security > App Control for Business > Managed installer tab > Create. In Settings leave Enable Intune Managed Extension as Managed Installer on Enabled, assign device groups and create. Wait up to 10 minutes for the policy to appear and up to 30 minutes for devices.",
+      "Create a base policy: App Control for Business tab > Create Policy. Choose Enter xml data or Built-in controls. With Built-in controls choose whether to trust Windows components and store apps (Enabled by default, or Audit only) and whether to trust apps with a good reputation and apps from managed installers.",
+      "Assign the policy to device groups (user assignments do not apply because App Control is device scope only), then Review + create.",
+      "[Advice, based on the FAQ] If apps were deployed before the managed installer was set, start in audit mode and review audit results (for example through advanced hunting) before enforcing.",
+      "Optional: add supplemental policies. Generate XML with the App Control wizard or PowerShell, reference the base policy ID, create the policy with Enter xml data and assign it to the same group as its base policy."
+    ],
+    "prerequisites": [
+      "Devices: Windows Enterprise or Education (Windows 10 1903 or later, Windows 11), or Windows Pro with named November 2022 updates; Windows 11 SE only in Education tenants; AVD multi-session through the App Control node. Co-managed devices need the Endpoint Protection workload slider on Intune. Windows 10 reached end of support on 14 October 2025 [labelled history].",
+      "Role: the App Control for Business permission (Delete, Read, Assign, Create, Update, View Reports) to manage policies. Enabling the managed installer needs the Intune Administrator role (one time), which is a highly privileged role.",
+      "Supported in US Government clouds and 21Vianet.",
+      "Windows edition and licensing: see the Windows security documentation (not read here)."
+    ],
+    "pitfalls": [
+      {
+        "text": "The managed installer tags only apps deployed after it is enabled. Apps deployed earlier are untagged, and a WDAC policy must explicitly allow them. The tag alone does not change what can run (manage-app-control.md lines 119-125).",
+        "record": "knowledge/intune-managed-installer-tags-only-new-apps-and-needs-a-wdac-policy"
+      },
+      {
+        "text": "Enabling the managed installer deploys an AppLocker policy with a dummy rule that merges with the device's AppLocker policy. If a RuleCollection is NotConfigured with an empty rule set, anything else can be blocked and the device can fail to boot or sign in. The page recommends removing such empty collections first (manage-app-control.md lines 182-193).",
+        "record": "knowledge/intune-managed-installer-tags-only-new-apps-and-needs-a-wdac-policy"
+      },
+      {
+        "text": "Deleting an App Control policy in Intune removes it from devices, but it stays active until the next restart. To end enforcement cleanly replace it with an allow-all policy first, deploy it, then delete it. Before unenrolling a device that got App Control policies, check the Windows guidance on boot stop failures (manage-app-control.md lines 362-377).",
+        "record": "knowledge/intune-app-control-delete-stays-active-until-reboot-replace-with-allow-all"
+      },
+      {
+        "text": "Built-in controls give one of four fixed base policy IDs. A supplemental policy expands only one base policy, and supplemental policies must be XML that reference the base policy ID (manage-app-control.md lines 297-326).",
+        "record": "knowledge/intune-app-control-built-in-base-policy-ids-and-supplementals-follow-assignment"
+      },
+      {
+        "text": "Intune's App Control for Business uses the ApplicationControl CSP; the older Application control profile under ASR uses the AppLocker CSP, which prompts the user to restart on deployment (manage-app-control.md lines 30-33; attack-surface-reduction.md lines 107-108).",
+        "record": "knowledge/intune-app-control-uses-applicationcontrol-csp-not-the-asr-application-profile"
+      },
+      {
+        "text": "Since August 18, 2025 managed installer policies can be assigned to selected groups. A former tenant-wide policy was converted to one that targets all devices, and the page suggests deleting it if you want a more granular rollout (manage-app-control.md line 117)."
+      },
+      {
+        "text": "Hybrid joined devices need a domain controller connection to apply the managed installer policy (through AppLocker). Without it, for example during Autopilot, the policy may not apply (manage-app-control.md lines 460-468)."
+      },
+      {
+        "text": "Setting the managed installer does not make Configuration Manager a managed installer. The Intune policy should merge with an existing Configuration Manager one (manage-app-control.md lines 454-458)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-managed-installer-tags-only-new-apps-and-needs-a-wdac-policy",
+    "knowledge/intune-app-control-delete-stays-active-until-reboot-replace-with-allow-all",
+    "knowledge/intune-app-control-built-in-base-policy-ids-and-supplementals-follow-assignment",
+    "knowledge/intune-app-control-uses-applicationcontrol-csp-not-the-asr-application-profile"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/endpoint-security/manage-app-control.md",
+      "lines": "11-178",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/manage-app-control",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/endpoint-security/manage-app-control.md",
+      "lines": "182-377",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/manage-app-control",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/endpoint-security/manage-app-control.md",
+      "lines": "432-468",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/manage-app-control",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/endpoint-security/attack-surface-reduction.md",
+      "lines": "105-110",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/attack-surface-reduction",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune overview batch 9 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

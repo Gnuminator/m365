@@ -1,0 +1,130 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-bulk-device-actions-and-graph-report-export",
+  "kind": "overview",
+  "title": "Intune bulk device actions (up to 100) and exporting reports with Graph",
+  "services": [
+    "intune"
+  ],
+  "claim": "Two ways to work at scale in Intune. Bulk device actions let you run one action (such as Sync, Restart, Wipe, Retire, Delete or Rename) on up to 100 devices of one platform from Devices > All devices > Bulk device actions. The reports export API (Microsoft Graph exportJobs) lets you pull Intune report data as CSV or JSON by naming a report, choosing columns and polling until the file is ready. Wipe, Retire and Delete are also limited per tenant per day, across bulk, single and Graph requests.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; actions index page and reports pages carry different dates, export API page dated 02/28/2025 with sample dates from 2020). Which reports exist and which bulk actions are offered per platform change often; check the live list. Not yet known: whether v1.0 exportJobs supports every reportName that beta does. Not tested in a tenant, no call was made to Graph.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 17 of 26 frozen sentences with no close live match, not read in plain text and not confirmed (they may be rewording or moved text); treat the record as unconfirmed against the live page until that is read. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "The export page lists both a beta and a v1.0 exportJobs endpoint (export-graph-apis.md lines 20 to 23). The report list page names only the beta endpoint (ref-graph-available-reports.md lines 21 to 25). The docs do not say whether every report name works on v1.0.",
+      "The export page's request example asks for format json but the sample response says format csv (export-graph-apis.md lines 38 and 78). The response example is probably from an older run; the page does not say. [Inference] Do not rely on the sample response, set format explicitly.",
+      "The Devices and DevicesWithInventory reports ignore the localizationType parameter (export-graph-apis.md line 171) even though the example request uses it with the Devices report (line 37)."
+    ],
+    "whatItIs": "Bulk device actions are a wizard in the admin center for sending the same remote action to many devices at once. The Graph reports export is the supported way to get large Intune reports out of the service as a file, so a script can read them.",
+    "whenToUse": [
+      "You must reset or retire a batch of devices, for example student devices at the end of the school year (bulk wipe).",
+      "You want to sync, restart or rename many devices at once.",
+      "A report is too big for the admin center or you want it in a script or Power BI: use the export API with a chosen set of columns.",
+      "Not for: more than 100 devices in one go. Split into batches or use Graph, and keep in mind the daily tenant limits (Wipe 500, Retire 1,000, Delete 1,000)."
+    ],
+    "alternatives": [
+      {
+        "name": "Single device action",
+        "useWhen": "One device, and you need to see the full set of options for that action."
+      },
+      {
+        "name": "Device query or Remediations",
+        "useWhen": "You need data or fixes from the device itself rather than an action from the service."
+      },
+      {
+        "name": "Admin center report export button",
+        "useWhen": "A normal sized report where a manual CSV is enough."
+      }
+    ],
+    "steps": [
+      "Bulk action: in the Intune admin center go to Devices > All devices > Bulk device actions.",
+      "On Basics choose the OS and the device action (some actions ask for more fields), then select the devices (up to 100) and Review + create.",
+      "Check results in Devices > Device actions. Delete on an MDM device hides it at once and starts a Retire; Completed on a delete means the server side is done, not that the device finished the retire.",
+      "Export: POST to https://graph.microsoft.com/beta/deviceManagement/reports/exportJobs (the page also shows v1.0) with reportName (required), plus optional select (columns), filter, format (csv default, or json) and localizationType.",
+      "Read the id in the response, GET the export job until status is completed, then download the compressed CSV from the url field.",
+      "Pick a reportName from the Graph reports list page, which maps each name to the admin center report it matches."
+    ],
+    "prerequisites": [
+      "A role with permission for the action (for example a role that can wipe or retire) and for the devices in scope; reading reports needs at least the Read Only Operator role (reports overview page line 35).",
+      "For the export API: a Microsoft Graph client or app with permission to call Intune reporting. [Not yet known] The exact Graph permission names are not on the pages read.",
+      "Bulk actions are only offered per platform for the actions in the tabs (for example Android has Delete, Rename, Restart and Wipe only)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Bulk device actions work on up to 100 devices at once, for one OS and one action at a time (actions/index.md lines 173 and 243 to 246)."
+      },
+      {
+        "text": "Wipe, Retire and Delete have daily tenant limits (500, 1,000 and 1,000), cumulative across single actions, bulk actions and Graph requests (actions/index.md lines 152 to 162)."
+      },
+      {
+        "text": "Retire, Wipe and Delete take precedence over every other pending action on a device; other pending actions are ignored (actions/index.md line 150)."
+      },
+      {
+        "text": "Do not build automation on the default columns of a report export. Always set select with the columns you need, because defaults can change (export-graph-apis.md line 54)."
+      },
+      {
+        "text": "The export API is throttled: 100 requests per tenant per minute, 8 per user and 48 per app per minute (export-graph-apis.md lines 175 to 179). Poll with a delay."
+      },
+      {
+        "text": "The download url is a time limited link that expires (the sample shows about six hours between request and expiration). [Inference] Download the file as soon as the job is completed (export-graph-apis.md lines 114 to 116)."
+      },
+      {
+        "text": "The bulk actions tabs differ per platform; for example ChromeOS offers Deprovision and Lost mode, and Windows offers Autopilot reset and Collect diagnostics (actions/index.md lines 182 to 236)."
+      },
+      {
+        "text": "[Advice, not in source] Test a bulk wipe or retire on a pilot group first; there is no undo for a wipe once the device checks in."
+      }
+    ]
+  },
+  "related": [],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/actions/index.md",
+      "lines": "141-250",
+      "url": "https://learn.microsoft.com/intune/device-management/actions",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/reports/export-graph-apis.md",
+      "lines": "11-184",
+      "url": "https://learn.microsoft.com/intune/device-management/reports/export-graph-apis",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/reports/ref-graph-available-reports.md",
+      "lines": "12-60",
+      "url": "https://learn.microsoft.com/intune/device-management/reports/ref-graph-available-reports",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/reports/overview.md",
+      "lines": "11-36",
+      "url": "https://learn.microsoft.com/intune/device-management/reports/overview",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune overview batch 11 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

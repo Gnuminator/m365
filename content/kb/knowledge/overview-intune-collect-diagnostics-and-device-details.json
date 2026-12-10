@@ -1,0 +1,134 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-collect-diagnostics-and-device-details",
+  "kind": "overview",
+  "title": "Collecting device diagnostics and reading device details in Intune",
+  "services": [
+    "intune"
+  ],
+  "claim": "The Collect diagnostics device action pulls a fixed set of logs, registry keys, event logs and command output from a corporate-owned Windows device (up to 25 devices at once in bulk) and gives you a zip file to download, without interrupting the user. The same action also exists for Intune app protection and some Microsoft 365 apps on Android and iOS, from a user's Troubleshooting page. It can also run automatically when Windows Autopilot fails. Before or instead of collecting logs, the device details pages (Overview, Hardware, Discovered apps, Device compliance, Device configuration, Recovery keys and more) show most of the inventory a helpdesk needs.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. The upload URL list and the log contents are long and change, so check the live page. Hardware inventory is refreshed only every 7 days after enrollment, so details can be out of date. Not yet known: whether the app protection diagnostics paths are unchanged, because the page says Microsoft 365 remote application diagnostics are only available to the specific support engineers.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 55 of 59 frozen sentences with no close live match, not read in plain text and not confirmed (they may be rewording or moved text); treat the record as unconfirmed against the live page until that is read. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Upload URLs for Autopilot automatic diagnostics: autopilot/requirements.md lines 126 to 130 name one URL (lgmsapeweu.blob.core.windows.net) that must not be blocked, while collect-diagnostics.md lines 62 to 111 lists many regional blob storage URLs (amsua, amsub, amsuc and others) and says to find your geo in Tenant status. The network endpoints page (intune/fundamentals/endpoints.md line 167, ID 182) lists the amsua style URLs too. The pages do not say how the single URL relates to the regional list. Not yet known which set applies to Autopilot automatic capture; [Advice, not in source] allow both until confirmed.",
+      "The Switzerland URL in collect-diagnostics.md line 96 is the same as one under Europe (line 93). Probably a docs slip."
+    ],
+    "whatItIs": "A remote action under Devices, All devices, the device, Collect diagnostics. For Windows, the Intune service asks the device to gather and upload logs. They are stored for 28 days, up to 10 collections per device, and you download them from Monitor, Device diagnostics. The zip holds registry keys (for example IntuneManagementExtension, DeviceInventory, SetupDiag results), command output (dsregcmd /status, ipconfig /all, certutil, netsh, mdmdiagnosticstool, mpcmdrun -GetFiles), event logs (Application, System, AppLocker, BitLocker, Hello for Business, SENSE) and log files (IME logs, Windows Update logs, CBS, Panther setup logs, Office Click-to-Run logs). The page says there is no intent to collect personal data, but the logs might include user or device names.",
+    "whenToUse": [
+      "A Windows device has an unclear problem and you want logs without asking the user or remoting in.",
+      "Autopilot fails during provisioning: automatic capture uploads one set of logs per day per device, if the feature is on.",
+      "A managed app on iOS or Android misbehaves under an app protection policy: request app protection and supported Microsoft 365 app diagnostics from the user's Troubleshoot page.",
+      "Use the device details pages first for a quick check of serial number, OS version, storage, encryption, compliance, primary user and BitLocker keys.",
+      "Not for: personal Windows devices (the action lists corporate-owned Windows), and not through Microsoft Graph, because the page says diagnostics cannot be collected or downloaded by calling Graph directly."
+    ],
+    "alternatives": [
+      {
+        "name": "Collect logs from the Win32 app installation details",
+        "useWhen": "The problem is a Win32 app install. See the troubleshooting record in this series (record 62)."
+      },
+      {
+        "name": "Remote Help or another remote session",
+        "useWhen": "[Advice, not in source] You need to see the screen and not only logs."
+      }
+    ],
+    "steps": [
+      "Check the role: Help Desk Operator, School Administrator, or a custom role with Remote tasks, Collect diagnostics plus Organization/Read and Managed devices/Read (collect-diagnostics.md lines 43 to 49).",
+      "Make sure the device is online and can reach the diagnostics upload URL for your region (lines 62 to 111).",
+      "Windows: Devices, All devices, select the device, Collect diagnostics, Yes. A pending notice appears on the Overview page (lines 208 to 213).",
+      "Check progress under Monitor, Device diagnostics. When done, use the three dots, Download, Yes, and save the zip (lines 214 to 216).",
+      "For bulk, use the bulk device action: up to 25 Windows devices at a time (line 203).",
+      "For apps on iOS or Android: first turn on the diagnostics setting under Tenant administration, Device diagnostics (the third setting), deploy an app protection policy to the user, then Troubleshooting + support, Troubleshoot, pick the user, Summary, App Protection, Checked-in, three dots, Collect diagnostics (lines 163 to 176).",
+      "For general device facts, open the device and use Overview, Properties, Hardware, Discovered apps, Device compliance, Device configuration, Recovery keys and Managed apps (device-details.md lines 20 to 31)."
+    ],
+    "prerequisites": [
+      "Platforms: corporate-owned Windows, Windows Holographic, and Android and iOS/iPadOS through app protection (collect-diagnostics.md lines 25 to 30).",
+      "Role as above. Device online and able to talk to the Intune service during collection; the device must receive the action within a 24 hour window (lines 111 and 364).",
+      "Region diagnostics upload URL not blocked (lines 62 to 111).",
+      "Tenant setting: Device diagnostics must be enabled. It is on by default for corporate-managed Windows 10 1909 and later and Windows 11 (lines 338 to 344).",
+      "App diagnostics for iOS and Android need an Intune app protection policy on the user and the diagnostics setting enabled. Devices need not be MDM enrolled (lines 117 to 119 and 163 to 168)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Automatic diagnostics upload requires the upload URL to be reachable and keeps files 28 days. A device captures at most one automatic set per day, and each device keeps up to 10 collections.",
+        "record": "knowledge/autopilot-diagnostics-upload-url-and-28-day-retention"
+      },
+      {
+        "text": "The device must receive the action within 24 hours. An offline or powered-off device makes the action fail. Devices without an older fix for the diagnostic log CSP can also time out, with KB4601315 or KB4601319 named on the page (collect-diagnostics.md lines 361 to 364)."
+      },
+      {
+        "text": "Diagnostic uploads larger than 50 diagnostics or 4 MB of app diagnostic data cannot be downloaded from the admin center. Contact Intune support for larger uploads (line 189)."
+      },
+      {
+        "text": "App diagnostics data is stored in Microsoft support systems and is not subject to Intune data management policies. Some Microsoft 365 app logs are only available to Microsoft support engineers (lines 117 to 121 and 206)."
+      },
+      {
+        "text": "Collected logs can include user identifiable data such as user or device names. [Advice, not in source] Treat the zip file as sensitive (lines 233 and 206)."
+      },
+      {
+        "text": "Hardware and software inventory refreshes every 7 days from enrollment, so Hardware details can lag. Some details (for example serial number or MEID on Android 12 and newer personal work profile devices) may not display due to platform limits (device-details.md lines 38 and 49 to 65)."
+      },
+      {
+        "text": "For Autopilot registered devices the Enrolled date shows the time of Autopilot registration, not the enrollment time (device-details.md line 95)."
+      }
+    ],
+    "troubleshooting": [
+      "Disable the action for the tenant under Tenant administration, Device diagnostics, or turn off automatic Autopilot capture there separately. Both are on by default (collect-diagnostics.md lines 338 to 357).",
+      "Download from the device's Diagnostics tab for automatic Autopilot captures (lines 223 to 228).",
+      "App protection diagnostics take about 30 minutes to arrive. The user may need to close and reopen the app if a PIN prompt is shown (line 191)."
+    ]
+  },
+  "related": [
+    "knowledge/autopilot-diagnostics-upload-url-and-28-day-retention"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/endpoints.md",
+      "lines": "167-167",
+      "url": "https://learn.microsoft.com/intune/fundamentals/endpoints",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/actions/collect-diagnostics.md",
+      "lines": "10-364",
+      "url": "https://learn.microsoft.com/intune/device-management/actions/collect-diagnostics",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/inventory-and-status/device-details.md",
+      "lines": "14-100",
+      "url": "https://learn.microsoft.com/intune/device-management/inventory-and-status/device-details",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/requirements.md",
+      "lines": "126-130",
+      "url": "https://learn.microsoft.com/autopilot/requirements",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Overview batch 6 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

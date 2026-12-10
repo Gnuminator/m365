@@ -1,0 +1,157 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-bitlocker-policy-key-escrow-and-recovery",
+  "kind": "overview",
+  "title": "BitLocker through Intune: policy, silent encryption, key escrow and recovery",
+  "services": [
+    "intune"
+  ],
+  "claim": "Intune can turn on and configure BitLocker on Windows devices. The page recommends the endpoint security Disk encryption policy (BitLocker profile, and a Personal Data Encryption profile on Windows 11 22H2 or later); the Endpoint protection template in device configuration also has BitLocker settings. Standard encryption can prompt the user. Silent encryption needs Microsoft Entra joined or hybrid joined devices with TPM, UEFI, Secure Boot and WinRE, and no startup PIN or key. Recovery keys are backed up to Microsoft Entra ID, where admins with the right Entra permission can view them in the Intune admin center, and users can often retrieve their own.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; the BitLocker page date in the copy is 11/26/2025, but the encryption report page is dated 10/14/2024 and the disk encryption page 09/23/2024, so those two may lag), not tested in a tenant. The encryption report may list only some profile types (see docsDisagree). Silent encryption can cause data loss when other encryption software is present; the author did not test any of the settings. Not yet known: the licensing and edition details, which the page leaves to the Windows documentation.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict moved): the encryption report page moved (now under device-configuration/endpoint-security, ms.date 2026-09-28) and only its first part was read live. The claims that the report can take up to 24 hours to update and that for Windows it only reports the OS drive are unconfirmed on the live page (not in the clipped text). See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Encryption type for silent BitLocker: the page says the type depends on the hardware and 'can't be customized for silent encryption scenarios' (encrypt-bitlocker-windows.md line 152), but later it lists SystemDrivesEncryptionType as a setting that decides the type and shows a Settings Catalog setting to choose full or used space only (lines 236 to 240 and 280 to 286). The later section reads as the override. Not tested.",
+      "Which policies the encryption report lists: monitor-encryption.md lines 86 to 94 describe the Profiles list as Device configuration profiles of type Endpoint protection with Encrypt devices set to Require, while encrypt-bitlocker-windows.md lines 53 to 58 recommends the endpoint security Disk encryption policy. The report page does not say whether endpoint security profiles also appear there. Not yet known."
+    ],
+    "whatItIs": "Intune policy that enables BitLocker Drive Encryption on Windows devices, sets its options (encryption method, recovery options, TPM startup) and backs up recovery keys to Microsoft Entra ID. Two flavours: standard (users may see prompts and can interact) and silent (no user interaction or admin rights on the device). Personal Data Encryption (PDE) is a separate file-level encryption that sits on top of BitLocker and is released when a user signs in with Windows Hello for Business.",
+    "whenToUse": [
+      "You need to make sure managed Windows devices are encrypted and you want the recovery keys stored centrally.",
+      "You want silent encryption without end-user action (Entra joined or hybrid joined devices).",
+      "Not for: macOS (FileVault, a separate policy), and not for the settings catalog as the only way to enable silent BitLocker: the page says the settings catalog lacks the TPM startup authentication controls needed for reliable silent enablement (line 65)."
+    ],
+    "alternatives": [
+      {
+        "name": "Endpoint protection template (device configuration)",
+        "useWhen": "You already use it. It has BitLocker settings under Windows Encryption but also unrelated categories; the page recommends the endpoint security policy."
+      },
+      {
+        "name": "Settings catalog",
+        "useWhen": "Only for specific settings such as the drive encryption type on OS drives or Personal Data Encryption (lines 280 to 286, 303 to 306)."
+      },
+      {
+        "name": "FileVault (macOS)",
+        "useWhen": "The devices are Macs."
+      }
+    ],
+    "steps": [
+      "Plan recovery before you enable BitLocker, and give the admin an Intune role that includes Remote tasks with Rotate BitLockerKeys (preview) set to Yes. Built-in roles with it: Help Desk Operator and Endpoint Security Administrator.",
+      "Create the policy: Endpoint security, Disk encryption, Create Policy, Platform Windows, Profile BitLocker (or Personal Data Encryption). Configure encryption methods for OS, fixed and removable drives, recovery options and TPM startup authentication, then scope tags and assignments.",
+      "For silent encryption set Require Device Encryption to Enabled and Allow Warning For Other Disk Encryption to Disabled. If standard users use the devices, also set Allow Standard User Encryption to Enabled (it appears after the warning setting is disabled).",
+      "For silent encryption also make sure no TPM startup PIN or key is required: under Operating System Drives set Require additional authentication at startup to Enabled, then set the PIN, key, and key and PIN settings to the Do not allow options and Configure TPM startup to Allow TPM or Require TPM.",
+      "Optionally configure recovery password rotation (Configure Recovery Password Rotation) so keys rotate automatically.",
+      "Check results in Devices, Monitor, Encryption report (also under Configuration, Monitor, Device encryption status).",
+      "To view a key: Devices, All devices, the device, Monitor, Recovery keys, Show Recovery Key. This creates an audit entry."
+    ],
+    "prerequisites": [
+      "Silent encryption device requirements: Windows 10 version 1803 or later (admin sign-in) or 1809 or later (standard user sign-in), or Windows 11; Microsoft Entra joined or hybrid joined; TPM 1.2 or later; native UEFI mode; Secure Boot enabled; WinRE configured and available. Windows 10 reached end of support on October 14, 2025; it is an allowed version in Intune, but functionality is not guaranteed.",
+      "Windows editions and licensing for BitLocker management: see the Windows documentation (not read here).",
+      "To view recovery keys: the Entra permission microsoft.directory/bitlockerKeys/key/read, held by Cloud Device Administrator, Helpdesk Administrator and Global Administrator.",
+      "PDE: Windows 11 22H2 or later and Windows Hello for Business sign-in."
+    ],
+    "pitfalls": [
+      {
+        "text": "Silent BitLocker with Allow Warning For Other Disk Encryption disabled proceeds even when other encryption software is installed, which the page says can cause data loss, system instability and boot failures. Identify and remove other encryption, pilot first and keep a rollback plan (lines 156 to 207).",
+        "record": "knowledge/intune-silent-bitlocker-ignores-other-disk-encryption-and-can-cause-data-loss"
+      },
+      {
+        "text": "Silent BitLocker will not work if a policy requires a startup PIN or key. The Microsoft Defender security baseline can enable TPM startup PIN and key by default, so check baselines for conflicts (lines 209 to 232 and 422 to 438).",
+        "record": "knowledge/intune-silent-bitlocker-needs-no-tpm-pin-or-key-and-baselines-can-break-it"
+      },
+      {
+        "text": "With silent encryption and no explicit setting, modern standby devices get used space only encryption and other devices get full disk encryption. The Settings Catalog setting Enforce drive encryption type on operating system drives can set it (lines 234 to 288).",
+        "record": "knowledge/intune-silent-bitlocker-encryption-type-follows-modern-standby-or-set-in-catalog"
+      },
+      {
+        "text": "Intune only shows a recovery key if the admin has the Entra permission, and Entra ID keeps at most 200 BitLocker recovery keys per device; at the limit silent encryption fails because the key backup fails. Deleting the Intune object of an Entra joined BitLocker device removes the OS volume key protectors and leaves BitLocker suspended (lines 318 to 353).",
+        "record": "knowledge/intune-bitlocker-key-view-needs-entra-permission-200-key-limit-breaks-silent"
+      },
+      {
+        "text": "Users can get their own recovery key (Company Portal, My Account or Entra). The tenant-wide Entra device setting that restricts non-admin users defaults to No, which allows all users to recover keys. Conditional Access can require a compliant device to read keys (lines 392 to 418).",
+        "record": "knowledge/intune-bitlocker-self-service-recovery-default-allows-users-ca-can-gate-it"
+      },
+      {
+        "text": "From June 19, 2023 the BitLocker endpoint security profile uses the settings catalog format. You cannot create new versions of the old profile, but existing ones keep working. Settings are documented in the BitLocker CSP, not on a dedicated Intune page (disk-encryption.md lines 41 to 47). History, not a current limitation.",
+        "record": "knowledge/intune-bitlocker-profile-moved-to-settings-catalog-format-june-2023"
+      },
+      {
+        "text": "The encryption report can take up to 24 hours to show an encryption status or a change (monitor-encryption.md line 80). For Windows it only reports the OS drive, not fixed drives (line 84). Both statements are from the earlier docs copy and unconfirmed on the live page (2026-12-09; the page moved and only its first part was read)."
+      },
+      {
+        "text": "[Advice, not in source] Test silent BitLocker on a pilot group with a representative set of hardware and existing security baselines before broad assignment."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-silent-bitlocker-ignores-other-disk-encryption-and-can-cause-data-loss",
+    "knowledge/intune-silent-bitlocker-needs-no-tpm-pin-or-key-and-baselines-can-break-it",
+    "knowledge/intune-silent-bitlocker-encryption-type-follows-modern-standby-or-set-in-catalog",
+    "knowledge/intune-bitlocker-key-view-needs-entra-permission-200-key-limit-breaks-silent",
+    "knowledge/intune-bitlocker-self-service-recovery-default-allows-users-ca-can-gate-it",
+    "knowledge/intune-bitlocker-profile-moved-to-settings-catalog-format-june-2023"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/endpoint-security/encrypt-bitlocker-windows.md",
+      "lines": "9-130",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/encrypt-bitlocker-windows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/endpoint-security/encrypt-bitlocker-windows.md",
+      "lines": "130-306",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/encrypt-bitlocker-windows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/endpoint-security/encrypt-bitlocker-windows.md",
+      "lines": "308-446",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/encrypt-bitlocker-windows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/endpoint-security/disk-encryption.md",
+      "lines": "10-56",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/disk-encryption",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/monitor-encryption.md",
+      "lines": "13-100",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/monitor-encryption",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/includes/windows-10-support.md",
+      "lines": "6-6",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/encrypt-bitlocker-windows",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune overview batch 5 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

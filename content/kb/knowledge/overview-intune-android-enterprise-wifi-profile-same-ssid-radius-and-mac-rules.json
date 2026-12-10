@@ -1,0 +1,97 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-android-enterprise-wifi-profile-same-ssid-radius-and-mac-rules",
+  "kind": "overview",
+  "title": "Android Enterprise Wi-Fi profiles: one SSID per device, certificate change rule, Radius server name limits, WEP and MAC randomization",
+  "services": [
+    "intune"
+  ],
+  "claim": "Detail facts for Wi-Fi profiles on Android Enterprise in Intune. On the corporate-owned tab (fully managed, dedicated, corporate-owned work profile) you cannot target two Wi-Fi profiles with the same SSID to the same device, so new profiles need a different SSID. On that tab, before you change the trusted root certificate of a Wi-Fi profile the device must have another internet connection, because Intune does not yet support several trusted roots in one profile. The personally owned tab says \"one or more\" root certificates. Basic profiles support Open, WEP and WPA pre-shared key (WEP is deprecated by Google from Android 12). Enterprise profiles support EAP-TLS, EAP-TTLS and PEAP. A Radius server name may be needed on Android 11 and newer, and on Android 14 and newer the total length of all Radius server names must not exceed 256 characters or include special characters. MAC address randomization (Android 13 and later) has three options. The personally owned work profile has fewer settings than the corporate-owned profile types.",
+  "caveat": "Based on the frozen memdocs copy (pin memdocs-4b5429df, page ms.date 06/17/2025, read 2026-12-09), not tested in a tenant, not read live. Not yet known: whether Intune now supports several trusted root certificates in a Wi-Fi profile (the page says no ETA).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "memdocs fork commit 4b5429d (pin memdocs-4b5429df, frozen copy read 2026-12-09)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. The frozen page was not compared with the live Learn page. Not yet known: whether the multiple trusted root note changed."
+      }
+    },
+    "docsDisagree": [
+      "The one SSID per device rule and the note that Intune does not yet support several trusted root certificates in one profile (lines 53-54) sit on the corporate-owned tab only (fully managed, dedicated, corporate-owned work profile). The personally owned work profile tab says \"one or more\" root certificates (lines 290 and 300) for EAP-TLS, EAP-TTLS and PEAP server validation. The page does not say whether the corporate-owned limit also applies to personally owned work profiles. Not yet known."
+    ],
+    "whatItIs": "The settings list for Wi-Fi template profiles on Android (ref-wifi-settings-android-enterprise.md). It applies to Android Enterprise corporate-owned work profile (COPE), fully managed (COBO), dedicated (COSU), personally owned work profile (BYOD) and AOSP (lines 15-21). Create it as Platform Android Enterprise or Android (AOSP) and Profile type Templates (lines 27-30). The page has separate tabs for corporate-owned (fully managed, dedicated and corporate-owned work profile, line 38-44), personally owned work profile (line 245) and AOSP (a third tab, not read in detail here).",
+    "whenToUse": [
+      "Two Wi-Fi profiles with the same SSID are assigned to one Android Enterprise device and one does not apply: this is documented as not allowed on the corporate-owned tab (ref-wifi-settings-android-enterprise.md line 53). The personally owned tab does not repeat this rule.",
+      "You must replace the trusted root certificate in a live corporate-owned Wi-Fi profile: first make sure the device has another internet connection (line 54, corporate-owned tab only).",
+      "Devices on Android 11 or later fail to join an EAP network: check that the Radius server name is set (line 133)."
+    ],
+    "alternatives": [
+      {
+        "name": "Settings catalog Wi-Fi",
+        "useWhen": "Not documented on this page. Not yet known whether a settings catalog Wi-Fi profile has the same SSID limit."
+      }
+    ],
+    "steps": [
+      "Corporate-owned Basic: set Wi-Fi type Basic, Network name (what users see), SSID (the real network name), Connect automatically, Hidden network, Security type (Open, WEP-Pre-shared key, WPA-Pre-shared key), Proxy (None, Manual with server address, port and exclusion list, or Automatic with a PAC URL), and MAC address randomization (lines 46-105).",
+      "MAC address randomization (Android 13 and later): Use device default leaves the setting to the device and its user; Use randomized MAC enables it and resets to this value on the next sync if the user changes it; Use device MAC forces the real Wi-Fi MAC and should be used only where needed, such as for network access control (lines 93-105).",
+      "Corporate-owned Enterprise: choose an EAP type (lines 121-146 and 150-178). For EAP-TLS you also enter the Radius server name, a root certificate for server validation (not needed if your authentication server uses a public certificate, line 137) and an authentication method of Derived credential or Certificates (SCEP or PKCS client certificate profile) (lines 123-146). EAP-TTLS and PEAP also offer Username and Password with an inner method; EAP-TTLS lists PAP, MS-CHAP and MS-CHAP v2 (lines 150-178).",
+      "Radius server name: you can enter only a shared DNS suffix such as contoso.com when several servers share it. Entering it lets devices skip the dynamic trust dialog (lines 127-131). On Android 11 and newer new profiles might require it (line 133). On Android 14 and newer Google does not allow the total length of all Radius server names to exceed 256 characters or include special characters (line 135).",
+      "Personally owned work profile: the Basic profile has SSID, Hidden network, security type (Open, WEP, WPA) and a proxy of None or Automatic only; it has no Network name, Connect automatically or manual proxy fields (lines 251-275). Its Enterprise profile offers EAP-TLS (certificate server names, root certificate, client certificate), EAP-TTLS and PEAP, and with any EAP type and certificates the UPN must be in the Subject Alternative Name of user and device certificates or the profile deployment fails (lines 276-333). The inner method for PEAP is None or MS-CHAP v2 on this tab (lines 324-327)."
+    ],
+    "prerequisites": [
+      "For EAP-TLS and certificate authentication, the trusted root certificate profile and the SCEP or PKCS client certificate profile must be deployed to the device (ref-wifi-settings-android-enterprise.md lines 137 and 146).",
+      "A derived credential issuer must be configured to use Derived credential (line 145)."
+    ],
+    "pitfalls": [
+      {
+        "text": "WEP pre-shared keys: Google deprecated support for them from Android 12. WEP might still work but is not recommended and is considered obsolete; use WPA pre-shared key instead (lines 66-67)."
+      },
+      {
+        "text": "Changing the trusted root certificate in a corporate-owned Wi-Fi profile: the device must be on another internet connection while the updated profile is assigned. Intune is expected to support several trusted roots later, no ETA (line 54)."
+      },
+      {
+        "text": "Connect automatically does not override another preferred Wi-Fi connection. If a device does not connect automatically, disconnect it from the existing connection (line 58)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-intune-wi-fi-profiles-certificates-and-preshared-keys"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/ref-wifi-settings-android-enterprise.md",
+      "lines": "11-146",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-wifi-settings-android-enterprise",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/ref-wifi-settings-android-enterprise.md",
+      "lines": "150-178",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-wifi-settings-android-enterprise",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/ref-wifi-settings-android-enterprise.md",
+      "lines": "245-341",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-wifi-settings-android-enterprise",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Depth pass MD-102 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

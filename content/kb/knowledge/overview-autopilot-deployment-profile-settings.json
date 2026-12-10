@@ -1,0 +1,141 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-autopilot-deployment-profile-settings",
+  "kind": "overview",
+  "title": "Autopilot deployment profile: what each setting does (join type, user account type and more)",
+  "services": [
+    "autopilot",
+    "intune"
+  ],
+  "claim": "A Windows Autopilot deployment profile decides how a registered PC is set up at first start. The key choices are the deployment mode (user-driven or self-deploying), how the device joins (Microsoft Entra joined or Microsoft Entra hybrid joined), what the user sees (licence terms, privacy settings, change account options), what rights the joining user gets (Administrator or Standard), whether pre-provisioning is allowed, and an optional device name template. You can have up to 350 profiles per tenant.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. The profile page in the portal may have changed after Sep 2026. Option labels are quoted from the docs; where the page text is cut we say so. When several profiles are assigned, a linked gotcha record says the oldest created profile wins (not checked against a source line here).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-08 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 25 frozen sentences differed, 2 with no close live match; the ones read were wording changes, no changed claim found. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read."
+    ],
+    "whatItIs": "A deployment profile is a set of out-of-box experience (OOBE) choices that Intune sends to devices registered with the Autopilot service. It is assigned to Entra security groups.",
+    "whenToUse": [
+      "User-driven: the device belongs to the person who signs in. User credentials are required, and user-based compliance policies can apply.",
+      "Self-deploying: no user is tied to the device and no user credentials are needed (kiosk-like or shared devices). Only compliance policies that target the device apply.",
+      "Join to Entra as 'Microsoft Entra joined' for cloud-only; 'Microsoft Entra hybrid joined' only when you must join your on-premises Active Directory too (the docs steps for hybrid are in a separate article).",
+      "[Advice, not in source] User account type 'Standard' unless the joining user must be a local administrator. The docs (profiles.md line 83) say the joining user can be added to the local Admin group, but is not made the default administrator. A sentence comparison with the live page on 2026-12-09 (normalised sentence pairs, not verbatim page text, so no live capture is cited) found a sentence that reads 'selecting administrator automatically adds the user joining the device to the local administrators group' and found no match for the 'not made the default administrator' sentence. Unconfirmed: Not yet known if that sentence was reworded, moved or removed.",
+      "Hide change account options: hides the change-account links on the company sign-in and domain error pages and needs company branding configured in Entra (profiles.md line 81). It removes a path; the docs do not say it enforces which accounts can sign in."
+    ],
+    "alternatives": [
+      {
+        "name": "Autopilot device preparation",
+        "useWhen": "Windows 11 only, Entra join only, simpler setup; see the separate overview record."
+      }
+    ],
+    "steps": [
+      "In the Intune admin center go to Devices, Windows, Enrollment, then Deployment Profiles under Windows Autopilot, and choose Create Profile, Windows PC.",
+      "Basics: name it. Optionally set 'Convert all targeted devices to Autopilot' to Yes so corporate devices in the assigned groups are registered automatically (allow 48 hours).",
+      "OOBE page: pick the deployment mode, set 'Join to Microsoft Entra ID as', then the user-facing options: Microsoft Software License Terms, Privacy settings, Hide change account options, User account type, Allow pre-provisioned deployment, Language (Region), Automatically configure keyboard, Apply device name template.",
+      "Assignments: select groups to include and, if needed, groups to exclude. Do not use exclusions together with All Devices.",
+      "Review and create. Then wait for the device's Profile Status to move from Unassigned to Assigning to Assigned before deploying."
+    ],
+    "prerequisites": [
+      "The device is registered in Autopilot (hardware hash uploaded or registered by a partner).",
+      "Windows automatic enrollment is on and Entra ID P1 or P2 is licensed (not in the cited ranges; from device-enrollment/windows/guide.md line 171, see the enrollment overview record).",
+      "Device name template needs the Entra join type."
+    ],
+    "pitfalls": [
+      {
+        "text": "Hiding Privacy settings turns location services off by default, so enable location with an Intune policy if you need it.",
+        "record": "knowledge/autopilot-hiding-privacy-settings-disables-location"
+      },
+      {
+        "text": "Name template limits: 15 characters, letters, numbers and hyphens, not all numbers.",
+        "record": "knowledge/autopilot-device-name-template-rules"
+      },
+      {
+        "text": "Excluding groups while the assignment is All Devices is not supported and can break assignment.",
+        "record": "knowledge/autopilot-all-devices-assignment-cannot-use-exclusions"
+      },
+      {
+        "text": "'Convert all targeted devices to Autopilot' registers devices but does not turn hybrid devices into Entra joined ones.",
+        "record": "knowledge/autopilot-convert-all-targeted-devices-registers-and-sticks"
+      },
+      {
+        "text": "The oldest created profile wins when several apply.",
+        "record": "knowledge/autopilot-profile-priority-oldest-created-wins"
+      },
+      {
+        "text": "Setting 'Allow pre-provisioned deployment' to No still lets the Windows key x5 start pre-provisioning, which then fails with error 0x80180005.",
+        "record": "knowledge/autopilot-pre-provisioning-off-still-fails-with-0x80180005"
+      },
+      {
+        "text": "Profile limit is 350 per tenant.",
+        "record": "knowledge/autopilot-profiles-limit-350-per-tenant"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/autopilot-hiding-privacy-settings-disables-location",
+    "knowledge/autopilot-device-name-template-rules",
+    "knowledge/autopilot-all-devices-assignment-cannot-use-exclusions",
+    "knowledge/autopilot-convert-all-targeted-devices-registers-and-sticks",
+    "knowledge/autopilot-profile-priority-oldest-created-wins",
+    "knowledge/autopilot-pre-provisioning-off-still-fails-with-0x80180005",
+    "knowledge/autopilot-profiles-limit-350-per-tenant",
+    "knowledge/autopilot-self-deploying-profile-only-device-compliance-applies"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/profiles.md",
+      "lines": "29-57",
+      "url": "https://learn.microsoft.com/autopilot/profiles",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/profiles.md",
+      "lines": "65-113",
+      "url": "https://learn.microsoft.com/autopilot/profiles",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/profiles.md",
+      "lines": "121-140",
+      "url": "https://learn.microsoft.com/autopilot/profiles",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/user-driven.md",
+      "lines": "128-128",
+      "url": "https://learn.microsoft.com/autopilot/user-driven",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/windows/guide.md",
+      "lines": "171-171",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/windows/guide",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Trial overview records thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}
