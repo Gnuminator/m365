@@ -1,0 +1,136 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-autopilot-device-name-length-device-association-and-csv-rules",
+  "kind": "overview",
+  "title": "Autopilot detail facts: device name length in profiles vs device preparation, what device association unlocks, and the hardware hash CSV rules",
+  "services": [
+    "intune"
+  ],
+  "claim": "Three detail facts that are easy to mix up. (1) Device name template: in a classic Autopilot deployment profile the name must be 15 characters or fewer, needs Microsoft Entra join, and allows letters, numbers and hyphens but not all numbers; in an Autopilot device preparation policy the name can be up to 63 characters. (2) In device preparation, the OOBE settings (language and region, keyboard, hide license terms, hide privacy settings, hide change account options, and the device name template) only take effect on devices that are associated with the tenant through device association; they do nothing on devices onboarded only with corporate identifiers. (3) A manual hardware hash CSV upload can hold up to 500 devices; serial number and hardware hash are required, Windows product ID is required only for partners and optional for admins uploading directly into Intune, and group tag and assigned user are optional; extra columns, quotation marks and Unicode are not allowed, and headers are case-sensitive.",
+  "caveat": "Based on the frozen memdocs copy (pin memdocs-4b5429df, read 2026-12-09; pages dated 04/11/2025, 03/27/2025 and 08/25/2026), not tested in a tenant, not read live. Device association is a recent feature (pages dated 08/25/2026) and may have moved since. Not yet known: whether the live pages still give the same name limits.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "memdocs fork commit 4b5429d (pin memdocs-4b5429df, frozen copy read 2026-12-09)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-10 on the owner's PC (sentence comparison, not a full read of the pages): live ms.date profiles 2026-10-21 (frozen 2025-03-27), device-association overview 2026-12-02 (frozen 2026-08-25), entra-join-autopilot-policy 2026-12-07 (frozen 2026-08-25), windows-autopilot-hybrid 2026-10-20 (frozen 2025-05-29), add-devices 2026-10-20 (frozen 2025-04-11). The sentences read are wording changes only: the 500 device limit per CSV, the ANSI text rule, use a plain text editor not Excel, and the valid UPN warning all have matching live sentences. 5 frozen sentences had no close live match and were not read in plain text. The 15 and 63 character limits sit in the device association pages, which showed changed dates but no differing sentence, so they are not shown to have changed; the live text was not read verbatim. Not yet known: whether the 5 unmatched sentences matter for this record."
+      }
+    },
+    "docsDisagree": [
+      "The two name limits (15 and 63) are for two different features, not a conflict.",
+      "%RAND:x%. profiles.md line 99 says it adds a random string of numbers where x is the number of digits. entra-join-autopilot-policy.md line 125 calls %RAND:4% four random characters, and device-association/overview.md line 63 calls it a random numeric string where x is the number of digits. Whether the characters can be letters is not settled by the pages. Not yet known."
+    ],
+    "whatItIs": "Lookup facts for Windows Autopilot. Classic Autopilot deployment profile, Apply device name template (requires Microsoft Entra join type): names must be 15 characters or fewer, can have letters, numbers and hyphens, cannot be all numbers, and can use the %SERIAL% and %RAND:x% macros (profiles.md line 99). Autopilot device preparation policy: Apply device name template names the device during enrollment; names can be up to 63 characters, with letters, numbers and hyphens, not only numbers, and %SERIAL% or %RAND:x% (device-association/overview.md line 63; tutorial entra-join-autopilot-policy.md line 125, which gives %RAND:4% as four random characters). Device association binds a Windows device to your tenant before MDM enrollment by writing a tenant affinity marker into the device's UEFI firmware (device-association/overview.md line 12).",
+    "whenToUse": [
+      "You are asked how long an Autopilot device name can be: 15 characters in a deployment profile, 63 in device preparation (profiles.md line 99; device-association/overview.md line 63).",
+      "A device preparation policy sets a name template, language or hide-privacy options but nothing happens on some devices: they are probably not associated. These settings are only available to associated devices and have no effect on devices that are not associated, such as devices onboarded with corporate identifiers only (tutorial/user-driven/entra-join-autopilot-policy.md line 109). The Apps and Scripts settings are not limited this way (same line).",
+      "You prepare a bulk CSV of hardware hashes for Intune: follow the CSV requirements below (add-devices.md lines 249-282)."
+    ],
+    "steps": [
+      "Classic profile: in the deployment profile, choose Apply device name template Yes (Entra join type only) and enter a name of at most 15 characters, using %SERIAL% or %RAND:x% where x is the number of digits (profiles.md line 99).",
+      "Device preparation: in the user-driven policy, under OOBE settings, set Apply device name template, up to 63 characters, with %SERIAL% or %RAND:x% (entra-join-autopilot-policy.md line 125). Make sure the device is associated first (line 109).",
+      "Device association flow: create the policy, export device information during OOBE, pre-associate the device in Intune by uploading the CSV and optionally assign a policy, let association happen when the device connects to a network in OOBE (or have a technician trigger it), then enroll (device-association/overview.md lines 34-41).",
+      "Hardware hash CSV: one file can hold up to 500 rows (add-devices.md lines 26 and 268). Header line: Device Serial Number,Windows Product ID,Hardware Hash,Group Tag,Assigned User (lines 270-273). Required: serial number and hardware hash. Windows product ID is required for partners uploading into Intune and optional for admins uploading directly. Group tag and assigned user are optional (table at lines 253-259).",
+      "File rules: no extra columns, no quotation marks, ANSI text only (not Unicode), headers are case-sensitive, and edit it in a plain-text editor such as Notepad, not Excel (lines 277-284)."
+    ],
+    "prerequisites": [
+      "Device name template in a deployment profile needs the Microsoft Entra join type (profiles.md line 99). For hybrid devices only a prefix can be provided, in the domain join profile (profiles.md line 99). The naming capability for Autopilot with Microsoft Entra hybrid join does not support variables such as %SERIAL%; it only supports prefixes for the computer name (windows-autopilot-hybrid.md lines 318-320).",
+      "OOBE settings in device preparation need device association (entra-join-autopilot-policy.md line 109)."
+    ],
+    "pitfalls": [
+      {
+        "text": "A name longer than 15 characters is fine for device preparation but not for a deployment profile. Do not apply the 15 character rule to device preparation, or the 63 character rule to profiles (profiles.md line 99; device-association/overview.md line 63)."
+      },
+      {
+        "text": "Assigned User in the CSV: Microsoft only checks that the domain name is valid, not the whole UPN. An invalid UPN can leave the device inaccessible until the assignment is removed (add-devices.md lines 286-288).",
+        "record": "knowledge/overview-autopilot-device-registration-hardware-hash-and-group-tags"
+      },
+      {
+        "text": "Saving the CSV with Excel does not produce a file Intune can import (add-devices.md lines 282-284)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-autopilot-device-registration-hardware-hash-and-group-tags",
+    "knowledge/overview-autopilot-deployment-profile-settings"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/profiles.md",
+      "lines": "99-99",
+      "url": "https://learn.microsoft.com/autopilot/profiles",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/device-preparation/device-association/overview.md",
+      "lines": "12-12",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/device-association/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/device-preparation/device-association/overview.md",
+      "lines": "34-41",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/device-association/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/device-preparation/device-association/overview.md",
+      "lines": "63-63",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/device-association/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/device-preparation/tutorial/user-driven/entra-join-autopilot-policy.md",
+      "lines": "109-111",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/tutorial/user-driven/entra-join-autopilot-policy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/device-preparation/tutorial/user-driven/entra-join-autopilot-policy.md",
+      "lines": "125-125",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/tutorial/user-driven/entra-join-autopilot-policy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/windows-autopilot-hybrid.md",
+      "lines": "318-320",
+      "url": "https://learn.microsoft.com/autopilot/windows-autopilot-hybrid",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/add-devices.md",
+      "lines": "26-26",
+      "url": "https://learn.microsoft.com/autopilot/add-devices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/add-devices.md",
+      "lines": "249-288",
+      "url": "https://learn.microsoft.com/autopilot/add-devices",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Depth pass MD-102 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

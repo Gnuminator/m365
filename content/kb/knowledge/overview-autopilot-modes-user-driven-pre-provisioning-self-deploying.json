@@ -1,0 +1,153 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-autopilot-modes-user-driven-pre-provisioning-self-deploying",
+  "kind": "overview",
+  "title": "Windows Autopilot modes: user-driven, pre-provisioning and self-deploying",
+  "services": [
+    "intune"
+  ],
+  "claim": "Windows Autopilot has three deployment modes. User-driven: the user unboxes the device, connects to a network and signs in with the work account, and the device joins Microsoft Entra ID (or, for hybrid, Active Directory), enrols in Intune and configures itself. Pre-provisioning: IT, a partner or the OEM does the time-consuming part first (technician flow, ending in Reseal), and the user only finishes the user flow. Self-deploying: no user sign-in is needed to provision; the device joins Entra ID and enrols using TPM 2.0 attestation, so it fits kiosks, digital signage and shared devices. Self-deploying is Entra join only, and both self-deploying and pre-provisioning need physical devices with TPM 2.0.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; the user-driven page is dated 06/13/2025, pre-provisioning 04/09/2025, self-deploying 09/13/2024), not tested in a tenant. This record covers the three classic profile modes. Autopilot device preparation (the newer method) is a separate record. Hybrid join is covered here only at overview level; Microsoft says deploying new devices as hybrid joined is not recommended, including through Autopilot. Not yet known: the current wording on the live pages.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 68 of 103 frozen sentences with no close live match, not read in plain text and not confirmed (they may be rewording or moved text); treat the record as unconfirmed against the live page until that is read. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read."
+    ],
+    "whatItIs": "A mode is chosen when you create the Autopilot deployment profile in Intune. The mode decides who does what at the device: the end user (user-driven), a technician first and then the end user (pre-provisioning), or nobody (self-deploying). In every mode the device downloads its Autopilot profile after it connects to a network, and the enrollment status page (ESP) can hold the device until policies and apps are applied.",
+    "whenToUse": [
+      "User-driven: new or reused devices go straight to the end user, who signs in with a work account (user-driven.md lines 16 to 29).",
+      "Pre-provisioning: you want the long app and policy install done before the device reaches the user, by IT, a partner or the OEM, so the user waits less (pre-provision.md lines 19 to 21).",
+      "Self-deploying: kiosks, digital signage or shared devices with no assigned user, where Entra join is enough (self-deploying.md lines 24 to 40).",
+      "Not for: virtual machines with self-deploying or pre-provisioning (they need a physical TPM 2.0; see pitfalls), or hybrid joined devices with self-deploying (not supported)."
+    ],
+    "alternatives": [
+      {
+        "name": "Windows Autopilot device preparation",
+        "useWhen": "You want the newer method, or you need both Win32 and LOB apps on the same device. The pre-provisioning page itself points to device preparation for that case (pre-provision.md line 80). See the Autopilot vs device preparation record."
+      },
+      {
+        "name": "Provisioning package or automatic enrolment",
+        "useWhen": "You do not use the Autopilot service for the device. See the Windows enrolment record."
+      }
+    ],
+    "steps": [
+      "Register the device with Autopilot: an OEM or partner does it at purchase, or you register it by hand (user-driven.md lines 92 to 96; pre-provision.md line 50).",
+      "Create a deployment profile and pick the mode. In Intune the mode is chosen explicitly when you create the profile. In Partner Center user-driven is the default, and a self-deploying profile cannot be created there, only in Intune. Microsoft Store for Business also defaulted to user-driven, but it is deprecated and profile assignment there is being retired, so treat that as history (user-driven.md lines 84 to 86; self-deploying.md line 78; manual-registration.md lines 47, 51 and 66).",
+      "Create a Microsoft Entra device group, assign the profile to it, and make sure the profile is assigned to the device before you deploy it. With a dynamic group the assignment can be automatic; with a static group add the device by hand (user-driven.md lines 88 to 104; self-deploying.md line 80).",
+      "User-driven flow: unbox, power on, pick language and keyboard, connect to a network, sign in with the work account. The device then joins, enrols, shows the ESP if configured, and signs the user in (user-driven.md lines 18 to 29 and 49 to 67).",
+      "Pre-provisioning technician flow: at the first OOBE screen do not select Next, press the Windows key five times, select Windows Autopilot provisioning, check the profile, organisation and QR code shown, select Provision, and when it succeeds select Reseal to shut the device down for shipping (pre-provision.md lines 104 to 121). Then the user flow is the normal user-driven sign-in (lines 147 to 165).",
+      "Self-deploying flow: boot the device and connect it to Wi-Fi if there is no Ethernet; it joins Entra ID, enrols, shows the ESP, and then stays at the sign-in screen or signs in a local account (kiosk or signage) (self-deploying.md lines 82 to 113).",
+      "If anything fails, the pages point to the Autopilot troubleshooting FAQ and known issues (user-driven.md line 69; self-deploying.md lines 70 and 119)."
+    ],
+    "prerequisites": [
+      "Intune (or another MDM), an Autopilot-registered device, and a deployment profile assigned to it (see steps).",
+      "Users doing user-driven Entra join must be allowed to join devices to Microsoft Entra ID (user-driven.md line 80).",
+      "Pre-provisioning: a supported Windows version, Windows Pro, Enterprise or Education, an Intune subscription, a physical device with TPM 2.0 and attestation (virtual machines are not supported), network connectivity, and an ESP profile targeted to the device (pre-provision.md lines 35 to 40).",
+      "Self-deploying: TPM 2.0 with device attestation; devices without TPM 2.0 cannot use the mode. The TPM attestation also needs access to HTTPS URLs that differ per TPM provider (self-deploying.md line 64).",
+      "Hybrid user-driven only: a Domain Join profile, the Intune Connector for Active Directory, and a network path to a domain controller (user-driven.md lines 126 to 152).",
+      "[Advice, not in source] For a branded sign-in screen, configure Entra company branding first; the self-deploying page says the logo and organisation name need it (self-deploying.md line 72)."
+    ],
+    "pitfalls": [
+      {
+        "text": "After a self-deploying or pre-provisioning deployment the device cannot automatically re-enrol through Autopilot. Delete the device record in the Intune admin center (Devices, All devices, Delete) first (pre-provision.md line 31; self-deploying.md line 62).",
+        "record": "knowledge/autopilot-no-automatic-reenroll-after-self-deploying-or-pre-provisioning"
+      },
+      {
+        "text": "Self-deploying and pre-provisioning fail on virtual machines and on devices without TPM 2.0. Self-deploying then ends with a 0x800705B4 timeout, and this includes Hyper-V virtual TPMs (self-deploying.md lines 64 to 68).",
+        "record": "knowledge/autopilot-self-deploying-needs-physical-tpm-2-fails-in-vms"
+      },
+      {
+        "text": "Self-deploying mode does not set a primary user in Intune. Features that rely on a primary user, such as user self-service BitLocker key retrieval and Company Portal installs assigned to users, do not work until you set one by hand (self-deploying.md lines 54 to 56).",
+        "record": "knowledge/autopilot-self-deploying-sets-no-primary-user"
+      },
+      {
+        "text": "Do not target both Win32 and LOB apps to the same pre-provisioned device; the page suggests Autopilot device preparation if you need both (pre-provision.md lines 73 to 80).",
+        "record": "knowledge/autopilot-pre-provisioning-do-not-mix-win32-and-lob-apps"
+      },
+      {
+        "text": "If the ESP is off, the Reseal button can appear before apps and configuration finish, because the success screen only confirms enrolment (pre-provision.md line 125).",
+        "record": "knowledge/autopilot-pre-provisioning-reseal-can-appear-before-apps-finish"
+      },
+      {
+        "text": "Wait at least 90 minutes between the technician flow and the user flow, and run the user flow within six months of the technician flow. Compliance in Entra is reset during the user flow, so a device can look compliant after the technician flow and noncompliant when the user flow starts (pre-provision.md lines 139 to 145).",
+        "record": "knowledge/autopilot-pre-provisioning-user-flow-wait-90-minutes-and-six-month-limit"
+      },
+      {
+        "text": "With Active Directory Federation Services (ADFS) in user-driven mode, a user other than the assigned one can sign in on the device (user-driven.md lines 33 to 35)."
+      },
+      {
+        "text": "Deploying new devices as Microsoft Entra hybrid joined is not recommended by Microsoft, including through Autopilot, and the Configuration Manager client cannot be deployed while provisioning in user-driven hybrid mode (user-driven.md lines 112 to 122).",
+        "record": "knowledge/autopilot-hybrid-join-not-recommended-needs-internal-network"
+      },
+      {
+        "text": "Exchange ActiveSync policies deployed with self-deploying mode for kiosks make autologon fail (self-deploying.md line 117).",
+        "record": "knowledge/autopilot-self-deploying-kiosk-eas-policy-breaks-autologon"
+      },
+      {
+        "text": "If the Microsoft Account Sign-In Assistant (wlidsvc) is disabled during the technician flow, the Entra sign-in may not show and users are asked to create a local account (pre-provision.md line 169).",
+        "record": "knowledge/autopilot-pre-provisioning-wlidsvc-disabled-hides-entra-sign-in"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/autopilot-no-automatic-reenroll-after-self-deploying-or-pre-provisioning",
+    "knowledge/autopilot-self-deploying-needs-physical-tpm-2-fails-in-vms",
+    "knowledge/autopilot-self-deploying-sets-no-primary-user",
+    "knowledge/autopilot-pre-provisioning-do-not-mix-win32-and-lob-apps",
+    "knowledge/autopilot-pre-provisioning-reseal-can-appear-before-apps-finish",
+    "knowledge/autopilot-pre-provisioning-user-flow-wait-90-minutes-and-six-month-limit",
+    "knowledge/autopilot-hybrid-join-not-recommended-needs-internal-network",
+    "knowledge/autopilot-self-deploying-kiosk-eas-policy-breaks-autologon",
+    "knowledge/autopilot-pre-provisioning-wlidsvc-disabled-hides-entra-sign-in"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/user-driven.md",
+      "lines": "16-152",
+      "url": "https://learn.microsoft.com/autopilot/user-driven",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/pre-provision.md",
+      "lines": "15-169",
+      "url": "https://learn.microsoft.com/autopilot/pre-provision",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/manual-registration.md",
+      "lines": "47-66",
+      "url": "https://learn.microsoft.com/autopilot/manual-registration",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/self-deploying.md",
+      "lines": "24-119",
+      "url": "https://learn.microsoft.com/autopilot/self-deploying",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Overview batch 4 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

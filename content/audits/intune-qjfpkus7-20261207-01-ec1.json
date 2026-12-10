@@ -1,0 +1,192 @@
+{
+  "schema": "audit/1",
+  "type": "audit",
+  "id": "intune-qjfpkus7-20261207-01-ec1",
+  "batch": "Converted offline intune audit ledger entries, auditor 01suuelnpmfl, dated 2026-12-07, part 1. Only current ok entries (record hash matches). Source files are listed in converter-manifest.json.",
+  "auditor": {
+    "kind": "agent",
+    "ref": "second auditor session cse_01SuueLNPmfLfp6vQjFpKUs7"
+  },
+  "date": "2026-12-07",
+  "commit": "4b5429df8b47046c6b251e572ee61199fb5d4a5d",
+  "sampleRule": "Every record in this file was audited one by one in the offline drafting process (procedure section 4). Entries were converted from the offline ledger, reasoning kept as written.",
+  "batchSize": 25,
+  "records": [
+    {
+      "record": "knowledge/autopilot-delete-device-needs-intune-entra-and-autopilot-records",
+      "judgment": "ok",
+      "reasoning": "Source: add-devices.md 342-362: devices not enrolled in Intune can be deleted from the Windows Autopilot devices list (deletion takes a few minutes), complete removal needs the Intune, Entra ID and Autopilot records all deleted in a particular order that links to the deregister section, and the note at 344 says device names can be configured for all devices but are ignored for hybrid deployments where the name comes from the domain join profile.\nStatus words re-read: aren't enrolled in Intune, all be deleted, particular order, ignored in hybrid, all match.\nCaveat check: 3 limitation signals read in the section (only not-enrolled devices deletable here, three records, hybrid name ignored), all kept.\nNot yet known items preserved: yes, the deletion order is labelled as not on this page.",
+      "recordSha256": "15892cacf51ae78e3ae163f501785c012d1dd2e7ca37817386a1df6273dc7671",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/autopilot-device-prep-rbac-minimum-permissions",
+      "judgment": "ok",
+      "reasoning": "Source: requirements.md 226-321: the page says these RBAC permissions are required in a role to administer device preparation, lists Device configurations (Read, Delete, Assign, Create, Update), Enrollment programs (Enrollment time device membership assignment), Managed apps Read, Mobile apps Read and Organization Read, walks through Tenant administration, Roles, Create, Intune role, sets all other permissions to No (View Reports can stay No), and says scope tags are optional.\nStatus words re-read: required, Yes, No, optional, all match and the claim does not call them the minimum.\nCaveat check: 2 limitation signals read in the section (required not minimum wording, scope tags optional), both kept.\nNot yet known items preserved: yes, whether a built-in role such as Policy and Profile Manager already covers these is labelled Not yet known.",
+      "recordSha256": "f373ded80bc5ad48da4efafa6b9e82ef795201719517ae7b5d222273b4cf2a7e",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/autopilot-device-prep-registered-device-precedence-association",
+      "judgment": "ok",
+      "reasoning": "Source: overview.md 38 and compare.md 65: for a device registered with Autopilot the association state decides, an unassociated device follows the Autopilot profile, an associated device follows device association and runs device preparation, and to use device preparation on a registered device without associating it you first deregister it; compare.md adds that one device can only run one of the two solutions.\nStatus words re-read: isn't associated, takes precedence, is associated, first deregister, all match.\nCaveat check: 2 limitation signals read in the section (only one solution per device, deregister first), the first is not in the claim but is implied by the precedence rule; non-blocking.\nNot yet known items preserved: none in record (the caveat says device association details are on another page).",
+      "recordSha256": "f32d8402148e28a1fa2b296753a25f7ef5017f24e01cf15b38e5ff2ee9961fa8",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/autopilot-first-user-needs-entra-join-permission",
+      "judgment": "ok",
+      "reasoning": "Source: requirements.md 243-247: automatic Microsoft Entra MDM enrollment must be configured before Autopilot, the first user who signs in needs Entra join permissions for some deployment scenarios, and the exception is self-deployment mode because it works without a user.\nStatus words re-read: for some deployment scenarios, exception, self-deployment, userless, all match.\nCaveat check: 1 limitation signal read in the section (the some scenarios wording), kept in the caveat.\nNot yet known items preserved: none in record (the caveat states the page does not list the scenarios).",
+      "recordSha256": "002f279126382e1e6ee049c97356e088128388816a8ac93d23155980fd4d96d7",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/autopilot-hybrid-join-ten-computer-limit-needs-delegated-create-right",
+      "judgment": "ok",
+      "reasoning": "Source: computer-account-limit.md 24-38: with default Active Directory permissions domain joins by the connector might first work and stop after the MSA tries to join more than 10 computers because AD by default lets one account join only 10, Administrators and Domain Administrators are not restricted but Microsoft does not recommend making the MSA an admin, delegated Create computer accounts on the OU is the recommended fix, and the connector sets those OU permissions itself when the installing or configuring admin has the right to set OU permissions.\nStatus words re-read: might initially work, more than 10, by default, not restricted, doesn't recommend, recommended, Create computer accounts, as long as one of the conditions is met, all match.\nCaveat check: 3 limitation signals read in the section (10 computer limit, admin exemption with the least privilege advice, connector sets permissions only if an admin has the right), all kept.\nNot yet known items preserved: none in record (the ms-DS-MachineAccountQuota remark is labelled our reading).",
+      "recordSha256": "b089066280fa81e4df316cf7399fba42956c685e1e3cd683724861645cb5b3bc",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/autopilot-intune-connector-install-account-needs-msa-create-right",
+      "judgment": "ok",
+      "reasoning": "Source: windows-autopilot-hybrid.md 75-82 and intune-connector.md 36-40 and 95-106: the installing admin must be a local administrator, installation needs the Required right to create msDs-ManagedServiceAccount objects in the Managed Service Accounts container and the Optional right to modify permissions in OUs (otherwise another admin does extra steps), the include says Microsoft recommends but does not require the domain rights, sign in uses an Intune administrator role with an Intune license and is only needed at installation, and the MSA is named msaODJ plus five random characters.\nStatus words re-read: must be a local administrator, Required, Optional, recommends (not required), Intune license, only a temporary requirement, msaODJ#####, five random characters, all match.\nCaveat check: 3 limitation signals read in the section (required versus optional rights, extra steps without the OU right, sign in account temporary), all kept; the required versus recommends disagreement is disclosed as docs disagree.\nNot yet known items preserved: none in record (the caveat states that the two statements are not reconciled).",
+      "recordSha256": "556a80d113cc3acf643f41845a2199100f76c5c48d69ac605212e44fe12ad480",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/autopilot-intune-connector-legacy-versions-deprecated",
+      "judgment": "ok",
+      "reasoning": "Source: intune-connector.md 14-22 and 130-135: the connector (also the ODJ connector) creates computer objects in an OU during hybrid join, versions older than 6.2501.2000.5 are deprecated and can no longer process enrollment requests, the update needs a manual uninstall of the legacy connector because there is no automatic option followed by a download and install, and the admin center should show the server as Active with a version greater than or equal to 6.2501.2000.5.\nStatus words re-read: older than 6.2501.2000.5, deprecated, can no longer process enrollment requests, isn't an automatic option, Active, greater than or equal to, all match.\nCaveat check: 2 limitation signals read in the section (legacy versions stop working, manual update only), both kept.\nNot yet known items preserved: yes, whether a newer minimum version exists after the copy is labelled Not yet known.",
+      "recordSha256": "9f5d812d15a31ca5fb932d74b4342c4e3bf62242130838a9b1451ce3757d02c6",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/autopilot-intune-connector-msa-needs-ou-config-or-delegation",
+      "judgment": "ok",
+      "reasoning": "Source: intune-connector.md 145-197 and computer-account-limit.md 14-22: by default the MSA can create computer objects only in the Computers container and not in OUs, OUs go into the OrganizationalUnitsUsedForOfflineDomainJoin key of ODJConnectorEnrollmentWizard.exe.config (normally C:\\Program Files\\Microsoft Intune\\ODJConnector\\) in LDAP distinguished name format separated by semicolons inside one pair of quotes, then Configure Managed Service Account is run by an admin who can modify OU permissions, and if that admin lacks the right another admin must follow the Increase the computer account limit steps.\nStatus words re-read: only, by default, semicolon, one pair of quotes, don't change the key name, as an administrator that has appropriate permissions, all match; the config comment at line 170 says the value should match the domain join profile, as the caveat states.\nCaveat check: 3 limitation signals read in the section (Computers container only, quotes and separator format, permission needed to configure), all kept.\nNot yet known items preserved: none in record (the caveat holds only the frozen copy, not tested and the comment remark).",
+      "recordSha256": "cb8959e3e53eb80b1b3558ac14c5ecf582a5a10c815d7cb76445a27a06233cc3",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/autopilot-ki-conditional-access-exclusions-for-enrollment",
+      "judgment": "ok",
+      "reasoning": "Source: known-issues.md 320-339: Intune Enrollment must be excluded from any Conditional Access policy requiring Terms of Use because it is not supported there, Microsoft Intune Enrollment and Microsoft Intune belong on the exclusion list of a block-all-except-list policy that sits beside a compliant-device policy, Intune Enrollment is excluded by default when all cloud apps require a compliant device, hybrid Autopilot devices show compliance N/A until a user signs in (intended behavior, sign in or change the policy), and BitLocker compliance policies need a grace period as short as 0.25 days.\nStatus words re-read: must be excluded, isn't supported, by default, N/A, intended, 0.25 days, all match; the source names BitLocker and Secure Boot status while the claim names only BitLocker and the reboot, a small gap, non-blocking.\nCaveat check: 4 limitation signals read in the section (Terms of Use unsupported, exclusion lists, hybrid N/A state, grace period), all kept; the date added March 3, 2022 is stated in the caveat.\nNot yet known items preserved: none in record (the caveat says known-issue entries age quickly).",
+      "recordSha256": "97802296d9224240f009e04adf39b5febb780febd2cb15c89d31a6f008223cc1",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/autopilot-ki-redeploy-self-deploying-pre-provisioning-error-0x80180014",
+      "judgment": "ok",
+      "reasoning": "Source: known-issues.md 395-404: a device enrolled with self-deploying or pre-provisioning mode that is redeployed so it reruns the Autopilot deployment fails with 0x80180014, and the two workarounds are to delete the device record in Intune and redeploy, or to remove the device enrollment restriction for Windows (MDM) personally owned devices.\nStatus words re-read: self-deployment mode, pre-provisioning mode, 0x80180014, delete the device record, remove the enrollment restriction, personally owned, all match.\nCaveat check: 1 limitation signal read in the section (the two workarounds only), kept; the security trade-off of lifting the personal-device block is labelled our reading and the inference line in the claim is labelled not on the page.\nNot yet known items preserved: none in record (the caveat says known-issue entries age quickly).",
+      "recordSha256": "c38628ed76d556624e6d7d3b6dab38277e8a574627bea73788c5033d41b75dc0",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/autopilot-ki-reporting-quirks-50-records-no-sorting-enrolled-date",
+      "judgment": "ok",
+      "reasoning": "Matches known-issues.md 90-94, 141-149, 156-163, 180-184, 229-247 and 286-296. Status words re-read: since the 2411 release the report and AutopilotEvents API return 50 records at a time with skipToken or the export API reportName AutopilotV1DeploymentStatus, no column sorting (added August 29, 2024, to be addressed in the future), Enrolled date shows registration date with the Graph ZTDID query, the 4 hour In progress to Failed entry marked resolved on March 20, 2025, deployments over one hour might not update, duration includes lock screen sign in, preview report failed status for initial failure with no update after Try again or Continue and a reset adds a new row, filtering Autopilot devices might not work with Graph as the workaround, all match. Caveat check: aging of entries and the 2022 entries are disclosed; no limitation signal is missing.",
+      "recordSha256": "b010d493d22e2bf2820e4af42c660bdf866bda0c43b9dda1f2c4ec565026164e",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/autopilot-ki-tpm-attestation-vendor-and-error-code-issues",
+      "judgment": "ok",
+      "reasoning": "Matches known-issues.md 102-109, 249-253, 274-284, 371-393, 418-420 and 469-473. Status words re-read: 0x81039001 max attestation retries exceeded and intermittent, 0x81039023 on Windows 11 fixed by the May 2022 update KB5013943 or later, 0x81039024 known TPM vulnerabilities and update TPM firmware from the PC maker, AMD ASP fTPM 0x80070490 fixed in later firmware, Infineon SLB9672 firmware 15.22 times out and needs an OEM update, Intel Tiger Lake on Windows 10 21H2 needs KB5007253 or later and older Windows is not supported, ST Micro and Nuvoton RSA 3072 entry says both OEM resolved and being investigated (disclosed), Reset button after ESP failure can fail the retry, 0x801c03ea means attestation failed to join with a device token, all match. Caveat check: aging of entries and the self-contradiction are disclosed; no limitation signal is missing.",
+      "recordSha256": "8240787ab0876c7c776b3b04f4a10ae1921f278a4ff114b42ed1e91e0b16b8a6",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/autopilot-ki-user-targeted-esp-blocking-apps-ignored-in-device-phase",
+      "judgment": "ok",
+      "reasoning": "Source: known-issues.md 422-424: blocking apps in a user-targeted Enrollment Status Page profile are ignored during device ESP because the services that decide the blocking apps do not know the user identity and cannot find the profile, the workaround is to enable the default ESP profile (targets all users and devices) and put the blocking app list there, and to avoid it target the ESP profile to device groups.\nStatus words re-read: user-targeted, ignored, don't know the user identity, default ESP profile, all users and devices, device groups, all match.\nCaveat check: 1 limitation signal read in the section (user-targeted profiles only), kept; the link to ESP priority is labelled our reading.\nNot yet known items preserved: none in record (the caveat says known-issue entries age quickly).",
+      "recordSha256": "947c5f9a7373efe3e718ce1c0ebf730a618d19de0ad9612899dbefe21f3d4d5a",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/autopilot-licence-needs-entra-and-mdm-subscription",
+      "judgment": "ok",
+      "reasoning": "Source: requirements.md 216-232 and overview.md 66: Autopilot depends on Windows client and Entra ID capabilities plus an MDM service such as Intune, one of seven subscriptions is required for Entra ID and MDM functionality including automatic MDM enrollment and company branding (Business Premium, F1 or F3, Academic A1, A3 or A5, Enterprise E3 or E5, EMS E3 or E5, Intune for Education, or Entra ID P1 or P2 with an Intune subscription or another MDM service), the note says with a Microsoft 365 subscription licenses must still be assigned to users, and overview line 66 says automatic MDM enrollment requires Entra ID P1 or P2 for configuration.\nStatus words re-read: one of the following subscriptions is required, licenses still need to be assigned, P1 or P2, all match; the malformed EMS link at line 226 is in the source as the caveat says.\nCaveat check: 3 limitation signals read in the section (subscription required, license assignment, P1 or P2 for configuration), all kept; the P1 or P2 wording difference is disclosed as both stated.\nNot yet known items preserved: yes, whether Business Premium or F plans have feature limits inside Autopilot is labelled Not yet known.",
+      "recordSha256": "8fa792e951a4a6cd8709c523bda7b05f6e59a5490441e2c7247f06e302565fe8",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/autopilot-local-reset-disabled-by-default-needs-policy",
+      "judgment": "ok",
+      "reasoning": "Matches windows-autopilot-reset.md 35, 61-114. Status words re-read: disabled by default so it is not triggered accidentally (line 63), DisableAutomaticReDeploymentCredentials policy, Intune Device restrictions profile Windows 10 and later category General with Autopilot Reset = Allow deployed to all devices where a local reset is permitted, Configuration Designer and Set up School PCs as other methods, CTRL+WIN+R from the lock screen (line 101), sign in with an account with local admin credentials (line 108), primary user and Entra device owner not updated (line 114), hybrid joined and Surface Hub not supported so a full wipe is needed (line 35), all match. Caveat check: the inverted looking value 0 in Configuration Designer is kept in the caveat as our reading. Citation note (minor): lines 101 and 108 are inside the cited 61-114 range.",
+      "recordSha256": "cfd338a98536717525812a7a772a0930af49028015fd0377de4646bcc441d6b2",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/autopilot-no-automatic-reenroll-after-self-deploying-or-pre-provisioning",
+      "judgment": "ok",
+      "reasoning": "Source: self-deploying.md 60-62 and pre-provision.md 29-31: the important note in both pages says a device cannot automatically re-enroll through Autopilot after an initial deployment with self-deploying mode (or pre-provisioning mode) and that the device record must be deleted in the Intune admin center via Devices, All devices, select the devices, Delete.\nStatus words re-read: can't automatically re-enroll, initial deployment, delete the device record, all match.\nCaveat check: 1 limitation signal read in the section (the re-enroll limit), kept.\nNot yet known items preserved: yes, whether the Autopilot hardware hash registration must be kept or removed, and whether this holds after a plain Windows reset, are labelled as not stated and Not yet known.",
+      "recordSha256": "23ea59725245246983d747b5d7497745f56a161183224c8f95416ba5ca6251fc",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/autopilot-pre-provisioning-user-flow-wait-90-minutes-and-six-month-limit",
+      "judgment": "ok",
+      "reasoning": "Source: pre-provision.md 137-145: wait at least 90 minutes after the Technician flow before the User flow so tokens refresh (mainly lab and testing), run the User flow within six months because longer waits can make the IME certificates invalid with errors such as Win32App detection failed with NotComputed, and Entra compliance is reset during the User flow so a device can show compliant after the Technician flow and noncompliant once the User flow starts, so allow time for reevaluation.\nStatus words re-read: at least 90 minutes, mainly affects lab and testing, within six months, can cause, NotComputed, reset, all match.\nCaveat check: 3 limitation signals read in the section (90 minute wait, six month limit, compliance reset), all kept.\nNot yet known items preserved: yes, whether the six month limit has changed is labelled Not yet known and the re-provisioning remark is labelled our inference.",
+      "recordSha256": "d83c877263d4aa49004caa2ed4e1f0fb1a902cf0e88a4442c679e858961095a7",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/autopilot-registration-errors-meaning",
+      "judgment": "ok",
+      "reasoning": "Matches add-devices.md 26 and 364-378. Status words re-read: StorageError generic and best retried later then support, ZtdDeviceAssignedToAnotherTenant means the hash is registered to a different tenant with the search steps and no re-import if the device is already registered (the page adds that it can be imported again if not registered), ZtdDeviceAlreadyAssigned same tenant, ZtdDeviceDuplicated only one duplicate processed, InvalidZtdHardwareHash needs manufacturer and serial number with the Get-CimInstance Win32_BaseBoard command, all match. Caveat check: the release of a device from another tenant is Not yet known and the transfer tip link at line 26 is present; no limitation signal is missing.",
+      "recordSha256": "8556fed107e3dc430dfe3ceb1d886c71e2ed79482f0f247ac7c7e741276a6aa3",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/autopilot-reset-primary-user-differs-local-versus-remote",
+      "judgment": "ok",
+      "reasoning": "Source: windows-autopilot-reset.md 112-114 and 132-134: after a local reset the primary user and the Entra device owner are not updated and admins can update them manually, after a remote reset the primary user and device owner are removed, the next user who signs in becomes primary user and device owner, and shared devices remain shared.\nStatus words re-read: aren't updated, manually, is removed, next user who signs in, remain shared, all match.\nCaveat check: 2 limitation signals read in the section (local and remote notes), both kept.\nNot yet known items preserved: none in record (the caveat states the page does not say why the two outcomes differ).",
+      "recordSha256": "7c0489eeebb24bd627df716e6a7e9c84546108615327660a12d09aea38640150",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/autopilot-self-deploying-needs-physical-tpm-2-fails-in-vms",
+      "judgment": "ok",
+      "reasoning": "Source: self-deploying.md 64-68 and pre-provision.md 38: self-deploying mode uses the TPM 2.0 hardware to authenticate the device so devices without TPM 2.0 cannot be used, devices must support TPM device attestation, a self-deploying attempt on a device without TPM 2.0 or on a virtual machine fails with a 0x800705B4 timeout when verifying the device including Hyper-V virtual TPMs, and pre-provisioning requires physical devices with TPM 2.0 and device attestation, virtual machines are not supported, because it uses the self-deploying capabilities.\nStatus words re-read: TPM 2.0, can't be used, must also support TPM device attestation, 0x800705B4, includes Hyper-V virtual TPMs, aren't supported, all match.\nCaveat check: 2 limitation signals read in the section (VMs and virtual TPMs fail, attestation URLs needed), both kept, the URLs in a separate record.\nNot yet known items preserved: none in record (the lab remark is labelled an assumption and the caveat says the page gives no workaround).",
+      "recordSha256": "8223bc449dfca9e5d954b1928cf5063402742755ffe20af97ad012bb4c76a01e",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/autopilot-tpm-attestation-urls-for-self-deploying-and-pre-provisioning",
+      "judgment": "ok",
+      "reasoning": "Source: requirements.md 198-208: TPM attestation needs HTTPS access to URLs unique for each TPM provider with the pattern *.microsoftaik.azure.net, firmware TPM devices (only from Intel, AMD or Qualcomm) lack some certificates at boot and must fetch them from the manufacturer on first use so each vendor URL must be reachable, the examples are Intel https://ekop.intel.com/ekcertservice, Qualcomm https://ekcert.spserv.microsoft.com/EKCertificate/GetEKCertificate/v1 and AMD https://ftpm.amd.com/pki/aia, and discrete TPM chips have the certificates preinstalled.\nStatus words re-read: unique for each TPM provider, only provided by Intel, AMD, or Qualcomm, must be able to retrieve, For example, preinstalled, all match.\nCaveat check: 2 limitation signals read in the section (firmware TPM fetch on first use, examples only), both kept.\nNot yet known items preserved: yes, whether the URLs have changed since the copy is labelled Not yet known and the failure inference is labelled our inference.",
+      "recordSha256": "8008e6d8ce27881d1e302861af7e2ce2c8f0d00d670c0f734b599093d1c311ea",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-ade-device-type-restriction-blocking-ios-gives-invalid-profile",
+      "judgment": "ok",
+      "reasoning": "setup-automated-ios.md lines 313-316 match: default All Users restriction blocking iOS/iPadOS makes automated enrollment fail with Invalid Profile regardless of attestation, block only personally owned devices to allow company devices, and the corporate device definition.",
+      "recordSha256": "789370318a9233eba45a47fc962a66241a006b18692bbcf77cf8e9477b56ddde",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-esp-profile-priority-device-first-then-user",
+      "judgment": "ok",
+      "reasoning": "Source: setup-status-page.md 191-204 and 96-97: with several ESP profiles the highest priority wins and 1 is highest, Intune applies the highest priority profile assigned to the device first, then the highest priority one assigned to the user which only works where there is a user (in pre-provisioning and self-deploying only device-targeted profiles apply), then the default ESP profile, priority is set by dragging, and ESP assignment filters only offer rules on model, manufacturer, osVersion, operatingSystemSKU, deviceOwnership and enrollmentProfileName with model and manufacturer needing Windows 11 23H2 or 22H2 with KB5035942 or later.\nStatus words re-read: highest priority, 1 is highest, only works in scenarios where there's a user, only applies profiles targeted at devices, default ESP profile, all match.\nCaveat check: 2 limitation signals read in the section (user-targeting limit in pre-provisioning and self-deploying, filter property limits), both kept.\nNot yet known items preserved: none in record (the caveat holds only the frozen copy and not tested statement and the filter note).",
+      "recordSha256": "a38a43475ff17ff7592c2813fd6c48e0642f9d76f96011742e333bd61b4f2b9e",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-esp-quality-updates-in-oobe-defaults-time-and-restarts",
+      "judgment": "ok",
+      "reasoning": "Matches setup-status-page.md 60-68 and 122-175. Status words re-read: default Yes on new profiles and No on existing, 20-40 minutes, may restart and the user is not signed in automatically, autologon scenarios can break so No is recommended, not installed on a metered network, monthly security updates only, current supported Windows 11 only, Update rings applied first, Block device use = No can mean updates are not installed even when the setting is Yes (lines 154-159), device-targeted profile only, Autopilot registered devices or All Devices, ESP page disabled means no install, Autopilot device preparation and Technician Flow not honoured while User Flow is honoured, all match. Caveat check: the supported-configuration limits (lines 163-175) are now in the caveat; no limitation signal is missing.",
+      "recordSha256": "6af7153fbdc16a2d72e86bcd866551ed9e80f2ae7ddc0d24e8c5ebc63072fc29",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-esp-quality-updates-need-block-device-use-and-supported-scenarios",
+      "judgment": "ok",
+      "reasoning": "Source: setup-status-page.md 122-152 and 154-189: the caveat now adds that quality updates are not installed during OOBE by default (line 124) and an item marked Not yet known for the exact OS update level, since lines 126-135 give the 2025-06 D update (KB5060829 for 24H2, KB5060826 for 23H2 and 22H2, automatic in 25H2) or the 2025-11 D zero day package while line 139 says the enforcement is in the 2026-01 B update, on top of the defaults at 145-148, the 20-40 minute delay at 150 and the metered network exception at 152.\nStatus words re-read: by default not installed, 2025-06 D, 2025-11 D, 2026-01 B, KB5060829, KB5060826, automatically included, all match.\nCaveat check: 7 limitation signals read in the section (default off, differing OS update level, profile defaults, restarts and autologon, metered network, supported Windows 11 only, expedited separate), all kept.\nNot yet known items preserved: yes, the OS update level disagreement is labelled Not yet known.",
+      "recordSha256": "aa6dd92d12e77997bfc6f1d2b234fc0628529debe7326adc93049cd675ca94a5",
+      "recommendedLabel": "checked-against-docs"
+    }
+  ],
+  "note": "Converted from the offline audit ledger by convert_audits.py. recordSha256 is record_hash of the draft at conversion time. Original file and entry index per record: converter-manifest.json. Filtered for an overview record PR: only entries for records in that PR, hash-matched, judgment ok."
+}

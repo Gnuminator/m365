@@ -1,0 +1,236 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-security-baselines",
+  "kind": "overview",
+  "title": "Intune security baselines: what they are, how versions work and how to avoid conflicts",
+  "services": [
+    "intune"
+  ],
+  "claim": "A security baseline is a ready-made group of recommended security settings for a Microsoft product (Windows, Microsoft Defender for Endpoint, Microsoft 365 Apps, Edge, HoloLens 2, Windows 365 and others) that you deploy from Endpoint security, Security baselines. Creating a baseline profile creates a template of many device configuration settings. You can deploy the defaults or customise them. Baselines are versioned: when a new version appears, existing profiles do not upgrade by themselves and their settings become read-only; you update the profile to get a new copy. Different baselines and other policy types can set the same setting differently, so conflicts are the main thing to plan for.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; page dates in the copy are 06/09/2026 for the overview, 06/02/2025 for configure-baselines.md and 08/22/2024 for monitor-baselines.md), not tested in a tenant. The list of baselines and versions is a snapshot, for example Windows 25H2, Defender for Endpoint 24H1, Microsoft 365 Apps 2512 and Edge 139 as listed in the copy; check the live page before naming a current version. Baselines can include settings that are restrictive by default, so they are not a safe click-and-forget. Not yet known: how often the baselines are updated.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Diff lines read 2026-12-10 (sentence comparison, not a full read): live ms.date overview 2026-11-12 (frozen 2026-06-09), configure-baselines 2026-12-01 (frozen 2025-06-02), monitor-baselines 2026-11-12 (frozen 2024-08-22). Differences are wording: some live sentences say configuration baseline profile for what the frozen copy calls a security baseline profile (same meaning), the live overview says its links show settings or audit guidance for each baseline (the version list in this record stays a snapshot), and the live configure page adds that you can edit basics, assignments, scope tags and configuration settings from the profile view. The read-only after new version, update-copy and conflict statements have matching live sentences. Earlier stamp: Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 25 frozen sentences differed, 4 with no close live match; the differences read were wording changes, no changed claim found, the unmatched sentences were not read in plain text. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "How fast a baseline applies: configure-baselines.md lines 120 to 122 say that as soon as you create the profile Intune pushes it to the assigned group, which applies it immediately, while the policy questions page says devices get changes at their next sync, from a few minutes to a few hours or longer for offline devices (troubleshoot-device-profiles.md lines 36 to 45). The baseline page describes Intune's side; the device still has to check in. Not tested.",
+      "Time for baseline reports: monitor-baselines.md line 142 (in the section for baselines released before May 2023) says data takes up to 24 hours to appear after the first assignment and later changes up to six hours, while monitor-device-profile.md line 75 says the Device assignment status report can take 24 to 48 hours. They describe different reports; the page does not say which applies to the newer baseline format. Not yet known.",
+      "Editing older profiles: overview.md line 129 says that after a new version the older profiles' settings are read-only, but configure-baselines.md lines 206 to 210 says settings of profiles made before May 2023 stay editable when you move to a May 2023 or later version. The exception is explained on the second page, so this is a real but documented exception.",
+      "Least privileged role: configure-baselines.md lines 66 to 76 list the permissions needed (Organization Read; Security baselines Assign, Create, Delete, Read, Update) and say the least privileged built-in role that supports managing security baselines is Policy and Profile Manager. The built-in roles reference (ref-built-in-roles.md, ms.date 02/04/2026) shows the Security baselines category with all five permissions only under Endpoint Security Manager (lines 207 to 211), only Read under Help Desk Operator (line 311) and Read Only Operator (line 475), and no Security baselines category at all in the Policy and Profile Manager section (lines 330 to 418). The two pages do not agree. Not yet known which is current. For a question that asks what the baseline page says, the answer is Policy and Profile Manager; for what the roles reference shows, only Endpoint Security Manager can create and assign baselines."
+    ],
+    "whatItIs": "Microsoft's recommended security settings, built into Intune. They come from the same Microsoft security team that publishes Group Policy security baselines (overview.md lines 44, 165 to 169). Each setting uses the configuration service provider (CSP) of the product it manages. The baselines are not CIS or NIST compliant in the strict sense (lines 171 to 173). Some Group Policy baseline settings that belong to an on-premises domain controller are left out of Intune's version (line 169).",
+    "whenToUse": [
+      "You want a recommended security posture on Windows devices quickly, especially if you are new to Intune or moving from Group Policy.",
+      "You want a Defender for Endpoint, Edge or Microsoft 365 Apps baseline from the product's own security team.",
+      "Not for: virtual machines or VDI with the Defender for Endpoint baseline, which the page says is optimised for physical devices and currently not recommended on VMs or VDI because some settings can affect remote sessions (overview.md lines 88 to 89).",
+      "Not for: production use of preview baselines; the page says Microsoft does not recommend it (line 61)."
+    ],
+    "alternatives": [
+      {
+        "name": "Endpoint security policies (antivirus, firewall, disk encryption and others)",
+        "useWhen": "You want to manage one area in detail. The docs best practice is to use endpoint security policies or baselines for the same settings, not both (see the linked comparison record)."
+      },
+      {
+        "name": "Device configuration or settings catalog policy",
+        "useWhen": "You need a few specific settings and do not want a full baseline."
+      },
+      {
+        "name": "Security Compliance Toolkit",
+        "useWhen": "You want the Group Policy side of the same baselines or on-premises GPO analysis; the page points to it."
+      }
+    ],
+    "steps": [
+      "Make sure you have the licence and role: Intune Plan 1, an active licence for the product the baseline covers (for example Defender for Endpoint), and Intune RBAC with Organization Read and Security baselines Assign, Create, Delete, Read, Update. The least privileged built-in role named is Policy and Profile Manager.",
+      "Go to Endpoint security, Security baselines, pick the baseline, and select Create policy. Name it.",
+      "On Configuration settings review each group and default. Different baselines may recommend different values for the same setting, so review the defaults before keeping them.",
+      "Choose scope tags, then assignments. Baselines are assigned to user groups or device groups depending on the scope of the settings, so you may need more than one baseline for user and device settings. Use Select groups to exclude to fine-tune.",
+      "Create. [Advice, not in source] Pilot on a small group first; the docs say the profile deploys to assigned groups as soon as it is created.",
+      "Monitor: select the profile, then Device and user check-in status (select Generate report the first time), Device assignment status and Per setting status. Drill into a device and a setting to see Source Profiles that set the same setting."
+    ],
+    "prerequisites": [
+      "Windows 11, or Windows 10 version 1809 and later (Windows 10 reached end of support on October 14, 2025 and is an allowed version in Intune, but functionality is not guaranteed).",
+      "Intune Plan 1 licence. For product baselines an active subscription for that product, such as Defender for Endpoint (configure-baselines.md lines 52 to 58).",
+      "Permissions as above.",
+      "Co-managed devices: the Device configuration workload must be switched to Intune (configure-baselines.md lines 375 to 379)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Different baselines (for example the Windows baseline and the Defender for Endpoint baseline) can contain the same setting with different defaults, and the defaults are in almost all cases the most restrictive. Check them against other policies, for example firewall defaults and delivery optimization, before assigning (overview.md lines 48 to 57, 148 to 159).",
+        "record": "knowledge/intune-security-baselines-overlap-and-have-restrictive-defaults-test-first"
+      },
+      {
+        "text": "After a new baseline version is released, settings in older profiles become read-only. You can still change the name, description and assignments, but you cannot create new profiles from old versions (overview.md line 129; configure-baselines.md lines 133 to 190).",
+        "record": "knowledge/intune-security-baseline-new-version-makes-old-profiles-read-only"
+      },
+      {
+        "text": "Updating a baseline profile creates a new copy next to the old one. Scope tags and assignments are not copied, so the new profile deploys to nobody until you assign it, and the old profile keeps its assignments; remove them to avoid conflicts (configure-baselines.md lines 148 to 158, 175 to 190).",
+        "record": "knowledge/intune-security-baseline-update-creates-copy-without-assignments-or-scope-tags"
+      },
+      {
+        "text": "Settings that stop applying (removed from a newer version, unassigned or Not configured) may stay on the device at the last value, because each CSP handles removal differently (lines 327 to 331). A setting dropped from a newer baseline version is removed from the profile but stays at its last value on the device (line 287). That statement sits in the section for updating profiles older than May 2023 (lines 259 to 293); whether it is meant for newer profiles too is Not yet known.",
+        "record": "knowledge/intune-security-baseline-removed-settings-stay-on-the-device"
+      },
+      {
+        "text": "The Defender for Endpoint baseline needs the Defender for Endpoint prerequisites and does not grant rights to use Defender. It is not recommended on VMs or VDI (overview.md lines 80 to 89).",
+        "record": "knowledge/intune-defender-baseline-not-recommended-for-vms-and-needs-mde"
+      },
+      {
+        "text": "Baselines and endpoint security policies can set the same setting; the docs best practice is to use one or the other for the same settings.",
+        "record": "knowledge/intune-endpoint-security-policies-versus-baselines-do-not-set-same-settings"
+      },
+      {
+        "text": "A baseline can break silent BitLocker: the Defender for Endpoint baseline can enable TPM startup PIN and key by default, which blocks silent enablement (BitLocker page lines 231 to 232).",
+        "record": "knowledge/intune-silent-bitlocker-needs-no-tpm-pin-or-key-and-baselines-can-break-it"
+      },
+      {
+        "text": "The STIG audit baseline is audit-only (it reports, it does not configure), is available only to GCC High tenants and needs Advanced Analytics licensing (overview.md lines 121 to 127).",
+        "record": "knowledge/intune-security-baseline-catalogue-windows-office-edge-hololens-w365-stig"
+      },
+      {
+        "text": "[Advice, not in source] Test a baseline update on a pilot group first. For profiles created in May 2023 or later the update already makes an unassigned side-by-side copy (lines 148, 153, 190), so you assign it to the pilot group. For older profiles the page advises duplicating first (lines 296 to 299); duplicating copies settings and scope tags but not assignments (lines 333 to 341)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-security-baselines-overlap-and-have-restrictive-defaults-test-first",
+    "knowledge/intune-security-baseline-new-version-makes-old-profiles-read-only",
+    "knowledge/intune-security-baseline-update-creates-copy-without-assignments-or-scope-tags",
+    "knowledge/intune-security-baseline-removed-settings-stay-on-the-device",
+    "knowledge/intune-defender-baseline-not-recommended-for-vms-and-needs-mde",
+    "knowledge/intune-endpoint-security-policies-versus-baselines-do-not-set-same-settings",
+    "knowledge/intune-silent-bitlocker-needs-no-tpm-pin-or-key-and-baselines-can-break-it",
+    "knowledge/intune-security-baseline-catalogue-windows-office-edge-hololens-w365-stig"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/security-baselines/overview.md",
+      "lines": "11-131",
+      "url": "https://learn.microsoft.com/intune/device-security/security-baselines/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/security-baselines/overview.md",
+      "lines": "133-187",
+      "url": "https://learn.microsoft.com/intune/device-security/security-baselines/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/security-baselines/configure-baselines.md",
+      "lines": "14-190",
+      "url": "https://learn.microsoft.com/intune/device-security/security-baselines/configure-baselines",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/security-baselines/configure-baselines.md",
+      "lines": "193-222",
+      "url": "https://learn.microsoft.com/intune/device-security/security-baselines/configure-baselines",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/security-baselines/configure-baselines.md",
+      "lines": "259-293",
+      "url": "https://learn.microsoft.com/intune/device-security/security-baselines/configure-baselines",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/security-baselines/configure-baselines.md",
+      "lines": "294-379",
+      "url": "https://learn.microsoft.com/intune/device-security/security-baselines/configure-baselines",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/security-baselines/monitor-baselines.md",
+      "lines": "28-94",
+      "url": "https://learn.microsoft.com/intune/device-security/security-baselines/monitor-baselines",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/security-baselines/monitor-baselines.md",
+      "lines": "140-142",
+      "url": "https://learn.microsoft.com/intune/device-security/security-baselines/monitor-baselines",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/endpoint-security/encrypt-bitlocker-windows.md",
+      "lines": "231-232",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/encrypt-bitlocker-windows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/troubleshoot-device-profiles.md",
+      "lines": "36-45",
+      "url": "https://learn.microsoft.com/intune/device-configuration/troubleshoot-device-profiles",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/monitor-device-profile.md",
+      "lines": "75-75",
+      "url": "https://learn.microsoft.com/intune/device-configuration/monitor-device-profile",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/includes/windows-10-support.md",
+      "lines": "6-6",
+      "url": "https://learn.microsoft.com/intune/device-security/security-baselines/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/role-based-access-control/ref-built-in-roles.md",
+      "lines": "207-211",
+      "url": "https://learn.microsoft.com/intune/fundamentals/role-based-access-control/ref-built-in-roles",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/role-based-access-control/ref-built-in-roles.md",
+      "lines": "311-311",
+      "url": "https://learn.microsoft.com/intune/fundamentals/role-based-access-control/ref-built-in-roles",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/role-based-access-control/ref-built-in-roles.md",
+      "lines": "330-418",
+      "url": "https://learn.microsoft.com/intune/fundamentals/role-based-access-control/ref-built-in-roles",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/role-based-access-control/ref-built-in-roles.md",
+      "lines": "475-475",
+      "url": "https://learn.microsoft.com/intune/fundamentals/role-based-access-control/ref-built-in-roles",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune overview batch 5 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-09"
+}

@@ -1,0 +1,52 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "xdr-custom-detection-actions-need-query-columns-and-file-blocks-hit-all-devices",
+  "kind": "gotcha",
+  "title": "Custom detection response actions depend on specific query columns, and file blocks apply to every device in the chosen groups",
+  "services": [
+    "defender-endpoint"
+  ],
+  "claim": "The page says automatic actions work only if the query returns the needed columns. Device actions (isolate, collect investigation package, run antivirus scan, initiate investigation, restrict app execution) use DeviceId. Blocking a file needs Remediate permission and a file ID such as a SHA-1; once blocked, other instances of the file on all devices are blocked, and you can choose the device group but not single devices. Quarantine file uses SHA1 or SHA256 columns. User actions (mark as compromised, which sets Entra risk to high; disable user; reset user authentication) need account IDs or SIDs, and Entra identities need AccountObjectId. Email actions (move to folder, soft or hard delete) need NetworkMessageId and RecipientEmailAddress. SaaS governance actions via CloudAppEvents are preview and limited to Box (disable user), Google Workspace (disable user, force password reset) and Salesforce (disable user); unsupported combinations take no action. Rule scope can be all devices or device groups and only affects device rules. To apply SaaS actions the query results must include AccountObjectId, InstanceId, ApplicationId and AppInstanceId, along with other required columns such as Timestamp.",
+  "caveat": "Stated in the docs, not tested. Our reading: a hard delete or isolate action in a poorly tuned rule is hard to undo, and the 150-alert cap per run does not obviously limit actions; the page does not say. Not yet known whether the rule stops acting when it is disabled before its next run.",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/custom-detection-rules.md",
+      "lines": "344-402",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/custom-detection-rules.md",
+      "lines": "404-416",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/custom-detection-rules.md",
+      "lines": "379-379",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 60,
+  "related": [
+    "knowledge/xdr-custom-detection-150-alert-cap-and-required-query-columns"
+  ],
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "offline Defender drafting thread, session cse_01SuueLNwKUJguKKtJ542t5N"
+    }
+  ],
+  "created": "2026-12-06",
+  "updated": "2026-12-07"
+}

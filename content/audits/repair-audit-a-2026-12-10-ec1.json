@@ -1,0 +1,52 @@
+{
+  "schema": "audit/1",
+  "type": "audit",
+  "id": "repair-audit-a-2026-12-10-ec1",
+  "batch": "Independent audit of 23 gotchas repaired or left without a valid audit after the PR B and PR C freeze (offline, nothing pushed)",
+  "auditor": {
+    "kind": "agent",
+    "ref": "cse_01SuueLPt5JCCJ5Zzr2wQBzb"
+  },
+  "date": "2026-12-10",
+  "commit": "df767ab0f82a61563f9dcad4b7a883021c6ca3d7",
+  "sampleRule": "One record at a time under AUDIT-RULES-ADDENDUM.md at the current record hash, Check A and Check B, read from the pinned memdocs (merill/memdocs 4b5429df, fetched raw) and entra-docs (670712f0 tarball) copies with real line numbers.",
+  "batchSize": 5,
+  "note": "Verdicts: 22 ok, 1 needs-fix (ca-cae-token-lifetime-28-hours). Records were not edited. Written without reading the second auditor's files. readAt is the stamp at file assembly, the reading itself took place over the preceding session. Filtered for an overview record PR: only entries for records in that PR, hash-matched, judgment ok.",
+  "records": [
+    {
+      "record": "knowledge/autopilot-hybrid-vpn-skips-domain-check-but-user-certs-unsupported",
+      "recordSha256": "cc827f24053861dc4e376f36e8e228b0d7a79dbc0bc0812098a366cc2e04f3b0",
+      "judgment": "ok",
+      "recommendedLabel": "unverified",
+      "reasoning": "Source: autopilot/user-driven.md lines 154-207 and autopilot/windows-autopilot-hybrid.md lines 185-212, read from the pinned memdocs copy with real line numbers. user-driven.md 156-158 says the hybrid process normally pings a domain controller and the skip option lets Intune deliver the VPN config before sign-in; 164-172 give the requirements (skip option, VPN deployable by Intune and either manual connect from the sign-in screen or automatic); 180 says deliver a device certificate with Intune; 182-185 say user certificates and non-Microsoft UWP VPN plug-ins from the Store are unsupported; 195-197 give Get-VpnConnection -AllUserConnection. windows-autopilot-hybrid.md 187-196 lists the tested clients (list items are 189-196, FortiClient last), 202 says the list is not comprehensive, 206-212 list UWP plug-ins, user certs, DirectAccess and BYO VPN in pre-provisioning as unsupported\nStatus words re-read: skip (166), only (not in claim), required, supported, not supported (185, 206-212), user certificates (184, 209), device certificate (180), FortiClient (196), not comprehensive (202), all match.\nCaveat check: 6 limitation signals in the source sections (UWP and user cert exclusion, DirectAccess, BYO VPN in pre-provisioning, list not comprehensive, per-user config only applies after sign-in, Always-On VPN needs no skip option at 198), all kept or out of scope. Judgement call 3 (range change 196-212 to 187-196 and 204-212): the new ranges are correct, the client list is lines 189-196 under the 187 heading and the unsupported list is 204-212; the old 'FortiClient lines 196-212' over-stated it. Ruled ok\nNot yet known items preserved: none in record"
+    },
+    {
+      "record": "knowledge/intune-esp-devicelock-policy-can-break-autologon",
+      "recordSha256": "fc62bfbe8302cd651bb8452abe2ff263bbfd126964beac492d39401a30f05d1f",
+      "judgment": "ok",
+      "recommendedLabel": "unverified",
+      "reasoning": "Source: intune/device-enrollment/windows/setup-status-page.md lines 343, 347-349 and 352-354. 352-354 say that with the DeviceLock policy enabled in an ESP profile OOBE or desktop autologon can fail, if the device did not reboot before exiting Device setup the user may be asked for Entra credentials, and if it rebooted after credentials but before Device setup finished autologon fails and the workaround is to reset the device; 343 and 347-349 say a reboot during device setup forces credentials again before account setup and the sign-in page is not prepopulated in user-driven mode\nStatus words re-read: could fail (352), might be prompted (353), will fail (354), workaround reset the device (354), reboot forces credentials (343), all match, all match.\nCaveat check: 3 limitation signals in the section (the two DeviceLock failure modes and the reboot credential rule), all kept; the added 347-349 range now covers the caveat's line 347-349 cite\nNot yet known items preserved: none in record"
+    },
+    {
+      "record": "knowledge/intune-osversion-enrollment-restrictions-min-max-limit-who-can-enroll",
+      "recordSha256": "1ade86afcdf35fbbbd3adf08839c7cf937ad600f4c62d08bee650c97f331f6a8",
+      "judgment": "ok",
+      "recommendedLabel": "unverified",
+      "reasoning": "Source: intune/device-updates/manage-os-versions.md lines 15-44: 15 says Windows can be fully managed while iOS/iPadOS and Android need user participation, 26-31 list Android, iOS/iPadOS, macOS, Windows platform restriction policies, 33 says each includes min and max OS version, 41-42 give the practice (use minimum, leave maximum unspecified or set to the last validated version). Judgement call 1 (caveat now says two other pages are not backed by a source entry): I fetched both pages from the pinned copy. device-enrollment/restrictions.md 80-88 says the OS version restriction works with Android device administrator, Android Enterprise personally-owned work profile, iOS/iPadOS and Windows (no macOS) and only for devices enrolled via Company Portal; device-enrollment/create-platform-restrictions.md 91 and 98 say min/max applies to Android, Windows, iOS/iPadOS and is not applicable to Apple devices enrolled with DEP, Apple School Manager or Configurator. So what the caveat reports is accurate\nStatus words re-read: minimum (41), maximum (42), unspecified (42), fully manage (15), both minimum and maximum (33), macOS listed (30), all match the cited page, all match.\nCaveat check: 2 limitation signals on the cited page, none missing; the two disagreeing pages are named in the caveat as reported and as Not yet known, honestly labelled and, per my read, correct. Ruling on judgement call 1: acceptable as is. The text change is weaker not stronger. Better follow up: add device-enrollment/restrictions.md and create-platform-restrictions.md to the memdocs pin scope and cite them, then the 'reported to say' wording can become sourced fact. Not a blocker\nNot yet known items preserved: yes: what happens to already enrolled devices when limits change, and the two pages' content (now readable, see above)"
+    },
+    {
+      "record": "knowledge/autopilot-device-prep-versus-autopilot-feature-gaps",
+      "recordSha256": "dc35ff5461d8f46d9278273eb1098d99adabf3ef4bbefdf5d7cffbe8545532f2",
+      "judgment": "ok",
+      "recommendedLabel": "unverified",
+      "reasoning": "Source: autopilot/device-preparation/compare.md lines 15-65 and overview.md 68-73. 20 supported modes (user-driven and automatic only), 21 Entra join only, 22 no registration, 25 up to 25 apps and 10 scripts, 36-61 the comparison table marks pre-provisioning, self-deploying, existing devices, Autopilot Reset, hybrid join, Windows 10, extensive OOBE customization, desktop block until user config, HoloLens, Teams Meeting Room, DFCI and co-management as not supported for device preparation and GCCH and DoD, near real-time monitoring and no pre-staging as supported; 65 says both can run side by side but any one device runs only one. overview.md 69 and 73 say GCCH and DoD are supported but Windows 365 Flex in shared mode is not. Edit under audit: the stray field 'x' is gone (keys now match the schema)\nStatus words re-read: not supported (36-61 crosses), supported (38, 39, 43, 56), only (65), at this time (73), initial offering (32), all match, all match.\nCaveat check: 4 limitation signals (initial offering, W365 Flex exclusion, one solution per device, apps/scripts counts), all kept; the caveat correctly flags the 25 versus more-than-10 inconsistency between line 25 and lines 54-55\nNot yet known items preserved: yes: gaps may have closed since Sep 2026 is kept"
+    },
+    {
+      "record": "knowledge/ca-cae-critical-events-any-tenant",
+      "recordSha256": "68257d0eee73d7b252b5ec3f7502bacb79281b6a2001ff90e02e2dd40e00a18d",
+      "judgment": "ok",
+      "recommendedLabel": "unverified",
+      "reasoning": "Source: docs/identity/conditional-access/concept-continuous-access-evaluation.md lines 19-55, 76-85, 158-172, 206-247. 19 one hour default token, 23 near real time with up to 15 minutes latency and IP policy enforcement instant, 25 first implementation Exchange, Teams, SharePoint, 41-49 the five critical events with no Conditional Access dependency, 53-55 policy evaluation, 76-78 Teams Partially supported, 83 Teams calls and chat not IP-based, 85 Azure Government Exchange only, 159 migration for tenants that disabled the preview, 167-172 up to one day policy delay, 206-209 country and trusted IP not seen, 213 over 5,000 IP ranges, 219 WAM settings, 226-230 coauthoring, 238-239 re-enable delay, 243 push previews, 247 guests unsupported\nStatus words re-read: within minutes (49), near real time (23), any tenant (41), up to 15 minutes (23), one hour (19, 206, 213), five events (43-47), not supported (219, 247), all match, all match.\nCaveat check: 13 limitation signals in the page, all kept in the caveat. Only the line 80 footnote (Office web app tokens reduced to 1 hour when a Conditional Access policy is set) is not mentioned, minor\nNot yet known items preserved: none in record"
+    }
+  ]
+}

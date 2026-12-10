@@ -1,0 +1,123 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-enrollment-restrictions",
+  "kind": "overview",
+  "title": "Intune enrollment restrictions: platform restrictions and device limits",
+  "services": [
+    "intune"
+  ],
+  "claim": "Enrollment restrictions decide which devices may enroll in Intune. There are two types: platform restrictions (platform, OS version range, Android manufacturer, personally owned or not) and device limits (1 to 15 devices per user). Each type has one default policy that applies to everyone until you assign a higher-priority policy. Restrictions only apply to user-driven enrollments; other enrollments such as Autopilot self-deploying, bulk and co-managed get the default policy. The docs say these are a best-effort barrier, not a security feature.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. Platform lists and the Android device administrator situation change over time. Not yet known: current admin center menu names after the snapshot.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-08 on the owner's PC (sentence comparison of the cited pages, script verdict changed): the cited pages only had a newer ms.date, no changed sentence was found. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "The platform restriction page names the Entra role Intune Administrator as the role that can create restrictions, while the device limit page calls it Intune Service Administrator. Both appear to be the same role under an old and a new name. Assumption, not stated in the pages read."
+    ],
+    "whatItIs": "Two kinds of policy under Devices, Device onboarding, Enrollment. Device platform restriction covers platform allow or block, OS min and max version, Android manufacturer block list and personally owned block. Device limit restriction caps how many devices one user can enroll (1 to 15); only devices that are Intune-managed, in contact within 90 days, not stuck in registration for over 24 hours, not failed Apple enrollments, not deleted and not in shared mode count against it. You can have up to 25 policies of each type. Policies are assigned to groups and ordered by priority: 1 is highest, and the highest-priority restriction that applies is the only one used.",
+    "whenToUse": [
+      "You want to stop personal phones or PCs from enrolling while still allowing company-owned ones: use a platform restriction that blocks personally owned devices.",
+      "You want to block a platform (for example macOS) or old OS versions from enrolling.",
+      "You want a user to be able to enroll only a few devices: use a device limit.",
+      "You want different rules for different groups: create extra policies, assign groups, and put the more specific one higher in the priority list."
+    ],
+    "alternatives": [
+      {
+        "name": "Compliance policies and Conditional Access",
+        "useWhen": "You want to judge the device after it enrolls and block access, because enrollment restrictions are only a best-effort barrier."
+      },
+      {
+        "name": "Entra device settings limit",
+        "useWhen": "The enrollment type is shared-device-mode style (co-managed, GPO, Entra join incl. bulk, Autopilot, device enrollment manager), where Intune device limits do not work. The docs point to a hard limit in Microsoft Entra ID."
+      }
+    ],
+    "steps": [
+      "Go to Intune admin center, Devices, Device onboarding, Enrollment, then Device platform restriction or Device limit restriction. For platform, pick the platform tab (Windows, Android, macOS, iOS/iPadOS, tvOS, visionOS).",
+      "Select Create restriction, give a name, then set the platform settings (Allow or Block, personally owned, manufacturer, min/max version) or the device limit.",
+      "Optionally add scope tags, then assign groups. A restriction with no assigned group has no effect. For platform restrictions you can add an assignment filter on Windows, macOS and iOS.",
+      "Review and create. The new restriction sits just above the default. Drag it in the priority list if another policy should win.",
+      "[Advice, not in source] Test enrollment with a test user in the target group, and wait a while after group changes; the docs say the group and filter update can take up to about 15 minutes."
+    ],
+    "prerequisites": [
+      "Creating, editing, deleting and reordering restrictions needs the Entra role Intune Administrator (named Intune Service Administrator on one page). Other built-in Intune roles are read-only for restrictions.",
+      "For platform restrictions the Android device administrator platform is deprecated; the docs carry a notice about its support. Treat it as ending, and plan around Android Enterprise.",
+      "Windows personal-device blocking relies on corporate enrollment paths: Autopilot, GPO or Configuration Manager auto enrollment, bulk provisioning package, or a device enrollment manager account."
+    ],
+    "pitfalls": [
+      {
+        "text": "User-driven only: Autopilot self-deploying and pre-provisioning, bulk enrollment, co-managed, userless Apple ADE, Azure Virtual Desktop, Windows 365 and Android corporate dedicated devices get the default policy, not your custom ones."
+      },
+      {
+        "text": "By default iOS/iPadOS and macOS devices count as personally owned until registered by serial number or IMEI, or enrolled via ADE (restrictions.md lines 111-119). [Inference] Blocking personal devices without registering corporate ones would block your own."
+      },
+      {
+        "text": "On Windows, blocking personal devices also blocks Company Portal enrollment, Add Work Account and MDM-only enrollment; Entra join during setup is treated as corporate but blocked unless the device is registered with Autopilot."
+      },
+      {
+        "text": "OS min and max versions work only for enrollment through Company Portal on several platforms and do not apply to Apple devices enrolled via ADE, Apple School Manager or Apple Configurator.",
+        "record": "knowledge/intune-osversion-enrollment-restrictions-min-max-limit-who-can-enroll"
+      },
+      {
+        "text": "Android personal-device blocking in the platform restriction can be unreliable in practice; the linked record suggests a group-based restriction.",
+        "record": "knowledge/intune-android-personally-owned-block-setting-unreliable-use-group-restriction"
+      },
+      {
+        "text": "Blocking iOS/iPadOS in a device type restriction can make ADE enrollment fail with an invalid profile error.",
+        "record": "knowledge/intune-ade-device-type-restriction-blocking-ios-gives-invalid-profile"
+      },
+      {
+        "text": "Edits apply to new enrollments only; devices already enrolled are not affected."
+      },
+      {
+        "text": "Device limit hit: a BYOD user must remove an existing device, or you raise the limit."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-osversion-enrollment-restrictions-min-max-limit-who-can-enroll",
+    "knowledge/intune-android-personally-owned-block-setting-unreliable-use-group-restriction",
+    "knowledge/intune-ade-device-type-restriction-blocking-ios-gives-invalid-profile"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/restrictions.md",
+      "lines": "16-173",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/restrictions",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/create-platform-restrictions.md",
+      "lines": "12-110",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/create-platform-restrictions",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/create-device-limit-restrictions.md",
+      "lines": "11-108",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/create-device-limit-restrictions",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Trial overview records thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

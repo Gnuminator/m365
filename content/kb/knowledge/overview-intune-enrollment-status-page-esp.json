@@ -1,0 +1,148 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-enrollment-status-page-esp",
+  "kind": "overview",
+  "title": "Enrollment Status Page (ESP): what it tracks, blocks and how to set it up",
+  "services": [
+    "intune"
+  ],
+  "claim": "The Enrollment Status Page (ESP) is the progress screen Windows shows during first setup and first sign-in. It can hold the user at the screen until required apps and profiles are installed, and it tracks three phases: device preparation, device setup and account setup. You control it with ESP profiles in Intune (show progress, time-out, custom error message, log collection, block until apps are installed, which apps block). It works in the out-of-box experience for Entra join and in every Windows Autopilot scenario except Autopilot device preparation, which does not use the ESP. A tenant can have at most 51 ESP profiles (the default plus 50).",
+  "caveat": "Based on a frozen docs copy (Sep 2026; the setup page is dated 01/20/2026), not tested in a tenant. The quality-update feature depends on Windows 11 build and KB details that change often; check the live page. Not yet known: whether the user-facing text and defaults are the same today. The ESP page in the Autopilot folder is a short stub that points to the Intune page, so most facts here come from the Intune page.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 0 frozen sentences differed, 0 with no close live match; the differences read were wording changes, no changed claim found, the unmatched sentences were not read in plain text. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "The Windows OS update level for a feature is given two ways on the setup page: one feature needs the 2025-06 D quality update or the 2025-11 D zero day package (setup-status-page.md line 126), another is included in 2026-01 B (line 139). Different features, so not a conflict, but check the build before relying on either.",
+      "None other found in the pages read. Small note: the Autopilot stub says the ESP shows when a user signs in for the first time (enrollment-status.md line 16), while the Intune page says it also runs in the device phase before sign-in (setup-status-page.md lines 56 to 58 and 226 to 232). These describe different parts of the same flow, not a real conflict."
+    ],
+    "whatItIs": "A greeting and progress screen that stops users from reaching the desktop before the device is in the state you expect. [Inference] It does not install apps or profiles by itself (the source only says so for the blocking apps list, setup-status-page.md line 216); it waits for and shows what Intune is already installing (apps, certificates, VPN and Wi-Fi profiles). The setting 'Block device use until all apps and profiles are installed' decides whether users can leave early.",
+    "whenToUse": [
+      "You want devices fully configured before the user sees the desktop, for example after Autopilot (setup-status-page.md lines 11 to 13).",
+      "You need a time-out, a custom error message, log collection or a reset option when setup fails.",
+      "You want certain required apps to block the user until they are installed (up to 100 apps, setup-status-page.md line 208).",
+      "Not for: Windows Autopilot device preparation, which does not use the ESP (setup-status-page.md lines 174 and 298).",
+      "Not for: devices enrolled with Group Policy; the ESP does not apply to them (setup-status-page.md line 355)."
+    ],
+    "alternatives": [
+      {
+        "name": "Windows Autopilot device preparation",
+        "useWhen": "You want to mix Win32 and LOB apps, or you do not want the ESP. It does not use the ESP and supports mixing (setup-status-page.md line 298)."
+      }
+    ],
+    "steps": [
+      "In the Intune admin center select Devices, expand Device onboarding, select Enrollment, then on the Windows tab under Windows Autopilot select Enrollment Status Page, then Create (setup-status-page.md lines 33 to 35).",
+      "Basics: name and optional description.",
+      "Settings: choose Show app and profile configuration progress (No hides the ESP), the time-out (default 60 minutes), the custom error message, log collection and diagnostics (the collect-logs button, and on Windows 11 the Autopilot diagnostics page), Only show page to devices provisioned by OOBE, Install Windows quality updates, Block device use until all apps and profiles are installed, and the reset and continue-anyway options (setup-status-page.md lines 40 to 80).",
+      "To block on specific apps, set Block device use to Yes and choose Selected, then Select apps. The list is a filter on what the ESP waits for; it does not install anything (setup-status-page.md lines 82 to 84 and 206 to 222).",
+      "Assignments: pick groups, optionally with a filter. Only filters with rules on model, manufacturer, osVersion, operatingSystemSKU, deviceOwnership and enrollmentProfileName are offered (setup-status-page.md lines 94 to 97).",
+      "If you have more than one profile, order them by dragging: priority 1 wins. Intune applies the highest priority device-targeted profile first, then the highest priority user-targeted profile, then the default (setup-status-page.md lines 193 to 204).",
+      "The default profile applies to all users and devices when nothing else is assigned; you can edit it to show or hide the ESP (setup-status-page.md lines 107 to 120)."
+    ],
+    "prerequisites": [
+      "Intune, and a Windows device going through OOBE or an Autopilot scenario (setup-status-page.md lines 11 to 15).",
+      "Pre-provisioning needs an ESP profile targeted to the device (autopilot/pre-provision.md line 40).",
+      "Install Windows quality updates needs a currently supported Windows 11, an ESP profile set to Yes, and a device registered for Autopilot or assigned through All Devices. User-targeted profiles are not supported for it (setup-status-page.md lines 163 to 170).",
+      "[Advice, not in source] Make sure the signed-in user holds an Intune licence, because the page lists a missing licence as a cause of the ESP being stuck in Identifying (see pitfalls)."
+    ],
+    "pitfalls": [
+      {
+        "text": "A tenant can hold at most 51 ESP profiles (default + 50), and the default time-out is 60 minutes (setup-status-page.md lines 27 and 46).",
+        "record": "knowledge/intune-esp-profile-limit-51-and-default-timeout-60-minutes"
+      },
+      {
+        "text": "Priority is device first, then user, then default. In pre-provisioning and self-deploying only device-targeted profiles apply (setup-status-page.md lines 193 to 199).",
+        "record": "knowledge/intune-esp-profile-priority-device-first-then-user"
+      },
+      {
+        "text": "The blocking apps list only filters which apps the ESP waits for, it does not decide what is installed. An app not on the list can still install, but outside pre-provisioning it may not install until the ESP is done (setup-status-page.md lines 216 to 222).",
+        "record": "knowledge/intune-esp-blocking-apps-list-is-a-filter-max-100"
+      },
+      {
+        "text": "The ESP does not track security policies such as device restrictions; they install in the background. It does track Edge, Assigned Access and Kiosk Browser policies, SCEP certificates, VPN and Wi-Fi profiles and apps (setup-status-page.md lines 262 to 335).",
+        "record": "knowledge/intune-esp-tracks-what-and-ignores-security-policies"
+      },
+      {
+        "text": "Do not mix LOB (MSI) and Win32 apps in the ESP: both use TrustedInstaller, so one can fail with 'Another installation is in progress' and the ESP fails (setup-status-page.md lines 294 to 298).",
+        "record": "knowledge/intune-esp-do-not-mix-lob-and-win32-apps"
+      },
+      {
+        "text": "Install Windows quality updates adds 20 to 40 minutes, may restart the device and can break autologon scenarios. It needs Block device use set to Yes, or the device may leave the ESP before the updates are applied (setup-status-page.md lines 150 to 159).",
+        "record": "knowledge/intune-esp-quality-updates-in-oobe-defaults-time-and-restarts"
+      },
+      {
+        "text": "Quality updates are not honoured in Autopilot device preparation or in the pre-provisioning technician flow, only in the user flow (setup-status-page.md lines 172 to 175).",
+        "record": "knowledge/intune-esp-quality-updates-need-block-device-use-and-supported-scenarios"
+      },
+      {
+        "text": "In Entra hybrid join Autopilot deployments the ESP takes 40 minutes longer than the time-out in the profile (setup-status-page.md line 346).",
+        "record": "knowledge/intune-esp-hybrid-timeout-adds-40-minutes"
+      },
+      {
+        "text": "A DeviceLock policy in an ESP profile can break autologon, and a reboot during device setup makes the user enter credentials again (setup-status-page.md lines 343 and 352 to 354).",
+        "record": "knowledge/intune-esp-devicelock-policy-can-break-autologon"
+      },
+      {
+        "text": "Other known issues: stuck in Identifying (for example when the user has no Intune licence), user-context scripts may not run, Microsoft 365 Apps can hang the ESP if added with the Microsoft 365 Apps app type (use Win32 type instead), and disabling an ESP profile does not remove the policy from devices (setup-status-page.md lines 341 to 362).",
+        "record": "knowledge/intune-esp-known-issues-identifying-licence-m365-apps-user-scripts"
+      }
+    ],
+    "troubleshooting": [
+      "The Intune page points to a separate troubleshooting article for ESP errors and for disabling an already enabled ESP (setup-status-page.md line 366). That article is not in our copy: Not yet known.",
+      "Turn on log collection and diagnostics so users can gather logs when installation fails; the setting is recommended (setup-status-page.md line 52)."
+    ]
+  },
+  "related": [
+    "knowledge/intune-esp-profile-limit-51-and-default-timeout-60-minutes",
+    "knowledge/intune-esp-profile-priority-device-first-then-user",
+    "knowledge/intune-esp-blocking-apps-list-is-a-filter-max-100",
+    "knowledge/intune-esp-tracks-what-and-ignores-security-policies",
+    "knowledge/intune-esp-do-not-mix-lob-and-win32-apps",
+    "knowledge/intune-esp-quality-updates-in-oobe-defaults-time-and-restarts",
+    "knowledge/intune-esp-quality-updates-need-block-device-use-and-supported-scenarios",
+    "knowledge/intune-esp-hybrid-timeout-adds-40-minutes",
+    "knowledge/intune-esp-devicelock-policy-can-break-autologon",
+    "knowledge/intune-esp-known-issues-identifying-licence-m365-apps-user-scripts"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/windows/setup-status-page.md",
+      "lines": "11-366",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/windows/setup-status-page",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/enrollment-status.md",
+      "lines": "16-28",
+      "url": "https://learn.microsoft.com/autopilot/enrollment-status",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/pre-provision.md",
+      "lines": "40-40",
+      "url": "https://learn.microsoft.com/autopilot/pre-provision",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Overview batch 4 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

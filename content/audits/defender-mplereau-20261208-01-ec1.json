@@ -1,0 +1,66 @@
+{
+  "schema": "audit/1",
+  "type": "audit",
+  "id": "defender-mplereau-20261208-01-ec1",
+  "batch": "Converted offline defender audit ledger entries, auditor helpersubage, dated 2026-12-08, part 1. Only current ok entries (record hash matches). Source files are listed in converter-manifest.json.",
+  "auditor": {
+    "kind": "agent",
+    "ref": "helper subagent sample-reaudit-H10 spawned by thread Sample re-audit of old-format audits (no own session id)"
+  },
+  "date": "2026-12-08",
+  "commit": "df767ab0f82a61563f9dcad4b7a883021c6ca3d7",
+  "sampleRule": "Every record in this file was audited one by one in the offline drafting process (procedure section 4). Entries were converted from the offline ledger, reasoning kept as written.",
+  "batchSize": 7,
+  "records": [
+    {
+      "record": "knowledge/edr-advanced-feature-hide-duplicate-devices-is-on-by-default-and-tenant-wide",
+      "judgment": "ok",
+      "reasoning": "Source: defender-endpoint/advanced-features.md 84-90 says the feature hides duplicate device records so the most accurate data shows, matches by hostname and last seen time, hides them from Device Inventory, Defender Vulnerability Management pages and public APIs for machine data, they still appear in global search, advanced hunting, alerts and incidents, and the setting is on by default, tenant wide, and can be turned off manually. Status words re-read: on by default, applies tenant wide, turn off manually, hostname and last seen time, still appear in global search, advanced hunting, alerts, incidents, all match lines 88-90. Caveat check: 3 limitation signals in source section (tenant wide line 90, duplicates still in hunting/alerts line 88, hostname matching line 88) kept, with the Plan 2 applies-to (line 16) not kept. Not yet known items preserved: none in record. Non-blocking nit: The page front matter (lines 15-16) says appliesto 'Microsoft Defender for Endpoint Plan 2'; the claim does not state which plan the setting belongs to. The five behaviours cited at lines 86-90 are otherwise reproduced exactly.",
+      "recordSha256": "3b78871af833c432e32db476d8ba5fb708ead283adc22e826d27cac490728b56",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/edr-attack-disruption-isolation-is-selective-when-exclusion-rules-exist",
+      "judgment": "ok",
+      "reasoning": "Source: defender-endpoint/respond-machine-alerts.md lines 248-295 say automatic isolation (heading marked Preview) works only on end-user workstations onboarded and managed by Defender for Endpoint (259), is time-limited and releasable earlier (281), uses selective isolation by default once an isolation exclusion rule is defined (292), differs from attack disruption exclusions that prevent isolation (289), and is reviewed via Activities tab, device page and Action center (267-272).; Status words re-read: Preview, works only, time limited, by default, never isolated (business critical), all match; Caveat check: 4 limitation signals in section (workstations only 259, Preview 250, platform list for exclusions 288 missing, defined time window kept), 3 kept and 1 missing; Not yet known items preserved: yes (default time window, Preview from frozen fork) Non-blocking nit: Line 288 says selective isolation exclusions are available only for Windows 11, Windows 10 1703 or later, Windows Server 2012 R2 and later, Azure Stack HCI OS 23H2 and later, and macOS; the record states that selective isolation applies when any exclusion rule exists but gives no platform condition.",
+      "recordSha256": "4df1c0479b2d2efe475e08f5d839fcabd2234a266994c512bb9b897132ea4e24",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/edr-tamper-protected-exclusions-need-single-manager-and-registry-values-6-7",
+      "judgment": "ok",
+      "reasoning": "Source: defender-endpoint/manage-tamper-protection-intune.md 80-127 gives conditions platform 4.18.2211.5, DisableLocalAdminMerge, Intune only or Configuration Manager only with Sense (86-89), the NOTE on ConfigMgr-only (92), ManagedDefenderProductType 6/7 and EnrollmentStatus 4/3 table (112-117) and TPExclusions 1/0 (123-124); troubleshoot-problems-with-tamper-protection.yml 51-65 requires Intune only; faqs 134 says no need to disable to apply new exclusions.\nStatus words re-read: 4.18.2211.5 or later, enabled, Intune only, Configuration Manager only, Sense enabled, not supported (co-managed), read-only, all match\nCaveat check: 4 limitation signals (co-managed unsupported, Sense, registry read-only, FAQ disagreement), kept; second disagreeing page (tamper-resiliency 91-92) not named\nNot yet known items preserved: yes, ConfigMgr-only needs a test Non-blocking nit: tamper-resiliency.md lines 91-92 (a cited source) also say exclusions are protected when the device is managed by Intune with Disable Local Admin Merge, with no Configuration Manager-only case; the caveat names the disagreement only for the troubleshooting FAQ, not for this second page, and does not mention the Intune page requirement lines 56 and 62 (Intune licences, onboarded to Defender for Endpoint).",
+      "recordSha256": "0277ce2c162a143b49c42b502708d0b2f01fafa68579ea7aa91cdfe6e32b12dd",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/edr-tamper-protection-locks-nine-av-settings-and-hides-group-policy-changes",
+      "judgment": "ok",
+      "reasoning": "Source: defender-endpoint/prevent-changes-to-security-settings-with-tamper-protection.md 57-79 and 115-117, manage-tamper-protection-individual-device.md 55-60, faqs-on-tamper-protection.yml 57-68 and 150-153: lines 61-69 list the nine protections with exclusions as a tenth at line 70, line 72 says since signature 1.383.1159.0 'Allow Scanning Network Files' is no longer locked, line 75-77 changes appear to succeed but are blocked and options are troubleshooting mode or excluding devices, line 79 viewing and non-Microsoft AV registration unaffected, line 116 Group Policy changes ignored and temporary disabling is risky and fails on offline devices, individual-device lines 56-60 registry writes logged without errors from 1.287.60.0, FAQ 65 passive mode with tamper protection still protecting, FAQ 153 off-boarded devices have tamper protection on. I read prevent page 30-135 and FAQ 45-75, 140-160. Status words re-read: nine, can't be changed, ignored, no longer locks, 1.383.1159.0, 1.287.60.0, temporarily, doesn't work on offline devices, passive mode, off-boarded turned on, default for unmanaged, all match. Caveat check: 7 limitation signals in source section (OS scope 43-55, signature thresholds, GPO ignored, offline-device failure, security risk of disabling, controlled-configuration rename note at 39, exclusions condition), the OS scope and rename note are not in the record but do not change the claim for a device where tamper protection is on. Not yet known items preserved: yes (state after offboarding vs Intune Not Applicable).",
+      "recordSha256": "7cbba9bcdb65d1f1c30bb6890d621930c44d12d90e845d83cd49dc199272e14a",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/edr-troubleshooting-mode-is-the-way-to-change-tamper-protected-settings",
+      "judgment": "ok",
+      "reasoning": "Source: defender-endpoint/prevent-changes-to-security-settings-with-tamper-protection.md 74-80 and 115-117 say tamper-protected settings can't be changed and changes might appear to succeed but are blocked (75), troubleshooting mode temporarily disables tamper protection on the device (76), Intune, Defender for Endpoint or Configuration Manager can exclude devices (77), and line 116 says Group Policy changes are ignored, changes revert after troubleshooting mode ends, permanent change needs disabling then re-enabling which poses risk and doesn't work on devices offline at the time, so use Intune instead of Group Policy; faqs-on-tamper-protection.yml 172-173 recommends keeping it on for the whole organization; manage-tamper-protection-intune.md 66 gives Event ID 5013. Status words re-read: temporarily, revert, ignored, might appear to succeed, doesn't work on offline devices, recommend keeping on, 5013, all match. Caveat check: 4 limitation signals (line 75 blocked-but-appears-successful kept, line 116 offline and risk kept, line 45-53 OS scope, line 39 controlled configuration rename), OS scope and rename note are peripheral to this change-procedure record; the record includes the Group Policy recommendation. Not yet known items preserved: none in record.",
+      "recordSha256": "772b09b7a4082c767683a0c43601b92c4c102a30e0876cbd7fa9e1ccd97d3c86",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/exclusions-create-them-last-root-cause-first-and-submit-or-suppress-instead",
+      "judgment": "ok",
+      "reasoning": "Source: defender-endpoint/defender-endpoint-exclusions-overview.md 182-235 says exclusions and allow indicators create a protection gap and should follow root cause determination with submission or alert suppression as alternatives (184), the false positive steps in order ending with indicator or exclusion only if necessary (188-193), performance steps from diagnostic data to exclusion if necessary and indicator only if necessary (203-207), set Microsoft Defender Antivirus to passive mode when a non-Microsoft antivirus is the primary solution (210), and suppression rules for one alert on a single device or all alerts with the same title in the organization (230). Status words re-read: only after root cause, only if necessary, if necessary, passive mode, single device, same title, all match; the 'primary solution' qualifier is implied by the record's non-Microsoft antivirus compatibility framing. Caveat check: 2 limitation signals in section (line 224 portal submissions for Defender for Endpoint Plan 2 or Defender XDR only, line 210 primary antivirus condition), the first is about an alternative submission route and is not in the claim but is not misleading for this ordering record. Not yet known items preserved: none in record.",
+      "recordSha256": "d8648c1e4d1bbe58167cb8fcb5acf18922208065b46778829ca7b4e76a74c833",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/mde-first-product-sets-the-tenant-data-location-and-it-cannot-be-changed",
+      "judgment": "ok",
+      "reasoning": "Source: defender-endpoint/onboard-server.md lines 69-72 say Defender for Cloud monitoring auto-creates a Defender for Endpoint tenant with data in the geography identified at provisioning (US, EU, UK examples), earlier Defender for Endpoint use keeps the original location, location cannot be changed once configured except by contacting support to reset the tenant, and GCC is not currently supported.; Status words re-read: automatically, cannot be changed, once configured, contact support to reset, not available (source: isn't currently available, mismatch on currently), all match except currently dropped; Caveat check: 4 limitation signals in section (no change after configuration 71, GCC 72, Linux passive mode 73, Defender for Servers Plan 1 or 2 line 61), 2 kept and 2 missing but out of scope; Not yet known items preserved: yes (how the location is chosen, data loss on tenant reset) Non-blocking nit: Line 72 says server endpoint monitoring via this integration \"isn't currently available for Office 365 GCC customers\"; the claim says \"is not available\" and drops \"currently\", turning a time-bound limit into a flat one. The caveat does not mention it.",
+      "recordSha256": "e7b9cd0ea0f9731713860edef80145d03ec4ee666ce8889b6533d0bcf0685a3b",
+      "recommendedLabel": "checked-against-docs"
+    }
+  ],
+  "note": "Converted from the offline audit ledger by convert_audits.py. recordSha256 is record_hash of the draft at conversion time. Original file and entry index per record: converter-manifest.json. Filtered for an overview record PR: only entries for records in that PR, hash-matched, judgment ok."
+}

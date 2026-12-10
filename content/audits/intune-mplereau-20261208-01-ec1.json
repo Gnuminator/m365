@@ -1,0 +1,59 @@
+{
+  "schema": "audit/1",
+  "type": "audit",
+  "id": "intune-mplereau-20261208-01-ec1",
+  "batch": "Converted offline intune audit ledger entries, auditor helpersubage, dated 2026-12-08, part 1. Only current ok entries (record hash matches). Source files are listed in converter-manifest.json.",
+  "auditor": {
+    "kind": "agent",
+    "ref": "helper subagent sample-reaudit-H08 spawned by thread Sample re-audit of old-format audits (no own session id)"
+  },
+  "date": "2026-12-08",
+  "commit": "df767ab0f82a61563f9dcad4b7a883021c6ca3d7",
+  "sampleRule": "Every record in this file was audited one by one in the offline drafting process (procedure section 4). Entries were converted from the offline ledger, reasoning kept as written.",
+  "batchSize": 6,
+  "records": [
+    {
+      "record": "knowledge/autopilot-device-prep-needs-security-group-owned-by-intune-provisioning-client",
+      "judgment": "ok",
+      "reasoning": "Source: autopilot/device-preparation/compare.md 24 and autopilot/device-preparation/overview.md 115-122 compare line 24 says admins configure a device preparation policy and a device security group with Intune Provisioning Client as owner, and overview line 117 says enrollment time grouping adds the device to a pre-defined group when the user authenticates so assigned apps, scripts and policies deploy quicker than with a dynamic device group. Status words re-read: must configure, owner, Intune Provisioning Client, security group, quicker, dynamic device group, all match. Caveat check: 3 limitation signals in source sections (overview line 127 only apps and scripts selected in the profile deploy during OOBE and extras deploy after, line 128 policies not tracked during deployment, compare line 28 Windows 11 24H2 or later and Entra join only at line 21); these shape deployment scope and platform rather than the group ownership claim, and the caveat discloses the single-page evidence. Not yet known items preserved: yes (where the setup steps live; behaviour of a group without that owner)",
+      "recordSha256": "5320d041c8c22f0061d0d5f4f2633bada52be30608bf75bd1b5000572abc2eaa",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/autopilot-intune-connector-one-per-server-and-per-domain",
+      "judgment": "ok",
+      "reasoning": "Source: autopilot/includes/intune-connector.md lines 24-28 say each domain needs its own connector instance, a connector serves only the domain of its server, at most 1 connector per server, extra servers give redundancy with failover in the same domain; windows-autopilot-hybrid.md line 73 says multiple connectors per domain add scale and each must be able to create computer objects.; Status words re-read: separate connector per domain, can only process, at most 1, redundancy, each connector must be able to create computer objects, all match; Caveat check: 3 limitation signals in section (deprecated versions older than 6.2501.2000.5 line 17 missing, manual uninstall of legacy connector line 21 missing, hybrid-not-recommended kept in caveat), 1 kept and 2 missing; Not yet known items preserved: yes (how requests are balanced between connectors) Non-blocking nit: The IMPORTANT directly above the cited TIP (intune-connector.md lines 16-17) says connector versions older than 6.2501.2000.5 are deprecated and can no longer process enrollment requests; the record presents redundancy across several connectors without saying old-version connectors do not count.",
+      "recordSha256": "389188792be1cc3fe730c411f4f6b6bf6b1ce1ad788dc91fed7c9307e2e37469",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/autopilot-manual-registration-csv-rules",
+      "judgment": "ok",
+      "reasoning": "Source: autopilot/add-devices.md 24-26 and 249-288 say up to 500 devices per CSV, check the previous batch registered first (24-26), header Device Serial Number,Windows Product ID,Hardware Hash,Group Tag,Assigned User, extra columns and quotation marks not allowed, only ANSI text, headers case-sensitive, plain-text editor and not Excel, and that the only Assigned User validation is of the domain name while an invalid UPN can leave the device inaccessible.; Status words re-read: up to 500, aren't allowed, only ANSI, Unicode isn't allowed, case-sensitive, Don't use Excel, valid UPN, might be inaccessible, only validation is the domain name, Windows product ID required for partners and optional for admins, primarily for testing and evaluation, all match; Caveat check: 4 limitation signals (500 rows, formatting rules, UPN domain-only validation, testing and evaluation scope) all kept; Not yet known items preserved: none in record",
+      "recordSha256": "5957df75bd6de6e724121620f883ba726ddac6d2f3cdf30fb7613bc873ed8b8a",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/autopilot-self-deploying-kiosk-eas-policy-breaks-autologon",
+      "judgment": "ok",
+      "reasoning": "Source: autopilot/self-deploying.md 40-46, 108-117: line 46 says MDM policies can create a local account configured to sign in automatically, lines 110-113 say the device either remains at the sign-on screen for org members or signs in automatically as a local account for kiosk or digital signage, line 117 note says deploying EAS policies using self-deploying mode for kiosk deployments causes autologon to fail. I read 15-125; general self-deploying conditions (Entra join only line 38, TPM 2.0 and no VMs lines 64-68) apply to the mode as a whole and are scope of other records. Status words re-read: causes autologon to fail, either/or sign-in outcomes, kiosk, self-deploying, all match. Caveat check: 1 limitation signal tied to this claim (the EAS note itself) plus the mode-wide conditions out of scope, all relevant ones kept. Not yet known items preserved: yes (which EAS settings cause it).",
+      "recordSha256": "6312a30a0790569236bde8f6d4892dc3afd72cd2994844be3381a5d661fe644a",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-remote-help-tenant-settings-off-by-default-and-licence-activation-delay",
+      "judgment": "ok",
+      "reasoning": "Source: intune/remote-help/deploy.md lines 43-56 say Enable Remote Help and Allow Remote Help to unenrolled devices are each disabled by default, chat is enabled so Disable chat is No, and new or trial licences take 30 minutes to 8 hours with sessions possibly still saying not enabled; plan.md 132 requires a licence for helpers and sharers and plan.md 261 exempts the sharer licence for Zebra and Samsung dedicated devices; troubleshoot.md 53 repeats the 30 minute to few hours delay.; Status words re-read: disabled by default, No, 30 minutes to 8 hours, everyone targeted, only the Helper, Samsung and Zebra, all match; Caveat check: 3 limitation signals in section (licence delay note 54-56, licence for all targeted 132, dedicated-device exception 261), all kept; Not yet known items preserved: none in record",
+      "recordSha256": "b676f60bf0279895abd009684826e6183fee24746155d267f463712c80cce05e",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-remote-help-windows-unattended-needs-physical-corporate-x64-and-avd-agent",
+      "judgment": "ok",
+      "reasoning": "Source: plan.md 82-84, 91, 162-164, 237-245 and deploy.md 62, 82-87, 176-182: plan 162 says unattended targets must be physical, Intune-managed, corporate-owned x64 Windows, Entra or hybrid joined, with Windows 365, AVD, unenrolled and BYOD unsupported; 241-245 require the AVD agent then bootloader, IME, Remote Desktop enabled, powered on and online, and the helper permission; deploy 62 says Help Desk Operator lacks the unattended sign-in permission; deploy 87 says the token field shows INVALID_TOKEN.\nStatus words re-read: must (162, 241), not supported (162), only on enrolled devices (239), asleep, hibernating or shut down can't receive (244), separate applications (91), custom role needed (deploy 62), INVALID_TOKEN (deploy 87): all match\nCaveat check: 5 limitation signals in source sections (162 virtual/BYOD unsupported, 239 enrolled only, 244 powered-on, 132 Remote Help licence for helpers and sharers, 166 not recommended on AVD sessions); licence at 132 missing, rest kept or out of scope\nNot yet known items preserved: none in record (caveat is stated-by-docs, frozen copy only) Non-blocking nit: plan.md line 132 (Prerequisites, outside the cited ranges) requires a Remote Help licence for everyone targeted, helpers and sharers; the record lists helper permission and device requirements for unattended control but never mentions the licence. Device and role claims themselves match the source.",
+      "recordSha256": "d1b691689feb0f656be608f2cd37a399f46d8a04d1f5a5c3b9b8d77e3c824a08",
+      "recommendedLabel": "checked-against-docs"
+    }
+  ],
+  "note": "Converted from the offline audit ledger by convert_audits.py. recordSha256 is record_hash of the draft at conversion time. Original file and entry index per record: converter-manifest.json. Filtered for an overview record PR: only entries for records in that PR, hash-matched, judgment ok."
+}

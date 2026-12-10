@@ -1,0 +1,107 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-defender-cloud-apps-app-enforced-restrictions-and-session-controls",
+  "kind": "overview",
+  "title": "Application enforced restrictions and the other Conditional Access session controls",
+  "services": [
+    "entra",
+    "defender-cloud-apps"
+  ],
+  "claim": "Application enforced restrictions is a Conditional Access session control that makes Microsoft Entra ID pass device information (compliant or domain-joined or not) to the selected cloud app, so the app gives a limited experience on unmanaged or non-compliant devices and a full one on managed, compliant devices. The page names SharePoint Online, Exchange Online (Outlook on the web) and idle session timeout for Microsoft 365 as the supported scenarios. The policy is set up by choosing Office 365 as the target resource and Use app enforced restrictions under Session. It is different from Conditional Access app control, which uses the Defender for Cloud Apps reverse proxy. The other session controls on the same page are sign-in frequency, persistent browser session, customize continuous access evaluation, disable resilience defaults, require token protection and use a Global Secure Access security profile.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0), not tested in a tenant. The session page is dated 11/04/2026 and the policy how-to 03/24/2026. Live page not read (liveCheck not done). Not yet known: the exam term device-enforced restrictions does not appear as a heading on these pages; this record treats it as application enforced restrictions plus device-based Conditional Access grant controls, which is an Inference. The SharePoint and Exchange setup pages were not read here.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "frozen entra-docs copy (pin entra-docs-670712f0), copy read 2026-12-09",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. The live Learn pages were not read; everything here comes from the frozen copy."
+      }
+    },
+    "docsDisagree": [
+      "[Inference] The exam term device-enforced restrictions is not a heading on these pages. This record maps it to this control (Entra passes device state, the app limits the session), but device based grant controls (require compliant or hybrid joined device) are a separate item, see the device-based grant controls record.",
+      "The session page describes the control in the Entra admin center as Application enforced restrictions (concept-conditional-access-session.md line 26), while the how-to page and the portal step call it Use app enforced restrictions (policy-all-users-app-enforced-restrictions.md line 35). [Inference] Same control, two spellings.",
+      "The sample policy on the how-to page targets Office 365 (policy-all-users-app-enforced-restrictions.md line 34), while the session page speaks of selected cloud apps in general (concept-conditional-access-session.md line 28). The supported apps are those in the linked SharePoint, Exchange and idle timeout articles, which were not read; Not yet known whether other apps support it."
+    ],
+    "whatItIs": "Application enforced restrictions lets an organisation require Microsoft Entra ID to pass device information to the selected cloud apps. The device information lets the app know if a connection comes from a compliant or domain-joined device and change the session experience: limited if the device is not managed or compliant, full if it is managed and compliant (concept-conditional-access-session.md line 28). The page links three uses: idle session timeout for Microsoft 365, limited access with SharePoint Online and limited access with Exchange Online (concept-conditional-access-session.md lines 30-34). The how-to page lists the same initiatives, blocking or limiting access to a specific SharePoint site or OneDrive, limiting access to email attachments in Outlook on the web and the new Outlook for Windows, and enforcing idle session timeout on unmanaged devices (policy-all-users-app-enforced-restrictions.md lines 12-16). The Entra policy only passes the signal; the app itself, SharePoint or Exchange, enforces the restriction. The other session controls on the page are sign-in frequency, persistent browser session, customize continuous access evaluation (Disable works only with All resources, no conditions, and Disable selected), disable resilience defaults, require token protection, and use Global Secure Access security profile (concept-conditional-access-session.md lines 46-91).",
+    "whenToUse": [
+      "You want unmanaged devices to reach SharePoint, OneDrive or Outlook on the web but with a limited experience (policy-all-users-app-enforced-restrictions.md lines 12-16).",
+      "You want idle session timeout to apply only on unmanaged devices (policy-all-users-app-enforced-restrictions.md line 16).",
+      "[Inference] You want a built-in control without the Defender for Cloud Apps reverse proxy; this one needs no Defender for Cloud Apps policies, because the app does the limiting (concept-conditional-access-session.md lines 28-34 compared with lines 36-42)."
+    ],
+    "alternatives": [
+      {
+        "name": "Conditional Access app control",
+        "useWhen": "You need control inside the session for many apps, such as blocking downloads or scanning content, using the Defender for Cloud Apps reverse proxy (concept-conditional-access-session.md lines 36-42)."
+      },
+      {
+        "name": "Device compliance as a grant control",
+        "useWhen": "You want to allow or block access entirely based on device state rather than limit the session. [Inference] This is the all-or-nothing alternative; the pages read here do not cover grant controls."
+      }
+    ],
+    "steps": [
+      "Sign in to the Microsoft Entra admin center as at least a Conditional Access Administrator (policy-all-users-app-enforced-restrictions.md line 25).",
+      "Browse to Entra ID > Conditional Access > Policies and select New policy, then name it (policy-all-users-app-enforced-restrictions.md lines 26-28).",
+      "Under Assignments > Users or workload identities include All users and exclude emergency access or break-glass accounts (policy-all-users-app-enforced-restrictions.md lines 29-31).",
+      "Under Target resources > Resources (formerly cloud apps) choose Select resources and pick Office 365 (policy-all-users-app-enforced-restrictions.md lines 32-34).",
+      "Under Access controls > Session select Use app enforced restrictions, then Select (policy-all-users-app-enforced-restrictions.md line 35).",
+      "Set Enable policy to Report-only, select Create, review the results and then turn the policy on (policy-all-users-app-enforced-restrictions.md lines 36-39).",
+      "Then configure the limited-access behaviour in SharePoint, Exchange or the idle session timeout setting (concept-conditional-access-session.md lines 30-34)."
+    ],
+    "prerequisites": [
+      "At least the Conditional Access Administrator role (policy-all-users-app-enforced-restrictions.md line 25).",
+      "The app side configured: for SharePoint, limited access for unmanaged devices; for Exchange, the Outlook on the web policy; for idle session timeout, the Microsoft 365 setting (concept-conditional-access-session.md lines 32-34). Licence needs are Not yet known from these pages (Conditional Access needs Entra ID P1; that is an Assumption, not on these pages)."
+    ],
+    "pitfalls": [
+      {
+        "text": "The policy alone does nothing visible: without the limited-access setting in SharePoint or Exchange (or idle session timeout) the signal is passed but nothing is limited (concept-conditional-access-session.md lines 28-34). [Inference]"
+      },
+      {
+        "text": "Exclude emergency access accounts from the policy (policy-all-users-app-enforced-restrictions.md line 31)."
+      },
+      {
+        "text": "Run it in Report-only first and check results before turning it on (policy-all-users-app-enforced-restrictions.md lines 36-39)."
+      },
+      {
+        "text": "Customize continuous access evaluation: Disable only works when All resources is selected, no conditions are selected and Disable is chosen under Session (concept-conditional-access-session.md line 74)."
+      },
+      {
+        "text": "Disable resilience defaults means that after an outage access is denied when existing sessions expire; with defaults on, Entra extends access to existing sessions during an outage (concept-conditional-access-session.md lines 80-82)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-defender-cloud-apps-ca-app-control-how-it-works-and-limits",
+    "knowledge/overview-entra-session-controls-sign-in-frequency-and-persistent-browser",
+    "knowledge/overview-entra-conditional-access-building-blocks"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/concept-conditional-access-session.md",
+      "lines": "26-91",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-conditional-access-session",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/policy-all-users-app-enforced-restrictions.md",
+      "lines": "10-39",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-all-users-app-enforced-restrictions",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "SC-300 checklist batch 1 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

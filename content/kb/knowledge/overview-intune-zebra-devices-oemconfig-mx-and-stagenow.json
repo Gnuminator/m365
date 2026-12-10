@@ -1,0 +1,132 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-zebra-devices-oemconfig-mx-and-stagenow",
+  "kind": "overview",
+  "title": "Zebra rugged Android devices in Intune: OEMConfig profiles (Android Enterprise), MX profiles with StageNow (history: device administrator, deprecated on GMS devices), and Zebra firmware updates",
+  "services": [
+    "intune"
+  ],
+  "claim": "Intune manages Zebra Android devices with its normal enrollment, app and profile features, and adds Zebra-specific settings in two ways. On Android Enterprise devices you use OEMConfig, with the Zebra OEMConfig app (configure-zebra-mx-android.md line 21; deploy-oemconfig-zebra-android.md lines 11 to 17). History, not a current method: on Android device administrator devices you used Zebra Mobility Extensions (MX), but Android device administrator management is deprecated and no longer available for devices with Google Mobile Services (include android-device-administrator-support.md line 9, include dated 12/31/2024). The documented MX route was: you build a profile in Zebra's StageNow tool, export it to an XML file, and upload it in an Intune profile with platform Android device administrator and profile type MX policy (Zebra only) (configure-zebra-mx-android.md lines 15 to 21, 85 to 89 and 112 to 130). There are two Zebra OEMConfig apps: Zebra OEMConfig Powered by MX (new, Android 13 and later and Android 11, where Zebra suggests one profile with all settings) and Legacy Zebra OEMConfig (Android 11 and earlier, where you can split settings into several profiles) (deploy-oemconfig-zebra-android.md lines 30 to 35). Firmware updates for Zebra devices are a separate feature, Zebra LifeGuard Over-the-Air (see the Android updates record).",
+  "caveat": "Based on a frozen docs copy (Sep 2026). All three Zebra pages are dated 06/27/2024, so they are old. The include shown on the MX pages says Android device administrator management is deprecated and no longer available for devices with Google Mobile Services, though help stays available for some Android 15 and earlier devices without GMS (android-device-administrator-support.md line 9), and the Android Enterprise route is OEMConfig. Not tested in a tenant. The Zebra OEMConfig page (deploy-oemconfig-zebra-android.md) says Zebra devices do not support Android 12 (line 26), which looks odd next to the table that lists Android 13 and later; Not yet known what it means in practice. Zebra's own pages (StageNow, OEMConfig schema, device compatibility) are not in the frozen copy. This record has not been checked on the live page.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-09). Page dates: configure-zebra-mx-android.md, deploy-oemconfig-zebra-android.md and troubleshoot-zebra-mx-android.md all 06/27/2024.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not yet done. Cloud threads cannot reach learn.microsoft.com."
+      }
+    },
+    "docsDisagree": [
+      "deploy-oemconfig-zebra-android.md says Zebra devices do not support Android 12 (line 26) while the table lists supported Android versions as 13 and later, and 11 (line 34) and 11 and earlier for the legacy app (line 35). The page does not explain. Not yet known."
+    ],
+    "whatItIs": "Zebra Technologies makes rugged Android devices used for retail and factory work (configure-zebra-mx-android.md line 23). Intune's built-in features manage them like other Android devices, and the Zebra-specific part is a profile that carries Zebra's own settings (lines 13 to 15). Two mechanisms exist: OEMConfig for Android Enterprise (lines 17 to 21 and OEMConfig page) and, as history, MX profiles for Android device administrator (lines 17 to 19), a platform that is deprecated on GMS devices (android-device-administrator-support.md line 9).",
+    "whenToUse": [
+      "Android Enterprise Zebra devices (the usual case today): create an OEMConfig profile with the Zebra OEMConfig app (deploy-oemconfig-zebra-android.md lines 11 to 25). [Inference] Device administrator is superseded, see the Android device administrator retirement record.",
+      "History, deprecated on GMS devices: old Zebra devices that were on Android device administrator used an MX policy (Zebra only) profile with a StageNow XML file (configure-zebra-mx-android.md lines 85 to 130).",
+      "History (deprecated route): many Zebra devices to enroll in device administrator mode: the page suggested a device enrollment manager (DEM) account, which also removes the option to unenroll from the Company Portal app (line 83).",
+      "Not for firmware updates: use the Android FOTA deployments with Zebra LifeGuard OTA (see the related record)."
+    ],
+    "alternatives": [
+      {
+        "name": "Device restrictions profile (built in)",
+        "useWhen": "The setting you need is already a standard Intune setting. MX and OEMConfig are for Zebra-specific settings (configure-zebra-mx-android.md line 15)."
+      },
+      {
+        "name": "Zebra LifeGuard Over-the-Air through Intune",
+        "useWhen": "You want to update Zebra firmware from the Intune admin center."
+      }
+    ],
+    "steps": [
+      "Android Enterprise: create an OEMConfig profile and deploy the Zebra OEMConfig app (new Zebra OEMConfig Powered by MX for Android 13 and later and Android 11, or Legacy Zebra OEMConfig for Android 11 and earlier). Keep the profile under the 500 KB limit named on the OEMConfig page (deploy-oemconfig-zebra-android.md lines 25 and 30 to 35).",
+      "Check status: select the Zebra OEMConfig profile, Monitor, Device status; then pick a device, Device configuration, and the profile to see settings that succeeded or failed with details (lines 76 to 80).",
+      "History (deprecated method, device administrator; the include says help remains for some Android 15 and earlier devices without GMS, so [Inference] this may still apply to some devices without GMS): install the latest Company Portal on the device, from Google Play or sideloaded with a StageNow Enroll in an MDM profile (configure-zebra-mx-android.md lines 40 to 61).",
+      "History (same deprecated route): confirm Company Portal has the Device Administrator role. If the device has no UI to grant it, use the DevAdmin Manager in a StageNow profile in Xpert Mode (lines 63 to 77).",
+      "History (same deprecated route): enroll the device in Intune (lines 79 to 83), then build the StageNow profile and in the last step choose Export to MDM to get an XML file (lines 85 to 89).",
+      "History (same deprecated route): test the profile with the Test options and the StageNow app on the device before deploying (line 91).",
+      "History (same deprecated route), in Intune: Devices, Manage devices, Configuration, Create, New policy, Platform Android device administrator, Profile type MX policy (Zebra only), then upload the XML file and assign groups (lines 114 to 145).",
+      "History (same deprecated route): devices get the profile at the next sync: after enrollment and then about every 8 hours, or force a sync from the remote action or the Company Portal Settings, Sync (line 149)."
+    ],
+    "prerequisites": [
+      "History (deprecated route), for MX: the latest StageNow desktop app and a check of Zebra's MX feature matrix for the device's MX version, OS version and model (configure-zebra-mx-android.md lines 36 to 38).",
+      "For OEMConfig: an OEMConfig configuration profile that meets the limits on the OEMConfig page, including a 500 KB file size limit (deploy-oemconfig-zebra-android.md line 25).",
+      "History (deprecated route), for MX with no Google Play on the device: sideload the Company Portal and update it manually, because it does not update automatically (configure-zebra-mx-android.md line 44)."
+    ],
+    "pitfalls": [
+      {
+        "text": "History (deprecated route): by default Zebra MX APIs are not locked down. Before enrollment a device could be compromised. When the device is clean, lock the MX APIs down with Access Manager (AccessMgr), for example so only Company Portal and trusted apps can call them (configure-zebra-mx-android.md line 30)."
+      },
+      {
+        "text": "History (deprecated route): if multiple MX profiles are targeted at the same group and set the same property, there are conflicts on the device. If the same property is set several times in one MX profile, the last one wins (lines 107 to 110)."
+      },
+      {
+        "text": "History (deprecated route): Intune shows only asterisks for an uploaded MX profile XML after you save it, because it is encrypted. Keep your own copies (line 135)."
+      },
+      {
+        "text": "History (deprecated route): uploading a new XML file to an existing MX profile replaces the previous configuration. A second profile with different settings is added next to the first, and conflicts occur where they set the same thing (lines 155 to 156)."
+      },
+      {
+        "text": "OEMConfig with the new Zebra OEMConfig Powered by MX app: do not configure the same top parent group or bundle in more than one profile, because it can cause conflicts, and Zebra suggests one profile (deploy-oemconfig-zebra-android.md line 34)."
+      },
+      {
+        "text": "With several OEMConfig profiles on one device the deployment order is not guaranteed (a Google Play limitation). If order matters use Zebra's Transaction Steps in one profile (lines 47 to 57). Multiple profiles also take longer to deploy than one (line 45)."
+      },
+      {
+        "text": "Zebra OEMConfig actions (such as clear clipboard or clear app cache) run an operation and do not configure settings. The page shows assigning a separate action-only profile for this (lines 39 to 43)."
+      },
+      {
+        "text": "History (deprecated route), MX troubleshooting: the on-device StageNow log marks an error with a characteristic-error tag and the reason in the parm-error desc property. Logs are in /sdcard/Android/data/com.microsoft.windowsintune.companyportal/files on the device, or can be sent from Company Portal (troubleshoot-zebra-mx-android.md lines 36 to 50). Some issues are not in the logs: out of date Android System WebView, management actions taking up to 8 hours without Google Play services, Device spoofing suspected, and a Company Portal older than the minimum version (lines 116 to 137)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-intune-android-updates-fota-vs-system-update-profile-and-freeze-periods",
+    "knowledge/overview-intune-android-dedicated-devices-and-managed-home-screen",
+    "knowledge/overview-intune-android-device-administrator-retirement-and-migration",
+    "knowledge/overview-intune-remote-help",
+    "knowledge/intune-scale-oemconfig-one-policy-per-device-zebra-times-add-up"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/configure-zebra-mx-android.md",
+      "lines": "9-156",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/configure-zebra-mx-android",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/deploy-oemconfig-zebra-android.md",
+      "lines": "9-80",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/deploy-oemconfig-zebra-android",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/includes/android-device-administrator-support.md",
+      "lines": "9-9",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/configure-zebra-mx-android",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/troubleshoot-zebra-mx-android.md",
+      "lines": "9-137",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/troubleshoot-zebra-mx-android",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "MD-102 checklist gaps thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

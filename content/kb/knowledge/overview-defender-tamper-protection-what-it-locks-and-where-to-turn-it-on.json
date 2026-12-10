@@ -1,0 +1,179 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-defender-tamper-protection-what-it-locks-and-where-to-turn-it-on",
+  "kind": "overview",
+  "title": "Tamper protection: what it locks, where to turn it on and what it breaks",
+  "services": [
+    "defender-endpoint"
+  ],
+  "claim": "Tamper protection stops attackers (and local admins) from switching off key Microsoft Defender Antivirus settings on a device: real-time protection, behavior monitoring, cloud protection, security intelligence updates, automatic actions and more, and optionally antivirus exclusions. You turn it on in the Defender portal (Settings, Endpoints, Advanced features), in Intune with an antivirus policy (Windows Security Experience profile), or with Configuration Manager tenant attach. It is on by default for new deployments as part of built-in protection (live pages, checked 2026-12-09). When it is on, changes to protected settings can look as if they worked but are blocked, so use troubleshooting mode to change them temporarily instead of fighting it. The live overview says a new setting called controlled configuration builds on it, that the existing tamper protection setting in management experiences is renamed to controlled configuration, and that the rename does not by itself turn on controlled configuration protections: you deploy a controlled configuration policy through Intune or Defender for Endpoint security settings management for that. On Windows the live pages also say the Defender portal path is the Advanced features page (the toggle is named Tamper protection there). The pages were reorganised since our copy: see the sources.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. Version numbers and the controlled configuration rollout change often. Not yet known: how controlled configuration is shown in the portal today and whether the tamper protection toggle name has already changed. The live overview says Mac has Disabled, Audit (default after install) and Block modes and Linux has Audit only (preview); the separate Mac and Linux configuration pages were not read. Not yet known: whether the exclusion protection conditions below (platform 4.18.2211.5 and the single manager rule) are unchanged, because the separate exclusions page was not read live. Our reading: the practical advice marked [Advice, not in source] is ours.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-08 (frozen defender-docs fork commit 3d56088, pin defender-docs-3d560885; copy read 2026-12-09)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Update 2026-12-10 (sentence comparison, no new plain text read): the troubleshooting mode page cited for line 58 to 60 moved and now redirects to troubleshooting-mode-enable; the URL in sources is updated, but the comparison script does not compare redirected pages, so the cited sentences of that page (lines 58 to 60) were not compared there and stay unconfirmed. The other flagged sentences are wording or restructure only: the live pages state that a Defender portal setting and an Intune policy can both exist and that the Intune policy takes precedence (this record does not claim otherwise) and that the renamed controlled configuration setting does not enable the new protections by itself (as already recorded). Earlier stamp: Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict moved, then the full live text of tamper-protection-overview, tamper-protection-windows-configure and tamper-resiliency read verbatim): the three old pages prevent-changes..., manage-tamper-protection-intune and manage-tamper-protection-microsoft-365-defender were merged into tamper-protection-overview and tamper-protection-windows-configure (sources updated), tamper-resiliency was rewritten and shortened. The protected settings list changed (now eleven bullets, adding registry-based changes to Defender Antivirus settings are blocked; exclusions no longer last); the portal and Intune steps and cloud protection auto-on are unchanged in meaning; the version minimums are now listed per method on one page; the Windows Security app visibility list now also names Windows Server 2019, the overview adds permissions (Core security settings manage, Endpoint Security Manager equivalent) and the controlled configuration rename. The exclusions page and the Mac and Linux pages were not read. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "History, resolved on the live page (2026-12-09): the frozen copy had two pages with different minimums (manage-tamper-protection-intune.md lines 59-60: security intelligence 1.287.60.0, platform 4.18.1906.3, engine 1.1.15500.X; manage-tamper-protection-microsoft-365-defender.md line 49: platform 4.18.2010.7, engine 1.1.17600.5). The pages were merged. The live overview lists the minimums per management method: Intune platform 4.18.1906.3 and engine 1.1.15500.X, Defender portal platform 4.18.2010.7 and engine 1.1.17600.5. Use the method you deploy with.",
+      "Operating systems: the live overview lists Windows 10 or later (including Enterprise multi-session), Windows Server 2016 and later, Windows Server 1803 or later, Server 2012 R2 with the modern unified solution, Azure Stack HCI OS 23H2 and later, plus macOS and Linux (Linux audit mode in preview). The live Intune requirement line still names only Windows 10 version 1709 or later, so whether servers can be managed through Intune for this setting is still not stated. History: the frozen copy had the same gap (prevent-changes... lines 45-53 vs manage-tamper-protection-intune.md line 58).",
+      "Default state: the earlier copy had two wordings (prevent-changes... line 83: built-in protection turns it on by default; manage-tamper-protection-microsoft-365-defender.md line 79: on by default for new deployments and opt-in for existing ones). The live configure page (2026-12-09) says on by default for new deployments as part of built-in protection. It does not say how an existing tenant becomes a default one, so check the Advanced features toggle in your tenant.",
+      "Which plan: prevent-changes-to-security-settings-with-tamper-protection.md lines 21-24 lists Defender for Endpoint Plan 1, Plan 2 and Defender for Business as applies to, while enable-cloud-protection-microsoft-defender-antivirus.md line 53 lists tamper protection under Defender for Endpoint Plan 2. This record does not decide; see the cloud protection record.",
+      "Co-management: manage-tamper-protection-intune.md line 56 says co-managed devices are not supported for managing tamper protection in Intune, while lines 105-117 only name co-management as unsupported for protected exclusions (value 7 with EnrollmentStatus 3). Whether co-managed devices can have tamper protection turned on in Intune is not clear from the pages."
+    ],
+    "whatItIs": "Tamper protection is a Defender for Endpoint feature that keeps certain security settings from being disabled or changed on a device, because attackers who get in try to turn off security. It is part of the anti-tampering capabilities and of built-in protection. When on, the listed settings (real-time protection, behavior monitoring, IOAV, cloud protection, security intelligence updates, automatic actions, notifications, archive scanning, exclusions) cannot be changed locally. It is managed from the Defender portal, Intune or Configuration Manager (tenant attach), or from the Windows Security app on an unmanaged single device. A tamper attempt raises an alert in the Defender portal.",
+    "whenToUse": [
+      "You want to make sure an attacker or a local admin cannot turn off Defender Antivirus (the page's reason: attackers try to disable security features, line 34).",
+      "You manage antivirus settings with Intune or Configuration Manager and want exclusions that only you can change: protect exclusions (needs the conditions in manage-tamper-protection-intune.md lines 82-89; frozen copy, not re-read live, the live pages only say the platform, management, sensor and policy requirements are on a separate exclusions page).",
+      "You need to see tampering attempts: they raise alerts in the Defender portal and can be investigated with EDR and advanced hunting (prevent-changes... lines 122-128).",
+      "You must make a temporary change on a device and the setting is locked: use troubleshooting mode, which turns tamper protection off on that device for a time (prevent-changes... lines 76 and 116)."
+    ],
+    "alternatives": [
+      {
+        "name": "Controlled configuration",
+        "useWhen": "The docs describe it as a new capability that builds on tamper protection, deployed explicitly through an Intune or Defender for Endpoint security settings management policy. Frozen copy only, not repeated on the live overview: existing tamper protection behaviour is unchanged for existing deployments (prevent-changes... line 39)."
+      },
+      {
+        "name": "Group Policy, WMI or PowerShell for Defender settings",
+        "useWhen": "You must, but the page says these are more susceptible to tampering than Intune, Configuration Manager or Defender for Endpoint security configuration management, and that changes to tamper-protected settings are ignored when tamper protection is on (tamper-resiliency.md lines 40-41; prevent-changes... line 116)."
+      },
+      {
+        "name": "ASR rules and App Control for kernel driver attacks",
+        "useWhen": "Driver based tampering is not covered by tamper protection alone. The vulnerable driver block list, ASR rule or App Control are the options (tamper-resiliency.md lines 45-85)."
+      }
+    ],
+    "steps": [
+      "Check the prerequisites: Windows on a supported version, devices onboarded to Defender for Endpoint, cloud-delivered protection on, platform and engine versions at least the minimums for your method (live overview: Intune platform 4.18.1906.3 and engine 1.1.15500.X; Defender portal platform 4.18.2010.7 and engine 1.1.17600.5).",
+      "To use the Defender portal: go to security.microsoft.com, Settings, Endpoints, General, Advanced features, and turn tamper protection on (manage-tamper-protection-microsoft-365-defender.md lines 70-74).",
+      "To use Intune instead: create an Antivirus policy for Windows with the Windows Security Experience profile, set Tamper protection (device) on, and assign it to All users and All devices with Include (manage-tamper-protection-intune.md lines 70-78).",
+      "Set DisableLocalAdminMerge to true on devices when Intune manages Defender settings (manage-tamper-protection-intune.md line 37).",
+      "To protect antivirus exclusions too, meet the conditions: platform 4.18.2211.5 or later, DisableLocalAdminMerge on, Intune only or Configuration Manager only management with Sense enabled, and exclusions managed in Intune or Configuration Manager (manage-tamper-protection-intune.md lines 82-89; frozen copy, not re-read live, the conditions may have changed). Verify with the TPExclusions registry value (lines 119-124).",
+      "On a device, check status with Get-MpComputerStatus and look for IsTamperProtected and RealTimeProtectionEnabled (prevent-changes... lines 94-102). On Server 2012 R2, 2016, 2019 and Windows 10 1709 to 1809 the setting does not show in the Windows Security app (live overview, which added Server 2019 compared with our copy).",
+      "If you must change a locked setting, use troubleshooting mode. After it ends, tamper-protected settings return to their configured state (manage-tamper-protection-intune.md line 41)."
+    ],
+    "prerequisites": [
+      "A role such as Security Administrator (manage-tamper-protection-intune.md line 55; manage-tamper-protection-microsoft-365-defender.md line 43). Live overview (2026-12-09): for Intune, RBAC permissions equivalent to the built-in Endpoint Security Manager role; for the Defender portal, the Core security settings (manage) permission in unified RBAC, which the Global Administrator, Security Administrator and Security Operator Entra roles have.",
+      "Devices onboarded to Defender for Endpoint. If not onboarded, tamper protection shows Not Applicable until onboarding completes (manage-tamper-protection-intune.md lines 62-65).",
+      "For Intune management: Intune licences, and Intune and Defender for Endpoint tenants sharing the same Microsoft Entra infrastructure (manage-tamper-protection-intune.md lines 57 and 61).",
+      "Cloud-delivered protection turned on. From platform 4.18.2111.5 it is turned on automatically when tamper protection is enabled in the portal (manage-tamper-protection-microsoft-365-defender.md lines 51-54)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Turning the setting on or off in the Defender portal does not change the state when tamper protection is deployed through Intune. The portal then only restricts tamper-protected settings to their secure defaults, so Intune wins (manage-tamper-protection-microsoft-365-defender.md line 35).",
+        "record": "knowledge/edr-tamper-protection-manage-methods-portal-vs-intune-and-who-wins"
+      },
+      {
+        "text": "Changes to protected settings can look as if they worked but are blocked. Group Policy changes are ignored without an error. The live overview (2026-12-09) lists eleven bullets of protected settings, including a new one saying attempts to modify Defender Antivirus settings through the registry are blocked; exclusions are no longer the last bullet and exclusion protection itself is conditional (the frozen copy had ten bullets and no registry bullet); Allow Scanning Network Files is no longer locked from signature 1.383.1159.0 (prevent-changes... lines 59-75).",
+        "record": "knowledge/edr-tamper-protection-locks-nine-av-settings-and-hides-group-policy-changes"
+      },
+      {
+        "text": "Exclusion protection needs one manager only. Co-managed devices (ManagedDefenderProductType 7 with EnrollmentStatus 3) do not qualify, and changing the registry keys does nothing (manage-tamper-protection-intune.md lines 88 and 116).",
+        "record": "knowledge/edr-tamper-protected-exclusions-need-single-manager-and-registry-values-6-7"
+      },
+      {
+        "text": "On Server 2012 R2 (unified solution), Server 2016, Server 2019 and Windows 10 1709 to 1809 the Windows Security app does not show whether tamper protection is enabled (live overview, 2026-12-09; Server 2019 was not in our frozen copy), and on Server 2016 the Settings app does not show real-time protection correctly while tamper protection is on (frozen copy). Use PowerShell instead.",
+        "record": "knowledge/edr-tamper-protection-os-support-and-server-2016-powershell-check"
+      },
+      {
+        "text": "To change a locked setting, troubleshooting mode is the supported way, not turning tamper protection off for the tenant. On Windows a session lasts 4 hours and each device is limited to 8 hours per day (enable-troubleshooting-mode.md lines 58 to 60); see the troubleshooting mode record.",
+        "record": "knowledge/edr-troubleshooting-mode-is-the-way-to-change-tamper-protected-settings"
+      },
+      {
+        "text": "Tamper protection does not cover vulnerable kernel driver abuse. That needs the driver block list, an ASR rule or App Control.",
+        "record": "knowledge/edr-tamper-resiliency-driver-based-tampering-needs-blocklist-asr-or-appcontrol"
+      },
+      {
+        "text": "Tamper protection on Mac works differently from Windows (prevent-changes... line 55 points to a separate Mac page). That Mac page was not read for this record, so do not copy the Windows steps to Mac."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/edr-tamper-protection-manage-methods-portal-vs-intune-and-who-wins",
+    "knowledge/edr-tamper-protection-locks-nine-av-settings-and-hides-group-policy-changes",
+    "knowledge/edr-tamper-protected-exclusions-need-single-manager-and-registry-values-6-7",
+    "knowledge/edr-tamper-protection-os-support-and-server-2016-powershell-check",
+    "knowledge/edr-troubleshooting-mode-is-the-way-to-change-tamper-protected-settings",
+    "knowledge/edr-tamper-resiliency-driver-based-tampering-needs-blocklist-asr-or-appcontrol"
+  ],
+  "sources": [
+    {
+      "pin": "live-plain-batch2-2026-12-09",
+      "path": "plain-live-text-batch2-2026-12-09.md",
+      "lines": "6-156",
+      "url": "https://learn.microsoft.com/defender-endpoint/tamper-protection-overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-batch2-2026-12-09",
+      "path": "plain-live-text-batch2-2026-12-09.md",
+      "lines": "157-234",
+      "url": "https://learn.microsoft.com/defender-endpoint/tamper-protection-windows-configure",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-batch2-2026-12-09",
+      "path": "plain-live-text-batch2-2026-12-09.md",
+      "lines": "235-322",
+      "url": "https://learn.microsoft.com/defender-endpoint/tamper-resiliency",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/prevent-changes-to-security-settings-with-tamper-protection.md",
+      "lines": "20-134",
+      "url": "https://learn.microsoft.com/defender-endpoint/tamper-protection-overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/enable-cloud-protection-microsoft-defender-antivirus.md",
+      "lines": "53-53",
+      "url": "https://learn.microsoft.com/defender-endpoint/cloud-protection-configure",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/manage-tamper-protection-intune.md",
+      "lines": "29-127",
+      "url": "https://learn.microsoft.com/defender-endpoint/tamper-protection-windows-configure",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/manage-tamper-protection-microsoft-365-defender.md",
+      "lines": "32-88",
+      "url": "https://learn.microsoft.com/defender-endpoint/tamper-protection-windows-configure#configure-tamper-protection-in-the-microsoft-defender-portal",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/tamper-resiliency.md",
+      "lines": "26-85",
+      "url": "https://learn.microsoft.com/defender-endpoint/tamper-resiliency",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/enable-troubleshooting-mode.md",
+      "lines": "58-60",
+      "url": "https://learn.microsoft.com/defender-endpoint/troubleshooting-mode-enable",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Defender overview batch 2 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-10"
+}

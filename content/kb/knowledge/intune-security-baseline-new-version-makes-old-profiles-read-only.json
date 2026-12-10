@@ -1,0 +1,91 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "intune-security-baseline-new-version-makes-old-profiles-read-only",
+  "kind": "behaviour",
+  "title": "When a new security baseline version appears, old profiles keep running but become read-only",
+  "services": [
+    "intune"
+  ],
+  "claim": "Existing baseline profiles do not upgrade automatically. After a new version of a baseline type is released, the settings in older profiles become read-only. You can still edit their name, description and assignments, but not their settings, and you cannot create new profiles from old versions. Exception: when moving from a profile created before May 2023 to a version created in May 2023 or later, the old profile stays editable and deployable, because the new format sits side by side with the old one (lines 206-210). Updates always go to the latest version of the same baseline type, and a profile cannot switch to a different baseline type, such as from the Defender for Endpoint baseline to the MDM baseline. Preview baselines are not recommended for production because their settings may change.",
+  "caveat": "Stated by the docs from a frozen copy (Sep 2026), not tested in a tenant. Two update paths behave differently. For profiles created in May 2023 or later (source lines 133-134, 160-186), an update creates a new side-by-side profile; scope tags and assignments are not carried over and stay blank (source lines 153, 175, 177), the new profile does not deploy to any devices until you assign it (source line 190), and the original profile stays unchanged and keeps its scope tags and assignments (source line 157). To avoid configuration conflicts, remove scope tags and assignments from the original profile when you add them to the new one, and revisit the older profile's assignments so the old and new profiles do not conflict (source lines 157 and 179), otherwise both stay assigned. For profiles created before May 2023 when the newest version also predates May 2023 (source lines 261-262), the page says that after conversion the baseline immediately redeploys to assigned groups (source line 291). The page also recommends testing the version update on a copy of existing profiles before updating live profiles. The page recommends moving off the older format as soon as possible, and older-format profiles do not receive updates (line 212). Settings removed in a new version stay on the device (line 287). Crossing the May 2023 format boundary is a recreate, not an Update Version: baseline versions released before May 2023 do not upgrade to the new format, so you create a new profile in the new format and re-enter the settings, a one-time step (source line 202); Intune can export the old profile to CSV to help (source line 204). During any update you cannot change only some settings: you either keep all your customizations or use the defaults for all settings in the new version (source lines 275-279). In this in-place path the discard option overwrites your original profile completely, unlike the side-by-side path (source line 323).",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/security-baselines/overview.md",
+      "lines": "59-61",
+      "url": "https://learn.microsoft.com/intune/device-security/security-baselines/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/security-baselines/overview.md",
+      "lines": "129-129",
+      "url": "https://learn.microsoft.com/intune/device-security/security-baselines/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/security-baselines/configure-baselines.md",
+      "lines": "133-190",
+      "url": "https://learn.microsoft.com/intune/device-security/security-baselines/configure-baselines",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/security-baselines/configure-baselines.md",
+      "lines": "267-273",
+      "url": "https://learn.microsoft.com/intune/device-security/security-baselines/configure-baselines",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/security-baselines/configure-baselines.md",
+      "lines": "206-210",
+      "url": "https://learn.microsoft.com/intune/device-security/security-baselines/configure-baselines",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/security-baselines/configure-baselines.md",
+      "lines": "261-291",
+      "url": "https://learn.microsoft.com/intune/device-security/security-baselines/configure-baselines",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/security-baselines/configure-baselines.md",
+      "lines": "323-325",
+      "url": "https://learn.microsoft.com/intune/device-security/security-baselines/configure-baselines",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/security-baselines/configure-baselines.md",
+      "lines": "198-212",
+      "url": "https://learn.microsoft.com/intune/device-security/security-baselines/configure-baselines",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/security-baselines/configure-baselines.md",
+      "lines": "287",
+      "url": "https://learn.microsoft.com/intune/device-security/security-baselines/configure-baselines",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune offline drafting thread, cse_01SuueLQDCUkANheq7QfMBLr"
+    }
+  ],
+  "created": "2026-12-06",
+  "updated": "2026-12-08"
+}

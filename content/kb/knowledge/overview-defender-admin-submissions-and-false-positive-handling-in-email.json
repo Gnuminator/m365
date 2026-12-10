@@ -1,0 +1,170 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-defender-admin-submissions-and-false-positive-handling-in-email",
+  "kind": "overview",
+  "title": "Admin submissions: reporting false positives and false negatives in email, URLs and files",
+  "services": [
+    "defender-office-365"
+  ],
+  "claim": "The Submissions page (Actions and submissions > Submissions) is where admins send emails, attachments and URLs to Microsoft for analysis and, at the same time, create Tenant Allow/Block List entries. Use 'It appears suspicious' or 'It appears clean' when you want a verdict, and 'I've confirmed...' when you already know. Each submission gets up to four checks: email authentication (email only), policy hits, payload detonation and grader review, though US Government clouds get only authentication and policy hits. Policy hits come back in minutes, detonation and graders can take a day. Admins can also review user reported messages on the User reported tab and submit them. Submissions are throttled, and a result can be disputed once.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. The sections for Teams messages, the file and attachment details, the user reported details and the submission result definitions page were not read in full. The live page (2026-12-09) says Teams message submission is in Preview and that you cannot submit Teams messages from the Teams messages tab: the only way is to submit a user reported Teams message from the User reported tab (Plan 2). Not yet known: current portal wording beyond the sections compared. Our reading: advice marked [Advice, not in source] is ours.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-08 (frozen defender-docs fork commit 3d56088, pin defender-docs-3d560885; copy read 2026-12-09)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (the live submissions-admin page, ms.date 2026-10-20, read against this record in the batch 3 capture: prerequisites, throttle, checks, expiry choices, Teams, dispute and user reported sections; the tenant-allow-block-list-about page was not re-read; not a read of every line of the page): the page is largely reworded with the same meaning; the live page adds a unified RBAC condition and a Teams submission note (see prerequisites and caveat). See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "How long a block entry can last: submissions-admin.md lines 125-130 list the block entry expiry choices as 1, 7, 30 days, Never expire or a specific date with a maximum of 30 days, while tenant-allow-block-list-about.md lines 76-80 say block entries for domains, files and URLs default to 30 days and can be set up to 90 days or never expire. The two pages describe different surfaces (submission flyout against the list itself), [Inference] so this is not a contradiction, but 90 days is not offered in the flyout."
+    ],
+    "whatItIs": "Two kinds of admin submission: admin originated (you report an email, attachment or URL yourself) and admin submission of user reported messages (the built-in user reporting experience is on, and you submit or resubmit from the User reported tab) (submissions-admin.md lines 30-38). Checks done on each submission: email authentication (email only), policy hits (policies or overrides that allowed or blocked the message), payload reputation and detonation of URLs and attachments, and grader analysis by humans (lines 40-45). In US Government organizations only authentication and policy hits are analysed (line 48). To submit email you pick a network message ID or upload .eml or .msg, choose at least one recipient who had the issue (so the policy check can run), and choose why: appears suspicious or confirmed threat (Phish, Malware or Spam), or appears clean or confirmed clean (lines 85-113 and 246-270). On the second page you can also create a block entry (Block all emails from this sender or domain) or an allow entry (Allow this message) in the Tenant Allow/Block List (lines 120-131 and 277-291). Results appear in the details flyout; policy and override findings should appear in minutes, detonation and graders up to a day (lines 826-837).",
+    "whenToUse": [
+      "Microsoft filtered a good message, URL or attachment: submit it as a false positive (confirmed clean) and optionally create the allow entry, or use it to find which policy blocked it (lines 246-299).",
+      "A bad message reached a mailbox: submit it as a false negative and add a block entry for the sender or domain (lines 85-139).",
+      "Users report messages and you want Microsoft's verdict and to tell the user: submit from the User reported tab, then use Mark as and notify (lines 932-953, 1152-1231 and 1243-1256).",
+      "You disagree with a completed email or URL result: dispute it once (lines 845-865)."
+    ],
+    "alternatives": [
+      {
+        "name": "Tenant Allow/Block List entry made directly",
+        "useWhen": "You only need an override and not Microsoft's verdict. Direct allow works for bulk, spam, high confidence spam and regular phishing only (see the linked record)."
+      },
+      {
+        "name": "Trusted senders and domains in the anti-phishing policy",
+        "useWhen": "The mail was flagged as impersonation. Submitting as should not have been blocked does not automatically override impersonation protection; update the policy's trusted senders and domains (line 249)."
+      },
+      {
+        "name": "Report button and user reported settings",
+        "useWhen": "You want users to do the reporting and admins to review the User reported tab (lines 932-953)."
+      }
+    ],
+    "steps": [
+      "Open security.microsoft.com/reportsubmission, choose the Emails, Email attachments or URLs tab and select Submit to Microsoft for analysis (lines 62 and 85-95).",
+      "Enter the network message ID or upload the file, pick at least one recipient who had the problem, and choose the reason (lines 99-113).",
+      "On the second page choose Submit, or also create an allow or block entry and its expiry. Allow entries default to 45 days after last used date, and allow entries for spoofed senders never expire (lines 286-287). Block entries default to 30 days, and a specific date can be at most 30 days away (lines 120-131 and 277-291).",
+      "Wait for the result: minutes if a policy or override explains it, up to a day for detonation and graders (line 837).",
+      "If you disagree and the item is Completed with a result of Threats found, No threats found, Spam or Bulk, use Dispute submission once. Resubmitting starts the analysis over (lines 847-865).",
+      "For user reported messages: open the User reported tab, submit to Microsoft, optionally Mark as and notify the user (lines 951-953 and 1152-1256).",
+      "[Advice, not in source] After an allow, check the Tenant Allow/Block List entry and note who requested it."
+    ],
+    "prerequisites": [
+      "Permission: membership in the Security Administrator or Security Reader role groups, or the Entra roles of the same names (lines 66-67). Unified RBAC options exist (see the linked record). The live page adds the detail: with Defender XDR unified RBAC (applies only if Email & collaboration > Defender for Office 365 permissions is Active, and only in the Defender portal, not PowerShell) you need Security operations / Security data / Response (manage) or Security data basics (read), and to submit by network message ID also Raw data (Email & collaboration) / Email & collaboration metadata (read) (live page, Prerequisites; not in the frozen copy's lines read).",
+      "Messages up to 30 days old that are still in the mailbox. For on-premises mailboxes only messages less than 7 days old, and file upload is not supported (lines 69 and 142-144).",
+      "A Files tab appears only with Microsoft Defender or Defender for Endpoint Plan 2 (line 78).",
+      "For the User reported tab: user reported settings turned on (and Defender for Office 365 Plan 1 or 2 to see user reported Teams messages, line 947), and users reporting with the built-in Outlook Report button or a supported non-Microsoft tool (lines 936-940)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Throttling: 150 submissions per 15 minutes, three submissions of the same item per 24 hours and one per 15 minutes (lines 71-74).",
+        "record": "knowledge/mdo-submissions-admin-throttle-150-per-15-min-3-per-day-same-item-and-30-day-age"
+      },
+      {
+        "text": "You can dispute an item only once. Resubmit restarts the analysis with no history. If you do not select Result in the dispute flyout, nothing is sent for re-evaluation (lines 847-854 and 891-892).",
+        "record": "knowledge/mdo-submissions-dispute-once-for-completed-email-url-resubmit-restarts"
+      },
+      {
+        "text": "Block entry expiry choices in the flyout are 1, 7, 30 days, Never expire or a specific date up to 30 days (lines 125-130).",
+        "record": "knowledge/mdo-submissions-block-entry-expiry-choices-and-30-day-maximum-date"
+      },
+      {
+        "text": "User reported messages that go only to the reporting mailbox show Not Submitted to Microsoft, and admins should submit them (lines 944-945).",
+        "record": "knowledge/mdo-submissions-user-reported-tab-needs-settings-mailbox-only-not-submitted"
+      },
+      {
+        "text": "Result timing and agentic AI grading (Plan 2) are in the results section (lines 837-843).",
+        "record": "knowledge/mdo-submissions-results-take-minutes-or-a-day-and-agentic-grading-is-plan-2-only"
+      },
+      {
+        "text": "US Government clouds get authentication and policy checks only (line 48).",
+        "record": "knowledge/mdo-submissions-four-checks-gov-clouds-get-only-auth-and-policy-hits"
+      },
+      {
+        "text": "A report from a user cannot be undone by the user or admins, but the user can recover the message from Deleted Items or Junk Email (line 1150).",
+        "record": "knowledge/mdo-submissions-user-report-cannot-be-undone-but-user-can-recover-the-message"
+      },
+      {
+        "text": "Mark as and notify lists three verdicts for email (No threats found, Phishing, Spam) and two for Teams (lines 1249-1256).",
+        "record": "knowledge/mdo-submissions-mark-as-and-notify-only-after-submission-verdict-lists"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/mdo-submissions-admin-throttle-150-per-15-min-3-per-day-same-item-and-30-day-age",
+    "knowledge/mdo-submissions-dispute-once-for-completed-email-url-resubmit-restarts",
+    "knowledge/mdo-submissions-block-entry-expiry-choices-and-30-day-maximum-date",
+    "knowledge/mdo-submissions-user-reported-tab-needs-settings-mailbox-only-not-submitted",
+    "knowledge/mdo-submissions-results-take-minutes-or-a-day-and-agentic-grading-is-plan-2-only",
+    "knowledge/mdo-submissions-four-checks-gov-clouds-get-only-auth-and-policy-hits",
+    "knowledge/mdo-submissions-user-report-cannot-be-undone-but-user-can-recover-the-message",
+    "knowledge/mdo-submissions-mark-as-and-notify-only-after-submission-verdict-lists",
+    "knowledge/mdo-submissions-admin-roles-sec-admin-or-reader-and-files-tab-needs-plan-2",
+    "knowledge/mdo-tabl-no-direct-allow-for-malware-or-high-confidence-phishing"
+  ],
+  "sources": [
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-office-365/submissions-admin.md",
+      "lines": "30-144",
+      "url": "https://learn.microsoft.com/defender-office-365/submissions-admin",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-office-365/submissions-admin.md",
+      "lines": "246-299",
+      "url": "https://learn.microsoft.com/defender-office-365/submissions-admin",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-office-365/submissions-admin.md",
+      "lines": "826-953",
+      "url": "https://learn.microsoft.com/defender-office-365/submissions-admin",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-office-365/submissions-admin.md",
+      "lines": "1124-1256",
+      "url": "https://learn.microsoft.com/defender-office-365/submissions-admin",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-batch3-2026-12-09",
+      "path": "plain-live-text-batch3-2026-12-09-20261209T131102-4b0d.md",
+      "lines": "640-1532",
+      "url": "https://learn.microsoft.com/defender-office-365/submissions-admin",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-office-365/tenant-allow-block-list-about.md",
+      "lines": "76-86",
+      "url": "https://learn.microsoft.com/defender-office-365/tenant-allow-block-list-about",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "includes/allow-entry-facts.md",
+      "lines": "14-19",
+      "url": "https://learn.microsoft.com/defender-office-365/tenant-allow-block-list-about",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Defender overview batch 3 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

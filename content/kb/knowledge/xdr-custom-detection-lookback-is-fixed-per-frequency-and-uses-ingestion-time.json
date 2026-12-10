@@ -1,0 +1,71 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "xdr-custom-detection-lookback-is-fixed-per-frequency-and-uses-ingestion-time",
+  "kind": "behaviour",
+  "title": "Custom detections have a fixed lookback per frequency for Defender data and evaluate ingestion time",
+  "services": [
+    "defender-endpoint"
+  ],
+  "claim": "The custom detection page says a new rule runs at once over the past 30 days and then at its chosen frequency: every 24 hours, 12 hours, 3 hours, hour, Continuous (NRT), or Custom (Sentinel-only data). For Defender XDR data the lookback is fixed: 30 days for every 24 hours, 48 hours for every 12 hours, 12 hours for every three hours, and four hours for hourly. For Sentinel-only rules the lookback can be set from five minutes up to 14 or 30 days depending on frequency, and a custom frequency can be 5 minutes to 14 days. Rules evaluate ingestion_time() rather than event timestamps, so events older than the lookback can be included, and when lookback exceeds frequency duplicates occur but are grouped and deduplicated into one alert. The page warns against filtering on Timestamp or TimeGenerated unless you want to narrow the window, and says the configured frequency is not 100 percent accurate. For Sentinel-only rules the page gives three lookback bands: for frequencies higher (more frequent) than one hour the lookback is limited to less than 48 hours, for frequencies higher than one day up to 14 days, and for frequencies of one day or less up to 30 days. For a custom frequency Defender fetches your data from Microsoft Sentinel, so you must have the data in Sentinel, and Defender data doesn't support scoping because Sentinel doesn't support scoping.",
+  "caveat": "Stated in the docs, not tested. The 30-day first run and long lookbacks mean a new rule can fire a burst of alerts on old data; that burst is our inference, not a page claim, though the 150-alert cap per run is stated in the sibling record. The rule frequency uses the event timestamp, per the page, while the lookback uses ingestion time; the two statements together are as written and we do not explain them further (line 188 says frequency uses the event timestamp, line 254 says ingestion_time() is evaluated; our reading is that these concern run timing versus evaluation, which the page does not state). The page's wording for the three Sentinel-only bands is ambiguous: line 249 says 'higher (more frequent) than one hour' while lines 250 and 251 say 'higher than one day' and 'one day or less', so which frequencies each band covers is Not yet known.",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/custom-detection-rules.md",
+      "lines": "174-188",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/custom-detection-rules.md",
+      "lines": "238-257",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/custom-detection-rules.md",
+      "lines": "225-236",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/custom-detection-rules.md",
+      "lines": "133-135",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/custom-detection-rules.md",
+      "lines": "246-251",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/custom-detection-rules.md",
+      "lines": "230-236",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 60,
+  "related": [],
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "offline Defender drafting thread, session cse_01SuueLNwKUJguKKtJ542t5N"
+    }
+  ],
+  "created": "2026-12-06",
+  "updated": "2026-12-07"
+}
