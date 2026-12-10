@@ -403,7 +403,7 @@ def run(record_files, pins, out, delay=1.0, raw_delay=0.15, fixtures=None, max_p
     for d in recs:
         verdicts = []
         for i, s in enumerate(d["sources"], 1):
-            key = norm_url(s.get("url", ""))
+            key = norm_url(str(s.get("url") or ""))
             if max_pages and key not in pages and len(pages) >= max_pages:
                 continue
             pages.add(key)
