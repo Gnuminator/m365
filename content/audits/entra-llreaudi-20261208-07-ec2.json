@@ -1,0 +1,59 @@
+{
+  "schema": "audit/1",
+  "type": "audit",
+  "id": "entra-llreaudi-20261208-07-ec2",
+  "batch": "Converted offline entra audit ledger entries, auditor helpersubage, dated 2026-12-08, part 7. Only current ok entries (record hash matches). Source files are listed in converter-manifest.json.",
+  "auditor": {
+    "kind": "agent",
+    "ref": "helper subagent full-reaudit-F48 spawned by thread Sample re-audit of old-format audits (no own session id)"
+  },
+  "date": "2026-12-08",
+  "commit": "df767ab0f82a61563f9dcad4b7a883021c6ca3d7",
+  "sampleRule": "Every record in this file was audited one by one in the offline drafting process (procedure section 4). Entries were converted from the offline ledger, reasoning kept as written.",
+  "batchSize": 6,
+  "records": [
+    {
+      "record": "knowledge/entra-device-disable-revokes-prt-and-blocks-device-credentials",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/devices/manage-device-identities.md 50-61 gives two ways to enable or disable (toolbar on All devices or on a single device, 54-55) and an IMPORTANT list: must be Intune Administrator or Cloud Device Administrator (58), disabling blocks authentication via Entra so no device-based CA resources or Windows Hello for Business credentials (59), revokes PRT and any refresh tokens (60), printers can't be enabled or disabled (61).\nStatus words re-read: must be Intune Administrator or Cloud Device Administrator, prevents authenticating, revokes PRT and refresh tokens, cannot (printers), all match.\nCaveat check: 4 limitation signals in source section 50-62 (the four IMPORTANT bullets at 58-61), all kept; the record's open question on access token lifetime is a fair gap since the page speaks only of refresh tokens.\nNot yet known items preserved: yes, how quickly existing access tokens stop working, and the re-enable inference is labelled as inference.",
+      "recordSha256": "64aabffe7f1ec4656bd595190550acb989a628d630b1b36f2b4cc214cae7b930",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-device-local-admin-setting-grants-role-tenant-wide",
+      "judgment": "ok",
+      "reasoning": "Source: manage-device-identities.md 182-183 line 182 says the Manage Additional local administrators setting grants selected users local admin rights on all Entra joined devices in the tenant through the Microsoft Entra Joined Device Local Administrator role which applies tenant-wide, and line 183 says the Registering user setting controls whether the joining user is added to the local Administrators group, affects local membership only, assigns no directory role such as Global Administrator and doesn't add the user to that role, to verify check the local Administrators group or a device management tool, and Graph shows it as azureADJoin.localAdmins.registeringUsers.\nStatus words re-read: all Entra joined devices (182), tenant-wide (182), only (183), doesn't assign / doesn't add (183), azureADJoin.localAdmins.registeringUsers (183), all match.\nCaveat check: 3 limitation signals in source section (182 Entra joined devices only, 153-157 only Cloud Device Administrator can modify device settings, 183 local membership only), the first and third are kept; the role needed to change settings is general page context and not required to hold the claim.\nNot yet known items preserved: yes (hybrid joined coverage; ordering with the join plan page).",
+      "recordSha256": "8e11cece40204772f9adca11b382a6a5e0706d9e237b535aba1dbdd2bfec8dba",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-device-state-changes-need-unjoin-or-unregister-first",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/devices/plan-device-deployment.md 189-195 and 224-231 give the state-change tables (unjoin domain, unjoin both for hybrid to joined, unregister for registered to joined; domain joined uses Connect or AD FS, workgroup or new needs Autopilot or domain join first, joined must unjoin from Entra, registered depends on Windows version), 103-104 and 110 say BYOD always ends Entra registered and iOS/Android are only registered, and 164 says Entra join works with Windows 10 or newer only and is the first choice for new devices.\nStatus words re-read: must unjoin, unregister, always registered, only registered, Windows 10 or newer only, first choice, Supported with Autopilot, otherwise domain joined first, depends on Windows version, all match\nCaveat check: 5 limitation signals in source section (104 always registration, 110 only registered, 164 Windows 10 or newer only, 229 otherwise domain joined first, 231 depends on Windows version), all kept\nNot yet known items preserved: yes (BitLocker keys on state change; the loss-of-object inference is labelled as ours)",
+      "recordSha256": "3d4ece09e8c72ef4d66db0ec2d3fe6b48ec4735fd70a92591862f52db08c8d81",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-faq-deleted-or-disabled-message-causes-and-hybrid-reenable",
+      "judgment": "ok",
+      "reasoning": "Source: faq.yml 48-63 says Windows 10/11 devices get a PRT whose validity follows the device, users see the deleted or disabled message when the device is deleted or disabled in Entra without the action starting on the device, lists four causes (My Apps portal disable, admin or user delete/disable, hybrid joined only OU removed from sync scope so devices are deleted, hybrid joined only on-premises computer account disabled so device is disabled), says the operation is by design, a disabled device can be re-enabled by an administrator with sufficient privileges, and with Entra Connect hybrid joined devices are re-enabled at the next sync cycle so must be disabled in on-premises AD. Status words re-read: four, hybrid joined only (x2), by design, sufficient privileges, automatically re-enabled during the next sync cycle, must disable from on-premises AD, all match. Caveat check: 4 limitation signals in section (lines 54-55 hybrid only, line 59 by design, line 63 NOTE, line 65 deleted devices need manual re-registration missing), 1 minor gap. Not yet known items preserved: yes (sync cycle length; how long a portal disable lasts). Non-blocking nit: Four causes and the hybrid re-enable note match lines 50-63. Nit: the same answer (line 65) says 'If the device is deleted in Microsoft Entra ID, you need to re-register the device ... you must take a manual action on the device' (dsregcmd /debug /leave for hybrid joined, dsregcmd /forcerecovery for Entra joined, lines 67-78). The record covers re-enable of disabled devices but not that deleted devices need manual re-registration, although its title and first sentence cover the deleted message too.",
+      "recordSha256": "e413fc478a0c89f12e862dd2686decab5ff57949f1541d8466e24bc5eaf09f4d",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-faq-re-register-commands-depend-on-join-type",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/devices/faq.yml 65-84 say a device deleted in Entra must be re-registered by a manual action on the device, with dsregcmd.exe /debug /leave for hybrid joined Win10/11 and Server 2016/2019, dsregcmd /forcerecovery for Entra joined Win10/11, and Settings > Accounts > Access Work or School Disconnect then Connect for registered devices.\nStatus words re-read: must, manual action, administrator, 2016/2019, Windows 10/11, sign out and in, all match.\nCaveat check: 3 limitation signals in source section (line 65 manual action, 76 administrator required, 63 note about disabled hybrid devices auto re-enabled which concerns disabled not deleted), all kept or out of scope.\nNot yet known items preserved: yes (Server 2022, and the author's flagged inference about the sign-in user).",
+      "recordSha256": "ca4e8a84c5f9b08b40cf26cdfc30d43f111b9cbae1db9757c5006ea02b540dc8",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-hybrid-pwprot-proxy-never-on-same-machine-as-app-proxy",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/howto-password-ban-bad-on-premises-deploy.md 134-140: line 134 says the Agent Updater is installed side by side with the Password Protection proxy, lines 136-137 point to the HTTP proxy and TLS 1.2 guidance, line 140 warns the two products install different incompatible Agent Updater versions that prevent contact with Azure for updates, so never install both on one machine. Status words re-read: never, incompatible, prevent, different versions, all match. Caveat check: 2 limitation signals in source section (incompatible side by side line 140, extra HTTP proxy and TLS 1.2 configuration lines 136-137), both kept. Not yet known items preserved: yes, whether manual installs are covered by the warning and recovery steps.",
+      "recordSha256": "970a725805ff74ee80d066db8a1f0453e929ec5c014475d5909210fd890cfe69",
+      "recommendedLabel": "checked-against-docs"
+    }
+  ],
+  "note": "Converted from the offline audit ledger by convert_audits.py. recordSha256 is record_hash of the draft at conversion time. Original file and entry index per record: converter-manifest.json. Filtered for an overview record PR: only entries for records in that PR, hash-matched, judgment ok."
+}

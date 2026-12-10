@@ -1,0 +1,129 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-effective-permissions-role-assignments-scopes-and-where-to-look",
+  "kind": "overview",
+  "title": "Evaluate effective permissions for Entra roles: assignments, scopes, groups and where to look",
+  "services": [
+    "entra"
+  ],
+  "claim": "What a person can really do with Entra roles is the sum of every role assignment that applies to them: assigned directly or through a role-assignable group, at tenant (Directory) scope, administrative unit scope or single-resource scope. A role assignment is three things: a security principal, a role definition and a scope. A role over a container scope (tenant or administrative unit) covers the objects inside it but not the container itself, and a role over a single resource (an app registration, enterprise application or group) covers that resource only and does not reach the members of a group. To check it: open Entra ID > Users > the user > Assigned roles (shows direct or via group, and with P2 the PIM eligible, active and expired view), open a role-assignable group > Assigned roles, open a role > Assignments (tenant), or open the app registration or administrative unit and its Roles and administrators page. For everything at once, use Download assignments (CSV) or the Graph PowerShell and transitiveRoleAssignments query. Entra roles are only one access system: Exchange, Intune, Defender for Cloud Apps, the Defender portal, the compliance portal and Azure resources have their own role systems.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0), not tested in a tenant. The live pages were not read (liveCheck not done). The exam skill is named 'Evaluate effective permissions for Microsoft Entra roles'; no Microsoft page uses the phrase 'effective permissions' in the pages read, so the mapping to role assignments, scopes and the access check is an Inference. The record does not list what each of the roughly 60 built-in roles can do (that is the permissions reference page, not read here beyond the pointer). Not yet known: whether PIM eligible assignments count as permissions before activation on the live pages (the pages read only name eligible, active and expired as views).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "frozen entra-docs copy (pin entra-docs-670712f0), copy read 2026-12-09. Pages: view-assignments.md (ms.date 01/03/2025), custom-overview.md, concept-understand-roles.md.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. The live Learn pages were not read; everything here comes from the frozen copy."
+      }
+    },
+    "docsDisagree": [
+      "None found between the pages read. One wording difference: view-assignments.md says tenant-scope assignments 'are added to and can be seen in the list of single application role assignments' while app-scoped ones are not in the tenant list (view-assignments.md lines 20-21). The portal steps show the app registration view with a 'This resource' scope column (view-assignments.md line 141). [Inference] Reading the tenant list shows only Directory-scope rows; reading an app's list can show both."
+    ],
+    "whatItIs": "A role assignment attaches a role definition to a security principal at a scope; access is granted by creating it and removed by deleting it (custom-overview.md line 49). The three elements are the security principal (user, role-assignable group or service principal), the role definition (built-in, fixed, or custom) and the scope (custom-overview.md lines 51-53). Scope can be the tenant, an administrative unit or a single Entra resource, and the single resource can be a group, an enterprise application or an app registration (custom-overview.md lines 76-86). A role over a container scope grants permissions over the objects it contains but not over the container itself; a role over a resource scope grants permissions over that resource but does not extend beyond it, in particular not to the members of a group (custom-overview.md line 88). Roles reach people three ways: directly to a user, through a role-assignable group (needs Microsoft Entra ID P1), or just-in-time through Privileged Identity Management (needs Microsoft Entra ID P2) (custom-overview.md lines 96-98). The access check works like this: the caller gets a token for Microsoft Graph; Entra either reads the roles from the wids claim in the access token or retrieves every role assignment that applies to the user, directly or through group membership, on the target resource; then it asks whether the action is included in those roles; if no role has the action at the requested scope, access is denied (custom-overview.md lines 37-45). Several Microsoft 365 services keep their own role data and their own access check: Entra ID, Exchange, Intune, Defender for Cloud Apps, the Microsoft 365 Defender portal, the compliance portal and Cost Management + Billing; Teams, SharePoint and Managed Desktop use Entra roles; Azure roles for resources are a separate system and Entra permissions cannot be used in Azure custom roles (concept-understand-roles.md lines 20-30; custom-overview.md lines 15-18). Listing users, groups and assigned roles is itself a default user permission (view-assignments.md line 14).",
+    "whenToUse": [
+      "You need to answer 'what can this user change?' before an audit or an access review: look at their Assigned roles page, then at the groups they are in (view-assignments.md lines 47-51 and 63-71).",
+      "You are told an admin 'has no access' to something: check which scope the role was assigned at (tenant, administrative unit or one app) and whether the object lies inside it (custom-overview.md lines 76-88).",
+      "You must hand an auditor the full list of who holds which role: use Download assignments or the PowerShell loop over all role definitions (view-assignments.md lines 77-99 and 203-211)."
+    ],
+    "alternatives": [
+      {
+        "name": "Access reviews and PIM audit history",
+        "useWhen": "You want people to confirm or lose access on a schedule, rather than a one-time list (custom-overview.md line 107).",
+        "record": "knowledge/overview-entra-access-reviews"
+      },
+      {
+        "name": "Sign-in and audit logs",
+        "useWhen": "You need to know what was exercised, not only what was granted: sign-in logs show who actually accessed resources, audit logs show changes to role assignments and group membership (custom-overview.md line 109).",
+        "record": "knowledge/overview-entra-sign-in-audit-and-provisioning-logs-roles-and-retention"
+      },
+      {
+        "name": "App role assignments and consent grants",
+        "useWhen": "The question is who can use an application, or what permissions an app was given, not Entra admin rights (custom-overview.md line 105).",
+        "record": "knowledge/overview-entra-assign-users-and-groups-to-an-enterprise-app"
+      }
+    ],
+    "steps": [
+      "Your own roles: Entra ID > Roles & admins, select Your Role (view-assignments.md line 37).",
+      "One user: Entra ID > Users > the user > Assigned roles. The list shows scope and whether the role came directly or through a group. With a P2 licence you see the PIM view with eligible, active and expired assignments (view-assignments.md lines 47-57).",
+      "One group: Entra ID > Groups > All groups > a role-assignable group > Assigned roles. If the option is missing, the group is not role-assignable; check its Properties (view-assignments.md lines 63-71).",
+      "One role at tenant scope: Entra ID > Roles & admins, select the role name (do not tick the box), then Assignments; rows with Directory scope are tenant-wide (view-assignments.md lines 107-117).",
+      "One app registration: App registrations > the app > Roles and administrators > a role > Assignments; scope shows This resource (view-assignments.md lines 125-141). One administrative unit: Roles & admins > Admin units > the unit > Roles and administrators > a role > Assignments (view-assignments.md lines 149-161).",
+      "Everything: Roles and administrators > All roles > Download assignments > file name > Start bulk operation, which gives a CSV of assignments at all scopes for all roles. For one role, open it and select Download assignments, or Export in the P2 PIM view (view-assignments.md lines 81-99).",
+      "In PowerShell (Microsoft Graph PowerShell): Get-MgRoleManagementDirectoryRoleAssignment with a filter on roleDefinitionId or on PrincipalId (view-assignments.md lines 183-193 and 227-232). To get directly assigned and group-inherited roles in one result, call the transitiveRoleAssignments API (a beta URL in the page) with ConsistencyLevel eventual (view-assignments.md lines 234-245)."
+    ],
+    "prerequisites": [
+      "Microsoft Graph PowerShell module for scripts, or admin consent when using Graph Explorer (view-assignments.md lines 25-26).",
+      "Entra ID P1 for role-assignable groups and P2 for PIM (custom-overview.md lines 96-98).",
+      "Azure CLI is not supported for Entra role assignments (custom-overview.md line 55)."
+    ],
+    "pitfalls": [
+      {
+        "text": "A role assigned to a role-assignable group is only visible on that group's Assigned roles page; a normal security group cannot hold an Entra role and its page has no such option (view-assignments.md lines 65-71; custom-overview.md line 63)."
+      },
+      {
+        "text": "A role on a single app registration or enterprise application does not extend to anything else, and a role scoped to a group does not give rights over the group's members. If the admin 'cannot touch the users', the scope is probably too narrow (custom-overview.md line 88).",
+        "record": "knowledge/overview-entra-administrative-units"
+      },
+      {
+        "text": "A role at administrative unit scope covers the users, groups or devices in the unit, not the unit itself (custom-overview.md line 88).",
+        "record": "knowledge/overview-entra-administrative-units"
+      },
+      {
+        "text": "Downloading all assignments runs as a bulk operation that can run for up to 1 hour and has limitations in large tenants (view-assignments.md line 79)."
+      },
+      {
+        "text": "Holding a role in Entra says nothing about Exchange, Intune, Defender or Azure resource rights: those systems keep their own assignments, and some Entra roles are service roles that grant admin rights in that service (concept-understand-roles.md lines 20-30 and 48-50).",
+        "record": "knowledge/overview-entra-roles-entra-vs-azure-vs-microsoft-365"
+      },
+      {
+        "text": "Listing role assignments does not show a person who can reach the same data by owning an app or having consented permissions: use enterprise application assignments and consent grants for that part of 'who has access to what' (custom-overview.md lines 102-105)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-administrative-units",
+    "knowledge/overview-entra-built-in-roles-least-privilege-which-role-for-which-job",
+    "knowledge/overview-entra-pim-for-roles-and-groups",
+    "knowledge/overview-entra-roles-entra-vs-azure-vs-microsoft-365",
+    "knowledge/overview-entra-access-reviews",
+    "knowledge/overview-entra-sign-in-audit-and-provisioning-logs-roles-and-retention",
+    "knowledge/overview-entra-assign-users-and-groups-to-an-enterprise-app"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/role-based-access-control/view-assignments.md",
+      "lines": "14-260",
+      "url": "https://learn.microsoft.com/entra/identity/role-based-access-control/view-assignments",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/role-based-access-control/custom-overview.md",
+      "lines": "13-109",
+      "url": "https://learn.microsoft.com/entra/identity/role-based-access-control/custom-overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/role-based-access-control/concept-understand-roles.md",
+      "lines": "20-60",
+      "url": "https://learn.microsoft.com/entra/identity/role-based-access-control/concept-understand-roles",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "SC-300 last checklist gaps thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

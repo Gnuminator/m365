@@ -1,0 +1,126 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-continuous-access-evaluation-critical-events-and-location-limits",
+  "kind": "overview",
+  "title": "Continuous access evaluation (CAE): critical events, location policies, strict enforcement and limits",
+  "services": [
+    "entra"
+  ],
+  "claim": "Continuous access evaluation lets a resource such as Exchange Online, SharePoint Online or Teams stop honouring a still-valid access token within minutes, instead of waiting for it to expire (concept-continuous-access-evaluation.md lines 21-23 and 49). It has two parts. Critical event evaluation works in any tenant and does not need a Conditional Access policy: the events are a deleted or disabled account, a password change or reset, MFA enabled for the user, an admin revoking all refresh tokens, and high user risk from ID Protection (lines 41-47). Conditional Access policy evaluation lets Exchange Online, SharePoint Online, Teams and Microsoft Graph sync key policies, mainly IP location policies, so a user who moves out of an allowed IP range loses access at once (lines 51-55). The client must understand a claim challenge: the resource answers 401 with a claim challenge, and the client ignores its token cache and goes back to Microsoft Entra (lines 91 and 114-119). In CAE sessions the access token can last up to 28 hours and the configurable token lifetime policy is not honoured (lines 102-104). CAE only understands IP based named locations, so use those, include both IPv4 and IPv6, and do not use country locations or MFA trusted IPs for real-time enforcement (lines 206-209). If the location policies add up to more than 5,000 IP ranges, location changes are not enforced in real time and Entra issues a one-hour CAE token (line 213). Standard location enforcement is the default. Strict enforcement blocks access whenever the IP seen by the resource is not allowed, and suits only networks with dedicated, enumerable egress IPs (concept-continuous-access-evaluation-strict-enforcement.md lines 15-20).",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-09; concept-continuous-access-evaluation.md ms.date 04/08/2026, strict enforcement page 03/24/2026). Not tested in a tenant. liveCheck not done on these CAE pages, but the live Global Secure Access limitations page (captured 2026-12-09, see linked record) agrees that strict location enforcement can block users in a trusted range when traffic goes through Global Secure Access to non-Microsoft resources, and that Universal CAE tokens last 60 to 90 minutes. The CAE page says the default access token is one hour (line 19) while the token pages say 60 to 90 minutes: that disagreement is in the linked token lifetime record. The CAE page calls strict enforcement Public Preview (line 142), so check the live status before stating it is generally available. Not yet known: the exact current Office web apps and Teams support tables on the live page.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03): concept-continuous-access-evaluation.md (04/08/2026) and concept-continuous-access-evaluation-strict-enforcement.md (03/24/2026).",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done for the CAE pages. Only the Global Secure Access limitations page was read live (2026-12-09), for the two points named in the caveat."
+      }
+    },
+    "docsDisagree": [
+      "Default token lifetime: the CAE page says access tokens are valid for one hour by default (concept-continuous-access-evaluation.md line 19) and that without CAE-capable clients the default stays one hour (line 106). The token pages say a random 60 to 90 minutes. See the linked token lifetime record for the full list and dates.",
+      "Long-lived CAE token: this page says up to 28 hours (line 104), the token pages say 24 to 28 hours or 20 to 28 hours. Not yet known which is current.",
+      "Policy change timing: the page says changes to Conditional Access policies and group membership can take up to one day to reach resource providers, reduced to two hours by an optimisation that does not cover every scenario (line 167). It does not say which scenarios."
+    ],
+    "whatItIs": "A two-way link between Microsoft Entra and the services that accept its tokens. Reduced token lifetimes were tried and found to hurt users without removing the risk, so instead the resource subscribes to critical events and syncs key policies and can reject a token before it expires (concept-continuous-access-evaluation.md lines 21-23 and 41-53). The first implementation targets Exchange, Teams and SharePoint Online (line 25). It is also available in Azure Government tenants (GCC High and DoD) for Exchange Online (line 85). CAE is set in Conditional Access, as the session control Customize continuous access evaluation (lines 146-161).",
+    "whenToUse": [
+      "You need disabled, deleted or password-reset users cut off in minutes: critical event evaluation does that without any policy (lines 41-49).",
+      "You rely on IP location policies for Exchange, SharePoint or Teams and want them enforced in near real time after a user moves network (lines 31-33 and 53-55).",
+      "Your network has dedicated and enumerable egress IPs for Entra and all resource traffic and you want the strongest location control: use strictly enforced location policies after testing (concept-continuous-access-evaluation-strict-enforcement.md lines 17-20 and 34-41).",
+      "Not for: guest users. CAE does not support guest accounts, so revocation and IP policies are not enforced instantly for them (concept-continuous-access-evaluation.md line 247)."
+    ],
+    "alternatives": [
+      {
+        "name": "Revoke sessions by hand",
+        "useWhen": "A policy or group change must apply to a user right now. Run Revoke-MgUserSignInSession or choose Revoke Session on the user profile (concept-continuous-access-evaluation.md lines 169-172)."
+      },
+      {
+        "name": "Conditional Access sign-in frequency",
+        "useWhen": "You want to control how often users sign in. Sign-in frequency is honoured with or without CAE (line 251)."
+      }
+    ],
+    "steps": [
+      "Confirm CAE is on. New customers toggle it when creating a Conditional Access policy. Tenants that set CAE in the old Security area may need Migrate, which opens the new policy wizard (lines 146-159).",
+      "For location enforcement use only IP based named locations that list every IPv4 and IPv6 address your identity provider and resource providers can see (lines 206-209).",
+      "To try strict enforcement: build a Conditional Access location policy, enable Strictly enforce location policies on a small test group, check sign-ins with the IP address (seen by resource) column, and use the Continuous Access Evaluation Insights workbook to find IPs to add to named locations (strict page lines 24-50).",
+      "Before wider use, make sure traffic to Entra and to Exchange, Teams, SharePoint and Graph uses known dedicated egress IPs and that no non-Microsoft 365 traffic goes through Global Secure Access (strict page lines 36-41). Then roll out in groups (lines 66-68).",
+      "To troubleshoot a block, sign in as at least Reports Reader, open Sign-in logs, add the IP address (seen by resource) column and filter out blanks. It is blank when both IPs match (strict page lines 72-77)."
+    ],
+    "prerequisites": [
+      "A CAE-capable client and resource. Outlook and Office desktop and mobile apps are supported against Exchange and SharePoint, Office web apps are not, and Teams, OneDrive and some combinations are partial or not supported (concept-continuous-access-evaluation.md lines 57-83 and 93-98).",
+      "For location enforcement, IP based named locations (lines 206-209).",
+      "At least Reports Reader to read the sign-in logs for troubleshooting (strict page line 74)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Policy and group changes can take up to a day to reach resource providers, or two hours with the optimisation (concept-continuous-access-evaluation.md line 167). Revoke sessions if it cannot wait."
+      },
+      {
+        "text": "Real-time location enforcement stops above 5,000 IP ranges in total. Entra then issues a one-hour CAE token and still enforces the critical events (line 213)."
+      },
+      {
+        "text": "Split tunnelling, VPNs, proxies, SD-WAN and IPv6 can make the IP Entra sees differ from the IP the resource sees (lines 174-191). Standard mode keeps access in some of these cases. Strict mode blocks, so do not enable it with shared or undefinable egress IPs (strict page line 43)."
+      },
+      {
+        "text": "If traffic to non-Microsoft 365 resources goes through Global Secure Access, resource providers do not see the original source IP, and strict enforcement blocks users even in a trusted range (concept-continuous-access-evaluation.md line 140; strict page line 40)."
+      },
+      {
+        "text": "Office update channel and WAM: on Semi-Annual Enterprise Channel, CAE is not supported if DisableADALatopWAMOverride or DisableAADWAM is set to 1. Current Channel and Monthly Enterprise Channel support CAE whatever the setting (lines 217-220). Microsoft recommends not disabling Web Account Manager (line 222)."
+      },
+      {
+        "text": "Coauthoring: several people editing one document can keep access until the document or app is closed, or after one hour when a Conditional Access IP policy is set. A SharePoint administrator can cut the coauthoring session to 15 minutes with a network location policy (lines 226-232)."
+      },
+      {
+        "text": "Re-enabling a user right after disabling has latency: about 15 minutes for SharePoint Online and Teams and 35 to 40 minutes for Exchange Online (lines 236-239)."
+      },
+      {
+        "text": "Push notifications: an IP policy is not checked before a push notification is sent because there is no IP to check. A message preview can show, but opening the item is still checked (line 243)."
+      },
+      {
+        "text": "Teams calls and chat do not follow IP based Conditional Access policies (line 83)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-access-token-lifetime-60-to-90-minutes-not-one-hour",
+    "knowledge/overview-entra-session-controls-sign-in-frequency-and-persistent-browser",
+    "knowledge/overview-entra-named-locations-and-the-network-condition-in-conditional-access",
+    "knowledge/overview-entra-global-secure-access-known-limitations-and-licences"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/concept-continuous-access-evaluation.md",
+      "lines": "15-258",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-continuous-access-evaluation",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/concept-continuous-access-evaluation-strict-enforcement.md",
+      "lines": "13-79",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-continuous-access-evaluation-strict-enforcement",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-exam-gaps-part2-2026-12-09",
+      "path": "plain-live-text-exam-gaps-part2-2026-12-09.md",
+      "lines": "6196-6208",
+      "url": "https://learn.microsoft.com/en-us/entra/global-secure-access/reference-current-known-limitations",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Write SC-300 records from PC captures thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

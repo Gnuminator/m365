@@ -1,0 +1,213 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-windows-hello-for-business-sign-in-and-cloud-kerberos-trust",
+  "kind": "overview",
+  "title": "Windows Hello for Business in Entra: how sign-in works and cloud Kerberos trust",
+  "services": [
+    "entra"
+  ],
+  "claim": "Windows Hello for Business (WHfB) ties a biometric or PIN credential to one user's own Windows PC. At sign-in the PIN or biometric unlocks a private key, Entra ID issues a nonce valid for 5 minutes, the device signs it, Entra validates it against the registered public key and returns a primary refresh token (PRT), which the device protects with its TPM. That gives single sign-on to cloud and on-premises apps. For hybrid environments Microsoft's Entra docs recommend the cloud Kerberos trust method of deploying WHfB for users synced from on-premises Active Directory on Entra joined or hybrid joined PCs: it needs no certificates or PKI. With cloud Kerberos trust, Entra issues a partial Kerberos TGT that a domain controller exchanges for a full one, so every user who needs on-premises access must still have an Active Directory account. WHfB is for a user signing in as themselves, up to 10 users per device, not for kiosks that use a shared account. The deployment steps for the three trust models (key trust, cloud Kerberos trust, certificate trust) are on Windows docs pages that are not in our sources.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-09; the WHfB concept page is dated 11/01/2025, the Kerberos page 10/22/2026 or later). Not yet known: the deployment steps, requirements and differences between the key trust, cloud Kerberos trust and certificate trust models. They live on the Windows security docs (learn.microsoft.com/windows/security/identity-protection/hello-for-business), which are not in the frozen Entra copy, so they are not covered here. Not tested in a tenant. Not yet known: behaviour on devices without a TPM.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Update 2026-12-10 (sentence comparison of kerberos-faq.yml lines 20 to 43, live ms.date 2026-10-22, not a full read): the cited sentences match the live page, the only difference being 'TGT cloud' and 'TGT AD' written with spaces; the cloud Kerberos trust client policy pitfall that was marked frozen copy only on 2026-12-09 is therefore sentence-checked live for that page, while the Cloud TGT versus OnPremTgt pitfall (kerberos.md) is still not live checked. Earlier stamp: Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict unchanged; not a read of the whole page): no cited sentence differed from the live page. See LIVECHECK-FIXES-2026-12-09.md. That comparison was made before the Cloud TGT versus OnPremTgt pitfall and the kerberos.md 77-118 source were added on 2026-12-09, so that pitfall is frozen copy only and is not live checked. The cloud Kerberos trust client policy pitfall (kerberos-faq.yml) was also added later on 2026-12-09 and is frozen copy only."
+      }
+    },
+    "docsDisagree": [
+      "The Azure Windows VM sign-in page says in two places that WHfB is supported with the certificate trust model only, not key trust (howto-vm-sign-in-azure-ad-windows.md lines 98 and 238), and in another place says WHfB during RDP is available for certificate trust or key trust deployments (line 407). The page does not say which is right. This concerns RDP sign-in to Azure VMs, not ordinary PC sign-in. Not yet known which is correct.",
+      "The Entra Connect sign-in method comparison lists which WHfB trust models each sign-in method (password hash sync, pass-through, federation) supports. The password hash sync column lists key trust and hybrid cloud trust. The pass-through column lists the same two and adds the note: Both require Windows Server 2016 Domain functional level. The federation column adds certificate trust (choose-ad-authn.md line 175). The Entra pages do not explain what the models are, and the staged rollout page says only that hybrid certificate trust with certificates issued via a federation server is unsupported in Staged Rollout (how-to-connect-staged-rollout.md line 113). Not yet known: what each model needs. Not in our sources."
+    ],
+    "whatItIs": "Windows Hello for Business is the Windows credential for information workers who have their own designated PC. The biometric and PIN credentials are tied to the user's PC, so they cannot be used from elsewhere, and PKI integration and built-in SSO are supported (concept-authentication-windows-hello.md line 12). Sign-in: the gesture unlocks the private key, the Cloud Authentication Provider (CloudAP) gets a nonce valid for 5 minutes, signs it, and Entra ID validates it against the user's securely registered public key and returns a PRT with session key encrypted to the device's transport key. The CloudAP decrypts it and protects the session key with the device's TPM (concept-authentication-windows-hello.md lines 22-28). Cloud Kerberos trust: after WHfB sign-in Entra ID issues a cloud-based Kerberos ticket that lets the user obtain service tickets for AD-protected resources such as file shares and line-of-business apps, and it removes the need for certificate deployment or PKI (kerberos.md lines 239-244).",
+    "whenToUse": [
+      "Use WHfB for staff who sign in to their own Windows PC every day as themselves (concept-authentication-windows-hello.md line 12; how-to-deploy-phishing-resistant-passwordless-authentication.md line 141).",
+      "For synced hybrid users on Entra joined or hybrid joined PCs, use the cloud Kerberos trust method of deploying WHfB (how-to-deploy-phishing-resistant-passwordless-authentication.md line 141).",
+      "Not for: kiosk devices that use a shared user account. WHfB supports up to 10 users per device. For shared devices the page says to use Microsoft Entra passkey on Windows or portable credentials such as security keys (how-to-deploy-phishing-resistant-passwordless-authentication.md lines 127-128 and 141).",
+      "Not for: cloud-only users who need traditional AD resources but have no Active Directory account. They cannot obtain an AD TGT (kerberos.md lines 241-244)."
+    ],
+    "alternatives": [
+      {
+        "name": "Microsoft Entra passkey on Windows",
+        "useWhen": "The device is shared, not Entra joined or registered, or the user signs in to several Entra accounts on one Windows PC. The passkey is device-bound, with one registration per device and account (how-to-deploy-phishing-resistant-passwordless-authentication.md lines 128 and 142)."
+      },
+      {
+        "name": "FIDO2 security key",
+        "useWhen": "Shared devices or where WHfB enrolment is a barrier. The hybrid FIDO2 troubleshooting page says security keys are intended for shared devices or where WHfB enrolment is a barrier (howto-authentication-passwordless-troubleshoot.md line 32)."
+      },
+      {
+        "name": "Cloud Kerberos trust versus the Entra Kerberos trusted domain object",
+        "useWhen": "You want access to on-premises resources with WHfB. The trusted domain object is not required for WHfB cloud Kerberos trust or for FIDO2 sign-in to on-premises resources. Those need only the Entra Kerberos server object created without the SetupCloudTrust parameter (configure-microsoft-entra-kerberos-trust.md lines 21-22)."
+      }
+    ],
+    "steps": [
+      "Decide the trust model first. For hybrid users the Entra docs recommend cloud Kerberos trust (how-to-deploy-phishing-resistant-passwordless-authentication.md line 141). The deployment guide is on the Windows docs and is not in our sources: Not yet known.",
+      "Confirm the user is synced and the PC is Entra joined or hybrid joined, as the guide says cloud Kerberos trust applies to synced users on those PCs (how-to-deploy-phishing-resistant-passwordless-authentication.md line 141).",
+      "Create the Entra Kerberos server object for each domain with Set-AzureADKerberosServer, without the SetupCloudTrust parameter (configure-microsoft-entra-kerberos-trust.md line 22; howto-authentication-passwordless-security-key-on-premises.md line 268).",
+      "For a cloud-managed user who needs AD resources, make sure an AD account exists, for example with Entra ID to Active Directory provisioning (kerberos.md lines 241-244).",
+      "Ask users to reset an expired password before they sign in with WHfB cloud Kerberos trust (howto-authentication-passwordless-security-key-on-premises.md lines 272-273)."
+    ],
+    "prerequisites": [
+      "A Windows PC the user signs in to as themselves, Entra joined or hybrid joined for the cloud Kerberos trust method (how-to-deploy-phishing-resistant-passwordless-authentication.md line 141).",
+      "For on-premises access: hybrid identity synced from Active Directory and the Entra Kerberos server object (kerberos.md lines 241-244; configure-microsoft-entra-kerberos-trust.md line 22)."
+    ],
+    "pitfalls": [
+      {
+        "text": "WHfB sign-in is a nonce valid for 5 minutes and a PRT with a session key protected by the device TPM. The page describes the flow only at a high level and says nothing about failures (concept-authentication-windows-hello.md lines 24-27).",
+        "record": "knowledge/entra-auth-whfb-sign-in-nonce-5-minutes-prt-tpm-protected"
+      },
+      {
+        "text": "Cloud Kerberos trust still needs an AD account for every user who needs traditional AD Kerberos resources. A cloud-only user without an AD account cannot obtain an AD TGT. Entra ID issues a partial TGT and a domain controller exchanges it for a full one using the account and group memberships. Provisioning users to AD alone does not enable passwordless access, you must also deploy Entra Kerberos and a supported method such as WHfB cloud Kerberos trust (kerberos.md lines 241-244 and 262).",
+        "record": "knowledge/entra-hybrid-user-soa-ad-account-must-stay-for-kerberos-and-passwordless"
+      },
+      {
+        "text": "The Entra Kerberos trusted domain object (TDO) is not needed for WHfB cloud Kerberos trust or FIDO2 on-premises sign-in. Creating one is a separate, per-domain step for other Kerberos scenarios (configure-microsoft-entra-kerberos-trust.md lines 17, 21-22 and 41).",
+        "record": "knowledge/entra-auth-kerberos-trust-tdo-not-needed-for-whfb-cloud-trust-or-fido2"
+      },
+      {
+        "text": "If the user's password has expired, FIDO sign-in is blocked, and the page says this also applies to hybrid on-premises synced user sign-in with WHfB cloud Kerberos trust. The expectation is that users reset the password first (howto-authentication-passwordless-security-key-on-premises.md lines 272-273)."
+      },
+      {
+        "text": "Shared PCs: WHfB supports up to 10 users per device. The page does not say what happens to an 11th user (how-to-deploy-phishing-resistant-passwordless-authentication.md line 141).",
+        "record": "knowledge/entra-auth-phish-resistant-shared-devices-whfb-limit-of-10-users"
+      },
+      {
+        "text": "Staged Rollout: WHfB hybrid certificate trust with certificates issued via your federation server acting as registration authority, and smartcard users, are not supported in Staged Rollout (how-to-connect-staged-rollout.md line 113).",
+        "record": "knowledge/entra-hybrid-staged-rollout-unsupported-legacy-vdi-whfb-nonroutable"
+      },
+      {
+        "text": "RDP to Azure VMs with WHfB: the VM sign-in page contradicts itself on whether key trust is supported (certificate trust only at lines 98 and 238, certificate or key trust at line 407). [Advice, not in source] Do not rely on key trust for this until tested.",
+        "record": "knowledge/entra-windows-sign-in-hello-for-business-trust-model-docs-disagree"
+      },
+      {
+        "text": "Two Kerberos tickets come out of one sign-in, and they are not the same thing. The Cloud TGT is issued for the realm KERBEROS.MICROSOFTONLINE.COM, works for cloud resources such as Azure Files and Azure SQL that are integrated with Entra Kerberos, has no dependency on on-premises domain controllers, and is always issued when a user signs in to a Windows device with a supported credential such as WHfB or FIDO2. It is not a replacement for an AD DS TGT. For a supported hybrid user, Entra ID also issues an OnPremTgt (partial TGT) that holds the user's SID and no group claims or authorization data. It cannot reach on-premises resources on its own: it must be exchanged with an on-premises domain controller for a full TGT (SID, full PAC with all group memberships, session key), and that full TGT is then used for resources such as Server Message Block (SMB) shares or SQL servers. The page says the OnPremTgt is issued when the user signs in passwordless (for example FIDO2 or WHfB) on Windows 10 2004 or later or Windows 11, and that it is issued only if the environment is configured to support it, for example a hybrid identity setup and a Microsoft Entra Kerberos server object in Active Directory. Among the prerequisites it also lists devices that are Entra joined or hybrid joined, domain controllers patched to support Kerberos Cloud Trust, and line of sight to a domain controller (kerberos.md lines 77-79, 85-91, 93-94 and 98-115). dsregcmd /status shows the state of both tickets; OnPremTgt is set to YES if a cloud Kerberos ticket for on-premises access is present on the device (kerberos.md lines 117-118)."
+      },
+      {
+        "text": "Cloud Kerberos trust on Windows clients (Kerberos FAQ, page date 10/22/2026): turn on Windows Hello for Business and enable the policy Use cloud trust for on-premises authentication, typically deployed through the Intune Settings Catalog or a Group Policy Object. Only key-based sign-in methods are supported: Windows Hello for Business (PIN or FIDO2), or passwordless phone sign-in; password sign-in is not supported. It cannot coexist with WHfB certificate trust: if certificate trust policies are present they take precedence over cloud trust, so choose one trust model per device. Supported clients are Windows 10 version 2004 and later and Windows 11 devices that are Entra joined or hybrid joined; macOS is supported through Platform single sign-on with a Kerberos SSO profile (kerberos-faq.yml lines 28-43 and 85-88)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/entra-auth-whfb-sign-in-nonce-5-minutes-prt-tpm-protected",
+    "knowledge/entra-hybrid-user-soa-ad-account-must-stay-for-kerberos-and-passwordless",
+    "knowledge/entra-auth-kerberos-trust-tdo-not-needed-for-whfb-cloud-trust-or-fido2",
+    "knowledge/entra-auth-phish-resistant-shared-devices-whfb-limit-of-10-users",
+    "knowledge/entra-hybrid-staged-rollout-unsupported-legacy-vdi-whfb-nonroutable",
+    "knowledge/entra-windows-sign-in-hello-for-business-trust-model-docs-disagree"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/concept-authentication-windows-hello.md",
+      "lines": "12-30",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/concept-authentication-windows-hello",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/kerberos.md",
+      "lines": "237-262",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/kerberos",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/kerberos.md",
+      "lines": "77-118",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/kerberos",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/kerberos-faq.yml",
+      "lines": "20-43",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/kerberos-faq",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/kerberos-faq.yml",
+      "lines": "85-88",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/kerberos-faq",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/configure-microsoft-entra-kerberos-trust.md",
+      "lines": "17-41",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/configure-microsoft-entra-kerberos-trust",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/how-to-deploy-phishing-resistant-passwordless-authentication.md",
+      "lines": "127-142",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/how-to-deploy-phishing-resistant-passwordless-authentication",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/howto-authentication-passwordless-security-key-on-premises.md",
+      "lines": "268-273",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-authentication-passwordless-security-key-on-premises",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/howto-authentication-passwordless-troubleshoot.md",
+      "lines": "32-32",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-authentication-passwordless-troubleshoot",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/how-to-connect-staged-rollout.md",
+      "lines": "113-113",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-staged-rollout",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/choose-ad-authn.md",
+      "lines": "175-175",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/choose-ad-authn",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/devices/howto-vm-sign-in-azure-ad-windows.md",
+      "lines": "98-98",
+      "url": "https://learn.microsoft.com/entra/identity/devices/howto-vm-sign-in-azure-ad-windows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/devices/howto-vm-sign-in-azure-ad-windows.md",
+      "lines": "238-238",
+      "url": "https://learn.microsoft.com/entra/identity/devices/howto-vm-sign-in-azure-ad-windows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/devices/howto-vm-sign-in-azure-ad-windows.md",
+      "lines": "407-407",
+      "url": "https://learn.microsoft.com/entra/identity/devices/howto-vm-sign-in-azure-ad-windows",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Write Entra overview records, batch 3)"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

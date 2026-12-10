@@ -1,0 +1,100 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-connect-sync-force-a-sync-delta-vs-full-scheduler",
+  "kind": "overview",
+  "title": "Entra Connect Sync: force a sync now, delta vs full, and the 30-minute scheduler",
+  "services": [
+    "entra"
+  ],
+  "claim": "Entra Connect Sync runs a synchronization cycle every 30 minutes by default. To push an urgent change now, run Start-ADSyncSyncCycle -PolicyType Delta in PowerShell on the Connect server. That runs a delta import, delta sync and export on all connectors. Use -PolicyType Initial for a full cycle (full import, full sync, export), which can take a long time. Use delta for normal changes. Use a full import or full sync only after you change sync rules, filtering or the attributes imported, and you can limit the extra steps to the connector that needs them with Set-ADSyncSchedulerConnectorOverride before running a delta cycle. Get-ADSyncScheduler shows the scheduler settings. Set-ADSyncScheduler -SyncCycleEnabled $false turns the scheduler off while you configure, and you must turn it back on. Whatever you configure, a delta sync must happen at least every 7 days.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-09; the page is dated 04/09/2025). Not tested in a tenant. Live page not read (liveCheck not done). The page describes Entra Connect Sync (the sync engine). Cloud Sync (the lightweight agent) has its own tools and is not covered here. Not yet known: whether the 30 minute default and the 7 day rule still hold in the current build.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. The frozen copy was read 2026-12-09; the live page was not compared."
+      }
+    },
+    "docsDisagree": [
+      "None found in the page read."
+    ],
+    "whatItIs": "Entra Connect Sync copies changes from on-premises directories to Entra ID on a schedule. The built-in scheduler has two processes: one for password sync and one for object and attribute sync plus maintenance. The object and attribute one runs a synchronization cycle (import, sync, export) and maintenance tasks (renewing keys and certificates for password reset and the Device Registration Service, and purging old operation log entries). The default cycle is every 30 minutes (how-to-connect-sync-feature-scheduler.md lines 17-24).",
+    "whenToUse": [
+      "You made an urgent change on-premises, such as a user attribute or a new account, and cannot wait up to 30 minutes: run a delta cycle by hand (how-to-connect-sync-feature-scheduler.md lines 103-105).",
+      "You changed sync rules, filtering or the imported attributes: you need a full import or full sync step. Mark the connector with Set-ADSyncSchedulerConnectorOverride and run a delta cycle, to avoid a full cycle for every connector (lines 111-142).",
+      "You need to change configuration (for example filtering or sync rules): disable the scheduler first, make the changes, then enable it again (lines 76-83).",
+      "Not for: forcing a password hash sync. The page says the scheduler has two processes, one for password sync and another for objects and attributes, and this page covers the latter (line 17)."
+    ],
+    "alternatives": [
+      {
+        "name": "Full sync cycle (Initial)",
+        "useWhen": "You need to reprocess everything, for example after rule changes. Run Start-ADSyncSyncCycle -PolicyType Initial. The page warns a full cycle can be very time consuming (how-to-connect-sync-feature-scheduler.md lines 107-109)."
+      },
+      {
+        "name": "Connector override with a delta cycle",
+        "useWhen": "Only one connector needs a full import or full sync step. Set the override with FullImportRequired or FullSyncRequired, then run a delta cycle (lines 121-142)."
+      },
+      {
+        "name": "Custom scheduler with Invoke-ADSyncRunProfile",
+        "useWhen": "The built-in scheduler does not fit your needs and you want to run connector profiles yourself (lines 161-177)."
+      }
+    ],
+    "steps": [
+      "On the Entra Connect server open PowerShell and check the settings with Get-ADSyncScheduler. If the cmdlet is missing, run Import-Module ADSync (how-to-connect-sync-feature-scheduler.md lines 37-41).",
+      "To sync a change now run Start-ADSyncSyncCycle -PolicyType Delta (lines 103-105).",
+      "To do a full cycle run Start-ADSyncSyncCycle -PolicyType Initial. Expect it to take longer (lines 107-109).",
+      "After a rule or filter change, set a connector override first, for example Set-ADSyncSchedulerConnectorOverride -ConnectorName with -FullSyncRequired $true (the page's syntax lines use -Connector with the connector GUID, its examples use -ConnectorName), then run Start-ADSyncSyncCycle -PolicyType Delta (lines 130-134).",
+      "If the cycle is running and blocks a configuration change, stop it with Stop-ADSyncSyncCycle. Pending changes are processed on the next run (lines 150-152).",
+      "If you turned the scheduler off with Set-ADSyncScheduler -SyncCycleEnabled $false, turn it on again with $true (lines 79-83)."
+    ],
+    "prerequisites": [
+      "Access to the Entra Connect Sync server and its PowerShell, with the ADSync module loaded (how-to-connect-sync-feature-scheduler.md lines 37-41).",
+      "Build 1.1.105.0 or later for the built-in scheduler (line 14). The connector override cmdlets are described without a build number on this page."
+    ],
+    "pitfalls": [
+      {
+        "text": "If you change the schedule, a synchronization cycle must still run at least once every 7 days. A delta sync is needed within 7 days of the last delta sync, and a delta sync after a full sync within 7 days of the full sync completing. Failing this can need a full sync to fix, and it also applies to staging mode servers (how-to-connect-sync-feature-scheduler.md lines 28-34)."
+      },
+      {
+        "text": "A full cycle is slow. Prefer a delta cycle plus connector overrides for just the connectors that need a full step (how-to-connect-sync-feature-scheduler.md lines 107-109 and 121-142)."
+      },
+      {
+        "text": "A manual cycle does not change the schedule. The scheduler keeps running its own 30 minute cycles, and the NextSyncCyclePolicyType setting (Delta or Initial) decides what the next scheduled run does (how-to-connect-sync-feature-scheduler.md lines 46 and 159). [Inference] A manual run does not reset the 30 minute timer; the page does not say."
+      },
+      {
+        "text": "Do not set SchedulerSuspended or IsStagingModeEnabled by hand. The page calls setting them unsupported (how-to-connect-sync-feature-scheduler.md line 62)."
+      },
+      {
+        "text": "Scheduler configuration lives in Entra ID. A change on the primary server also affects the staging server, except IsStagingModeEnabled (how-to-connect-sync-feature-scheduler.md line 64)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/entra-connect-scheduler-full-steps-needed-after-rule-or-filter-changes",
+    "knowledge/entra-connect-filtering-apply-full-import-or-sync-verify-csexport"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/how-to-connect-sync-feature-scheduler.md",
+      "lines": "14-177",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-sync-feature-scheduler",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Close SC-300 test gaps)"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

@@ -1,0 +1,156 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-diagnostic-settings-destinations-and-kql-in-log-analytics",
+  "kind": "overview",
+  "title": "Entra diagnostic settings: where to send logs, and KQL queries in Log Analytics",
+  "services": [
+    "entra"
+  ],
+  "claim": "Entra diagnostic settings (Entra ID > Monitoring & health > Diagnostic settings) route the activity logs to a Log Analytics workspace, an event hub (for SIEM tools such as Splunk, SumoLogic and ArcSight), an Azure storage account, or a partner solution. You need at least Security Administrator, a destination that already exists, and an Azure subscription; the custom security attribute logs need the Attribute Log Administrator role. You can create several diagnostic settings, each with its own log categories and destination. Logs can take up to three days to appear. In Log Analytics, the logs are tables you query with KQL, for example SigninLogs, AuditLogs and AADProvisioningLogs. Sending logs to Azure Monitor also enables the Entra data connector in Microsoft Sentinel. Storage retention in diagnostic settings is deprecated in favour of Azure Storage lifecycle management.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0), not tested in a tenant. Page dates: concept-diagnostic-settings-logs-options 04/16/2025, howto-configure-diagnostic-settings 06/16/2025, the Azure Monitor integration page 01/06/2026, the archive to storage account page 11/08/2024. Live page not read (liveCheck not done). Only the table names shown on the pages are listed; not every log table was checked. Not yet known: current Log Analytics workspace costs and the exact Sentinel behaviour.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "frozen entra-docs copy (pin entra-docs-670712f0), copy read 2026-12-09",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. The live Learn pages were not read; everything here comes from the frozen copy."
+      }
+    },
+    "docsDisagree": [
+      "The Log Analytics page says you need a Microsoft Entra ID P1 or P2 licence to analyze logs there (howto-analyze-activity-logs-log-analytics.md line 27), while the diagnostic settings pages list only an Azure subscription, Security Administrator and a destination (howto-configure-diagnostic-settings.md lines 19-24). [Inference] The licence need comes from the log features, not from the diagnostic settings screen; check the monitoring and health licensing page.",
+      "Which Microsoft Entra role is enough to read in Log Analytics: the Log Analytics page lists Reports Reader, Security Reader and Global Reader for read and Security Administrator for update (howto-analyze-activity-logs-log-analytics.md lines 56-64), and the page also requires Azure roles on the workspace itself (lines 28-29 and 37-47). Both layers apply."
+    ],
+    "whatItIs": "Diagnostic settings in Microsoft Entra ID let you integrate logs with Azure Monitor, stream logs to an event hub, or archive logs to a storage account, and you can create multiple settings that send logs to different destinations (howto-configure-diagnostic-settings.md line 13). You choose log categories and a destination; a destination must already exist (howto-configure-diagnostic-settings.md lines 49-65). The routable logs include AuditLogs, SignInLogs, NonInteractiveUserSignInLogs, ServicePrincipalSignInLogs, ManagedIdentitySignInLogs, ProvisioningLogs, ADFSSignInLogs, RiskyUsers, UserRiskEvents, NetworkAccessTrafficLogs, RiskyServicePrincipals, ServicePrincipalRiskEvents, MicrosoftGraphActivityLogs and others, grouped by importance for security investigations (concept-diagnostic-settings-logs-options.md lines 15-106). In a Log Analytics workspace you query the logs with KQL: for example SigninLogs summarized by AppDisplayName for the most used apps, SigninLogs where RiskState contains atRisk for risky sign-ins, AuditLogs summarized by OperationName for top audit events, and AADProvisioningLogs summarized by Action per day (howto-analyze-activity-logs-log-analytics.md lines 89-119). Integrating with Azure Monitor automatically enables the Microsoft Entra data connector in Microsoft Sentinel (howto-integrate-activity-logs-with-azure-monitor-logs.yml line 32).",
+    "whenToUse": [
+      "You need longer retention than the 7 or 30 day default: archive to a storage account (howto-archive-logs-to-storage-account.md line 12).",
+      "You want queries, workbooks and alerts: send logs to a Log Analytics workspace (howto-integrate-activity-logs-with-azure-monitor-logs.yml lines 19-29).",
+      "You need to feed a SIEM such as Splunk, SumoLogic or ArcSight: stream to an event hub (howto-stream-logs-to-event-hub.md lines 14 and 36).",
+      "You want to find sign-ins from apps still using ADAL: integrate with Azure Monitor logs (howto-integrate-activity-logs-with-azure-monitor-logs.yml line 29)."
+    ],
+    "alternatives": [
+      {
+        "name": "Download logs from the portal or use Microsoft Graph",
+        "useWhen": "You need a one-off export or script access rather than continuous routing (howto-access-activity-logs.md lines 40-45 and 111-122)."
+      },
+      {
+        "name": "Microsoft Purview Audit (Premium)",
+        "useWhen": "You already have the licence and prefer it over exporting audit logs to Azure Storage (reference-reports-data-retention.md line 55)."
+      }
+    ],
+    "steps": [
+      "Create the destination first: Log Analytics workspace, event hub or storage account (howto-configure-diagnostic-settings.md lines 61-65).",
+      "Sign in to the Microsoft Entra admin center as at least Security Administrator and browse to Entra ID > Monitoring & health > Diagnostic settings (howto-configure-diagnostic-settings.md lines 30-31). You can also select Export Settings from the Audit logs or Sign-in logs page (howto-integrate-activity-logs-with-azure-monitor-logs.yml line 65).",
+      "Select Add diagnostic setting, give it a name, select the log categories, choose the destination and subscription, and Save (howto-configure-diagnostic-settings.md lines 84-88).",
+      "For a storage account select Archive to a storage account; for an event hub select Stream to an event hub and pick the namespace and optional event hub (howto-archive-logs-to-storage-account.md lines 27-29; howto-stream-logs-to-event-hub.md lines 28-30).",
+      "To query: browse to Entra ID > Monitoring & health > Log Analytics and run KQL, or use a workbook (howto-analyze-activity-logs-log-analytics.md lines 73-75)."
+    ],
+    "prerequisites": [
+      "An Azure subscription (howto-configure-diagnostic-settings.md line 21).",
+      "At least Security Administrator to create general diagnostic settings, and Attribute Log Administrator for custom security attribute logs (howto-configure-diagnostic-settings.md lines 22-23).",
+      "For a storage account, one you have ListKeys permission for; the page recommends a general storage account, not a Blob storage account (howto-archive-logs-to-storage-account.md lines 12 and 19).",
+      "For an event hub, the subscription and Event Hubs namespace must both belong to the Entra tenant you stream from (howto-stream-logs-to-event-hub.md line 32).",
+      "For Log Analytics, a workspace and access to its data, plus Azure Monitor roles such as Log Analytics Reader or Monitoring Reader to view (howto-analyze-activity-logs-log-analytics.md lines 28-47)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Logs can take up to three days to start appearing in the destination (howto-configure-diagnostic-settings.md line 82)."
+      },
+      {
+        "text": "Even if you select a log category, you may see no data until the feature is generally available, and some categories (for example network access traffic or enriched Microsoft 365 logs) add nothing unless you use Global Secure Access (howto-configure-diagnostic-settings.md line 53; concept-diagnostic-settings-logs-options.md lines 70 and 90)."
+      },
+      {
+        "text": "Microsoft recommends keeping custom security attribute audit logs separate from the directory audit logs so attribute assignments are not revealed by accident (howto-configure-diagnostic-settings.md line 45)."
+      },
+      {
+        "text": "The diagnostic settings storage retention feature is deprecated; older settings still show the retention fields. The page points to Azure Storage lifecycle management instead (howto-archive-logs-to-storage-account.md line 34). HISTORY: do not rely on retention fields in diagnostic settings."
+      },
+      {
+        "text": "The Microsoft Graph activity logs are collected only after you enable that category in diagnostic settings, and they are not kept unless you archive or integrate them (reference-reports-data-retention.md lines 25 and 45)."
+      },
+      {
+        "text": "Event hub streaming only moves the data; the work in the SIEM, for example Splunk with the Splunk Add-on for Microsoft Cloud Services, is done in that tool (howto-stream-logs-to-event-hub.md lines 34-40)."
+      },
+      {
+        "text": "Archiving to a storage account needs an Azure subscription, a storage account you have ListKeys permission for, and a user who is a Security Administrator for the Entra tenant. The diagnostic settings storage retention feature is deprecated: fields remain visible only on settings created before, and Azure Storage lifecycle management replaces it (howto-archive-logs-to-storage-account.md lines 17-20 and 33-34)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-sign-in-audit-and-provisioning-logs-roles-and-retention",
+    "knowledge/overview-entra-workbooks-usage-insights-and-identity-secure-score",
+    "knowledge/overview-defender-advanced-hunting-and-kql-basics",
+    "knowledge/overview-intune-reporting-with-log-analytics-and-diagnostic-settings"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/monitoring-health/howto-configure-diagnostic-settings.md",
+      "lines": "13-88",
+      "url": "https://learn.microsoft.com/entra/identity/monitoring-health/howto-configure-diagnostic-settings",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/monitoring-health/concept-diagnostic-settings-logs-options.md",
+      "lines": "13-106",
+      "url": "https://learn.microsoft.com/entra/identity/monitoring-health/concept-diagnostic-settings-logs-options",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/monitoring-health/howto-analyze-activity-logs-log-analytics.md",
+      "lines": "13-119",
+      "url": "https://learn.microsoft.com/entra/identity/monitoring-health/howto-analyze-activity-logs-log-analytics",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/monitoring-health/howto-integrate-activity-logs-with-azure-monitor-logs.yml",
+      "lines": "17-72",
+      "url": "https://learn.microsoft.com/entra/identity/monitoring-health/howto-integrate-activity-logs-with-azure-monitor-logs",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/monitoring-health/howto-archive-logs-to-storage-account.md",
+      "lines": "12-38",
+      "url": "https://learn.microsoft.com/entra/identity/monitoring-health/howto-archive-logs-to-storage-account",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/monitoring-health/howto-stream-logs-to-event-hub.md",
+      "lines": "14-40",
+      "url": "https://learn.microsoft.com/entra/identity/monitoring-health/howto-stream-logs-to-event-hub",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/monitoring-health/reference-reports-data-retention.md",
+      "lines": "25-55",
+      "url": "https://learn.microsoft.com/entra/identity/monitoring-health/reference-reports-data-retention",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/monitoring-health/howto-access-activity-logs.md",
+      "lines": "40-122",
+      "url": "https://learn.microsoft.com/entra/identity/monitoring-health/howto-access-activity-logs",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "SC-300 checklist batch 1 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

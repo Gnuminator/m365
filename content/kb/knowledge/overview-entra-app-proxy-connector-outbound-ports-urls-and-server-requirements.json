@@ -1,0 +1,254 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-app-proxy-connector-outbound-ports-urls-and-server-requirements",
+  "kind": "overview",
+  "title": "Application Proxy: connector ports and URLs, pre-authentication, connector groups and regions, PingAccess",
+  "services": [
+    "entra"
+  ],
+  "claim": "The Application Proxy connector (called the Microsoft Entra private network connector) makes only outbound connections, so you open no inbound firewall ports. You open two outbound ports: 443 for all communication with the Application Proxy service, and 80 for downloading certificate revocation lists while validating TLS certificates. If your firewall filters by the user that starts the traffic, open 80 and 443 for Windows services running as Network Service too. You should also allow named URLs (*.msappproxy.net and *.servicebus.windows.net on 443, plus certificate and sign-in URLs), or use the weekly-updated Azure IP ranges if your firewall cannot filter by name. The connector server needs Windows Server 2016 or later, TLS 1.2 and .NET 4.7.2 or later, and for apps published through Application Proxy, HTTP/2 must be disabled on Windows Server 2019 or later. Do not use TLS inspection on connector traffic. Users reach a published app on the external URL on the standard port for its protocol (80 for http, 443 for https); custom ports are not possible. Pre-authentication: each published app has a Pre Authentication setting. Microsoft Entra ID (the recommended default) redirects users to sign in with Entra first, so Conditional Access and multifactor authentication apply, and it is required to monitor the app with Microsoft Defender for Cloud Apps and to use single sign-on. Passthrough sends users to the app with no Entra sign-in (you can still require sign-in at the back end), so none of those Entra features apply and you lose the protection of blocking anonymous traffic at the edge. Connector groups: connectors sit in groups that you assign apps to, and the Default group is used until you create more. When connectors sit in different regions, you set the group's region (Optimize for a specific region) to the Application Proxy cloud service region closest to the connectors, instead of the default region that follows your tenant. The region can only be changed while the group has no connectors and no apps. PingAccess: for apps that need header-based authentication, you can publish them through Application Proxy with Microsoft Entra ID pre-authentication and put PingAccess in front of the app; PingAccess turns the Entra token into the headers the app reads. Entra ID P1 or P2 includes a basic PingAccess licence for up to 20 apps. The built-in header-based single sign-on is the recommended pattern, and PingAccess is the alternative.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-09). The Application Proxy tutorial page points to the Global Secure Access connector page for the connector (application-proxy-add-on-premises-application.md line 41), and that page is where the ports and URLs are read here (dated 05/26/2026; the proxy server page is dated 03/25/2026 and the overview 03/10/2026). Not tested in a tenant. The connector page was read live on 2026-12-09 (plain-live-text-exam-gaps-part2-2026-12-09.md lines 4276 to 4475, ms.date 2026-05-26, same date as the frozen copy): ports 80 and 443, the Network Service note, the URL list, Windows Server 2016 or later, TLS 1.2, .NET 4.7.2 and the HTTP/2 rule all match the frozen text, so nothing here changed. The live page still contradicts itself on .NET: 4.7.2 or later on line 4288 against 4.7.1 or later from connector 1.5.3437.0 on line 4402 (same as the frozen copy, see docsDisagree). The Application Proxy proxy-server page and FAQ were not read live. The live page also adds a minimum connector version for Private Access (1.5.3417.0) and a maintenance connector group method, both now in the pitfalls. Not yet known: the Azure Government and other national cloud URL sets (the page links to a separate list). Added 2026-12-09 (SC-300 round 2 gaps), from the frozen copy only: pre-authentication, connector groups and regions, and PingAccess. The region steps come from the Application Proxy network topology page (dated in the frozen copy, not read live). The live Global Secure Access connector page has a note that multi-geo connector support for Private Access is in preview and that the cloud service instances default to the tenant region (plain-live-text-exam-gaps-part2-2026-12-09.md line 4421); whether Application Proxy region optimization is also labelled preview live is Not yet known. The PingAccess guide and the pre-authentication pages were not read live, so their wording (including the 20 app licence) may have changed.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Done for the Global Secure Access connector page only, 2026-12-09, from the PC capture (ms.date 2026-05-26, matches the frozen copy on every point above). Not done for the Application Proxy proxy-server page, overview or FAQ. Not done for the pre-authentication, connector group region and PingAccess parts added 2026-12-09, which come from the frozen copy only (the live connector page note on multi-geo is mentioned in the caveat)."
+      }
+    },
+    "docsDisagree": [
+      "Minimum .NET version: the Windows Server requirements say .NET v4.7.2 or later (how-to-configure-connectors.md line 31), while a note on installing the connector says that from connector version 1.5.3437.0 .NET 4.7.1 or later is required (line 158). The pages do not reconcile 4.7.2 and 4.7.1. Plan for 4.7.2 or later. [Inference] The note may describe the installer check for older versions; the page does not say.",
+      "The sign-in and registration URL list: the connector page says the connector uses its list of sign-in and certificate URLs during and beyond the registration process (how-to-configure-connectors.md lines 144-145), while the proxy server page says only during the registration process for its list (application-proxy-configure-connectors-with-proxy-servers.md lines 113-114). The proxy server page list also names policykeyservice.dc.ad.msft.net, which the connector page list does not (line 113 against line 144). The pages do not say which is right. [Advice, not in source] Allow all of the listed URLs permanently; allowing them costs little."
+    ],
+    "whatItIs": "The connector is an agent on a Windows server inside your network that manages the outbound connection from your on-premises apps to the Application Proxy cloud service. Application Proxy uses the same connector as Microsoft Entra Private Access (application-proxy-add-on-premises-application.md line 41; how-to-configure-connectors.md line 154). It uses only outbound connections to the service over ports 80 and 443, so there is no need to open firewall ports for incoming connections or place components in a perimeter network, and traffic to the back end is terminated in the cloud (overview-what-is-app-proxy.md lines 136-138). The open ports are: 80, for downloading certificate revocation lists while validating the TLS or SSL certificate; 443, for all outbound communication with the Application Proxy service (how-to-configure-connectors.md lines 127-132).",
+    "whenToUse": [
+      "Use this when you plan the firewall or proxy rules before installing a connector: ports 80 and 443 outbound, and the URL list, are the network requirement (how-to-configure-connectors.md lines 120-147).",
+      "[Advice, not in source] Use it when a connector installs but will not register or stays inactive: check that the server resolves the whole DNS chain and can reach the resolved addresses, and that no TLS inspection is in the path (application-proxy-add-on-premises-application.md lines 45-47; application-proxy-configure-connectors-with-proxy-servers.md line 136).",
+      "Use it when a security team asks what inbound access Application Proxy needs on the internal network: none for the connector. Users connect to the cloud endpoint, not to the connector (overview-what-is-app-proxy.md line 138). [Inference] The page does not say outright that no inbound port is needed towards the connector server, only that no inbound firewall ports or perimeter components are needed.",
+      "Use it when you must decide how users authenticate to a published app: pick Microsoft Entra ID pre-authentication if you want Conditional Access, multifactor authentication or Defender for Cloud Apps monitoring, and Passthrough only when the app must handle its own authentication (application-proxy-add-on-premises-application.md line 69; application-proxy-security.md lines 34-38).",
+      "Use it when connectors are in more than one location or region: create a connector group per location, and set each group's region to the Application Proxy service region closest to its connectors (application-proxy-network-topology.md lines 29-54; concept-connector-groups.md lines 14-20).",
+      "Use it when an app needs header-based authentication: use header-based single sign-on, or PingAccess in front of the app, with Microsoft Entra ID pre-authentication (application-proxy-ping-access-publishing-guide.md lines 20 and 77).",
+      "Not for: Global Secure Access Private Access client traffic. The connector page covers both and the HTTP/2 rule applies only to Application Proxy (how-to-configure-connectors.md line 36)."
+    ],
+    "alternatives": [
+      {
+        "name": "Pre-authentication: Microsoft Entra ID",
+        "useWhen": "The default and recommended choice. Application Proxy redirects users to sign in with Entra ID, which checks their permissions for the directory and the app, so Conditional Access and multifactor authentication apply. It is required for monitoring the app with Microsoft Defender for Cloud Apps and for single sign-on, and it blocks traffic without a valid token (application-proxy-add-on-premises-application.md line 69; conceptual-deployment-plan.md line 239; overview-what-is-app-proxy.md line 130)."
+      },
+      {
+        "name": "Pre-authentication: Passthrough",
+        "useWhen": "Users must reach the app without ever signing in to Entra ID, and the back end sets its own authentication requirements. Conditional Access, Entra multifactor authentication, Defender for Cloud Apps monitoring and single sign-on are not available, and you lose the blocking of anonymous traffic at the edge (application-proxy-add-on-premises-application.md line 69; application-proxy-security.md lines 36-38; conceptual-deployment-plan.md lines 237-239)."
+      },
+      {
+        "name": "Header-based authentication: built-in header SSO or PingAccess",
+        "useWhen": "The app reads identity from HTTP headers. Built-in header-based single sign-on is described as the recommended pattern. PingAccess is the alternative: it sits in front of the app and translates the Entra access token into headers. The app is still published through Application Proxy with Microsoft Entra ID pre-authentication (application-proxy-configure-single-sign-on-with-headers.md line 40; application-proxy-ping-access-publishing-guide.md lines 20 and 77)."
+      },
+      {
+        "name": "Allow by domain suffix",
+        "useWhen": "Your firewall or proxy can match domain names. Allow *.msappproxy.net and *.servicebus.windows.net, and the other listed URLs (how-to-configure-connectors.md lines 142-147)."
+      },
+      {
+        "name": "Allow the Azure public cloud IP ranges and service tags",
+        "useWhen": "Your firewall cannot filter by domain suffix. The page says the ranges are updated every week, so you need a process to keep rules current (how-to-configure-connectors.md line 147; application-proxy-configure-connectors-with-proxy-servers.md lines 118-124)."
+      },
+      {
+        "name": "Route the connector through an outbound proxy",
+        "useWhen": "The server has no direct internet route. The connector uses the CONNECT method over TLS, so the proxy must allow tunnelling to ports 443 and 80. Proxy authentication is not supported (application-proxy-configure-connectors-with-proxy-servers.md lines 125-129)."
+      }
+    ],
+    "steps": [
+      "Open outbound ports 443 and 80 from the connector server, and also from Windows services running as Network Service if your firewall enforces rules by originating user (how-to-configure-connectors.md lines 127-134).",
+      "Allow the URLs: *.msappproxy.net and *.servicebus.windows.net on 443; the DigiCert and Microsoft certificate revocation and OCSP URLs on 80; the sign-in and registration URLs listed on the page (how-to-configure-connectors.md lines 138-145).",
+      "Prepare the server: Windows Server 2016 or later, .NET 4.7.2 or later, TLS 1.2 enabled before install (how-to-configure-connectors.md lines 28-31 and 60). Do not install it on the same machine as the Password Protection Proxy (line 56).",
+      "On Windows Server 2019 or later, disable HTTP/2 in WinHttp for apps published through Application Proxy, using the EnableDefaultHTTP2 registry value and a restart (how-to-configure-connectors.md lines 36-53).",
+      "Exclude connector traffic from any TLS inspection or termination (how-to-configure-connectors.md lines 149-150; application-proxy-configure-connectors-with-proxy-servers.md line 136).",
+      "Install and register the connector from the admin center as an Application Administrator, then add the app (how-to-configure-connectors.md lines 165-167; application-proxy-add-on-premises-application.md lines 57-83).",
+      "Choose Pre Authentication when you add the app: keep Microsoft Entra ID, or pick Passthrough (application-proxy-add-on-premises-application.md line 69). The deployment guide suggests first testing access with pre-authentication disabled, then enabling it and assigning users and groups (conceptual-deployment-plan.md lines 153-154 and 222-231).",
+      "With connectors in several regions, create a connector group: New Connector Group, a name, then under Advanced Settings the Optimize for a specific region drop-down set to the region closest to the connectors, then pick the connectors and assign the group to the apps. Connectors must be version 1.5.1975.0 or later to use region optimization. Start with a connector in the default group and move it (application-proxy-network-topology.md lines 35-54).",
+      "For header-based apps with PingAccess: install a connector, publish the app with an internal URL of https://<PingAccess host>:<port> (port 3000 by default), set pre-authentication to Microsoft Entra ID, choose Single sign-on > Header-based, and add the Entra redirect URIs (application-proxy-ping-access-publishing-guide.md lines 72-111)."
+    ],
+    "prerequisites": [
+      "Microsoft Entra ID P1 or P2, and an Application Administrator account (application-proxy-add-on-premises-application.md lines 33-34).",
+      "A Windows server with outbound access as described above. For high availability the page suggests more than one Windows server (how-to-configure-connectors.md line 30).",
+      "Identity synchronisation or cloud users, so Entra can preauthenticate users (application-proxy-add-on-premises-application.md line 35)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Passthrough is not a weaker version of the same thing. With Passthrough there is no Entra sign-in, so Conditional Access and Entra multifactor authentication cannot apply, Defender for Cloud Apps cannot monitor the app, and the page says single sign-on options are unavailable. Switching an app from Passthrough to Microsoft Entra ID also puts the external URL on HTTPS (application-proxy-add-on-premises-application.md line 69; conceptual-deployment-plan.md lines 231 and 239; application-proxy-security.md line 38)."
+      },
+      {
+        "text": "The default connector group follows your tenant's region. If the connectors and apps are in another region, set a region on a connector group, or traffic from the Application Proxy service to the connectors takes a long path. You can change a group's region only while no connectors and no apps are assigned to it, so set it when you create the group (application-proxy-network-topology.md lines 29-33 and 50-52)."
+      },
+      {
+        "text": "For large deployments do not assign apps to the Default connector group. New connectors land in Default, so keeping it empty of apps means a new connector gets no live traffic until you move it to an active group, and you can park a connector there for maintenance (concept-connector-groups.md lines 20 and 121)."
+      },
+      {
+        "text": "A PingAccess header-based app needs an https internal URL pointing at the PingAccess server, and no two apps may share an internal URL. Header-based SSO with PingAccess also needs Application.ReadWrite.All application permission with admin consent on the app registration (application-proxy-ping-access-publishing-guide.md lines 72-75 and 113-122). [Inference] The reason is that PingAccess reads the app configuration through Graph; the page does not say why."
+      },
+      {
+        "text": "Application Proxy needs port 80 outbound too, not only 443. It is used for certificate revocation list downloads, and a firewall that allows only 443 can break certificate validation (how-to-configure-connectors.md lines 129-132). [Inference] The page does not describe the exact failure."
+      },
+      {
+        "text": "No fixed IP list exists for the Application Proxy DNS names. They are chained CNAME records pointing to an A record that can change, so the server, firewall or proxy must resolve every record in the chain and allow the resolved addresses (application-proxy-add-on-premises-application.md lines 45-47)."
+      },
+      {
+        "text": "TLS inspection breaks the connector. It authenticates to the service with a certificate that can be lost during inspection, so do not inspect or terminate its outbound TLS traffic (application-proxy-configure-connectors-with-proxy-servers.md line 136; how-to-configure-connectors.md line 150)."
+      },
+      {
+        "text": "A proxy that needs a login does not work. Proxy authentication is not supported, so allow the connector anonymous access to the listed destinations (application-proxy-configure-connectors-with-proxy-servers.md line 125)."
+      },
+      {
+        "text": "A proxy must allow the CONNECT method to ports 443 and 80. The page also notes Service Bus first tries direct TCP and falls back to HTTPS on 443 only if that fails (application-proxy-configure-connectors-with-proxy-servers.md lines 129-132)."
+      },
+      {
+        "text": "Windows Server 2019 or later needs HTTP/2 disabled for the connector to work with Application Proxy apps. Earlier supported versions have it off by default (how-to-configure-connectors.md lines 36-38)."
+      },
+      {
+        "text": "The external URL cannot use a custom port. http uses TCP 80 and https uses TCP 443 on the Application Proxy endpoint (application-proxy-faq.yml line 170)."
+      },
+      {
+        "text": "Connector version and maintenance (live page, 2026-12-09): the minimum connector version for Private Access is 1.5.3417.0, and from version 1.5.3437.0 .NET 4.7.1 or later is needed to install or upgrade (plain-live-text-exam-gaps-part2-2026-12-09.md lines 4401 and 4402). To patch or reboot a connector server without cutting users off, move the connector into a dedicated maintenance connector group assigned only to a test Private Access app, wait for sessions to drain, patch, check the two connector services are running, then move it back (lines 4450 to 4467)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/entra-hybrid-pwprot-proxy-never-on-same-machine-as-app-proxy",
+    "knowledge/overview-entra-enterprise-app-sso-methods-saml-oidc-password-linked",
+    "knowledge/overview-entra-app-proxy-wildcard-apps-custom-domain-cname-and-connector-regions"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/how-to-configure-connectors.md",
+      "lines": "28-60",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/how-to-configure-connectors",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/how-to-configure-connectors.md",
+      "lines": "120-167",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/how-to-configure-connectors",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/app-proxy/application-proxy-add-on-premises-application.md",
+      "lines": "33-83",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-add-on-premises-application",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/app-proxy/application-proxy-configure-connectors-with-proxy-servers.md",
+      "lines": "105-136",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-configure-connectors-with-proxy-servers",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/app-proxy/overview-what-is-app-proxy.md",
+      "lines": "130-138",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/overview-what-is-app-proxy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/app-proxy/application-proxy-faq.yml",
+      "lines": "168-170",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-faq",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/app-proxy/application-proxy-security.md",
+      "lines": "34-38",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/app-proxy/conceptual-deployment-plan.md",
+      "lines": "153-154",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/conceptual-deployment-plan",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/app-proxy/conceptual-deployment-plan.md",
+      "lines": "222-239",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/conceptual-deployment-plan",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/app-proxy/application-proxy-network-topology.md",
+      "lines": "29-54",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-network-topology",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/concept-connector-groups.md",
+      "lines": "13-25",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/concept-connector-groups",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/concept-connector-groups.md",
+      "lines": "119-125",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/concept-connector-groups",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/app-proxy/application-proxy-ping-access-publishing-guide.md",
+      "lines": "16-28",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-ping-access-publishing-guide",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/app-proxy/application-proxy-ping-access-publishing-guide.md",
+      "lines": "72-111",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-ping-access-publishing-guide",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/app-proxy/application-proxy-ping-access-publishing-guide.md",
+      "lines": "113-122",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-ping-access-publishing-guide",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/app-proxy/application-proxy-configure-single-sign-on-with-headers.md",
+      "lines": "40-40",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-configure-single-sign-on-with-headers",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-exam-gaps-part2-2026-12-09",
+      "path": "plain-live-text-exam-gaps-part2-2026-12-09.md",
+      "lines": "4276-4475",
+      "url": "https://learn.microsoft.com/en-us/entra/global-secure-access/how-to-configure-connectors",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Close SC-300 test gaps)"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

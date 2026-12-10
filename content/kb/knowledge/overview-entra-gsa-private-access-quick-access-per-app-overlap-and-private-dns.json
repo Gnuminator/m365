@@ -1,0 +1,114 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-gsa-private-access-quick-access-per-app-overlap-and-private-dns",
+  "kind": "overview",
+  "title": "Private Access: Quick Access vs per-app apps, segment limits, overlap rule and Private DNS",
+  "services": [
+    "entra"
+  ],
+  "claim": "Private Access has two ways to publish private resources. Quick Access is one enterprise app (named Quick Access) that you use first, to replace a VPN. Per-app access creates a separate Global Secure Access enterprise app for each application, so you can assign different users and Conditional Access policies. Both need a connector group with at least one active private network connector, minimum connector version 1.5.3417.0, and each allows up to 500 application segments. Segments in per-app apps may not overlap with each other, but one exception is allowed: a segment in an enterprise app that overlaps a Quick Access segment wins, and no traffic for it is processed by Quick Access. The user is then judged by the enterprise app's assignments and Conditional Access, and assignments do not carry over from Quick Access, so users can be blocked until you assign them to the new app. Private DNS (enabled on the Private DNS tab of Quick Access) sends queries for configured suffixes to a DNS proxy at the service edge and then to the connector. For single-label names the client adds a synthetic suffix, <appid>.globalsecureaccess.local., which the proxy removes before the connector resolves the name with its own search suffixes; use FQDNs for Kerberos apps because the synthetic suffix can break the SPN.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0), not tested in a tenant. Page dates in the copy: Quick Access 03/25/2026, per-app access 04/29/2026, Private DNS concept 03/25/2026. The live pages were not read (liveCheck not done). The segment limit of 500 is stated on both pages as per app; whether any tenant-wide total applies is Not yet known. Not yet known: the exact default priority numbers shown in the client Forwarding profile tab.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "frozen entra-docs copy (pin entra-docs-670712f0), copy read 2026-12-09",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. The live Learn pages were not read; everything here comes from the frozen copy."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read. Both the Quick Access and the per-app page give the same connector minimum (1.5.3417.0) and the same 500-segment limit (how-to-configure-quick-access.md lines 61 and 122; how-to-configure-per-app-access.md lines 65 and 133)."
+    ],
+    "whatItIs": "Quick Access is created the first time you configure it, as a new enterprise application whose properties are set up for Private Access; you give it a name (use the name Quick Access), pick a connector group, and add application segments (how-to-configure-quick-access.md lines 40-42 and 67-73). The page calls Quick Access a transition state in a Zero Trust journey: after it has let you replace the VPN, move to per-app access for segmentation and granular controls (how-to-configure-quick-access.md line 18). An application segment is destination, port and protocol; two segments with the same destination, port and protocol overlap (how-to-configure-per-app-access.md line 87). Destination types are IP address (IPv4), FQDN including wildcards in the form *.contoso.com, IP range as CIDR, and IP range as start and end addresses, each with ports and port ranges such as 400-500, 80, 443 (how-to-configure-quick-access.md lines 79-105).",
+    "whenToUse": [
+      "You want to replace a VPN quickly with identity-based access to many internal ranges: configure Quick Access with your ranges (how-to-configure-quick-access.md lines 15-18).",
+      "A subset of resources needs its own users or Conditional Access: create a per-app enterprise app for them and take their segments out of Quick Access (how-to-configure-per-app-access.md lines 39 and 133).",
+      "Users type a short name such as https://benefits and you do not want a FQDN for the app: configure a Private DNS suffix on the Quick Access Private DNS tab (how-to-configure-quick-access.md lines 126-136; concept-private-name-resolution.md lines 42-44)."
+    ],
+    "alternatives": [
+      {
+        "name": "Application Proxy",
+        "useWhen": "You publish on-premises web apps for remote users. [Inference] The Quick Access and per-app pages link to the Application Proxy documentation for the private network connector, which suggests the connector family is shared; the sharing is stated on the connectors page, not read for this record.",
+        "record": "knowledge/overview-entra-app-proxy-connector-outbound-ports-urls-and-server-requirements"
+      }
+    ],
+    "steps": [
+      "Create a connector group with at least one active private network connector; if a connector was installed earlier, reinstall it (uninstall, delete related folders) to get at least version 1.5.3417.0 (how-to-configure-quick-access.md lines 52-61).",
+      "Configure Quick Access: Global Secure Access > Applications > Quick access, name it, select the connector group, save, then add application segments (how-to-configure-quick-access.md lines 63-105).",
+      "Optional Private DNS: on the Private DNS tab select the enable checkbox, Add DNS suffix, enter the suffix and Add (how-to-configure-quick-access.md lines 131-136).",
+      "Assign users and groups to the Quick Access enterprise app, link Conditional Access policies, and enable the Private access traffic forwarding profile (how-to-configure-quick-access.md lines 44-50 and 138-140).",
+      "For a per-app app: Global Secure Access > Applications > Enterprise applications > New application, enter a name, choose a connector group (at least one active connector is required), save, then Add application segment (how-to-configure-per-app-access.md lines 67-100)."
+    ],
+    "prerequisites": [
+      "Global Secure Access Administrator and Application Administrator roles to configure Quick Access or a per-app app; managing connector groups needs Application Administrator and Entra ID P1 or P2 (how-to-configure-quick-access.md lines 24-32; how-to-configure-per-app-access.md lines 23-31).",
+      "A Global Secure Access licence; the page only points to the licensing section of the overview page (how-to-configure-quick-access.md line 27). The Private Access or Entra Suite wording is in the known limitations record, not in this page.",
+      "A connector group with at least one active private network connector at version 1.5.3417.0 or later (how-to-configure-quick-access.md lines 54-61)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Limit: up to 500 application segments in the Quick Access app and up to 500 in each per-app enterprise app (how-to-configure-quick-access.md line 122; how-to-configure-per-app-access.md line 133)."
+      },
+      {
+        "text": "Per-app segments may not overlap each other, within an app or between any Private Access apps. The one exception is overlap between a per-app app and Quick Access, allowed so you can replace a VPN (how-to-configure-per-app-access.md line 133)."
+      },
+      {
+        "text": "When an enterprise app segment (for example 10.1.1.1:3389) overlaps a Quick Access segment (for example 10.1.1.0/24:3389), the enterprise app segment has priority and Quick Access processes none of that traffic. An RDP attempt to 10.1.1.1 is evaluated with the enterprise app's user assignments and Conditional Access policies. Best practice: remove the segments you move to an enterprise app from Quick Access, splitting subnets into smaller ranges so the exclusion is possible (how-to-configure-per-app-access.md line 133)."
+      },
+      {
+        "text": "Assignments are not copied. Users who reached a segment through Quick Access are blocked after the segment moves to an enterprise app until you assign them to that app. Assign users directly or through a group; nested groups are not supported. Allow 15 minutes for the change to reach the clients (how-to-configure-per-app-access.md line 152)."
+      },
+      {
+        "text": "To see which rule is active for a destination, open the client Advanced Diagnostics > Forwarding profile tab, which has a Priority column (smaller number wins) and a Policy tester (how-to-configure-per-app-access.md lines 137-139)."
+      },
+      {
+        "text": "Private DNS: with a suffix configured, the client adds an NRPT entry so queries for that suffix go to the GSA client, and the traffic forwarding profile is updated. Queries for matching names go to the DNS proxy at the edge, which answers from cache or asks the connector group chosen in Quick Access; the connector asks the DNS servers configured at operating system level. All queries ending in a configured suffix are handled by Private DNS, including those used to define enterprise apps (concept-private-name-resolution.md lines 15-40)."
+      },
+      {
+        "text": "Single-label names: an NRPT entry sends the suffix globalsecureaccess.local. to the DNS proxy; the client appends <appid>.globalsecureaccess.local. to the single-label name; the DNS proxy strips that suffix before sending the query to the connector; the connector resolves it with its local search suffixes. For Kerberos the synthetic suffix might break the SPN, so use a FQDN for apps that need Kerberos (concept-private-name-resolution.md lines 44-47)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-global-secure-access-clients-profiles-private-internet",
+    "knowledge/overview-entra-gsa-macos-android-ios-client-requirements-and-app-keys",
+    "knowledge/overview-entra-app-proxy-connector-outbound-ports-urls-and-server-requirements",
+    "knowledge/overview-entra-global-secure-access-known-limitations-and-licences"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/how-to-configure-quick-access.md",
+      "lines": "15-140",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/how-to-configure-quick-access",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/how-to-configure-per-app-access.md",
+      "lines": "19-152",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/how-to-configure-per-app-access",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/concept-private-name-resolution.md",
+      "lines": "15-47",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/concept-private-name-resolution",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "SC-300 depth pass thread, part 2 (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

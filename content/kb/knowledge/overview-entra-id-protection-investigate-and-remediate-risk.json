@@ -1,0 +1,202 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-id-protection-investigate-and-remediate-risk",
+  "kind": "overview",
+  "title": "ID Protection: investigate and remediate risky users, sign-ins and workload identities",
+  "services": [
+    "entra"
+  ],
+  "claim": "ID Protection gives you reports to find and work risk: Risky users, Risky sign-ins (up to 30 days of data), Risk detections (up to 90 days) and Risky workload identities, all under ID Protection in the Entra admin center. One page names Global Reader as the least privileged role to view the risk reports, while two others say Security Reader or Security Operator is enough to open them (check the live page). When a user is at risk, self-remediation (MFA for sign-in risk, secure password change for user risk, through risk-based Conditional Access policies) is the first choice; otherwise an admin acts: reset the password (User Administrator, revokes sessions), confirm compromised (user risk goes to high), confirm safe (clears risk), dismiss risk (real but benign, for example a pen test; Security Operator) or block the user. Compare sign-in logs for the user's normal app, device, location, IP and user agent before deciding. Workload identities (service principals) can also be risky; full reporting and risk-based Conditional Access need Workload Identities Premium, and remediation means rotating credentials, not a password reset.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0), not tested in a tenant. Three of the pages were read in plain text on 2026-12-10 and the rest were not (see liveCheck). Several of these pages are marked preview for parts (identity verification remediation, risky agents, Identity Risk Management Agent) and are only mentioned. Not yet known: the exact current licence split for the Risky users report beyond what the page states.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "frozen entra-docs copy (pin entra-docs-670712f0), copy read 2026-12-09",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-10 on the owner's PC (sentence comparison of the admin action include, then plain text read of three full pages, plain-live-text-livecheck-fixes-2026-12-10-20261210T134915-7190.md lines 2904 to 3282: investigate risk (live ms.date 2026-11-17), remediate and unblock (2026-11-17), risky user report (2026-03-24)). The user-level admin actions, the Global Reader least privilege role for the reports on the investigate page, Security Reader and Security Operator for the standard report view, Security Operator for dismissing risk and User Administrator for password reset all match this record. The other cited pages (concept pages, export, workload identity) were not read."
+      }
+    },
+    "docsDisagree": [
+      "Roles: the Risky user report page lists Security Reader and Security Operator as the least privileged roles for the standard view (concept-risky-user-report.md line 22), while the investigation page says Global Reader is the least privileged role to view the risk reports (howto-identity-protection-investigate-risk.md line 21) and the risk reports page signs in as at least Security Reader (concept-risk-reports.md line 16). The ID Protection overview roles table lists Global Reader with read-only access to ID Protection and Security Reader and Security Operator with the right to view all ID Protection reports (overview-identity-protection.md lines 70-81), so it does not settle which is the least privileged. [Inference] This may be because the pages cover different reports, but that is only a guess, since all of them are about viewing risk reports. Not yet known which is right; check the live page."
+    ],
+    "whatItIs": "ID Protection provides risk reports to investigate identity risk; reports can be archived or integrated with SIEM tools (howto-identity-protection-investigate-risk.md line 14). Open them at ID Protection > Dashboard and choose a report; each report lists detections, can be filtered, and downloaded as CSV or JSON (concept-risk-reports.md lines 16-23). Risky users: a user is risky when they have one or more risky sign-ins or one or more risks detected on their account, like leaked credentials (concept-risk-reports.md lines 33-36). Risky sign-ins: filterable data for up to the past 30 days, interactive and non-interactive, with application, Conditional Access policies applied, MFA details, device and location, and risk state, level and source (concept-risk-reports.md lines 44-53). Risk detections: filterable data for up to the past 90 days, with detection type, attack type from MITRE ATT&CK, other risks triggered at the same time and location (concept-risk-reports.md lines 85-104). Risky workload identities: service principal ID, risk state and level and risk history (concept-risk-reports.md lines 73-83). Initial triage is dashboard, risk reports, the impact analysis workbook, sign-in logs for similar activity, and Insider Risk Management in Purview (howto-identity-protection-investigate-risk.md lines 28-39). If you suspect impersonation, require password reset and MFA, or block the user and revoke all refresh and access tokens (howto-identity-protection-investigate-risk.md line 41). Admin actions on a user: Reset password (revokes current sessions), Confirm user compromised (sets user risk to high and adds an Admin confirmed user compromised detection), Confirm user safe (removes risk and detections, back into learning mode), Dismiss user risk (benign positive, such as a known penetration test), Block user, and Investigate with Microsoft Defender (id-protection-admin-action-user.md lines 10-17). Feedback you give is used to update risk and detection accuracy; feedback is processed offline, so the risk processing state column shows progress (howto-identity-protection-risk-feedback.md lines 34 and 40).",
+    "whenToUse": [
+      "A user shows as at risk and you must decide whether it is real: follow the investigation framework, compare sign-in logs to the user's normal app, device, location, IP and user agent (howto-identity-protection-investigate-risk.md lines 53-59).",
+      "You need to unblock a user who failed a risk-based policy: remediate (password change, temporary password, dismiss or confirm safe) as an administrator (howto-identity-protection-remediate-unblock.md lines 40 and 107-113).",
+      "A service principal looks compromised (suspicious sign-ins, leaked credentials, anomalous activity): use Risky workload identities and rotate credentials (concept-workload-identity-risk.md lines 50-57 and 102-107).",
+      "You want to keep risk data longer than the report windows or feed a SIEM: export through diagnostic settings (concept-workload-identity-risk.md line 77; concept-risk-reports.md line 23)."
+    ],
+    "alternatives": [
+      {
+        "name": "Risk-based Conditional Access policies (self-remediation)",
+        "useWhen": "You want users to fix their own risk without a help desk call: MFA for sign-in risk, secure password change for user risk (howto-identity-protection-remediate-unblock.md lines 46 and 70-79).",
+        "record": "knowledge/overview-entra-id-protection-user-risk-vs-sign-in-risk-policies-and-remediation"
+      },
+      {
+        "name": "Microsoft Sentinel and Defender XDR",
+        "useWhen": "You want to see whether the risky user is part of a larger incident; filter Defender alerts by product name AAD Identity Protection (howto-identity-protection-investigate-risk.md lines 62-64)."
+      }
+    ],
+    "steps": [
+      "Open ID Protection > Dashboard and review the metrics; then open Risky users, Risky sign-ins or Risk detections (concept-risk-reports.md lines 16-18; howto-identity-protection-investigate-risk.md line 28).",
+      "Check the sign-in logs for the same user and for similar characteristics (IP, geography, success or failure); if there is a common trait, consider blocking it with Conditional Access (howto-identity-protection-investigate-risk.md lines 34-35).",
+      "If self-remediation is available let it run (self-service password reset or a risk-based policy); if not, an admin remediates: temporary password, required password change, dismiss, confirm compromised or unblock (howto-identity-protection-investigate-risk.md lines 45-47; howto-identity-protection-remediate-unblock.md lines 107-113).",
+      "Once contained, contact the user to confirm timestamp, application, device, location and IP (remember email or Teams might be compromised), then mark confirmed compromised, confirmed safe, or dismiss (howto-identity-protection-investigate-risk.md lines 66-73).",
+      "Set up or tighten risk-based Conditional Access policies and named locations to prevent a repeat (howto-identity-protection-investigate-risk.md lines 74 and 186).",
+      "Workload identity: open ID Protection > Risky workload identities, investigate sign-ins, credential changes, configuration changes and new app roles, then dismiss or confirm compromised, or Disable service principal (concept-workload-identity-risk.md lines 63-64, 91-98)."
+    ],
+    "prerequisites": [
+      "Entra ID P2 or Entra Suite for full ID Protection features; Free and P1 give limited data on risky users (howto-identity-protection-investigate-risk.md line 20; concept-risky-user-report.md lines 20-21).",
+      "Roles: Global Reader to view the risk reports per the investigation page (other pages say Security Reader or Security Operator is enough), Reports Reader for sign-in and audit logs, User Administrator to reset passwords, Security Operator to dismiss user risk, Security Administrator to create or edit risk-based policies, Conditional Access Administrator for Conditional Access policies (howto-identity-protection-investigate-risk.md lines 21-22; howto-identity-protection-remediate-unblock.md lines 24-27).",
+      "To generate a temporary password from ID Protection you need both Security Operator and User Administrator (howto-identity-protection-remediate-unblock.md line 123).",
+      "Workload identities: Security Administrator, Security Operator or Security Reader to view; full details and risk-based access controls need Workload Identities Premium, though all detections are still received (concept-workload-identity-risk.md lines 22-23 and 32-39)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Dismiss risk does not change the user's password, so it does not make the identity safe; you may still need to tell the user and advise a password change (howto-identity-protection-remediate-unblock.md line 177)."
+      },
+      {
+        "text": "Confirm safe versus dismiss: confirm safe is for false positives and removes risk and detections; dismiss is for real but benign risk (id-protection-admin-action-user.md lines 10-17). Checked on the live pages in plain text on 2026-12-10: the risky user report page still lists the user-level actions (Confirm user compromised on a true positive, Confirm user safe on a false positive which removes risk and detections and puts the user in learning mode, Dismiss user risk for a benign positive such as a known penetration test), and the remediation page describes Dismiss risk (at least Security Operator, does not change the password) and Confirm compromised. The newer include text that the sentence comparison found words the same actions for sign-in risk ('confirm sign-in safe', 'dismiss sign-in risk'), so the meaning is unchanged."
+      },
+      {
+        "text": "Risk detail 'User performed secured password reset' is only a label; it means a secure password change (MFA plus password change), not self-service password reset (howto-identity-protection-remediate-unblock.md line 85)."
+      },
+      {
+        "text": "Secure password change needs MFA registration; unregistered users cannot self-remediate and are blocked until an admin acts (howto-identity-protection-remediate-unblock.md lines 40 and 89)."
+      },
+      {
+        "text": "Leaked credentials detections are always high risk; a cloud password reset triggered by a user risk policy fully remediates it, but if an attacker is active block the user, reset the password and revoke all refresh tokens (howto-identity-protection-investigate-risk.md lines 174-180)."
+      },
+      {
+        "text": "Password spray detections fire only when Microsoft saw a successful credential validation; unsuccessful sprays produce no detection (howto-identity-protection-investigate-risk.md line 158).",
+        "record": "knowledge/overview-entra-smart-lockout-vs-conditional-access-block"
+      },
+      {
+        "text": "Sign-in risk report data is kept 30 days and risk detections 90 days; export through diagnostic settings if you need more (concept-risk-reports.md lines 53 and 95)."
+      },
+      {
+        "text": "Diagnostic setting category is not the Log Analytics table name (export page dated 09/30/2025, howto-export-risk-data.md lines 28-72): RiskyUsers is queried as AADRiskyUsers, UserRiskEvents as AADUserRiskEvents, RiskyServicePrincipals as AADRiskyServicePrincipals, and ServicePrincipalRiskEvents as AADServicePrincipalRiskEvents. You enable the category, and you query the table. Low risk detections and low risk users persist for six months and then age out; medium and high persist until remediated or dismissed (concept-risk-detection-types.md line 31)."
+      },
+      {
+        "text": "Managed identities are not in scope of ID Protection workload identity risk, and risk-based access policies apply only to single-tenant service principals registered in your tenant (concept-workload-identity-risk.md lines 26 and 81)."
+      },
+      {
+        "text": "Remediating a risky workload identity means adding a new credential (certificates recommended), removing the compromised ones (all of them if at risk) and rotating Key Vault secrets it can read; there is no password reset (concept-workload-identity-risk.md lines 104-107)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-id-protection-user-risk-vs-sign-in-risk-policies-and-remediation",
+    "knowledge/overview-entra-app-credentials-certificates-secrets-and-federated-credentials",
+    "knowledge/overview-entra-sign-in-audit-and-provisioning-logs-roles-and-retention",
+    "knowledge/overview-entra-offboard-a-leaver-disable-revoke-devices-and-restore-window",
+    "knowledge/overview-entra-smart-lockout-vs-conditional-access-block"
+  ],
+  "sources": [
+    {
+      "pin": "live-plain-livecheck-fixes-2026-12-10",
+      "path": "plain-live-text-livecheck-fixes-2026-12-10-20261210T134915-7190.md",
+      "lines": "2904-3043",
+      "url": "https://learn.microsoft.com/entra/id-protection/howto-identity-protection-investigate-risk",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-livecheck-fixes-2026-12-10",
+      "path": "plain-live-text-livecheck-fixes-2026-12-10-20261210T134915-7190.md",
+      "lines": "3045-3225",
+      "url": "https://learn.microsoft.com/entra/id-protection/howto-identity-protection-remediate-unblock",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-livecheck-fixes-2026-12-10",
+      "path": "plain-live-text-livecheck-fixes-2026-12-10-20261210T134915-7190.md",
+      "lines": "3232-3282",
+      "url": "https://learn.microsoft.com/entra/id-protection/concept-risky-user-report",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-protection/howto-identity-protection-investigate-risk.md",
+      "lines": "14-188",
+      "url": "https://learn.microsoft.com/entra/id-protection/howto-identity-protection-investigate-risk",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-protection/howto-export-risk-data.md",
+      "lines": "28-72",
+      "url": "https://learn.microsoft.com/entra/id-protection/howto-export-risk-data",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-protection/concept-risk-detection-types.md",
+      "lines": "28-34",
+      "url": "https://learn.microsoft.com/entra/id-protection/concept-risk-detection-types",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-protection/concept-risk-reports.md",
+      "lines": "16-113",
+      "url": "https://learn.microsoft.com/entra/id-protection/concept-risk-reports",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-protection/concept-risky-user-report.md",
+      "lines": "20-42",
+      "url": "https://learn.microsoft.com/entra/id-protection/concept-risky-user-report",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-protection/howto-identity-protection-remediate-unblock.md",
+      "lines": "24-179",
+      "url": "https://learn.microsoft.com/entra/id-protection/howto-identity-protection-remediate-unblock",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-protection/howto-identity-protection-risk-feedback.md",
+      "lines": "13-40",
+      "url": "https://learn.microsoft.com/entra/id-protection/howto-identity-protection-risk-feedback",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-protection/concept-workload-identity-risk.md",
+      "lines": "12-109",
+      "url": "https://learn.microsoft.com/entra/id-protection/concept-workload-identity-risk",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-protection/overview-identity-protection.md",
+      "lines": "70-81",
+      "url": "https://learn.microsoft.com/entra/id-protection/overview-identity-protection",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/includes/id-protection-admin-action-user.md",
+      "lines": "10-17",
+      "url": "https://learn.microsoft.com/entra/id-protection/concept-risk-reports",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "SC-300 checklist batch 2 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

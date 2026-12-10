@@ -1,0 +1,45 @@
+{
+  "schema": "audit/1",
+  "type": "audit",
+  "id": "repair-audit-a-2026-12-10-ec2",
+  "batch": "Independent audit of 23 gotchas repaired or left without a valid audit after the PR B and PR C freeze (offline, nothing pushed)",
+  "auditor": {
+    "kind": "agent",
+    "ref": "cse_01SuueLPt5JCCJ5Zzr2wQBzb"
+  },
+  "date": "2026-12-10",
+  "commit": "df767ab0f82a61563f9dcad4b7a883021c6ca3d7",
+  "sampleRule": "One record at a time under AUDIT-RULES-ADDENDUM.md at the current record hash, Check A and Check B, read from the pinned memdocs (merill/memdocs 4b5429df, fetched raw) and entra-docs (670712f0 tarball) copies with real line numbers.",
+  "batchSize": 4,
+  "note": "Verdicts: 22 ok, 1 needs-fix (ca-cae-token-lifetime-28-hours). Records were not edited. Written without reading the second auditor's files. readAt is the stamp at file assembly, the reading itself took place over the preceding session. Filtered for an overview record PR: only entries for records in that PR, hash-matched, judgment ok.",
+  "records": [
+    {
+      "record": "knowledge/entra-hybrid-staged-rollout-unsupported-legacy-vdi-whfb-nonroutable",
+      "recordSha256": "95f51cceb1179f20652935945b539b4a32deb33e3f322214a722d8123a0c0646",
+      "judgment": "ok",
+      "recommendedLabel": "unverified",
+      "reasoning": "Source: docs/identity/hybrid/connect/how-to-connect-staged-rollout.md lines 5, 72-76, 84 and 90-116. 72-76 cover Connect-provisioned users only and legacy-auth fallback, 84 says SSPR with password writeback is supported in PHS staged rollout only with Cloud Sync writeback, 90-94 legacy auth, SSPR writeback via Connect Sync and domain_hint flows are unsupported or stay federated, 97-103 group limits and the 200 first-add limit, 105 PHS password expiry and PasswordPolicies, 107-109 PRT fallback for older than 1903 and for non-routable UPN, 111 non-persistent VDI on 1903 or later must stay federated, 113 WHfB hybrid certificate trust via federation RA or smartcard unsupported, 116 final cut-over still needs Connect or PowerShell; line 5 ms.date is 11/11/2026\nStatus words re-read: only (72), unsupported (90-113), must remain federated (111), stops working (109), older than 1903 (107), domain_hint (94), all match, all match.\nCaveat check: 9 limitation signals, all kept in claim or caveat. The caveat says SSPR writeback via Connect Sync is unsupported (92) and Cloud Sync is the supported path (84): both read and correct\nNot yet known items preserved: yes: behaviour beyond fallback is kept as Not yet known"
+    },
+    {
+      "record": "knowledge/entra-join-local-admin-depends-on-provisioning-method",
+      "recordSha256": "bf74c15ee6f63c78749b5c35b88fd7123b50e719dfbf573320b89e06558fed5a",
+      "judgment": "ok",
+      "recommendedLabel": "unverified",
+      "reasoning": "Source: docs/identity/devices/device-join-plan.md lines 185-199 and 228-232. The table 189-196 gives user interaction, IT effort, flows, local admin rights (Yes by default for self-service, Configurable for Autopilot, No for bulk), OEM support and minimum versions 1511, 1709, 1703; 199 says the self-service joiner becomes primary user and local administrator on that device only, with no Entra directory role, Autopilot user type is configurable, bulk enrollment does not add later signers to local Administrators; 230 describes the separate Additional local administrators setting\nStatus words re-read: by default (194, 199), configurable (194), no (194), 1511+ (196), 1709+ (196), 1703+ (196), does not grant a directory role (199), all match, all match.\nCaveat check: 3 limitation signals (device only scope, Autopilot configurable, bulk adds no one), all kept; the separate setting at 228-232 is correctly flagged as not covered\nNot yet known items preserved: yes: the separate Additional local administrators setting is kept as out of scope"
+    },
+    {
+      "record": "knowledge/entra-hybrid-staged-rollout-group-limits-200-initial-10-per-feature",
+      "recordSha256": "cf23f1f50ceec52d42b2d21e80611ded4d2877e7cd7823677f0b5bc596813339",
+      "judgment": "ok",
+      "recommendedLabel": "unverified",
+      "reasoning": "Source: docs/identity/hybrid/connect/how-to-connect-staged-rollout.md lines 63-78, 96-103, 195-197 and 211-233. 78 and 98 say at most 10 groups per feature and no limit on users in a group, 99-101 no nested, dynamic, contact objects block, 103 and 211 the 200 initial limit, 216-219 nested and dynamic not supported, new group users updated immediately, edits take up to 24 hours, Seamless SSO applies only with a PTA or PHS group, 195-197 PHS plus PTA plus Seamless SSO is not supported, 225-233 the extra interactive sign-in, removal behaviour, ID Protection and SSPR reset of state, TAP workaround, 63 Hybrid Identity Administrator\nStatus words re-read: maximum 10 (78, 98), 200 (103, 211), immediately (217), 24 hours (218), not supported (195-197, 99-100), only (219), all match, all match.\nCaveat check: 8 limitation signals, all kept; the caveat reports the 217 versus 225 timing tension honestly, the TAP workaround sits at 233 (header 231), harmless. Added range 195-197 now covers the cite\nNot yet known items preserved: yes: the over-200 group behaviour is kept as Not yet known"
+    },
+    {
+      "record": "knowledge/entra-auth-email-signin-proxyaddresses-verified-domains-and-requirements",
+      "recordSha256": "cf6e67d7ca7d53a7bfdcc89ec30d56531af5bc72c30631c2dc36e4383d48461f",
+      "judgment": "ok",
+      "recommendedLabel": "unverified",
+      "reasoning": "Source: docs/identity/authentication/howto-authentication-use-email-signin.md lines 32-72, 91, 110-113, 121-124, 138-149. 32 Free edition and higher, 33-36 ProxyAddresses for cloud-authenticated users, claims unique_name and preferred_username return the email, UPN if stale, managed authentication PHS or PTA, 37-39 the two enable options with Application Administrator for HRD (38) and the 200 user first-group limit, 41-72 the preview limitations (UPN shown, no password change, hybrid joined, Entra joined, registered devices, mobile SSO and APP, legacy auth, third-party apps, audit logging, staged rollout limits, duplicate UPN lockout, Leaked Credentials), 110-113 only verified domains are synchronized, 121-124 B2B guests and the SSO interruption, 138 says at least Hybrid Identity Administrator, 149 up to one hour to propagate\nStatus words re-read: only verified domains (113), available in Free and higher (32), at least Application Administrator (38), at least Hybrid Identity Administrator (138), cannot change password (52), not supported (54-59), up to one hour (149), maximum 10 groups (67), all match, all match.\nCaveat check: 14 limitation signals in the section, all kept in claim or caveat, including the role disagreement between 38 and 138\nNot yet known items preserved: yes: the unverified-domain-later item is kept as Not yet known"
+    }
+  ]
+}

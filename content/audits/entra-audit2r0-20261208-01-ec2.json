@@ -1,0 +1,45 @@
+{
+  "schema": "audit/1",
+  "type": "audit",
+  "id": "entra-audit2r0-20261208-01-ec2",
+  "batch": "Converted offline entra audit ledger entries, auditor helpersubage, dated 2026-12-08, part 1. Only current ok entries (record hash matches). Source files are listed in converter-manifest.json.",
+  "auditor": {
+    "kind": "agent",
+    "ref": "helper subagent reaudit2-R02 spawned by thread Sample re-audit of old-format audits (no own session id)"
+  },
+  "date": "2026-12-08",
+  "commit": "df767ab0f82a61563f9dcad4b7a883021c6ca3d7",
+  "sampleRule": "Every record in this file was audited one by one in the offline drafting process (procedure section 4). Entries were converted from the offline ledger, reasoning kept as written.",
+  "batchSize": 4,
+  "records": [
+    {
+      "record": "knowledge/entra-apps-deactivate-app-registration-blocks-new-tokens-not-existing",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/enterprise-apps/deactivate-app-registration.md 14 and 35-49 say deactivation blocks new tokens and sign-in, keeps existing access tokens until their lifetime expires, preserves configuration, permissions, metadata and the service principal, keeps the app in the Enterprise applications list, and users get an app disabled by its owner error (49); line 83 says expiry depends on default expiration time and token lifetime policy. Status words re-read: stops, already issued stay valid, until they expire, preserved, remains visible, different from invalid credentials, Global (all tenants) at 64, single tenant only at 66, beta at 98, all match. Caveat check: 7 limitation signals in source section (existing tokens valid 44, lifetime factors 83, owners can reactivate 89 and 214, roles 24-28 and 71, beta endpoint 98, global scope 64, Graph API permissions 29-31), all kept except the Graph API permissions. Not yet known items preserved: yes (other controls ending issued tokens, token lifetime in a tenant). Non-blocking nit: Source lines 29-31 require Application.ReadWrite.All (delegated or application) or Application.ReadWrite.OwnedBy for owned apps when using Microsoft Graph; the caveat gives the Graph beta endpoint (line 98) and the roles but not these API permissions. Also line 89 says remove all other owners while 214 says remove all owners, and the caveat cites both as one. Nits, not misleading.",
+      "recordSha256": "de383f54151dccde26ebf3b25e1d2084e04d789dce2ab43ae784d52497eddd87",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-apps-owners-limited-to-owned-apps-and-portal-restriction",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/enterprise-apps/assign-app-owners.md 15, 79-82; line 15 says owners manage SSO, provisioning, user assignment, can add or remove owners, and unlike other Application Administrators can manage only the enterprise applications they own; line 79 says with Restrict access to Microsoft Entra administration portal set to Yes non-admin users aren't able to use the admin center for owned apps; line 82 says owners added via Graph API or PowerShell can't manage attributes and claims, SAML certificate properties or token encryption. Status words re-read: only, Yes, non-admin, not able, will not be able, Graph API, PowerShell, all match. Caveat check: 4 limitation signals in source section (manage only owned apps 15, portal restriction 79, API-added owners 82, Cloud/Application Administrator needed to assign 22), 3 kept, the assigner-role prerequisite at line 22 is out of scope for what owners can do. Not yet known items preserved: yes (what other route an owner has when the portal is restricted).",
+      "recordSha256": "56c0328fe09ac6f4664bd77d664ef16e8d4cb8a8bde6226a6f56474dc2e72125",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-apps-password-sso-stores-credentials-and-needs-username-page-url",
+      "judgment": "ok",
+      "reasoning": "Source: enterprise-apps/configure-password-single-sign-on-non-gallery-applications.md 15, 21 and 44-68; line 15 says Entra collects and stores usernames and passwords in an encrypted state in the directory and that password SSO works for any cloud-based app with an HTML-based sign-in page, line 21 says the configuration page holds only the sign-on page URL which must be the page with the username input field, lines 44-45 give Users and groups, Update Credentials and the prompt to users when no credentials are set, lines 49-54 describe manual configuration needing the My Apps Secure Sign-in Extension on Edge or Chrome, lines 62-66 list browser limits and line 68 the 48-credential maximum.; Status words re-read: only, must, any cloud-based, HTML-based, encrypted, if you don't, might, maximum of 48, limited support (IE), Windows 7 or later, macOS X or later, Not yet known, Our inference, all match; Caveat check: 6 limitation signals in section (parse failure manual path lines 49-54, extension needs Edge or Chrome line 54, browser list lines 62-66, IE limited support line 64, 48 credentials line 68, app must support password SSO line 29), all kept or out of scope; Not yet known items preserved: yes, encryption method and key ownership",
+      "recordSha256": "0b18001a85b3eebba3287e247bc46883287e85d0b0388676b032f5d6c8e9020f",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-rbac-app-admin-roles-differences-and-owner-behaviour",
+      "judgment": "ok",
+      "reasoning": "Source: delegate-app-roles.md 66-77 say Application Administrator manages enterprise apps, app registrations and application proxy and consents to delegated and application permissions excluding Microsoft Graph (68), Cloud Application Administrator is the same excluding application proxy (69), neither is added as owner (68, 69), and the IMPORTANT note on impersonation and no Conditional Access management (75-77). Status words re-read: same permissions, excluding Microsoft Graph, excluding the ability to manage application proxy, not added as owners, could potentially, Neither role grants, all match. Caveat check: 3 limitation signals in source section (line 68 Graph exclusion, lines 76 elevation of privilege, line 77 no Conditional Access), all kept. Not yet known items preserved: yes (whether the Graph exclusion matches the permissions reference).",
+      "recordSha256": "39b191d2c2629f08c2f197eb97289329fc25a3651122140f21ceaa9ddc06ef9a",
+      "recommendedLabel": "checked-against-docs"
+    }
+  ],
+  "note": "Converted from the offline audit ledger by convert_audits.py. recordSha256 is record_hash of the draft at conversion time. Original file and entry index per record: converter-manifest.json. Filtered for an overview record PR: only entries for records in that PR, hash-matched, judgment ok."
+}

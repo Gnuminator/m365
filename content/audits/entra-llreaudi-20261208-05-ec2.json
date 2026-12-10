@@ -1,0 +1,59 @@
+{
+  "schema": "audit/1",
+  "type": "audit",
+  "id": "entra-llreaudi-20261208-05-ec2",
+  "batch": "Converted offline entra audit ledger entries, auditor helpersubage, dated 2026-12-08, part 5. Only current ok entries (record hash matches). Source files are listed in converter-manifest.json.",
+  "auditor": {
+    "kind": "agent",
+    "ref": "helper subagent full-reaudit-G04 spawned by thread Sample re-audit of old-format audits (no own session id)"
+  },
+  "date": "2026-12-08",
+  "commit": "df767ab0f82a61563f9dcad4b7a883021c6ca3d7",
+  "sampleRule": "Every record in this file was audited one by one in the offline drafting process (procedure section 4). Entries were converted from the offline ledger, reasoning kept as written.",
+  "batchSize": 6,
+  "records": [
+    {
+      "record": "knowledge/entra-connect-choose-auth-failover-to-phs-is-manual",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/hybrid/connect/choose-ad-authn.md 70, 117, 137, 187, 193-197: line 70 says organizations can fail over to PHS if the primary method fails and it was configured before the failure, line 117 says for pass-through the failover doesn't happen automatically and Entra Connect must switch the method manually, line 137 says deploy PHS with federation as a backup, 187 says use PHS with whichever method, and 195-197 contrast organizations back online in hours versus weeks.\nStatus words re-read: only if configured before, not automatic, manually, backup, whichever, hours, weeks, all match for pass-through; 'not automatic' for federated in the title is not stated at line 137.\nCaveat check: 4 limitation signals in source section (70 configured before failure, 117 not automatic, 73 ID Protection needs P2 on the same page, 197 weeks without PHS), the licence note at 73 is outside this claim; the federated not-automatic wording is the only gap.\nNot yet known items preserved: yes (how long the switch takes; permissions needed). Non-blocking nit: The title says failover from 'pass-through or federated' sign-in is not automatic, but choose-ad-authn.md line 117 states 'doesn't happen automatically ... switch the sign-on method manually' only for pass-through; the federation text at line 137 only says to deploy password hash synchronization as a backup. The claim body is worded correctly, only the title stretches it to federation.",
+      "recordSha256": "10ad06356b9a6366aaf73e2299aeb1356bb15f69e99928748b4a0a2fda1519a6",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-connect-choose-auth-leaked-creds-need-phs-and-mfa-options",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/hybrid/connect/choose-ad-authn.md 5, 70, 73, 85, 87-88, 111, 141 and 184 give ms.date 04/09/2025, ID Protection requires password hash sync regardless of sign-in method for the Users with leaked credentials report and needs P2, MFA with PHS or PTA must use Entra MFA or Conditional Access custom controls and cannot use third-party or on-premises MFA relying on federation, Conditional Access needs P1, third-party MFA with federation must support WS-Trust for device join, and custom controls do not currently support device registration. Read 58-120 and 135-190.; Status words re-read: requires, regardless, must use, can't use, require P1, ensure supports WS-Trust, do not currently support, 04/09/2025, all match; Caveat check: 5 limitation signals in source section (PHS needed whatever method, P2, P1, no federated third-party MFA, custom controls no device registration), all kept; Not yet known items preserved: yes (custom controls still available; behaviour when sync paused)",
+      "recordSha256": "4efe18dc72daed009d7bb33f6ff7b9a19a0020c9e0d7285fc55571fe20d4b9b2",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-connect-choose-auth-phs-account-state-lag",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/hybrid/connect/choose-ad-authn.md 5, 92, 97, 177: line 92 says currently password hash sync doesn't immediately enforce changes in on-premises account states so a user has cloud app access until the state is synchronized and a new sync cycle after bulk updates such as disabling accounts can help, line 97 says password expired and account locked-out states aren't currently synced and a hash with the must-change-at-next-logon flag is not synced until the user changes the password, line 177 gives Disabled accounts (up to 30-minute delay) for PHS and the longer account-state list for PTA and AD FS, and line 5 gives the date.\nStatus words re-read: doesn't immediately enforce, until synchronized, up to 30-minute delay, aren't currently synced, will not be synced until, disabled accounts, locked out, expired, sign-in hours, 04/09/2025, all match\nCaveat check: 4 limitation signals in source section (not immediate 92, not synced states 97, 30-minute only in table 177, hash not synced until password change 97), all kept; line 94 says password-change sync typically runs every two minutes, a different topic from account-state lag\nNot yet known items preserved: yes (existing cloud sessions and tokens of a disabled user)",
+      "recordSha256": "7fb2747d7c950ca420297f00da19319bdbe22bbf5ce84035f06ff43a738e3349",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-connect-choose-auth-pta-agents-not-in-perimeter",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/hybrid/connect/choose-ad-authn.md 103, 105, 113 say PTA needs one or more agents (three recommended), they need outbound internet and domain controller access so a perimeter-network deployment is not supported (103), unconstrained DC network access with encrypted, authentication-only traffic (105), and two extra agents beyond the Connect-server one so one can fail while another is in maintenance (113).\nStatus words re-read: one or more, we recommend three, not supported (perimeter), requires unconstrained network access, two extra, all match.\nCaveat check: 3 limitation signals relevant to this claim (103 not supported in perimeter, 105 unconstrained access, 113 availability), all kept; neighbouring items at 111 (MFA must be Entra MFA, PHS needed for leaked credentials) and 117 (manual failover to PHS) concern other claims and are out of scope.\nNot yet known items preserved: yes (ports or protocols behind unconstrained access)",
+      "recordSha256": "9454d6a25317a58f9b068b11482fd09d91973d226571f90b8690bf6420b15b61",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-connect-fed-trust-reset-rolls-signing-cert-immediately",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/hybrid/connect/how-to-connect-azure-ad-trust.md 27, 31-32, 51, 55, 58 says Connect manages only Entra ID trust settings, Reset trust does a one-time immediate rollover of the token signing certificates, the Reset flow changes certificate, algorithm, identifier, rules, endpoints, alternate-id and metadata update, adding the first federated domain recreates the trust, and any modification backs up settings to %ProgramData%\\AADConnect\\ADFS.\nStatus words re-read: only, one-time immediate rollover, SHA-256 weaker detected, next possible configuration operation, must be updated, first time, 04/09/2025, all match\nCaveat check: 3 limitation signals in source section (only Entra trust line 27, other relying party trusts must be updated line 32, backup version note line 63), backup-version condition not kept\nNot yet known items preserved: yes (what breaks if relying party trusts not updated, Entra pickup time) Non-blocking nit: Source line 63 notes 'Prior to version 1.1.873.0, the backup consisted of only issuance transform rules and they were backed up in the wizard trace log file.' The claim that Connect backs up 'the current trust settings' to %ProgramData%\\AADConnect\\ADFS (line 58) omits this version condition, which matters for older Connect installs. Otherwise the record matches lines 27, 31-32, 51, 55 and 58.",
+      "recordSha256": "a63ffe6a69de8d2bb891e86c58b83b29453dc8c9a2d10e6e9334195a882d9093",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-connect-filtering-apply-full-import-or-sync-verify-csexport",
+      "judgment": "ok",
+      "reasoning": "Source: how-to-connect-sync-configure-filtering.md 175-206 say domain/OU filter changes need Full Import then Delta Sync and attribute filter changes need Full Sync, best practice is staging mode plus Start-ADSyncSyncCycle -PolicyType Initial, verify with csexport and CSExportAnalyzer into export.csv and repeat until right, then Export, where more than 500 (default) deletes errors and prevent accidental deletes must be temporarily disabled, then re-enable the scheduler; line 43 says deleted users can be restored from the recycle bin by removing the filter and resyncing but other object types such as a security group and its ACLs cannot; line 49 says apply filtering to every forest if the same configuration is wanted (I also read 25-70 and 165-222).; Status words re-read: Full Import, Delta Synchronization, Full Synchronization, best practice, 500 by default, temporarily disable, cannot be undeleted, every forest, all match; Caveat check: 5 limitation signals in source section (line 33 previously synced filtered objects get deleted, line 39 prevent accidental deletes on by default, line 43 only users recoverable, line 45 Connect deletes only objects once in scope, line 41 pre-1.0.9125 builds need password full sync), the ones that bear on this record are kept, lines 41 and 45 are separate scenarios; Not yet known items preserved: yes (whether newer builds still ship CSExportAnalyzer; our inference labelled).",
+      "recordSha256": "04e995e50ef9a737233cdf7ac66b506d12609787610dceab39202b57d53cae97",
+      "recommendedLabel": "checked-against-docs"
+    }
+  ],
+  "note": "Converted from the offline audit ledger by convert_audits.py. recordSha256 is record_hash of the draft at conversion time. Original file and entry index per record: converter-manifest.json. Filtered for an overview record PR: only entries for records in that PR, hash-matched, judgment ok."
+}

@@ -1,0 +1,149 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-sign-in-audit-and-provisioning-logs-roles-and-retention",
+  "kind": "overview",
+  "title": "Entra sign-in, audit and provisioning logs: what each shows, who can read them, how long they last",
+  "services": [
+    "entra"
+  ],
+  "claim": "Microsoft Entra keeps three main activity logs. Sign-in logs record sign-ins to the tenant and have four types: interactive user, non-interactive user, service principal and managed identity (the legacy view only has interactive). Audit logs record changes to users, groups, applications, licenses and custom security attributes, and cannot be changed or deleted. Provisioning logs record what the provisioning service did in connected apps such as ServiceNow or Workday, with actions (Create, Update, Delete, Disable, StagedDelete, Other) and statuses (Success, Failure, Skipped, Warning). Reports Reader is the least privileged role to read them; Security Administrator is the least privileged role to configure diagnostic settings. Default retention is 7 days on Free and 30 days on P1 and P2 for audit and sign-in logs. Longer retention needs routing to a storage account or Log Analytics.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0), not tested in a tenant. Page dates: sign-ins 11/07/2025, retention 01/06/2026, access activity logs 06/24/2026, audit logs 06/05/2026, provisioning logs 03/17/2025, diagnostic options 04/16/2025. Live page not read (liveCheck not done). Not yet known: the retention period of provisioning logs, because the retention table lists audit logs, sign-ins, MFA usage and Graph activity logs but no row for provisioning logs.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "frozen entra-docs copy (pin entra-docs-670712f0), copy read 2026-12-09",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. The live Learn pages were not read; everything here comes from the frozen copy."
+      }
+    },
+    "docsDisagree": [
+      "Sign-in log types: the sign-in page says there are four types in the sign-in logs preview and that the legacy experience includes only interactive user sign-ins (concept-sign-ins.md lines 53-60), while the diagnostic settings page describes the SignInLogs category as the interactive sign-in logs and lists the other three as separate categories (concept-diagnostic-settings-logs-options.md lines 36-50). [Inference] The four types are four log categories you can route separately.",
+      "Retention for provisioning logs is not given: the retention page covers audit, sign-in, MFA usage and Graph activity logs (reference-reports-data-retention.md lines 38-43). Not yet known for provisioning logs.",
+      "Time until data appears: after upgrading from Free to a premium licence data can take up to three days to show in the reports (reference-reports-data-retention.md line 22), and logs can take up to three days to appear in a diagnostic settings destination (howto-configure-diagnostic-settings.md line 82). These are two different delays that both say three days."
+    ],
+    "whatItIs": "Microsoft Entra logs all sign-ins into the tenant, including internal apps and resources, and the sign-in logs are one of the activity logs; the other two main ones are audit logs and provisioning logs, and a sign-ups log exists for external tenants only (concept-sign-ins.md lines 12-20). Sign-in logs answer who (the identity), how (the client application) and what (the target resource), for questions such as failed sign-ins in the last 24 hours or which Azure resources managed identities and service principals accessed (concept-sign-ins.md lines 24-35). The four sign-in types are interactive user sign-ins, non-interactive user sign-ins, service principal sign-ins and managed identity sign-ins (concept-sign-ins.md lines 53-58). Audit logs are a comprehensive report of every logged event: changes to applications, groups, users and licenses, and also custom security attribute definitions and assignments (concept-audit-logs.md lines 13 and 46-50). The default Directory tab shows date and time, service, category and activity name, and status; details include a correlation ID, actor and target, and old and new values (concept-audit-logs.md lines 63-74). A Custom Security tab needs the Attribute Log Administrator or Attribute Log Reader role (concept-audit-logs.md line 79). Provisioning logs show the identity, action, source system, target system and status of provisioning events, with Steps, Troubleshooting & Recommendations, Modified Properties and Summary tabs on each entry (concept-provisioning-logs.md lines 35-66). Entries in all three logs are system generated and cannot be changed or deleted (concept-sign-ins.md line 38; concept-audit-logs.md line 59; concept-provisioning-logs.md line 31).",
+    "whenToUse": [
+      "A user says they cannot sign in, or you need to see failed sign-ins, browsers or operating systems: sign-in logs (concept-sign-ins.md lines 24-29).",
+      "You need to know who changed a group, who created a service principal, or how many passwords were changed: audit logs (concept-audit-logs.md lines 27-44).",
+      "A user did not get provisioned to ServiceNow or Workday: provisioning logs, then the Troubleshooting & Recommendations tab (concept-provisioning-logs.md lines 24-28 and 58-61).",
+      "You need data older than the default retention: route logs to a storage account or Log Analytics with diagnostic settings (reference-reports-data-retention.md line 31)."
+    ],
+    "alternatives": [
+      {
+        "name": "Microsoft 365 admin center activity logs",
+        "useWhen": "You need a full view of Microsoft 365 activity; only the Microsoft 365 admin center provides it, and the Office 365 Management APIs give programmatic access (concept-sign-ins.md lines 98-100)."
+      },
+      {
+        "name": "Microsoft Purview Audit (Premium)",
+        "useWhen": "You have Microsoft 365 E5 or similar and want to retain Entra audit logs beyond the default period without exporting them to Azure Storage (reference-reports-data-retention.md line 55)."
+      },
+      {
+        "name": "Microsoft Graph API",
+        "useWhen": "You want to query logs in a script, for example list application sign-ins for the last 30 days; consenting to the required permissions needs the Privileged Role Administrator role (howto-access-activity-logs.md lines 111-122 and 35)."
+      }
+    ],
+    "steps": [
+      "Sign in to the Microsoft Entra admin center as at least Reports Reader (concept-sign-ins.md line 46).",
+      "Browse to Entra ID > Monitoring & health > Sign-in logs, Audit logs or Provisioning logs (concept-sign-ins.md line 47; howto-access-activity-logs.md line 65).",
+      "Adjust the filters to the set of logs you need (concept-sign-ins.md line 49; howto-access-activity-logs.md lines 66-69).",
+      "Select an entry for details such as correlation ID, actor and target, and modified properties (concept-audit-logs.md lines 70-74).",
+      "From a feature area such as Groups or Licenses you can open its audit logs directly with the filter already set (howto-access-activity-logs.md line 71)."
+    ],
+    "prerequisites": [
+      "A Microsoft Entra tenant with the licence needed for monitoring and health features; audit logs are available for features you have licensed (howto-access-activity-logs.md lines 31 and 34).",
+      "Reports Reader is the least privileged role needed to access the activity logs; Security Administrator is the least privileged role to configure diagnostic settings (howto-access-activity-logs.md lines 32-33).",
+      "For Microsoft Graph access to logs, consenting to permissions needs Privileged Role Administrator (howto-access-activity-logs.md line 35)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Default retention for audit logs and sign-ins is 7 days on Entra ID Free and 30 days on P1 and P2. MFA usage is 30 days on all three. Risky sign-ins are 7, 30 and 90 days for Free, P1 and P2; risky users have no limit (reference-reports-data-retention.md lines 38-52)."
+      },
+      {
+        "text": "Upgrading from Free to P1 or P2 does not bring back older data; only data still inside the free window (up to 7 days) is available, unless it was archived (reference-reports-data-retention.md lines 64-69)."
+      },
+      {
+        "text": "Microsoft Graph activity logs are only for P1 and P2, and data is not retained unless archived to a storage account or integrated with analytics tools (reference-reports-data-retention.md line 45). Collection starts when the category is enabled in diagnostic settings (reference-reports-data-retention.md line 25)."
+      },
+      {
+        "text": "Entra audit and sign-in logs are separate from the Microsoft 365 Unified Audit Log, whose retention is managed in Microsoft Purview Audit and is not affected by Entra licensing (reference-reports-data-retention.md line 34)."
+      },
+      {
+        "text": "In audit log details, the IP address is the OAuth client's IP address, the TCP peer of the service endpoint (concept-audit-logs.md line 77)."
+      },
+      {
+        "text": "The Skipped status in provisioning logs has several causes; the page points to the no users are being provisioned troubleshooting article (concept-provisioning-logs.md line 44)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-diagnostic-settings-destinations-and-kql-in-log-analytics",
+    "knowledge/overview-entra-workbooks-usage-insights-and-identity-secure-score",
+    "knowledge/overview-entra-conditional-access-report-only-mode-and-insights-workbook",
+    "knowledge/overview-intune-audit-logs-who-changed-what"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/monitoring-health/concept-sign-ins.md",
+      "lines": "12-100",
+      "url": "https://learn.microsoft.com/entra/identity/monitoring-health/concept-sign-ins",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/monitoring-health/concept-audit-logs.md",
+      "lines": "13-79",
+      "url": "https://learn.microsoft.com/entra/identity/monitoring-health/concept-audit-logs",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/monitoring-health/concept-provisioning-logs.md",
+      "lines": "13-66",
+      "url": "https://learn.microsoft.com/entra/identity/monitoring-health/concept-provisioning-logs",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/monitoring-health/reference-reports-data-retention.md",
+      "lines": "15-69",
+      "url": "https://learn.microsoft.com/entra/identity/monitoring-health/reference-reports-data-retention",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/monitoring-health/howto-access-activity-logs.md",
+      "lines": "29-122",
+      "url": "https://learn.microsoft.com/entra/identity/monitoring-health/howto-access-activity-logs",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/monitoring-health/concept-diagnostic-settings-logs-options.md",
+      "lines": "36-50",
+      "url": "https://learn.microsoft.com/entra/identity/monitoring-health/concept-diagnostic-settings-logs-options",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/monitoring-health/howto-configure-diagnostic-settings.md",
+      "lines": "82-82",
+      "url": "https://learn.microsoft.com/entra/identity/monitoring-health/howto-configure-diagnostic-settings",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "SC-300 checklist batch 1 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

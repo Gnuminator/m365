@@ -1,0 +1,130 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-gsa-internet-access-acquire-rules-tls-inspection-web-filtering",
+  "kind": "overview",
+  "title": "Internet Access: acquire and bypass policies, TLS inspection and web content filtering rules",
+  "services": [
+    "entra"
+  ],
+  "claim": "The Internet Access traffic forwarding profile has six acquisition policies: Custom Bypass, Default Bypass, Microsoft Traffic Bypass, Custom Acquire, Default Acquire and Agentic Acquire. Default Acquire takes only TCP ports 80 and 443, is evaluated last, and cannot be changed. To send one named destination, or other ports or UDP, to the service you add a Custom Acquire rule (the page's steps also disable the Default Acquire toggle). TLS inspection is a separate policy: its Default action is Inspect (used when no rule matches), a system rule excludes destinations that cannot be inspected, and an editable recommended bypass rule covers the Education, Finance, Government and Health and Medicine categories. Without TLS inspection, HTTPS filtering is limited to SNI-based web content filtering rules, so the HTTP method condition (GET, POST, PUT, PATCH, DELETE) is not enforced for HTTPS. The TLS signed certificate must stay valid at least six months, only one certificate can be active at a time, and TLS inspection supports up to 100 policies, 1,000 rules and 8,000 destinations.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0), not tested in a tenant. Page dates in the copy: Internet Access profile 10/27/2026, TLS pages 08/28/2026, web content filtering 09/16/2026, known limitations 11/30/2026. The live pages were not read (liveCheck not done). Source traffic type filtering and HTTP method filtering are labelled preview in the known limitations page, and wildcard Custom Acquire is labelled preview on the profile page. The web content filtering page says UDP and QUIC are not supported in the current preview of Internet Access (line 38) while the limitations page says QUIC is supported in Private Access and Microsoft 365 workloads and that cloud firewall for clients handles QUIC in preview; treat QUIC details as Not yet known and check live.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "frozen entra-docs copy (pin entra-docs-670712f0), copy read 2026-12-09",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. The live Learn pages were not read; everything here comes from the frozen copy."
+      }
+    },
+    "docsDisagree": [
+      "The web content filtering page says UDP traffic (QUIC) is not supported in the current preview of Internet Access and suggests blocking outbound UDP 443 with a firewall rule (how-to-configure-web-content-filtering.md line 38). The known limitations page says end-to-end QUIC is not supported in Internet Access, but cloud firewall for clients supports QUIC acquisition and blocking (preview), and advises keeping QUIC enabled in browsers and using Custom Acquire for UDP 443 (reference-current-known-limitations.md lines 163-168). [Inference] The newer limitations page replaces the older firewall-rule advice; confirm live."
+    ],
+    "whatItIs": "Acquisition rules decide which traffic the Internet Access profile forwards to the service. They are not a firewall Allow or Block decision, so you also need security policies for the acquired traffic, and a cloud firewall rule for UDP does not make Default Acquire acquire UDP (how-to-manage-internet-access-profile.md lines 43-47). Traffic is evaluated from top to bottom and is only acquired if no bypass rule catches it (how-to-manage-internet-access-profile.md line 78). TLS inspection decrypts HTTPS at the service edge so advanced controls such as full URL filtering and file scanning can run, then re-encrypts. It uses a two-tier certificate chain: your customer-signed intermediate (made from a CSR) creates a second short-lived intermediate that issues the leaf certificates, so you must install your root and any intermediate CA in the trusted store on all client devices (concept-transport-layer-security.md lines 15-25). Web content filtering supports URL, FQDN and web category rules with optional source traffic type and HTTP method conditions (how-to-configure-web-content-filtering.md lines 18-23).",
+    "whenToUse": [
+      "Exactly one destination, port or UDP service must go through the service while another secure web gateway covers the rest: add a Custom Acquire rule, which takes IPs, subnets, ranges or FQDNs on any port and TCP or UDP (how-to-manage-internet-access-profile.md line 37).",
+      "You must stop the client taking traffic such as VPN endpoints: add it to Custom Bypass (how-to-manage-internet-access-profile.md line 34).",
+      "You want to block write operations such as PUT, PATCH and DELETE to enterprise resources, for example from AI agents: use the HTTP method condition and turn on TLS inspection (how-to-configure-web-content-filtering.md lines 128-135)."
+    ],
+    "alternatives": [
+      {
+        "name": "Microsoft traffic profile",
+        "useWhen": "The destination is a Microsoft 365 workload; traffic the Microsoft profile can acquire is only acquired there.",
+        "record": "knowledge/overview-entra-global-secure-access-clients-profiles-private-internet"
+      }
+    ],
+    "steps": [
+      "Add a Custom Bypass or Custom Acquire rule: Global Secure Access > Connect > Traffic forwarding > Internet Access policies View > expand the policy > Add rule, choose destination type (FQDN, IP address, IP subnet or IP range), enter the destination (comma separated, no spaces), ports and protocol, Save. For Custom Acquire, the page's last step is to disable the Default Acquire toggle and confirm (the page does not say why; [Inference] it is so that only the custom rules acquire traffic) (how-to-manage-internet-access-profile.md lines 56-75).",
+      "TLS inspection: first have an active certificate authority (Microsoft-managed or your own); then Secure > TLS inspection policies > Create policy, set the Default action (Inspect by default), add rules by FQDN or web category, save and submit (how-to-transport-layer-security.md lines 18 and 25-33).",
+      "Link the TLS policy to a security profile: either the baseline profile (evaluated last, applies to all user traffic) or a security profile linked to a Conditional Access policy for specific users or groups (how-to-transport-layer-security.md lines 42-55).",
+      "Make sure devices trust the root certificate that signs the inspected traffic, for example by deploying it with Intune (how-to-transport-layer-security.md line 59).",
+      "Web content filtering: Secure > web content filtering policy > Create policy, add rules with a web category, URL or FQDN, optional Source type and HTTP method request conditions; then create a security profile and link it to Conditional Access (how-to-configure-web-content-filtering.md lines 49-72)."
+    ],
+    "prerequisites": [
+      "Global Secure Access Administrator; Conditional Access Administrator for the linked policies (how-to-configure-web-content-filtering.md lines 30-32).",
+      "The Global Secure Access client on user devices; secure DNS (DNS over HTTPS) and the built-in DNS client in Chrome and Edge disabled so the client can tunnel by FQDN; IPv6 is not acquired, so set IPv4 preferred (how-to-configure-web-content-filtering.md lines 34-37).",
+      "For HTTP method and source traffic type rules on HTTPS you need TLS inspection; source traffic type rules also need client-based connections, since remote networks do not support them (how-to-configure-web-content-filtering.md lines 41-42)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Default Acquire covers TCP ports 80 and 443 only, is lowest precedence after all bypass and custom acquire rules, and its rules cannot be changed. Default Bypass, Microsoft Traffic Bypass and Agentic Acquire rules cannot be changed either. Only the two Custom policies are editable (how-to-manage-internet-access-profile.md lines 34-39)."
+      },
+      {
+        "text": "Wildcard Custom Acquire (the FQDN * or the subnet 0.0.0.0/0 on ports 0-65535) is marked preview and is how you acquire nonstandard TCP ports and UDP broadly (how-to-manage-internet-access-profile.md lines 80-82)."
+      },
+      {
+        "text": "TLS inspection policy: Default action is Inspect, applied when no rule matches. A system rule is created automatically to exclude destinations that do not work with TLS inspection, and an editable recommended bypass rule for Education, Finance, Government and Health and Medicine is created too (how-to-transport-layer-security.md lines 29 and 33)."
+      },
+      {
+        "text": "Certificate and capacity limits: up to 100 policies, 1,000 rules and 8,000 destinations; each CSR needs a unique certificate name; the signed certificate must stay valid at least six months; only one active certificate at a time (concept-transport-layer-security.md lines 61-63)."
+      },
+      {
+        "text": "Other TLS limits: no HTTP/2 negotiation (sites that need HTTP/2 will not load, add a custom TLS bypass rule); AIA and OCSP links are not followed when validating destination certificates; mobile apps that pin certificates fail, so bypass those destinations by domain or category (concept-transport-layer-security.md lines 64-68)."
+      },
+      {
+        "text": "Without TLS inspection only SNI-based rules apply for HTTPS. A DELETE-method block therefore is not enforced for HTTPS traffic, while unencrypted HTTP is always inspectable (how-to-configure-web-content-filtering.md lines 41 and 128-129)."
+      },
+      {
+        "text": "Web content filtering syntax: use the domain only, no protocol, port or path; *.contoso.com matches subdomains but not contoso.com itself, so list both (*.contoso.com,contoso.com); no spaces in comma separated lists; URL filtering (preview) allows at most 1,000 URLs per tenant (how-to-configure-web-content-filtering.md lines 65-69)."
+      },
+      {
+        "text": "A request that does not come from an AI agent is classified as User, so to match it you must target User explicitly in the rule (how-to-configure-web-content-filtering.md line 95)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-global-secure-access-clients-profiles-private-internet",
+    "knowledge/overview-entra-global-secure-access-known-limitations-and-licences",
+    "knowledge/overview-entra-gsa-private-access-quick-access-per-app-overlap-and-private-dns"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/how-to-manage-internet-access-profile.md",
+      "lines": "28-82",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/how-to-manage-internet-access-profile",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/how-to-transport-layer-security.md",
+      "lines": "16-59",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/how-to-transport-layer-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/concept-transport-layer-security.md",
+      "lines": "15-68",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/concept-transport-layer-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/how-to-configure-web-content-filtering.md",
+      "lines": "18-135",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/how-to-configure-web-content-filtering",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/reference-current-known-limitations.md",
+      "lines": "163-168",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/reference-current-known-limitations",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "SC-300 depth pass thread, part 2 (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

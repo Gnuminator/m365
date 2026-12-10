@@ -1,0 +1,57 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "entra-hybrid-staged-rollout-group-limits-200-initial-10-per-feature",
+  "kind": "limit",
+  "title": "Staged Rollout group rules: 10 groups per feature, 200 users when first added, no nested or dynamic groups, and a 24-hour delay on edits",
+  "services": [
+    "entra"
+  ],
+  "claim": "Staged Rollout has no limit on users in a group, but allows at most 10 groups for each of password hash sync, pass-through authentication and seamless SSO. Nested groups and dynamic groups are not supported, and contact objects inside a group block it from being added. When a security group is first added it is limited to 200 users to avoid a UX time-out; more users can be added directly afterwards. Users in a newly added group (up to 200) are updated to use managed authentication immediately according to a note on the page (line 217), although a later section says a newly added user must first complete one additional interactive sign-in with their existing federated method before managed authentication applies (lines 225-233), while later edits to group membership can take up to 24 hours. Cloud security groups are recommended over on-premises groups to avoid sync latency. Seamless SSO applies only to users who are in the seamless SSO group and also in a pass-through authentication or password hash sync group.",
+  "caveat": "Stated by the docs, not tested in a tenant. Password hash sync plus pass-through authentication plus Seamless SSO together is not a supported combination (how-to-connect-staged-rollout.md lines 195-197; the supported ones are password hash sync plus Seamless SSO and pass-through authentication plus Seamless SSO). Not yet known: what happens in the portal if a group over 200 members is added (the page says only 'to avoid a time-out'). The page lists the 10-group limit twice (lines 78 and 98); the two agree. The page disagrees with itself on switch timing: line 217 says immediately, line 225 says the switch is not immediate and needs one extra federated sign-in; a Temporary Access Pass during the first sign-in avoids the extra step (line 231). You need to be a Hybrid Identity Administrator to use Staged Rollout (source line 63). Two more cases from the same switch-timing section: a user removed from a group keeps using managed authentication until one more interactive sign-in through Entra (line 227), and self-service password reset or ID Protection risk remediation or dismissal can reset a user's Staged Rollout state so the user is sent to federation at the next sign-in (line 229). Both matter when rolling back or relying on the 24-hour edit delay.",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/how-to-connect-staged-rollout.md",
+      "lines": "195-197",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-staged-rollout",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/how-to-connect-staged-rollout.md",
+      "lines": "63-78",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-staged-rollout",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/how-to-connect-staged-rollout.md",
+      "lines": "96-103",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-staged-rollout",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/how-to-connect-staged-rollout.md",
+      "lines": "211-233",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-staged-rollout",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 60,
+  "related": [],
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "offline drafting thread, session cse_01SuueLLdHTiw9KLhrCLDprN"
+    }
+  ],
+  "created": "2026-12-07",
+  "updated": "2026-12-09"
+}

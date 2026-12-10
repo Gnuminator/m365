@@ -1,0 +1,125 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-custom-domains-add-verify-and-remove",
+  "kind": "overview",
+  "title": "Custom domains in Entra ID: add, verify and remove",
+  "services": [
+    "entra"
+  ],
+  "claim": "A new Entra tenant comes with an initial name.onmicrosoft.com domain that you cannot change or delete. You add your own DNS name as a custom domain, prove you own it by adding a TXT or MX record at your registrar, then select Verify. The page says Domain Name Administrator is the least privileged role (line 15), and the steps say at least Domain Name Administrator. You can make any verified, non-federated custom domain the primary domain, which only changes the default for new users and not existing user names. A domain can be verified in only one tenant. You can delete a domain only when no user, group or app still uses it, or use ForceDelete, which renames those references to the initial domain.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-09; the two pages are dated 04/07/2026 and 06/18/2026), not tested in a tenant. The numeric limits (5000 domains, 2,500 when all are federated, 1,000 references for ForceDelete, 24 hours) are the pages' figures and can change. Not yet known: how long DNS verification takes at your registrar. The page says instant to a few days.",
+  "overview": {
+    "docsDisagree": [
+      "None found in the pages read. Note, not a conflict: the ForceDelete section says it renames references to the initial domain (domains-manage.md lines 70 and 79-81), while the FAQ says deletion fails if an app uses the domain in its appIdentifierURI (line 112). [Inference] The FAQ list describes the portal Delete button and the ForceDelete section describes the ForceDelete option. The page does not say this in so many words."
+    ],
+    "whatItIs": "The initial domain, such as contoso.onmicrosoft.com, cannot be changed or deleted. A custom domain is your organization's DNS name added to the tenant, so users can have names like alain@contoso.com (add-custom-domain.md line 17). The primary domain is the default domain for new users (domains-manage.md line 22). Domain Name Administrator is the least privileged role to manage domains (domains-manage.md line 15).",
+    "whenToUse": [
+      "Adding a new company or brand domain before you create users or mailboxes with it (add-custom-domain.md lines 17 and 36-49).",
+      "Adding a subdomain such as europe.contoso.com: add and verify the root domain first and Entra ID verifies the subdomain automatically (domains-manage.md line 45).",
+      "Moving a domain to another tenant: delete it from the old tenant first, because a domain can be verified in only one tenant (add-custom-domain.md line 99).",
+      "Retiring a domain you no longer use or that expires: delete it from the tenant before it expires or is handed over (domains-manage.md line 94)."
+    ],
+    "alternatives": [
+      {
+        "name": "ForceDelete (portal or Graph API)",
+        "useWhen": "Normal delete is blocked because users, groups or apps still use the domain and you accept that they are renamed to the initial domain (domains-manage.md lines 70 and 79-81)."
+      },
+      {
+        "name": "Subdomain with its own authentication type, through Graph",
+        "useWhen": "The root domain is federated and you need a managed subdomain. Subdomains inherit the root domain's type, and the admin centers do not support changing that, so this uses PowerShell or Graph (domains-verify-custom-subdomain.md lines 16-20 and 31)."
+      }
+    ],
+    "steps": [
+      "Buy the domain at a registrar first (add-custom-domain.md line 21).",
+      "Sign in to the Microsoft Entra admin center as at least Domain Name Administrator. Go to Entra ID > Domain names > Add custom domain, enter the full name including the .com or other extension, and select Add domain (add-custom-domain.md lines 43-54).",
+      "Save the DNS information shown. At the registrar, create a TXT or MX record from it with a time to live of 3600 seconds (add-custom-domain.md lines 56-66).",
+      "Back in Domain names, select the domain and select Verify. Propagation can be instant or take a few days (add-custom-domain.md lines 73-85).",
+      "Optional: select the domain and Make primary (domains-manage.md lines 30-31). To remove a domain, first change or delete every user name, email address, proxy address, group address and app ID URI that uses it (domains-manage.md lines 57-63), or use ForceDelete."
+    ],
+    "prerequisites": [
+      "A registered domain name and access to its DNS records (add-custom-domain.md lines 21 and 64).",
+      "Domain Name Administrator or higher. To delete, use an account whose own name is not on the domain you are deleting, for example one on the initial onmicrosoft.com domain (domains-manage.md lines 66 and 107).",
+      "Limits: up to 5000 managed domain names, or up to 2,500 if all are configured for federation with on-premises Active Directory (domains-manage.md line 41).",
+      "For ForceDelete in the portal: fewer than 1,000 references, and Exchange-provisioned references such as mail-enabled security groups cleaned up in the Exchange admin center (domains-manage.md line 72)."
+    ],
+    "pitfalls": [
+      {
+        "text": "A domain can be verified in only one Microsoft Entra tenant. If it is verified elsewhere, you must delete it from the old tenant first. After you delete it from yours, you cannot re-verify it if it is later verified in another tenant (add-custom-domain.md line 99 and domains-manage.md line 99)."
+      },
+      {
+        "text": "If a Power BI tenant was created through self-service sign-up, verification can fail and you must take over the unmanaged directory with PowerShell (add-custom-domain.md line 101)."
+      },
+      {
+        "text": "Wrong or duplicate DNS entries mean waiting for the TTL (60 minutes) before trying again (add-custom-domain.md line 69). The page's own advice if verification fails is to wait at least an hour (line 93).",
+        "record": "knowledge/entra-connect-signin-federation-needs-verified-custom-domain-and-trust"
+      },
+      {
+        "text": "Deleting a domain is asynchronous and can take up to 24 hours. It fails if an app uses it in an appIdentifierURI, a mail-enabled group references it, there are more than 1000 references, or it is the primary domain (domains-manage.md lines 110-115)."
+      },
+      {
+        "text": "ForceDelete does not work for a domain with Federated authentication type: rename or remove the users and groups in on-premises Active Directory first (domains-manage.md line 117). It also does not succeed for a domain bought through Microsoft 365 domain subscription services, or when a partner administers for a customer, and it errors on a multitenant app (domains-manage.md lines 74-75 and 87)."
+      },
+      {
+        "text": "Changing the primary domain does not change the user name of any existing user, and a federated domain cannot be made primary (domains-manage.md line 35)."
+      },
+      {
+        "text": "New custom domains inherit password policy values from the initial domain (add-custom-domain.md line 54)."
+      }
+    ],
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages; the subdomain page was read in full in the capture and only gained a placeholder note, no meaning change; the other two pages were not re-read in full): no cited claim differed from the live pages. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    }
+  },
+  "related": [
+    "knowledge/entra-connect-signin-federation-needs-verified-custom-domain-and-trust",
+    "knowledge/entra-auth-email-signin-proxyaddresses-verified-domains-and-requirements"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/users/domains-manage.md",
+      "lines": "10-131",
+      "url": "https://learn.microsoft.com/entra/identity/users/domains-manage",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/fundamentals/add-custom-domain.md",
+      "lines": "11-107",
+      "url": "https://learn.microsoft.com/entra/fundamentals/add-custom-domain",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/users/domains-verify-custom-subdomain.md",
+      "lines": "11-31",
+      "url": "https://learn.microsoft.com/entra/identity/users/domains-verify-custom-subdomain",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-batch4-part1-2026-12-09",
+      "path": "plain-live-text-batch4-part1-2026-12-09.md",
+      "lines": "3853-3957",
+      "url": "https://learn.microsoft.com/entra/identity/users/domains-verify-custom-subdomain",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Write Entra overview records, batch 4)"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

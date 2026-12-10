@@ -1,0 +1,104 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-provisioning-cycles-quarantine-thresholds-and-retry-schedule",
+  "kind": "overview",
+  "title": "App provisioning: initial and incremental cycles, quarantine thresholds, retries and getting out",
+  "services": [
+    "entra"
+  ],
+  "claim": "Automatic user provisioning to a SaaS app runs an initial cycle when you turn Provisioning Status on: it reads the assigned users and groups, queries the target, runs the mapped actions, and caches which accounts it manages so unmanaged accounts in the target are never deprovisioned. After that it synchronizes about every forty minutes, and the initial cycle takes longer than later incremental cycles. If most calls to the target keep failing, the job goes into quarantine. Failure counts only start to be evaluated at 5,000 failures; the job is quarantined when more than 40 percent of events fail or there are more than 40,000 failures (reference failures such as manager or group member updates do not count toward those two), and there is an absolute cap of 60,000 failures counting reference and non reference failures together. Credential and SCIM compliance problems can quarantine a job at any count. Retries come 6, 12 and 24 hours after the first failure and then every 24 hours; after 28 days the escrow entry is removed and the job is disabled. In quarantine the incremental cycle frequency drops to once a day, and a successful retry takes the job out of quarantine.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0), not tested in a tenant. Page dates in the copy: quarantine page, provisioning portal page and status page all 03/04/2025. The quarantine page says the threshold logic 'is subject to change' and that the retry logic may differ for certain connectors; the numbers here are the page's rough description. The live pages were not read (liveCheck not done). The same page says both 'more than four weeks' in quarantine and '28 days after the first failure' for disabling the job; these are equal ([Inference]).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "frozen entra-docs copy (pin entra-docs-670712f0), copy read 2026-12-09",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. The live Learn pages were not read; everything here comes from the frozen copy."
+      }
+    },
+    "docsDisagree": [
+      "Cycle timing: the provisioning portal page says after the initial cycle the service synchronizes on a forty-minute interval (configure-automatic-user-provisioning-portal.md line 75), while the status page says synchronizations typically occur every 20-40 minutes (check-status-user-account-provisioning.md line 51). [Inference] 40 minutes is the upper figure and 20-40 describes the observed range; neither page says so. Treat 40 minutes as the documented interval."
+    ],
+    "whatItIs": "Provisioning status On starts the initial cycle; Off pauses the service, which creates, updates or removes nothing, and turning it back on resumes where it left off (configure-automatic-user-provisioning-portal.md lines 75-77). The service watches its own health and puts apps whose calls mostly or always fail into quarantine, for example because of invalid admin credentials (application-provisioning-quarantine-status.md lines 11-13). A restart with clear watermarks runs a full initial cycle again, which clears escrows, removes the app from quarantine and re-evaluates every user in scope (application-provisioning-quarantine-status.md line 89).",
+    "whenToUse": [
+      "You turn provisioning on and nothing seems to happen for a while: the first cycle is long and later ones come about every 40 minutes (configure-automatic-user-provisioning-portal.md line 75).",
+      "A provisioning app shows a quarantine message: find the cause (credentials, SCIM compliance, duplicate roles) in the portal progress bar, audit logs (Activity: Quarantine) or Graph, fix it and restart (application-provisioning-quarantine-status.md lines 19-91)."
+    ],
+    "alternatives": [
+      {
+        "name": "Enterprise app SSO and assignment",
+        "useWhen": "The question is about sign-in and assignment rather than provisioning.",
+        "record": "knowledge/overview-entra-enterprise-app-sso-methods-saml-oidc-password-linked"
+      }
+    ],
+    "steps": [
+      "Fix the cause. Invalid credentials: re-authorize on the admin credentials section. SCIM compliance (an HTTP 404 instead of 200): check the tenant URL and ask the app developer to be SCIM compliant. Duplicate roles from apps like Salesforce and Zendesk: remove the duplicate role in the app manifest (application-provisioning-quarantine-status.md lines 46-50 and 83-85).",
+      "Review the provisioning logs to see which errors cause the quarantine (application-provisioning-quarantine-status.md line 85).",
+      "Restart: some changes such as attribute mappings or scoping filters restart provisioning automatically; otherwise use Restart provisioning in the admin center (full initial cycle, clears escrows, quarantine and watermarks) or the Graph restart request, which lets you choose to clear escrows, quarantine or watermarks separately (application-provisioning-quarantine-status.md lines 87-95)."
+    ],
+    "prerequisites": [
+      "A valid notification email in the provisioning configuration so the one-time quarantine email arrives; an updated email is sent if the quarantine reason changes; mail comes from azure-noreply@microsoft.com (application-provisioning-quarantine-status.md lines 35-40)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Evaluation starts at 5,000 failures: a job with 4,000 failures is not quarantined for failure volume, a job with 5,000 triggers an evaluation. The job is then quarantined if more than 40 percent of provisioning events fail, or if there are more than 40,000 failures. Reference failures (manager or group member updates) do not count toward the 40 percent or 40,000 thresholds (application-provisioning-quarantine-status.md lines 61-62)."
+      },
+      {
+        "text": "Worked examples from the page: 45,000 failed users is over the 40,000 limit so quarantine; 30,000 failed and 5,000 successful is over 40 percent with the 5,000 minimum so quarantine; 20,000 failed and 100,000 successful is under both limits so no quarantine; 40,000 failed users plus 21,000 failed manager updates is 61,000 and exceeds the absolute 60,000 cap (application-provisioning-quarantine-status.md lines 63-66)."
+      },
+      {
+        "text": "Issues like invalid admin credentials or SCIM compliance can quarantine a job whatever the failure count (application-provisioning-quarantine-status.md line 61). Graph reasons: EncounteredQuarantineException (invalid credentials), EncounteredEscrowProportionThreshold (more than 40 percent failed), QuarantineOnDemand (Microsoft set it manually) (lines 52-55)."
+      },
+      {
+        "text": "Retry schedule after a failure: first retry at 6 hours, second at 12 hours and third at 24 hours after the first failure, then every 24 hours, for 28 days after the first failure; then the escrow entry is removed and the job is disabled. A successful retry takes the job out of quarantine automatically. The logic may differ for certain connectors (application-provisioning-quarantine-status.md lines 70-77)."
+      },
+      {
+        "text": "While quarantined the incremental cycle frequency gradually drops to once per day, and the job is disabled if it stays in quarantine for more than four weeks (application-provisioning-quarantine-status.md lines 14-17)."
+      },
+      {
+        "text": "The initial cycle takes longer than the typical incremental cycle because of the number of objects to evaluate (application-provisioning-quarantine-status.md line 89)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-enterprise-app-sso-methods-saml-oidc-password-linked",
+    "knowledge/overview-entra-assign-users-and-groups-to-an-enterprise-app"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/app-provisioning/application-provisioning-quarantine-status.md",
+      "lines": "11-95",
+      "url": "https://learn.microsoft.com/entra/identity/app-provisioning/application-provisioning-quarantine-status",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/app-provisioning/configure-automatic-user-provisioning-portal.md",
+      "lines": "71-77",
+      "url": "https://learn.microsoft.com/entra/identity/app-provisioning/configure-automatic-user-provisioning-portal",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/app-provisioning/check-status-user-account-provisioning.md",
+      "lines": "51-51",
+      "url": "https://learn.microsoft.com/entra/identity/app-provisioning/check-status-user-account-provisioning",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "SC-300 depth pass thread, part 2 (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

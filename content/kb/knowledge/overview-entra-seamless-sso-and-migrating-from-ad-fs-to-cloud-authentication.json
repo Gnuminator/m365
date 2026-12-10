@@ -1,0 +1,165 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-seamless-sso-and-migrating-from-ad-fs-to-cloud-authentication",
+  "kind": "overview",
+  "title": "Entra Seamless SSO, and migrating from AD FS to cloud authentication with staged rollout",
+  "services": [
+    "entra"
+  ],
+  "claim": "Seamless SSO signs in users on domain-joined corporate devices without typing a password, using a Kerberos ticket for the AZUREADSSOACC computer account that Entra Connect creates in each forest. It works with password hash sync or pass-through authentication but not with AD FS, it is free, and on Windows 10 and later joined or hybrid joined devices SSO normally comes from the primary refresh token instead. Rotate the account's Kerberos decryption key at least every 30 days. To migrate from AD FS (federation) to cloud authentication, Microsoft recommends password hash sync, testing first with staged rollout (groups of users, up to 10 groups per feature, a temporary test mechanism only), then converting each domain from federated to managed (Update-MgDomain with AuthenticationType Managed, which can take up to 60 minutes to take effect), then decommissioning AD FS after moving the apps.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0), not tested in a tenant. The Seamless SSO quick-start page date is 04/09/2025. The Group Policy path for the intranet zone runs through Internet Explorer settings; [Inference] the word 'legacy' for that location is not in the page. Edge on Windows reads it, and Google Chrome on Windows reads it only if Chrome shares its set of trusted site URLs with Internet Explorer (how-to-connect-sso-quick-start.md line 103); Chrome on macOS and Firefox need their own policy settings. The live page was not read (liveCheck not done). The migration page is long and only the planning, staged rollout and conversion parts were read; Not yet known: the PTA agent and Option A and B detail steps, and the AD FS app migration steps.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "frozen entra-docs copy (pin entra-docs-670712f0), copy read 2026-12-09",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. The live Learn pages were not read; everything here comes from the frozen copy."
+      }
+    },
+    "docsDisagree": [
+      "Staged rollout can take certificate-based authentication as a target: the staged rollout prerequisites list password hash sync, pass-through authentication and Entra CBA (how-to-connect-staged-rollout.md lines 49-51), while the migration page speaks only of PHS and PTA (migrate-from-federation-to-cloud-authentication.md lines 171-173). [Inference] The migration page is simply less complete.",
+      "Staged rollout switch timing: the staged rollout page says users in a newly added group (up to 200 users) are updated to managed authentication immediately (how-to-connect-staged-rollout.md line 217), while the transitions section says a user added to staged rollout must complete one additional interactive federated sign-in before managed authentication applies (lines 225-231). [Inference] The first line describes when the service updates the group, the second what the user sees at the next sign-in; the page does not say so.",
+      "Roles: staged rollout needs Hybrid Identity Administrator (migrate-from-federation-to-cloud-authentication.md line 35), but the example for converting a domain signs in as Global Administrator (line 337)."
+    ],
+    "whatItIs": "Seamless SSO automatically signs users in when they are on corporate devices connected to the corporate network; it can be combined with PHS or PTA but is not applicable to AD FS (how-to-connect-sso.md lines 18 and 22). For Windows 10, Windows Server 2016 and later, SSO via the primary refresh token is recommended; Seamless SSO is recommended for Windows 7 and 8.1 and is not used on Entra joined or hybrid joined Windows 10 devices (how-to-connect-sso.md lines 28-29). It is an opportunistic feature: if it fails the user simply types the password (how-to-connect-sso.md line 49). It is free (how-to-connect-sso.md line 55). A computer account AZUREADSSOACC is created in each synced forest and its Kerberos decryption key is shared with Entra ID (how-to-connect-sso-how-it-works.md lines 29-31). Migrating from federation: Microsoft recommends PHS for cloud authentication and staged rollout to test before cutting over domains (migrate-from-federation-to-cloud-authentication.md lines 15-23). Staged rollout is a temporary testing mechanism for federated domains, not a permanent configuration, and a federated IdP should stay as fallback during testing (how-to-connect-staged-rollout.md lines 16 and 31-34). The MFA behaviour of a federated domain is controlled by federatedIdpMfaBehavior: acceptIfMfaDoneByFederatedIdp, enforceMfaByFederatedIdp or rejectMfaByFederatedIdp; if nothing is set it defaults to acceptIfMfaDoneByFederatedIdp (migrate-from-federation-to-cloud-authentication.md lines 126-139).",
+    "whenToUse": [
+      "Users on domain-joined Windows 7 or 8.1 devices need silent sign-in with PHS or PTA: use Seamless SSO (how-to-connect-sso.md line 28).",
+      "You want to test cloud authentication (MFA, Conditional Access, ID Protection) with a pilot group before moving the whole domain off AD FS: use staged rollout (migrate-from-federation-to-cloud-authentication.md line 21).",
+      "You want to retire AD FS: plan, pilot with staged rollout, convert domains to managed, migrate AD FS app authentication, remove the relying party trust and AD FS (migrate-from-federation-to-cloud-authentication.md lines 407-429)."
+    ],
+    "alternatives": [
+      {
+        "name": "Primary refresh token SSO",
+        "useWhen": "Devices are Windows 10 or later Entra joined, hybrid joined or registered; Seamless SSO is not needed there (how-to-connect-sso.md lines 28-31).",
+        "record": "knowledge/overview-entra-dsregcmd-status-and-primary-refresh-token-troubleshooting"
+      },
+      {
+        "name": "Stay federated",
+        "useWhen": "You use nonpersistent VDI on Windows 10 1903 or later, WHfB hybrid certificate trust with certs from your federation server, or smartcard users; staged rollout does not support these (how-to-connect-staged-rollout.md lines 111-113)."
+      }
+    ],
+    "steps": [
+      "Seamless SSO prerequisites: Entra Connect 1.1.644.0 or later when PHS has a firewall in the way, supported topology, domain administrator credentials per forest, modern authentication enabled, Microsoft 365 clients 16.0.8730.xxxx or later; allow *.msappproxy.net and autologon.microsoftazuread-sso.com on 443 (how-to-connect-sso-quick-start.md lines 24-47).",
+      "Enable it in Entra Connect: custom install > User sign-in > Enable single sign on, or Additional tasks > Change user sign-in; it is on by default from Connect 1.1.880.0, and domain admin credentials are used only to enable it (how-to-connect-sso-quick-start.md lines 57-76).",
+      "Verify in Entra admin center under Entra ID > Entra Connect > Connect sync that Seamless single sign-on is Enabled (how-to-connect-sso-quick-start.md lines 80-82).",
+      "Roll out: add https://autologon.microsoftazuread-sso.com to the intranet zone through Group Policy and enable Allow updates to status bar via script (how-to-connect-sso-quick-start.md lines 96-145).",
+      "Migration prework: record current federation settings with Get-MgDomainFederationConfiguration (look at PreferredAuthenticationProtocol, federatedIdpMfaBehavior, SupportsMfa, PromptLoginBehavior), back up the relying party trust, plan communications, a maintenance window and rollback (migrate-from-federation-to-cloud-authentication.md lines 45-91).",
+      "Create cloud-only groups for staged rollout and do the PHS or PTA prework, then enable staged rollout for the feature (migrate-from-federation-to-cloud-authentication.md lines 157-185).",
+      "Cut over: Update-MgDomain -DomainId <domain> -AuthenticationType Managed, verify with Get-MgDomain, then turn staged rollout off (migrate-from-federation-to-cloud-authentication.md lines 342-352 and 370-372)."
+    ],
+    "prerequisites": [
+      "Staged rollout: Hybrid Identity Administrator; to enable Seamless SSO in a forest, a domain administrator (how-to-connect-staged-rollout.md lines 63-65).",
+      "Users must be synced by Entra Connect; cloud-only users are not covered by staged rollout (how-to-connect-staged-rollout.md line 74).",
+      "Set up tenant branding and Conditional Access for migrated users, and set synchronizeUpnForManagedUsersEnabled to true so UPN updates for licensed managed users sync (how-to-connect-staged-rollout.md lines 57-59)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Protect AZUREADSSOACC: only Domain Admins should manage it, Kerberos delegation must be disabled, and it must not end up in a Quarantine container (how-to-connect-sso-quick-start.md lines 87-90; how-to-connect-sso-how-it-works.md line 34)."
+      },
+      {
+        "text": "Roll over the AZUREADSSO Kerberos decryption key at least every 30 days with Update-AzureADSSOForest; there is no device attached to the account so it is manual (how-to-connect-sso-faq.yml lines 79-82; migrate-from-federation-to-cloud-authentication.md line 387). Details of the rollover (how-to-connect-sso-faq.yml lines 83-114): run it on the server where Entra Connect runs, with domain administrator credentials and a Hybrid Identity Administrator account; run Update-AzureADSSOForest only once per forest per rollover, because running it more than once stops the feature until users' Kerberos tickets expire and are reissued by on-premises AD; get the forest list first with Get-AzureADSSOStatus; enter the domain admin as $creds in SAM account name format (contoso\\johndoe or contoso.com\\johndoe); the domain admin account must not be a member of the Protected Users group or the operation fails; repeat for every forest where the feature is set up; for a forest other than the Entra Connect one, the global catalog (TCP 3268 and 3269) must be reachable; a delegated admin who is not a domain admin adds -PreserveCustomPermissionsOnDesktopSsoAccount."
+      },
+      {
+        "text": "Intranet zone settings for Seamless SSO: browsers do not send Kerberos tickets to a cloud endpoint such as the Entra URL unless you explicitly add it to the browser's intranet zone. Through Group Policy, add https://autologon.microsoftazuread-sso.com to Site to Zone Assignment List (User Configuration, Administrative Templates, Windows Components, Internet Explorer, Internet Control Panel, Security Page) with value data 1, which means the intranet zone, and also enable the intranet zone policy Allow updates to status bar via script. Setting the value to 4 puts the URL in the restricted zone, and Seamless SSO then always fails for those users, which the page suggests for users on shared kiosks. A Group Policy locks the setting for users, a Group Policy preference lets users change it (how-to-connect-sso-quick-start.md lines 96-135 and 142-145)."
+      },
+      {
+        "text": "Staged rollout limits: at most 10 groups per feature (PHS, PTA, Seamless SSO), no nested or dynamic groups, no contact objects in the group, and only 200 users when a group is first added (how-to-connect-staged-rollout.md lines 98-103)."
+      },
+      {
+        "text": "Staged rollout does not support legacy authentication such as POP3 and SMTP, SSPR writeback through Entra Connect Sync, or apps that send domain_hint (those still use federation) (how-to-connect-staged-rollout.md lines 90-94)."
+      },
+      {
+        "text": "Staged rollout does not switch the domain; you still must convert the domain from federated to managed (how-to-connect-staged-rollout.md line 116)."
+      },
+      {
+        "text": "Converting a domain can take up to 60 minutes, during which new logins to browser apps may not be prompted for credentials (migrate-from-federation-to-cloud-authentication.md line 82)."
+      },
+      {
+        "text": "Users in PHS staged rollout get no password expiration by default; enable CloudPasswordPolicyForPasswordSyncedUsersEnabled to apply it (how-to-connect-staged-rollout.md line 105)."
+      },
+      {
+        "text": "After conversion, users sign in directly on the Entra sign-in page, not at AD FS, and the sign-in page cannot be customized beyond company branding (migrate-from-federation-to-cloud-authentication.md lines 103-107 and 362-364).",
+        "record": "knowledge/overview-entra-hybrid-sign-in-phs-vs-pta-vs-federation"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-hybrid-sign-in-phs-vs-pta-vs-federation",
+    "knowledge/overview-entra-hybrid-join-plan-configure-and-requirements",
+    "knowledge/overview-entra-connect-health-monitor-sync-ad-fs-and-ad-ds",
+    "knowledge/overview-entra-cloud-sync-vs-connect-sync-agent-requirements-and-limits",
+    "knowledge/overview-entra-dsregcmd-status-and-primary-refresh-token-troubleshooting"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/how-to-connect-sso.md",
+      "lines": "18-76",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-sso",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/how-to-connect-sso-quick-start.md",
+      "lines": "24-145",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-sso-quick-start",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/how-to-connect-sso-how-it-works.md",
+      "lines": "29-34",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-sso-how-it-works",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/how-to-connect-sso-faq.yml",
+      "lines": "77-82",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-sso-faq",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/how-to-connect-sso-faq.yml",
+      "lines": "83-114",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-sso-faq",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/migrate-from-federation-to-cloud-authentication.md",
+      "lines": "15-429",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/migrate-from-federation-to-cloud-authentication",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/how-to-connect-staged-rollout.md",
+      "lines": "16-116",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-staged-rollout",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/how-to-connect-staged-rollout.md",
+      "lines": "214-232",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-staged-rollout",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "SC-300 checklist batch 2 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

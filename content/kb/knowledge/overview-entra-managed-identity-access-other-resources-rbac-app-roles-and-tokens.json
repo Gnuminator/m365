@@ -1,0 +1,170 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-managed-identity-access-other-resources-rbac-app-roles-and-tokens",
+  "kind": "overview",
+  "title": "Use a managed identity to access other resources: Azure RBAC, app roles, tokens and the cache delay",
+  "services": [
+    "entra",
+    "azure"
+  ],
+  "claim": "Once a resource has a managed identity, you give that identity access like any security principal, and the code on the resource then asks for a token with no secret. Two routes: for Azure resources (a storage account, Key Vault) open the target resource > Access control (IAM) > Add role assignment and pick the role and the managed identity (or New-AzRoleAssignment with the identity's principal ID); for another application's API (including your own API with app roles) assign an app role to the identity's service principal with New-MgServicePrincipalAppRoleAssignment (Graph PowerShell) after finding the identity's object ID, the API's service principal object ID and the app role ID. The code gets a token from the Instance Metadata Service at http://169.254.169.254/metadata/identity/oauth2/token with api-version 2018-02-01 or later, the resource App ID URI and the Metadata: true header, or simply uses the Azure.Identity client library; with several user-assigned identities on a VM you must pass client_id, object_id or msi_res_id. The security boundary is the resource: any code on that VM can get tokens for any identity on it. Managed identity tokens are cached by the Azure back end per resource for about 24 hours, so role or group changes can take hours to apply; granting roles directly to a user-assigned identity avoids the group delay.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0), not tested in a tenant. The live pages were not read (liveCheck not done). The managed identities FAQ added on 2026-12-09 is dated 02/27/2025 in the copy and was not live checked. The IMDS token page also shows an older localhost endpoint in its error table (how-to-use-vm-token.md line 369); the record uses the IMDS endpoint the page marks as recommended. Not yet known: which role the exam-style scenario expects for a specific Azure service; the pages only give Reader on a storage account as an example. Granting Microsoft Graph application permissions to a managed identity is the same app role mechanism but the Graph page was not read here.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "frozen entra-docs copy (pin entra-docs-670712f0), copy read 2026-12-09. Pages: grant-managed-identity-resource-access-azure-portal.md, grant-managed-identity-resource-access-powershell.md, assign-app-role-managed-identity-powershell.md with its intro include, how-to-use-vm-token.md, managed-identity-best-practice-recommendations.md.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-10 on the owner's PC (sentence comparison of the PowerShell resource access page and the token acquisition page, not a full read): live ms.date 2024-06-03 and 2025-11-11, both the same as the frozen copy. The query string parameters (object id, client id, mi_res_id, not before) and the 200 OK and 400 and 401 error rows match the live page apart from underscores and spacing lost in the comparison; the live error table now has a header row (status code, error, error description, solution). 6 frozen sentences with no close live match are code samples (the New-AzRoleAssignment line, a Go request, a curl and a Python line) and two error text lines (access_denied and the verify managed identities enabled line), which are not confirmed live. The live text was not read in plain text."
+      }
+    },
+    "docsDisagree": [
+      "The token cache wording differs by page: the best practice page says the back end keeps a cache per resource URI for around 24 hours (managed-identity-best-practice-recommendations.md line 109) and the app role include says role changes 'can take significant time' to process (assign-app-role-to-managed-identity-intro.md line 9); how-to-use-vm-token.md only says tokens are cached and you should cache too (how-to-use-vm-token.md line 333). [Inference] They describe the same behaviour at different levels of detail; the 24 hours is the figure to remember.",
+      "The token sample uses the IMDS address 169.254.169.254, marked recommended (how-to-use-vm-token.md line 51), while the error table still names http://localhost:50342/oauth2/token (how-to-use-vm-token.md line 369). [Inference] The second is a leftover from the older VM extension endpoint."
+    ],
+    "whatItIs": "A managed identity is an automatically managed identity in Microsoft Entra ID that lets an Azure service authenticate to any service supporting Entra authentication without credentials in code (how-to-use-vm-token.md line 12). After the identity exists, you give it access to another resource similar to any security principal (grant-managed-identity-resource-access-azure-portal.md line 10). For Azure resources that use Azure RBAC, do this on the target: sign in to the Azure portal, open the resource, Access control (IAM), Add > Add role assignment, then select the role and the managed identity; check the service's own docs because some services are still adopting Azure RBAC on the data plane (grant-managed-identity-resource-access-azure-portal.md lines 19-29). In PowerShell, get the VM's principal ID with Get-AzVM then run New-AzRoleAssignment -ObjectId with a role name such as Reader and a scope (grant-managed-identity-resource-access-powershell.md lines 29-35). To authorise a managed identity against another application's API you use app roles: find the identity's object ID (Identity page for system-assigned, Overview page for user-assigned, or Get-AzResource), register or find the API's service principal (Enterprise apps > Object ID, noting display names are not unique), add an app role to the API app, then call New-MgServicePrincipalAppRoleAssignment with the managed identity as principal, the API service principal as resource and the app role ID (assign-app-role-managed-identity-powershell.md lines 27-56 and 58-93). Application roles are a form of role-based access control that let a service implement its own authorisation rules (assign-app-role-to-managed-identity-intro.md line 6). Token acquisition: a client requests an app-only access token based on the managed identity's service principal and uses it as a bearer token for service-to-service calls (how-to-use-vm-token.md line 31). Over HTTP the request goes to the Instance Metadata Service endpoint with api-version 2018-02-01 or greater, a resource parameter holding the target App ID URI (which also appears as the aud claim), and the required Metadata: true header, which mitigates server-side request forgery; client_id, object_id or msi_res_id are required when the VM has several user-assigned identities (how-to-use-vm-token.md lines 51-66). The Azure.Identity library is the recommended way, and the response has access_token, expires_in, expires_on, not_before, resource and token_type Bearer, with no refresh token (how-to-use-vm-token.md lines 84-92 and 96). The security boundary is the resource: all code on the VM can request tokens for any managed identity available on it (how-to-use-vm-token.md line 27). Caching: the managed identities back end keeps a token cache per resource URI for around 24 hours, so a change in a managed identity's group or role membership can take several hours to apply, because groups and roles are claims in the token; the recommended fix is a user-assigned identity with permissions applied directly instead of adding identities to a group (managed-identity-best-practice-recommendations.md lines 105-111).",
+    "whenToUse": [
+      "A VM, web app or Logic App must read a storage account or Key Vault without a stored key: role assignment on the target for its managed identity (grant-managed-identity-resource-access-azure-portal.md lines 10 and 19-29).",
+      "A service must call your own API with machine authorisation: app role on the API, assigned to the managed identity (assign-app-role-managed-identity-powershell.md lines 58-93).",
+      "A developer asks how the code gets the token: Azure.Identity, or the IMDS endpoint with Metadata true (how-to-use-vm-token.md lines 51-66 and 96).",
+      "Access changes seem to be ignored for hours: expect the token cache; plan permissions directly on a user-assigned identity (managed-identity-best-practice-recommendations.md lines 109-111)."
+    ],
+    "alternatives": [
+      {
+        "name": "Group-based access for managed identities",
+        "useWhen": "You accept the delay: groups and app roles reach the app as token claims, so changes apply only when the token refreshes, which for managed identities can take hours (managed-identity-best-practice-recommendations.md lines 105-109)."
+      },
+      {
+        "name": "User-assigned identity shared by several resources",
+        "useWhen": "Many resources need the same access or you need changes to apply quickly; grant roles directly to this identity (managed-identity-best-practice-recommendations.md line 111).",
+        "record": "knowledge/overview-entra-managed-identities-system-assigned-vs-user-assigned-and-sharing"
+      },
+      {
+        "name": "App registration with a secret or certificate",
+        "useWhen": "The workload is not on an Azure resource that supports managed identities, so there is no identity to enable.",
+        "record": "knowledge/overview-entra-app-credentials-certificates-secrets-and-federated-credentials"
+      }
+    ],
+    "steps": [
+      "Enable a managed identity on the Azure resource (for example a VM) (grant-managed-identity-resource-access-azure-portal.md line 14).",
+      "Azure resource target: Azure portal > the target resource > Access control (IAM) > Add > Add role assignment > pick the role and the managed identity > save (grant-managed-identity-resource-access-azure-portal.md lines 23-29).",
+      "Same in PowerShell: $spID = (Get-AzVM -ResourceGroupName myRG -Name myVM).identity.principalid, then New-AzRoleAssignment -ObjectId $spID -RoleDefinitionName 'Reader' -Scope <resource scope> (grant-managed-identity-resource-access-powershell.md lines 29-35).",
+      "API target with app roles: get the identity's object ID, the API service principal's object ID (Enterprise apps) and the app role ID; add the app role to the API app with a PATCH on the application if it does not exist; then run New-MgServicePrincipalAppRoleAssignment with ServicePrincipalId and ResourceId set to the API service principal, PrincipalId set to the managed identity, and AppRoleId (assign-app-role-managed-identity-powershell.md lines 27-93).",
+      "In code: use Azure.Identity, or call the IMDS endpoint with the resource App ID URI and Metadata: true, and pass client_id if several user-assigned identities exist (how-to-use-vm-token.md lines 51-66 and 96).",
+      "On errors: retry 404, 429 and 5xx with exponential backoff; 410 means IMDS is updating and returns within 70 seconds; do not retry 4xx design-time errors (how-to-use-vm-token.md lines 345-352 and 382)."
+    ],
+    "prerequisites": [
+      "A managed identity enabled on the Azure resource (grant-managed-identity-resource-access-azure-portal.md line 14).",
+      "Rights to assign Azure roles on the target for the RBAC route; for app role assignment the Graph PowerShell scopes shown on the page, for example AppRoleAssignment.ReadWrite.All and Application.Read.All (assign-app-role-managed-identity-powershell.md line 120). The exact least-privileged Entra role to run the assignment is Not yet known from these pages."
+    ],
+    "pitfalls": [
+      {
+        "text": "Changes to a managed identity's roles or groups can take hours because tokens are cached per resource for about 24 hours; do not troubleshoot a missing permission before waiting or before using a fresh token path (managed-identity-best-practice-recommendations.md line 109)."
+      },
+      {
+        "text": "Do not assume the VM boundary protects the identity: any code on the VM can obtain tokens for any managed identity on it (how-to-use-vm-token.md line 27)."
+      },
+      {
+        "text": "Role assignments are not deleted automatically when a managed identity is deleted; they show as Identity not found or ObjectType Unknown and count against the per-subscription limit, so clean them up (managed-identity-best-practice-recommendations.md lines 91-97).",
+        "record": "knowledge/overview-entra-managed-identities-system-assigned-vs-user-assigned-and-sharing"
+      },
+      {
+        "text": "Be careful granting someone a role that can run code on a resource with a managed identity (such as a Logic App): they can use the identity's access (managed-identity-best-practice-recommendations.md line 83)."
+      },
+      {
+        "text": "Display names of applications are not unique; confirm you picked the correct service principal when looking up the API's object ID (assign-app-role-managed-identity-powershell.md lines 55-56)."
+      },
+      {
+        "text": "Which identity IMDS uses when the request names none: the system-assigned identity if it is enabled; otherwise the single user-assigned identity if there is exactly one; if there are several user-assigned identities you must name one with client_id, object_id or msi_res_id (how-to-use-vm-token.md lines 64-66; managed-identities-faq.md lines 88-91)."
+      },
+      {
+        "text": "A VM that works today with one user-assigned identity and no identity named in the token request starts failing when another user-assigned identity is assigned to it, with the error Multiple user assigned identities exist, please specify the clientId / resourceId of the identity in the token request. Microsoft recommends always naming the identity, even if only one exists (managed-identities-faq.md lines 88-91)."
+      },
+      {
+        "text": "Throttling: requests to IMDS in general are limited to 5 per second and extra ones are rejected with HTTP 429; the Managed Identity category is limited to 20 requests per second and 5 concurrent requests. Retry 429 with exponential backoff (managed-identities-faq.md line 124; how-to-use-vm-token.md lines 349 and 384). Tokens are cached for about 24 hours per resource URI and a refresh cannot be forced (managed-identities-faq.md line 134)."
+      },
+      {
+        "text": "A missing Metadata header gives bad_request_102 and a missing or wrong resource gives invalid_resource, both 400 errors (how-to-use-vm-token.md lines 367-368)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-managed-identities-system-assigned-vs-user-assigned-and-sharing",
+    "knowledge/overview-entra-api-permissions-delegated-vs-application-consent-and-app-roles",
+    "knowledge/overview-entra-app-registrations-vs-enterprise-applications",
+    "knowledge/overview-entra-risky-workload-identities-detections-ca-policy-and-remediation",
+    "knowledge/overview-entra-roles-entra-vs-azure-vs-microsoft-365",
+    "knowledge/overview-entra-app-credentials-certificates-secrets-and-federated-credentials"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/managed-identities-azure-resources/grant-managed-identity-resource-access-azure-portal.md",
+      "lines": "10-29",
+      "url": "https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/grant-managed-identity-resource-access-azure-portal",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/managed-identities-azure-resources/grant-managed-identity-resource-access-powershell.md",
+      "lines": "10-35",
+      "url": "https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/grant-managed-identity-resource-access-powershell",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/managed-identities-azure-resources/assign-app-role-managed-identity-powershell.md",
+      "lines": "18-137",
+      "url": "https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/assign-app-role-managed-identity-powershell",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/managed-identities-azure-resources/includes/assign-app-role-to-managed-identity-intro.md",
+      "lines": "6-11",
+      "url": "https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/assign-app-role-managed-identity-powershell",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/managed-identities-azure-resources/how-to-use-vm-token.md",
+      "lines": "12-399",
+      "url": "https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/how-to-use-vm-token",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/managed-identities-azure-resources/managed-identities-faq.md",
+      "lines": "86-91",
+      "url": "https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/managed-identities-faq",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/managed-identities-azure-resources/managed-identities-faq.md",
+      "lines": "124-134",
+      "url": "https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/managed-identities-faq",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/managed-identities-azure-resources/managed-identity-best-practice-recommendations.md",
+      "lines": "83-111",
+      "url": "https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/managed-identity-best-practice-recommendations",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "SC-300 last checklist gaps thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

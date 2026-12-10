@@ -1,0 +1,121 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-create-app-registration-steps-defaults-and-graph-gotchas",
+  "kind": "overview",
+  "title": "Create an app registration: portal steps, defaults, Graph service principal gotcha and flow switches",
+  "services": [
+    "entra"
+  ],
+  "claim": "Registering an app in the Entra admin center needs at least the Application Developer role and takes a name, a supported account type (single tenant is the recommendation) and Register. The registration gets the Microsoft Graph User.Read permission by default, is hidden from users on My Apps until you set Visible to users on the enterprise app, and the application object cannot be moved to another tenant after creation. The portal creates the application object and the service principal together; creating the registration through the Microsoft Graph API creates only the application object, so the service principal is a separate step. Two switches in the registration matter for flows: Allow public client flows (Authentication > Advanced settings) must be Yes for resource owner password credential (ROPC), and the implicit flow only works if ID tokens or access tokens are ticked under Implicit grant and hybrid flows, otherwise the request fails with unsupported_response (response_type not allowed for this client, expected code).",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0), not tested in a tenant. Page dates in the copy: quickstart 05/14/2026, app objects and service principals 10/01/2024, integration testing 06/11/2025, implicit grant flow 01/04/2025. The live pages were not read (liveCheck not done). The quickstart says the user.read grant step is for external tenants only; whether workforce tenants also need admin consent for User.Read is Not yet known from this page.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "frozen entra-docs copy (pin entra-docs-670712f0), copy read 2026-12-09",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-10 on the owner's PC (sentence comparison of quickstart-register-app and the implicit grant flow page, not a full read): live ms.date 2026-05-14 and 2025-01-04, both the same as the frozen copy. The differences read are wording or inline icon text: the switch tenant step, the single tenant only recommendation, the supported account types table, and the Grant admin consent for tenant name and Granted for tenant name steps (the placeholder is shown on the live page). The implicit grant error text (unsupported_response and the not allowed for this client message) matches. Other cited pages were not compared and the live text was not read in plain text."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read."
+    ],
+    "whatItIs": "App registration creates the application object in your home tenant and, in the portal, a service principal alongside it; registering through the Graph API creates the service principal as a separate step (app-objects-and-service-principals.md line 23). The trust it sets up is one way: the app trusts the Microsoft identity platform, not the other way round (quickstart-register-app.md line 25). The Application (client) ID on the Overview page uniquely identifies the app and is used when validating tokens (quickstart-register-app.md line 44).",
+    "whenToUse": [
+      "You need a new app, API or automation identity in the tenant: register it under Entra ID > App registrations > New registration (quickstart-register-app.md lines 27-42).",
+      "You create apps by script or Graph and wonder why the app does not show as an enterprise app: create the service principal explicitly (app-objects-and-service-principals.md line 23).",
+      "You test ROPC from a script: enable public client flows first (test-automate-integration-testing.md line 63)."
+    ],
+    "alternatives": [
+      {
+        "name": "Managed identity",
+        "useWhen": "The code runs on an Azure resource and you do not want to manage credentials; a managed identity has only a service principal and no application object.",
+        "record": "knowledge/overview-entra-managed-identity-create-assign-roles-naming-quota-and-moves"
+      }
+    ],
+    "steps": [
+      "Sign in to the Entra admin center as at least Application Developer and switch to the right tenant (quickstart-register-app.md lines 29-30).",
+      "Browse to Entra ID > App registrations > New registration, enter a meaningful name (duplicates are allowed, the name can change later) (quickstart-register-app.md lines 31-32).",
+      "Pick Supported account types: single tenant only (recommended for most apps), multiple Entra tenants, any Entra tenant plus personal Microsoft accounts, or personal accounts only (quickstart-register-app.md lines 33-40).",
+      "Select Register and record the Application (client) ID (quickstart-register-app.md lines 42-44).",
+      "Add redirect URIs, credentials and API permissions afterwards, and, if users should see the app on My Apps, set Visible to users to Yes on the enterprise app (quickstart-register-app.md lines 46-47 and 59-61)."
+    ],
+    "prerequisites": [
+      "An Azure account with an active subscription and at least the Application Developer role (quickstart-register-app.md lines 19-20).",
+      "A workforce or external tenant (quickstart-register-app.md line 21)."
+    ],
+    "pitfalls": [
+      {
+        "text": "New registrations are hidden from users on My Apps by default. To show one, open Entra ID > Enterprise apps, select the app and set Visible to users to Yes (quickstart-register-app.md line 47).",
+        "record": "knowledge/overview-entra-my-apps-portal-collections-visibility-and-hiding-an-app"
+      },
+      {
+        "text": "The application object cannot be moved between tenants after it is created (quickstart-register-app.md line 25)."
+      },
+      {
+        "text": "A new registration is assigned the Microsoft Graph User.Read permission by default. In external tenants customer users cannot consent themselves, so an admin must Grant admin consent on API permissions (quickstart-register-app.md lines 51-55)."
+      },
+      {
+        "text": "Creating the app with the Graph API does not create the service principal. [Inference] Without it there is no enterprise app in the tenant to assign users to or consent on; the page says only that the service principal must be created separately (app-objects-and-service-principals.md line 23)."
+      },
+      {
+        "text": "ROPC is a public client flow: in the app registration go to Authentication > Advanced settings > Allow public client flows and set it to Yes (test-automate-integration-testing.md line 63)."
+      },
+      {
+        "text": "Implicit flow: to get an ID token or access token directly, tick ID tokens and/or access tokens under Implicit grant and hybrid flows. If not enabled the request fails with unsupported_response and the message that the response_type value is not allowed for this client and the expected value is code. The page recommends the authorization code flow instead because of third party cookie removal and RFC 9700 (v2-oauth2-implicit-grant-flow.md lines 30-43).",
+        "record": "knowledge/entra-apps-oidc-custom-app-avoid-implicit-grant-use-pkce"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-app-registrations-vs-enterprise-applications",
+    "knowledge/overview-entra-app-reg-redirect-uris-account-types-publisher-verification",
+    "knowledge/overview-entra-app-credentials-certificates-secrets-and-federated-credentials",
+    "knowledge/overview-entra-my-apps-portal-collections-visibility-and-hiding-an-app",
+    "knowledge/entra-apps-oidc-custom-app-avoid-implicit-grant-use-pkce",
+    "knowledge/overview-entra-managed-identity-create-assign-roles-naming-quota-and-moves"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity-platform/quickstart-register-app.md",
+      "lines": "19-61",
+      "url": "https://learn.microsoft.com/entra/identity-platform/quickstart-register-app",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity-platform/app-objects-and-service-principals.md",
+      "lines": "23-23",
+      "url": "https://learn.microsoft.com/entra/identity-platform/app-objects-and-service-principals",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity-platform/test-automate-integration-testing.md",
+      "lines": "60-63",
+      "url": "https://learn.microsoft.com/entra/identity-platform/test-automate-integration-testing",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity-platform/v2-oauth2-implicit-grant-flow.md",
+      "lines": "30-43",
+      "url": "https://learn.microsoft.com/entra/identity-platform/v2-oauth2-implicit-grant-flow",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "SC-300 depth pass thread, part 2 (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

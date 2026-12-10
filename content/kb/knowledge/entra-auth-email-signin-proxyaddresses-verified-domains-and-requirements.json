@@ -1,0 +1,71 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "entra-auth-email-signin-proxyaddresses-verified-domains-and-requirements",
+  "kind": "behaviour",
+  "title": "Email sign-in uses ProxyAddresses from verified domains, needs managed authentication and has two enablement options",
+  "services": [
+    "entra"
+  ],
+  "claim": "The feature lets cloud-authenticated Entra users sign in with an email held in ProxyAddresses as well as with the UPN. The page says it is available in Entra ID Free and higher and supports managed authentication with password hash sync or pass-through authentication. ProxyAddresses are synchronized by Entra Connect, and only emails in verified domains of the tenant are synchronized. When a user signs in with a non-UPN email, the unique_name and preferred_username claims (if present) in the ID token return that email, and return the UPN instead if the email in use becomes stale. There are two ways to configure it: a Home Realm Discovery policy for the whole tenant (page says at least the Application Administrator role) or a staged rollout policy for chosen groups (when you first add a security group to staged rollout, it is limited to 200 users, and more can be added to the group afterwards). The page describes the feature as being in preview and lists limits: users may still see their UPN, they cannot change their password while signed in with a non-UPN email, and sign-in with a non-UPN email is not supported on hybrid joined, Entra joined or Entra registered devices, for mobile SSO and App Protection Policies, or for legacy authentication such as POP3 and SMTP. For B2B guests, when the feature is enabled in the home tenant, guests can sign in with a non-UPN email on the resource tenant endpoint and no action is needed in the resource tenant. If the resource tenant endpoint does not have the feature enabled, sign-in works but single sign-on is interrupted.",
+  "caveat": "Stated by the docs, not tested in a tenant. Docs disagree on the role: line 38 says at least Application Administrator is required for the HRD policy option, while the portal steps at line 138 say sign in as at least Hybrid Identity Administrator; the page does not say whether both roles work for both routes. Not yet known what happens to a user whose email domain is later unverified. More limits from the same list: a cloud-only user's UPN can equal another user's proxy address synced from on-premises, and with the feature enabled the cloud-only user will not be able to sign in with their UPN, a lockout risk (source line 72); Entra ID Protection does not match non-UPN emails with Leaked Credentials risk detection, because that detection uses the UPN (source line 51); and the staged rollout option has its own limits: it does not work as expected for users in other staged rollout policies, a maximum of 10 groups per feature, no nested groups, no dynamic membership groups, and contact objects inside a group block it from being added (source lines 65-70). Some third-party applications may not work as expected if they assume the unique_name or preferred_username claims are immutable or always match a user attribute such as the UPN (source line 61). Changes to the feature in the HRD policy are not explicitly shown in the audit logs (source line 63). After the policy is applied it can take up to one hour to propagate before users can sign in with their alternate login ID (source line 149).",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/howto-authentication-use-email-signin.md",
+      "lines": "32-39",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-authentication-use-email-signin",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/howto-authentication-use-email-signin.md",
+      "lines": "91",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-authentication-use-email-signin",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/howto-authentication-use-email-signin.md",
+      "lines": "110-113",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-authentication-use-email-signin",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/howto-authentication-use-email-signin.md",
+      "lines": "121-124",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-authentication-use-email-signin",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/howto-authentication-use-email-signin.md",
+      "lines": "138-149",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-authentication-use-email-signin",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/howto-authentication-use-email-signin.md",
+      "lines": "41-72",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-authentication-use-email-signin",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 30,
+  "related": [],
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "offline drafting thread, session cse_01SuueLLdHTiw9KLhrCLDprN"
+    }
+  ],
+  "created": "2026-12-06",
+  "updated": "2026-12-08"
+}

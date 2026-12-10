@@ -1,0 +1,142 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-api-permissions-delegated-vs-application-consent-and-app-roles",
+  "kind": "overview",
+  "title": "API permissions: delegated vs application permissions, user and admin consent, and creating app roles",
+  "services": [
+    "entra"
+  ],
+  "claim": "An app asks for access in one of two ways. Delegated access acts on behalf of a signed-in user with delegated permissions (also called scopes); the app can never do more than the user can. App-only access has no user and uses application permissions, which are app roles granted to the app; the app can reach all data that permission covers. Users can consent to delegated permissions for their own data, admins can consent for everyone, and only an admin can consent to application permissions and to high-privilege delegated permissions. By default all users can consent to permissions that do not need admin consent. Tenant-wide admin consent needs Privileged Role Administrator for any permission, or Cloud Application Administrator or Application Administrator for everything except Microsoft Graph application permissions. You create app roles on the app registration (Entra ID > App registrations > App roles > Create app role), limited to 700 permission definitions per application shared with delegated scopes. The Allowed member types setting on an app role decides who can be given the role. Choose Applications (the page says users, applications or both) when a daemon app or back-end service must call your API as itself with no user: the role then shows up as an application permission under API permissions > Add a permission > My APIs > Application permissions, and an admin must grant consent. Choose Users/Groups when the role is for people, assigned in Enterprise apps > Users and groups. Choose both only if the same role must work for both; that exact wording of the third portal option is Not yet known.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0), not tested in a tenant. Page dates: permissions-consent-overview 03/18/2025, howto-add-app-roles-in-apps 09/25/2026, grant-admin-consent 03/25/2025, configure-user-consent 06/15/2025. Live page not read (liveCheck not done). The user consent settings page was read only in part (the built-in consent policy table); the admin consent workflow is covered by another record. Not yet known: the exact portal label for the three user consent choices (the page lists them by policy id).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "frozen entra-docs copy (pin entra-docs-670712f0), copy read 2026-12-09",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. The live Learn pages were not read; everything here comes from the frozen copy."
+      }
+    },
+    "docsDisagree": [
+      "Who can set user consent: the prerequisites list a Privileged Role Administrator role and say Global Administrator is only needed when using the Microsoft Entra admin center (configure-user-consent.md lines 30-31), and the portal steps tell you to sign in as a Global Administrator (configure-user-consent.md line 43). [Inference] Both are the same statement: Privileged Role Administrator works for PowerShell and Graph, the portal needs Global Administrator.",
+      "Who can grant tenant-wide admin consent: Privileged Role Administrator can consent to any permission for any API, while Cloud Application Administrator, AI Administrator and Application Administrator cannot consent to Microsoft Graph application permissions (grant-admin-consent.md lines 33-34), yet the portal steps for an app in Enterprise applications say sign in as at least Cloud Application Administrator (grant-admin-consent.md line 46). [Inference] The Cloud Application Administrator is enough for most permissions in the portal, not for Graph app roles."
+    ],
+    "whatItIs": "In the Microsoft identity platform an app needs the resource owner's authorization to reach protected data. With delegated access, the app acts on behalf of a signed-in user and needs delegated permissions (scopes); both the client and the user must be authorized (permissions-consent-overview.md lines 27-33). With app-only access the app acts as itself with no user, using app roles also called application permissions; this suits automation, backup and daemons (permissions-consent-overview.md lines 35-39). A delegated permission such as Files.Read.All lets the app read only the files that the signed-in user can access, while the same application permission lets it read any file in the tenant (permissions-consent-overview.md lines 43-49). Consent is the process where users or admins authorize an app; user consent happens when a user signs in and no prior consent exists, and some apps need an administrator, such as application permissions and many high-privilege delegated permissions (permissions-consent-overview.md lines 64-78). Permission requests with custom application scopes are not considered high-privilege and do not need admin consent (permissions-consent-overview.md line 84). By default all users may consent to permissions that do not require admin consent, and Microsoft recommends allowing user consent only for apps from verified publishers (configure-user-consent.md lines 18-20). The built-in consent policies are microsoft-user-default-low (apps from verified publishers and apps registered in your own tenant, and only permissions that the admin has classified as low impact, so you must classify permissions first) and microsoft-user-default-legacy (any permission that does not need admin consent, for any app) (configure-user-consent.md lines 105-108). App roles are declared on the app registration for a service, app or API; Microsoft Entra ID emits a roles claim for each role granted to the user or service principal (howto-add-app-roles-in-apps.md line 24).",
+    "whenToUse": [
+      "Your web app calls an API for a signed-in user: delegated permissions, and let the user or an admin consent (permissions-consent-overview.md lines 27-33).",
+      "A background service or daemon calls an API with no user: application permissions, granted by an admin (permissions-consent-overview.md lines 35-49).",
+      "You want to control who can sign in to your app or what a user may do in it: define app roles and assign users, groups or apps to them (howto-add-app-roles-in-apps.md lines 16 and 152).",
+      "You want to restrict risky user consent in the tenant: set user consent to verified publishers with low-impact permissions, or turn it off (configure-user-consent.md lines 16-20)."
+    ],
+    "alternatives": [
+      {
+        "name": "Allowed member types: Users/Groups",
+        "useWhen": "The role is for people, such as a Survey Writer that users or groups get through Enterprise apps > Users and groups. The role appears in the ID token for an app that signs users in (howto-add-app-roles-in-apps.md lines 51 and 136-165)."
+      },
+      {
+        "name": "Allowed member types: Applications",
+        "useWhen": "A daemon app or back-end service calls your API as itself, without a user. The role then appears as an application permission in the client's API permissions and needs admin consent, and the roles claim is in the access token the client app gets. When assigned to an application the role creates an application permission (howto-add-app-roles-in-apps.md lines 51, 106-108 and 125-136)."
+      },
+      {
+        "name": "Allowed member types: both",
+        "useWhen": "The same role must be available for users and groups and for applications; the page says a role can be assigned to users, applications, or both (howto-add-app-roles-in-apps.md line 51). [Inference] Use separate roles when users and apps need different rights, so a role built for apps is not handed to users by mistake."
+      },
+      {
+        "name": "Groups and group claims instead of app roles",
+        "useWhen": "You want tenant-wide groups in tokens. Groups are tenant specific and stay when an app is removed, while app roles move with the application and are removed when the app registration is deleted (howto-add-app-roles-in-apps.md lines 146-154)."
+      },
+      {
+        "name": "Admin consent workflow",
+        "useWhen": "Users need an app that requires admin approval; see the admin consent workflow record."
+      }
+    ],
+    "steps": [
+      "Create an app role: sign in as at least Cloud Application Administrator, go to Entra ID > App registrations, select the app, under Manage select App roles > Create app role, then fill in display name, allowed member types (users/groups, applications or both), value (no spaces), description and enabled, and select Apply (howto-add-app-roles-in-apps.md lines 37-56).",
+      "Make yourself an owner of both the API app and the client app, otherwise the API is not listed when requesting API permissions (howto-add-app-roles-in-apps.md lines 95-102).",
+      "Give a client app an application permission: open the client app registration, API permissions > Add a permission > My APIs, pick the API app, choose the roles under Permission and select Add permissions (howto-add-app-roles-in-apps.md lines 112-119).",
+      "Grant admin consent: in API permissions select Grant admin consent for the tenant and confirm; the Status column should show Granted (howto-add-app-roles-in-apps.md lines 125-130). Because these are application permissions an admin must consent (howto-add-app-roles-in-apps.md line 125).",
+      "To assign users or groups to app roles, go to Entra ID > Enterprise apps, select the app and assign them (howto-add-app-roles-in-apps.md lines 161-166).",
+      "To change tenant user consent: Identity > Applications > Enterprise apps > Consent and permissions > User consent settings, choose a setting and Save (configure-user-consent.md lines 43-49)."
+    ],
+    "prerequisites": [
+      "For app roles: at least Cloud Application Administrator (howto-add-app-roles-in-apps.md line 37).",
+      "For tenant-wide admin consent: Privileged Role Administrator for any permission for any API; Cloud Application Administrator, AI Administrator or Application Administrator for any API except Microsoft Graph application permissions (grant-admin-consent.md lines 31-34).",
+      "For user consent settings: Privileged Role Administrator (PowerShell or Graph) or Global Administrator (portal) (configure-user-consent.md lines 30-31 and 43)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Application permissions give broad access: Files.Read.All as an application permission reads any file in the tenant, as a delegated permission only the user's files (permissions-consent-overview.md lines 43-49)."
+      },
+      {
+        "text": "Granting tenant-wide admin consent may revoke permissions already granted tenant-wide for that app. It also lets all users access the app unless you require user assignment (grant-admin-consent.md lines 20-23)."
+      },
+      {
+        "text": "Apps that require users to be assigned must have their permissions consented by an administrator even if user consent policies would allow users to consent (configure-user-consent.md line 23)."
+      },
+      {
+        "text": "Delegated permissions can use static or dynamic consent; application permissions only support static consent from the app registration (permissions-consent-overview.md line 58)."
+      },
+      {
+        "text": "App roles and exposed delegated scopes share a default limit of 700 permission definitions per application or service principal; disabled definitions still count, and the 1,200 entry manifest limit does not raise it (howto-add-app-roles-in-apps.md lines 30 and 64-73)."
+      },
+      {
+        "text": "Disabling an app role does not remove existing assignments; the role keeps appearing in tokens until you remove it from the user, group or app. To delete a role, disable it and apply the change first (howto-add-app-roles-in-apps.md lines 54 and 60)."
+      },
+      {
+        "text": "If you add a service principal to a group and assign an app role to that group, Entra ID does not add the roles claim to its tokens (howto-add-app-roles-in-apps.md line 26)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-admin-consent-workflow-what-it-does-and-where-to-enable",
+    "knowledge/overview-entra-app-registrations-vs-enterprise-applications",
+    "knowledge/overview-entra-assign-users-and-groups-to-an-enterprise-app",
+    "knowledge/overview-defender-cloud-apps-oauth-app-policies-and-app-permissions",
+    "knowledge/overview-entra-app-credentials-certificates-secrets-and-federated-credentials",
+    "knowledge/overview-entra-oidc-scopes-default-scope-and-removing-api-permissions",
+    "knowledge/overview-entra-create-app-roles-disable-delete-700-limit-and-roles-claim"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity-platform/permissions-consent-overview.md",
+      "lines": "21-88",
+      "url": "https://learn.microsoft.com/entra/identity-platform/permissions-consent-overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity-platform/howto-add-app-roles-in-apps.md",
+      "lines": "14-166",
+      "url": "https://learn.microsoft.com/entra/identity-platform/howto-add-app-roles-in-apps",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/enterprise-apps/configure-user-consent.md",
+      "lines": "14-108",
+      "url": "https://learn.microsoft.com/entra/identity/enterprise-apps/configure-user-consent",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/enterprise-apps/grant-admin-consent.md",
+      "lines": "14-46",
+      "url": "https://learn.microsoft.com/entra/identity/enterprise-apps/grant-admin-consent",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "SC-300 checklist batch 1 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

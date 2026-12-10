@@ -1,0 +1,167 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-access-token-lifetime-60-to-90-minutes-not-one-hour",
+  "kind": "overview",
+  "title": "Access token lifetime in Entra ID: the token pages say a random 60 to 90 minutes, other pages say 1 hour",
+  "services": [
+    "entra"
+  ],
+  "claim": "The default lifetime of an Entra access token is not a fixed 1 hour. When a token is issued, it gets a random lifetime between 60 and 90 minutes (75 minutes on average). The spread is deliberate: it avoids hourly spikes in traffic to Entra. The exact default also depends on the client, the resource and whether Conditional Access is on. A tenant without Conditional Access has a default of two hours for clients such as Teams and Microsoft 365. When both client and resource support continuous access evaluation (CAE), the lifetime can be extended to long-lived tokens (the pages say 24 to 28 hours, 20 to 28 hours, and up to 28 hours), which are revoked in near real time after critical events. SAML tokens default to 1 hour. Refresh and session token lifetimes are no longer configurable, and there is no portal screen for access token lifetime policies, only Microsoft Graph. Several other Microsoft pages, including 2026 ones, say access tokens last 1 hour by default; the two pages that describe the lifetime itself say 60 to 90 minutes. The pages do not say which is current, so 60 to 90 minutes is planning advice here, not a settled fact (see docsDisagree for the page dates).",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-09; page dates: configurable-token-lifetimes.md 04/08/2026, access-tokens.md 05/14/2025, concept-continuous-access-evaluation.md 04/08/2026, users-revoke-access.md 06/19/2026, managed-identity-best-practice-recommendations.md 03/14/2025). The Microsoft pages disagree with each other and the dates do not settle it (see docsDisagree). Not tested in a tenant. Live check done 2026-12-09 for the two token pages and a third page (see liveCheck and docsDisagree): the live pages still say 60 to 90 minutes. The CAE, revoke access and managed identity pages were not read live. Not yet known: the exact lifetime for a given client and resource pair, which the pages say varies.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 from the PC capture (plain-live-text-exam-gaps-part2-2026-12-09.md): access-tokens live ms.date 2025-05-14 (same as frozen) and configurable-token-lifetimes live ms.date 2026-04-24 (frozen 04/08/2026), both still say a random 60 to 90 minutes, 75 on average, and, for long-lived CAE tokens, 24 to 28 hours on the configurable lifetimes page but 20 to 28 hours on the access-tokens page (line 4633 of the capture), so those two live pages still differ on that range. Not read live: the CAE, revoke access and managed identity pages that say 1 hour."
+      }
+    },
+    "docsDisagree": [
+      "Default lifetime: two token pages say a random 60 to 90 minutes (configurable-token-lifetimes.md line 41; access-tokens.md line 54). The CAE page says that without CAE-capable clients the default access token lifetime remains 1 hour (concept-continuous-access-evaluation.md line 106) and a scenario table says default access token lifetime, 1 hour (line 199). The revoke access page says that by default access tokens last 1 hour and mentions a typical one-hour lifespan (users-revoke-access.md lines 47 and 50). The managed identity best practice page says 1 hour by default (managed-identity-best-practice-recommendations.md line 109). Page dates in the frozen copy: configurable-token-lifetimes.md 04/08/2026 (60 to 90 minutes), access-tokens.md 05/14/2025 (60 to 90 minutes), concept-continuous-access-evaluation.md 04/08/2026 (1 hour), users-revoke-access.md 06/19/2026 (1 hour), managed-identity-best-practice-recommendations.md 03/14/2025 (1 hour). The newer pages are on both sides, so the dates do not show which wording is current. The pages do not say which is right. [Advice, not in source] Plan with 60 to 90 minutes (75 on average) and allow for the longer cases: two hours for Teams and Microsoft 365 clients in a tenant without Conditional Access (access-tokens.md line 56), and long-lived CAE tokens.",
+      "Live evidence added 2026-12-09: the live token pages (lines 4630 and 4781 of the capture, ms.date 2025-05-14 and 2026-04-24) still say 60 to 90 minutes, and a newer live page, Known limitations for Global Secure Access (ms.date 2026-11-30, line 6206 of the capture), says a Universal CAE access token lasts 60 to 90 minutes. That adds a third page on the 60 to 90 minute side, dated after all the frozen 1 hour pages. [Inference] It leans toward 60 to 90 minutes being the current rule, but the pages that say 1 hour were not re-read live, so the disagreement is not closed.",
+      "Long-lived CAE tokens: the CAE page says up to 28 hours (concept-continuous-access-evaluation.md line 104), the configurable lifetime page says may be extended to 24 to 28 hours (configurable-token-lifetimes.md line 43), and the access tokens page says 20 to 28 hours (access-tokens.md line 60). The pages do not reconcile these numbers. Not yet known which is current."
+    ],
+    "whatItIs": "An access token is what a client presents to a protected resource. It is valid for one combination of user, client and resource (configurable-token-lifetimes.md line 39). Its default lifetime is variable: when issued, it is given a random value from 60 to 90 minutes, 75 on average, and the variation spreads token demand over time so there are no hourly traffic spikes (access-tokens.md line 54; configurable-token-lifetimes.md line 41). The default also varies with the client application, the resource and whether Conditional Access is enabled in the tenant (configurable-token-lifetimes.md line 41).",
+    "whenToUse": [
+      "Use this record when you must say how long a revoked or disabled user can still reach a resource: up to the rest of the access token life, so about 60 to 90 minutes in the default case according to the token pages (the revoke page says 1 hour), two hours for Teams and Microsoft 365 clients in a tenant without Conditional Access (access-tokens.md line 56), and longer for long-lived CAE tokens. CAE-capable clients and resources can drop access much faster after critical events (concept-continuous-access-evaluation.md lines 102-104). [Inference] Longer CAE tokens do not mean slower revocation; the page says critical events and policy evaluation drive revocation, not a timer.",
+      "Use it when explaining why sign-in frequency prompts do not come at an exact interval. With a one hour sign-in frequency and a 60 to 90 minute token variation, the page's example says the real interval is anywhere from 1 hour to 2.5 hours (access-tokens.md lines 62-64).",
+      "Not for: controlling how often users sign in. Refresh and session token lifetimes can no longer be set with token lifetime policies. The page says to use Conditional Access sign-in frequency instead (configurable-token-lifetimes.md line 31)."
+    ],
+    "alternatives": [
+      {
+        "name": "Conditional Access sign-in frequency",
+        "useWhen": "You want to control how often users must sign in. The token lifetime page sends you there for refresh and session behaviour (configurable-token-lifetimes.md line 31). It cannot override the default access token lifetime variation (access-tokens.md line 62)."
+      },
+      {
+        "name": "Configurable token lifetime policy (Graph only)",
+        "useWhen": "You need to set a fixed access token, SAML token or ID token lifetime for an app. There is no admin center screen for it, only Microsoft Graph and the Graph PowerShell SDK (configurable-token-lifetimes.md line 27). It is not honoured by CAE-aware sessions (concept-continuous-access-evaluation.md line 102)."
+      },
+      {
+        "name": "Continuous access evaluation",
+        "useWhen": "You want near real time revocation rather than shorter tokens. Microsoft says it tried reduced token lifetimes and found they harm user experience and reliability without removing the risk (concept-continuous-access-evaluation.md line 21)."
+      }
+    ],
+    "steps": [
+      "Treat the default access token as 60 to 90 minutes, 75 on average, when planning revocation and sign-in prompts (configurable-token-lifetimes.md line 41).",
+      "If a tenant has no Conditional Access, expect two hours for clients such as Teams and Microsoft 365 (access-tokens.md line 56).",
+      "Check whether the client and the resource both support CAE. If so, the token may be long-lived and critical events revoke it (configurable-token-lifetimes.md line 43; concept-continuous-access-evaluation.md lines 102-104).",
+      "If you need to change the lifetime for an app, use a token lifetime policy through Microsoft Graph, and read the limits first (configurable-token-lifetimes.md lines 25-31).",
+      "For how often users type credentials, use Conditional Access sign-in frequency, not a token policy (configurable-token-lifetimes.md line 31)."
+    ],
+    "prerequisites": [
+      "For a policy: Microsoft Graph API or Graph PowerShell SDK, because there is no portal UI (configurable-token-lifetimes.md line 27).",
+      "For long-lived tokens: a client and a resource that both support CAE (configurable-token-lifetimes.md line 43)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Do not state the default as exactly 1 hour. Several Microsoft pages say 1 hour (users-revoke-access.md line 47; concept-continuous-access-evaluation.md line 106), but the token pages say a random 60 to 90 minutes (configurable-token-lifetimes.md line 41; access-tokens.md line 54). 1 hour is the SAML token default (configurable-token-lifetimes.md line 47) and the reduced lifetime for Office web apps when a Conditional Access policy is set (concept-continuous-access-evaluation.md line 80)."
+      },
+      {
+        "text": "Token lifetime policies have limits. They apply only to mobile and desktop clients for SharePoint Online and OneDrive, not browser sessions. They are not supported for apps built for personal Microsoft accounts, nor for managed identity service principals (configurable-token-lifetimes.md lines 28-30)."
+      },
+      {
+        "text": "CAE-aware sessions ignore the configurable token lifetime policy. Setting a short access token lifetime therefore does not shorten tokens for CAE-capable client and resource pairs (concept-continuous-access-evaluation.md line 102)."
+      },
+      {
+        "text": "Sign-in frequency does not make the access token life exact. The time between prompts can range from the sign-in frequency interval to that interval plus 60 to 90 minutes of token life (access-tokens.md line 62)."
+      },
+      {
+        "text": "Managed identity tokens behave differently. They are cached for around 24 hours per resource URI, so permission changes can take hours (managed-identity-best-practice-recommendations.md line 109). See overview-entra-managed-identities-system-assigned-vs-user-assigned-and-sharing."
+      },
+      {
+        "text": "Policy values from the live page (2026-12-09 capture, lines 4794 to 4816): the AccessTokenLifetime property also controls ID tokens and SAML2 tokens despite its name. The minimum is 10 minutes (00:10:00) and the maximum is one day (23:59:59). ID and SAML2 tokens default to one hour, while access tokens vary by client. An organization-level policy beats an application-level policy, so if an app policy seems ignored, look for an organization policy (lines 4808 to 4811). Refresh and session token policy properties were retired on 30 January 2021 and are ignored. The fixed defaults are 90 days maximum inactive time for refresh tokens, and until revoked for the single factor and multifactor maximum ages (lines 4815 to 4837). The page also says policies can only be managed with Microsoft Graph or the Graph PowerShell SDK, with no admin center screen (line 4772)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-offboard-a-leaver-disable-revoke-devices-and-restore-window",
+    "knowledge/overview-entra-session-controls-sign-in-frequency-and-persistent-browser",
+    "knowledge/overview-entra-managed-identities-system-assigned-vs-user-assigned-and-sharing"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity-platform/configurable-token-lifetimes.md",
+      "lines": "25-47",
+      "url": "https://learn.microsoft.com/entra/identity-platform/configurable-token-lifetimes",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity-platform/access-tokens.md",
+      "lines": "54-64",
+      "url": "https://learn.microsoft.com/entra/identity-platform/access-tokens",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/concept-continuous-access-evaluation.md",
+      "lines": "21-21",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-continuous-access-evaluation",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/concept-continuous-access-evaluation.md",
+      "lines": "80-106",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-continuous-access-evaluation",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/concept-continuous-access-evaluation.md",
+      "lines": "199-199",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-continuous-access-evaluation",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/users/users-revoke-access.md",
+      "lines": "47-50",
+      "url": "https://learn.microsoft.com/entra/identity/users/users-revoke-access",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/managed-identities-azure-resources/managed-identity-best-practice-recommendations.md",
+      "lines": "109-109",
+      "url": "https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/managed-identity-best-practice-recommendations",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-exam-gaps-part2-2026-12-09",
+      "path": "plain-live-text-exam-gaps-part2-2026-12-09.md",
+      "lines": "4609-4750",
+      "url": "https://learn.microsoft.com/en-us/entra/identity-platform/access-tokens",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-exam-gaps-part2-2026-12-09",
+      "path": "plain-live-text-exam-gaps-part2-2026-12-09.md",
+      "lines": "4763-4869",
+      "url": "https://learn.microsoft.com/en-us/entra/identity-platform/configurable-token-lifetimes",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-exam-gaps-part2-2026-12-09",
+      "path": "plain-live-text-exam-gaps-part2-2026-12-09.md",
+      "lines": "6205-6208",
+      "url": "https://learn.microsoft.com/en-us/entra/global-secure-access/reference-current-known-limitations",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Close SC-300 test gaps)"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

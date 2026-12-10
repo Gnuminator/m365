@@ -1,0 +1,122 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-global-secure-access-known-limitations-and-licences",
+  "kind": "overview",
+  "title": "Global Secure Access: known limitations, which licence gives which profile, and Universal CAE",
+  "services": [
+    "entra"
+  ],
+  "claim": "Global Secure Access is the unifying name for Microsoft Entra Internet Access and Microsoft Entra Private Access (line 6033). Licences: Internet Access and Private Access are each included in the Microsoft Entra Suite and also sold standalone (lines 6298 and 6299), Internet Access for Microsoft services (the Microsoft traffic profile) is included in Microsoft Entra ID P1 or P2 (line 6300), and the page also says users need an Entra ID P1 or P2 licence to use Private Access and Internet Access (line 6301). Remote network (branch) connectivity needs a combined total of at least 50 licences from Entra ID P1 and Internet Access (line 6427; the page marks the Internet Access traffic part of that licensing as coming soon). The limits that are most likely to matter: the client does not support secure DNS (DoH, DoT, DNSSEC), so it must be turned off for the client to acquire traffic (line 6043); DNS over TCP port 53 is not supported (line 6045); the Windows client does not support Group Policy NRPT rules (line 6052); IPv6 is not tunnelled, only IPv4 (line 6226); UDP is not supported for Internet Access (line 6227); end-to-end QUIC forwarding is not supported in Internet Access (line 6146); Private Access traffic can only be acquired with the client, not from remote networks (lines 6211 and 6218); Conditional Access cannot be applied to Private Access traffic directly, so you apply it at application level for Quick Access and Global Secure Access apps (line 6192); and a remote network allows at most 200 per tenant with 25 device links each (line 6186). Only the Windows client from version 1.8.239.0 supports Universal CAE, with tokens that last 60 to 90 minutes (lines 6205 and 6206).",
+  "caveat": "Live-only source: the captured pages are under entra/global-secure-access/ and are not in the frozen entra-docs copy used for the earlier Global Secure Access record (that record said the limitations page and licence table beyond a few lines were Not yet known). Based on live Learn pages 'Known limitations for Global Secure Access' (ms.date 2026-11-30) and 'What is Global Secure Access?' (2026-04-15), read 2026-12-09 on the owner's PC and kept verbatim in plain-live-text-exam-gaps-part2-2026-12-09.md (line numbers in this record). Many features on the pages are labelled preview. The licence table shows ticks as symbols, so the rows are read from the order of the cells and it is possible a column is misread (Assumption; check live). Not tested in a tenant. The first guessed paths without the entra/ prefix returned 404, so only the entra/ pages are used.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "Live Learn pages https://learn.microsoft.com/en-us/entra/global-secure-access/reference-current-known-limitations (ms.date 2026-11-30) and .../overview-what-is-global-secure-access (2026-04-15), read 2026-12-09. Live-only for these pages.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "The cited text is the live pages themselves, read 2026-12-09 on the owner's PC. Pages the live text links to were not read."
+      }
+    },
+    "docsDisagree": [
+      "Licence wording: line 6298 and 6299 say Internet Access and Private Access are included in the Entra Suite and standalone, line 6300 says the Microsoft services profile is included in Entra ID P1 or P2, and line 6301 says to use Private Access and Internet Access users need Entra ID P1 or P2. The last line can be read as a prerequisite on top of the Internet Access or Private Access licence, but the page does not say it that way. [Inference] The feature table (lines 6303 to 6425) shows the add-on licence columns, so the add-on licence is what turns on the profile, and the P1 or P2 line is a base requirement. Check live before answering a licence question with certainty.",
+      "Earlier frozen record said the Windows client needs Windows 10 LTSC 2021 or newer. This limitations page speaks of other client limits (virtualisation, multi-session) and does not repeat the version rule. No conflict, just a different page.",
+      "Token lifetime: the page says a Universal CAE access token lasts 60 to 90 minutes (line 6206), consistent with the access token lifetime record (see linked)."
+    ],
+    "whatItIs": "A security service edge (SSE) built from Microsoft Entra Internet Access and Microsoft Entra Private Access, managed in the Microsoft Entra admin center (lines 6267 and 6268). Internet Access protects access to the internet and SaaS apps with an identity based secure web gateway (line 6273). Internet Access for Microsoft services connects directly to supported Microsoft services using the prepopulated Microsoft traffic forwarding profile (lines 6281 and 6283). Private Access gives users secured access to private resources without a VPN and builds on Application Proxy (lines 6289 and 6290). The limitations page lists what is not supported for the client, remote networks, access controls, traffic forwarding, Private Access, Internet Access, government cloud and Explicit Forward Proxy (lines 6035 to 6246).",
+    "whenToUse": [
+      "You are choosing a licence: Microsoft traffic profile needs Entra ID P1 or P2. Internet profile features such as web category filtering, FQDN filtering, TLS inspection and threat intelligence need the Internet Access licence or the Entra Suite. Private Access features such as Quick Access, per-app access for TCP and UDP and private DNS need the Private Access licence or the Entra Suite (lines 6298 to 6301 and 6303 to 6425).",
+      "A client does not seem to tunnel traffic: check secure DNS is off, DNS over TCP, NRPT rules from Group Policy, a proxy without PAC exceptions, IPv6 preferred, and whether the device is a VM host (lines 6043 to 6144 and 6226).",
+      "You are planning branches: remote network connectivity needs at least 50 licences in total from Entra ID P1 and Internet Access (the Internet Access traffic licensing is marked as coming soon on line 6427), and supports the Microsoft traffic and Internet Access profiles, not Private Access (lines 6188 and 6427).",
+      "You are asking whether Conditional Access works: it is not applied directly to Private Access traffic, and Microsoft traffic through remote networks without the client is not enforced by Conditional Access (lines 6192 and 6193)."
+    ],
+    "alternatives": [
+      {
+        "name": "Application Proxy",
+        "useWhen": "You need outbound only publishing of web apps. Private Access builds on it and extends to any private resource, port and protocol (line 6289)."
+      },
+      {
+        "name": "Microsoft Tunnel or a traditional VPN",
+        "useWhen": "On Android and iOS the page says Global Secure Access coexistence with Microsoft Tunnel is not supported (lines 6177 and 6181), so choose one on a given device."
+      }
+    ],
+    "steps": [
+      "Pick the traffic you need: Microsoft traffic (P1 or P2), Internet Access (Internet Access licence or Entra Suite) or Private Access (Private Access licence or Entra Suite), see the table on lines 6303 to 6425.",
+      "Before rolling out the Windows client, disable secure DNS in browsers and the OS (line 6043), turn off the browser built-in DNS client if it uses TCP 53 (lines 6045 to 6050), check for NRPT rules in Group Policy with gpresult or the sysvol script and remove empty or unneeded ones (lines 6052 to 6113), and add PAC file exceptions for any FQDN or IP the client should tunnel if a proxy exists (lines 6129 to 6140).",
+      "Set the network adapter to prefer IPv4, because IPv6 traffic goes directly to the network (line 6226).",
+      "Do not install the client on a device that hosts virtual machines. Installing it inside a VM is fine as long as the host does not have it (lines 6121 to 6124). AVD multi-session is not supported (lines 6127 and 6144).",
+      "For Conditional Access, apply policies to Private Access at the application level (Quick Access and Global Secure Access apps). Do not rely on the compliant network check for Private Access applications, which is not supported (lines 6192 and 6194).",
+      "If you use CAE strict location enforcement, either do not use IP location based Conditional Access with non-Microsoft resources, or make sure Source IP Restoration supports the traffic (lines 6196 to 6199)."
+    ],
+    "prerequisites": [
+      "The right licence per profile (lines 6298 to 6301), with at least 50 licences from Entra ID P1 and Internet Access combined for remote networks (line 6427). Most services use a per-user licence model unless stated (line 6302).",
+      "Private Access traffic needs the Global Secure Access client. Remote networks cannot be assigned to the Private Access forwarding profile (lines 6211 and 6218).",
+      "Government clouds: available in the US Government Community Cloud (GCC), not yet in GCC High, DoD or other sovereign clouds (line 6236)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Secure DNS (DoH, DoT, DNSSEC) must be disabled or the client cannot acquire traffic by FQDN rules (lines 6043 and 6213). The macOS client works around secure DNS to enforce FQDN rules (line 6154)."
+      },
+      {
+        "text": "Connection fallback: if the cloud service cannot be reached, the client falls back to a direct internet connection or blocks the connection, depending on the hardening value of the matching forwarding profile rule (line 6115)."
+      },
+      {
+        "text": "Geolocation: traffic through the service appears to come from the edge's IP address, not the device. Enabling Source IP restoration lets Entra and Microsoft Graph see the true egress IP, but then you can only see that original IP and not the service IP (lines 6117, 6119 and 6195)."
+      },
+      {
+        "text": "Only Microsoft resources evaluate IP location based Conditional Access policies with Global Secure Access, because the original source IP is not known to non-Microsoft resources protected by CAE. Strict location enforcement can then block users in a trusted range (lines 6196 and 6197)."
+      },
+      {
+        "text": "Universal CAE: only the Windows client version 1.8.239.0 or later supports it. Other platforms use regular access tokens. Universal CAE tokens last 60 to 90 minutes and the revocation signal takes about two to five minutes to reach the client, which then prompts for each enabled tunnel with a 2-minute grace period (lines 6205 to 6208)."
+      },
+      {
+        "text": "Internet Access limits: up to 256 security profiles, 1,000 policies and 1,000 rules per tenant, and 8,000 destinations in total. TLS inspection allows 100 policies and cloud firewall 1,000 rules (lines 6221 to 6224). The platform assumes standard ports 80 and 443 (line 6225)."
+      },
+      {
+        "text": "The Microsoft traffic available for acquisition is not available in the Internet Access profile (line 6228). Enable both profiles for full coverage (see the linked record)."
+      },
+      {
+        "text": "Explicit Forward Proxy (preview) makes TLS inspection mandatory, and TLS inspection bypass policies are ignored for it. It only supports the Internet Access traffic type and Office 365 traffic should not be tunnelled to it (lines 6239, 6245 and 6246)."
+      },
+      {
+        "text": "Universal Tenant Restrictions can produce an Access denied error in the Entra admin center for a tenant on the allow list. The page gives a feature flag URL parameter as the fix (lines 6201 to 6204)."
+      },
+      {
+        "text": "Windows: you cannot install the client on a Hyper-V host with an external virtual switch (line 6123). Packet injection traffic (for example Nmap) is not tunnelled and goes straight to the network (line 6142)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-global-secure-access-clients-profiles-private-internet",
+    "knowledge/overview-entra-access-token-lifetime-60-to-90-minutes-not-one-hour",
+    "knowledge/overview-entra-app-proxy-connector-outbound-ports-urls-and-server-requirements"
+  ],
+  "sources": [
+    {
+      "pin": "live-plain-exam-gaps-part2-2026-12-09",
+      "path": "plain-live-text-exam-gaps-part2-2026-12-09.md",
+      "lines": "6030-6250",
+      "url": "https://learn.microsoft.com/en-us/entra/global-secure-access/reference-current-known-limitations",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-exam-gaps-part2-2026-12-09",
+      "path": "plain-live-text-exam-gaps-part2-2026-12-09.md",
+      "lines": "6263-6435",
+      "url": "https://learn.microsoft.com/en-us/entra/global-secure-access/overview-what-is-global-secure-access",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 60,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Write SC-300 records from PC captures thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

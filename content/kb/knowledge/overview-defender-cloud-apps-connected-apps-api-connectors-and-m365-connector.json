@@ -1,0 +1,121 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-defender-cloud-apps-connected-apps-api-connectors-and-m365-connector",
+  "kind": "overview",
+  "title": "Defender for Cloud Apps connected apps: API connectors and the Microsoft 365 connector",
+  "services": [
+    "defender-cloud-apps"
+  ],
+  "claim": "A connected app (app connector) links Defender for Cloud Apps to a SaaS app through the provider's API, over HTTPS, to give visibility into accounts, audit trail and app permissions, and governance actions such as suspending a user, removing a token or quarantining a file. It scans users first, then periodically users, groups, activities and files; the first scan can take a while. Several instances of the same app are supported, but not for Microsoft 365 and Azure. To connect Microsoft 365 you need at least one Microsoft 365 licence and auditing turned on in Microsoft Purview; to enable file monitoring of Microsoft 365 files you sign in with an Entra account that has an appropriate administrator role such as Application Administrator or Cloud Application Administrator. Connectors are different from the inline proxy (Conditional Access app control) and from log-based cloud discovery. Disabling a connector stops data collection and you need the connection details to re-enable it.",
+  "caveat": "Based on a frozen defender-docs copy (Sep 2026), not tested in a tenant. Both pages are dated 07/03/2026; the pages mention changes in January 2026, the Files page deprecation on 1 September 2024 and file policy retirement on 6 January 2027. Live page not read (liveCheck not done). The per-app capability tables were not copied; they differ by app and change often. Not yet known: whether Application Administrator is enough for every Microsoft 365 component (the page says an appropriate administrator role such as Application Administrator or Cloud Application Administrator).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-08 (frozen defender-docs fork commit 3d56088, pin defender-docs-3d560885; copy read 2026-12-09)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. The live Learn pages were not read; everything here comes from the frozen copy."
+      }
+    },
+    "docsDisagree": [
+      "Where to start: the general connector page says go to Cloud Apps > Connected apps and select Connect an app or Add a new connector (enable-instant-visibility-protection-and-governance-actions-for-your-apps.md lines 178-181), while the Microsoft 365 page says Settings > Cloud Apps > Connected apps > App connectors > +Connect an app (protect-office-365.md lines 161-162). [Inference] Same page, different menu names; look for Connected apps under Cloud Apps or under Settings.",
+      "File policies: the Microsoft 365 page says file policies retire on January 6, 2027 and sends you to Microsoft Purview DLP or auto-labeling (protect-office-365.md line 66), while the same page still lists file policy templates and file governance actions (protect-office-365.md lines 72 and 83) and the connector page says the Files page was deprecated on September 1, 2024 (enable-instant-visibility-protection-and-governance-actions-for-your-apps.md line 18). HISTORY and dated change: treat file policies as ending 6 January 2027, per the page."
+    ],
+    "whatItIs": "App connectors use the APIs of the app provider to give Defender for Cloud Apps more visibility and control over the apps you connect (enable-instant-visibility-protection-and-governance-actions-for-your-apps.md line 13). All communication with connected apps is encrypted using HTTPS (line 15). Defender for Cloud Apps is deployed with system admin privileges to allow full access to all objects (line 30). The connector first scans and saves authentication permissions, then requests the user list, then periodically scans users, groups, activities and files; the first scan depends on tenant size, number of users and the size and number of files (lines 32-38). Depending on the app, an API connection can give account information, audit trail (user, admin and sign-in activities), account governance (suspend users, revoke passwords), app permissions (issued tokens and permissions), app permission governance (remove tokens), data scan (every 12 hours plus real time scan when a change is detected) and data governance (quarantine files, overwrite files) (lines 40-48). Not every connector supports every ability (lines 50-53). Multiple instances of the same app can be connected (for example two Salesforce instances), for API connected apps only, and not for Microsoft 365 and Azure (lines 20-25).",
+    "whenToUse": [
+      "You want to see users, activities, app permissions and files in a sanctioned SaaS app, and take governance actions on them: connect the app (enable-instant-visibility-protection-and-governance-actions-for-your-apps.md lines 40-48).",
+      "You want threat detection on Microsoft 365: connect Microsoft 365 for anomaly detection, information protection detections and automated remediation (protect-office-365.md lines 13-15).",
+      "You want to find and revoke risky OAuth apps that users granted access: Microsoft 365 connector shows and can revoke app permissions (protect-office-365.md lines 56 and 85)."
+    ],
+    "alternatives": [
+      {
+        "name": "Cloud discovery",
+        "useWhen": "You want to find apps staff use that you have not approved. Connectors cover apps you connect, and connecting an app makes it show as sanctioned in Cloud Discovery (governance-discovery.md line 31)."
+      },
+      {
+        "name": "Conditional Access app control (inline proxy)",
+        "useWhen": "You need real time session control, such as blocking downloads on unmanaged devices. Connectors work out of band through APIs (protect-office-365.md line 91)."
+      }
+    ],
+    "steps": [
+      "Sign in to the Microsoft Defender portal, go to Cloud Apps > Connected apps (or Settings > Cloud Apps > Connected apps > App connectors) and select Connect an app or Add a new connector (enable-instant-visibility-protection-and-governance-actions-for-your-apps.md lines 178-181; protect-office-365.md lines 161-162).",
+      "Choose the app and follow its connector guide for the permissions and authentication steps (enable-instant-visibility-protection-and-governance-actions-for-your-apps.md lines 181-184).",
+      "For Microsoft 365, select the components to protect; all are selected by default and the page recommends keeping all (protect-office-365.md lines 166-171).",
+      "On the Follow the link page select Connect Microsoft 365, then Done, and check that the connector status shows Connected (protect-office-365.md lines 175-179).",
+      "To disable: go to Connected apps, select Disable App connector, then Disable App connector instance to confirm. To re-enable: Edit settings and repeat the connector guide (enable-instant-visibility-protection-and-governance-actions-for-your-apps.md lines 202-216)."
+    ],
+    "prerequisites": [
+      "To enable file monitoring of Microsoft 365 files you sign in with a Microsoft Entra account that has an appropriate administrator role, such as Application Administrator or Cloud Application Administrator (protect-office-365.md line 146).",
+      "At least one assigned Microsoft 365 licence; for the Microsoft 365 connector you need a licence for each service where you want security recommendations (protect-office-365.md line 148; enable-instant-visibility-protection-and-governance-actions-for-your-apps.md line 163).",
+      "Auditing enabled in Microsoft Purview; Exchange mailbox audit logging on for each user mailbox; auditing enabled in Power BI and in Dynamics 365 (logs start arriving with a delay of 24-72 hours) (protect-office-365.md lines 150-155).",
+      "For some apps, allow-listing IP addresses so Defender for Cloud Apps can collect logs (enable-instant-visibility-protection-and-governance-actions-for-your-apps.md line 165)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Microsoft 365 data: after connecting you see data from the past week, and events from third-party apps that did not pull APIs start only from the moment you connect (protect-office-365.md line 185)."
+      },
+      {
+        "text": "Selecting fewer than all Microsoft 365 components can stop some threat detection and response working. Files protection also needs Settings > Cloud Apps > Files > Enable file monitoring, and apps configured before January 2026 should be reconnected with the new default components (protect-office-365.md lines 166-171)."
+      },
+      {
+        "text": "With Entra ID synced from on-premises Active Directory, the on-premises setting overrides Entra and the Suspend user governance action is reverted (protect-office-365.md line 116)."
+      },
+      {
+        "text": "Entra sign-in activity in Defender for Cloud Apps shows only interactive sign-ins and legacy protocol sign-ins such as ActiveSync; non-interactive sign-ins are in the Entra audit log (protect-office-365.md lines 118-123)."
+      },
+      {
+        "text": "The Require user to sign in again, Confirm user compromised and Suspend user actions are not supported for guest users (protect-office-365.md line 84)."
+      },
+      {
+        "text": "Quarantine in SharePoint and OneDrive works only for files in Shared Documents (SharePoint) or Documents (OneDrive) libraries, and SharePoint needs Shared Documents in the path in English (protect-office-365.md lines 132-134)."
+      },
+      {
+        "text": "Multi-geo is supported only for OneDrive, and Exchange, Power BI and Teams events appear only after activity from those services is detected (protect-office-365.md lines 106-108)."
+      },
+      {
+        "text": "The Disable App connector steps (Connected apps, Disable App connector, then Disable App connector instance to confirm) cannot be used for Conditional Access app control apps or security configuration apps. Have the connection details ready before disabling, because you need them to re-enable the connector, and a disabled instance stops consuming data (enable-instant-visibility-protection-and-governance-actions-for-your-apps.md lines 195-206)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-defender-cloud-apps-app-catalog-risk-score-sanction-and-block-apps",
+    "knowledge/overview-defender-cloud-apps-oauth-app-policies-and-app-permissions",
+    "knowledge/overview-entra-admin-consent-workflow-what-it-does-and-where-to-enable"
+  ],
+  "sources": [
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-for-cloud-apps/enable-instant-visibility-protection-and-governance-actions-for-your-apps.md",
+      "lines": "13-216",
+      "url": "https://learn.microsoft.com/defender-cloud-apps/enable-instant-visibility-protection-and-governance-actions-for-your-apps",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-for-cloud-apps/protect-office-365.md",
+      "lines": "13-188",
+      "url": "https://learn.microsoft.com/defender-cloud-apps/protect-office-365",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-for-cloud-apps/governance-discovery.md",
+      "lines": "31-31",
+      "url": "https://learn.microsoft.com/defender-cloud-apps/governance-discovery",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "SC-300 checklist batch 1 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

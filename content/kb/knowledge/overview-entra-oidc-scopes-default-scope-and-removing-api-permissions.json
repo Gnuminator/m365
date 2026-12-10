@@ -1,0 +1,119 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-oidc-scopes-default-scope-and-removing-api-permissions",
+  "kind": "overview",
+  "title": "Scopes in requests: OIDC scopes, the .default scope, and removing or changing API permissions",
+  "services": [
+    "entra"
+  ],
+  "claim": "In a request, the scope parameter names permissions. If the resource part is left out, Microsoft Graph is assumed (scope=User.Read means https://graph.microsoft.com/User.Read). The supported OpenID Connect scopes are openid, email, profile and offline_access; address and phone are not supported, and offline_access is implied when any delegated permission is granted but must be requested explicitly on the v2.0 endpoint to get refresh tokens. The .default scope means 'all permissions already configured and granted for this resource': it is required in client credentials and On-Behalf-Of requests, a client credentials request must use {resource}/.default and cannot name individual application permissions, and .default cannot be combined with a dynamic scope in one request (scope=https://graph.microsoft.com/.default Mail.Read fails). A resource URI with a trailing slash, such as Azure Resource Manager, needs a double slash: https://management.azure.com//.default. Removing a permission from an app registration does not revoke consent already granted; an admin must revoke it on the enterprise application (in every customer tenant for a multitenant app). Changing static consent permissions makes the customer reconsent, which revokes the old grants and grants the new set; changing dynamic consent permissions revokes nothing. The Grant admin consent button is disabled if you are not an admin or no permissions are configured.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0), not tested in a tenant. Page dates in the copy: scopes and permissions 07/24/2025, update permissions 10/01/2024, configure app access to web APIs 01/27/2025. The live pages were not read (liveCheck not done). The update-permissions page says a single tenant app's admin consent in the home tenant needs at least Privileged Role Administrator (howto-update-permissions.md line 155), which differs from the grant admin consent page (03/25/2025 in the copy) that also allows Cloud Application Administrator, AI Administrator and Application Administrator for non-Graph permissions; see docsDisagree.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "frozen entra-docs copy (pin entra-docs-670712f0), copy read 2026-12-09",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-10 on the owner's PC (sentence comparison of the OIDC scopes page, not a full read): live ms.date 2025-07-24, same as the frozen copy. The differences read are wording or lost underscores (id_token, offline_access): offline_access is implicitly granted when any delegated permission is granted, the v2.0 endpoint needs the offline_access scope requested explicitly to receive refresh tokens, and the code returns an id_token rather than an access token. 1 frozen sentence with no close live match was not read. Other cited pages were not compared and the live text was not read in plain text."
+      }
+    },
+    "docsDisagree": [
+      "Who can grant tenant-wide consent for added permissions: the update permissions page says that for a single tenant app, or a multitenant app in its home tenant, the user must sign in as at least Privileged Role Administrator (howto-update-permissions.md line 155). The grant admin consent page lists Privileged Role Administrator for any permission on any API, and Cloud Application Administrator, AI Administrator or Application Administrator for any permission except Microsoft Graph app roles, and a custom directory role that includes the permission to grant permissions to applications covers the permissions the app requires (grant-admin-consent.md lines 31-35). [Inference] The update page is describing the strictest case (Graph application permissions); neither page says so. Not yet known which wording applies to a delegated permission on a custom API; check the live page."
+    ],
+    "whatItIs": "A permission is a string called a scope in OAuth 2.0, written as the resource identifier plus the permission name, for example https://graph.microsoft.com/Mail.Read. Admin-restricted permissions, such as User.Read.All, Directory.ReadWrite.All and Group.Read.All, need an administrator to consent for the organization; an organizational user who requests one gets an error that says they are not authorized to consent. Application permissions granted by an admin are granted to the app directly, not for a specific user, and are meant for daemons and other non-interactive apps (scopes-oidc.md lines 35-50).",
+    "whenToUse": [
+      "A daemon calls Graph with client credentials: request scope=https://graph.microsoft.com/.default, which returns all app roles granted to it (scopes-oidc.md lines 156-162).",
+      "You must remove a permission the app no longer needs: remove it from the registration, then have an admin revoke the grant on the enterprise application (howto-update-permissions.md lines 158-170 and 261-268).",
+      "A refresh token is missing from the response: request offline_access, use the authorization code flow, and check client configuration (scopes-oidc.md lines 87-97)."
+    ],
+    "alternatives": [
+      {
+        "name": "Delegated vs application permissions overview",
+        "useWhen": "You need the difference between delegated permissions and app roles and how consent works.",
+        "record": "knowledge/overview-entra-api-permissions-delegated-vs-application-consent-and-app-roles"
+      }
+    ],
+    "steps": [
+      "To stop requesting a permission with static consent: remove it on App registrations > API permissions (use Revoke admin consent first if you are in the portal), then have a tenant admin revoke it on the Enterprise applications pane (howto-update-permissions.md lines 165-169; quickstart-configure-app-access-web-apis.md lines 140-144).",
+      "For a multitenant app, tell customers: their admins must revoke the removed permissions in their tenants (howto-update-permissions.md lines 263-266).",
+      "Replace a high privilege permission with a lower one by removing the old one and adding the new one, for example Directory.ReadWrite.All to User.ReadWrite.All if that is enough (howto-update-permissions.md lines 272-280)."
+    ],
+    "prerequisites": [
+      "To grant tenant-wide consent in the portal, an administrator account and at least one configured permission (quickstart-configure-app-access-web-apis.md line 136)."
+    ],
+    "pitfalls": [
+      {
+        "text": "OpenID Connect scopes: openid, email, profile and offline_access are supported; address and phone are not. If the resource is omitted the resource is Microsoft Graph (scopes-oidc.md lines 46 and 56)."
+      },
+      {
+        "text": "offline_access is granted implicitly with any delegated permission, but on the v2.0 endpoint your app must request it explicitly to receive a refresh token. Access tokens last about one hour and refresh tokens are typically valid 90 days (scopes-oidc.md lines 82-91)."
+      },
+      {
+        "text": "Client credentials: individual application permissions cannot be requested; the request must use {resource}/.default, which returns all app roles granted for that API. The .default scope is also required in the On-Behalf-Of flow (scopes-oidc.md lines 107 and 162)."
+      },
+      {
+        "text": "Static (.default) and dynamic consent cannot be combined in a single request: scope=https://graph.microsoft.com/.default Mail.Read gives an error (scopes-oidc.md line 109)."
+      },
+      {
+        "text": "Trailing slash: when a resource URI ends with a slash, the slash must be in the token request. For Azure Resource Manager (https://management.azure.com/) request https://management.azure.com//.default, with the double slash. If a token is issued but the API rejects it, try the extra slash (scopes-oidc.md lines 166-172)."
+      },
+      {
+        "text": "Removing a permission from the app registration does not revoke granted permissions; an admin must revoke them. Users in tenants where user consent is enabled can revoke their own consent in My Apps (howto-update-permissions.md lines 162-163 and 268)."
+      },
+      {
+        "text": "When you change requested permissions for static consent, the customer must reconsent and reconsenting revokes all previous grants and grants the new ones. For dynamic consent the earlier grants stay and the customer must revoke them by hand (howto-update-permissions.md lines 276-278)."
+      },
+      {
+        "text": "The Grant admin consent button is disabled if you are not an admin or no permissions are configured. If permissions are granted but not configured, the button offers to add them to the configured list or remove them (quickstart-configure-app-access-web-apis.md line 136)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-api-permissions-delegated-vs-application-consent-and-app-roles",
+    "knowledge/overview-entra-admin-consent-workflow-what-it-does-and-where-to-enable",
+    "knowledge/overview-entra-app-reg-redirect-uris-account-types-publisher-verification"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity-platform/scopes-oidc.md",
+      "lines": "35-172",
+      "url": "https://learn.microsoft.com/entra/identity-platform/scopes-oidc",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity-platform/howto-update-permissions.md",
+      "lines": "150-280",
+      "url": "https://learn.microsoft.com/entra/identity-platform/howto-update-permissions",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/enterprise-apps/grant-admin-consent.md",
+      "lines": "28-35",
+      "url": "https://learn.microsoft.com/entra/identity/enterprise-apps/grant-admin-consent",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity-platform/quickstart-configure-app-access-web-apis.md",
+      "lines": "126-144",
+      "url": "https://learn.microsoft.com/entra/identity-platform/quickstart-configure-app-access-web-apis",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "SC-300 depth pass thread, part 2 (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

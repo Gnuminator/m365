@@ -1,0 +1,123 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-device-settings-who-can-join-device-limits-and-local-admins",
+  "kind": "overview",
+  "title": "Entra device settings: who can join, device limit, MFA and local admins",
+  "services": [
+    "entra"
+  ],
+  "claim": "Device settings (Entra ID > Devices > All devices > Device settings) control who can join or register devices and what happens on the device afterwards. Defaults: all users may join, a user may have up to 50 joined or registered devices (maximum 100, or Unlimited), and MFA to register or join is off. The page says the user performing the join is added to the local Administrators group (assign-local-admin.md line 21), and a setting controls this (the page gives no default value for that toggle), and you can add tenant-wide extra local admins through the Microsoft Entra Joined Device Local Administrator role, which cannot be scoped to some devices. For per-device scoping use the Local Users and Groups MDM policy. Cloud Device Administrator can read and change these settings.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-09; pages dated 11/12/2026 and 11/23/2026), not tested in a tenant. Defaults and limits are the pages' figures and can change. The LAPS and BitLocker settings on the same page are listed but not explained here. Not yet known: whether a setting you change applies at once to a join already in progress. The pages do not say.",
+  "overview": {
+    "docsDisagree": [
+      "None found in the pages read. Note, not a conflict: device-join-plan.md lists Users may join, Additional local administrators and Require MFA as the join settings (lines 214-240), while manage-device-identities.md lists more settings, including maximum devices, registering user as local admin, LAPS and the BitLocker restriction (lines 164-188). The join plan page is the shorter list."
+    ],
+    "whatItIs": "Tenant-wide settings that control how devices are registered or joined to Entra ID. You need Cloud Device Administrator to read and modify them. Intune Administrator and Windows 365 Administrator can only read (manage-device-identities.md lines 153-157).",
+    "whenToUse": [
+      "Limit who may Entra join devices, for example to a pilot group, using Users may join devices to Microsoft Entra ID: All or Selected (manage-device-identities.md line 164; device-join-plan.md line 222).",
+      "Stop users becoming local administrators on devices they join, using the registering user setting (manage-device-identities.md line 183; assign-local-admin.md line 83).",
+      "Give the helpdesk local admin rights on every Entra joined device through the Microsoft Entra Joined Device Local Administrator role (assign-local-admin.md lines 12 and 26).",
+      "Give different people admin rights on different sets of devices: use the Local Users and Groups MDM policy with Entra groups instead (assign-local-admin.md lines 64-66)."
+    ],
+    "alternatives": [
+      {
+        "name": "Conditional Access user action Register or join devices",
+        "useWhen": "You want to require MFA to join or register devices. The pages recommend this instead of the device setting toggle, and say the toggle must be No if you use such a policy (manage-device-identities.md line 171; device-join-plan.md line 240)."
+      },
+      {
+        "name": "Windows Autopilot profile or bulk enrollment",
+        "useWhen": "You do not want the joining user to be a local administrator. Autopilot has a profile option, and bulk enrollment does not add users who sign in later to the Administrators group (assign-local-admin.md lines 84-85)."
+      }
+    ],
+    "steps": [
+      "Sign in to the Microsoft Entra admin center as at least Cloud Device Administrator. Go to Entra ID > Devices > All devices > Device settings (manage-device-identities.md line 153 and device-join-plan.md line 214).",
+      "Set Users may join devices to Microsoft Entra ID to All, Selected or None as fits your rollout (manage-device-identities.md line 164 and device-join-plan.md line 222). Set Users may register their devices as needed (line 169).",
+      "Decide on MFA for join. Prefer the Conditional Access user action. Set the toggle to No if you use a Conditional Access policy for it (manage-device-identities.md lines 170-171).",
+      "Set Maximum number of devices if 50 does not fit (manage-device-identities.md line 177).",
+      "To add tenant-wide extra local admins: as at least Privileged Role Administrator, open Manage Additional local administrators on all Microsoft Entra joined devices and use Add assignments (assign-local-admin.md lines 39-42).",
+      "Optionally use Intune to deliver the Local Users and Groups policy with the group's security identifier for per-device-set admins (assign-local-admin.md lines 66-68)."
+    ],
+    "prerequisites": [
+      "Cloud Device Administrator to modify, Privileged Role Administrator to assign the local administrator role or change the BitLocker restriction setting (manage-device-identities.md lines 155 and 186; assign-local-admin.md line 39).",
+      "Additional local administrators needs Entra ID P1 or P2 (assign-local-admin.md line 47).",
+      "Only role based groups can be assigned (the page's words) to the Microsoft Entra Joined Device Local Administrator role (assign-local-admin.md line 100)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Users may join, Require MFA and the max-devices limit do not apply to hybrid joined devices. Users may join and the MFA setting also skip Entra joined VMs in Azure and Autopilot self-deploying mode, because those join without a user (manage-device-identities.md lines 167, 175 and 180).",
+        "record": "knowledge/entra-device-join-setting-skips-hybrid-vms-and-autopilot-self-deploying"
+      },
+      {
+        "text": "The default limit is 50 devices per user. You can raise it to 100 or select Unlimited. A value above 100 is set to 100. At the limit users cannot add more devices until they remove some (manage-device-identities.md line 177).",
+        "record": "knowledge/entra-device-max-devices-default-50-and-hybrid-exempt"
+      },
+      {
+        "text": "The local administrator role applies to all Entra joined devices and cannot be scoped. Changes take effect only after both a new Primary Refresh Token is issued (up to 4 hours) and the user signs out and back in, not lock and unlock. Removal behaves the same, up to 4 hours (assign-local-admin.md lines 49-52 and 103).",
+        "record": "knowledge/entra-device-local-admin-setting-grants-role-tenant-wide"
+      },
+      {
+        "text": "The registering-user setting only changes local Administrators group membership on the device. It does not grant a Microsoft Entra directory role such as Global Administrator, and it does not add the user to the Joined Device Local Administrator role (manage-device-identities.md line 183)."
+      },
+      {
+        "text": "The principals are added to the local Administrators group during the join operation only. The page says later changes need a group membership update on the device. For users of the Entra role, the page says they are not directly listed in the local group and receive their rights through the Primary Refresh Token (assign-local-admin.md lines 24 and 54)."
+      },
+      {
+        "text": "Intune Administrator and Windows 365 Administrator can read these settings but not change them (manage-device-identities.md lines 155-157).",
+        "record": "knowledge/entra-device-settings-roles-read-only-for-intune-admin"
+      },
+      {
+        "text": "Local administrator rights through this role do not apply to B2B guest users. Entra groups in the MDM policy are evaluated for up to 20 groups, and do not apply to remote desktop connections or SMB administrative shares (assign-local-admin.md lines 74, 77 and 102)."
+      }
+    ],
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict unchanged; not a read of the whole page): no cited sentence differed from the live page. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    }
+  },
+  "related": [
+    "knowledge/entra-device-join-setting-skips-hybrid-vms-and-autopilot-self-deploying",
+    "knowledge/entra-device-max-devices-default-50-and-hybrid-exempt",
+    "knowledge/entra-device-local-admin-setting-grants-role-tenant-wide",
+    "knowledge/entra-device-settings-roles-read-only-for-intune-admin"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/devices/manage-device-identities.md",
+      "lines": "149-188",
+      "url": "https://learn.microsoft.com/entra/identity/devices/manage-device-identities",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/devices/assign-local-admin.md",
+      "lines": "12-108",
+      "url": "https://learn.microsoft.com/entra/identity/devices/assign-local-admin",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/devices/device-join-plan.md",
+      "lines": "212-240",
+      "url": "https://learn.microsoft.com/entra/identity/devices/device-join-plan",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Write Entra overview records, batch 4)"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

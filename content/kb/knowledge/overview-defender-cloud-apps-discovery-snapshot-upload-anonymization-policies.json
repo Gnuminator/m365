@@ -1,0 +1,110 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-defender-cloud-apps-discovery-snapshot-upload-anonymization-policies",
+  "kind": "overview",
+  "title": "Cloud discovery snapshot uploads, username anonymization and discovery policies in Defender for Cloud Apps",
+  "services": [
+    "defender-cloud-apps"
+  ],
+  "claim": "A cloud discovery snapshot report is built by manually uploading traffic logs from a firewall or proxy: up to 20 files at once, each file at most 1 GB, events no more than 90 days old, and a ZIP only if it holds a single compressed file. Usernames can be replaced with encrypted values (AES-128, a dedicated key per tenant) by ticking Anonymize private information on a snapshot report or log source, or by setting it as the default; resolving a name needs the Cloud Discovery global admin role with the anonymization permission, needs a business justification and is audited. Anonymization is not supported on the Defender for Cloud Apps Proxy stream. App discovery policies do not alert on snapshot data (the page says nothing about the anomaly detection policy and snapshots), and a new policy or a policy with changed continuous reports alerts once in 90 days per app per continuous report.",
+  "caveat": "Based on the frozen defender-docs copy (pin defender-docs-3d560885), not tested in a tenant. Page dates in the copy: create snapshot reports 07/03/2026, anonymization 07/03/2026, cloud discovery policies 07/03/2026. The live pages were not read (liveCheck not done). The anonymization page gives three different audit locations (see docsDisagree). Not yet known: how long the log processing takes, because the snapshot page only says it takes some time.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "frozen defender-docs copy (pin defender-docs-3d560885), copy read 2026-12-09",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. The live Learn pages were not read; everything here comes from the frozen copy."
+      }
+    },
+    "docsDisagree": [
+      "Where resolving a username is audited: the anonymization page intro says each conversion is audited in the Governance log (cloud-discovery-anonymizer.md line 17), step 7 says each resolution is audited in the portal's Audit log (line 99), and a note says that from October 2025 Resolve Anonymization actions are no longer in Governance logs but only in the Activity log (line 102). [Inference] The note is the newest wording and the intro was not updated, but the page does not say so. Not yet known which log shows it today; check the live page.",
+      "ZIP uploads: the numbered step says compressed and zipped files are supported (create-snapshot-cloud-discovery-reports.md line 44), while the important note says ZIP is supported only for a single compressed file and archives holding several log files are not supported (lines 90-92). The note is the stricter rule; the page does not say which one wins."
+    ],
+    "whatItIs": "Three connected parts of cloud discovery. First, the snapshot report: you collect traffic logs from the firewalls and proxies users browse through, choose the matching Source (or a custom log parser if the source is not supported), compare your log with the downloadable sample, upload the files and wait for the email that says processing is done (create-snapshot-cloud-discovery-reports.md lines 20-62). Second, anonymization: after upload the log is sanitized and usernames become encrypted usernames, so cloud activity stays anonymous until an admin resolves a name for a specific investigation (cloud-discovery-anonymizer.md lines 17-24). Third, discovery policies on the Shadow IT tab of Policies > Policy management: an app discovery policy alerts when new apps appear, and a cloud discovery anomaly detection policy, enabled by default, flags unusual usage such as a first-time user uploading 600 GB to Dropbox (cloud-discovery-policies.md lines 15-62).",
+    "whenToUse": [
+      "You want to check your log format and get a first picture of cloud app use before setting up the automatic log collector: upload a snapshot report first and let it parse (create-snapshot-cloud-discovery-reports.md lines 14-16).",
+      "Privacy rules say admins must not see who used which app: turn on Anonymize private information on the report or source, or set the default under Settings > Cloud Apps > Cloud Discovery > Anonymization (cloud-discovery-anonymizer.md lines 38-50).",
+      "A suspicious usage alert needs a real name: resolve the single username (Deanonymize user, with a justification) or look up the encrypted name of a known user on the Anonymization settings page (cloud-discovery-anonymizer.md lines 58-85).",
+      "You want an alert when a new risky app shows up, for example a hosting app with risk score 1 used by more than 100 users: create an app discovery policy with filters, a same-day threshold and a daily alert limit (cloud-discovery-policies.md lines 15-58)."
+    ],
+    "alternatives": [
+      {
+        "name": "Continuous reports (log collector, Defender for Endpoint, secure web gateway)",
+        "useWhen": "You want data that keeps updating and can trigger policy alerts; snapshot data never does (cloud-discovery-policies.md line 50).",
+        "record": "knowledge/overview-defender-cloud-apps-cloud-discovery-how-it-works-and-feeding-logs"
+      }
+    ],
+    "steps": [
+      "In the Defender portal go to Cloud Apps > Cloud discovery, select Actions > Create Cloud Discovery snapshot report and name it (create-snapshot-cloud-discovery-reports.md lines 24-31).",
+      "Pick the Source, check your format against the sample log (the sample is an FTP format: FTP is supported in snapshots and automated upload, syslog in automated upload only), then upload the traffic logs (lines 35-44).",
+      "To hide usernames, select Anonymize private information on the report (cloud-discovery-anonymizer.md line 40).",
+      "Wait for the processing email or the banner on the Cloud Discovery dashboard, then open Settings > Cloud Discovery > Snapshot reports (create-snapshot-cloud-discovery-reports.md lines 52-60).",
+      "For policies, go to Policies > Policy management > Shadow IT, create an App discovery policy or a Cloud Discovery anomaly detection policy, set filters, threshold, Daily alert limit and governance actions (cloud-discovery-policies.md lines 19-45 and 64-89)."
+    ],
+    "prerequisites": [
+      "Traffic logs from a supported firewall or proxy, in the expected format, with outbound traffic, events no more than 90 days old, and only traffic logs forwarded because unrelated logs inflate the ingested volume (create-snapshot-cloud-discovery-reports.md lines 82-88).",
+      "To resolve usernames: the Cloud Discovery global admin role with anonymization permissions enabled when the role is assigned (cloud-discovery-anonymizer.md line 31)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Upload limits: up to 20 files at once and no single log file over 1 GB (split large logs); a ZIP is accepted only as a single compressed file, not as an archive of several logs (create-snapshot-cloud-discovery-reports.md lines 44 and 90-92)."
+      },
+      {
+        "text": "Logs only help for the attributes they carry. The Cisco ASA standard format has no uploaded bytes, username or target URL (only target IP), so the information level must be set to 6, and recommended attributes are date, source IP, source user, destination IP, destination URL, total data, uploaded or downloaded data and action taken (create-snapshot-cloud-discovery-reports.md lines 66-80)."
+      },
+      {
+        "text": "Snapshot data never triggers app discovery policy alerts. A new policy, or one whose continuous reports are changed, alerts once in 90 days per app per continuous report even for apps already discovered, so a new 'popular apps' policy can alert on old apps (cloud-discovery-policies.md lines 49-50)."
+      },
+      {
+        "text": "Apply to > All continuous reports in a discovery policy produces several alerts per app, one per discovery stream including the global stream that aggregates all sources. To limit volume choose Specific continuous reports (cloud-discovery-policies.md lines 76-82)."
+      },
+      {
+        "text": "Anonymization is not supported with the Defender for Cloud Apps Proxy stream, and it runs on a separate data pipeline that the Identity inventory does not affect (cloud-discovery-anonymizer.md lines 24-25)."
+      },
+      {
+        "text": "Resolving a name works one username at a time or in bulk, needs a justification, is audited, and also works for device names on the Devices tab. Anonymize device information by default is a separate setting for the Defender-managed endpoints report (cloud-discovery-anonymizer.md lines 50 and 58-98)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-defender-cloud-apps-cloud-discovery-how-it-works-and-feeding-logs",
+    "knowledge/overview-defender-cloud-apps-app-catalog-risk-score-sanction-and-block-apps"
+  ],
+  "sources": [
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-for-cloud-apps/create-snapshot-cloud-discovery-reports.md",
+      "lines": "14-92",
+      "url": "https://learn.microsoft.com/defender-cloud-apps/create-snapshot-cloud-discovery-reports",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-for-cloud-apps/cloud-discovery-anonymizer.md",
+      "lines": "17-102",
+      "url": "https://learn.microsoft.com/defender-cloud-apps/cloud-discovery-anonymizer",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-for-cloud-apps/cloud-discovery-policies.md",
+      "lines": "13-89",
+      "url": "https://learn.microsoft.com/defender-cloud-apps/cloud-discovery-policies",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "SC-300 depth pass thread, part 2 (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

@@ -1,0 +1,151 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-tenant-user-and-group-settings-what-each-switch-controls",
+  "kind": "overview",
+  "title": "Entra tenant properties, user settings and group settings: what each switch controls",
+  "services": [
+    "entra"
+  ],
+  "claim": "Three places hold the tenant-wide switches an SC-300 admin must know. Tenant properties (Entra ID > Overview > Properties) hold the tenant ID, the technical contact, the global privacy contact and the privacy statement URL that guests see in the invitation consent box. User settings decide what ordinary members can do by default: register applications, create security groups, create Microsoft 365 groups, connect work accounts to LinkedIn, see the admin portal (Restrict access to the Entra administration portal, which the docs say is not a security measure), create tenants (restricted to the Tenant Creator role when set to Yes), recover BitLocker keys, and how much guests can see (Guest user access restrictions, Guests can invite). Group settings (Groups > General, Naming policy and Expiration) decide who can create groups, whether owners approve join requests in My Groups, which prefixes, suffixes and blocked words group names must follow (Microsoft 365 groups, needs P1), and when unused Microsoft 365 groups expire (30 days or more, auto-renewed on activity, deleted one day after expiry and restorable for 30 days). Users with User Administrator or Groups Administrator are exempt from or can bypass several of these restrictions, so a 'No' switch does not stop an admin.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0), not tested in a tenant. The live pages were not read (liveCheck not done). Menu names such as Identity versus Microsoft Entra ID differ between pages and have changed over time; recheck in the portal. The exam skill 'Configure tenant properties, user settings, group settings and device settings' is covered here for the first three; device settings have their own record. Not yet known: whether the naming policy and expiration settings are available in tenants without P1 (the pages say a P1 licence must be possessed for users in those groups).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "frozen entra-docs copy (pin entra-docs-670712f0), copy read 2026-12-09. Pages: properties-area.md (ms.date 04/30/2025), how-to-find-tenant.md, users-default-permissions.md (ms.date 06/18/2026), groups-self-service-management.md, groups-naming-policy.md, groups-lifecycle.md.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-10 on the owner's PC (sentence comparison of the tenant properties page, not a full read): live ms.date 2025-04-30, same as the frozen copy. 1 frozen sentence has no close live match (the warning text guests see when no privacy statement or contact is given), now marked unconfirmed in the pitfall. The user settings, group settings and tenant ID pages were not compared and the live text was not read in plain text; everything else here still comes from the frozen copy."
+      }
+    },
+    "docsDisagree": [
+      "Group expiration minimum lifetime: the lifecycle page says the group lifetime in days should be 30 days or more (groups-lifecycle.md line 88), while the expiration quickstart says to enter a custom value over 31 days (see the gotcha record knowledge/entra-users-group-expiration-minimum-lifetime-docs-disagree). [Inference] A custom value of 32 days or more satisfies both, but neither page says so; Not yet known which is enforced.",
+      "Roles for the group naming policy: the roles section lists Global Administrator, Group Administrator and Directory Writer to configure it (groups-naming-policy.md lines 60-64) while the portal steps say sign in as at least a Groups Administrator (groups-naming-policy.md line 73). [Inference] Both name roles that can do it; the portal step gives the least privileged practical one.",
+      "The self-service group page says Global Administrator to open the General settings (groups-self-service-management.md line 55) while the expiration and naming pages say Groups Administrator (groups-lifecycle.md line 80; groups-naming-policy.md line 73). The pages do not reconcile this; check the role list on the live page."
+    ],
+    "whatItIs": "Tenant properties: Entra ID > Overview > Properties holds the privacy and technical information, and the tenant ID is found in the same Properties blade (properties-area.md lines 24-30; how-to-find-tenant.md lines 25-29). The page says sign in as at least Billing Administrator to edit the privacy fields, and Global Reader is enough to read the tenant ID (properties-area.md line 28; how-to-find-tenant.md line 23). Technical contact is the email for internal technical support; Global privacy contact is the person for personal-data inquiries and also whom Microsoft contacts after a data breach (otherwise the Global Administrators); Privacy statement URL describes how guest and internal data is handled (properties-area.md lines 36-40). If neither a privacy statement nor a contact is entered, external guests see 'has not provided links to their terms' in the Review Permissions box when they accept a B2B invitation (properties-area.md lines 42-43). User settings: all users get default permissions; members can register apps, manage their own photo and phone number, change their own password and invite B2B guests, and can read all directory information with few exceptions, while guests are restricted (users-default-permissions.md lines 15-24). The default permissions can be changed only in user settings (users-default-permissions.md line 17). The member switches are Register applications (No blocks creating app registrations; give it back through the Application Developer role), LinkedIn connections, Create security groups, Create Microsoft 365 groups (No, or Some for a chosen set), Restrict access to Microsoft Entra administration portal, Restrict non-admin users from creating tenants, and BitLocker key recovery in device settings; Read other users can be turned off only in Graph or PowerShell (users-default-permissions.md lines 60-67). The portal restriction adds friction only: it does not block PowerShell or Graph, does not apply to users with an administrative role including custom roles, and the docs say it is not a security measure (users-default-permissions.md lines 55-56 and 64). Restricting tenant creation to the Tenant Creator role is done by setting the switch to Yes and assigning that role to the people who may create tenants (users-default-permissions.md line 65). For guests the settings are Guest user access restrictions (same as members, limited, or restricted to their own directory objects) and Guests can invite (users-default-permissions.md lines 82-83). Group settings: self-service group management lets users create and manage their own security or Microsoft 365 groups; owners can approve or deny membership requests in My Groups (groups-self-service-management.md lines 15 and 24). To open it: Groups > All groups > General settings; the key settings are Owners can manage group membership requests in the Access Panel, Restrict user ability to access groups features in the Access Panel, and Users can create security groups or Microsoft 365 groups (groups-self-service-management.md lines 58-71). Defaults depend on where the group is created: Microsoft 365 groups are open to join for all users; security groups created in the portal or PowerShell are owner-managed and not joinable in My Groups, those created in My Groups can have their membership options set (groups-self-service-management.md lines 28-32). The create-group switches cannot target named individuals; to let only some people create groups, set the switch to No and give them a role such as Groups Administrator (groups-self-service-management.md lines 77 and 100). They take up to 15 minutes to apply and do not affect service principals (groups-self-service-management.md lines 99-101). Naming policy: prefix-suffix (Prefix[GroupName]Suffix with fixed strings or user attributes like Department) and custom blocked words, applied to Microsoft 365 groups created or edited across workloads, requiring a P1 (or Basic EDU) licence possessed for each member user (groups-naming-policy.md lines 18-20, 28-33 and 43). Blocked words are exact matches, not case sensitive, up to 5,000 phrases (groups-naming-policy.md lines 49-56). Global Administrator and User Administrator are exempt (groups-naming-policy.md lines 66-69). Expiration: one policy for all Microsoft 365 groups; groups with activity in Outlook, SharePoint, Teams or Viva Engage renew automatically about 35 days before expiry, owners are emailed 30, 15 and 1 day before otherwise, an expired group is deleted one day after the expiration date and can be restored within 30 days, which is not customisable (groups-lifecycle.md lines 15-24, 44, 105 and 116-120).",
+    "whenToUse": [
+      "Non-admins keep creating app registrations or tenants you do not want: change the matching user settings, then grant exceptions through the Application Developer role or the Tenant Creator role (users-default-permissions.md lines 60 and 65).",
+      "You want guests to see less of the directory: Guest user access restrictions (users-default-permissions.md line 82).",
+      "Sprawl of Microsoft 365 groups: naming policy plus expiration policy (groups-naming-policy.md lines 15-20; groups-lifecycle.md lines 15-24).",
+      "Guests ask who to contact about privacy, or see 'has not provided links to their terms': fill in the privacy statement URL and global privacy contact in Properties (properties-area.md lines 38-43).",
+      "Business owners should manage their own groups: self-service group management (groups-self-service-management.md lines 15 and 40-42)."
+    ],
+    "alternatives": [
+      {
+        "name": "Conditional Access or role-based delegation instead of a user setting",
+        "useWhen": "You need a real security control: the portal restriction setting is friction, not security (users-default-permissions.md lines 55-56 and 64)."
+      },
+      {
+        "name": "Dynamic membership and access reviews",
+        "useWhen": "The problem is who is in a group, not who can create one.",
+        "record": "knowledge/overview-entra-users-and-groups-types-and-dynamic-membership"
+      },
+      {
+        "name": "Device settings",
+        "useWhen": "The question is who can join devices and the device limit, which is its own settings area.",
+        "record": "knowledge/overview-entra-device-settings-who-can-join-device-limits-and-local-admins"
+      }
+    ],
+    "steps": [
+      "Tenant properties: Entra ID > Overview > Properties, fill Technical contact, Global privacy contact and Privacy statement URL, Save, then Accept (properties-area.md lines 30-47). Tenant ID is in the same blade, or in the Azure portal under Microsoft Entra ID > Properties, or with Get-AzTenant (how-to-find-tenant.md lines 25-29, 39-41 and 48-52).",
+      "User settings: Entra ID > Users > User settings; set Register applications, Create security groups, Create Microsoft 365 groups, the admin portal restriction, tenant creation, and for guests the access restrictions and Guests can invite (users-default-permissions.md lines 60-67 and 82-83). The exact blade path is Not yet known from these pages.",
+      "Self-service group settings: Groups > All groups > General settings; set the access panel and creation switches, Save (groups-self-service-management.md lines 58-71).",
+      "Naming policy: Groups > All groups > Naming policy, then Group naming policy for prefixes and suffixes or Blocked words for the custom list (groups-naming-policy.md lines 73-84).",
+      "Expiration: Groups > All groups > Expiration, set the group lifetime in days (30 or more), the notification email for ownerless groups, and whether All, Selected or No Microsoft 365 groups expire, then Save (groups-lifecycle.md lines 80-94).",
+      "Wait up to 15 minutes for the group creation settings to apply before testing (groups-self-service-management.md line 99)."
+    ],
+    "prerequisites": [
+      "Billing Administrator (privacy information), Global Reader (read tenant ID), Groups Administrator (naming policy and expiration), and the page's Global Administrator for the self-service group General settings (properties-area.md line 28; how-to-find-tenant.md line 23; groups-naming-policy.md line 73; groups-lifecycle.md line 80; groups-self-service-management.md line 55).",
+      "Microsoft Entra ID P1 or P2 possessed for the users covered by the naming policy and the expiration policy (groups-naming-policy.md line 18; groups-lifecycle.md line 27) and for users to request to join groups and owners to approve (groups-self-service-management.md line 80).",
+      "A user with at least the User Administrator role is exempt when the create-security-group or create-Microsoft-365-group switch is No (users-default-permissions.md lines 62-63)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Restrict access to Microsoft Entra administration portal is not a security measure: it does not stop PowerShell, Graph or deep links and does not apply to admins (users-default-permissions.md lines 55-56 and 64)."
+      },
+      {
+        "text": "You cannot name individuals who may create groups with the creation switches; use a role such as Groups Administrator for the exceptions (groups-self-service-management.md lines 77 and 100)."
+      },
+      {
+        "text": "The creation switches do not apply to service principals, so an app with Group.Create permission still creates groups when the setting is No (groups-self-service-management.md line 101)."
+      },
+      {
+        "text": "A naming policy is not applied immediately to existing groups and does not apply to the Global Administrator or User Administrator role; users get the policy text only for groups they create or edit (groups-naming-policy.md lines 22 and 66-69)."
+      },
+      {
+        "text": "When expiration is first set, groups older than the expiry interval are given 35 days; a group that was not renewed is deleted one day after expiry and can be restored for 30 days, a fixed period (groups-lifecycle.md lines 97 and 116-120)."
+      },
+      {
+        "text": "Only Microsoft 365 groups can expire; security groups cannot (groups-lifecycle.md line 15). Expiration for selected groups is limited to 500 groups; use All to avoid the cap (groups-lifecycle.md line 100)."
+      },
+      {
+        "text": "Without a privacy statement or contact, guests see a warning in the consent box when accepting an invitation (properties-area.md lines 42-43). [Unconfirmed on the live page, 2026-12-10: the frozen sentence about the 'has not provided links to their terms' text in the review permissions box has no close live match.]",
+        "record": "knowledge/overview-entra-b2b-invitation-guest-properties-bulk-invite-and-guest-cleanup"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-users-and-groups-types-and-dynamic-membership",
+    "knowledge/overview-entra-device-settings-who-can-join-device-limits-and-local-admins",
+    "knowledge/overview-entra-b2b-invitation-guest-properties-bulk-invite-and-guest-cleanup",
+    "knowledge/overview-entra-company-branding-sign-in-page-licence-role-and-limits",
+    "knowledge/overview-entra-app-registrations-vs-enterprise-applications"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/fundamentals/properties-area.md",
+      "lines": "16-47",
+      "url": "https://learn.microsoft.com/entra/fundamentals/properties-area",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/fundamentals/how-to-find-tenant.md",
+      "lines": "17-55",
+      "url": "https://learn.microsoft.com/entra/fundamentals/how-to-find-tenant",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/fundamentals/users-default-permissions.md",
+      "lines": "15-83",
+      "url": "https://learn.microsoft.com/entra/fundamentals/users-default-permissions",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/users/groups-self-service-management.md",
+      "lines": "15-107",
+      "url": "https://learn.microsoft.com/entra/identity/users/groups-self-service-management",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/users/groups-naming-policy.md",
+      "lines": "15-84",
+      "url": "https://learn.microsoft.com/entra/identity/users/groups-naming-policy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/users/groups-lifecycle.md",
+      "lines": "15-122",
+      "url": "https://learn.microsoft.com/entra/identity/users/groups-lifecycle",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "SC-300 last checklist gaps thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

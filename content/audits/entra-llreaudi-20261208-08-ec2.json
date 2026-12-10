@@ -1,0 +1,38 @@
+{
+  "schema": "audit/1",
+  "type": "audit",
+  "id": "entra-llreaudi-20261208-08-ec2",
+  "batch": "Converted offline entra audit ledger entries, auditor helpersubage, dated 2026-12-08, part 8. Only current ok entries (record hash matches). Source files are listed in converter-manifest.json.",
+  "auditor": {
+    "kind": "agent",
+    "ref": "helper subagent full-reaudit-F48 spawned by thread Sample re-audit of old-format audits (no own session id)"
+  },
+  "date": "2026-12-08",
+  "commit": "df767ab0f82a61563f9dcad4b7a883021c6ca3d7",
+  "sampleRule": "Every record in this file was audited one by one in the offline drafting process (procedure section 4). Entries were converted from the offline ledger, reasoning kept as written.",
+  "batchSize": 3,
+  "records": [
+    {
+      "record": "knowledge/entra-idp-password-change-and-sspr-are-different-remediation-flows",
+      "judgment": "ok",
+      "reasoning": "Source: docs/id-protection/howto-identity-protection-remediate-unblock.md 29-34, 77-85, 89-90 says password change is MFA then change and does not use SSPR, an SSPR reset also remediates risk, the label 'User performed secured password reset' really means MFA plus change, and unregistered users cannot do it; Status words re-read: doesn't use SSPR, also remediates, only if they can perform MFA (line 89), 'only when' (line 90 has plain 'when'), enabled, system-reported label, mismatch on 'only' at line 90; Caveat check: 4 limitation signals in source section (MFA needed line 89, PHS plus setting line 90, P2 licence line 22, role lines 24-27), licence and roles not kept, outside cited range; Not yet known items preserved: yes, whether SSPR must be enabled is kept Non-blocking nit: Claim says hybrid users can complete the change 'only when' PHS and the setting are enabled; source line 90 says 'when password hash synchronization and the ... setting is enabled', with no 'only'. Also licence line 22 (P2 or Entra Suite) is not carried, though it is outside the cited ranges.",
+      "recordSha256": "b8005295e3d3758704d9f8024ff340bf6c7b21ec2d75a5d5cb2dff7405ea450b",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-idp-require-risk-remediation-flows-by-auth-method",
+      "judgment": "ok",
+      "reasoning": "Source: docs/id-protection/concept-identity-protection-policies.md 46-59 says Require risk remediation adapts to password, passwordless and attacker-added device cases (secure password change then session revocation; session revocation and re-sign-in; device object disabled), remediates user risk not sign-in risk, wins over Require password change while Block wins over all, and is unsupported for external and guest users because session revocation is not supported.; Status words re-read: password and passwordless, not involve a compromised password, user risk not sign-in risk, not supported, overrides, Block overrides all others, all match; Caveat check: 5 limitation signals in source section (P2 required line 33, guest unsupported line 59, user risk only line 56, one policy per user line 57, auto strength and sign-in frequency line 58 handled by related record), 3 kept and P2 plus one-policy advice missing; Not yet known items preserved: yes, how the flow is chosen with several detections at once Non-blocking nit: Line 33 of the same page says 'Microsoft Entra ID P2 is required to use risk-based access policies', and line 57 adds 'To avoid conflicts, assign each user to only one of these policies at a time'; neither is in the claim or caveat. Both are context from the adjacent section and the record's claim itself is accurate, so a reader would not be misled about the three flows.",
+      "recordSha256": "11466d19f420511e170c0da6de2b999567848a246244291770db230621b3f64b",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-idp-users-must-register-mfa-before-risk-or-get-blocked",
+      "judgment": "ok",
+      "reasoning": "Source: docs/id-protection/howto-identity-protection-configure-risk-policies.md 45-52 has the WARNING that users must register for Entra MFA before they face remediation, hybrid synced users need password writeback enabled, unregistered users are blocked and need admin intervention, and a plain password change outside the risky-user flow does not meet the secure password change requirement; how-to-deploy-identity-protection.md 60-62 repeats that users must register before they become risky. Read 37-73 of the first page and 52-75 of the second.; Status words re-read: must register, must be enabled, blocked, require administrator intervention, doesn't meet, before they become risky, all match; Caveat check: 3 limitation signals in source section (blocked if unregistered, writeback for hybrid, password change outside flow does not count), all kept; Not yet known items preserved: yes (bulk-finding unregistered users; cloud-only user with password but no MFA under user risk policy)",
+      "recordSha256": "a52d71663c205cbb96de9d3ef6863f7565185d0563b0aece81dff6cd69b75ba2",
+      "recommendedLabel": "checked-against-docs"
+    }
+  ],
+  "note": "Converted from the offline audit ledger by convert_audits.py. recordSha256 is record_hash of the draft at conversion time. Original file and entry index per record: converter-manifest.json. Filtered for an overview record PR: only entries for records in that PR, hash-matched, judgment ok."
+}

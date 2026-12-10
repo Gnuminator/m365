@@ -1,0 +1,114 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-create-app-roles-disable-delete-700-limit-and-roles-claim",
+  "kind": "overview",
+  "title": "Create app roles: fields, disable before delete, the 700 definition limit and the roles claim",
+  "services": [
+    "entra"
+  ],
+  "claim": "App roles are defined on the app registration (App registrations > the app > App roles > Create app role) with a display name, Allowed member types (users and groups, applications, or both), a Value that goes into the roles claim and cannot contain spaces, a description and an enabled flag. To delete a role, first clear the enabled checkbox and apply, then delete; a role that is only disabled is no longer assignable but existing assignments remain and the role keeps appearing in tokens until you remove the assignment. Each application or service principal can hold 700 permission definitions in total: app roles and exposed delegated scopes share this limit (same Entitlement collection), disabled ones count, so 650 roles plus 50 scopes with distinct IDs uses it all and the next add fails with a maxValuesCount 700 error on Entitlement. The separate 1,200 entry manifest limit does not let you exceed 700. If you add a service principal to a group and assign the role to the group, no roles claim is emitted. A role with member type Applications appears as an application permission under API permissions > My APIs and needs admin consent.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0), not tested in a tenant. Page dates in the copy: add app roles 09/25/2026, manifest reference 02/03/2025, validation by account type 09/25/2026. The live pages were not read (liveCheck not done). Not yet known: the exact manifest allowedMemberTypes strings for an application-only role (the portal wording is Applications; the page text read does not show the manifest values).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "frozen entra-docs copy (pin entra-docs-670712f0), copy read 2026-12-09",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. The live Learn pages were not read; everything here comes from the frozen copy."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read."
+    ],
+    "whatItIs": "App roles are role definitions on an application registration that represents a service, app or API. When a user or service principal that was granted a role signs in, Entra ID emits a roles claim for each role (howto-add-app-roles-in-apps.md line 24). They are an RBAC mechanism you can use alongside groups and group claims (howto-add-app-roles-in-apps.md lines 16-20). Assigning a role to an application creates an application permission, typically used by daemons and back-end services calling an API as themselves (howto-add-app-roles-in-apps.md lines 104-108).",
+    "whenToUse": [
+      "You want authorization categories such as Reader, Writer and Administrator in your API: define app roles and check the roles claim (howto-add-app-roles-in-apps.md lines 24 and 87-89).",
+      "A daemon app must call your API without a user: give the role the member type Applications, then assign it to the client app and grant admin consent (howto-add-app-roles-in-apps.md lines 51 and 104-130).",
+      "You are near the role limit: remove obsolete roles and scopes, keep fine-grained permissions in your own data (howto-add-app-roles-in-apps.md lines 87-91)."
+    ],
+    "alternatives": [
+      {
+        "name": "Groups and group claims",
+        "useWhen": "You prefer tenant-wide groups to app-specific roles; the two can be combined (howto-add-app-roles-in-apps.md line 20)."
+      },
+      {
+        "name": "Assign users and groups to an enterprise app",
+        "useWhen": "The roles already exist and you need to give people one.",
+        "record": "knowledge/overview-entra-assign-users-and-groups-to-an-enterprise-app"
+      }
+    ],
+    "steps": [
+      "Sign in as at least Cloud Application Administrator, browse to Entra ID > App registrations, open the app, then App roles > Create app role (howto-add-app-roles-in-apps.md lines 37-40).",
+      "Fill display name, allowed member types, value, description and the enable checkbox, then Apply (howto-add-app-roles-in-apps.md lines 44-56).",
+      "To assign a role to a client app: make sure both the API app and the client app have an owner, then in the client app go to API permissions > Add a permission > My APIs, pick the API, choose the roles, Add permissions, then Grant admin consent (howto-add-app-roles-in-apps.md lines 93-130)."
+    ],
+    "prerequisites": [
+      "At least Cloud Application Administrator to create roles or assign them to applications in the portal (howto-add-app-roles-in-apps.md lines 37 and 112).",
+      "An owner on both the API application and the application you add the permission to, otherwise the API is not listed (howto-add-app-roles-in-apps.md lines 95-102)."
+    ],
+    "pitfalls": [
+      {
+        "text": "The Value must match the string your code checks and cannot contain spaces; the display name may contain spaces (howto-add-app-roles-in-apps.md lines 50 and 52)."
+      },
+      {
+        "text": "Delete order: deselect the enable checkbox and apply the change, then delete. A disabled role stays on existing assignments and keeps appearing in tokens; remove the role from the user, group or application to remove it from tokens (howto-add-app-roles-in-apps.md lines 54 and 60)."
+      },
+      {
+        "text": "Limit: 700 permission definitions per application or service principal, shared between appRoles and exposed delegated scopes. Enabled and disabled definitions both count; setting isEnabled to false frees nothing. Existing objects above 700 may stay above it as long as an update does not increase the count. The error reads that the total count of values exceeds the maxValuesCount limit of 700 for property Entitlement (howto-add-app-roles-in-apps.md lines 64-85)."
+      },
+      {
+        "text": "The separate 1,200 entry manifest limit counts all manifest collections together and does not allow you to exceed 700 definitions. Exceeding 1,200 gives the error that the size of the manifest has exceeded its limit (howto-add-app-roles-in-apps.md line 73; reference-microsoft-graph-app-manifest.md lines 563-568)."
+      },
+      {
+        "text": "No roles claim for a group containing a service principal: if you add a service principal to a group and assign the role to the group, Entra ID does not add the roles claim to its tokens. Assign the role to the service principal directly (howto-add-app-roles-in-apps.md line 26). [Inference] Direct assignment to the service principal is the workaround; the page only states the limitation."
+      },
+      {
+        "text": "Allowed member types Applications (or both) makes the role show under API permissions > Add a permission > My APIs > Application permissions; because they are application permissions an admin must grant consent (howto-add-app-roles-in-apps.md lines 51 and 125)."
+      },
+      {
+        "text": "App roles are not supported for registrations whose account type is personal Microsoft accounts only, and for the multitenant plus personal accounts type they are supported but not for consumer users at runtime (supported-accounts-validation.md line 44)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-api-permissions-delegated-vs-application-consent-and-app-roles",
+    "knowledge/overview-entra-assign-users-and-groups-to-an-enterprise-app",
+    "knowledge/overview-entra-roles-and-owners-to-manage-enterprise-apps-and-delegate-access"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity-platform/howto-add-app-roles-in-apps.md",
+      "lines": "16-130",
+      "url": "https://learn.microsoft.com/entra/identity-platform/howto-add-app-roles-in-apps",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity-platform/reference-microsoft-graph-app-manifest.md",
+      "lines": "561-568",
+      "url": "https://learn.microsoft.com/entra/identity-platform/reference-microsoft-graph-app-manifest",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity-platform/supported-accounts-validation.md",
+      "lines": "44-44",
+      "url": "https://learn.microsoft.com/entra/identity-platform/supported-accounts-validation",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "SC-300 depth pass thread, part 2 (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}
