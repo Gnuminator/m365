@@ -1,0 +1,119 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-block-legacy-authentication",
+  "kind": "overview",
+  "title": "Block legacy authentication with Conditional Access",
+  "services": [
+    "entra"
+  ],
+  "claim": "Microsoft recommends blocking sign-in requests that use legacy protocols, which cannot do multifactor authentication. Microsoft says its analysis found more than 97 percent of credential stuffing attacks and more than 99 percent of password spray attacks use legacy authentication (Microsoft's own figures, not checked by us). The recipe is one Conditional Access policy: All users, All resources, Client apps condition set to Configure Yes with only Exchange ActiveSync clients and Other clients ticked, Grant = Block access, started in Report-only. Exclude at least one account so a mistake cannot lock you out, and exclude any account that must keep using a legacy protocol. Before you switch it on, find who still uses legacy authentication in the sign-in logs (Client App column, plus the non-interactive tab) or in the Sign-ins using legacy authentication workbook. Tenants without a Conditional Access licence can use security defaults to block legacy authentication.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-09; the recipe page and the conditions page are dated 03/24/2026 or later), not tested in a tenant. The Exchange Online side of this (basic authentication retirement dates in Exchange Online) is only linked from the page, not covered here: Not yet known from our sources. We do not know which legacy clients are active in your tenant; the sign-in logs show that.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict unchanged; not a read of the whole page): no cited sentence differed from the live page. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "The recipe builds the block policy for All users and All resources (policy-block-legacy-authentication.md lines 30 and 32). The conditions page says that when a policy is assigned to Exchange ActiveSync clients, Exchange Online should be the only cloud app, and that selecting All users makes all users subject to the policy (concept-conditional-access-conditions.md lines 216-217). The two pages do not say which to follow if you only want ActiveSync scoped to Exchange. [Inference] The recipe's broader scope also catches the Other clients protocols outside Exchange Online. Both are Microsoft guidance.",
+      "Note, not a conflict: the recipe says to tick only Exchange ActiveSync clients and Other clients (policy-block-legacy-authentication.md line 34) but does not list the protocols inside Other clients. The conditions page lists them (concept-conditional-access-conditions.md lines 109-120)."
+    ],
+    "whatItIs": "A Conditional Access policy that blocks sign-ins from legacy authentication clients. Legacy clients do not support MFA and do not pass device state information, so grant controls such as require MFA or require a compliant device block them anyway (concept-conditional-access-conditions.md line 94). Policies you create from now on apply to all client app types even if you never configure the client apps condition (concept-conditional-access-conditions.md line 88). The legacy client types are Exchange ActiveSync clients and Other clients, which covers SMTP, Autodiscover, Exchange Online PowerShell, EWS, IMAP4, MAPI over HTTP, Offline Address Book, Outlook Anywhere, Outlook Service, POP3 and Reporting Web Services (concept-conditional-access-conditions.md lines 105-120).",
+    "whenToUse": [
+      "Microsoft recommends that organizations block authentication requests that use legacy protocols (policy-block-legacy-authentication.md line 12).",
+      "To see who still uses legacy protocols, use the sign-in log steps (policy-block-legacy-authentication.md lines 46-58). [Advice, not in source] Find and fix those users and devices before you switch the policy on; the page itself says to start in Report-only (line 23).",
+      "Not for: tenants with no Conditional Access licence. They can use security defaults to block legacy authentication instead (policy-block-legacy-authentication.md line 14).",
+      "Not for: a first line of defence against scenarios like denial-of-service. Conditional Access policies are enforced after first-factor authentication (policy-block-legacy-authentication.md line 44)."
+    ],
+    "alternatives": [
+      {
+        "name": "Security defaults",
+        "useWhen": "You have no licence that includes Conditional Access (policy-block-legacy-authentication.md line 14)."
+      },
+      {
+        "name": "Move the client or device to modern authentication",
+        "useWhen": "A mail app, printer or scanner uses basic authentication. The page links to Microsoft guidance on setting up a multifunction device or app to send email with Microsoft 365 and on modern auth for Office clients, but does not say which option fits which device (policy-block-legacy-authentication.md lines 60-65). Not yet known from our sources."
+      }
+    ],
+    "steps": [
+      "Find who uses legacy authentication first. As at least a Reports Reader: Entra ID > Monitoring & health > Sign-in logs. Add the Client App column, filter Client App to all the legacy protocols, and repeat on the User sign-ins (non-interactive) tab (policy-block-legacy-authentication.md lines 50-54).",
+      "Open individual sign-ins to see the exact protocol under Basic Info > Client App. The Sign-ins using legacy authentication workbook also helps triage (policy-block-legacy-authentication.md lines 56-58).",
+      "Create the policy as at least a Conditional Access Administrator: Entra ID > Conditional Access > Policies > New policy (policy-block-legacy-authentication.md lines 25-27).",
+      "Include All users. Exclude Users and groups for any accounts that must keep using legacy authentication, and at least one account to avoid lock-out. Target All resources (policy-block-legacy-authentication.md lines 30-32).",
+      "Under Conditions > Client apps set Configure to Yes and tick only Exchange ActiveSync clients and Other clients. Grant = Block access (policy-block-legacy-authentication.md lines 33-37).",
+      "Set Enable policy to Report-only, check the impact, then switch to On or stage it with specific groups (policy-block-legacy-authentication.md lines 23 and 38-39)."
+    ],
+    "prerequisites": [
+      "Licence: a licence that includes Conditional Access. Without one, use security defaults (policy-block-legacy-authentication.md line 14). The exact licence name is Not yet known from this page.",
+      "Roles: at least Conditional Access Administrator to create the policy, at least Reports Reader to read the sign-in logs (policy-block-legacy-authentication.md lines 25 and 50).",
+      "A list of accounts that still need legacy authentication. [Advice, not in source] Get it from the sign-in logs before enforcing."
+    ],
+    "pitfalls": [
+      {
+        "text": "Switching straight to On can cut off old mail clients, scanners and printers that use basic authentication. The page starts the policy in Report-only so you can see the impact, and says to exclude accounts that must keep legacy authentication (policy-block-legacy-authentication.md lines 23 and 31).",
+        "record": "knowledge/ca-block-legacy-auth-client-apps"
+      },
+      {
+        "text": "Other Conditional Access grants also block legacy clients. A policy that requires MFA or a compliant device blocks them, and a policy with Require approved client app sends an Exchange ActiveSync user to install Outlook mobile, while MFA, terms of use or custom controls block the user because basic authentication cannot do them (concept-conditional-access-conditions.md lines 94 and 216-220).",
+        "record": "knowledge/ca-legacy-auth-clients-blocked-by-mfa-and-compliance-grants"
+      },
+      {
+        "text": "Exchange ActiveSync can only be selected when the policy targets users or groups. Selecting All users, All guest and external users or Directory roles makes all users subject to it. A blocked ActiveSync user gets a single quarantine email (concept-conditional-access-conditions.md lines 106 and 216)."
+      },
+      {
+        "text": "Only use the sign-in log filter on the interactive tab and you miss the non-interactive legacy sign-ins. The page tells you to repeat the filter on the non-interactive tab (policy-block-legacy-authentication.md line 54). Not yet known: how much is hidden if you skip it, and how far back the log retention goes.",
+        "record": "knowledge/ca-legacy-auth-find-users-in-sign-in-logs"
+      },
+      {
+        "text": "Policies created before August 2020 keep the old client apps behaviour, and for those the Configure toggle is hidden and the apps are preselected. [Inference] If your tenant is old, open the older policies and check what they cover (concept-conditional-access-conditions.md lines 90-91 and 96)."
+      },
+      {
+        "text": "If you block basic authentication for Exchange Online PowerShell, you need the Exchange Online PowerShell Module to connect (concept-conditional-access-conditions.md line 112)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/ca-block-legacy-auth-client-apps",
+    "knowledge/ca-legacy-auth-clients-blocked-by-mfa-and-compliance-grants",
+    "knowledge/ca-legacy-auth-find-users-in-sign-in-logs"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/policy-block-legacy-authentication.md",
+      "lines": "12-65",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-block-legacy-authentication",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/concept-conditional-access-conditions.md",
+      "lines": "88-120",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-conditional-access-conditions",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/concept-conditional-access-conditions.md",
+      "lines": "214-220",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-conditional-access-conditions",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Write Entra overview records, batch 3)"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

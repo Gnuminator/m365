@@ -1,0 +1,156 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-named-locations-and-the-network-condition-in-conditional-access",
+  "kind": "overview",
+  "title": "Named locations and the network condition in Conditional Access",
+  "services": [
+    "entra"
+  ],
+  "claim": "Named locations are lists you define once in Entra (IPv4 or IPv6 ranges, or countries and regions) and then use as the Network condition in Conditional Access policies, either to require MFA away from the office or to block countries you never operate in. A location comes from the public IP address the sign-in arrives from (the proxy or VPN address if you use one), or from GPS in the Microsoft Authenticator app if you choose that for a country location. IP-range locations can be marked trusted. Limits: 195 named locations, 2000 ranges per location, no mask shorter than /9. Country locations miss unmappable addresses unless you tick Include unknown countries/regions. Conditional Access runs after the first sign-in step, so it is not a defence against denial-of-service. Always exclude break-glass accounts from a block policy.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-09; the block-by-location page is dated 03/24/2026), not tested in a tenant. Limits and platform behaviour can change. Not yet known: how accurate the IP to country mapping is (the page says it is a periodically updated table), and whether the exact mask /8 is allowed (the page says masks greater than /8).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict unchanged; not a read of the whole page): every cited sentence was found on the live page and the ms.date of the cited pages is unchanged. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Two approaches to country blocking appear in the docs. The block-by-location recipe makes a named location of the countries you want to block and blocks that location (policy-block-by-location.md lines 18-47). The planning guide suggests the opposite for organizations in small regions: list the allowed countries and block everything else with those countries as an exclusion (plan-conditional-access.md line 228). Both are Microsoft guidance, and the pages do not say which is safer. [Inference] With the allow-list approach, unknown addresses need a decision on the unknown option.",
+      "The Location condition was renamed Network and appears both under Assignments and under Conditions for now (concept-assignment-network.md lines 27-30). Older pages and screenshots may still say Location."
+    ],
+    "whatItIs": "A signal for Conditional Access. A policy can include or exclude network locations: public IPv4 or IPv6 information, countries or regions, unknown areas that cannot be mapped to a country, or a Global Secure Access compliant network (concept-assignment-network.md lines 13 and 36-41). A user's location is determined from the public IP address or from GPS coordinates provided by the Microsoft Authenticator app. Policies apply to all locations by default (line 25).",
+    "whenToUse": [
+      "Require MFA when users are off the corporate network, by including Any network or location and excluding All trusted networks and locations (concept-assignment-network.md lines 22 and 45; policy-all-users-mfa-strength.md lines 68-74).",
+      "Block access from countries or regions where your organization never operates (concept-assignment-network.md lines 23 and 181; policy-block-by-location.md line 12).",
+      "Block specific IP ranges, for example known malicious IPs before a firewall policy can be changed, or restrict highly sensitive apps to user specific IP ranges (concept-assignment-network.md lines 182-185).",
+      "Not for: stopping denial-of-service attacks or password guessing at the first factor. Policies are enforced after first-factor authentication (concept-assignment-network.md lines 17-18).",
+      "Not for: precise location control through VPNs or proxies without more work. The IP Entra sees is the proxy's address (concept-assignment-network.md lines 160-164)."
+    ],
+    "alternatives": [
+      {
+        "name": "Require compliant or hybrid joined device",
+        "useWhen": "You use a cloud proxy or VPN. The page says a device-based policy can be easier to manage, because keeping up-to-date IP lists for a proxy is nearly impossible (concept-assignment-network.md line 162)."
+      },
+      {
+        "name": "Global Secure Access source IP restoration and compliant network",
+        "useWhen": "You want the real source IP or a compliant network check. The page recommends source IP restoration to avoid the proxy address problem (concept-assignment-network.md lines 62 and 164)."
+      },
+      {
+        "name": "GPS-based country location",
+        "useWhen": "You must restrict access for a specific country and can accept hourly prompts. Use only for very sensitive apps (concept-assignment-network.md lines 123-142)."
+      }
+    ],
+    "steps": [
+      "Create the location: Entra ID > Conditional Access > Named locations, as at least Conditional Access Administrator. Choose Countries location or IP ranges location, give it a name (concept-assignment-network.md line 70; policy-block-by-location.md lines 18-26).",
+      "For IP ranges: enter public ranges (IPv6 in CIDR notation) and optionally Mark as trusted location. For countries: choose IP address or GPS, add countries or regions, and optionally Include unknown countries/regions (concept-assignment-network.md lines 78-88 and 112-117).",
+      "Use it in a policy: under Network set Configure to Yes, include Any network or location, All trusted networks and locations, All compliant network locations, or Selected networks and locations, and exclude as needed (concept-assignment-network.md lines 36-66; policy-block-by-location.md lines 40-44).",
+      "For a block policy: All users, exclude your break-glass accounts, All resources, Network = the blocked location, Grant = Block access, Enable policy = Report-only first (policy-block-by-location.md lines 32-47).",
+      "Check report-only results, then turn the policy On (includes/conditional-access-report-only-mode.md).",
+      "If you delete a policy or location by mistake, restore it within the 30 day soft-delete period (concept-assignment-network.md lines 148-150)."
+    ],
+    "prerequisites": [
+      "Licence: Conditional Access needs Entra ID P1 (plan-conditional-access.md line 32).",
+      "Roles: at least Conditional Access Administrator to create and update named locations and policies (concept-assignment-network.md line 70; policy-block-by-location.md line 18).",
+      "For GPS: users need the Microsoft Authenticator app on a mobile device (concept-assignment-network.md line 123).",
+      "For the GSA compliant network option: access to Global Secure Access features (concept-assignment-network.md line 62)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Limits for IP-range locations: no more than 195 named locations, no more than 2000 ranges per location, and only CIDR masks greater than /8. The address that counts is the public address the network uses to reach the internet, not the device's internal address. With a cloud proxy or VPN, the proxy's address is used and X-Forwarded-For is ignored. Trusted locations cannot be deleted until the trusted mark is removed (concept-assignment-network.md lines 91-106 and 158-164).",
+        "record": "knowledge/ca-named-location-limits-and-private-ip-gotcha"
+      },
+      {
+        "text": "All trusted networks and locations also covers the legacy MFA trusted IPs setting, which Microsoft says is not recommended and which accepts only IPv4. These show as MFA Trusted IPs in the list (concept-assignment-network.md lines 47-58). [Inference] A policy that excludes trusted locations can silently also exclude addresses set in the older MFA settings.",
+        "record": "knowledge/ca-mfa-trusted-ips-count-as-trusted-locations"
+      },
+      {
+        "text": "Addresses that cannot be mapped to a country are captured by a country location only if Include unknown countries/regions is ticked. [Inference] A block-by-country policy without it leaves unmappable addresses unblocked (concept-assignment-network.md lines 144-146).",
+        "record": "knowledge/ca-unknown-countries-and-conditional-access-timing"
+      },
+      {
+        "text": "Country blocking takes two steps: create the named location first, then a policy that targets it. Exclude break-glass accounts. [Advice, not in source] Treat it as a risk reducer, not a guarantee (policy-block-by-location.md lines 12-47; plan-conditional-access.md line 228).",
+        "record": "knowledge/ca-block-by-location-countries-setup"
+      },
+      {
+        "text": "GPS-based locations need the Authenticator app, ask about hourly, run jailbreak detection, deny users whose reported location looks modified, do not work when only passwordless methods are set, and in report-only mode still prompt users, so not sharing may result in a block. After the first approval the location is shared silently once an hour for 24 hours if the app may run in the background, then the user must approve again. On Android, if the Google Play Integrity API is unavailable the request is denied (concept-assignment-network.md lines 123-142).",
+        "record": "knowledge/ca-gps-location-condition-prompts-and-limits"
+      },
+      {
+        "text": "Location is evaluated at first sign-in and when an app with modern authentication uses a refresh token. By default that is about once an hour, so a change of location is detected within an hour. Web apps apply the policy at initial sign-in for the session lifetime (concept-assignment-network.md lines 166-175)."
+      },
+      {
+        "text": "A policy that blocks by location is restrictive and should be done with care after thorough testing (concept-assignment-network.md line 179)."
+      },
+      {
+        "text": "The country code returned by a mobile platform can differ. One platform might report US for Puerto Rico, while another reports PR (concept-assignment-network.md line 130)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/ca-named-location-limits-and-private-ip-gotcha",
+    "knowledge/ca-mfa-trusted-ips-count-as-trusted-locations",
+    "knowledge/ca-unknown-countries-and-conditional-access-timing",
+    "knowledge/ca-block-by-location-countries-setup",
+    "knowledge/ca-gps-location-condition-prompts-and-limits"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/concept-assignment-network.md",
+      "lines": "13-189",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-assignment-network",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/policy-block-by-location.md",
+      "lines": "12-49",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-block-by-location",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/policy-all-users-mfa-strength.md",
+      "lines": "64-74",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-all-users-mfa-strength",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/plan-conditional-access.md",
+      "lines": "32-32",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/plan-conditional-access",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/plan-conditional-access.md",
+      "lines": "226-228",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/plan-conditional-access",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/includes/conditional-access-report-only-mode.md",
+      "lines": "10-10",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/plan-conditional-access",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Write Entra overview records, batch 2)"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

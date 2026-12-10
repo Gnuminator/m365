@@ -1,0 +1,139 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-mandatory-mfa-enforcement-for-azure-and-admin-portals",
+  "kind": "overview",
+  "title": "Mandatory MFA for Azure and admin portals: who is hit, what breaks, how to prepare",
+  "services": [
+    "entra"
+  ],
+  "claim": "Microsoft requires MFA for sign-ins that manage Azure and Microsoft 365 admin portals, in two phases. Phase 1 covers the Azure portal, Entra admin center, Intune admin center and (from February 2025) the Microsoft 365 admin center. Phase 2 covers Azure CLI, Azure PowerShell, the Azure mobile app, infrastructure as code tools, and the Azure Resource Manager REST API for create, update and delete actions (reads need no MFA). It applies to every user account, including break-glass accounts, test tenants and accounts excluded from your Conditional Access policy, and there is no opt-out. Managed identities and service principals are not affected, but user accounts used for scripts are. The page let tenants postpone until 30 September 2025 (Phase 1) and 1 July 2026 (Phase 2), and both dates are now past. [Inference] Assume enforcement applies to your tenant, check the real state in the portal, and use a Conditional Access policy or security defaults so users meet MFA before they see an error.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-09; the concept page is dated 04/03/2026), not tested in a tenant. The dates are what the page says, and several are now in the past, so the real enforcement state of a given tenant is Not yet known and must be checked in the portal pages the docs name. Not yet known: whether the postponement pages and the Help and Support route to lift enforcement still exist.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (retrieved 2026-12-03); concept page dated 04/03/2026",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict unchanged; not a read of the whole page): every cited sentence was found on the live page and the ms.date of the cited pages is unchanged. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Phase 2 start: the note and the Phase 2 text say October 1, 2025 (concept-mandatory-multifactor-authentication.md lines 25 and 35), while the alt text of a Phase 2 screenshot says enforcement began on or after February 20, 2026 (line 238), and the postponement section allows a start as late as July 1, 2026 (line 210). The page does not reconcile these. Phase 2 can differ per tenant.",
+      "Phase 1 start: October 2024 for the Azure portal, Entra admin center and Intune admin center (line 31), second half of 2024 in the table (lines 46-48), and starting in 2024 in the introduction (line 14).",
+      "Role to enable security defaults for this requirement: the how-to says Security Administrator (how-to-mandatory-multifactor-authentication.md line 87) while the security defaults page says Conditional Access Administrator (security-defaults.md line 60). See the security defaults record."
+    ],
+    "whatItIs": "A Microsoft-enforced requirement that accounts signing in to certain Azure and Microsoft 365 admin applications complete MFA. Phase 1 covers the portals (create, read, update, delete), Phase 2 covers command-line tools, SDKs and REST API control-plane write operations (concept-mandatory-multifactor-authentication.md lines 22-35 and 40-62). Enforcement is on the Azure Resource Manager server side for Phase 2, so any request to management.azure.com is in scope (lines 246 and 258).",
+    "whenToUse": [
+      "Use this to plan before or after enforcement: find the user accounts that sign in to the listed apps, including user accounts used as service accounts, and make sure each can do MFA (how-to-mandatory-multifactor-authentication.md lines 26-33).",
+      "Use it when scripts or automation that use a user name and password suddenly fail with an MFA error (concept-mandatory-multifactor-authentication.md lines 70-74 and 196).",
+      "Not for: apps outside the listed ones. Users are not required to do MFA for other applications hosted on Azure, because each app owner controls that (line 66). Microsoft Graph is generally not in scope, only requests to management.azure.com (line 258)."
+    ],
+    "alternatives": [
+      {
+        "name": "Conditional Access policy requiring MFA",
+        "useWhen": "You have Entra ID P1 or P2 (concept-mandatory-multifactor-authentication.md line 186). This is the recommended way and lets you see impact in report-only mode first (how-to-mandatory-multifactor-authentication.md lines 45-77)."
+      },
+      {
+        "name": "Security defaults or per-user MFA",
+        "useWhen": "You have Entra ID Free or Microsoft 365 licences (how-to-mandatory-multifactor-authentication.md lines 81-102; concept-mandatory-multifactor-authentication.md line 186)."
+      },
+      {
+        "name": "Azure Policy MFA self-enforcement",
+        "useWhen": "You cannot use Conditional Access and want to see the impact first. Deploy the built-in policy in Audit effect, then switch to Deny (concept-mandatory-multifactor-authentication.md lines 188 and 250)."
+      }
+    ],
+    "steps": [
+      "Find the accounts in scope: export users with their authentication methods and use the application IDs in the table to query sign-in logs (how-to-mandatory-multifactor-authentication.md lines 26-30; concept-mandatory-multifactor-authentication.md lines 44-62).",
+      "With P1 or P2: create a Conditional Access policy for All users (or the group), target Microsoft Admin Portals and Windows Azure Service Management API, require authentication strength Multifactor authentication, and set it to Report-only first (how-to-mandatory-multifactor-authentication.md lines 47-61). Use the Conditional Access insights and reporting workbook to see impact (lines 65-77).",
+      "With Free or Microsoft 365 only: enable security defaults, or per-user MFA (how-to-mandatory-multifactor-authentication.md lines 81-102).",
+      "Update tools: use Azure CLI 2.76 and Azure PowerShell 14.3 or later for the best experience (concept-mandatory-multifactor-authentication.md line 190).",
+      "Move user accounts used as service accounts to managed identities or service principals (concept-mandatory-multifactor-authentication.md lines 161-174).",
+      "Update break-glass accounts to a passkey (FIDO2) or certificate-based authentication (concept-mandatory-multifactor-authentication.md line 68).",
+      "Confirm the state for your tenant: as Global Administrator open the Phase 1 page at aka.ms/managemfaforazure and the Phase 2 page at aka.ms/postponePhase2MFA and look for the banner that says enforcement began (concept-mandatory-multifactor-authentication.md lines 220-236)."
+    ],
+    "prerequisites": [
+      "Licences: Conditional Access needs Entra ID P1 or P2. Without it, use security defaults (concept-mandatory-multifactor-authentication.md line 186).",
+      "Roles: to build the Conditional Access policy at least Conditional Access Administrator. A Global Reader can check the licence type but must sign in with a higher role to change things (how-to-mandatory-multifactor-authentication.md lines 37-40 and 49).",
+      "Workbook and queries: a Log Analytics workspace and Entra activity logs sent to Azure Monitor (how-to-mandatory-multifactor-authentication.md lines 66-69).",
+      "Postponement, if it is still possible: Global Administrator with elevated access (concept-mandatory-multifactor-authentication.md line 292). See pitfalls."
+    ],
+    "pitfalls": [
+      {
+        "text": "Exclusions do not exempt accounts. The enforcement applies to all user accounts, whether student, break-glass, admin with active or eligible roles, or covered by user exclusions in your policy. If your Conditional Access MFA policy has exceptions, they no longer apply, but stricter policies such as phishing-resistant MFA remain enforced. Test tenants are not exempt, and Azure for US Government and sovereign clouds are not enforced (concept-mandatory-multifactor-authentication.md lines 68, 184, 254, 262 and 278).",
+        "record": "knowledge/entra-auth-mandatory-mfa-no-exceptions-ca-exclusions-and-break-glass"
+      },
+      {
+        "text": "Two phases and unclear dates. Phase 1 covers the portals, Phase 2 covers CLI, PowerShell, the mobile app, IaC, REST and SDK write operations. The page gives different start dates in different places. Check your own tenant's state instead of assuming (concept-mandatory-multifactor-authentication.md lines 24-35, 210 and 238).",
+        "record": "knowledge/entra-auth-mandatory-mfa-phases-apps-and-dates-docs-differ"
+      },
+      {
+        "text": "The page lets tenants postpone until 30 September 2025 (Phase 1) and 1 July 2026 (Phase 2), and both dates are now past. After Phase 2 starts, a Global Administrator can ask Microsoft Help and Support to temporarily lift enforcement. Postponing adds risk, because these accounts are valuable targets. Not yet known whether the postponement pages still work (concept-mandatory-multifactor-authentication.md lines 198-213 and 292).",
+        "record": "knowledge/entra-auth-mandatory-mfa-postponement-dates-and-global-admin"
+      },
+      {
+        "text": "User accounts used as service accounts break. The OAuth 2.0 ROPC flow is incompatible with MFA, so ROPC-based APIs and username and password credentials in MSAL and Azure Identity libraries throw exceptions. Workload identities (managed identities and service principals) are not affected. Automation set up as a user identity is enforced (concept-mandatory-multifactor-authentication.md lines 70-74, 112-121, 161-174 and 246).",
+        "record": "knowledge/entra-auth-mandatory-mfa-user-service-accounts-ropc-and-arm-scope"
+      },
+      {
+        "text": "Users without MFA can start a Phase 2 tool but get an error with a claims challenge when they create, update or delete a resource. Some clients prompt for MFA, others only show the error. Use Azure CLI 2.76 and Azure PowerShell 14.3 or later (concept-mandatory-multifactor-authentication.md lines 190-196).",
+        "record": "knowledge/entra-auth-mandatory-mfa-phase-2-error-and-minimum-cli-versions"
+      },
+      {
+        "text": "If MFA comes from another provider, use external MFA, or make the federated identity provider send the MFA claim (the page names multipleauthn). The legacy Conditional Access custom controls preview does not satisfy the requirement (concept-mandatory-multifactor-authentication.md lines 178-180 and 282).",
+        "record": "knowledge/entra-auth-mandatory-mfa-external-mfa-and-federated-claim"
+      },
+      {
+        "text": "Report-only first. The how-to page tells you to create the Conditional Access policy in Report-only to understand the impact and avoid lockout, but its last step says select Create to enable your policy, and it does not say how to move to On (how-to-mandatory-multifactor-authentication.md lines 57-61).",
+        "record": "knowledge/entra-auth-mandatory-mfa-verify-with-report-only-ca-policy"
+      },
+      {
+        "text": "Stay signed in does not skip MFA. Guest users must meet MFA too, either in the resource tenant or in their home tenant if it sends MFA claims through cross-tenant access. Entra Connect and Cloud Sync synchronization accounts are not affected (concept-mandatory-multifactor-authentication.md lines 270-274 and 286)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/entra-auth-mandatory-mfa-no-exceptions-ca-exclusions-and-break-glass",
+    "knowledge/entra-auth-mandatory-mfa-phases-apps-and-dates-docs-differ",
+    "knowledge/entra-auth-mandatory-mfa-postponement-dates-and-global-admin",
+    "knowledge/entra-auth-mandatory-mfa-user-service-accounts-ropc-and-arm-scope",
+    "knowledge/entra-auth-mandatory-mfa-phase-2-error-and-minimum-cli-versions",
+    "knowledge/entra-auth-mandatory-mfa-external-mfa-and-federated-claim",
+    "knowledge/entra-auth-mandatory-mfa-verify-with-report-only-ca-policy"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/concept-mandatory-multifactor-authentication.md",
+      "lines": "14-292",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/concept-mandatory-multifactor-authentication",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/how-to-mandatory-multifactor-authentication.md",
+      "lines": "26-102",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/how-to-mandatory-multifactor-authentication",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/fundamentals/security-defaults.md",
+      "lines": "60-60",
+      "url": "https://learn.microsoft.com/entra/fundamentals/security-defaults",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Write Entra overview records, batch 2)"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

@@ -1,0 +1,88 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-access-review-recommendations-30-day-no-sign-in-and-600-user-cap",
+  "kind": "overview",
+  "title": "Access review recommendations: 30 days without sign-in means Deny, tenant versus app activity, user-to-group affiliation (manager needed, groups over 600 users not supported)",
+  "services": [
+    "entra"
+  ],
+  "claim": "Access reviews can show reviewers a system recommendation, called a decision helper. The No sign-in within 30 days helper recommends Deny for any user who has not signed in to the tenant in the last 30 days and Approve for the others. The last sign-in date and the recommendation are worked out when the review starts and are not updated while it runs. For a review of application assignments the check uses the user's last activity in the app, not the tenant. The User-to-Group Affiliation helper is machine learning based: it scores each member by average distance in the reporting structure from the other members and recommends Deny for users who are far away. It needs users in your directory who have a manager attribute and sit in an organization hierarchy, and groups with more than 600 users are not supported. Creating a review with the user-to-group affiliation helper needs Entra ID Governance.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-10; the review recommendations page and create access review page, both dated 03/12/2026). Not tested in a tenant. The sign-in window for the inactive users helper is stated as 30 days in both pages, while the separate Inactive users (on tenant level) review scope allows up to 730 days; they are different settings (see the access reviews record). Not yet known: which helper licence applies to the 30 day helper on Entra ID P2 alone.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. Learn is not reachable from the cloud session, a live check on the owner's PC is needed before publishing."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read."
+    ],
+    "whatItIs": "Decision helpers are optional hints shown to reviewers in an access review. They do not decide anything; unless the review is set to take recommendations when reviewers do not respond (create-access-review.md lines 138-141), the reviewer still approves or denies.",
+    "whenToUse": [
+      "You want reviewers to remove users who no longer use the resource: turn on No sign-in within 30 days (create-access-review.md line 156).",
+      "You review a large group and want unusual members flagged by org distance: User-to-Group Affiliation (review-recommendations-access-reviews.md lines 26-39).",
+      "You want a clean up of idle accounts in a group without reviewers: use the inactive users on tenant level scope instead, described in the access reviews record."
+    ],
+    "steps": [
+      "In Create an access review, in the Enable review decision helpers section choose No sign-in within 30 days and or User-to-Group Affiliation (create-access-review.md lines 155-160).",
+      "For app based reviews the sign-in is checked against the app, not the tenant (create-access-review.md line 160)."
+    ],
+    "prerequisites": [
+      "A user-to-group affiliation review needs a Microsoft Entra ID Governance licence (review-recommendations-access-reviews.md lines 16-20).",
+      "The No sign-in within 30 days helper has no extra stated licence beyond the access review licence on the page read.",
+      "For user-to-group affiliation: a manager attribute and a place in an org hierarchy (review-recommendations-access-reviews.md line 37)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Inactive means no sign-in to the tenant within the last 30 days. Users who signed in during that 30 days get an Approve recommendation, and users who did not get Deny (create-access-review.md line 156; review-recommendations-access-reviews.md line 24)."
+      },
+      {
+        "text": "For reviews of application assignments the 30 days is measured on each user's last activity in the app, not the whole tenant (review-recommendations-access-reviews.md line 24; create-access-review.md line 160)."
+      },
+      {
+        "text": "The last sign-in date and the recommendation are determined when the review begins and are not updated while the review is in progress. With the helper on, reviewers see the last sign-in date for every user being reviewed (review-recommendations-access-reviews.md line 24)."
+      },
+      {
+        "text": "User-to-Group Affiliation works only for users in your directory, with a manager attribute and a place in the org chart, and groups with more than 600 users are not supported (review-recommendations-access-reviews.md lines 37-39). Users who are a statistically significant distance from the others get a Deny recommendation (review-recommendations-access-reviews.md line 45)."
+      },
+      {
+        "text": "If If reviewers don't respond is set to Remove access or Take recommendations and Auto apply results is on, all access could be revoked if reviewers do not respond (create-access-review.md line 141). Block user from signing-in for 30 days, then remove user from the tenant is a separate option for denied guests (line 146)."
+      },
+      {
+        "text": "Reminders go to reviewers halfway through the review, whether or not they have finished (create-access-review.md line 168). Review recurrence must be at least as long as the total duration, so a weekly review can have at most 7 days (line 214)."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/review-recommendations-access-reviews.md",
+      "lines": "12-51",
+      "url": "https://learn.microsoft.com/entra/id-governance/review-recommendations-access-reviews",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/create-access-review.md",
+      "lines": "12-330",
+      "url": "https://learn.microsoft.com/entra/id-governance/create-access-review",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Cover SC-300 governance and monitoring fully)"
+    }
+  ],
+  "created": "2026-12-10",
+  "updated": "2026-12-10"
+}

@@ -1,0 +1,154 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-roles-entra-vs-azure-vs-microsoft-365",
+  "kind": "overview",
+  "title": "Entra roles vs Azure roles vs Microsoft 365 admin roles: which system do you assign in?",
+  "services": [
+    "entra"
+  ],
+  "claim": "There are two separate role systems you will meet. Microsoft Entra roles control Entra resources (users, groups, apps, domains) and several Microsoft 365 services, and are assigned in the Entra admin center or Microsoft Graph. Azure roles (Azure RBAC) control Azure resources such as virtual machines and storage, and are assigned on the Access control (IAM) page of a subscription, resource group or resource. They do not overlap by default: a Global Administrator has no access to Azure resources unless they use the elevate access switch, which gives them User Access Administrator on all subscriptions of the tenant. Microsoft 365 services are split: Exchange, Intune, Defender for Cloud Apps, the Defender portal, the Compliance portal and Cost Management + Billing have their own role systems, while Teams and SharePoint use Entra roles only. Entra also contains service roles (for example Exchange Administrator) so you can manage those services from Entra.",
+  "caveat": "Based on the frozen entra-docs and azure-docs copies (pins entra-docs-670712f0 and azure-docs-a6ba86c1, read 2026-12-09), not tested in a tenant. The count of built-in roles differs between pages. Not yet known: whether the list of services with their own role system on the Entra page is complete today, and whether the live pages changed after the pin date.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 and azure-docs commit a6ba86c1 (retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict unchanged; not a read of the whole page): every cited sentence was found on the live page and the ms.date of the cited pages is unchanged. Two sources come from the azure-docs snapshot (rbac and directory admin roles page and its classic administrators include). See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Number of Entra built-in roles: about 60 (concept-understand-roles.md line 12) against over 65 (best-practices.md line 17). Neither is a count you can rely on, the permissions reference is the list. Azure roles: over 100 built-in (rbac-and-directory-admin-roles.md line 34).",
+      "Classic Azure subscription administrators: the Azure page (dated 05/06/2026) says they are fully retired as of May 2026 (include classic-administrators-retirement-note.md line 10). An older Entra page (m365-workload-docs.md line 191, dated 08/31/2024) still uses the future tense for the retirement. I treat the newer Azure page as current and do not link the older gotcha record about it."
+    ],
+    "whatItIs": "Two role-based access control systems with separate data stores for role definitions and assignments and separate access checks (concept-understand-roles.md lines 30-34). Entra roles manage Entra resources through Microsoft Graph, Azure roles manage Azure resources through Azure Resource Manager, and the permissions of one cannot be used in a custom role of the other (custom-overview.md lines 13-18). On top of that, Microsoft 365 services developed their own role systems over time, and some of them also appear as service roles inside Entra (concept-understand-roles.md lines 20-30 and 40-41).",
+    "whenToUse": [
+      "You must give someone rights to users, groups, apps, domains, licences or authentication settings: use an Entra role (rbac-and-directory-admin-roles.md lines 62-70).",
+      "You must give someone rights to virtual machines, storage, networks or other Azure resources: use an Azure role at the right scope (rbac-and-directory-admin-roles.md lines 34-44).",
+      "You must give someone rights to Exchange, Teams, SharePoint or Intune: check the table in concept-understand-roles.md lines 20-30. Teams and SharePoint use Entra roles only. Exchange, Intune and some security and compliance portals have their own systems, and an Entra service role such as Exchange Administrator maps to the broad role in that system (lines 40-41).",
+      "A Global Administrator needs temporary access to Azure subscriptions they cannot see: use the elevate access switch, then remove it (rbac-and-directory-admin-roles.md line 91). [Advice, not in source] Treat this as a break-glass step and check who did it in the logs.",
+      "Not for: classic subscription administrators. These are retired and you assign Azure RBAC roles instead (classic-administrators-retirement-note.md line 10)."
+    ],
+    "alternatives": [
+      {
+        "name": "Custom roles",
+        "useWhen": "A built-in role is too broad or too narrow. Both systems support custom roles (rbac-and-directory-admin-roles.md line 83). Custom Entra roles need Entra ID P1 for every user with a custom role assignment (custom-overview.md line 132; best-practices.md line 116 says only that custom roles need P1)."
+      },
+      {
+        "name": "Scoped assignment instead of a broader role",
+        "useWhen": "Azure scope can be management group, subscription, resource group or resource. Entra scope can be tenant, administrative unit or a single object such as one application (rbac-and-directory-admin-roles.md line 84)."
+      }
+    ],
+    "steps": [
+      "Decide which system the target lives in. Entra resources (users, groups, device objects in the directory, apps, domains) are Entra. Resources in a subscription are Azure (rbac-and-directory-admin-roles.md lines 78-85).",
+      "For Entra: Entra admin center > Entra ID > Roles & admins > All roles. The Service filter narrows the list. Use the permissions reference and the least privileged role by task page to choose (best-practices.md lines 19-33).",
+      "For Azure: open Access control (IAM) on a management group, subscription, resource group or resource and assign a role there (rbac-and-directory-admin-roles.md lines 48-56).",
+      "For Microsoft 365 services: first check whether the service has its own role system or uses Entra roles (concept-understand-roles.md lines 20-30).",
+      "Keep the two systems apart when you audit. An Entra Global Administrator does not show up in Azure IAM unless elevate access was used, and the Azure page lists the Access management for Azure resources switch as the way to regain access to a subscription (rbac-and-directory-admin-roles.md lines 91-93)."
+    ],
+    "prerequisites": [
+      "To assign Azure roles you need a role that can assign them: Owner, User Access Administrator or Role Based Access Control Administrator (rbac-and-directory-admin-roles.md lines 38, 41 and 42).",
+      "Entra custom roles need Microsoft Entra ID P1 for every user with a custom role assignment (custom-overview.md line 132). Not yet known from these pages: which Entra role is needed to make a role assignment (the cited pages do not state it, see the manage roles page).",
+      "Elevate access is a switch for Global Administrators only (rbac-and-directory-admin-roles.md line 91)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Entra roles and Azure roles do not overlap by default. A Global Administrator can change Microsoft 365 and Entra settings but has no access to Azure resources until they elevate access, which grants the User Access Administrator Azure role on all subscriptions of the tenant (rbac-and-directory-admin-roles.md lines 91-93).",
+        "record": "knowledge/entra-rbac-azure-roles-separate-from-entra-roles"
+      },
+      {
+        "text": "Not every Microsoft 365 service uses Entra roles. Exchange, Intune, Defender for Cloud Apps, the Defender portal, the Compliance portal and Cost Management + Billing have their own role systems, and the Entra service roles are only convenience entry points (concept-understand-roles.md lines 20-30 and 40-41).",
+        "record": "knowledge/entra-rbac-m365-services-with-own-rbac-versus-entra-roles"
+      },
+      {
+        "text": "Do not trust a built-in role count. The pages say about 60 and over 65, and Azure has over 100 built-in roles. Use the permissions reference for the current list (concept-understand-roles.md line 12; best-practices.md line 17; rbac-and-directory-admin-roles.md line 34).",
+        "record": "knowledge/entra-rbac-built-in-role-count-docs-disagree"
+      },
+      {
+        "text": "Limit Global Administrator to fewer than five people. At five or more Global Administrator assignments an alert card shows on the Entra Overview page. Also keep privileged role assignments to fewer than 10 (best-practices.md lines 57-61 and 69-71).",
+        "record": "knowledge/entra-rbac-limit-global-admins-under-five"
+      },
+      {
+        "text": "Use cloud-native accounts for Entra role assignments. A compromised on-premises synced account can compromise the Entra resources as well (best-practices.md lines 95-97).",
+        "record": "knowledge/entra-rbac-use-cloud-native-accounts-for-roles"
+      },
+      {
+        "text": "The three Azure classic administrator roles (Account Administrator, Service Administrator, Co-Administrator) are retired. The Azure page says that from December 2025 Azure automatically assigned Owner at subscription scope to users still holding Co-Administrator or Service Administrator in the public cloud. Check any old reference that still talks about classic roles as current (classic-administrators-retirement-note.md line 10)."
+      },
+      {
+        "text": "Entra role scope is not the same as Azure scope. Entra roles scope to the tenant, an administrative unit or one object. They do not follow a management group, subscription or resource group hierarchy (rbac-and-directory-admin-roles.md line 84)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/entra-rbac-azure-roles-separate-from-entra-roles",
+    "knowledge/entra-rbac-m365-services-with-own-rbac-versus-entra-roles",
+    "knowledge/entra-rbac-built-in-role-count-docs-disagree",
+    "knowledge/entra-rbac-limit-global-admins-under-five",
+    "knowledge/entra-rbac-use-cloud-native-accounts-for-roles"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/role-based-access-control/concept-understand-roles.md",
+      "lines": "12-60",
+      "url": "https://learn.microsoft.com/entra/identity/role-based-access-control/concept-understand-roles",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/role-based-access-control/custom-overview.md",
+      "lines": "13-18",
+      "url": "https://learn.microsoft.com/entra/identity/role-based-access-control/custom-overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/role-based-access-control/custom-overview.md",
+      "lines": "132-132",
+      "url": "https://learn.microsoft.com/entra/identity/role-based-access-control/custom-overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/role-based-access-control/best-practices.md",
+      "lines": "17-116",
+      "url": "https://learn.microsoft.com/entra/identity/role-based-access-control/best-practices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/role-based-access-control/m365-workload-docs.md",
+      "lines": "191-191",
+      "url": "https://learn.microsoft.com/entra/identity/role-based-access-control/m365-workload-docs",
+      "changes": "reworded"
+    },
+    {
+      "pin": "azure-docs-a6ba86c1",
+      "path": "articles/role-based-access-control/rbac-and-directory-admin-roles.md",
+      "lines": "26-101",
+      "url": "https://learn.microsoft.com/azure/role-based-access-control/rbac-and-directory-admin-roles",
+      "changes": "reworded"
+    },
+    {
+      "pin": "azure-docs-a6ba86c1",
+      "path": "articles/role-based-access-control/includes/classic-administrators-retirement-note.md",
+      "lines": "9-12",
+      "url": "https://learn.microsoft.com/azure/role-based-access-control/rbac-and-directory-admin-roles",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Write Entra overview records, batch 2)"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

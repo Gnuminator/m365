@@ -1,0 +1,146 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-sign-in-log-types-flagged-sign-ins-latency-and-last-sign-in",
+  "kind": "overview",
+  "title": "Entra sign-in log types (interactive, non-interactive, service principal, managed identity), flagged sign-ins 20 minutes, aggregation rules, 24 hour last sign-in lag, 3 day Log Analytics delay",
+  "services": [
+    "entra"
+  ],
+  "claim": "The sign-in logs have four types: interactive user, non-interactive user, service principal and managed identity sign-ins. Non-interactive sign-ins are done on behalf of a user, for example a refresh token used by a client, and since April 11, 2025 new sign-ins that get a refresh token with FIDO2 keys land there. Non-interactive, service principal and managed identity events are aggregated into one row when key fields match (non-interactive: application, user, IP address, status and resource ID). Entries cannot be changed or deleted. Flagged sign-ins let a user enable flagging after an error, and for the next 20 minutes sign-in events from the same browser and device show Flagged for Review: Yes. Latency: premium reporting features take about 24 hours after an upgrade, a new storage account or SIEM takes about 24 hours to show data, a Log Analytics workspace can take up to three days, and signInActivity (last sign-in) can take up to 24 hours to update, so for the latest sign-in filter the sign-in logs for the user. Inactive accounts are found by last sign-in, with 90 to 180 days named as a common window.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-10; sign-in pages dated between 09/27/2024 and 02/09/2026). Not tested in a tenant. The page for service principal sign-ins is dated 03/17/2025 and may be older than the others. Not yet known: whether the 20 minute flag window or the three day delay changed.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. Learn is not reachable from the cloud session, a live check on the owner's PC is needed before publishing."
+      }
+    },
+    "docsDisagree": [
+      "reference-log-latency.md line 38 says signInActivity gives the last interactive and non-interactive sign-in attempt, while howto-manage-inactive-user-accounts.md calls lastSignInDateTime the last interactive attempt and names the portal column Last interactive sign-in time. This record follows the second wording; which one is right is Not yet known."
+    ],
+    "whatItIs": "How to read the sign-in logs correctly: which of four logs an event lands in, why rows are grouped, how users flag errors for help desk, and how late the data can be. Also how to find accounts nobody uses.",
+    "whenToUse": [
+      "A user says they did not sign in but the log shows activity: check non-interactive sign-ins, which are done on behalf of the user (concept-noninteractive-sign-ins.md lines 16-27).",
+      "A user hits a sign-in error and asks for help: use flagged sign-ins (concept-flagged-sign-ins.md lines 21-35).",
+      "You need to find users nobody uses: use last sign-in time (howto-manage-inactive-user-accounts.md lines 33-41)."
+    ],
+    "steps": [
+      "Entra ID, Monitoring & health, Sign-in logs, pick the log type tab, adjust filters (concept-sign-ins.md lines 44-49).",
+      "Flagging: the user selects View details on the error, Enable flagging in Troubleshooting details, then repeats the sign-in in a new window of the same browser; admins filter by Flagged for review (concept-flagged-sign-ins.md lines 45-63).",
+      "Inactive accounts: add the Last interactive sign-in time column to the Users list and filter with the less than or equal operator (howto-manage-inactive-user-accounts.md lines 49-60)."
+    ],
+    "prerequisites": [
+      "Reports Reader at least to read the activity logs; Security Administrator at least to configure diagnostic settings; Privileged Role Administrator to consent to Graph log permissions (howto-access-activity-logs.md lines 32-35).",
+      "lastSuccessfulSignInDateTime needs P1 or P2, the Graph permissions AuditLog.Read.All and User.Read.All, and Reports Reader (howto-manage-inactive-user-accounts.md lines 24-28)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Four types in the sign-in logs preview: interactive user, non-interactive user, service principal, managed identity. The legacy experience has only interactive user sign-ins (concept-sign-ins.md lines 53-60)."
+      },
+      {
+        "text": "Non-interactive: grouped into one row when Application, User, IP address, Status and Resource ID all match, with the number of grouped sign-ins shown. IP address for confidential clients shows the original token issuance IP, not the refresh request source. New sign-ins getting a refresh token with FIDO2 keys are logged here since April 11, 2025 (concept-noninteractive-sign-ins.md lines 45-58). Examples include a refresh token redemption, an authorization code redemption, SSO on an Entra joined PC and FOCI (lines 24-27)."
+      },
+      {
+        "text": "Service principal sign-ins group by service principal name or ID, status, IP address and resource; managed identity sign-ins group by managed identity name or ID, status and resource (concept-service-principal-sign-ins.md lines 30-35; concept-managed-identity-sign-ins.md lines 18-22). You cannot customize the fields of these reports."
+      },
+      {
+        "text": "Flagging lasts 20 minutes, on the same browser and device only. Any user, member or guest, can flag. Flagged sign-ins are different from risky sign-ins in ID Protection (concept-flagged-sign-ins.md lines 33-39). Graph filter: flaggedForReview eq true (lines 76-84)."
+      },
+      {
+        "text": "Latency (reference-log-latency.md lines 16-20): about 24 hours after upgrading from a free tier before premium reporting shows data, about 24 hours for a new storage account or SIEM, and up to three days before logs appear in a Log Analytics workspace. signInActivity can take up to 24 hours to update (line 38), and the Sign-ins tile and the Users list columns are not real time (line 54)."
+      },
+      {
+        "text": "Last sign-in: lastSignInDateTime in signInActivity is the last interactive sign-in attempt, and lastSuccessfulSignInDateTime is the last successful one. There is no built-in inactive users report; a typical window is 90 to 180 days (howto-manage-inactive-user-accounts.md lines 35-41 and 81-95). For guests see the stale guest accounts article (line 20)."
+      },
+      {
+        "text": "Sign-in and audit log queries can return empty results or HTTP 429 because of throttling that depends on system demand, not tenant size. Reduce the date range, or stream logs to a Log Analytics workspace (howto-access-activity-logs.md lines 222-232)."
+      },
+      {
+        "text": "Which access method fits: portal for one-off checks, Graph for scripts, event hub for SIEM such as Splunk, Azure Monitor logs for querying, Sentinel for threat hunting, storage for cheap long term retention, manual download for tight budgets (howto-access-activity-logs.md lines 18-25, 89-200)."
+      },
+      {
+        "text": "Audit logs: Custom Security tab needs Attribute Log Administrator or Attribute Log Reader; the audit log IP address is the OAuth client IP (concept-audit-logs.md lines 76-79)."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/monitoring-health/concept-sign-ins.md",
+      "lines": "8-99",
+      "url": "https://learn.microsoft.com/entra/identity/monitoring-health/concept-sign-ins",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/monitoring-health/concept-noninteractive-sign-ins.md",
+      "lines": "8-58",
+      "url": "https://learn.microsoft.com/entra/identity/monitoring-health/concept-noninteractive-sign-ins",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/monitoring-health/concept-service-principal-sign-ins.md",
+      "lines": "8-35",
+      "url": "https://learn.microsoft.com/entra/identity/monitoring-health/concept-service-principal-sign-ins",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/monitoring-health/concept-managed-identity-sign-ins.md",
+      "lines": "8-27",
+      "url": "https://learn.microsoft.com/entra/identity/monitoring-health/concept-managed-identity-sign-ins",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/monitoring-health/concept-flagged-sign-ins.md",
+      "lines": "8-89",
+      "url": "https://learn.microsoft.com/entra/identity/monitoring-health/concept-flagged-sign-ins",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/monitoring-health/reference-log-latency.md",
+      "lines": "10-55",
+      "url": "https://learn.microsoft.com/entra/identity/monitoring-health/reference-log-latency",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/monitoring-health/howto-manage-inactive-user-accounts.md",
+      "lines": "10-172",
+      "url": "https://learn.microsoft.com/entra/identity/monitoring-health/howto-manage-inactive-user-accounts",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/monitoring-health/howto-access-activity-logs.md",
+      "lines": "10-238",
+      "url": "https://learn.microsoft.com/entra/identity/monitoring-health/howto-access-activity-logs",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/monitoring-health/concept-audit-logs.md",
+      "lines": "8-98",
+      "url": "https://learn.microsoft.com/entra/identity/monitoring-health/concept-audit-logs",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Cover SC-300 governance and monitoring fully)"
+    }
+  ],
+  "created": "2026-12-10",
+  "updated": "2026-12-10"
+}

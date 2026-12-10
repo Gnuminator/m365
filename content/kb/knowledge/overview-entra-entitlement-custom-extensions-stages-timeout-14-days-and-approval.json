@@ -1,0 +1,127 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-entitlement-custom-extensions-stages-timeout-14-days-and-approval",
+  "kind": "overview",
+  "title": "Entitlement management custom extensions: request workflow vs pre-expiration (14 days and 1 day), launch and wait up to 14 days, V2 proof-of-possession, dynamic approval",
+  "services": [
+    "entra"
+  ],
+  "claim": "Custom extensions in entitlement management call an Azure Logic App at stages of an access package: when a request is created, when it is approved, when an assignment is granted and when it is removed (the Request workflow type), and 14 days and 1 day before an assignment expires (the Pre-expiration workflow type). Launch and continue lets the process go on, while Launch and wait pauses it until the Logic App sends a resume request, with a timeout of up to 14 days (set in minutes, hours or days). Pre-expiration extensions do not support Launch and wait. Custom extensions created after March 17, 2023 use the newer model with proof-of-possession token security, and older ones show Token security regular and can no longer be created but can be edited or converted if they are not used for both assignment request and pre-expiration stages at once. A custom extension can also decide the approval stage dynamically: the Logic App calls back with approvers, for which it needs the Access package assignment manager role in the catalog and a system assigned identity, and the pattern does not prevent the requestor from being returned as their own approver.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-10; Logic Apps integration page dated 07/15/2024, dynamic approval 11/24/2026, Teams tutorial 07/15/2024). Not tested in a tenant. The dynamic approval page says the resume call must use the Graph beta endpoint in public preview. Added 2026-12-10 (SC-300 round 6 question 42), frozen copy only.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. Learn is not reachable from the cloud session, a live check on the owner's PC is needed before publishing."
+      }
+    },
+    "docsDisagree": [
+      "Lifecycle workflows custom task extensions allow a wait time of 30 minutes to 3 hours (governance-service-limits.md line 45), while entitlement management launch and wait allows up to 14 days (entitlement-management-logic-apps-integration.md line 148). These are different features with different limits [Inference], and the governance limits page lists no wait limit for entitlement management extensions."
+    ],
+    "whatItIs": "How to run custom logic during the access package lifecycle. It is the entitlement management version of lifecycle workflow custom task extensions.",
+    "whenToUse": [
+      "You need a ticket, a notification or an external system call when a request is made or an assignment ends: custom extension (entitlement-management-logic-apps-integration.md lines 15-27).",
+      "Approvers must be decided by business logic: dynamic approval using Launch and wait with Response data Approval Stage (entitlement-management-dynamic-approval.md lines 16-20 and 53-55)."
+    ],
+    "steps": [
+      "Catalog, Custom Extensions tab, add, choose Extension Type (Request workflow or Pre-expiration), Extension Configuration (Launch and continue or Launch and wait), then Details with a new or existing consumption plan Logic App (entitlement-management-logic-apps-integration.md lines 42-61).",
+      "Add it to a policy: the policy's Rules or Custom Extensions tab, choose the Stage (lines 105-136)."
+    ],
+    "prerequisites": [
+      "At least Identity Governance Administrator or Catalog owner (or Resource group owner) for creating extensions; Logic App Contributor on the Logic App, resource group, subscription or management group for dynamic approval (entitlement-management-logic-apps-integration.md lines 42-44; entitlement-management-dynamic-approval.md line 37).",
+      "An Azure subscription and a resource group with Logic App creation permissions if creating a new Logic App (entitlement-management-logic-apps-integration.md lines 42-44)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Stages: Request workflow covers request created, approved, granted, removed and supports Launch and wait. Pre-expiration covers 14 days and 1 day before expiry and does not support Launch and wait (entitlement-management-logic-apps-integration.md lines 27 and 55-57)."
+      },
+      {
+        "text": "Launch and wait pauses the policy process until a resume request payload is sent back to entitlement management (accessPackageAssignmentRequest resume), and a timeout up to 14 days applies; if no resume arrives before the timeout, the process pauses (entitlement-management-logic-apps-integration.md lines 146-148)."
+      },
+      {
+        "text": "Type column: custom extensions created in the V2 auth model (after March 17, 2023) show assignment request or pre-expiration with proof-of-possession token security, older ones show custom access package and regular token security. Old style cannot be created from the UI; they can be converted if used for only one stage type (entitlement-management-logic-apps-integration.md lines 88-100)."
+      },
+      {
+        "text": "Dynamic approval: the extension must be Request workflow, Launch and wait, Response data Approval Stage. The Logic App needs a system assigned identity added as Access package assignment manager in the catalog, and the callback body can return primaryApprovers and escalationApprovers. The callback can return the requestor as approver; the built in self-approval protection does not apply to this pattern (entitlement-management-dynamic-approval.md lines 95-110 and 130)."
+      },
+      {
+        "text": "Troubleshoot: request details show Request history and Custom extension instances with ID and status, and the Logic App logs show last execution (entitlement-management-logic-apps-integration.md lines 255-265)."
+      },
+      {
+        "text": "Ticketing pattern (ServiceNow tutorial): a Request workflow extension with Launch and wait at the Request is approved stage opens a ticket; to resume, register an app with a client secret and add it in the catalog Roles and administrators as an Access package assignment manager so it can call the accessPackageAssignmentRequest resume API. An extra stage Assignment is removed can open a ticket for an expired assignment. Needs a ServiceNow instance of Rome or higher, SSO with ServiceNow, and Cloud Application Administrator, Application Administrator or service principal owner (entitlement-management-ticketed-provisioning.md lines 30-32, 62-64, 90-92 and 137-147)."
+      },
+      {
+        "text": "The Teams tutorial uses Request workflow with Launch and continue to post Teams notifications; roles needed include Cloud Application Administrator, Application Administrator or service principal owner (entitlement-management-custom-teams-extension.md lines 30 and 54)."
+      },
+      {
+        "text": "ServiceNow ticketing: if the ticket is not closed within 14 days, the end user sees \"assignment failed\" in the My Access portal (entitlement-management-ticketed-provisioning.md line 253)."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/entitlement-management-logic-apps-integration.md",
+      "lines": "10-269",
+      "url": "https://learn.microsoft.com/entra/id-governance/entitlement-management-logic-apps-integration",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/entitlement-management-dynamic-approval.md",
+      "lines": "10-193",
+      "url": "https://learn.microsoft.com/entra/id-governance/entitlement-management-dynamic-approval",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/entitlement-management-custom-teams-extension.md",
+      "lines": "10-137",
+      "url": "https://learn.microsoft.com/entra/id-governance/entitlement-management-custom-teams-extension",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/entitlement-management-access-package-auto-assignment-policy.md",
+      "lines": "9-160",
+      "url": "https://learn.microsoft.com/entra/id-governance/entitlement-management-access-package-auto-assignment-policy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/governance-service-limits.md",
+      "lines": "12-50",
+      "url": "https://learn.microsoft.com/entra/id-governance/governance-service-limits",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/entitlement-management-ticketed-provisioning.md",
+      "lines": "27-150",
+      "url": "https://learn.microsoft.com/entra/id-governance/entitlement-management-ticketed-provisioning",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/entitlement-management-ticketed-provisioning.md",
+      "lines": "253-253",
+      "url": "https://learn.microsoft.com/entra/id-governance/entitlement-management-ticketed-provisioning",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Cover SC-300 governance and monitoring fully)"
+    }
+  ],
+  "created": "2026-12-10",
+  "updated": "2026-12-10"
+}

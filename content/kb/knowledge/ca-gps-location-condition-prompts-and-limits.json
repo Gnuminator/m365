@@ -1,0 +1,39 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "ca-gps-location-condition-prompts-and-limits",
+  "kind": "behaviour",
+  "title": "GPS based country locations in Conditional Access need the Authenticator app, prompt users about hourly, and can deny access",
+  "services": [
+    "entra"
+  ],
+  "claim": "A country named location can be resolved by IP address (a periodically updated mapping table) or by GPS from the Microsoft Authenticator app. For GPS the system contacts the app every hour. The first share needs the user to open the app and grant location permission; for the next 24 hours the location is shared silently once an hour if the user is still accessing the resource and the app may run in the background, after which the user must approve a notification again. Each share runs jailbreak detection (same logic as the Intune MAM SDK); a jailbroken device is not valid and the user is denied. On Android the check uses the Google Play Integrity API, and if that is unavailable the request is denied. If the user's location looks modified from the real device GPS, the app denies authentication. A GPS policy in report-only mode still prompts users, and not sharing may result in a block. GPS location works with passwordless phone sign-in only if MFA push notifications are also enabled, and does not work when only passwordless methods are set. Microsoft says to use it only for very sensitive apps where hourly prompts are acceptable, or where access must be restricted to a country or region. Country codes depend on the device platform API (one platform may report US for Puerto Rico, another PR).",
+  "caveat": "Stated by the docs, not tested. Our inference, not on the page: because report-only also prompts and can block, a pilot group is safer than a broad report-only run. Platform behaviour may change.",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/concept-assignment-network.md",
+      "lines": "110-142",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-assignment-network",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 60,
+  "related": [
+    "knowledge/ca-block-by-location-countries-setup",
+    "knowledge/ca-report-only-excludes-user-actions"
+  ],
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "offline drafting thread, session cse_01SuueLPDjxBspGd1mCGjFc5"
+    }
+  ],
+  "created": "2026-12-06",
+  "updated": "2026-12-06"
+}

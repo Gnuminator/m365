@@ -1,0 +1,109 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-pim-only-mode-discovery-and-insights-and-bastion-sessions",
+  "kind": "overview",
+  "title": "PIM-only mode for Azure (preview, Audit then Deny, subscription scope), Discovery and insights replacing the Security Wizard, Bastion session disconnect, MS-PIM role",
+  "services": [
+    "entra"
+  ],
+  "claim": "PIM-only mode for Azure (preview) uses an Azure Policy assignment so PIM role assignment settings apply even when administrators work in Access control (IAM). You assign the policy at subscription scope (not management group in the preview), start in Audit mode, review the Azure Activity Log, add exceptions or Azure Policy exemptions, then switch the effect to Deny. In Deny mode, creating active assignments in IAM is blocked and cannot be exempted, but eligible assignments through IAM and everything in PIM still work, and existing assignments keep working. It does not govern Entra directory roles or the Groups provider. Keep emergency access accounts with permanent active Global Administrator. Discovery and insights (preview) replaced the Security Wizard and helps turn permanent privileged assignments into eligible ones, but keep emergency accounts and Microsoft account users permanent because MFA on activation would lock a Microsoft account out. Session Management in PIM (preview) lists Azure Bastion RDP and SSH sessions and disconnects one without removing the role assignment. If the MS-PIM service principal loses User Access Administrator on the subscription, PIM cannot manage Azure resources.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-10; PIM-only mode page dated 11/02/2026 and still has open TODO comments, bastion page 11/17/2026, Discovery and insights 04/23/2026). Not tested in a tenant. Three features here are preview. Not yet known: which Azure RBAC APIs are blocked in Deny mode (the page says it is not yet confirmed).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. Learn is not reachable from the cloud session, a live check on the owner's PC is needed before publishing."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read."
+    ],
+    "whatItIs": "Three PIM add-ons. PIM-only mode closes the back door where an Owner or User Access Administrator gives permanent Azure roles in IAM and skips PIM settings. Discovery and insights helps start using PIM by finding standing privileged assignments. Session Management lets you cut live Bastion sessions.",
+    "whenToUse": [
+      "You want every standing Azure role assignment to go through PIM settings (approval, MFA, expiry): PIM-only mode (pim-how-to-enable-pim-only-mode.md lines 13-15).",
+      "You are new to PIM and want to convert permanent Global Administrators to eligible: Discovery and insights (pim-security-wizard.md lines 14-18 and 34-46).",
+      "You must end a privileged RDP or SSH session now: Session Management (pim-manage-bastion-sessions.md lines 17-19 and 33-42)."
+    ],
+    "steps": [
+      "PIM-only mode: PIM, Azure resources, pick the subscription, Assignment Policies, Assign policy, definition Azure role assignment management should be restricted to Microsoft Entra Privileged Identity Management, effect Audit (pim-how-to-enable-pim-only-mode.md lines 43-68). Review View activity logs, create exemptions if needed, then edit the assignment and change Effect to Deny (lines 76-103).",
+      "Discovery and insights: ID Governance, PIM, Microsoft Entra roles, Discovery and insights (preview); Reduce Global Administrators, select users or groups, Make eligible or Remove assignment (pim-security-wizard.md lines 26-52).",
+      "Session Management: PIM, Azure resources, select subscription or resource group, Session Management (Preview), find the session, Disconnect (pim-manage-bastion-sessions.md lines 31-46)."
+    ],
+    "prerequisites": [
+      "PIM-only mode: Resource Policy Contributor or Owner at subscription scope to assign policy and manage exemptions, and Owner or User Access Administrator to manage PIM role settings for the subscription (pim-how-to-enable-pim-only-mode.md lines 21-22).",
+      "Discovery and insights: at least Privileged Role Administrator (pim-security-wizard.md line 26).",
+      "Session Management: Entra ID Governance licensing, a deployed Azure Bastion host with an active session, and Network Contributor on the resource group with the Bastion host (pim-manage-bastion-sessions.md lines 23-25)."
+    ],
+    "pitfalls": [
+      {
+        "text": "PIM-only mode behaviour in Deny: manage eligible or active assignments in PIM is available, eligible assignments in IAM are available, active assignments in IAM are blocked and exceptions do not apply (pim-how-to-enable-pim-only-mode.md lines 30-34 and 105). Existing role assignments continue to function (line 17)."
+      },
+      {
+        "text": "The policy default effect is Audit, and in Audit mode noncompliant attempts are allowed and recorded in the Azure Activity Log (pim-how-to-enable-pim-only-mode.md lines 26 and 68). Each policy assignment is independent, so one scope can be Deny while another is Audit (line 105)."
+      },
+      {
+        "text": "Exception parameters: Exempted Role Definition IDs, Exempt Requestor Types, Exempt Assignee Types, Excluded Requestors (object IDs). Parameter exceptions never allow active assignment creation through IAM. Scope exceptions use an Azure Policy exemption with an expiration, reviewed at least quarterly (pim-how-to-enable-pim-only-mode.md lines 57-64 and 89)."
+      },
+      {
+        "text": "Limits: does not govern Entra directory roles or the Groups resource provider, subscription scope only in the preview, and tools such as CLI and PowerShell are not categorically blocked; the restriction depends on whether the API used is a PIM API (pim-how-to-enable-pim-only-mode.md lines 109-126)."
+      },
+      {
+        "text": "Safety: have emergency access accounts with permanent active Global Administrator before enforcing. A Global Administrator can Elevate access, or delete the policy assignment through Azure Policy (pim-how-to-enable-pim-only-mode.md lines 36-39)."
+      },
+      {
+        "text": "Discovery and insights replaces the Security Wizard. Keep emergency access accounts permanent, and also keep permanent any user with a Microsoft account (for example Outlook.com), since requiring MFA to activate would lock that user out. For service principal role assignments you can only remove assignments (pim-security-wizard.md lines 10, 20-22 and 52)."
+      },
+      {
+        "text": "Disconnecting a Bastion session ends the connection but does not deactivate the role assignments, so the user can reconnect if they still meet the requirements. Session Management is preview and supports RDP and SSH (pim-manage-bastion-sessions.md lines 19 and 46)."
+      },
+      {
+        "text": "Troubleshooting: if an active owner or User Access Administrator can see a resource in PIM but gets authorization errors, the User Access Administrator role of the MS-PIM service principal was probably removed from the subscription; assign it again at subscription (or management group) level (pim-troubleshoot.md lines 18-28)."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/privileged-identity-management/pim-how-to-enable-pim-only-mode.md",
+      "lines": "8-133",
+      "url": "https://learn.microsoft.com/entra/id-governance/privileged-identity-management/pim-how-to-enable-pim-only-mode",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/privileged-identity-management/pim-security-wizard.md",
+      "lines": "10-58",
+      "url": "https://learn.microsoft.com/entra/id-governance/privileged-identity-management/pim-security-wizard",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/privileged-identity-management/pim-manage-bastion-sessions.md",
+      "lines": "10-51",
+      "url": "https://learn.microsoft.com/entra/id-governance/privileged-identity-management/pim-manage-bastion-sessions",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/privileged-identity-management/pim-troubleshoot.md",
+      "lines": "12-34",
+      "url": "https://learn.microsoft.com/entra/id-governance/privileged-identity-management/pim-troubleshoot",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Cover SC-300 governance and monitoring fully)"
+    }
+  ],
+  "created": "2026-12-10",
+  "updated": "2026-12-10"
+}

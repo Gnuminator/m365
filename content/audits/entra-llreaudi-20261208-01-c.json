@@ -1,0 +1,353 @@
+{
+  "schema": "audit/1",
+  "type": "audit",
+  "id": "entra-llreaudi-20261208-01-c",
+  "batch": "Converted offline entra audit ledger entries, auditor helpersubage, dated 2026-12-08, part 1. Only current ok entries (record hash matches). Source files are listed in converter-manifest.json.",
+  "auditor": {
+    "kind": "agent",
+    "ref": "helper subagent full-reaudit-F34 spawned by thread Sample re-audit of old-format audits (no own session id)"
+  },
+  "date": "2026-12-08",
+  "commit": "df767ab0f82a61563f9dcad4b7a883021c6ca3d7",
+  "sampleRule": "Every record in this file was audited one by one in the offline drafting process (procedure section 4). Entries were converted from the offline ledger, reasoning kept as written.",
+  "batchSize": 48,
+  "records": [
+    {
+      "record": "knowledge/ca-activity-logs-viewing-applied-policies-needs-both-log-and-policy-roles",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/monitoring-health/how-to-view-applied-conditional-access-policies.md 20-32 says administrators need permission to view both the logs and the policies, Security Reader is the least privileged built-in role granting both, policy-reading roles are Security Reader, Security Administrator and Conditional Access Administrator, and log-viewing roles are Reports Reader, Security Reader and Security Administrator; 75-82 says the Conditional Access tab lists applied policies and if you don't see them confirm the role gives access to both. Status words re-read: both, least privileged, at least a Reports Reader (line 77), Security Reader, Security Administrator, Conditional Access Administrator, Reports Reader, 11/19/2024, all match. Caveat check: 3 limitation signals in source section (both permissions required, Reports Reader sign-in floor at 77 versus the two lists, Graph app permissions at 36-44 which are a separate Graph path), all kept or out of scope for the portal role record. Not yet known items preserved: yes (Reports Reader inference labelled as own).",
+      "recordSha256": "3f2233428e7337c6a28d4ecfc366075b9d7f44adb229aed723ea2ddb13e42c97",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/ca-all-users-mfa-baseline-policy",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/conditional-access/policy-all-users-mfa-strength.md 12-24 and 35-60 lines 45-59 give include All users, exclude break-glass and Directory Synchronization Accounts, optional guest exclusion, All resources, Require authentication strength with built-in Multifactor authentication strength, Report-only, and line 14 quotes the 99.9% figure; Status words re-read: recommends, All users, All resources, without any app exclusions, optional (might choose), Report-only, at least Conditional Access Administrator, 99.9, all match; Caveat check: 4 limitation signals in section (line 26 external user MFA variance, line 38 external methods incompatible, line 50 guest exclusion, line 54 recommendation), line 26 missing, rest kept; Not yet known items preserved: none in record Non-blocking nit: Line 26 says for external user scenarios the MFA methods a resource tenant can accept differ depending on whether the user completes MFA in the home or resource tenant. The record keeps the external-methods warning (line 38) but omits this guest and external user nuance for an All users policy. Does not mislead on the recipe itself.",
+      "recordSha256": "7068a71efcc67bf3362e05175d839733980212479c49436811784d6bfd1120ac",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/ca-app-protection-policy-windows-preview-and-report-only-failure",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/conditional-access/policy-all-users-approved-app-or-app-protection.md 12-20, 28-46, 50-51: line 17 says app protection policies are supported on iOS and Android where apps meet requirements and on Windows in preview for Edge and Windows App only, and that iOS/Android devices must first register in Entra ID; lines 20 and 45-46 make the grant an OR; line 28 says the recipe blocks Exchange ActiveSync basic authentication on mobile; line 51 says report-only can show 'Report-only: Failure' because the control isn't satisfied in report-only mode and the sign-in won't be blocked once the policy is on.\nStatus words re-read: supported, preview, only, must first register, Require one of the selected controls, may show Failure, will not be blocked, Report-only, all match.\nCaveat check: 4 limitation signals in source section (17 preview for Windows, 17 apps must meet requirements and not all approved apps support APP, 17 devices must register, 51 report-only failure), all kept in claim or caveat.\nNot yet known items preserved: none in record (caveat states the grant controls page was not read, and Windows preview may change).",
+      "recordSha256": "b9624bcf16e9c50dee3cd91c32a909d48f246bdb02bbf63e2fa562a7be254d62",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/ca-approved-client-app-grant-read-only-from-30-june-2026",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/conditional-access/migrate-approved-client-app.md 3, 5, 12-17, 21-34 and 40-41 say the approved client app retirement moved from March 2026 to June 30, 2026, policies using only that grant must add the app protection policy grant by June 2026, on June 30, 2026 the control and policies that include it go read-only (no new or edited policies, disable and delete still allowed, existing policies keep enforcing while enabled), steps pick both grants with Require one of the selected controls in report-only for iOS/iPadOS and Android, and the warning (line 41) that not all approved apps support app protection policies.\nStatus words re-read: only, by June 2026, read-only, can no longer create or edit, can still disable or delete, continue to be enforced, as long as remain enabled, not all, going away (line 3), 05/29/2026, all match.\nCaveat check: 4 limitation signals in source sections (lines 14, 17, 41, and the line-72 block note which the caveat covers by lockout wording), all kept; the line 3 versus line 17 wording difference is flagged.\nNot yet known items preserved: yes (whether full removal is planned).",
+      "recordSha256": "66352e8e706c847aad7e4cdb9d77495bb5cac0eb456cba539402fdce4f340e7b",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/ca-auth-strength-external-methods-incompatible",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/conditional-access/policy-all-users-mfa-strength.md 26, 37-38 and policy-admin-phish-resistant-mfa.md 35, 44-45: line 38 of the first page and line 45 of the second warn that external authentication methods are currently incompatible with authentication strength and to use the Require multifactor authentication grant control; lines 26 and 35 say the MFA methods a resource tenant accepts for external users vary by home-tenant versus resource-tenant MFA and link to the external users article.\nStatus words re-read: currently incompatible, should use, instead, vary, home tenant, resource tenant, all match\nCaveat check: 3 limitation signals in source sections ('currently' on both warnings, guest MFA acceptance varies 26/35, built-in roles only warning at 55 for admin policy), first two kept, 55 is out of scope; the downgrade from phishing-resistant strength is not stated\nNot yet known items preserved: yes (when the limitation will be lifted, content of the linked external-method articles) Non-blocking nit: policy-admin-phish-resistant-mfa.md line 45 tells readers to use the plain 'Require multifactor authentication' grant instead, but that recipe's purpose (lines 17, 31, 60) is Phishing-resistant MFA strength for admins; the record repeats the substitute without noting it drops phishing resistance for that policy. The page does not say this, so it is a reader-impact gap rather than a misquote.",
+      "recordSha256": "e8378852bdaa1b3f083477461d78ef5f663d912ba55c246ad00120f55ab9f802",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/ca-block-by-location-countries-setup",
+      "judgment": "ok",
+      "reasoning": "Source: policy-block-by-location.md 12-26 and 30-47; lines 20-25 say choose Countries location or IP ranges location, IP ranges can optionally be marked trusted and countries can optionally include unknown areas, lines 37-46 say All users, exclude emergency access accounts, All resources, Network set to the blocked location, Block access, Enable policy Report-only.\nStatus words re-read: optionally, All users, All resources, Block access, Report-only, commonly used, not first line of defence for DoS (line 15), after first-factor authentication, all match\nCaveat check: 3 limitation signals in section (line 15 NOTE enforced after first factor and not a DoS defence, line 18 role, line 38 exclude emergency access accounts), 2 kept, role not kept; author's own accuracy and VPN remarks are labelled our reading\nNot yet known items preserved: none in record (caveat has our reading about IP data accuracy and VPN, labelled not stated on the page) Non-blocking nit: policy-block-by-location.md lines 18 and 32 require at least the Conditional Access Administrator role to create the named location and the policy; the record gives the steps without the role.",
+      "recordSha256": "9b6eb5e31c4d05edaee6dd2b27699fe719c14a36dfafe687d97d53698babc563",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/ca-block-legacy-auth-client-apps",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/conditional-access/policy-block-legacy-authentication.md 12-14 and 23-39 give the 97 and 99 percent figures as Microsoft's analysis, security defaults for tenants without Conditional Access licences, and the recipe: All users, All resources, Client apps Yes with only Exchange ActiveSync clients and Other clients checked, Block access, Report-only first, exclude at least one account (31). Status words re-read: only the boxes, at least a Conditional Access Administrator, Report-only, at least one account, more than 97 percent, more than 99 percent, All users, All resources, all match (12, 25, 31, 34, 38). Caveat check: 4 limitation signals in source section (exclude one account, Report-only start, licence/security defaults, enforcement only after first-factor at 44 which is out of scope for the recipe), all kept or immaterial. Not yet known items preserved: none in record (inference about breaking old devices is labelled).",
+      "recordSha256": "f7fc39b545ccb45d2dd07603e26d0ba5f342687b025f8d88958342e2fe5a1339",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/ca-classic-policies-stopped-enforcing-july-2024",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/conditional-access/concept-conditional-access-policy-common.md 127-142 line 129 says classic policies are deprecated, stopped enforcing after July 10, 2024, depend on the retired Azure AD Graph service and cannot protect resources; line 132 warns a disabled classic policy cannot be re-enabled; lines 136-140 give the migration steps as at least Conditional Access Administrator, with report-only testing; line 142 says What If shows whether classic policies still exist.\nStatus words re-read: deprecated, stopped enforcing, retired, at least Conditional Access Administrator, can't re-enable, report-only, 10 July 2024, all match.\nCaveat check: 2 limitation signals in source section (WARNING on no re-enable, document settings first), both kept; the document-first instruction is in the steps.\nNot yet known items preserved: yes, the page does not say how many tenants still have classic policies; the inference about looking protected is labelled as ours.",
+      "recordSha256": "67e37fe438f54982d2e9a59576581ce98ae662fe14d78bf39bc893eae49a0952",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/ca-device-compliance-needs-intune-compliance-policy-first",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/conditional-access/policy-all-users-device-compliance.md 28-31 and 37-48 say that without an Intune compliance policy the Conditional Access policy won't function as intended, so create the compliance policy and have at least one compliant device first, and the recipe includes All users, excludes break-glass accounts and Directory Synchronization Accounts for hybrid identity, targets All resources, requires compliant device, and starts in report-only.\nStatus words re-read: won't function as intended, first, at least one compliant device, All users, All resources, Directory Synchronization Accounts if hybrid, Report-only, all match.\nCaveat check: 4 limitation signals in source section (lines 31, 42, 53 enrolment not blocked, 59 browser certificate prompt, 67 Subscription Activation exclusion), main warning and report-only kept; lines 59 and 67 are known-behavior notes outside the claim's scope.\nNot yet known items preserved: yes (what failure looks like in sign-in logs).",
+      "recordSha256": "e934757301f73f0b5e77a93e356a6b23038b00bb3c6de8f6144fbb6f853aee03",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/ca-device-registration-mfa-policy-needs-device-setting-off",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/conditional-access/policy-all-users-device-registration.md 39-40 warns that with a Register or join devices policy the device setting 'Require Multifactor Authentication to register or join devices with Microsoft Entra' must be No or the policy isn't properly enforced; manage-device-identities.md 170-175 says the toggle defaults to No, must be No with the CA policy, and does not apply to hybrid joined, Entra joined Azure VMs or Autopilot self-deploying devices.\nStatus words re-read: must be set to No, aren't properly enforced, default No, recommend, doesn't apply to hybrid joined, currently incompatible (external authentication methods, line 21), all users, built-in Multifactor authentication strength, might not work with third-party identity providers, all match.\nCaveat check: 6 limitation signals in section (40 must be No, 21 external methods incompatible, 172 third-party IdPs, 175 not hybrid/VM/Autopilot, 167 join exceptions, 153-157 role need, MISSING), 5 kept; role need not stated.\nNot yet known items preserved: yes (whether CA policy fires for hybrid joined flows) Non-blocking nit: The claim tells the reader to set the device setting to No but does not name the role needed: manage-device-identities.md 153-157 says Cloud Device Administrator can read and modify device settings, Intune Administrator and Windows 365 Administrator are read only; policy page line 23 requires at least Conditional Access Administrator. A role pointer would help, but nothing in the claim is wrong.",
+      "recordSha256": "37497929cc390ffb9240bf839bf116036c4931543dec563fbbb2affbc40ec2d8",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/ca-gps-location-condition-prompts-and-limits",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/conditional-access/concept-assignment-network.md 110-142 say country locations can be resolved by IP (periodically updated mapping table) or GPS via the Authenticator app contacted every hour, first share needs the user to open the app and grant permission with silent hourly sharing for 24 hours if background permission is granted and then re-approval, jailbreak detection per share (same logic as Intune MAM SDK) denies jailbroken devices, Android uses Google Play Integrity API and denies if unavailable, modified locations are denied, report-only still prompts and not sharing may block, passwordless phone sign-in needs MFA push enabled and GPS fails with passwordless-only methods, use only for very sensitive apps, and the country code depends on the platform API. Status words re-read: every hour, 24 hours, only if, doesn't work, may result in a block, should only be used, denied, all match. Caveat check: 8 limitation signals in section (jailbreak, Play Integrity, spoofed GPS, report-only prompts, passwordless limits, hourly prompts, platform country codes, multi-policy denial at 139), 7 kept; line 139 (several policies may prompt and a user passing the location check can still be denied by another policy) is not in the record but is a general policy-evaluation note. Not yet known items preserved: none in record (caveat states platform behaviour may change and a pilot inference).",
+      "recordSha256": "0d0c07251c269f7c6c51c2e64740f67c132310cea9cb6671fd8a3dcfab26ffe6",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/ca-guest-auth-strength-only-for-entra-users-mfa-trust-decides-where",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/conditional-access/policy-guests-mfa-strength.md 12-25, 27-37 and policy-old-require-mfa-guest.md 12-15: line 25 says currently authentication strength applies only to external users authenticating with Entra ID and other types use the MFA grant control, lines 31-32 split MFA trust enabled versus disabled, line 37 says check inbound trust before creating the policy. Status words re-read: currently, only, enabled, disabled, three built-in, recommended, all match; older page line 13 omits MSA as the caveat states. Caveat check: 3 limitation signals in source section (only Entra-authenticated users line 25, differing methods per location line 34, external authentication methods incompatible line 47), all kept or pointed to an existing record. Not yet known items preserved: yes, which methods count in each location.",
+      "recordSha256": "4084420647f12866431fb4679f6b275feaa87b7b68ab98d4fe2cbf31f85afe43",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/ca-insights-workbook-prerequisites-and-data-window",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/conditional-access/howto-conditional-access-insights-reporting.md 19-24 and 45-53 say the tenant needs a Log Analytics workspace plus Entra ID P1, users need at least Security Reader and Log Analytics workspace Contributor, sign-in logs must be integrated (30), by default all Enabled policies are selected, time range is 4 hours to 90 days with only post-integration sign-ins shown, and with the users data view a user can be in both Success and Failure; plan-conditional-access.md 182 says the workbook needs an Azure Monitor subscription.\nStatus words re-read: must have, at least Security Reader, Contributor, P1, must integrate, 4 hours, 90 days, by default, Enabled, Report-only, only sign-ins after integration, Azure Monitor subscription, all match.\nCaveat check: 5 limitation signals in section (19 must have, 24 roles, 30 must integrate, 47 only after integration, 53 user in both counts), all kept; line 88 performance/timeouts is outside the record's prerequisite scope.\nNot yet known items preserved: yes (90-day maximum versus Log Analytics retention)",
+      "recordSha256": "b8e8a2a725cfaaa5fa058b128f402f764979622b8fc874d5b1e2ed2fd69cd4f6",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/ca-insights-workbook-summary-definitions-and-user-action-required",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/conditional-access/howto-conditional-access-insights-reporting.md 57-69 define Total (at least one selected policy evaluated), Success (combined result Success or Report-only: Success), Failure (at least one policy Failure or Report-only: Failure), User action required (combined result Report-only: User action required because interactive grant controls aren't enforced by report-only policies), Not applied (none applied); 75 lists the breakdown conditions; 83-84 says choose JSON when downloading sign-in logs to include report-only result data.\nStatus words re-read: at least one, combined result, Failure, Report-only, can't be determined, none applied, JSON, six conditions (device state, device platform, client app, location, application, sign-in risk), all match.\nCaveat check: 4 limitation signals in source page (line 53 user can appear in both Success and Failure, line 22 P1 licence, line 24 Security Reader and Log Analytics Contributor, line 47 data only after integration), none kept; line 53 is the one that changes how to read the counts.\nNot yet known items preserved: yes (how the workbook treats Report-only: Not applied). Non-blocking nit: howto-conditional-access-insights-reporting.md 53 says with the Data view set to users 'a user could be included in both the Success and Failure counts' (example 8 of 10 success, 9 of 10 failure), and 21-24 give prerequisites (Log Analytics workspace, Entra ID P1, Security Reader plus workspace Contributor). The record describes the buckets as separate counts without saying they can overlap; the claim's wording is otherwise correct.",
+      "recordSha256": "4781d1ba2766b241a0edf2ee2cb68ec1b70aaf0ea6395db2f64e1c6413b2f092",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/ca-insights-workbook-transformation-hides-results-and-other-workbooks",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/conditional-access/howto-conditional-access-insights-reporting.md 86-113 says the optional Azure Monitor transformation on SignInLogs speeds the workbook, needs at least Monitoring Contributor, applies only to sign-in logs ingested after creation, affects other workbooks reading the table, and excluded policy results won't appear in the workbook (I also read 70-135).; Status words re-read: optional, only applies to new logs, other workbooks affected, at least Monitoring Contributor, success or failure, notApplied reportOnlySuccess reportOnlyFailure reportOnlyNotApplied notEnabled, won't see, all match except 'keeps only' wording; Caveat check: 4 limitation signals in source section (line 88 queries might time out, line 90 optional step with cost considerations, line 111 applies to new logs only and affects other workbooks, line 113 excluded results not shown), all kept; Not yet known items preserved: yes (whether dropped rows can be recovered from Entra sign-in logs; inference labelled). Non-blocking nit: Claim says the sample Kusto query 'keeps only' success or failure results; howto-conditional-access-insights-reporting.md line 92 says the query is used 'to identify the results to keep or exclude' and line 101 says it 'looks specifically at' success or failure results, and the query (lines 94-99) extracts results and does project-away ConditionalAccessPolicies. Wording nit, not misleading about the hidden-results warning.",
+      "recordSha256": "ac3f364e384154f874ff66cf224830efc55490379ca2ed333003f46f61fe0a1f",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/ca-insights-workbook-troubleshooting-workspaces-and-empty-policy-list",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/conditional-access/howto-conditional-access-insights-reporting.md 130-157 gives the four troubleshooting answers: run SigninLogs in Log Analytics (no results means workspace may be misconfigured, 137), wrong or multiple workspaces fixed via Edit and Settings gear (145), policies list built from the most recent sign-in and may need a few minutes (149), large tenants may exceed Log Analytics query capacity so try 4 hours (153), plus save a copy to My reports/Shared reports (157).\nStatus words re-read: might, sometimes, at least Security Reader, a few minutes, 4 hours, only one workspace, all match\nCaveat check: 4 limitation signals (might not be configured; sometimes fail; might need to wait; might exceed capacity), all kept as hedged; Security Reader sign-in step at 134 is a minor omission that does not change the claim\nNot yet known items preserved: yes (few minutes; capacity number)",
+      "recordSha256": "88f4e4277606abe164732efaf1262c422f39401af9a808726451febc3776a02b",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/ca-legacy-auth-clients-blocked-by-mfa-and-compliance-grants",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/conditional-access/concept-conditional-access-conditions.md 88-96, 103-120, 214-220, 227-229: new policies apply to all client app types by default, older policies unchanged after August 2020 and the Configure toggle is absent on them (91, 96), legacy clients don't support MFA or pass device state so grant controls block them and accounts must be excluded or limited to modern clients (94), EAS and Other clients list (104-120), EAS only selectable with users or groups and Exchange Online should be the only cloud app (216-217), approved client app redirects to Outlook mobile and MFA/ToU/custom controls block (220), single quarantine email (106).\nStatus words re-read: by default, even if not configured, don't support, are blocked, must either exclude or limit, can only select, should be the only cloud application, directed to install, blocked, single quarantine email, August 2020, all match\nCaveat check: 5 limitation signals in section (94, 91/96, 107 Graph-only platform scoping not in record but non-misleading, 216, 220), kept apart from the Graph platform nuance at 107 which is a minor extra, not needed for this claim\nNot yet known items preserved: yes (which legacy clients are still active in a tenant)",
+      "recordSha256": "213c1185f2758a0bf37f27fee974181d2fae904a0e8afb3d33c8e74bc3ebd428",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/ca-legacy-auth-find-users-in-sign-in-logs",
+      "judgment": "ok",
+      "reasoning": "Source: policy-block-legacy-authentication.md 46-58 says as at least Reports Reader browse to Entra ID > Monitoring & health > Sign-in logs, add the Client App column, filter Client App to all legacy protocols, repeat on the User sign-ins (non-interactive) tab, Basic Info > Client App shows the protocol, and use the Sign-ins using legacy authentication workbook for triage. Status words re-read: at least Reports Reader, all of the legacy protocols, also perform on non-interactive tab, workbook, all match. Caveat check: 2 limitation signals in section (Client App legacy values not enumerated for the log filter, no reason given for non-interactive tab), both kept; the policy section lines 34 lists Exchange ActiveSync clients and Other clients for the policy but that is a different procedure. Not yet known items preserved: yes (which Client App values count as legacy, log retention).",
+      "recordSha256": "3e7589555f7b67eb975b831b8d2fa660773a883c6abafa353fa3680d0b26c9e6",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/ca-limit-240-policies-and-policy-json-size",
+      "judgment": "ok",
+      "reasoning": "Source: conditional-access/plan-conditional-access.md 158 says the 240-policy per-tenant limit includes policies in any state (report-only, on, off), 162 says the JSON file size limit is usually not exceeded unless a long GUID list is used, with groups/roles and filter for applications as alternatives, 169 and 171 say scaling means consolidating and that there is no built-in owner attribute, and 198-204 list the naming elements. Status words re-read: 240, per tenant, any state, report-only/on/off, usually doesn't exceed, might hit, hard limit, no built-in owner attribute, five naming elements, all match. Caveat check: 2 limitation signals in source section (the JSON limit given with no number at 162; the Optimization Agent and workbook P1 prerequisites at 172-173 are out of scope for this claim), all relevant ones kept. Not yet known items preserved: yes (JSON size number; soft-deleted policy counting, which the source does not address).",
+      "recordSha256": "ae4632af569ae3474aefd8c34eee8d1fbc1cc4f6599870ad86baf05900bfc0a3",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/ca-managed-policies-auto-enable-after-30-days-report-only",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/conditional-access/managed-policies.md 28-44, 48, 63-71 say managed policies are created in Report-only, enabled no less than 30 days after introduction unless set On or Off, notice 2 weeks before, some faster per the note at 38-42, only state and exclusions editable, no rename or delete, break-glass exclusion advised, and scope auto-grows without changing settings (line 44); Status words re-read: Report-only, no less than 30 days, 2 weeks, some faster, cannot rename or delete, always preserved, Off, all match; Caveat check: 5 limitation signals in source section (some tenants faster, BSM exception 75-84, licence 24, cannot rename/delete, scope auto-inclusion), kept: faster-than-30 note, rename/delete, scope growth; missing: BSM exception and licence prerequisite, low impact; Not yet known items preserved: yes (when a tenant policy flips; how 2-week notice interacts with 30 days) Non-blocking nit: Source lines 75-84 say two listed policies (Block legacy authentication, phishing-resistant for admins) are Baseline security mode policies shown as 'Baseline security mode' in Created by and 'created by the administrator, not Microsoft' (line 84), so the 30-day auto-enable and 'Microsoft in Created by' statements do not apply to them; line 24 also says P2 or Business Premium is required for Conditional Access. Neither is in claim or caveat, though 'eligible tenants' hints at licensing.",
+      "recordSha256": "5d58a34bab97f96291faf850fccce0517c104fd521b896313076df73c3fd8414",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/ca-mfa-trusted-ips-count-as-trusted-locations",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/conditional-access/concept-assignment-network.md 47-58 and policy-all-users-security-info-registration.md 52: 'All trusted networks and locations' applies to locations marked trusted and to MFA trusted IPs if configured (51-52), using the MFA trusted IPs section isn't recommended since it accepts only IPv4 and is for specific scenarios (56), configured ones show as MFA Trusted IPs in the location list (58), and the registration recipe excludes 'All trusted locations' (policy page line 52).\nStatus words re-read: applies to, if configured, isn't recommended, accepts only IPv4, designed for specific scenarios, show up as MFA Trusted IPs, All trusted locations, all match; the last sentence is flagged in the record as an inference\nCaveat check: 3 limitation signals in section (not recommended 56, IPv4 only 56, if configured 52), all kept\nNot yet known items preserved: yes (whether an audit of the MFA settings page is needed in a tenant)",
+      "recordSha256": "ce5c5ccc7b8e62ee50b9052e1560524730a476cab1520ec2799a70a3c6c615b4",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/ca-named-location-limits-and-private-ip-gotcha",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/conditional-access/concept-assignment-network.md 74-97 give IP named location limits (no more than 195 locations, no more than 2000 ranges each, only CIDR masks greater than /8), IPv6 in CIDR notation, and the private vs public egress address example 10.55.99.3 vs 198.51.100.3; 106 trusted locations can't be deleted without removing trusted designation; 148-150 30 day soft-delete restore; 160 proxy/VPN address is used and X-Forwarded-For is not used for lack of validation.\nStatus words re-read: 195, 2000, greater than /8, must be CIDR, can't be deleted, 30 day, not used, trusted, all match.\nCaveat check: 3 limitation signals in source section (lines 93-95 limits, 106 trusted cannot be deleted, 160 XFF not trusted), all kept; line 164 recommendation of Global Secure Access source IP restoration is an alternative, not a limit.\nNot yet known items preserved: yes (limits may change; whether /8 itself allowed read from wording only).",
+      "recordSha256": "bdf5a45d336e454e0c5847a93508bf17b4b47849b63309938bbc9482313d7e04",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/ca-no-matching-policy-means-access-token-issued",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/conditional-access/plan-conditional-access.md 120-143 and 149-154 line 124 says access tokens are issued by default if a Conditional Access policy condition doesn't trigger an access control, line 126 says it doesn't prevent the app from blocking access itself, lines 130-143 give the FINANCE GROUP and PAYROLL APP example where User B outside the group gets a token without MFA and a second policy including All Users and excluding the FINANCE GROUP with Block access fixes it, line 151 says every app should have at least one policy ideally on All resources, and line 154 warns block plus all resources could lock out admins and exclusions can't be configured for important endpoints such as Microsoft Graph; Status words re-read: issued by default, doesn't trigger, doesn't prevent, at least one policy, Block access, could lock out admins, can't be configured, all match; Caveat check: 3 limitation signals in source section (line 124 default token issuance, line 126 app can block itself, line 154 lock-out and endpoint exclusion TIP), all kept; the missing break-glass exclusion in the example policy is flagged in the caveat although the source example at 139 shows none; Not yet known items preserved: yes (which important endpoints beyond Microsoft Graph cannot be excluded)",
+      "recordSha256": "48a685fb66f8d1ffd3312767640e5cac81a55b6395a72aa84e14eac0798e2539",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/ca-policies-block-security-defaults-and-deleted-policies-restore-30-days",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/conditional-access/plan-conditional-access.md 28, 34-38, 311-313 line 28 says CA and security defaults are not meant to be combined because creating CA policies prevents enabling security defaults; 34-38 name Security Reader (read) and Conditional Access Administrator (create, modify, restore soft-deleted) with PIM just-in-time; 313 says deleted policy or location restorable within the 30 day soft-delete period. Status words re-read: not meant to be combined, prevents, without P1 or P2, 30 day, Security Reader, Conditional Access Administrator, just in time, all match. Caveat check: 3 limitation signals in section (P1/P2 licence line 32 not stated explicitly; link to separate Recover from deletions article kept; combine restriction kept), one minor omission. Not yet known items preserved: yes (restore role completeness; re-enabling security defaults) Non-blocking nit: plan-conditional-access.md line 32 says the prerequisite is 'Microsoft Entra ID P1, P2, or a trial license' for Conditional Access; the record gives the role list from the same Prerequisites list (34-38) and says CA gives the same protection as security defaults, but never states that CA itself needs P1/P2 or trial. Implied by the security-defaults sentence, so not misleading, but a one-line licence mention would be cleaner.",
+      "recordSha256": "78ddf6394c4c46417f17274d39c1b909e7bc398da1a97192114ce5410a571324",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/ca-policy-role-and-group-membership-checked-only-at-token-issue",
+      "judgment": "ok",
+      "reasoning": "Source: concept-conditional-access-policies.md 55-60; lines 55-58 say role or group targeted policies are evaluated only at token issue so newly added users are not subject until a new token and an existing valid token is not affected retroactively.\nStatus words re-read: only, newly added, not subject, retroactively, best practice, all match except the MFA-on-activation detail which rests on a link anchor\nCaveat check: 2 limitation signals in source section (line 55 only at token issue, line 58 no retroactive application), all kept\nNot yet known items preserved: yes (token lifetime) Non-blocking nit: The claim adds 'with require MFA on activation'; line 60 text only says to trigger Conditional Access evaluation during role or group activation using PIM, and 'require multifactor authentication' appears only in the link anchor (on-activation-require-multifactor-authentication).",
+      "recordSha256": "75eeb7e7f60b8bd9e1791a058c03930ac404163669e16dec95216be21fcfabce",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/ca-policy-two-phase-evaluation-block-stops-at-phase-two",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/conditional-access/concept-conditional-access-policies.md 23-45 say multiple policies can apply and all must be satisfied with assignments combined by AND, phase 1 collects session details for enabled and report-only policies, phase 2 uses them, a block grant stops enforcement, unmet grants are prompted in a fixed order, then session controls apply, and phase 2 occurs for all enabled policies. Status words re-read: all must be satisfied, AND, enabled, report-only, block, in the defined order, once satisfied, all enabled policies, all match. Caveat check: 2 limitation signals in section (phase 2 only for enabled policies line 45, block stops enforcement line 34), both kept in the claim; the later roles/groups token-issue note at lines 55-58 is a different heading. Not yet known items preserved: none in record.",
+      "recordSha256": "eba3c0a7a7e4303dfdfa7219b62bd6837525092807fe6c1d63d554e0a05acefe",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/ca-report-only-compliant-device-prompts-on-mobile",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/conditional-access/concept-conditional-access-report-only.md 26-27: the WARNING says report-only policies requiring a compliant device can prompt macOS, iOS and Android users to select a device certificate even though compliance isn't enforced, prompts can repeat until the device is compliant, and the fix is to exclude Mac, iOS and Android platforms from such report-only policies.\nStatus words re-read: report-only, not enforced (isn't enforced), can prompt, can repeat until compliant, exclude, macOS iOS Android, all match\nCaveat check: 3 limitation signals in section 15-27 (report-only does not cover User Actions scope 21, the warning 27, results not logged for excluded platforms is author inference), all kept or out of scope\nNot yet known items preserved: yes (browser or app dependence)",
+      "recordSha256": "2717305b59bb3d42b8ab49cda0a7451c11d0d048363405e1784af0865c2722af",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/ca-report-only-excludes-user-actions",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/conditional-access/concept-conditional-access-report-only.md 21 and 88 say administrators can evaluate policies in report-only mode except for items in the User Actions scope and that some limitations apply such as policies using the User Actions scope; concept-conditional-access-cloud-apps.md 220 names Register security information as a user action. Status words re-read: most, except, cannot, some limitations, User actions, all match. Caveat check: 3 limitation signals in section (except for User Actions line 21, some limitations apply line 88, compliant-device report-only prompts on macOS, iOS and Android line 27 which is outside this record's topic), the first two kept. Not yet known items preserved: yes (whether other policy types also cannot be tested). Non-blocking nit: The claim ends 'so plan a different test for them', which neither concept-conditional-access-report-only.md line 21 nor line 88 says; it is advice added to the claim and not labelled as the author's inference. Also the claim gives only 'registering security information' as the example while concept-conditional-access-cloud-apps.md lines 216-225 list a second user action, 'Register or join devices'.",
+      "recordSha256": "2127ee0e14c074496b310abc28ee6cc6400ae4b1a7a549901e49c0c0d467e61c",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/ca-resilience-defaults-group-policy-hits-everyone",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/conditional-access/resilience-defaults.md 42-49 and 59-66 list conditions that can't be re-evaluated in real time (group membership, role membership, sign-in risk, user risk, country/region location, authentication strengths) and say with resilience defaults disabled unevaluable conditions lead to denial (61), and the WARNING at 65-66 says disabling them on a group or role policy reduces resilience for all tenant users, even non-members are denied, so target individual users instead.\nStatus words re-read: disabled, cannot be evaluated in real time, even users outside the group are denied, individual users instead of groups or roles, enabled by default (line 55, not claimed), all match\nCaveat check: 3 limitation signals in section (automatic enablement and Microsoft recommends keeping them enabled line 27, new sessions get no access line 35, authentication strengths not evaluated line 51), none change the stated lockout claim; the claim reflects the warning accurately and lists the other conditions in the caveat\nNot yet known items preserved: none in record",
+      "recordSha256": "a0c2a0502ef34af6bacff268acefc1ac6e57344cb52950745e62e8f86b8d9b57",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/ca-roles-policy-built-in-roles-only",
+      "judgment": "ok",
+      "reasoning": "Source: policy-admin-phish-resistant-mfa.md 51-57 and howto-manage-local-admin-passwords.md 114-119 line 55 says Conditional Access policies support built-in roles and aren't enforced for other role types including administrative unit-scoped and custom roles, and the LAPS page line 119 says administrative unit-scoped and custom roles aren't supported for scoping CA to local administrator password recovery.\nStatus words re-read: only built-in (55), aren't enforced (55), aren't supported (119), custom roles and administrative unit-scoped (55, 119), Directory roles (52), all match; the practical consequence for custom-role holders is an inference consistent with line 55.\nCaveat check: 3 limitation signals in source section (55 warning on role types, 45 external authentication methods incompatible with authentication strengths, 62 policy created in Report-only), the first is kept and the others concern different topics; the group-based workaround is labelled as our untested idea.\nNot yet known items preserved: yes (how to cover custom-role holders).",
+      "recordSha256": "0daf372f6ae6cbab56eb5570ac847d8ffc1ceb64c69e54ab5c2321496130214e",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/ca-rollback-options-and-protected-actions-for-policy-changes",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/conditional-access/plan-conditional-access.md 299-309 give the three roll-back options (disable, exclude with CAUTION use sparingly only for trusted users and add back asap, delete a disabled unneeded policy), 186-190 and 214-224 cover protected actions requiring fresh MFA or other grant control and the ENABLE IN EMERGENCY contingency naming, and 315-327 list the seven troubleshooting items.; Status words re-read: disabled, sparingly, only for trusted users, as soon as possible, fresh multifactor authentication or other grant control, ENABLE IN EMERGENCY, seven troubleshooting fields incl correlation ID, all match; Caveat check: 3 limitation signals in source section (CAUTION line 306-307, delete only if disabled and no longer needed line 309, 30 day soft-delete restore line 313), first two kept, soft-delete window missing; Not yet known items preserved: yes (which verification the protected action needs, MFA-outage inference marked as inference) Non-blocking nit: Claim lists 'delete a disabled policy' as a roll-back option but omits line 313 'If a Conditional Access or location is deleted, it can be restored within the 30 day soft-delete period' (section 'Restore deleted policies' directly under the cited 299-309 block). Not misleading, but a reader weighing deletion would want the 30 day recovery window.",
+      "recordSha256": "b086b9445ecd14248a325f76f75ea306d4ddecf9ea610de58ed7b863136089b4",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/ca-rollout-phases-report-only-week-and-test-exclusions",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/conditional-access/plan-conditional-access.md 230-281, 283-293: phase tables at 243-275 give Phase 1 weeks 1-2 (three P1 policies), Phase 2 weeks 2-3 (four P1 policies), Phase 3 weeks 3-4 (two P2 risk policies plus four P1 policies), line 278 TIP says report-only for at least one week, line 281 NOTE says PAW only after a deployment strategy, line 285 says a simulated run doesn't replace an actual test, line 291 says to test the exclusion criteria because other policies can still require MFA. Status words re-read: at least one week, P1, P2, by default report-only (232), can adjust timelines (234), only after PAW strategy, doesn't replace; all match. Caveat check: 5 limitation signals in source section (adjustable timelines, Phase 1 prerequisite to register for MFA line 245, risk policies need P2 line 266, PAW infrastructure note, simulated run not enough), all kept in claim or caveat. Not yet known items preserved: yes (whether a week covers month-end patterns).",
+      "recordSha256": "d6ef4fb5752bd1b8ded5fbd1b690a3fb2555783fd192d0dc19ca69e79b839933",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/ca-security-info-registration-applies-to-whfb-psso-from-july-2026",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/conditional-access/policy-all-users-security-info-registration.md 14-15 says from July 6, 2026 policies targeting Register security information apply during Windows Hello for Business and macOS Platform SSO registration, before that they don't evaluate, MFA is still required by default for passwordless registration, users must then also meet grant controls, and review plus report-only testing is advised; Status words re-read: July 6 2026, don't evaluate, MFA required by default, must also satisfy, report-only, page date 03/24/2026, all match; Caveat check: 3 limitation signals in source section (pre-date no evaluation line 15, combined registration needed line 12 and 39, external methods incompatible with authentication strength line 29 which belong to the related record), all kept or out of scope; Not yet known items preserved: yes, whether enforcement started is kept",
+      "recordSha256": "a9e093a2f31efa51c7819acff88beddaa98b88b01109ebd29ddc89febc0dae3d",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/ca-select-all-lockout-configurations-to-avoid",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/conditional-access/troubleshoot-conditional-access.md 17-30, 116-119: line 19 says don't use the listed configurations, lines 23-26 give Block access, Require device compliant, Require Hybrid joined device and Require app protection policy for all users and all resources with their lockout effects, line 30 repeats Block access for all platforms, lines 118-119 give the other-admin and support-request recovery. Status words re-read: don't use, blocks, can also block, all users, all resources, all device platforms, all match. Caveat check: 3 limitation signals in source section (don't use line 19, admin without enrolled device locked out lines 24 and 26, recovery needs an unblocked admin or support line 118-119), all kept; the claim's reading about exclusions is labelled as ours. Not yet known items preserved: yes, support turnaround time.",
+      "recordSha256": "8ac20e83cfdd1d09e607a9577a8fcde5775ca0d118c433f88e7028da1e1654b6",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/ca-service-dependencies-early-and-late-bound-enforcement",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/conditional-access/service-dependencies.md 8-34 and 36-73 say a policy on one service can apply through another (Teams subject to the SharePoint MFA policy), early-bound means meeting the dependent policy before using the calling app, late-bound happens after sign-in when the calling app requests a downstream token (Teams to Planner, Office.com to SharePoint), the table lists Teams to Exchange and SharePoint early-bound and Planner, Stream, Whiteboard late-bound, the list 'isn't exhaustive', and common policies are advised. Status words re-read: early-bound, late-bound, isn't exhaustive, some, common policy, Office 365 app, all match except the scope of the Office 365 tip noted in defect. Caveat check: 3 limitation signals in source section ('If you have a service dependency configured' at 23, table not exhaustive at 36, Office stack scope at 17), 1 kept (not exhaustive), Office-stack scope missing. Not yet known items preserved: yes (how to see which dependency applies beyond sign-in logs). Non-blocking nit: The claim says the page advises 'using the Office 365 app to avoid dependency problems'; source line 17 limits this to 'avoid issues with service dependencies in the Office stack' and line 34 to 'a common policy for Microsoft 365 apps'. The claim drops the Office/Microsoft 365 scope, so it reads as covering non-Office dependencies such as Azure portal or Power Apps in the table (40-73).",
+      "recordSha256": "75cae79778603fd314b6607d47c50f681b7b0ecf1ecd6122fe0a3adff99928a2",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/ca-sign-in-frequency-every-time-friction",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/conditional-access/concept-session-lifetime.md 97-131 says Every time means full reauthentication when the session is evaluated so a reopened browser may not prompt (108), five minutes of clock skew (110), a warning about sign-in looping without MFA (113), use time-based frequency for M365 and the admin centers (115-116), and Every time strict (preview) with a 10 second window that must not be applied to Office 365 (120, 126, 131). Status words re-read: might not be prompted, might result in sign-in looping, five minutes, 10 seconds, preview, Don't apply broadly, Do not apply to Office 365, all match. Caveat check: 5 limitation signals in source section (loop warning, M365 recommendation, preview, apps must be configured at 120-122, Office 365 warning), all kept; the P1/P2 licence line at 149 is generic to the whole page. Not yet known items preserved: none in record.",
+      "recordSha256": "f4023be713db3ec8ff768486a1f060ec6c2f6c78d55b2923f1739e1f6191afce",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/ca-sign-in-frequency-prt-four-hour-cycle",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/conditional-access/concept-session-lifetime.md 53-95 line 61 says on Entra joined and hybrid joined devices unlock or interactive sign-in refreshes the PRT every four hours and its last refresh must be within the SIF time, on registered devices unlock does not count but the WAM plugin can refresh, and Example 3 scenario 2 at 92-95 (lock 00:30, unlock 04:45, prompt 05:45 with a one hour policy) is the record's worked example; Status words re-read: every four hours, must be within, does not satisfy (registered devices), now applies to MFA, defers enforcement until next user interaction, one hour, all match; Caveat check: 3 limitation signals in source section (line 64 note that timestamp is not necessarily the PRT refresh because of the four-hour cycle, line 79 browser and confidential client deferral, line 61 registered-device exception), all kept; the claim drops the 'PRT that has an existing MFA claim' qualifier at line 61, wording only; Not yet known items preserved: yes (non-Windows device behaviour)",
+      "recordSha256": "3c69213edb8956eb4ae4474234baac6c76b5ab323db17ab3de9539b29cf859ef",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/ca-switching-policy-from-on-to-report-only-stops-enforcement",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/conditional-access/howto-conditional-access-insights-reporting.md 115-126 say to open Entra ID > Conditional Access > Policies, set the Enable policy toggle to Report-only and Save, with a TIP that editing an existing policy from On to Report-only disables its enforcement; how-to-migrate-conditional-access-policy-plan.md 59-60 say Report-only plan rules record results in sign-in logs without enforcing controls; Status words re-read: On, Report-only, disables enforcement, without enforcing, Save, all match; Caveat check: 2 limitation signals in source section (line 126 tip, migration line 60 note about policy plan rules being a Preview feature and separate from original policies, which the caveat flags as 'our reading' since it supports the why-link only by analogy), both kept; Not yet known items preserved: yes, whether already issued sessions stay valid after the switch",
+      "recordSha256": "340481eb5b161015083234f2ce61a23cd6c8281ae5d9085fb80442e3d7ada686",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/ca-templates-exclude-only-creator-and-start-report-only",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/conditional-access/concept-conditional-access-policy-common.md 102-116 and 124-125 line 107 says template policies targeting users exclude only the user creating the policy and other accounts must be excluded by modifying the policy afterwards, line 109 says by default each policy is created in report-only mode and to test and monitor before turning it on, and 113-116 say templates can be viewed, edited and exported as JSON and re-imported with Upload policy file; Status words re-read: exclude only, By default, report-only mode, before turning on, Upload policy file, all match (record's 'enforces nothing' is the author's plain-words reading of report-only); Caveat check: 3 limitation signals in source section (line 107 IMPORTANT exclude only the creator, line 109 default report-only and test first, line 125 included user exclusions guidance not read in this repo path), all kept, the lockout inference is labelled as not stated; Not yet known items preserved: none in record (caveat has only a labelled inference)",
+      "recordSha256": "26d091414a8461531372a673b74e3d4859b06e9487e0c25e9b72caec884d7f3c",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/ca-terms-of-use-per-device-and-service-account-exclusions",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/conditional-access/terms-of-use.md 50, 85-86, 94-102, 276-291, 308-309, 345: line 86 says CA controls including terms of use don't support service accounts so exclude them, 96 says per-device needs an Entra-registered device, 100 says the Intune Enrollment app d4ebce55-015a-49b5-a083-c84d1797ae8c isn't supported and must be excluded from any CA policy requiring terms of use, 101 says B2B users aren't supported, 102 covers the Edge every-sign-in prompt, 280 says terms show only for guest accounts, 291 repeats Intune Enrollment is unsupported for per-device, 309 says terms can only be accepted interactively, and 345 says both Entra terms and Intune terms must be accepted.\nStatus words re-read: not support, must be excluded, isn't supported, aren't supported, might be required, can only, only displayed when, must accept both, application ID d4ebce55-015a-49b5-a083-c84d1797ae8c, all match\nCaveat check: 6 limitation signals in source section (service accounts 86, per-device registered device 96, Intune Enrollment 100/291, B2B 101, interactive only 309, guest-account only 280), all kept; the line 100 versus 288 tension is flagged in the claim\nNot yet known items preserved: none in record (caveat has an inference label and a not-checked app ID note, no Not yet known item)",
+      "recordSha256": "72202f41ea56adb295fb8fb4f17e5ef11c07e50e022a0689525c3999c239b13f",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/ca-token-protection-apple-status-inconsistent",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/conditional-access/concept-token-protection.md 29-33 mark native apps on iOS/iPadOS and macOS as Generally Available while 59-63 head the Apple list 'Apple (Preview)' with macOS 14.0 or later, iOS/iPadOS 16.0 or later, the Enterprise SSO plug-in (Platform SSO alternative on macOS) and MDM-managed devices only; Status words re-read: Generally Available, Preview, 14.0 or later, 16.0 or later, only MDM-managed, may use Platform SSO, all match; Caveat check: 3 limitation signals in source section (line 32 iOS browser Not supported, lines 33 and 63 macOS browser apps are Preview, line 36 browser support limited to selected apps), these concern browser apps and the record covers the native-app status conflict so they are out of scope though the Preview heading may partly reflect the macOS browser line 63 which the record's stale-heading guess leaves open; Not yet known items preserved: yes, whether Apple support is generally available",
+      "recordSha256": "3511fd31324a1d2371a946e565c9d49fd856ebd925e1636e11465146a5744498",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/ca-troubleshoot-sign-in-log-and-error-codes",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/conditional-access/troubleshoot-conditional-access.md 44-79, 83-92, 96-98, 104-112 says to use at least Reports Reader, Sign-in logs filters (Correlation ID, Conditional Access failures, Username, Date, Resource), Conditional Access and Troubleshooting and support tabs, ellipsis for why a policy applied, policies apply only when all conditions satisfied, sign-in diagnostic and What If, the six common error codes with AADSTS prefix, the Azure portal and ARM service dependency, and audience reporting.\nStatus words re-read: at least, only failures, only apply when all conditions satisfied, common, AADSTS prefix, 53000 to 53009 strings, all combined, all match\nCaveat check: 4 limitation signals in section (conditions all satisfied, 'might provide' reason, 'Common' error list not complete, audience for enabled or report-only policies), 1 not kept (line 106)\nNot yet known items preserved: yes, service dependencies page not read Non-blocking nit: Line 106 says Audience appears 'for all enabled or report-only policies'; the record says audience reporting shows all resources requested in a sign-in without that scope, so disabled policies would not show an Audience. Small omission.",
+      "recordSha256": "3a993837caa52cad864c622310a745001703e8bd52d55a10fd8d09ee4ddf8c6c",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/ca-unknown-countries-and-conditional-access-timing",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/conditional-access/concept-assignment-network.md 17-18, 25 and 144-146 line 18 says Conditional Access policies are enforced after first-factor authentication is complete and aren't intended as a front line of defense against DoS but can use signals from such events, line 25 says location comes from the public IP address or Authenticator GPS coordinates and policies apply to all locations by default, and line 146 says some IP addresses can't be mapped to a country so to capture them select Include unknown countries/regions, which you use when the policy should apply to unknown locations; Status words re-read: after first-factor authentication, isn't intended, by default all locations, Include unknown countries/regions, to capture (record writes 'only captured if ticked', a fair reading of line 146), all match; Caveat check: 3 limitation signals in source section (line 18 post-first-factor enforcement note, line 25 default all locations, line 146 unknown option is a choice), all kept; the GPS caveats at lines 123-142 (hourly prompts, jailbreak denial, GPS not working with passwordless-only) sit under the Countries heading outside the three cited ranges and the claim only repeats the plain line 25 source statement, so they are out of this record's scope; Not yet known items preserved: none in record (caveat holds only a labelled inference about block-by-country policies)",
+      "recordSha256": "21bc0f2a774d01fe327a2ce58df82bd5fa7715000b3eb3e8a58757806d896750",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/ca-users-groups-exclude-wins-and-2048-group-limit",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/conditional-access/concept-conditional-access-users-groups.md 22-23, 34-38, 40-46 and 53 say All users includes B2B guests (23), directory roles are limited to built-in roles with administrative unit-scoped and custom roles unsupported and some deprecated roles still selectable (35-36), a group can be any user group type and policy applies to nested users and groups (38), a limit exists on individual users added directly so use a group (41), more than 2048 groups might block access across direct and nested membership (43), and exclusion overrides inclusion (53).\nStatus words re-read: exclude overrides include, including B2B guests, a limit to the number of individual users, more than 2048, might be blocked, direct and nested, only built-in roles, aren't supported, nested, all match.\nCaveat check: 5 limitation signals in section (35 built-in roles only, 41 direct user limit, 43 2048 groups, 46 no AU or custom role support, 53 exclusion wins), all kept; the no-number-given point is preserved as Not yet known.\nNot yet known items preserved: yes (number for the direct user limit)",
+      "recordSha256": "99e6e32b9dc01a6ee11c36254a19d3266344e4e9b6f2378ef5551ede1a8fbb7a",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-apps-access-review-guest-reviewer-must-accept-invite-first",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/enterprise-apps/tutorial-govern-monitor.md 63-65 says Entra by default emails reviewers shortly after the review starts, to tell reviewers yourself if email is off (63), and guests who have not accepted the tenant invitation get no access review email and must accept first (65). Status words re-read: by default, if you turn off, do not get, must accept first, all match. Caveat check: 2 limitation signals in source section (default email, guest invitation condition), all kept; the page is a tutorial with a Cloud Application Administrator sign-in at line 38, a role for creating reviews which the claim does not discuss. Not yet known items preserved: yes (invitation validity and review window).",
+      "recordSha256": "9c237379af40e1999a2fb3d3f3e41d6512f14de1237d3a98063eba899a004ca4",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-apps-assigned-app-also-needs-visible-to-users-yes",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/enterprise-apps/add-application-portal-assign-users.md 22 and 55 say one of Cloud Application Administrator or service principal owner is needed with User Administrator to manage users, and after assigning a user you should ensure the app is visible by opening Properties and setting Visible to users? to Yes; Status words re-read: must still (source 'ensure you set', an imperative), Yes, Cloud Application Administrator, service principal owner, User Administrator, all match; Caveat check: 2 limitation signals in source section (line 22 role conditions, line 15 test in nonproduction), both either kept or out of scope, the source gives no consequence of leaving it hidden; Not yet known items preserved: yes, whether the app still works by direct link",
+      "recordSha256": "c1784905d430b530e388ef43af8f34389361e34397dc0761db46af8721b56af5",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-apps-assignment-required-scope-no-allows-all-and-global-admin-bypass",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/enterprise-apps/application-properties.md 73-91 say Assignment required controls who can obtain an access token, Yes means users and apps must be assigned first, No lets all users sign in, apps obtain tokens and invited external users sign in, it only applies to SAML, OIDC, OAuth 2.0, WS-Federation, Application Proxy with preauthentication and token-requested services, and line 91 says Global Administrators can sign in regardless; line 75 contradicts by saying it determines My Apps visibility and has no effect on other SSO modes; line 6 gives 10/20/2026.\nStatus words re-read: controls, must first be assigned, all users, only applies, regardless, no effect, 10/20/2026, all match.\nCaveat check: 3 limitation signals in source section (line 75 My Apps only wording conflict, line 81 only applies to listed app types, line 91 Global Administrator bypass), all kept.\nNot yet known items preserved: yes (which wording is correct).",
+      "recordSha256": "8dc8ad9f8d2189deeddac5df743c09f448909cc3835bc43d9cc6de5830ab54ff",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-apps-bulk-unassign-needs-script-graph-explorer-no-batch-delete",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/enterprise-apps/assign-user-or-group-access-portal.md 6, 304-312, 369-388 line 388 says Graph Explorer does not support batch deletion of app role assignments and each must be deleted individually, though it can be automated with Microsoft Graph PowerShell; lines 304-312 loop Remove-MgServicePrincipalAppRoleAssignedTo over user and Group assignments; line 386 is the per-assignment DELETE on appRoleAssignedTo; line 6 is the 04/01/2026 date.\nStatus words re-read: doesn't support, must delete individually, can automate, users and groups, 04/01/2026, all match in the claim; the title word 'needs a script' is stronger than 'can automate' (see defect).\nCaveat check: 2 limitation signals in source section (no batch deletion in Graph Explorer, per-item delete), both kept; the script depends on $assignments and $sp set in earlier steps, minor omission.\nNot yet known items preserved: yes, whether a Graph JSON batch request would work. Non-blocking nit: Title says removing all assignments 'needs a script', but line 388 says only 'You need to delete each assignment individually. However, you can automate this process using Microsoft Graph PowerShell'; a script is an option, not a requirement (individual DELETEs at lines 386 or 301 also work). The claim body is accurate.",
+      "recordSha256": "4b23a3dcc44cddb0781e66333a90a0a6d7261465d108aecb1c1e29ed97373c51",
+      "recommendedLabel": "checked-against-docs"
+    }
+  ],
+  "note": "Converted from the offline audit ledger by convert_audits.py. recordSha256 is record_hash of the draft at conversion time. Original file and entry index per record: converter-manifest.json. Filtered for the third record PR: only entries for records in that PR, hash-matched, judgment ok."
+}

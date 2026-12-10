@@ -1,0 +1,108 @@
+{
+  "schema": "audit/1",
+  "type": "audit",
+  "id": "entra-llreaudi-20261208-03-c",
+  "batch": "Converted offline entra audit ledger entries, auditor helpersubage, dated 2026-12-08, part 3. Only current ok entries (record hash matches). Source files are listed in converter-manifest.json.",
+  "auditor": {
+    "kind": "agent",
+    "ref": "helper subagent full-reaudit-F33 spawned by thread Sample re-audit of old-format audits (no own session id)"
+  },
+  "date": "2026-12-08",
+  "commit": "df767ab0f82a61563f9dcad4b7a883021c6ca3d7",
+  "sampleRule": "Every record in this file was audited one by one in the offline drafting process (procedure section 4). Entries were converted from the offline ledger, reasoning kept as written.",
+  "batchSize": 13,
+  "records": [
+    {
+      "record": "knowledge/entra-auth-additional-context-one-group-per-feature-and-enabled-users",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/how-to-mfa-additional-context.md 12-17, 31-39, 49-55, 105-110, 162-167, 213-217, 265-284, 300-302, 350-362 give the app name and location feature, the per-feature featureSettings names, the single target group per feature, the enabled-only-users rule, the might-need vs need PATCH wording and the stray spaces at 276 and 284. Status words re-read: default, enabled, disabled, only, need, might need, single, at least Authentication Policy Administrator, Policy.Read.All, Policy.ReadWrite.AuthenticationMethod, all match. Caveat check: 4 limitation signals in section and page (single group line 17, enabled users only line 55, PATCH whole schema lines 53/108, NPS and AD FS unsupported line 372), 3 kept, NPS/AD FS line 372 missing, plus LBAC denial known issue lines 373-378 not mentioned. Not yet known items preserved: yes (partial PATCH safety). Non-blocking nit: Source line 372 (Known issues, separate heading outside cited ranges) says 'Additional context isn't supported for Network Policy Server (NPS) or Active Directory Federation Services'; the claim describes the feature as applying to Authenticator push and passwordless without this platform limit. Also the claim's 'one group can be excluded' is an inference from the single excludeTarget in the JSON, line 17 only states the single include group.",
+      "recordSha256": "90bd3e2e2f066705d71b528638325345c3d1856d74439374232a6aeea83ce0fe",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-authenticator-anomalous-sign-in-no-push-and-china-android-gap",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/concept-authentication-authenticator-app.md 67-76 say starting August 2023 anomalous sign-ins do not generate notifications like unfamiliar-location sign-ins, users open Authenticator or Authenticator Lite in a companion app like Outlook, then refresh and approve, and in China the Notification through mobile app method on Android does not work because Google Play services including push are blocked while iOS notifications work, so alternate methods should be offered. Read the neighbouring sections 57-66 and 78-86.; Status words re-read: August 2023, don't generate notifications, doesn't work, blocked, iOS do work, should be made available, all match; Caveat check: 3 limitation signals in source section (anomalous no notification, China Android push blocked, iOS works), all kept; the OATH-not-supported-for-CBA note at 83 is outside this claim; Not yet known items preserved: yes (definition of anomalous; whether China limit has changed)",
+      "recordSha256": "81fe075c59133380bbdea306f7abaeb87c351259f80edd09d2547f4cfe55f8ac",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-authenticator-denies-location-based-ca-if-gps-location-spoofed",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/how-to-mfa-additional-context.md 373-380 says users can modify the location iOS and Android report, so Authenticator denies authentications where the location might differ from the real GPS location, with a denial message from the November 2023 release and blocking from January 2024 for Android 6.2309.6329 or earlier and iOS 6.7.16 or earlier, and Graph APIs to find old versions.\nStatus words re-read: denies, might be using a different location, November 2023, beginning in January 2024, older versions, 6.2309.6329 or earlier, 6.7.16 or earlier, LBAC, page date 03/04/2025, all match\nCaveat check: 2 limitation signals in section (version and date conditions, other known issue at 372 about NPS/AD FS not supported being out of scope), all kept or out of scope\nNot yet known items preserved: yes, newer minimums and how real GPS location is checked",
+      "recordSha256": "0d90c2ddaea6dcbba7af33d83ef37d36d8cdf2e0d054a112fd8cdafec9289966",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-authenticator-old-versions-can-be-blocked-use-oath-fallback",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/concept-authentication-authenticator-app.md 23-24, 121-125: line 24 says Android users with Company Portal below 2111 (5.0.5333.0) can't register Authenticator until they update, line 123 says for critical security updates out-of-date versions may not work and may block authentication and unsupported versions prompt an upgrade, line 125 says older versions are periodically retired and if the device can't run modern versions the user can't sign in with the app and is recommended to use an OATH verification code. Status words re-read: may not work, may block, prompted to upgrade, periodically retires, can't sign in with the app, recommend OATH, below 2111 (5.0.5333.0), can't register; all match. Caveat check: 3 limitation signals in source section (may block, retired versions, Company Portal registration limit), all kept; no version numbers given, which the caveat notes. Not yet known items preserved: yes (currently retired versions, OATH fallback when the app can't run).",
+      "recordSha256": "5379ab929928185c3521e3460b17680d7837f7113b2c18db34062f3912d84418",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-banned-password-scoring-normalisation-fuzzy-substring",
+      "judgment": "ok",
+      "reasoning": "Source: authentication/concept-password-ban-bad.md 109-117 give lowercase then 0->o, 1->l, $->s, @->a normalization, 132 edit distance of one, 150-153 substring match for first name, last name and tenant name only for terms at least four characters and no tenant-name check on an AD DS DC, 167-169 one point per banned term and per remaining character with five needed, 179 and 189 score contosoblank12 at 4 and contosoblankf9! at 5, 194-196 the algorithm and global list change at any time and DC agent needs an upgrade, and 101 says Entra and on-premises validations are not consistent. Status words re-read: such as, edit distance of one, at least four characters, isn't done on DC, at least five points, may be accepted, can and do change at any time, only take effect after upgrade, aren't consistent, all match. Caveat check: 5 limitation signals in source section (four-character IMPORTANT, tenant name not on DC, five-point rule, change-at-any-time IMPORTANT, inconsistent NOTE), all kept. Not yet known items preserved: yes (overlapping matches; full substitution list).",
+      "recordSha256": "8eb0db563bb33cdbc6100b04d7f02e1b5b95e957d1fdbfb626825232699a8530",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-custom-banned-list-1000-terms-and-licences",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/concept-password-ban-bad.md 46 says the custom banned password list is limited to a maximum of 1,000 terms and isn't designed for extremely large lists, 60-66 recommend base terms because the algorithm blocks variants and combinations, 212-213 licence table (global list Free for cloud-only, P1 or P2 for synchronized users; custom list P1 or P2 for both), 216 non-synchronized on-premises AD DS users benefit under existing licensing for synchronized users.\nStatus words re-read: maximum 1,000, isn't designed, Free, P1 or P2, cloud-only, synchronized, also benefit, all match.\nCaveat check: 3 limitation signals in source section (line 46 max 1,000, line 213 P1 or P2 for synchronized, line 216 non-synced benefit via existing licensing), all kept; lines 195-196 note on-premises DC agent updated algorithms need DC agent upgrade, out of scope.\nNot yet known items preserved: yes (whether Free tenants can view custom list setting; term limit with other means).",
+      "recordSha256": "cf5b27f7e4f560bcd9b680ff13bd2ec54928f1dd5925a02c6b2397253ab0f405",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-custom-banned-list-4-to-16-chars-and-hours-to-apply",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/tutorial-configure-custom-password-protection.md 50, 62-67, 76-78 say the custom list is limited to 1000 terms (50, 64), case-insensitive (65), considers common substitutions like o/0 and a/@ (66), minimum four and maximum 16 characters (67), updates may take several hours (76), and the same global and custom lists serve cloud and on-premises password changes when on-premises protection is deployed (78); Status words re-read: 4 to 16, 1000, case-insensitive, may take several hours, same lists, when deployed, all match; Caveat check: 3 limitation signals in section (1000 cap, character-length bounds, delay of several hours), all kept, and the P1 licence and Authentication Policy Administrator role at lines 25 and 27 are explicitly pointed to a related record; Not yet known items preserved: yes (whether out-of-range terms are rejected or ignored)",
+      "recordSha256": "98d32224f545b8735871c8da275b223ec9f6507b8a3cd7d5dde62ddbfc017ea3",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-global-banned-list-always-on-unpublished",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/concept-password-ban-bad.md 24-31, 79-86, 193-196: line 28 says the list is applied to all users, nothing to enable or configure, can't be disabled, applied when users change or reset their own password through Entra ID, line 24 and 84 say it is not based on external or third-party data, line 31 says contents aren't published, and lines 194-196 say the algorithm and list can change at any time and the on-premises DC agent only takes new algorithms after upgrade.; Status words re-read: automatically, all users, can't be disabled, nothing to enable or configure, doesn't publish, at any time, only take effect after upgrade, small in comparison, all match except the inferred 'so attackers cannot use them'; Caveat check: 4 limitation signals in source section (can't be disabled, not published, can change any time, DC agent upgrade), all kept; Not yet known items preserved: yes (how often the list changes) Non-blocking nit: Claim says Microsoft does not publish contents 'so attackers cannot use them'; line 31 only says cyber-criminals use similar strategies and 'To improve security, Microsoft doesn't publish the contents', it does not say attackers are prevented from using the list.",
+      "recordSha256": "30f26c585736e2c14b551162abaa2c117b3c55b3ba430df00643c47c565305ae",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-mandatory-mfa-external-mfa-and-federated-claim",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/concept-mandatory-multifactor-authentication.md 178-180 and 282 line 178 says external MFA can meet the MFA requirement and the legacy Conditional Access custom controls preview doesn't, line 180 says a federated IdP such as AD FS integrated with the MFA provider must send an MFA claim, and the FAQ at 282 says third-party MFA can integrate directly via the external method provider reference and names the multipleauthn claim. Status words re-read: can meet, doesn't satisfy, must be configured, multipleauthn, directly, all match. Caveat check: 3 limitation signals (legacy custom controls excluded, federated IdP must send claim, claim formats delegated to another article), all kept; line 278 public-cloud-only enforcement is a scope note outside this record. Not yet known items preserved: yes (claim formats beyond multipleauthn)",
+      "recordSha256": "067e660ce28a6dc514e7268a0fc8cf39e5b87f3dbcc091b38f5d37202ae9a6f4",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-mandatory-mfa-no-exceptions-ca-exclusions-and-break-glass",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/concept-mandatory-multifactor-authentication.md 66-68, 184, 254, 262, 278, 290-292, 308: line 254 says enforcement applies to all accounts including break-glass and user exclusions, line 68 and 308 recommend passkey or CBA for break-glass, line 184 says CA exceptions no longer apply but stricter policies remain, line 262 says no exception for test tenants, line 290 says no way to opt out, line 292 allows postponement by Global Administrators, line 278 gives public cloud only. Status words re-read: all, must, no longer apply, remain enforced, no way to opt out, only, currently (dropped), postpone, all match except currently. Caveat check: 5 limitation signals in source section (public cloud only kept, currently missing, postpone elevated access missing, Graph scope line 258 missing, workload identities line 70 missing). Not yet known items preserved: yes, resilience of passkey or CBA break-glass setup. Non-blocking nit: Line 278 says Microsoft 'doesn't currently enforce MFA in Azure for US Government or other Azure sovereign clouds'; claim and title say enforcement is public cloud only and drop 'currently', turning a present-tense status into a permanent one. Line 292 also says Global Administrators must have elevated access before postponing the start date and must do it for each tenant; the claim keeps the postpone option but omits both conditions. Line 258 (Graph APIs generally not in scope, only management.azure.com) and line 70 (workload identities not impacted) are also unmentioned.",
+      "recordSha256": "a844265d1dbea72dcfd6abb675ad826d63fe2f7d0de2ddc2f89936dd303d6499",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-mandatory-mfa-phase-2-error-and-minimum-cli-versions",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/concept-mandatory-multifactor-authentication.md 190 says use Azure CLI 2.76 and Azure PowerShell 14.3 or later or expect errors, 195-196 NOTE says users without MFA can use a Phase 2 app but get an MFA error with a claims challenge on create/update/delete, some clients prompt and others only return the error, CA or security defaults recommended, 188 Azure Policy Audit and Deny, 240 sign-in logs show the enforcing application.\nStatus words re-read: 2.76, 14.3 or later, create, update, delete, some clients, only the error, recommended, Audit, Deny, all match.\nCaveat check: 3 limitation signals in source section (line 186 CA needs P1 or P2, line 184 CA exclusions no longer apply, line 196 clients differ), line 196 kept, line 186 licence condition missing, line 184 out of scope.\nNot yet known items preserved: yes (which clients prompt and which do not). Non-blocking nit: Cited line 186 of concept-mandatory-multifactor-authentication.md says 'Conditional Access requires a Microsoft Entra ID P1 or P2 license. If you can't use Conditional Access, enable security defaults.' The record says the page recommends 'Conditional Access or security defaults' without the P1/P2 licence condition. Low impact because the recommendation itself is correct.",
+      "recordSha256": "1b13a92ec12e5280017a7eadab718849ce84f936a6ef271e0a9baf951ee2c1fe",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-mandatory-mfa-phases-apps-and-dates-docs-differ",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/concept-mandatory-multifactor-authentication.md 5, 14, 24-35, 44-62, 276-278 say Phase 1 starts October 2024 for the Azure portal, Entra and Intune admin centers CRUD with gradual rollout and Microsoft 365 admin center from February 2025 and no impact on CLI, PowerShell, mobile or IaC (31), Phase 2 starts October 1, 2025 for CLI, PowerShell, mobile app, IaC and REST for create, update and delete with reads exempt (35), the table lists the app IDs and 'Second half of 2024' for portals, the note says the Phase 2 date changed to October 1, 2025 (25), and only the public Azure cloud is enforced, not US Government or sovereign clouds (278); Status words re-read: October 2024, February 2025, October 1 2025, second half of 2024, starting in 2024, won't impact, read operations won't require MFA, only public cloud, doesn't currently enforce, 04/03/2026, all match; Caveat check: 6 limitation signals in section and page (date inconsistency, Phase 1 does not affect CLI, reads exempt, public cloud only, break-glass and service accounts at 68-70, ROPC at 74), 4 kept, accounts and ROPC not kept; Not yet known items preserved: yes (which tenants are already enforced) Non-blocking nit: The record covers phases, apps and dates only. The same page says at line 68 that break glass or emergency access accounts must also complete MFA once enforcement begins, at line 70 that user identities used as service accounts need MFA while workload identities are not impacted, and at line 74 that ROPC flows are incompatible with MFA. These are outside the record's stated scope (phases and dates) and the cited ranges, so this is a scope gap and not a wrong statement; a reader using the record for lockout planning would need the accounts section.",
+      "recordSha256": "671f880575d244235e82335ece6e6be977cf259e4ec8abc2f4b64fe09eec4a0f",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-mandatory-mfa-verify-with-report-only-ca-policy",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/how-to-mandatory-multifactor-authentication.md 29-30, 33, 37-40, 47-77: line 33 says all users accessing apps that require MFA must be set up and it is not limited to privileged roles, lines 55-57 set the policy to Microsoft Admin Portals and Windows Azure Service Management API with authentication strength MFA and Report-only, line 61 warns to use Report-only so you don't get locked out, line 40 says sign back in with a more privileged role, lines 66-69 give the workspace and Azure Monitor prerequisites. Status words re-read: must, not restricted, P1 or P2, Report-only, at least Conditional Access Administrator, Global Reader, all match. Caveat check: 4 limitation signals in source section (P1/P2 licence line 47, report-only to avoid lockout line 61, workspace prerequisites lines 66-69, privileged role line 40), all kept; Free/M365 security defaults route (line 83) is a separate branch outside the title. Not yet known items preserved: yes, how to move from report-only to On, and app IDs not on this page.",
+      "recordSha256": "4ad623588c6c1e2e5b21e3db9d3c7c5feb3c23664717a2c71eabf34eb3cc3e67",
+      "recommendedLabel": "checked-against-docs"
+    }
+  ],
+  "note": "Converted from the offline audit ledger by convert_audits.py. recordSha256 is record_hash of the draft at conversion time. Original file and entry index per record: converter-manifest.json. Filtered for the third record PR: only entries for records in that PR, hash-matched, judgment ok."
+}

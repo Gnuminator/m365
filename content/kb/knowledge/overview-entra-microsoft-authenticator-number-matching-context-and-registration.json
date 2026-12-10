@@ -1,0 +1,160 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-microsoft-authenticator-number-matching-context-and-registration",
+  "kind": "overview",
+  "title": "Microsoft Authenticator: number matching, additional context and what it can do",
+  "services": [
+    "entra"
+  ],
+  "claim": "Microsoft Authenticator is an app for Android and iOS that can act as a passkey (phishing-resistant), a passwordless phone sign-in, an MFA push notification, or an OATH verification code. For MFA and passwordless pushes, the docs say number matching is enabled for all Authenticator push notifications and users cannot opt out: the sign-in page shows a number and the user enters it in the app. The pages give the purpose as defending against MFA fatigue attacks and preventing accidental approvals. [Inference] The mechanism is that a prompt the user did not start cannot be approved without the number shown on the real sign-in screen. Additional context is a separate, admin-enabled feature: you turn on the app name and the geographic location (from the IP address) in the Authenticator settings in the Authentication methods policy, each for one include group. Both features show only for users enabled for Authenticator in the policy. Limits the pages state: the NPS extension does not do number matching (the latest version asks for a TOTP code instead), the AD FS adapter does number matching only on patched Windows Server, and additional context is not supported for NPS or AD FS. Old Authenticator versions can be blocked.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-09; the Authenticator concept and additional context pages are dated 03/04/2025, the number matching page 11/06/2025, the default protection page 05/04/2026), not tested in a tenant. Not yet known: current minimum Authenticator versions, what counts as an anomalous sign-in, and whether the notes dated 2023 and 2024 still apply. Dated items on these pages are history, see the pitfalls.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict unchanged; not a read of the whole page): no cited sentence differed from the live page. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "The number matching page says it is enabled for all Authenticator push notifications (how-to-mfa-number-match.md line 12), and its FAQ says it applies only if push is the default method (line 144) but also that any user prompted for push sees it regardless of default method (line 146). [Inference] The second statement is the rule and the first describes only the default sign-in choice. The page does not say which is meant.",
+      "The number matching page lists the NPS extension as a scenario in the list (how-to-mfa-number-match.md line 22), but its NPS section says NPS does not support number matching and the latest extension uses a TOTP code instead (lines 55-57).",
+      "The additional context page says you might need to PATCH the entire schema (how-to-mfa-additional-context.md line 53) and elsewhere that you need to (line 108). Not yet known whether a partial PATCH is safe."
+    ],
+    "whatItIs": "Why number matching exists: Microsoft names MFA fatigue attacks and accidental approvals as the reason. The page says that to prevent accidental MFA approvals you enable number matching, and that as MFA fatigue attacks rise, number matching is critical to sign-in security (concept-authentication-default-enablement.md lines 15 and 31). [Inference] The explanation that the attacker's prompt cannot be approved without the on-screen number is this record's reading of how the feature works; the pages describe the user entering the number shown at sign-in (how-to-mfa-number-match.md line 28). The Authenticator app supports passkey sign-in, passwordless sign-in by notification, MFA by notification and verification code (concept-authentication-authenticator-app.md lines 12-19). Number matching makes the user enter the number shown at sign-in into the Authenticator prompt for MFA, SSPR and combined registration (how-to-mfa-number-match.md lines 12-16, 28, 34 and 38). Additional context adds the application name and the geographic location of the sign-in to passwordless and push notifications (how-to-mfa-additional-context.md lines 12 and 21). Users can have a combination of up to five OATH hardware tokens or authenticator applications configured (concept-authentication-authenticator-app.md line 85).",
+    "whenToUse": [
+      "Use Authenticator push or passwordless sign-in as the default app-based MFA for most users, with number matching already on (how-to-mfa-number-match.md lines 12 and 140).",
+      "Turn on additional context when you want users to see which app is asking and from where, as a check against approving a request they did not start (how-to-mfa-additional-context.md lines 12 and 21). [Inference] This is a check by the user, not a block, and the page does not claim it blocks attacks.",
+      "Use the OATH verification code in Authenticator as a fallback. The page recommends it when a device cannot run a modern Authenticator version (concept-authentication-authenticator-app.md line 125).",
+      "Not for: NPS or AD FS additional context. The page says additional context is not supported for NPS or AD FS (how-to-mfa-additional-context.md line 372).",
+      "Not for: phishing-resistant requirements on its own. Push and OATH are not passkeys. The passkey (device-bound) option in Authenticator is the phishing-resistant one (concept-authentication-authenticator-app.md lines 16 and 28-32). See the passkeys record."
+    ],
+    "alternatives": [
+      {
+        "name": "Passkey (FIDO2) in Authenticator or a security key",
+        "useWhen": "You need phishing-resistant sign-in. Passkeys in Authenticator are device-bound and free (concept-authentication-authenticator-app.md lines 28-32)."
+      },
+      {
+        "name": "TOTP code (Authenticator or hardware token)",
+        "useWhen": "A scenario does not support number matching, such as the NPS extension, which uses a TOTP code instead of Approve/Deny on version 1.2.2216.1 or later (how-to-mfa-number-match.md lines 55-57)."
+      }
+    ],
+    "steps": [
+      "To turn on the app name and geographic location in the admin center, sign in as at least Authentication Policy Administrator, then go to Entra ID > Authentication methods > Microsoft Authenticator (how-to-mfa-additional-context.md lines 350-351).",
+      "On the Basics tab select Yes and All users to enable the policy for everyone, and set Authentication mode to Any, or push if you do not want passwordless phone sign-in (how-to-mfa-additional-context.md lines 352 and 51).",
+      "On the Configure tab set Show application name in push and passwordless notifications to Enabled, choose who is included or excluded, and Save. Do the same for Show geographic location (how-to-mfa-additional-context.md lines 358-362).",
+      "Each feature can target only a single group, which can be dynamic or nested (how-to-mfa-additional-context.md line 17).",
+      "Make sure users run the latest Authenticator version. For same-device sign-in in Microsoft mobile apps you need no admin configuration (how-to-mfa-number-match.md line 109).",
+      "Users manage Authenticator registrations in Security info. Passwordless phone sign-in and notification/code registrations show different icons (concept-authentication-authenticator-app.md lines 105-111)."
+    ],
+    "prerequisites": [
+      "Authenticator passwordless and push must be enabled for some users or groups in the Authentication methods policy before additional context applies (how-to-mfa-additional-context.md line 16).",
+      "Role: at least Authentication Policy Administrator to edit the policy in the admin center (how-to-mfa-additional-context.md line 350).",
+      "Android users with Company Portal below version 2111 (5.0.5333.0) cannot register Authenticator until Company Portal is updated (concept-authentication-authenticator-app.md line 24)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Users cannot opt out of number matching. It applies to anyone prompted with Authenticator push notifications, whatever their default method. Users enabled for Notification through mobile app in the legacy MFA policy also see it. Number matching is not enforced for Azure MFA Server, which is deprecated (how-to-mfa-number-match.md lines 140, 146, 150 and 156).",
+        "record": "knowledge/entra-auth-number-match-no-opt-out-and-exceptions"
+      },
+      {
+        "text": "Same-device sign-in: in Microsoft mobile apps like Teams and Outlook on the same device as Authenticator, users can pick Approve/Deny instead of typing the number. Users in a browser such as Edge or Chrome still enter the number. On iOS with an SSO extension the user must open Authenticator to finish (how-to-mfa-number-match.md lines 98 and 119-122).",
+        "record": "knowledge/entra-auth-number-match-same-device-approve-deny-in-apps-not-browsers"
+      },
+      {
+        "text": "NPS extension: version 1.2.2216.1 or later asks for a TOTP code instead of Approve/Deny, but only for users with a TOTP method registered. The NPS server must use PAP because MSCHAPv2 does not support TOTP. With Remote Desktop Gateway and a user who has both TOTP and push registered, sign-in fails and the page says to set OVERRIDE_NUMBER_MATCHING_WITH_OTP to FALSE to fall back to Approve/Deny (how-to-mfa-number-match.md lines 55-57 and 84-94).",
+        "record": "knowledge/entra-auth-number-match-nps-needs-pap-and-rd-gateway-fallback"
+      },
+      {
+        "text": "AD FS adapter: number matching only works on Windows Server 2016, 2019 or 2022 with the listed 2021 updates installed. Unpatched servers keep Approve/Deny (how-to-mfa-number-match.md lines 42-51).",
+        "record": "knowledge/entra-auth-number-match-adfs-adapter-needs-windows-server-updates"
+      },
+      {
+        "text": "Additional context only reaches users who are enabled for Authenticator in the policy, and each feature can be targeted to only a single group, which can be dynamic or nested. The page also says you can include or exclude groups. It is not supported for NPS or AD FS (how-to-mfa-additional-context.md lines 17, 39, 55 and 372).",
+        "record": "knowledge/entra-auth-additional-context-one-group-per-feature-and-enabled-users"
+      },
+      {
+        "text": "History, dated: users can modify the location their phone reports. From the November 2023 Authenticator release, users who changed their device location see a denial during a location-based Conditional Access authentication, and from January 2024 users on Authenticator 6.2309.6329 or earlier (Android) or 6.7.16 or earlier (iOS) were blocked with a modified location. Not yet known whether newer minimum versions exist (how-to-mfa-additional-context.md lines 373-380).",
+        "record": "knowledge/entra-auth-authenticator-denies-location-based-ca-if-gps-location-spoofed"
+      },
+      {
+        "text": "History, dated: since August 2023 anomalous sign-ins do not generate a push notification. The user opens Authenticator (or Authenticator Lite in a companion app such as Outlook), refreshes, and approves there. The page does not define anomalous. In China the notification method on Android does not work because Google Play services are blocked there, iOS works (concept-authentication-authenticator-app.md lines 72 and 76).",
+        "record": "knowledge/entra-auth-authenticator-anomalous-sign-in-no-push-and-china-android-gap"
+      },
+      {
+        "text": "Out-of-date Authenticator versions can be blocked. A user on an unsupported version is prompted to upgrade first. If the device cannot run a modern version the page recommends an OATH verification code in Authenticator (concept-authentication-authenticator-app.md lines 123-125).",
+        "record": "knowledge/entra-auth-authenticator-old-versions-can-be-blocked-use-oath-fallback"
+      },
+      {
+        "text": "Number matching is not supported for push notifications on Apple Watch or Android wearable devices, so wearable users approve on their phone. A user on an older Authenticator version that does not support number matching cannot authenticate and must upgrade (how-to-mfa-number-match.md lines 24 and 160)."
+      },
+      {
+        "text": "OATH verification codes generated by Authenticator are not supported for certificate-based authentication (concept-authentication-authenticator-app.md line 83)."
+      },
+      {
+        "text": "Passkey registration with attestation depends on Apple and Google services. Heavy usage can make registration fail so users retry, and if those services are down, registrations that require attestation are blocked until they are restored (concept-authentication-authenticator-app.md lines 43-52)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/entra-auth-number-match-no-opt-out-and-exceptions",
+    "knowledge/entra-auth-number-match-same-device-approve-deny-in-apps-not-browsers",
+    "knowledge/entra-auth-number-match-nps-needs-pap-and-rd-gateway-fallback",
+    "knowledge/entra-auth-number-match-adfs-adapter-needs-windows-server-updates",
+    "knowledge/entra-auth-additional-context-one-group-per-feature-and-enabled-users",
+    "knowledge/entra-auth-authenticator-denies-location-based-ca-if-gps-location-spoofed",
+    "knowledge/entra-auth-authenticator-anomalous-sign-in-no-push-and-china-android-gap",
+    "knowledge/entra-auth-authenticator-old-versions-can-be-blocked-use-oath-fallback"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/concept-authentication-authenticator-app.md",
+      "lines": "12-125",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/concept-authentication-authenticator-app",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/concept-authentication-default-enablement.md",
+      "lines": "15-31",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/concept-authentication-default-enablement",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/how-to-mfa-number-match.md",
+      "lines": "12-160",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/how-to-mfa-number-match",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/how-to-mfa-additional-context.md",
+      "lines": "12-110",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/how-to-mfa-additional-context",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/how-to-mfa-additional-context.md",
+      "lines": "346-380",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/how-to-mfa-additional-context",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Write Entra overview records, batch 3)"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

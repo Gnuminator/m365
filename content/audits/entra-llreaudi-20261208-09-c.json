@@ -1,0 +1,136 @@
+{
+  "schema": "audit/1",
+  "type": "audit",
+  "id": "entra-llreaudi-20261208-09-c",
+  "batch": "Converted offline entra audit ledger entries, auditor helpersubage, dated 2026-12-08, part 9. Only current ok entries (record hash matches). Source files are listed in converter-manifest.json.",
+  "auditor": {
+    "kind": "agent",
+    "ref": "helper subagent full-reaudit-F36 spawned by thread Sample re-audit of old-format audits (no own session id)"
+  },
+  "date": "2026-12-08",
+  "commit": "df767ab0f82a61563f9dcad4b7a883021c6ca3d7",
+  "sampleRule": "Every record in this file was audited one by one in the offline drafting process (procedure section 4). Entries were converted from the offline ledger, reasoning kept as written.",
+  "batchSize": 17,
+  "records": [
+    {
+      "record": "knowledge/entra-prt-lifetime-and-renewal",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/devices/concept-primary-refresh-token.md 168-194, 215: line 170 says a PRT is valid 90 days and renewed as long as the user actively uses the device, line 180 says CloudAP renews every 4 hours during Windows sign in and after reconnect plus new sign in, lines 182-183 give the two WAM renewal cases, line 185 gives the AD FS usernamemixed endpoint requirement, line 191 says CloudAP is primary authority on Entra and hybrid joined, line 215 says CA policies aren't evaluated on PRT renewal.; Status words re-read: 90 days, 4 hours, only the two usernamemixed endpoints, isn't required, aren't evaluated, primary authority, continuously renewed, all match in the body; title wording on 'while active' differs; Caveat check: 5 limitation signals in source section (offline renewal needs new sign in, CA not evaluated, AD FS endpoints only, other platform rules lines 193-210, Android browser sessions do not renew), Windows ones kept and others stated as out of scope in the caveat; Not yet known items preserved: none in record Non-blocking nit: Title says on Windows the PRT is 'renewed every 4 hours while the user is active', but the Windows source (line 180) says CloudAP 'renews the PRT every 4 hours during Windows sign in' with a catch-up after the next sign in when offline; 'while the user is active' appears only for 90-day renewal (line 170) and Linux (line 203). Claim body states line 180 correctly.",
+      "recordSha256": "4c590ded53a89763eb93802bb29b25d75b956f1d4e2e63fe892e33c696dbe506",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-prt-windows-tpm-protection",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/devices/concept-primary-refresh-token.md 219-229 (Windows tab) say a PRT is bound to the device using hardware binding when available and supported (221), at first sign-in it is issued by signing with the registration device key which a valid TPM secures and no PRT issues if the signature fails (225), Entra issues an encrypted session key encrypted to the public transport key that only the TPM-held private transport key can decrypt and which is the proof-of-possession key for requests (226), TPM 2.0 is recommended for all registration scenarios on Windows 10 or newer, and after the Windows 10 1903 update Entra doesn't use TPM 1.2 for these keys due to reliability issues (228); Status words re-read: where available and supported, on a device with a valid and functioning TPM, isn't issued, TPM 2.0 recommended, doesn't use TPM 1.2, after 1903, all match; Caveat check: 3 limitation signals in section (when available and supported, valid and functioning TPM condition, TPM 1.2 not used), all kept; the macOS and other-OS tabs at 231-246 are separate platforms and the record title scopes itself to Windows; Not yet known items preserved: yes (what happens without a usable TPM, how a TPM 1.2-only device registers after 1903)",
+      "recordSha256": "1adc7b3220c97d5b3b3dc8d9f9e3b18c7396b8d0348f23e4b87072ef3e7871c8",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-psso-biometric-policy-has-no-password-fallback",
+      "judgment": "ok",
+      "reasoning": "Source: macos-psso.md 67-76, 77-83, 85-92, 98-101 says UserSecureEnclaveKeyBiometricPolicy needs Touch ID at registration, passkey reauthentication and PSSO token sign in, has no password fallback so users without Touch ID cannot authenticate, requires macOS 14.6 and Company Portal 2504, needs admin-driven full re-registration if enabled after registration, is set with enable_se_key_biometric_policy true, and lists more prompts and biometric-only drawbacks. Status words re-read: no password fallback, won't be able, 14.6 and later, 2504 and later, full re-registration, must be admin-driven, true, all match. Caveat check: 4 limitation signals in section (no fallback, version floor, re-registration, high-security opt-in at line 87) all kept; opt-in nature is stated by 'enabled with the key'. Not yet known items preserved: yes (how admin drives re-registration).",
+      "recordSha256": "6e219c7406be86c218fe195205fd0e59555502a3cef4611a23704ab3c1949908",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-psso-company-portal-and-macos-versions-differ-between-pages",
+      "judgment": "ok",
+      "reasoning": "Source: macos-psso.md 33-35 and 79-80 give macOS 14 recommended with 13 supported, Company Portal 5.2404.0 or later required before targeting, and biometric policy needing macOS 14.6+ and Company Portal 2504+; macos-psso-deployment-eocustomers.md 17, 22, 30 give macOS 13 minimum with 14 recommended, Company Portal 5.2408.0 required before targeting, and the two phishing-resistant methods offered on macOS 14 and later. Status words re-read: 5.2404.0, 5.2408.0, 2504, 14.6, macOS 13 supported, strongly recommended, minimum, recommended, required before targeting, all match. Caveat check: 4 limitation signals in section (line 35/22 required before targeting, line 75 no password fallback with the biometric policy, line 83 re-registration needed if enabled after registration, line 72 Touch ID hardware), the first two kept in the claim; lines 75 and 83 are feature behaviour outside the version-disagreement scope of this record, so not counted as a defect. Not yet known items preserved: yes (whether 5.2404.0 alone breaks anything; cumulative figures).",
+      "recordSha256": "11fe0c013de868cf3aa2581c610e1f07af61750626c941411c493d0af0edb760",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-psso-three-methods-and-requirements",
+      "judgment": "ok",
+      "reasoning": "Source: macos-psso.md 12-18 describes the three methods (Platform Credential with a Secure Enclave key where the local password is unaffected and still required to sign in, smart card with an external card or Yubikey, and password syncing the Entra password to the local account); 27 says the admin configures PSSO through Intune or another MDM; 31-36 list macOS 14 recommended with 13 supported, Microsoft Authenticator, Company Portal 5.2404.0 or later required before targeting, and enough permission to register and join devices. Status words re-read: three methods, recommended minimum macOS 14, macOS 13 supported, 5.2404.0 or later, required before users are targeted, must have sufficient permissions, date 06/12/2025, all match. Caveat check: 3 limitation signals in section (line 33 recommended minimum with 13 supported, line 35 required before targeting, line 36 permission requirement), all kept. Not yet known items preserved: none in record beyond the noted docs disagreement on Company Portal version, which is preserved.",
+      "recordSha256": "9e87501e5153074392d3f78ba5e98016c81bba9d378fb8b3360d7fa7f0793278",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-rbac-azure-roles-separate-from-entra-roles",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/role-based-access-control/concept-understand-roles.md 30-34 line 30 says Azure has its own RBAC for Azure resources that is not the same as Entra roles, and line 34 defines separate as different data store and policy decision point; custom-overview.md 15-18 says Entra roles use Microsoft Graph, Azure roles use Azure Resource Management, and permissions cannot be used in each other's custom roles. Status words re-read: not the same, separate, cannot, vice versa, all match. Caveat check: 2 limitation signals in source sections (not the same; permissions can't cross systems), all kept. Not yet known items preserved: yes (Azure elevate-access interaction)",
+      "recordSha256": "c4b9fd8cd22a3e10b363393de8cbbd04b6a10bcb0b56ea334f7205836460e0dd",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-rbac-built-in-role-count-docs-disagree",
+      "judgment": "ok",
+      "reasoning": "Source: role-based-access-control/best-practices.md 17 says Microsoft Entra RBAC supports over 65 built-in roles (page ms.date 06/01/2026) and concept-understand-roles.md 12 says there are about 60 built-in roles (page ms.date 07/30/2024), so the two counts differ as the record says. Status words re-read: over 65, about 60, built-in, all match. Caveat check: 1 limitation signal (the docs disagree on the count), kept; the older date of the 60 page is a plausible explanation that the record does not state but does not need to. Not yet known items preserved: yes (current exact count).",
+      "recordSha256": "4f390df91088a36c1e115da19d32639ee7ab0a8e49f2ebdd6ed6939e30bbf65f",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-rbac-emergency-accounts-cloud-only-and-separate-from-onprem",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/role-based-access-control/security-emergency-access.md 25, 31 and 71 say Entra ID prevents deleting the last Global Administrator account but not its deletion or disabling on-premises, emergency accounts should be two or more cloud-only *.onmicrosoft.com accounts not federated or synchronized, and federation guidance keeps on-premises and cloud emergency access distinct with no dependency because sourcing authentication from other systems adds risk.\nStatus words re-read: two or more, should be cloud-only, aren't federated or synchronized, doesn't prevent deleted or disabled on-premises, might make unable to recover, no dependency, all match.\nCaveat check: 4 limitation signals in source sections (lines 25, 31, 71, and CA exclusion at 79 and permanent-active PIM assignment at 65 belong to other topics and sections), cited section limits kept; the inference about the on-premises risk is labelled ours.\nNot yet known items preserved: yes (on-premises deletion block in current Entra Connect).",
+      "recordSha256": "409a5f4b515f4807be076beb72ba2f31ec243e630a0910f7fc02709d765647e4",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-rbac-emergency-accounts-not-tied-to-individuals-or-devices",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/role-based-access-control/security-emergency-access.md 57-59, 67, 251-252: line 57 says don't associate emergency accounts with any individual, store credentials where several administrators can reach them, and don't connect them to employee-supplied devices such as phones; line 59 gives the alternative of individual emergency accounts per administrator for accountability and remote use; line 67 says authorized individuals must use a designated secure workstation such as a Privileged Access Workstation; line 251 says to check that users didn't register MFA or SSPR to an individual's device or personal details and line 252 allows a registered MFA device if every administrator can access it and it has two independent network paths.\nStatus words re-read: don't associate, don't connect, must utilize, alternatively, didn't register, at least two network paths, all match.\nCaveat check: 3 limitation signals in source section (no individual or employee device, individual accounts alternative, line 252 device exception), all kept, with the apparent disagreement named in the caveat.\nNot yet known items preserved: yes (which pattern the docs prefer when both apply).",
+      "recordSha256": "5c540e4a9ccc129cd59df27b8f0c663a594238d48b047a7f5300696fcf2b2c60",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-rbac-emergency-accounts-validate-every-90-days",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/role-based-access-control/security-emergency-access.md 84, 102, 244-259: line 84 says regularly test for example every quarter, line 102 says validate at least every 90 days, lines 246-250 and 253 give the checklist (inform security monitoring, update authorized list, documented and trained break-glass process, confirm sign-in and admin tasks, change safe combinations regularly and after someone leaves), lines 257-259 give the triggers at least every 90 days, IT staff change, and Entra subscriptions change.\nStatus words re-read: at least every 90 days, regularly, for example every quarter, at a minimum, termination or position change, subscriptions change, all match.\nCaveat check: 2 limitation signals in source section ('At a minimum' on the checklist at 244 and 'regular intervals'), kept in substance; items at 251-252 (MFA not registered to individual devices, two network paths) are omitted from the checklist summary but the claim says 'includes', and a sibling record covers them.\nNot yet known items preserved: yes (meaning of subscriptions change).",
+      "recordSha256": "8cecd73a3b09f4d66333ca577d8c81e20f84be83b4f86d9f84597416f54bb7a5",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-rbac-global-reader-limits-by-workload",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/role-based-access-control/includes/global-reader.md 11-27 say Global Reader reads settings across Microsoft 365 but can't take management actions, should be assigned instead of Global Administrator for planning, audits or investigations, cannot access Purchase Services (line 15), and the NOTE lists OneDrive admin center unsupported, Defender no content search or Secure Score, the four Teams admin center gaps, Privileged Access Management unsupported, Azure Information Protection central reporting only on non-unified-labeling tenants, SharePoint read-only cmdlets and APIs, Power Platform not yet supported and Purview unsupported (line 27), while line 11 lists the Purview portal as a supported portal.; Status words re-read: can't take management actions, instead of Global Administrator, cannot, does not support, only, not yet supported, doesn't support, all match; Caveat check: 9 limitation signals in source section (lines 15 and 20-27, all nine listed in the claim), the line 11 versus line 27 Purview contradiction kept in caveat; Not yet known items preserved: yes (which Purview statement applies, which limits still apply, Power Platform date)",
+      "recordSha256": "138fa4ed22213bc4a45f95f12b9137fdb58dd7da1c3c587184f0819733f54cff",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-rbac-helpdesk-user-auth-admins-cannot-reset-role-group-members",
+      "judgment": "ok",
+      "reasoning": "Source: includes/helpdesk-administrator.md 13-15, user-administrator.md 30-35, authentication-administrator.md 19-22 each list 'Cannot change the credentials or reset MFA for members and owners of a role-assignable group', with extra cannots (Hardware OATH tokens for Authentication Administrator and Authentication Policy Administrator 17-21; MFA, shared mailboxes, security questions for User Administrator); groups-concept.md 48 requires at least Privileged Authentication Administrator.\nStatus words re-read: cannot (x3), at least Privileged Authentication Administrator, cannot manage Hardware OATH tokens, cannot manage MFA/shared mailboxes/security questions, all match\nCaveat check: 3 limitation signals in section (PAA minimum groups-concept.md line 48, who-can-reset-passwords dependence on target role helpdesk line 11 is general role context, hardware OATH line 22), all kept or out of scope\nNot yet known items preserved: yes (Password Administrator not cited)",
+      "recordSha256": "bcfb70d609dfb5402528e7545ab1717bc1e94508e89c2c99b0e6351e6260943a",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-rbac-lifecycle-workflow-custom-extension-needs-azure-role",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/role-based-access-control/delegate-by-task.md 231-232 says creating a workflow uses Lifecycle workflows Administrator and adding a custom extension needs that role plus either Logic App contributor or Owner Azure Resource Manager role (the Owner link anchors to logic-app-operator).\nStatus words re-read: needs, must also have, either/or, least privileged, Logic App Contributor, Owner, all match except 'least privileged' framing lost\nCaveat check: 2 limitation signals (least-privileged framing at 226; You must also have either...Azure role), second kept, first dropped\nNot yet known items preserved: yes (Owner vs Logic App Operator anchor) Non-blocking nit: docs/identity/role-based-access-control/delegate-by-task.md 226-232 is a 'least privileged roles' table ('Here are the least privileged roles you should use'); the record says the task 'needs' the role, which drops the least-privilege framing (more privileged roles such as Global Administrator are not excluded by the page). Wording nit.",
+      "recordSha256": "21c3b21926ede9c3f61c5d7f5fa9ec90f59e3bf45b256aab40fba47770d1af77",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-rbac-limit-global-admins-under-five",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/role-based-access-control/best-practices.md 59-65 says Microsoft recommends assigning Global Administrator to fewer than five people and protecting these accounts with MFA (L59), with 5 or more privileged Global Administrator assignments a Global Administrators alert card shows on the Entra Overview page (L61), and by default the signing-up user becomes Global Administrator and can read and modify almost every administrative setting and elevate access to read data (L65). Status words re-read: recommends, fewer than five, 5 or more, privileged, alert card, by default, almost every, can elevate, all match. Caveat check: 3 limitation signals in source section (a recommendation not a hard limit L59, card only at 5 or more L61, 'with a few exceptions' on M365 settings L65), 2 kept and the M365 scope remark at L65 is out of scope because the claim speaks only of Entra settings; the emergency access include at L67 is acknowledged in the caveat. Not yet known items preserved: yes (whether the card counts eligible PIM assignments).",
+      "recordSha256": "df63cf797e10b9f0063ea8cb6b5e6cc827ec093bd0b99a35079f547495404c46",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-rbac-m365-services-with-own-rbac-versus-entra-roles",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/role-based-access-control/concept-understand-roles.md 20-30 and 40-41 lines 20-28 list seven services with their own RBAC (Entra ID, Exchange, Intune, Defender for Cloud Apps, 365 Defender portal, Compliance portal, Cost Management + Billing), line 30 says Teams, SharePoint and Managed Desktop have no separate system and use Entra roles, and line 40 says the Exchange Administrator role is equivalent to the Organization Management role group and can manage all aspects of Exchange; Status words re-read: own role-based access control systems, don't have separate, use Entra roles for administrative access, equivalent to, all aspects of Exchange, all match; Caveat check: 2 limitation signals in source section (line 20 'specifically' list is introduced with 'Some of these services', line 30 Azure RBAC is a separate system not the same as Entra roles), the Azure line is outside this record's scope and the list-completeness doubt is kept; Not yet known items preserved: yes (whether the services list is complete or current)",
+      "recordSha256": "c5e8a5b53d16550bead74fe13f90602e5cd5b097c5fa77b52abb84983dc7b83f",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-rbac-privileged-role-admin-can-grant-self-global-admin",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/role-based-access-control/includes/privileged-role-administrator.md 11-14 says the role manages Entra and PIM role assignments, role-assignable groups, PIM and administrative units, includes Global Administrator assignment, excludes things like creating or updating users, and lets holders grant themselves or others more privilege.; Status words re-read: all Entra roles, including Global Administrator, does not include, other privileged abilities, themselves or others, additional roles, all match the IMPORTANT note at 14; Caveat check: 2 limitation signals in source section (14 does not include other privileged abilities, 14 can self-escalate), both kept; the privileged-label rows at 28, 36, 46 are not mentioned; Not yet known items preserved: yes (PIM approval or protected actions limiting this) Non-blocking nit: Claim repeats line 14 'does not include any other privileged abilities ... like creating or updating users' without noting that the same file's action table carries privileged-label actions in this role (line 28 authorizationPolicy allTasks, line 36 oAuth2PermissionGrants allTasks, line 46 'Grant consent for any permission to any application'), so the 'no other privileged abilities' sentence reads narrower than the role really is. Wording nit, the claim matches the cited lines 11-14.",
+      "recordSha256": "92d444c1058cb12e421727afc6ef3840df6b6d34cd275576c67d40e2cabe5cae",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-rbac-privileged-role-assignments-under-ten-warning",
+      "judgment": "ok",
+      "reasoning": "Source: best-practices.md 69-75 line 71 says some roles include privileged permissions such as updating credentials that can lead to elevation of privilege so you should limit privileged role assignments to fewer than 10 and if you exceed 10 a warning appears on the Roles and administrators page, and line 75 says to look for the PRIVILEGED label to identify privileged roles, permissions and assignments.\nStatus words re-read: should limit (71), fewer than 10 (71), exceed 10 (71), warning (71), PRIVILEGED label (75), all match; the 'fewer than 10' versus 'exceed 10' gap at exactly 10 is correctly noted.\nCaveat check: 2 limitation signals in source section (71 'fewer than 10' versus 'exceed 10' wording gap, 71 warning appears only on the Roles and administrators page), both kept; the sibling Global Administrator rule at 57-61 (fewer than five, alert at 5 or more) is a separate item.\nNot yet known items preserved: yes (behaviour at exactly 10 assignments).",
+      "recordSha256": "74a22d9fa769398df8a283c580f56afb92af735fd5f84cf442fd1e3823acf672",
+      "recommendedLabel": "checked-against-docs"
+    }
+  ],
+  "note": "Converted from the offline audit ledger by convert_audits.py. recordSha256 is record_hash of the draft at conversion time. Original file and entry index per record: converter-manifest.json. Filtered for the third record PR: only entries for records in that PR, hash-matched, judgment ok."
+}

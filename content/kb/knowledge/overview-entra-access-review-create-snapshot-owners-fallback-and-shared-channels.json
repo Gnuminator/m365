@@ -1,0 +1,105 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-access-review-create-snapshot-owners-fallback-and-shared-channels",
+  "kind": "overview",
+  "title": "Access review create details: snapshot at instance start, group owners fixed at start, fallback reviewers, group owner creation default No, multi-stage limits",
+  "services": [
+    "entra"
+  ],
+  "claim": "Each access review instance takes a snapshot of users, resources and reviewers when it starts, and changes made during the review show up in the next recurrence. In group reviews nested groups are flattened to individual users, and a user flagged because of a nested group is not removed from the nested group. Only the group owners at the time the review starts are reviewers; owner changes apply from the next recurrence. A fallback reviewer can only be added when the reviewer type is Managers of users or Group owner(s), and fallback reviewers cannot be removed by design. Selecting several groups or applications creates one review for each. A start date is a date only, so the start time can vary by a few hours. Multi-stage reviews allow two or three stages, the recurrence duration is the sum of the stage durations, and B2B direct connect users and teams are only included in single-stage reviews. The setting that lets group owners create and manage reviews of their groups is No by default.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-10; create page dated 03/12/2026). Not tested in a tenant. Overlaps in part with overview-entra-access-reviews and overview-entra-access-review-scope-timing-catalog-12-hour-lag, which hold the main settings list; this record only adds details those did not carry.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. Learn is not reachable from the cloud session, a live check on the owner's PC is needed before publishing."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read."
+    ],
+    "whatItIs": "Fine print of creating an access review that exam questions test: who counts as reviewer, what happens with nested groups, what fallback reviewers are, and the limits of multi-stage reviews.",
+    "whenToUse": [
+      "A question says a group owner was added after the review started: they are not a reviewer until the next recurrence (create-access-review.md line 105; access-reviews-faqs.md lines 51-54).",
+      "A question asks which reviewer types allow a fallback: Managers of users and Group owner(s) (create-access-review.md lines 102 and 311-312).",
+      "A question asks who may create group reviews besides admins: group owners, after an Identity Governance Administrator turns on the setting in Access Reviews Settings, default No (create-access-review.md lines 17 and 269-281)."
+    ],
+    "steps": [
+      "ID Governance, Access Reviews, New access review, Review access to a resource type, then Teams + Groups or Applications, scope Guest users only or Everyone, optionally Inactive users (create-access-review.md lines 48-89).",
+      "Multi-stage: Reviews tab, tick Multi-stage review, set reviewers and Stage duration in days for each stage, optionally add a third stage, choose Show previous stage(s) decisions to later stage reviewers, choose which reviewees go to the next stage (create-access-review.md lines 186-223)."
+    ],
+    "prerequisites": [
+      "Identity Governance Administrator at least; for a team with shared channels User Administrator or Identity Governance Administrator (create-access-review.md lines 48 and 236). Entra ID Governance licence (line 34).",
+      "Applications must be integrated with Entra ID first (create-access-review.md line 36)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Snapshot: users, resources and reviewers are fixed when each instance starts, so changes during a review appear in the next instance (create-access-review.md line 39)."
+      },
+      {
+        "text": "Nested groups are flattened. A user flagged for removal because of a nested group is removed only from direct membership, not from the nested group (create-access-review.md line 42)."
+      },
+      {
+        "text": "All Microsoft 365 groups with guest users: the scope can only be Guest users only, dynamic groups and role-assignable groups are not included, and individual groups can be excluded (create-access-review.md lines 65 and 81-82). Action on denied guests is not configurable there and defaults to removing membership (line 151)."
+      },
+      {
+        "text": "Recently created users are not affected by the inactive users setting: with 90 days inactivity, a guest invited less than 90 days ago is not in scope (create-access-review.md line 87)."
+      },
+      {
+        "text": "Reminders go out halfway through the review to all reviewers, whether or not they have finished (create-access-review.md line 168)."
+      },
+      {
+        "text": "In PIM for Groups reviews with group owners as reviewers, at least one fallback reviewer is mandatory, only active owners count and eligible owners are not included; if there are no active owners the fallbacks are used (create-access-review.md line 108)."
+      },
+      {
+        "text": "Update: under Current changes apply to this instance only, under Series to all future recurrences. Primary reviewers can be removed, fallback reviewers cannot (create-access-review.md lines 305-312)."
+      },
+      {
+        "text": "Guests who are assigned as reviewers but have not accepted the invitation get no email (create-access-review.md line 299). The contactedReviewers Graph call lists who was notified, or would have been (line 319)."
+      },
+      {
+        "text": "Multi-stage: a stage reviewer can see earlier decisions only if Show previous stage(s) decisions was ticked; the stage durations add up to the recurrence duration, and the recurrence must be at least as long as the total (a weekly review can have at most 7 days) (create-access-review.md lines 208-214)."
+      },
+      {
+        "text": "B2B direct connect users and teams in shared channels are included only in single-stage reviews. If reviewers are set to Users review their own access or Managers of users, they cannot review themselves, and the team owner gets the email instead (create-access-review.md lines 234 and 264-265)."
+      },
+      {
+        "text": "Groups and users in a restricted management administrative unit cannot be managed with ID Governance features such as access reviews (create-access-review.md line 322)."
+      },
+      {
+        "text": "Graph: create with accessReviewScheduleDefinition and AccessReview.ReadWrite.All; PowerShell cmdlet New-MgIdentityGovernanceAccessReviewDefinition (create-access-review.md lines 287-289)."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/create-access-review.md",
+      "lines": "15-322",
+      "url": "https://learn.microsoft.com/entra/id-governance/create-access-review",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/access-reviews-faqs.md",
+      "lines": "24-58",
+      "url": "https://learn.microsoft.com/entra/id-governance/access-reviews-faqs",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Cover SC-300 governance and monitoring fully)"
+    }
+  ],
+  "created": "2026-12-10",
+  "updated": "2026-12-10"
+}

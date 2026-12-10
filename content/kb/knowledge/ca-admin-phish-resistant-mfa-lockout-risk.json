@@ -1,0 +1,34 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "ca-admin-phish-resistant-mfa-lockout-risk",
+  "kind": "gotcha",
+  "title": "Requiring phishing-resistant MFA for admins can lock you out of the tenant unless admins have registered the right methods first",
+  "services": ["entra"],
+  "claim": "Microsoft's recipe for requiring phishing-resistant multifactor authentication for administrators carries a caution: make sure admins register suitable methods before you create the policy, otherwise you risk locking yourself out of the tenant. Admins can register passwordless methods with a Temporary Access Pass, or register a passkey (FIDO2). The policy targets directory roles (at least the roles Microsoft lists), all resources, excludes emergency access accounts, and grants access with the built-in 'Phishing-resistant MFA strength' authentication strength, the most restrictive of the three built-in strengths (the others are Multifactor authentication strength and Passwordless MFA strength). It can be combined with Privileged Identity Management, which can require MFA on role activation. You may also build a custom authentication strength from the methods you want to require.",
+  "caveat": "Stated by the docs, not tested. The list of recommended roles sits in an include file outside the pinned path scope, so it is not covered here. The recipe itself says to create the policy in Report-only (line 62). Two limits from the same section: Conditional Access policies support built-in roles and are not enforced for administrative unit-scoped or custom roles, so admins in those roles are not covered by this policy even though it targets directory roles (source lines 54-55). External authentication methods are currently incompatible with authentication strengths, so the Require multifactor authentication grant control should be used instead (source lines 44-45).",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/policy-admin-phish-resistant-mfa.md",
+      "lines": "12-33",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-admin-phish-resistant-mfa",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/policy-admin-phish-resistant-mfa.md",
+      "lines": "44-62",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-admin-phish-resistant-mfa",
+      "changes": "restructured"
+    }
+  ],
+  "trust": { "label": "unverified" },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "related": ["knowledge/ca-roles-policy-built-in-roles-only", "knowledge/ca-auth-strength-external-methods-incompatible"],
+  "authors": [{ "kind": "agent", "ref": "offline drafting thread, session_01SuueLQfggZ3NJMzVDMe7vG" }],
+  "created": "2026-12-06",
+  "updated": "2026-12-08"
+}

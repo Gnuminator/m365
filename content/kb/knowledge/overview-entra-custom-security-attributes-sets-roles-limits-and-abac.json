@@ -1,0 +1,144 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-custom-security-attributes-sets-roles-limits-and-abac",
+  "kind": "overview",
+  "title": "Custom security attributes: attribute sets, the four roles, limits, and when to use them instead of extensions",
+  "services": [
+    "entra"
+  ],
+  "claim": "Custom security attributes are business-specific key-value pairs that you define and assign to Microsoft Entra users and enterprise applications (service principals), to categorise objects, store sensitive data and drive fine-grained access control, for example Azure attribute-based access control conditions (custom-security-attributes-overview.md lines 12 and 53-58). Every attribute must live in an attribute set, and a set is the unit you delegate (lines 119 and 133). Access is controlled by roles you must assign yourself: by default Global Administrator and other administrator roles can NOT read, define or assign custom security attributes (includes/security-attributes-roles.md line 12). Attribute Definition Administrator manages sets and definitions, Attribute Assignment Administrator reads definitions and reads and updates attribute values on users and service principals, and the two reader roles are read-only (overview lines 166-176). Data types are Boolean, integer and string, with single or multiple values, and free-form or predefined values (lines 44-46). Key limits: 500 active attribute definitions and 500 attribute sets per tenant, names up to 32 characters with no spaces or special characters, 100 predefined values per attribute and 50 attribute values assigned per object (lines 150-159). Unlike extensions, which anyone who can read the object can read, custom security attributes have their own restricted read and write permissions (lines 64-70).",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-09; overview page ms.date 10/28/2024, manage page 03/30/2025, add page 05/30/2025). These pages are older than most, so portal wording may have moved. Not tested in a tenant. liveCheck not done. The user assignment page, the HR provisioning page (preview) and the Azure ABAC conditions pages are only linked and were not read. Not yet known: current preview status of attribute provisioning from HR sources, and whether devices or groups are now supported (the page lists only users and service principals).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03): fundamentals/custom-security-attributes-overview.md, -add.md, -manage.md and includes/security-attributes-roles.md.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Done for the overview and manage pages 2026-12-10 on the owner's PC (plain text read, plain-live-text-livecheck-fixes-2026-12-10-20261210T134915-7190.md lines 1224 to 1725; live ms.date 2024-10-28 and 2025-03-30, same as the frozen copy). The four roles plus the log reader and log administrator roles, the role permission table (reader roles read sets and definitions, only the assignment roles read or write values on users and service principals, only Attribute Definition Administrator adds or edits sets and definitions), the note that Global Administrator has no default permissions, and the limits table (500 definitions and 500 sets per tenant, 100 predefined values, 64 character values, 50 values per object) all match the record. The add page was not read."
+      }
+    },
+    "docsDisagree": [
+      "Licence: the overview's licence section uses an include whose link text says Microsoft Entra ID Premium P1 license but whose file is named entra-free-license and whose text says using the feature is free and included in your Azure subscription (custom-security-attributes-overview.md line 192; includes/entra-free-license.md line 9). The comparison table says availability is in all editions of Microsoft Entra ID (line 70). [Inference] The free wording is the actual content and the P1 label is a leftover. Treat as available in all editions, and check live before telling a customer."
+    ],
+    "whatItIs": "A tenant-wide set of attribute definitions (schema) that you attach to users and enterprise applications. Each definition has a name, description, data type and rules for multiple and predefined values, and sits inside an attribute set (lines 38-47 and 118-122). You can also assign them to directory synced users from on-premises Active Directory (line 47). They are for sensitive data and authorisation, while extensions are for non-sensitive data an application needs (lines 64-69).",
+    "whenToUse": [
+      "You want attributes such as Hourly Salary visible only to some admins, or a filterable inventory of hundreds of apps for auditing (lines 18-20).",
+      "You want Azure role assignments with conditions based on attributes, such as access to the storage blobs of one project (line 21 and step 6, line 110).",
+      "Not for: attributes that an application reads from a token or that any reader of the object may see. Use extensions for that (lines 64-69).",
+      "Not for: groups or devices. The page lists only users and enterprise applications as supported objects (lines 55-58)."
+    ],
+    "alternatives": [
+      {
+        "name": "Directory extensions",
+        "useWhen": "The data is non-sensitive and an application needs it. Anyone who can read the object can read extension data (custom-security-attributes-overview.md lines 66-70)."
+      },
+      {
+        "name": "Dynamic groups on built-in attributes",
+        "useWhen": "[Advice, not in source] Group membership can be based on standard user properties and you do not need delegated read and write control."
+      }
+    ],
+    "steps": [
+      "Check permissions. You need Attribute Definition Administrator or Attribute Assignment Administrator. If necessary someone with at least Privileged Role Administrator assigns it (overview lines 76-78).",
+      "Add attribute sets to group related attributes, then decide who can read, define or assign in each set by assigning roles at tenant scope or at attribute set scope (lines 82-92; custom-security-attributes-manage.md lines 28-38).",
+      "Define the attributes: name, data type, multiple values yes or no, predefined values only yes or no, and any predefined values (overview lines 94-96 and 128-141).",
+      "Assign the attributes to users or enterprise applications, then filter users and applications by them or add attribute conditions to Azure role assignments (lines 100-110)."
+    ],
+    "prerequisites": [
+      "Attribute Definition Administrator to define, Attribute Assignment Administrator to assign values (overview line 166).",
+      "A role assignment for yourself. Global Administrator does not give access to custom security attributes by default (includes/security-attributes-roles.md line 12).",
+      "Attribute set and attribute names: 32 characters, no spaces or special characters, and not starting with a number (overview lines 152, 154 and 160)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Global Administrator cannot read, define or assign custom security attributes until it is given one of the attribute roles (includes/security-attributes-roles.md line 12). Expect this as an exam trap."
+      },
+      {
+        "text": "Attribute sets cannot be renamed or deleted, and attribute names cannot be renamed once created (custom-security-attributes-add.md lines 28, 40 and 66). Attributes are deactivated, not deleted (custom-security-attributes-add.md line 120: once added you cannot delete a definition, but you can deactivate it)."
+      },
+      {
+        "text": "Some properties are fixed at creation: set name, attribute name, data type, whether multiple values are allowed. Predefined-only can be changed from Yes to No later but not from No to Yes (overview lines 128-138)."
+      },
+      {
+        "text": "Boolean attributes cannot allow multiple values and cannot be set to predefined values only (overview lines 137-138)."
+      },
+      {
+        "text": "Limits: 500 active attribute definitions and 500 attribute sets per tenant, 100 predefined values per attribute, 64 characters per value and 50 values per object in total (lines 150-159). The 50 values can be spread across single and multivalued attributes, so each value of a multivalued attribute counts: for example 5 attributes with 10 values each, or 50 attributes with 1 value each, is the maximum; 6 attributes with 10 values each (60) is over the limit (line 159). Plan one set per department or project, not one per user."
+      },
+      {
+        "text": "Role assignments are additive: a role at tenant scope plus the same role at attribute set scope still gives tenant-wide permissions (custom-security-attributes-manage.md line 38)."
+      },
+      {
+        "text": "Reader roles do not give write access. Attribute Definition Reader reads sets and definitions only, and Attribute Assignment Reader also reads the values on users and service principals (overview lines 171-174). The Attribute Log Reader and Administrator roles are for audit logs and diagnostic settings (lines 175-176)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-built-in-roles-least-privilege-which-role-for-which-job",
+    "knowledge/overview-entra-administrative-units",
+    "knowledge/overview-entra-users-and-groups-types-and-dynamic-membership"
+  ],
+  "sources": [
+    {
+      "pin": "live-plain-livecheck-fixes-2026-12-10",
+      "path": "plain-live-text-livecheck-fixes-2026-12-10-20261210T134915-7190.md",
+      "lines": "1224-1464",
+      "url": "https://learn.microsoft.com/entra/fundamentals/custom-security-attributes-overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-livecheck-fixes-2026-12-10",
+      "path": "plain-live-text-livecheck-fixes-2026-12-10-20261210T134915-7190.md",
+      "lines": "1466-1725",
+      "url": "https://learn.microsoft.com/entra/fundamentals/custom-security-attributes-manage",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/fundamentals/custom-security-attributes-overview.md",
+      "lines": "12-199",
+      "url": "https://learn.microsoft.com/entra/fundamentals/custom-security-attributes-overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/fundamentals/custom-security-attributes-manage.md",
+      "lines": "28-90",
+      "url": "https://learn.microsoft.com/entra/fundamentals/custom-security-attributes-manage",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/fundamentals/custom-security-attributes-add.md",
+      "lines": "12-120",
+      "url": "https://learn.microsoft.com/entra/fundamentals/custom-security-attributes-add",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/includes/security-attributes-roles.md",
+      "lines": "11-12",
+      "url": "https://learn.microsoft.com/entra/fundamentals/custom-security-attributes-overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/includes/entra-free-license.md",
+      "lines": "9-9",
+      "url": "https://learn.microsoft.com/entra/fundamentals/custom-security-attributes-overview",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Write SC-300 records from PC captures thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

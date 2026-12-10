@@ -1,0 +1,110 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-entitlement-request-emails-policy-priority-and-troubleshooting",
+  "kind": "overview",
+  "title": "Entitlement management: 20 request emails (last three off by default), policy priority P1 to P4, reprocess within 7 days, Default Access role, resources that cannot be added",
+  "services": [
+    "entra"
+  ],
+  "claim": "Entitlement management sends email at key points of a request: approvers get an Action required mail and reminders, alternate approvers get a forwarded request mail, requestors get denied or expired mails. The three emails telling the user they now have access, to extend access and that access ended are off by default (emails 18 to 20 in the table). When an admin directly assigns a user, no completed or denied email is sent, because those emails are only sent when a user makes a request. If several policies apply, the strictest wins by priority: P1 specific users and groups or specific connected organizations, P2 all members of your directory (no guests), P3 all users in your directory including guests or specific connected organizations, P4 all configured connected organizations or all users. A failed request can be reprocessed only if its status is Delivery failed or Partially delivered and it completed less than a week ago, and the system retries for several hours first. Apps without roles get a Default Access role. Exchange Online and SharePoint Online are services and cannot be resources, on-premises AD groups and Exchange distribution groups cannot be resources, and SharePoint libraries or documents cannot be added either.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-10; the process page is dated 07/15/2024 and the troubleshoot page 06/02/2025, so newer than that is Not yet known). Not tested in a tenant. The existing request states record covers the status values and alternate approvers, not repeated here.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. Learn is not reachable from the cloud session, a live check on the owner's PC is needed before publishing."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read."
+    ],
+    "whatItIs": "How a request moves, which emails go to whom, which policy is chosen when several apply and what to do when requests or resources do not behave. Useful for admins who get 'why did the user not get an email' or 'why is my group not allowed as a resource'.",
+    "whenToUse": [
+      "A user says they received no access mail: emails 18 to 20 are disabled by default (entitlement-management-process.md lines 90-92).",
+      "Several policies apply to a requestor and they only see one: priority logic (entitlement-management-troubleshoot.md lines 134-139).",
+      "A request shows Partially delivered: view delivery errors, wait for the retries, then reprocess (entitlement-management-troubleshoot.md lines 74-90)."
+    ],
+    "steps": [
+      "View delivery errors: the access package, Requests, select the request, read the count of delivery errors (entitlement-management-troubleshoot.md lines 74-78).",
+      "Reprocess: select the request, Reprocess request. Cancel works only for a pending request that has not been delivered or whose delivery failed (lines 86-120)."
+    ],
+    "prerequisites": [
+      "A P2 or Governance licence: if the tenant's Entra ID P2 or ID Governance licence expires, new access requests and access reviews cannot be processed (entitlement-management-troubleshoot.md line 20).",
+      "Approvers cannot approve their own requests, and a person who is requestor and approver will not see the request on Approvals (entitlement-management-access-package-approval-policy.md line 35; entitlement-management-troubleshoot.md line 63)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Request process settings (entitlement-management-process.md lines 19-23): catalog Enabled and Enabled for external users, access package Hidden (hides from My access but does not stop someone with the link), the incompatible list, and the policy settings decide who can request."
+      },
+      {
+        "text": "Emails: 1 to 17 go to alternate approvers, approvers and requestors at the request stages (see the table), 18 'You now have access', 19 'Extend access for [access_package] by [date]', 20 'Access has ended'. Emails 18 to 20 are disabled by default using the entitlement management disable email feature (entitlement-management-process.md lines 71-92). Direct assignment by an admin sends no completed or denied mail (line 51)."
+      },
+      {
+        "text": "Approval settings (entitlement-management-access-package-approval-policy.md lines 21-23 and 84-86): for a single stage one approver or fallback is enough, in multi-stage one approver per stage, a denial in a stage ends the request, and a request not decided in the 'Decision must be made in how many days' period is automatically denied. Up to three stages (lines 92-121). Fallback approvers get the request if the manager cannot be found from the Manager attribute (line 78)."
+      },
+      {
+        "text": "Policy priority when several apply: P1 specific users and groups or specific connected organizations, P2 all members (excluding guests), P3 all users including guests or specific connected organizations, P4 all configured connected organizations or all users. A lower priority category is ignored if a higher one applies (entitlement-management-troubleshoot.md lines 134-139)."
+      },
+      {
+        "text": "Reprocess: the system retries for several hours first and you cannot force it. Reprocess is only possible for Delivery failed or Partially delivered requests completed less than a week ago, and you then have seven days (entitlement-management-troubleshoot.md lines 84-86). Undelivered or Partially delivered shows when a request has delivery errors (line 76)."
+      },
+      {
+        "text": "Resources: applications without roles get the Default Access role. Exchange Online and SharePoint Online are services and cannot be in an access package, use group based licensing. Apps that only support personal Microsoft accounts have no app roles. On-premises AD groups and Exchange distribution groups cannot be resources, SharePoint document libraries and documents cannot be added (use a security group plus a site role). Removing a Teams member also removes them from the Microsoft 365 group, with chat removal possibly delayed (entitlement-management-troubleshoot.md lines 26-34 and 38)."
+      },
+      {
+        "text": "Bulk changes for assignments and resources are processed several times a day, so an assignment or resource role change can take time (entitlement-management-access-package-resources.md line 341)."
+      },
+      {
+        "text": "Deleting an access package or policy can fail with active assignments even when none is visible, because users deleted in the last 30 days can still be restored and keep assignments (entitlement-management-troubleshoot.md line 43)."
+      },
+      {
+        "text": "External users must use the My Access portal link of the access package, not just myaccess.microsoft.com, and must authenticate with an organizational account. A blocked sign-in user cannot request. A new external user with a SharePoint Online site in the package shows not fully delivered until the SharePoint account exists (entitlement-management-troubleshoot.md lines 47-61)."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/entitlement-management-process.md",
+      "lines": "11-155",
+      "url": "https://learn.microsoft.com/entra/id-governance/entitlement-management-process",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/entitlement-management-troubleshoot.md",
+      "lines": "9-146",
+      "url": "https://learn.microsoft.com/entra/id-governance/entitlement-management-troubleshoot",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/entitlement-management-access-package-approval-policy.md",
+      "lines": "9-207",
+      "url": "https://learn.microsoft.com/entra/id-governance/entitlement-management-access-package-approval-policy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/entitlement-management-access-package-resources.md",
+      "lines": "10-349",
+      "url": "https://learn.microsoft.com/entra/id-governance/entitlement-management-access-package-resources",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Cover SC-300 governance and monitoring fully)"
+    }
+  ],
+  "created": "2026-12-10",
+  "updated": "2026-12-10"
+}

@@ -1,0 +1,244 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-conditional-access-building-blocks",
+  "kind": "overview",
+  "title": "Conditional Access: the building blocks of a policy (who, what, where, conditions, grant, session)",
+  "services": [
+    "entra"
+  ],
+  "claim": "A Conditional Access policy is an if-then rule. The 'if' part is the assignments: users or groups (or workload identities), target resources (apps, user actions or authentication contexts), network, and conditions such as risk, device platform, client app and device filter. The 'then' part is the access controls: block, or grant (with controls such as MFA, authentication strength, compliant device, hybrid joined device, app protection policy, password change, terms of use), plus optional session controls. A policy must have a name, users and/or groups, target resources and a grant or block control. Several policies can apply to one sign-in and all must be satisfied. Needs Entra ID P1 (risk-based conditions need P2). Start new policies in report-only mode.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-03; page dates up to 05/2026 for Conditional Access), not tested in a tenant. The portal changes often (target resources was renamed from cloud apps; the 'Require approved client app' grant is retired). Not yet known: what the live portal looks like today.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03); newest cited page date 05/29/2026",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict unchanged): every cited sentence was found on the live page and the ms.date of the cited pages is unchanged. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "The list of grant controls differs between pages. overview.md lines 58-65 and concept-conditional-access-policies.md lines 112-119 include 'Require terms of use' and leave out 'Require identity verification'. concept-conditional-access-grant.md lines 37-44 lists 'Require identity verification' and has no terms of use bullet, although the page has a Terms of use section (line 235). The two-phase order list at policies.md lines 36-43 leaves out authentication strength, which the same page lists as a grant control (line 113). Not resolved here: check the live portal."
+    ],
+    "whatItIs": "Conditional Access is the Entra ID policy engine. It takes signals (who, which app, which device, which network, risk) and decides to block, allow, or allow with extra requirements. It is enforced after first-factor authentication, so it is not a first line of defence against things like denial of service (overview.md line 26).",
+    "whenToUse": [
+      "You want MFA or a stronger sign-in for some or all users, apps or admin roles.",
+      "You want to require a compliant or hybrid joined device, or an app protection policy, for access to company data.",
+      "You want to block legacy authentication, or block or allow by country or IP range.",
+      "You want to react to sign-in risk or user risk (needs Entra ID P2 and ID Protection).",
+      "Not for: protection against denial of service (overview.md line 26), or controlling service principals with a policy scoped to users (user-scoped policies do not block service principal calls; use Conditional Access for workload identities, entra-policy-exclude-user.md line 15)."
+    ],
+    "alternatives": [
+      {
+        "name": "Security defaults",
+        "useWhen": "The tenant has no Entra ID P1 or P2. The docs say security defaults are available for all customers and help protect against identity-related attacks. Conditional Access and security defaults are not meant to be combined, because creating a Conditional Access policy prevents you from enabling security defaults (plan-conditional-access.md line 28; overview.md line 111)."
+      },
+      {
+        "name": "Per-user MFA (legacy)",
+        "useWhen": "[Advice, not in source] Almost never. The licensing page recommends Conditional Access for enforcing MFA; see the related record knowledge/entra-auth-per-user-mfa-lacks-ca-capabilities for what per-user MFA lacks."
+      }
+    ],
+    "steps": [
+      "Make sure the tenant has Entra ID P1, P2 or a trial. Roles: Security Reader can read policies; Conditional Access Administrator can create, change and restore soft-deleted policies (plan-conditional-access.md lines 32-38).",
+      "Prepare a test user (not an admin) and a group that contains the test user (lines 39-40). Decide which emergency access (break-glass) accounts and which service accounts to exclude (entra-policy-exclude-user.md lines 11-16).",
+      "Open the Microsoft Entra admin center, Entra ID > Conditional Access > Policies, and create a new policy or start from a template (overview.md lines 79 and 85-92).",
+      "Name the policy. A naming standard helps: sequence number, apps, response, who, when (plan-conditional-access.md lines 196-204). [Inference] With a limit of 240 policies (line 158), a clear name is how you find and consolidate them.",
+      "Assignments: pick the users and groups (include and exclude), the target resources (apps, All resources, a user action such as Register security information or Register or join devices, or an authentication context), the network (locations), and any conditions (concept-conditional-access-policies.md lines 51-94).",
+      "Access controls: choose Block, or Grant with one or more controls and 'Require all the selected controls' (the default) or 'Require one of the selected controls'. Add session controls if needed (policies.md lines 100-143; grant.md lines 46-51).",
+      "Set the policy state to Report-only first, save, and review results in the sign-in log Report-only tab, the Insights and Reporting workbook or Policy impact (preview; report-only.md line 51 labels it preview) (report-only.md lines 17-24 and 45-70; the Enable policy setting with a Report-only value is shown at migrate-approved-client-app.md line 33).",
+      "When the results look right, switch the state to On. [Advice, not in source] Test with the test user first, then widen the target group in steps."
+    ],
+    "prerequisites": [
+      "Licence: Entra ID P1 for Conditional Access. Microsoft 365 Business Premium also covers it. Risk-based conditions (sign-in risk, user risk) need Entra ID P2 through ID Protection (overview.md lines 99-107). Other products used by a policy need their own licence, for example Intune for device compliance or Workload ID for service principals (lines 107; policies.md line 53).",
+      "Roles: see steps. At least Security Reader to look, Conditional Access Administrator to change.",
+      "Limit: 240 policies per tenant, counting policies in any state (plan-conditional-access.md lines 158 and 169).",
+      "If a policy requires a compliant device, an Intune compliance policy must exist first (policy-all-users-device-compliance.md line 31).",
+      "When the Conditional Access licence expires, policies are not disabled or deleted. You can view and delete them but not update them (overview.md line 109)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Several policies apply to one user at once and all must be satisfied. Assignments inside one policy are combined with AND. If any applying policy has Block, the user is blocked. If no policy applies to a sign-in, access tokens are issued by default, so a 'require MFA for Finance' policy alone does not stop non-Finance users (concept-conditional-access-policies.md lines 23-45; plan-conditional-access.md lines 124-143).",
+        "record": "knowledge/ca-policy-two-phase-evaluation-block-stops-at-phase-two"
+      },
+      {
+        "text": "When a user or group is both included and excluded, exclusion wins. 'All users' includes B2B guests. A user or group in more than 2048 groups (direct and nested) might get access blocked (concept-conditional-access-users-groups.md lines 22-23, 34-38, 40-46 and 53).",
+        "record": "knowledge/ca-users-groups-exclude-wins-and-2048-group-limit"
+      },
+      {
+        "text": "Targeting by directory role works only for built-in roles. Roles scoped to an administrative unit and custom roles are not supported in assignments (concept-conditional-access-users-groups.md lines 35 and 46)."
+      },
+      {
+        "text": "Policies that target roles or groups are checked only when a token is issued. A user newly added to the group is not covered until a new token, and a token already held is not affected. Microsoft's suggested fix is to trigger evaluation on role or group activation through PIM with MFA on activation (policies.md lines 55-60).",
+        "record": "knowledge/ca-policy-role-and-group-membership-checked-only-at-token-issue"
+      },
+      {
+        "text": "Exclude emergency access accounts so a mistake in a policy cannot lock every admin out. Exclude service accounts and service principals only where needed, and replace service accounts in scripts with managed identities where possible (entra-policy-exclude-user.md lines 11-16).",
+        "record": "knowledge/entra-ca-policy-exclusions-break-glass"
+      },
+      {
+        "text": "Report-only mode cannot test policies whose target is a user action. A report-only policy that requires a compliant device can still make users on macOS, iOS and Android pick a certificate, so Microsoft advises excluding those platforms from such report-only policies (report-only.md lines 21 and 26-27). 'Report-only: User action required' means a prompt would have been needed, not that the user would have passed (line 39).",
+        "record": "knowledge/ca-report-only-excludes-user-actions"
+      },
+      {
+        "text": "By default a new policy applies to all client app types, including legacy authentication clients. Legacy clients cannot do MFA or send device state, so an MFA or compliant-device grant blocks them (policies.md line 90; conditions.md lines 88-96 and 103-120).",
+        "record": "knowledge/ca-legacy-auth-clients-blocked-by-mfa-and-compliance-grants"
+      },
+      {
+        "text": "DEPRECATED: the 'Require approved client app' grant went read-only on 30 June 2026 (page says retirement date extended from March 2026): you cannot create or edit policies that use it, but can disable or delete them, and existing ones keep being enforced. Use 'Require app protection policy' for new policies (migrate-approved-client-app.md lines 14-17).",
+        "record": "knowledge/ca-approved-client-app-grant-read-only-from-30-june-2026"
+      },
+      {
+        "text": "A device compliance policy needs an Intune compliance policy first, otherwise it will not work as intended (policy-all-users-device-compliance.md line 31).",
+        "record": "knowledge/ca-device-compliance-needs-intune-compliance-policy-first"
+      },
+      {
+        "text": "Do not rely on classic Conditional Access policies. They are deprecated and stopped enforcing on 10 July 2024 (see the linked record), so an old tenant that still lists them is not protected by them.",
+        "record": "knowledge/ca-classic-policies-stopped-enforcing-july-2024"
+      },
+      {
+        "text": "The 240-policy limit counts policies in any state, and one policy file has a size limit that long lists of GUIDs can hit. Use groups or roles instead of listing users, and the filter for applications instead of listing apps (plan-conditional-access.md lines 158-165).",
+        "record": "knowledge/ca-limit-240-policies-and-policy-json-size"
+      },
+      {
+        "text": "Block plus All resources in one policy can lock admins out, and exclusions cannot be set for important endpoints such as Microsoft Graph (plan-conditional-access.md lines 153-154)."
+      }
+    ],
+    "troubleshooting": [
+      "Use the What If tool to see which policies would apply to a user, app and condition set (plan-conditional-access.md line 174).",
+      "Open the sign-in event in the sign-in log and read the Conditional Access tab (and Report-only tab) to see which policies applied and what result they gave (plan-conditional-access.md lines 174 and 180; report-only.md lines 66-70)."
+    ]
+  },
+  "related": [
+    "knowledge/ca-policy-two-phase-evaluation-block-stops-at-phase-two",
+    "knowledge/ca-users-groups-exclude-wins-and-2048-group-limit",
+    "knowledge/ca-policy-role-and-group-membership-checked-only-at-token-issue",
+    "knowledge/entra-ca-policy-exclusions-break-glass",
+    "knowledge/ca-report-only-excludes-user-actions",
+    "knowledge/ca-legacy-auth-clients-blocked-by-mfa-and-compliance-grants",
+    "knowledge/ca-approved-client-app-grant-read-only-from-30-june-2026",
+    "knowledge/ca-device-compliance-needs-intune-compliance-policy-first",
+    "knowledge/ca-classic-policies-stopped-enforcing-july-2024",
+    "knowledge/ca-limit-240-policies-and-policy-json-size",
+    "knowledge/entra-auth-per-user-mfa-lacks-ca-capabilities"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/overview.md",
+      "lines": "12-26",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/overview.md",
+      "lines": "53-65",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/overview.md",
+      "lines": "79-111",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/concept-conditional-access-policies.md",
+      "lines": "17-158",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-conditional-access-policies",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/concept-conditional-access-grant.md",
+      "lines": "27-51",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-conditional-access-grant",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/concept-conditional-access-grant.md",
+      "lines": "235",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-conditional-access-grant",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/concept-conditional-access-conditions.md",
+      "lines": "88-120",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-conditional-access-conditions",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/concept-conditional-access-report-only.md",
+      "lines": "17-70",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-conditional-access-report-only",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/concept-conditional-access-users-groups.md",
+      "lines": "22-53",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-conditional-access-users-groups",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/plan-conditional-access.md",
+      "lines": "28-40",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/plan-conditional-access",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/plan-conditional-access.md",
+      "lines": "124-204",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/plan-conditional-access",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/policy-all-users-device-compliance.md",
+      "lines": "28-31",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-all-users-device-compliance",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/migrate-approved-client-app.md",
+      "lines": "12-33",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/migrate-approved-client-app",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/concept-mfa-licensing.md",
+      "lines": "27-78",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/concept-mfa-licensing",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/includes/entra-policy-exclude-user.md",
+      "lines": "11-16",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/plan-conditional-access",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Entra overview records thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

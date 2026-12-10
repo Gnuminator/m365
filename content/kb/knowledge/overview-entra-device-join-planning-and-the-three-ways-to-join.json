@@ -1,0 +1,112 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-device-join-planning-and-the-three-ways-to-join",
+  "kind": "overview",
+  "title": "Entra join: planning and the three ways to join Windows devices",
+  "services": [
+    "entra"
+  ],
+  "claim": "Microsoft Entra join is for cloud-first Windows devices with no on-premises domain membership. It needs Windows 10 or 11 (not Home), a managed or WS-Fed and WS-Trust capable federated identity setup, and an MDM such as Intune, because Group Policy does not apply to Entra joined devices. There are three ways to provision: self-service in OOBE or Settings, Windows Autopilot, and bulk enrollment. Sysprep or imaging cannot be used to deploy Entra joined devices. With Entra ID P1 or P2 and a user in MDM scope, MDM enrollment happens automatically during the join, and if enrollment fails the join is rolled back.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-09; pages dated 06/17/2026 and 01/08/2026), not tested in a tenant. The supported-version column (1511+, 1709+, 1703+) is the page's old table. Not yet known: how current Autopilot and bulk enrollment behave, which live in Intune docs, not in this source. Use the Intune records for those.",
+  "overview": {
+    "docsDisagree": [
+      "None found in the pages read. Note: the plan page says on-premises users with an on-premises UPN different from the Entra UPN are not supported on Entra joined devices (device-join-plan.md line 76), and that UPN changes need Windows 10 2004 or later (line 78). That Windows 10 2004 statement is history for any current Windows 11 estate."
+    ],
+    "whatItIs": "Entra join gives a device an identity in Entra ID with no on-premises Active Directory join. The page says it is for organizations moving to a cloud-first model with Windows, adopting Microsoft 365, managing devices with a cloud solution, and simplifying provisioning for distributed users (device-join-plan.md lines 34-41). It works in managed and federated environments, and most organizations deploy managed domains (line 45).",
+    "whenToUse": [
+      "New corporate Windows devices for a cloud-first or distributed workforce, managed with Intune (device-join-plan.md lines 36-41 and 94).",
+      "You want the user to sign in with a cloud account and a passkey or password at OOBE. The OOBE page says users can use a passkey (device-join-out-of-box.md lines 31-33).",
+      "Not for: Windows Home editions, which do not support Entra join (they can use Entra registration, device-join-out-of-box.md line 20), apps that rely on machine authentication from on-premises (device-join-plan.md line 162), or devices that need Group Policy (line 97)."
+    ],
+    "alternatives": [
+      {
+        "name": "Entra hybrid join",
+        "useWhen": "Devices must stay joined to on-premises Active Directory as well. See the hybrid join record."
+      },
+      {
+        "name": "Entra registration",
+        "useWhen": "Personal devices, or Windows Home, where the device is only registered (device-join-out-of-box.md line 20)."
+      }
+    ],
+    "steps": [
+      "Check the identity infrastructure: managed with password hash sync or pass-through authentication with Seamless SSO, or federated with an IdP supporting WS-Fed (to join) and WS-Trust (to sign in). For AD FS enable the four usernamemixed and certificatemixed WS-Trust endpoints (device-join-plan.md lines 49-62).",
+      "Plan management: MDM-only (the page's recommendation line says to consider MDM only management) or co-management with Configuration Manager. Check Group Policy parity with Group Policy analytics in Intune (device-join-plan.md lines 99-115).",
+      "Configure device settings and, if you use Intune, MDM user scope and the three MDM URLs (device-join-plan.md lines 214-277). See the device settings record.",
+      "Choose a provisioning approach: self-service, Autopilot or bulk enrollment (device-join-plan.md lines 181-210).",
+      "Pilot with a few users. On the OOBE path the user selects Set up for work or school, signs in, and Windows registers the device and enrolls it in MDM (device-join-out-of-box.md lines 30-39).",
+      "Verify in Settings > Accounts > Access work or school (device-join-out-of-box.md line 47)."
+    ],
+    "prerequisites": [
+      "Windows 10 or Windows 11, not Home. TPM 2.0 is supported and TPM 1.2 is not (device-join-plan.md lines 86 and 88; device-join-out-of-box.md line 20).",
+      "Users created on-premises must be synchronized with Entra Connect (device-join-plan.md line 73).",
+      "An MDM platform. For Entra ID P1 or P2 or EMS customers MDM enrollment is an automated part of the join. All scoped users need an MDM licence (device-join-plan.md lines 101 and 264).",
+      "Device internet access during join. The device can restart several times (device-join-out-of-box.md line 28)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Provisioning comparison from the page. Self-service: needs user interaction, no IT effort, OOBE and Settings, the user is local admin by default. Autopilot: user interaction, IT effort, OOBE only, needs OEM support, local admin configurable. Bulk enrollment: no user interaction, IT effort, OOBE only, no local admin for the user (device-join-plan.md lines 189-196 and 199)."
+      },
+      {
+        "text": "Entra joined devices cannot be deployed with Sysprep or similar imaging tools (device-join-plan.md line 179)."
+      },
+      {
+        "text": "Group Policy is not supported on Entra joined devices because they are not connected to on-premises Active Directory. Management is only possible through MDM (device-join-plan.md line 97)."
+      },
+      {
+        "text": "If the user is in MDM scope and the MDM enrollment fails, the Entra join is rolled back. If the user is not in scope, the join completes with no MDM enrollment, and the device is unmanaged (device-join-plan.md lines 264-265)."
+      },
+      {
+        "text": "On-premises apps that need machine authentication, and RADIUS Wi-Fi authentication that relies on an on-premises computer object, are not supported on Entra joined devices. The page offers Intune pushed certificates or user credentials for Wi-Fi (device-join-plan.md lines 162 and 174)."
+      },
+      {
+        "text": "SSO to on-premises resources works from an Entra joined device only when the device can reach a domain controller (device-join-plan.md lines 145 and 154)."
+      },
+      {
+        "text": "Remote desktop to an Entra joined device needs the connecting machine to be Entra joined or hybrid joined (the page also allows Entra registered since an old Windows 10 update, which is history). Remote desktop from non-Windows devices is not supported (device-join-plan.md lines 168-170)."
+      },
+      {
+        "text": "Entra join does not work with AD FS 2019 configured with an external authentication provider as the primary method (device-join-plan.md line 67)."
+      }
+    ],
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict unchanged; not a read of the whole page): no cited sentence differed from the live page. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    }
+  },
+  "related": [
+    "knowledge/entra-device-join-setting-skips-hybrid-vms-and-autopilot-self-deploying"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/devices/device-join-plan.md",
+      "lines": "13-301",
+      "url": "https://learn.microsoft.com/entra/identity/devices/device-join-plan",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/devices/device-join-out-of-box.md",
+      "lines": "9-56",
+      "url": "https://learn.microsoft.com/entra/identity/devices/device-join-out-of-box",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Write Entra overview records, batch 4)"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

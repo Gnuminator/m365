@@ -1,0 +1,86 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-entitlement-reports-audit-activities-and-access-drift",
+  "kind": "overview",
+  "title": "Entitlement management reports: who has access, audit log activities per request step, access drift report refreshed once a day, roles that can view and download",
+  "services": [
+    "entra"
+  ],
+  "claim": "Entitlement management has built in reports and audit records. Access package assignments can be downloaded per package. The Access packages for a user report shows what a user can request and what is assigned, and Resource assignments for a user shows resources with the package and policy they came from and start and end dates. Request processing is traced in the Entra audit log with the EntitlementManagement and UserManagement categories and fixed activity names. The access drift report (needs Entra ID Governance or Entra Suite) lists groups and apps whose real access no longer matches access package assignments. It refreshes about once a day, so data can be up to 24 hours old, and a remediation does not show in the report until the next refresh. Viewing needs Global Administrator, Identity Governance Administrator, Directory Reader, Reports Reader, Catalog Owner or Catalog Reader, while downloading needs the first four of those.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-10; the reports page is dated 10/20/2026). Not tested in a tenant. Access drift is new and the page does not say whether it is preview. Not yet known: whether the report is available for tenants that have only Entra ID P2.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. Learn is not reachable from the cloud session, a live check on the owner's PC is needed before publishing."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read. The page tells you to open the workbook Access Package Activity for both the events view and the historical application role assignments view (lines 143 and 163), while naming the second workbook Application role assignment activity in the text (line 155); read this as a copy and paste slip in the steps [Inference]."
+    ],
+    "whatItIs": "A set of places to answer who has access through entitlement management and what happened to a request. Reports show current objects. The audit log shows each processing step. Azure Monitor workbooks show history if audit logs are sent there. The drift report shows where actual access disagrees with the access package policies.",
+    "whenToUse": [
+      "List everyone assigned to an access package: the package's Assignments page, Download (entitlement-management-reports.md lines 24-38).",
+      "See what a user can request and has: Reports, Access packages for a user, Can request and Assigned tabs (lines 39-60).",
+      "Find out why a request is stuck or what happened to it: audit log, categories EntitlementManagement and UserManagement (lines 81-112).",
+      "Find users who have access outside access packages or missing access: Access Drift report (lines 169-240)."
+    ],
+    "steps": [
+      "Sign in as at least Identity Governance Administrator for the standard reports (entitlement-management-reports.md lines 28-37).",
+      "For the audit log: ID Governance, Entitlement management, Audit logs, set Category to EntitlementManagement or UserManagement, Apply, Download (lines 81-93).",
+      "For drift: ID Governance, Entitlement Management, Reports, Access Drift. Select a resource for details, remediate, Download (lines 203-231)."
+    ],
+    "prerequisites": [
+      "Access drift reports need a Microsoft Entra ID Governance or Microsoft Entra Suite add-on licence (entitlement-management-reports.md line 173).",
+      "To view drift: Global Administrator, Identity Governance Administrator, Directory Reader, Reports Reader, Catalog Owner or Catalog Reader. To download drift: Global Administrator, Identity Governance Administrator, Directory Reader or Reports Reader (lines 175-190).",
+      "To view events in the Access Package Activity workbook you need access to the Azure Monitor workspace and one of Global Administrator, Security Administrator, Security Reader, Reports Reader or Application Administrator (lines 125-136)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Audit records for a request (entitlement-management-reports.md lines 95-111): a new request writes EntitlementManagement 'User requests access package assignment' (or 'Administrator directly assigns user to access package' for a direct assignment, with the admin in ActorUserPrincipalName). Then 'Auto approve access package assignment request' (no approval needed), or UserManagement 'Create request approval' and 'Add approver to request approval', then 'Approve access package assignment request' and 'Ready to fulfill access package assignment request'. When access is given: 'Fulfill access package assignment'. If not: 'Deny access package assignment request' or 'Access package assignment request timed out (no approver action taken)'. Removal, expiry or cancel: 'Remove access package assignment'."
+      },
+      {
+        "text": "Access drift refresh: about once a day, so data can be up to 24 hours old; check the Access drift data as of timestamp. After you remediate, the change is applied to the resource directly and can take a few minutes, but the report rows do not change until the next report update (entitlement-management-reports.md lines 229-231 and 236)."
+      },
+      {
+        "text": "Access drift lists only resources where drift is detected, and a resource in more than one catalog appears once per catalog. Categories are Unauthorized access (access outside governance), Missing assignments (package assignment but missing from the resource) and Total drift (lines 205-221)."
+      },
+      {
+        "text": "The drift download covers all catalogs in the tenant and cannot be scoped to one catalog (line 233). Drift for third party apps, Azure roles or SharePoint sites is not included (line 240)."
+      },
+      {
+        "text": "Remediate unauthorized access by assigning users to an access package (the picker is scoped to the resource's catalog), and missing access by reprocessing assignments (lines 225-231)."
+      },
+      {
+        "text": "The Application role assignment activity workbook shows application role changes not made by entitlement management, such as a Global Administrator assigning a role directly; it is found next to the Access Package Activity workbook under Monitoring & health, Workbooks (lines 151-165)."
+      },
+      {
+        "text": "Connected organizations can be downloaded from the Connected organizations page (lines 113-120). Separation of duties incompatibilities have their own view on the incompatible access packages page (line 123)."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/entitlement-management-reports.md",
+      "lines": "12-252",
+      "url": "https://learn.microsoft.com/entra/id-governance/entitlement-management-reports",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Cover SC-300 governance and monitoring fully)"
+    }
+  ],
+  "created": "2026-12-10",
+  "updated": "2026-12-10"
+}
