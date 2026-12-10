@@ -1,0 +1,98 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-service-limits-b2b-invites-mto-cross-tenant-app-proxy-agents",
+  "kind": "overview",
+  "title": "Entra service limits: B2B invitations per day, 100 multitenant organisation tenants, 4 KB partner policy, Application Proxy 500 and 750 transactions per second, tenant governance and agent identity quotas",
+  "services": [
+    "entra"
+  ],
+  "claim": "The last rows of the Entra service limits table. B2B invitations: a workforce or external tenant with paid licences that is 30 days old or younger can send 200 invitations a day, and an older one is capped by the Entra service quotas; a tenant without paid licences gets 10 invitations a day while 30 days old or younger and 100 a day after that (include file line 36). Multitenant organisations: at most 100 active tenants including the owner; the owner can add more than 100 pending tenants but they cannot join once the limit is reached, and the limit does not apply to cross-tenant synchronisation by itself (line 32). Cross-tenant access policies: the partner configuration object for each partner tenant is limited to 4 KB including overhead and the JSON content, and the page advises scoping with groups instead of listing user IDs (line 37). Application Proxy: at most 500 transactions per second per application and 750 per second for the tenant; a transaction is one HTTP request and response for a unique resource, throttled clients get HTTP 429, and the metrics are collected per connector in performance counters (line 25). Tenant Governance configuration management: monitoring 800 resource instances a day on a 6 hour schedule, at most 30 monitors and 13 snapshots per tenant, snapshots of 20,000 resource instances a month kept for 7 days, with extra allowance for each Microsoft 365 E7, Entra ID Governance or Entra Suite licence (line 33). Agent identity: non-admin users can create at most 250 agent identity blueprints and 250 agent identities per blueprint, and these objects can take at most 80 percent of the tenant quota, with new ones blocked at 95 percent usage (lines 34 and 35).",
+  "caveat": "Source is the frozen Entra docs copy, the service limits include file (ms.date 2026-11-13). Not live-checked. The Tenant Governance and agent identity rows are new product areas and their numbers are the most likely to have changed. The B2B invitation row says older paid tenants are only capped by Entra service quotas without giving that number, that number is Not yet known from these pages. [Inference] The 30 day windows in the B2B row count from tenant creation.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "Frozen entra-docs copy (commit 670712f0, taken 2026-12-03): docs/includes/entra-service-limits-include.md, rows Application Proxy and Multitenant organizations to Cross-tenant access policies, ms.date 2026-11-13.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. Learn is not reachable from the cloud session, a live check on the owner's PC is needed before publishing."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read."
+    ],
+    "whatItIs": "The tail of the Entra service limits table: guest invitation rates, multitenant organisation size, the size cap on a partner cross-tenant policy, Application Proxy throughput and the newer governance and agent identity quotas.",
+    "whenToUse": [
+      "A question asks how many B2B invitations a tenant can send per day, with or without paid licences, young or old tenant (include file line 36).",
+      "Planning a multitenant organisation: 100 active tenants, unlimited pending ones (line 32).",
+      "A cross-tenant access policy for one partner stops saving or grows large: the 4 KB per partner object limit, use groups to scope (line 37).",
+      "Application Proxy returns HTTP 429 or is slow under load: 500 TPS per app and 750 TPS per tenant, watch the connector performance counters (line 25)."
+    ],
+    "alternatives": [
+      {
+        "name": "Cross-tenant access settings record",
+        "useWhen": "The question is how partner trust and inbound or outbound settings work, not the size limit."
+      },
+      {
+        "name": "B2B invitation and bulk invite record",
+        "useWhen": "The question is how to invite, bulk invite or clean up guests."
+      }
+    ],
+    "steps": [
+      "Match the row: B2B invitations, Multitenant organizations, Cross-tenant access policies, Application Proxy, Tenant Governance or the agent rows (include file lines 25, 32 to 37).",
+      "For a bulk guest invite, check the tenant age and whether it has paid licences against the daily numbers (line 36).",
+      "For Application Proxy throttling, read the Entra private network connector performance counters on each connector (line 25).",
+      "[Advice, not in source] Spread a large guest invitation over several days if the tenant is young."
+    ],
+    "prerequisites": [
+      "Reading the limits needs nothing. Using the features needs their own licences, for example Entra ID Governance, Entra Suite or Microsoft 365 E7 licences for the extra Tenant Governance allowance (include file line 33). [Advice, not in source] Check the licence each feature needs before relying on it, for example for Application Proxy."
+    ],
+    "pitfalls": [
+      {
+        "text": "A young tenant without paid licences can send only 10 B2B invitations a day, which breaks an invitation script run on a fresh test tenant (include file line 36)."
+      },
+      {
+        "text": "A pending tenant can be added to a multitenant organisation past 100, but it cannot join, the limit is checked when it joins (line 32)."
+      },
+      {
+        "text": "The 4 KB partner limit counts the JSON overhead too, not just the content (line 37)."
+      },
+      {
+        "text": "A tenant at 95 percent of its object quota cannot create new agent blueprints or identities, even if the 80 percent default share was not used up (lines 34 and 35)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-cross-tenant-access-settings-trust-and-redemption",
+    "knowledge/overview-entra-b2b-invitation-guest-properties-bulk-invite-and-guest-cleanup",
+    "knowledge/overview-entra-service-limits-tenants-domains-and-directory-object-quota"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/includes/entra-service-limits-include.md",
+      "lines": "25-25",
+      "url": "https://learn.microsoft.com/entra/identity/users/directory-service-limits-restrictions",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/includes/entra-service-limits-include.md",
+      "lines": "32-37",
+      "url": "https://learn.microsoft.com/entra/identity/users/directory-service-limits-restrictions",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 30,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Exam limits and error-code records thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-10",
+  "updated": "2026-12-10"
+}

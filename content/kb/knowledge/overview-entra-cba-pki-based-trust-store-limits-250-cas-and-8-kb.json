@@ -1,0 +1,85 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-cba-pki-based-trust-store-limits-250-cas-and-8-kb",
+  "kind": "overview",
+  "title": "Entra certificate-based authentication: PKI-based CA trust store holds up to 250 CAs, 8 KB per CA",
+  "services": [
+    "entra"
+  ],
+  "claim": "Entra certificate-based authentication (CBA) can keep its trusted certificate authorities (CAs) in a PKI-based trust store, which groups CAs in a container object per PKI. It supports up to 250 CAs and 8 KB for each CA object, which is more than the older classic trust store. The page recommends moving to the PKI-based store because it scales and supports newer features such as issuer hints.",
+  "caveat": "Based on a frozen docs copy (entra-docs, retrieved 2026-12-03; the page date in the copy is 03/04/2025, so older than most pages), not tested in a tenant. The PKI-based trust store is described as new on that page. Not yet known: whether it is still new or in preview, and whether the limits changed.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03; copy read 2026-12-10)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. The frozen page was not compared with the live Learn page. Not yet known: the current limits and the current state of the PKI-based trust store."
+      }
+    },
+    "docsDisagree": [
+      "The docs disagree on the limits. The cited page says the PKI-based trust store supports up to 250 CAs and 8 KB for each CA object (line 58), and a later section of the same page (not cited here) repeats 250 CAs and 8 KB, adding a 2 MB limit on the PKI file. The what's new archive (whats-new-archive.md, not cited here) has two entries: the earlier preview entry gives the same higher limits, but the later General Availability entry from June 2025 says the PKI-based store has no limitations on the size or the number of CAs. Our reading: use the 250 CAs and 8 KB figures from the how-to page, which is the reference page, and treat the 'no limitations' wording as marketing text. This reading is not stated by the docs."
+    ],
+    "whatItIs": "Certificate-based authentication lets users sign in with X.509 certificates issued by your enterprise PKI instead of a password (how-to-certificate-based-authentication.md line 11). Entra must know which CAs to trust. Step 1 of the setup configures the CAs, now preferably in a PKI-based trust store, a container per PKI that is easier to manage than a flat list (lines 54-56).",
+    "whenToUse": [
+      "You have a large PKI or many CAs and the classic flat list is too small or hard to manage.",
+      "You need issuer hints or other new CBA functionality, which the page says the PKI-based store supports (line 60).",
+      "Not for devices or users without an enterprise PKI: the page says a PKI must already be configured (line 17)."
+    ],
+    "alternatives": [
+      {
+        "name": "Classic trust store",
+        "useWhen": "You already use it. The page highly recommends setting up the PKI-based store instead (line 60)."
+      }
+    ],
+    "steps": [
+      "Configure the trusted CAs in the PKI-based trust store (step 1 of the CBA setup, line 54).",
+      "Remember the sizes: up to 250 CAs and 8 KB per CA object in the PKI-based store (line 58).",
+      "The page says: 'Only least-privileged administrators are required to make changes. A PKI-based trust store is assigned the Privileged Authentication Administrator role.' The page does not reconcile the two sentences, so Not yet known exactly which role is the least privileged one (line 62)."
+    ],
+    "prerequisites": [
+      "A PKI must already be set up (line 17).",
+      "The classic and PKI-based stores differ: the PKI-based store has higher limits for the number of CAs and the size of each CA file (line 58)."
+    ],
+    "pitfalls": [
+      {
+        "text": "The 250 CA and 8 KB figures belong to the PKI-based trust store. The classic store has lower limits that this page does not state (line 58). Not yet known: the classic store figures."
+      },
+      {
+        "text": "Do not call 250 a per-tenant limit on certificates or users; it is a count of CAs in the store (line 58)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-authentication-strengths-and-phishing-resistant-mfa"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/how-to-certificate-based-authentication.md",
+      "lines": "11-17",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/how-to-certificate-based-authentication",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/how-to-certificate-based-authentication.md",
+      "lines": "54-62",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/how-to-certificate-based-authentication",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Thread 'Close MD-102 r5 and SC-300 r4 gaps' (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-10",
+  "updated": "2026-12-10"
+}

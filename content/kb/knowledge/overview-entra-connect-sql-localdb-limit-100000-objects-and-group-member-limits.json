@@ -1,0 +1,138 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-connect-sql-localdb-limit-100000-objects-and-group-member-limits",
+  "kind": "overview",
+  "title": "Entra Connect Sync scale: LocalDB covers about 100,000 objects, group member limits of 250,000 versus Cloud Sync 50,000",
+  "services": [
+    "entra"
+  ],
+  "claim": "Entra Connect Sync installs SQL Server 2019 Express LocalDB by default. It has a 10 GB size limit, enough for about 100,000 objects; for more objects point the installation wizard to a full SQL Server. Connect Sync supports groups up to 250,000 members (with the V2 endpoint, introduced in version 2.0.3.0), while Cloud Sync supports groups up to 50,000 members and about 150,000 objects per domain.",
+  "caveat": "Based on a frozen docs copy (entra-docs, retrieved 2026-12-03; prerequisites page dated 01/16/2026), not tested in a tenant. Not yet known: whether the live pages still give these figures.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03; copy read 2026-12-10)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. The frozen pages were not compared with the live Learn pages. Not yet known: the current figures and SQL Server versions."
+      }
+    },
+    "docsDisagree": [
+      "No contradiction found, but other pages in the frozen copy that are not cited here count the 100,000 objects differently: how-to-connect-install-select-installation.md counts objects in the on-premises Active Directory, how-to-connect-install-automatic-upgrade.md counts objects in the metaverse, and how-to-upgrade-previous-version.md gives about 100,000 objects as the swing migration cut-off. The 250,000 group member figure matches concept-azure-ad-connect-sync-default-configuration.md lines 83 to 86. The version history mentions 50,000 members for writeback groups in an older release, a different feature from the Cloud Sync 50,000 member group limit in this record. Not yet known: which count the 10 GB LocalDB limit is meant for in practice."
+    ],
+    "whatItIs": "Sizing facts for the Connect Sync database and for groups. Connect needs a SQL Server database to store identity data. By default it installs SQL Server 2019 Express LocalDB; SQL Server Express has a 10 GB limit that lets you manage approximately 100,000 objects (how-to-connect-install-prerequisites.md line 102).",
+    "whenToUse": [
+      "You plan a Connect Sync install for a directory larger than about 100,000 objects.",
+      "You must choose between Connect Sync and Cloud Sync for a large group.",
+      "Not for password or authentication questions: see the other sync records."
+    ],
+    "alternatives": [
+      {
+        "name": "Cloud Sync",
+        "useWhen": "Your domain has fewer than 150,000 objects and groups under 50,000 members (connect-to-cloud-sync-decision-guide.md lines 69-70 and 105-106).",
+        "record": "knowledge/overview-entra-cloud-sync-vs-connect-sync-agent-requirements-and-limits"
+      }
+    ],
+    "steps": [
+      "Over about 100,000 objects: point the installation wizard to a different SQL Server instance instead of LocalDB (how-to-connect-install-prerequisites.md line 102).",
+      "If you use your own SQL Server: use a case-insensitive collation (the name contains _CI_); a case-sensitive _CS_ collation is not supported. Only one sync engine per SQL instance. Azure SQL Database and Azure SQL Managed Instance are not supported (lines 104-106).",
+      "Group limit: an on-premises group must have fewer than 250,000 members to sync. The count is also enforced by Entra ID, so changing the rule does not help (concept-azure-ad-connect-sync-default-configuration.md lines 83-86).",
+      "Cloud Sync: up to 50,000 group members synchronized with OU scope filtering (reference-cloud-sync-faq.yml line 120). Group scope filtering for delta sync does not support more than 50,000 members (how-to-prerequisites.md line 191)."
+    ],
+    "prerequisites": [
+      "SQL Server versions: Connect supports mainstream supported SQL Server versions on Windows up to SQL Server 2022. SQL Server 2012 and 2016 are no longer supported (line 104)."
+    ],
+    "pitfalls": [
+      {
+        "text": "250,000 members is a Connect Sync figure and belongs to the V2 endpoint; Cloud Sync is limited to 50,000 members. The version history says the group sync membership limit was increased to 250,000 with the V2 endpoint in version 2.0.3.0 (reference-connect-version-history.md line 905; the 2.0.3.0 section starts at line 851). Older V1.6 builds reset the limit to 50,000 on upgrade (line 685)."
+      },
+      {
+        "text": "Nested objects beyond the first level are not included when you scope Cloud Sync by security groups. Use group scope filtering for pilot scenarios only (reference-cloud-sync-faq.yml line 124)."
+      },
+      {
+        "text": "Renaming or moving the OU that is in scope for Cloud Sync does not delete users already created in Entra ID (reference-cloud-sync-faq.yml lines 112-115)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-cloud-sync-vs-connect-sync-agent-requirements-and-limits"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/how-to-connect-install-prerequisites.md",
+      "lines": "101-106",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-install-prerequisites",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/concept-azure-ad-connect-sync-default-configuration.md",
+      "lines": "80-87",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/concept-azure-ad-connect-sync-default-configuration",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/reference-connect-version-history.md",
+      "lines": "685-685",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/reference-connect-version-history",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/reference-connect-version-history.md",
+      "lines": "851-851",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/reference-connect-version-history",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/reference-connect-version-history.md",
+      "lines": "905-905",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/reference-connect-version-history",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/cloud-sync/connect-to-cloud-sync-decision-guide.md",
+      "lines": "69-70",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/connect-to-cloud-sync-decision-guide",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/cloud-sync/connect-to-cloud-sync-decision-guide.md",
+      "lines": "105-106",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/connect-to-cloud-sync-decision-guide",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/cloud-sync/how-to-prerequisites.md",
+      "lines": "191-191",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/how-to-prerequisites",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/cloud-sync/reference-cloud-sync-faq.yml",
+      "lines": "112-124",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/reference-cloud-sync-faq",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Thread 'Close MD-102 r5 and SC-300 r4 gaps' (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-10",
+  "updated": "2026-12-10"
+}

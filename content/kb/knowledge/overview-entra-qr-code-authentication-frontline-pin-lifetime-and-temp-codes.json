@@ -1,0 +1,84 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-qr-code-authentication-frontline-pin-lifetime-and-temp-codes",
+  "kind": "overview",
+  "title": "QR code authentication in Entra: single-factor method for frontline workers, PIN rules and code lifetime",
+  "services": [
+    "entra"
+  ],
+  "claim": "QR code authentication is a single-factor method for frontline workers on shared mobile devices (iOS/iPadOS or Android). A user has a unique QR code plus a numeric PIN of 8 to 20 digits. It is disabled by default, and an Authentication Policy Administrator enables it in the authentication methods policy. A standard QR code lives 1 to 395 days (default 365); a temporary QR code lasts up to 12 hours.",
+  "caveat": "Based on a frozen docs copy (entra-docs, retrieved 2026-12-03; the page date in the copy is 06/26/2026), not tested in a tenant. Not yet known: whether the method is still labelled preview or general availability on the live page, and the licence it needs.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03; copy read 2026-12-10)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. The frozen page was not compared with the live Learn page. Not yet known: preview state, supported platforms and the figures below on the live page."
+      }
+    },
+    "docsDisagree": [
+      "Who hands out the temporary PIN: line 26 says Authentication Administrators provide a temporary PIN, while lines 40, 83 and 89 say the Authentication Policy Administrator creates or resets the PIN and adds the QR code method. The page does not reconcile these. Not yet known which role is the least privileged one."
+    ],
+    "whatItIs": "A simple sign-in method designed mainly for frontline workers. The QR code is an identifier that is unique to the user and can be printed (admin center, My Staff or Microsoft Graph) and worn on a badge. The PIN is something only the user knows and is bound to the QR code only, not to a username or phone number. It is a single-factor method in which the PIN is the credential (lines 20-29). Currently supported only on mobile devices running iOS/iPadOS or Android (line 14).",
+    "whenToUse": [
+      "Frontline workers sign in many times a shift on shared devices and typing usernames and passwords is a burden.",
+      "Not for information workers: the page recommends phishing-resistant authentication or MFA for them (line 53)."
+    ],
+    "alternatives": [
+      {
+        "name": "FIDO2 security keys",
+        "useWhen": "A hardware key is affordable. The page says printing a QR code costs less than a hardware key, which can be too costly for temporary frontline workers (line 36)."
+      }
+    ],
+    "steps": [
+      "Enable QR code in Authentication methods in the Microsoft Entra admin center. It is disabled by default (line 66). Target only a frontline worker group, not every user (line 54).",
+      "In the method policy set the PIN length (8 to 20 digits) and the default lifetime of a standard QR code (1 to 395 days, default 365). The admin can override the lifetime per user when adding a code (lines 68-77).",
+      "When an Authentication Policy Administrator adds the method for a user, a standard QR code and a PIN are generated. A temporary QR code is made by editing the method; it lasts up to 12 hours (lines 83-86).",
+      "Optionally require QR code sign-in with a custom authentication strength that includes QR code under single factor authentication (line 62)."
+    ],
+    "prerequisites": [
+      "PIN rules: numbers 0-9 only, 8 to 20 digits, complexity is enforced. A PIN may not contain 0123456789 or 9876543210 and may not repeat a sequence of 2 to 3 digits such as 121212 or 123123. An Invalid PIN error appears for unallowed characters or a PIN shorter than the minimum (lines 44-47)."
+    ],
+    "pitfalls": [
+      {
+        "text": "It is single-factor. The page recommends pairing it with Conditional Access (compliant devices, network, specific apps, shared device mode), phishing-resistant authentication or MFA outside the store network, replacing lost or stolen codes, and a sign-in risk policy (lines 51-58)."
+      },
+      {
+        "text": "Only one standard QR code and one temporary QR code can be active at a time. An active QR code and an active PIN are both needed to sign in. If the QR code authentication method is deleted for the user, the existing codes and PIN stop working (lines 86 and 93-96)."
+      },
+      {
+        "text": "The PIN works for both standard and temporary codes, and the states of the standard code, temporary code and PIN are independent of each other (lines 88-92)."
+      },
+      {
+        "text": "[Advice, not in source] Do not enable it for the whole tenant just because it is off by default and easy to turn on; scope it to the frontline group."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-authentication-methods-policy-and-mfa-registration",
+    "knowledge/overview-entra-authentication-strengths-and-phishing-resistant-mfa"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/concept-authentication-qr-code.md",
+      "lines": "14-106",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/concept-authentication-qr-code",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Thread 'Close MD-102 r5 and SC-300 r4 gaps' (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-10",
+  "updated": "2026-12-10"
+}

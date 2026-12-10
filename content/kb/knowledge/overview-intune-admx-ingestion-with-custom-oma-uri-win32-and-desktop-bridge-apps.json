@@ -1,0 +1,120 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-admx-ingestion-with-custom-oma-uri-win32-and-desktop-bridge-apps",
+  "kind": "overview",
+  "title": "ADMX ingestion by hand with a custom OMA-URI profile: ADMXInstall, the policy name format, and the registry areas that are blocked",
+  "services": [
+    "intune"
+  ],
+  "claim": "Besides the Intune settings catalog and the Imported Administrative templates profile, a Windows device can ingest an ADMX file through the Policy CSP, for Win32 and Desktop Bridge apps. In Intune this is a custom profile with OMA-URI settings. The ADMX file, escaped, is sent in SyncML to ./Device/Vendor/MSFT/Policy/ConfigOperations/ADMXInstall/{AppName}/{SettingType}/{FileUid or AdmxFileName} (Win32 and Desktop Bridge page text lines 777 and 945). After ingestion each policy is set at ./{user or device}/Vendor/MSFT/Policy/Config/{AppName}~{SettingType}~{CategoryPathFromAdmx}/{PolicyName}, where user or device follows the policy class (Machine means device, User means user, Both allows either) (lines 1123 to 1135). A policy is turned on with a payload that starts with <enabled/> plus <data id=... value=.../> entries, turned off with <disabled/>, and set to Not Configured with a Delete command (ADMX policies page, lines 1242 to 1253 and 1348 to 1373). Ingested policies cannot write to the System, Software\\Microsoft and Software\\Policies\\Microsoft registry areas except for a list of allowed locations such as Office, OneDrive and Edge (Win32 page lines 783 to 806).",
+  "caveat": "Based on three live Learn pages read from the PC capture on 2026-12-09 in plain-live-text-exam-gaps-part2-2026-12-09.md (line numbers refer to that file): Win32 and Desktop Bridge app ADMX policy ingestion (ms.date 2025-11-20), Understanding ADMX policies (2025-08-04) and the Policy CSP page (2026-10-14). The Policy CSP page is very long and was only read for the ADMXInstall nodes. Not tested on a device. The Intune side (how a custom profile row is entered in the admin center) is not on these pages, so the Intune steps below are an Inference from how custom OMA-URI profiles work in this series. Windows Policy CSP pages were last updated well before this date and a Windows version table on the Win32 page lists 2019 era builds only.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "Live Learn pages https://learn.microsoft.com/en-us/windows/client-management/win32-and-centennial-app-policy-configuration (ms.date 2025-11-20), .../understanding-admx-backed-policies (2025-08-04) and .../mdm/policy-configuration-service-provider (2026-10-14), fetched 2026-12-09 from the owner's PC. Live-only source for this record.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "done from the capture: the cited text is the live pages themselves, read 2026-12-09. Other linked pages (the list of ADMX-backed policies, SyncML format) were not read."
+      }
+    },
+    "docsDisagree": [
+      "None found in the parts read. The older Intune Administrative templates record in this series says the Imported Administrative templates feature is preview with limits of 20 files and 1 MB each. These Windows pages do not mention those limits because ADMXInstall is a different route (a Windows MDM feature, not the Intune import feature)."
+    ],
+    "whatItIs": "ADMX ingestion is a Windows MDM capability. An administrative template (ADMX) file contains the metadata of a Group Policy and the registry keys and values it sets (lines 1230 to 1231). With the Policy CSP, Windows can parse an ingested ADMX file and store each policy definition in the MDM Policy CSP client store, so a SyncML command can then set it without the Group Policy client stack (lines 1236 to 1237). It is for Win32 and Desktop Bridge apps, ADMX files can also be inbox files shipped in %SystemRoot%\\policydefinitions (lines 1236 and 777).",
+    "whenToUse": [
+      "Your app has an ADMX file, Intune has no built-in setting or imported-template support that fits, and you need to set its policies: ingest the ADMX with a custom profile.",
+      "You need exact control over what a policy sends: the payload shows how Enabled, Disabled and Not Configured map to SyncML Replace and Delete commands (lines 1242 to 1253).",
+      "Not for: settings that cannot be set by custom policy ingestion, for example registry areas blocked below. The page says to push those registry keys directly, for example with a PowerShell script (line 810)."
+    ],
+    "alternatives": [
+      {
+        "name": "Settings catalog Administrative Templates",
+        "useWhen": "The setting is a built-in Windows or Office or Edge policy. See the Administrative templates record in this series."
+      },
+      {
+        "name": "Imported Administrative templates profile in Intune",
+        "useWhen": "[Inference] You want the Intune portal to import the ADMX and ADML for you. See the Administrative templates record for the limits."
+      },
+      {
+        "name": "PowerShell script that writes the registry",
+        "useWhen": "The app writes to a registry area that ADMX ingestion blocks (line 810)."
+      }
+    ],
+    "steps": [
+      "Take the app's ADMX file and escape it so it can be carried inside SyncML (line 945).",
+      "[Inference] In an Intune custom profile add an OMA-URI row of type String with the OMA-URI ./Device/Vendor/MSFT/Policy/ConfigOperations/ADMXInstall/{AppName}/Policy/{FileId} and the ADMX content as the value. The pages give the URI shape, not the Intune screen (lines 777 and 945).",
+      "Work out the policy URI: area is {AppName}~{SettingType}~{CategoryPathFromAdmx}, where AppName and SettingType come from the import URI and the category path comes from walking the parentCategory values. Example from the page: ./user/Vendor/MSFT/Policy/Config/ContosoCompanyApp~Policy~ParentCategoryArea~Category2~Category3/L_PolicyPreventRun_1 (lines 1123 to 1135).",
+      "To enable: Replace with <enabled/> and, for settings with input fields, <data id=\"...\" value=\"...\"/> entries. Every field shown in the Group Policy page must be supplied (lines 1253 to 1255). To disable: Replace with <disabled/>. For Not Configured: a Delete command on the policy URI (lines 1317 to 1373).",
+      "Text elements are plain strings (REG_SZ). MultiText elements are separated by the Unicode character 0xF000, written &#xF000; in the SyncML (lines 1394 to 1395 and 1425)."
+    ],
+    "prerequisites": [
+      "Windows Pro, Enterprise, Education or IoT Enterprise, version 1709 or later. ADMXInstall is a device scope node (lines 1785 to 1795).",
+      "For the Replace command, a build at or above the cumulative updates listed on the page (Windows 10 1709 to 1903 with the named KBs) (lines 778 to 782). Not yet known whether these still matter on current Windows 11 builds, since they are old servicing notes."
+    ],
+    "pitfalls": [
+      {
+        "text": "Ingested ADMX policies are not allowed to write to the System, Software\\Microsoft and Software\\Policies\\Microsoft registry keys, except for an allowed list. Examples on the list: Software\\Policies\\Microsoft\\Office\\, Software\\Microsoft\\Office\\, Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\, Software\\Microsoft\\Internet Explorer\\, software\\microsoft\\onedrive, Software\\Microsoft\\Edge and Software\\Microsoft\\VisualStudio (lines 783 to 806). This stops an app ADMX from overwriting system keys."
+      },
+      {
+        "text": "Some OS components check domain membership. MDM enforces the configured policy values only if the device is domain joined, otherwise it does not. You can still ingest the ADMX and set policies on non-domain-joined devices (line 808)."
+      },
+      {
+        "text": "OPAX settings managed by the Office Customization Tool are not supported by MDM (line 1799)."
+      },
+      {
+        "text": "ADMX files installed with ADMXInstall can be deleted with a delete operation on the URI, and deleting the file also deletes it from disk (line 1796). Access types for the node are Add, Delete and Get (line 1806)."
+      },
+      {
+        "text": "The SyncML data payload must be encoded so it does not clash with the SyncML XML tags, and every data entry shown in Group Policy must be in the payload. The payload is equivalent to what a user enters in gpedit.msc (lines 1255 and 1379)."
+      },
+      {
+        "text": "Inbox ADMX files are processed into MDM policies at OS build time. Ingested files are processed after the OS ships, through the Policy CSP (line 1236)."
+      }
+    ],
+    "troubleshooting": [
+      "A policy URI that does not exist: recheck the area name. It must include AppName and SettingType exactly as in the import URI plus the category path from the ADMX (lines 1128 to 1135).",
+      "A setting has no effect on a non-domain-joined device: it may be one of the components that only enforce on domain joined devices (line 808)."
+    ]
+  },
+  "related": [
+    "knowledge/overview-intune-administrative-templates-and-admx-import",
+    "knowledge/overview-intune-custom-profiles-oma-uri-and-when-to-use-them",
+    "knowledge/overview-intune-group-policy-analytics-and-moving-from-gpo"
+  ],
+  "sources": [
+    {
+      "pin": "live-plain-exam-gaps-part2-2026-12-09",
+      "path": "plain-live-text-exam-gaps-part2-2026-12-09.md",
+      "lines": "763-1211",
+      "url": "https://learn.microsoft.com/en-us/windows/client-management/win32-and-centennial-app-policy-configuration",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-exam-gaps-part2-2026-12-09",
+      "path": "plain-live-text-exam-gaps-part2-2026-12-09.md",
+      "lines": "1214-1640",
+      "url": "https://learn.microsoft.com/en-us/windows/client-management/understanding-admx-backed-policies",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-exam-gaps-part2-2026-12-09",
+      "path": "plain-live-text-exam-gaps-part2-2026-12-09.md",
+      "lines": "1784-1830",
+      "url": "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-configuration-service-provider",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "MD-102 from PC captures thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

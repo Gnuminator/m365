@@ -1,0 +1,99 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-connector-unattended-install-and-token-registration-script",
+  "kind": "overview",
+  "title": "Unattended connector install: installer with REGISTERCONNECTOR false and /q, then register with an offline token and RegisterConnector.ps1",
+  "services": [
+    "entra"
+  ],
+  "claim": "To install a private network connector without a user interface, run MicrosoftEntraPrivateNetworkConnectorInstaller.exe REGISTERCONNECTOR=\"false\" /q, where /q is a quiet install that does not prompt for the licence terms. Then register separately: get an offline token with MSAL (public client application ID 55747057-9b5d-4bd4-b387-abf52a8bd489 for the connector, scope https://proxy.cloudwebappproxy.net/registerapp/user_impersonation, authority https://login.microsoftonline.com/common/oauth2/v2.0/authorize), convert it to a SecureString, and run RegisterConnector.ps1 from the connector install folder with -Authenticationmode Token, -Token, -TenantId and -Feature ApplicationProxy. Store the script safely because it contains credential information. It suits servers without a UI, installing many connectors, folding install into another process, and golden images that contain the connector bits but are not registered. Azure Government needs a different set of URLs and an extra parameter.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-10; the page is dated 05/26/2026). Not tested in a tenant. Not yet known: whether -Feature takes a different value for Private Access only connectors, the page shows only ApplicationProxy.",
+  "overview": {
+    "whatItIs": "A two step PowerShell based install and registration (how-to-register-connector-powershell.md line 24).",
+    "whenToUse": [
+      "Use it for Windows servers without a user interface or that you cannot reach with Remote Desktop, to install and register many connectors at once, to fold it into another procedure, or to build a standard image that has the connector bits but is not registered (how-to-register-connector-powershell.md line 17; how-to-register-connector-powershell.md line 18; how-to-register-connector-powershell.md line 20)."
+    ],
+    "steps": [
+      "Install without registering: MicrosoftEntraPrivateNetworkConnectorInstaller.exe REGISTERCONNECTOR=\"false\" /q (how-to-register-connector-powershell.md line 36; how-to-register-connector-powershell.md line 33).",
+      "Create the offline token with MSAL using the connector application ID 55747057-9b5d-4bd4-b387-abf52a8bd489 and the registration service scope https://proxy.cloudwebappproxy.net/registerapp/user_impersonation (how-to-register-connector-powershell.md line 64; how-to-register-connector-powershell.md line 69).",
+      "Make a SecureString from the token with ConvertTo-SecureString -AsPlainText -Force (how-to-register-connector-powershell.md line 168).",
+      "Run .\\RegisterConnector.ps1 with -modulePath, -moduleName MicrosoftEntraPrivateNetworkConnectorPSModule, -Authenticationmode Token, -Token, -TenantId (your directory ID) and -Feature ApplicationProxy; the script sits in the install folder, by default C:\\Program Files\\Microsoft Entra private network connector\\ (how-to-register-connector-powershell.md line 170; how-to-register-connector-powershell.md line 176; how-to-register-connector-powershell.md line 179).",
+      "Store the script or code securely because it contains sensitive credential information (how-to-register-connector-powershell.md line 181)."
+    ],
+    "prerequisites": [
+      "A server to install on and an account that can obtain the registration token for your tenant; the troubleshooting page says the installing user must be at least an Application Administrator (troubleshoot-connectors.md line 122)."
+    ],
+    "pitfalls": [
+      {
+        "text": "The /q flag means quiet installation and it does not prompt you to accept the End-User License Agreement (how-to-register-connector-powershell.md line 33)."
+      },
+      {
+        "text": "The unattended script embeds credential material (the token), so the page tells you to keep it in a secure location (how-to-register-connector-powershell.md line 181). The Azure Government cloud has its own prerequisites, URL list and an extra install parameter (how-to-register-connector-powershell.md line 27)."
+      }
+    ],
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. Learn is not reachable from the cloud session, a live check on the owner's PC is needed before publishing."
+      }
+    },
+    "docsDisagree": [
+      "None found. Other pages in the frozen copy that are not cited here use the same connector application ID 55747057-9b5d-4bd4-b387-abf52a8bd489 (how-to-configure-domain-controllers.md, scripts/powershell-get-token.md) and the same RegisterConnector.ps1 token registration pattern. This is a keyword search, not a full read of those pages."
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-connector-install-troubleshooting-diagnostics-tool-and-errors"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/how-to-register-connector-powershell.md",
+      "lines": "17-36",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/how-to-register-connector-powershell",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/how-to-register-connector-powershell.md",
+      "lines": "64-69",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/how-to-register-connector-powershell",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/how-to-register-connector-powershell.md",
+      "lines": "98-108",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/how-to-register-connector-powershell",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/how-to-register-connector-powershell.md",
+      "lines": "168-181",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/how-to-register-connector-powershell",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/troubleshoot-connectors.md",
+      "lines": "122-122",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/troubleshoot-connectors",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Cover App Proxy and private networks fully)"
+    }
+  ],
+  "created": "2026-12-10",
+  "updated": "2026-12-10"
+}

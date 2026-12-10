@@ -1,0 +1,133 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-mfa-registration-campaign-states-snooze-and-combined-registration",
+  "kind": "overview",
+  "title": "MFA registration campaigns and combined registration: states, snooze, who gets nudged and how to protect registration",
+  "services": [
+    "entra"
+  ],
+  "claim": "A registration campaign (Entra ID > Authentication methods > Registration campaign) nudges users, right after they complete MFA at an interactive sign-in, to set up a passkey (FIDO2) or Microsoft Authenticator. It targets one method at a time and has three states: Microsoft managed (Microsoft picks the method and settings, you choose who is included), Enabled (you pick the method, 0 to 14 days of snooze, and whether snoozes are limited to three), and Disabled. Microsoft managed uses a 1 day snooze; for Authenticator it forces registration after 3 snoozes, for passkeys snoozes are unlimited. Authenticator targets only users enabled for push in the authentication methods policy (mode Any or Push, not Passwordless) who do not have push set up; Microsoft managed Authenticator nudges only users who did MFA by SMS or voice. A passkey campaign needs the passkey method enabled with Allow self-service setup. Exclusions win over inclusions, and Conditional Access policies that govern Register security information apply first. Users register methods in the combined security info experience (interrupt mode at sign-in, manage mode at Security info in My Account); passkeys need MFA within the last 5 minutes and managing credentials needs MFA within 10 minutes. You protect registration itself with a Conditional Access policy on the user action Register security information, for example require MFA or an authentication strength outside trusted locations, with Temporary Access Pass for new users.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0), not tested in a tenant. The live pages were not read (liveCheck not done); the campaign page is dated 11/22/2026 and describes Microsoft managed passkey nudges, which are recent, so recheck the live page for changes. The older record on the authentication methods policy mentions the campaign only briefly; this record is the detailed one. Not yet known: the exact tenant rollout date of the Microsoft managed passkey campaign, and whether a campaign can target SMS or voice retirement scenarios beyond what the pages say.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "frozen entra-docs copy (pin entra-docs-670712f0), copy read 2026-12-09. Pages: how-to-mfa-registration-campaign.md (ms.date 11/22/2026), concept-registration-mfa-sspr-combined.md, policy-all-users-security-info-registration.md.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. The live Learn pages were not read; everything here comes from the frozen copy."
+      }
+    },
+    "docsDisagree": [
+      "Snooze limits: the Microsoft managed table says passkey snoozes are unlimited and Authenticator ends after 3 snoozes (how-to-mfa-registration-campaign.md lines 79-80), while the Authenticator user flow says users with free and trial subscriptions can snooze up to three times (how-to-mfa-registration-campaign.md line 150). [Inference] The second line describes tenants on free or trial plans and does not contradict the managed table.",
+      "Default for the Graph property enforceRegistrationAfterAllowedSnoozes is true (three snoozes then required) while the Enabled state in the portal lets you turn limited snoozes on or off (how-to-mfa-registration-campaign.md lines 115 and 296). [Inference] Same setting: the default is on, you can switch it off."
+    ],
+    "whatItIs": "The registration campaign nudges users to set up a passkey or Microsoft Authenticator while they sign in; when a user does an interactive MFA sign-in they can be prompted to set up the targeted method, and you control who with include and exclude users and groups (how-to-mfa-registration-campaign.md line 14). It targets one method at a time, passkey (FIDO2) or Authenticator (how-to-mfa-registration-campaign.md lines 16-21). The three states are Microsoft managed, Enabled and Disabled; Microsoft managed lets Microsoft select the method and keep the settings current, with only the included users configurable, and Enabled lets you set method, snooze and users (how-to-mfa-registration-campaign.md lines 54-58 and 64-69). Microsoft managed targets passkeys when the included users are enabled for passkeys and Authenticator when they are not but are enabled for Authenticator (how-to-mfa-registration-campaign.md line 73). For Microsoft managed, snooze is 1 day, Authenticator ends snoozing after 3 snoozes and passkeys allow unlimited snoozes (how-to-mfa-registration-campaign.md lines 79-80). MFA needed before the nudge: Microsoft managed Authenticator needs MFA by SMS or voice, Microsoft managed passkey needs any method, and Enabled needs any method for both (how-to-mfa-registration-campaign.md lines 38-43). Authenticator eligibility: enabled for push in the authentication methods policy with Authentication mode Any or Push (Passwordless makes the user ineligible) and not already set up (how-to-mfa-registration-campaign.md lines 27 and 81). Passkey eligibility: passkey method enabled, Allow self-service setup on, user in scope, and for Microsoft managed the user must be in at least one eligible passkey profile (unrestricted, synced-only, device-bound-only, AAGUID-restricted containing iCloud Keychain, Google Password Manager, Microsoft Authenticator passkey or Microsoft Entra passkey on Windows, or device-bound with attestation enforced) (how-to-mfa-registration-campaign.md lines 28 and 86-104). The Enabled state skips that profile check (how-to-mfa-registration-campaign.md line 118). Snoozing: users choose Skip for now; with limited snoozes they can skip three times and then must register, the count is per user and survives restarts and configuration changes, and a skip from a registration error screen does not count (how-to-mfa-registration-campaign.md lines 122-132 and 183). Graph settings: snoozeDurationInDays 0 to 14 (0 means nudged at every MFA attempt, default one day), enforceRegistrationAfterAllowedSnoozes, state enabled, disabled or default, includeTargets and excludeTargets; a user in both an excluded and an included group is excluded (how-to-mfa-registration-campaign.md lines 295-299). Passkey nudge evaluation is per OS and browser for unrestricted, synced-only and device-bound-only profiles, and tenant-wide for AAGUID-restricted and attested profiles; Linux users are not nudged (how-to-mfa-registration-campaign.md lines 219-225 and 252-253). Combined registration lets users register once for both MFA and SSPR; the methods and limits are Authenticator up to 5, other authenticator apps up to 5, phone up to 2, passkey up to 10, plus alternate phone, office phone, email, security questions (concept-registration-mfa-sspr-combined.md lines 31-43). Interrupt mode is the wizard shown at sign-in and manage mode is Security info in the user profile (concept-registration-mfa-sspr-combined.md lines 72-73 and 114). By default MFA-capable users must strongly authenticate before registering; adding or changing a passkey needs MFA within the past 5 minutes and, since 25 August 2025, managing credentials needs MFA within the last 10 minutes (concept-registration-mfa-sspr-combined.md lines 118-121). To control when and how users register, use a Conditional Access policy on the user action Register security information, available when combined registration is enabled (concept-registration-mfa-sspr-combined.md line 145; policy-all-users-security-info-registration.md line 12).",
+    "whenToUse": [
+      "Many users still rely on SMS or voice and you want them on Authenticator or passkeys: run a campaign, starting with Microsoft managed (how-to-mfa-registration-campaign.md lines 14 and 54-60).",
+      "You want to control the method and the snooze pressure, or run a passkey campaign for users whose passkey profile fails the Microsoft managed check: use Enabled (how-to-mfa-registration-campaign.md lines 60 and 118).",
+      "New hires must register MFA from a safe place: Conditional Access on Register security information outside trusted locations, with Temporary Access Pass for the first sign-in (policy-all-users-security-info-registration.md lines 17 and 26-61).",
+      "You want to see how many users already registered each method first: Authentication methods activity report, registration details (how-to-mfa-registration-campaign.md line 30)."
+    ],
+    "alternatives": [
+      {
+        "name": "Require registration through Conditional Access or ID Protection",
+        "useWhen": "You need to force registration at the first sign-in to a resource rather than nudge; combined registration then interrupts the user (concept-registration-mfa-sspr-combined.md lines 85-87).",
+        "record": "knowledge/overview-entra-authentication-methods-policy-and-mfa-registration"
+      },
+      {
+        "name": "Temporary Access Pass",
+        "useWhen": "A user has no method yet and must register from any device or location; guests cannot use it (policy-all-users-security-info-registration.md lines 17 and 44-45 and 61).",
+        "record": "knowledge/overview-entra-temporary-access-pass"
+      },
+      {
+        "name": "Passkeys and FIDO2 policy settings",
+        "useWhen": "You need to decide which passkey types are allowed before a campaign targets them.",
+        "record": "knowledge/overview-entra-passkeys-and-fido2-security-keys"
+      }
+    ],
+    "steps": [
+      "Sign in as at least Authentication Policy Administrator (how-to-mfa-registration-campaign.md line 189).",
+      "Prepare the target method: for Authenticator, enable it for users in the Authentication methods policy with mode Any or Push; for passkeys, enable passkey (FIDO2) and turn on Allow self-service setup (how-to-mfa-registration-campaign.md lines 27-28).",
+      "Entra ID > Authentication methods > Registration campaign > Edit. Set State to Microsoft managed or Enabled (how-to-mfa-registration-campaign.md lines 190-194).",
+      "If Enabled, choose Microsoft Authenticator or Passkey, the days allowed to snooze (0 to 14) and whether the number of snoozes is limited (how-to-mfa-registration-campaign.md lines 193 and 196-199 and 114-115).",
+      "Choose the users and groups to include or exclude, then Save (how-to-mfa-registration-campaign.md line 201). Exclusions win over inclusions (how-to-mfa-registration-campaign.md line 298).",
+      "To protect registration itself: Conditional Access > New policy, include All users, exclude emergency accounts (and guests when using TAP), target User actions > Register security information, Locations include any and exclude all trusted locations, Grant require authentication strength, start in Report-only (policy-all-users-security-info-registration.md lines 31-57).",
+      "Issue Temporary Access Passes to new users so they can satisfy the requirement (policy-all-users-security-info-registration.md line 61)."
+    ],
+    "prerequisites": [
+      "Authentication Policy Administrator or higher to edit the campaign; Conditional Access Administrator for the registration policy (how-to-mfa-registration-campaign.md line 189; policy-all-users-security-info-registration.md line 31).",
+      "Combined registration enabled for the users, which is the standard experience now and has no portal switch after a tenant migrates (concept-registration-mfa-sspr-combined.md line 19; policy-all-users-security-info-registration.md line 39).",
+      "The target method enabled for the users in the authentication methods policy (how-to-mfa-registration-campaign.md lines 27-28)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Authentication mode Passwordless makes users ineligible for the Authenticator nudge; use Any or Push (how-to-mfa-registration-campaign.md line 27)."
+      },
+      {
+        "text": "Conditional Access policies that govern security info registration apply before the nudge, so a policy that allows registration only on the internal network means users off-network are never nudged (how-to-mfa-registration-campaign.md line 48)."
+      },
+      {
+        "text": "In the Microsoft managed state a passkey nudge needs at least one eligible passkey profile; AAGUID-restricted profiles must include an allowed provider AAGUID, and exclude and block lists are ignored for this check (how-to-mfa-registration-campaign.md lines 86-104)."
+      },
+      {
+        "text": "A passkey on the account does not always stop the nudge: for unrestricted, synced-only and device-bound-only profiles it depends on whether a qualifying passkey exists for the current OS and browser, so a Windows Hello credential does not stop the nudge on macOS (how-to-mfa-registration-campaign.md lines 219-224 and 261-262)."
+      },
+      {
+        "text": "Enforcing authentication strengths for Register security info can clash with the built-in 5 and 10 minute MFA freshness rules and cause the error 'Another sign-in method is required'. Fix by sign-in frequency every time for that user action or by users authenticating with a fresh session (concept-registration-mfa-sspr-combined.md lines 120-128)."
+      },
+      {
+        "text": "Temporary Access Pass does not work for guest users, so exclude guests from the TAP-based registration policy and handle guests separately (policy-all-users-security-info-registration.md lines 42-45 and 65-67)."
+      },
+      {
+        "text": "External authentication methods are incompatible with authentication strength; use the Require multifactor authentication grant for those (policy-all-users-security-info-registration.md line 29)."
+      },
+      {
+        "text": "From 6 July 2026, Conditional Access policies that target Register security information also apply during Windows Hello for Business and macOS Platform SSO credential registration (policy-all-users-security-info-registration.md line 15)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-authentication-methods-policy-and-mfa-registration",
+    "knowledge/overview-entra-temporary-access-pass",
+    "knowledge/overview-entra-passkeys-and-fido2-security-keys",
+    "knowledge/overview-entra-microsoft-authenticator-number-matching-context-and-registration",
+    "knowledge/overview-entra-authentication-strengths-and-phishing-resistant-mfa",
+    "knowledge/overview-entra-self-service-password-reset-set-up-and-registration"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/how-to-mfa-registration-campaign.md",
+      "lines": "14-299",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/how-to-mfa-registration-campaign",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/concept-registration-mfa-sspr-combined.md",
+      "lines": "19-146",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/concept-registration-mfa-sspr-combined",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/policy-all-users-security-info-registration.md",
+      "lines": "12-70",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-all-users-security-info-registration",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "SC-300 last checklist gaps thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

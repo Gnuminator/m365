@@ -1,0 +1,90 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-connect-sync-hard-match-soft-match-and-type-mismatch-errors",
+  "kind": "overview",
+  "title": "Entra Connect sync export errors: InvalidHardMatch (from 1 July 2026), InvalidSoftMatch and ObjectTypeMismatch, what causes each and the fix",
+  "services": [
+    "entra"
+  ],
+  "claim": "When Entra Connect exports an object to Entra ID, a matching step links it to an existing cloud object. Three errors come from that step. InvalidHardMatch: from 1 July 2026 Entra ID enforces hard match security hardening, and blocks a hard match when the target cloud user has onPremisesObjectIdentifier set, holds or is eligible for a privileged Entra role, or the tenant has BlockCloudObjectTakeoverThroughHardMatchEnabled on; cloud-managed accounts with writeback are excluded (lines 58 to 68). It shows as InvalidHardMatch with code 103 for a privileged cloud account, as AttributeUpdateNotAllowed with code 96 when the on-premises object is already mapped, or as a hard match security hardening message (lines 49 to 53). The fix path depends on the reason: temporarily remove the privileged role or eligibility, complete the match and restore it; clear onPremisesObjectIdentifier to null and rerun sync; or temporarily enable allowOnPremUpdateOfOnPremisesObjectIdentifierEnabled, or temporarily disable BlockCloudObjectTakeoverThroughHardMatchEnabled, and undo that afterwards (lines 94 to 113). InvalidSoftMatch: the hard match finds nothing, the soft match finds an object by proxyAddresses or userPrincipalName, but that object already has a different immutableId, so it was synced from another on-premises object (lines 123 to 125). Typical causes are duplicated proxyAddresses or UPN, a forest move that changes the sourceAnchor, a re-created on-premises object, or a reinstall that chose another sourceAnchor attribute (lines 145 to 151). The fix is to find the two objects, decide which keeps the value, remove the duplicate where the object is sourced and let Connect sync (lines 178 to 181). With duplicate attribute resiliency on, new objects no longer show InvalidSoftMatch (lines 139 to 140). ObjectTypeMismatch: two objects of different types, such as a user and a mail-enabled security group, share a soft match value like a proxyAddress (lines 198 to 208); the fix is the same as for soft match (lines 212 to 217). Sync error reports in Connect Health for sync refresh every 30 minutes (lines 183 and 217).",
+  "caveat": "Source is the frozen Entra docs copy of the Connect sync errors page, ms.date 2026-07-01. The hard match hardening text is recent, dated from 1 July 2026 and may have changed after the frozen copy (2026-12-03); the page links to a 'Recover from a blocked hard match' page that was not read. Not live-checked, not tested in a tenant. [Inference] The note that soft match tolerates only objects without an immutableId means a reinstall with a different sourceAnchor leaves every object in InvalidSoftMatch. Not yet known: whether the 103 and 96 codes cover all hard match variants, the page lists three scenarios only.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "Frozen entra-docs copy (commit 670712f0, taken 2026-12-03): docs/identity/hybrid/connect/tshoot-connect-sync-errors.md, ms.date 2026-07-01.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. Learn is not reachable from the cloud session, a live check on the owner's PC is needed before publishing, in particular the hard match hardening section."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read."
+    ],
+    "whatItIs": "Entra Connect (the sync engine) first tries to match an on-premises object to a cloud object by sourceAnchor (hard match, the immutableId), and if that finds nothing it tries a soft match on attributes like proxyAddresses and userPrincipalName. These errors are shown in the sync error report in Entra Connect Health or in the Synchronization Service Manager when a match is refused or ambiguous.",
+    "whenToUse": [
+      "A synced user shows InvalidHardMatch, code 103 or code 96 after 1 July 2026: check whether the cloud user holds or is eligible for a privileged role, or already has onPremisesObjectIdentifier set (lines 49 to 64).",
+      "A new on-premises user does not appear in Entra ID and the error is InvalidSoftMatch: look for the same proxyAddress or UPN on a different existing object (lines 145 to 148).",
+      "A user or contact will not sync and the error is ObjectTypeMismatch: look for a group or other object type with the same proxyAddress (lines 198 to 208)."
+    ],
+    "alternatives": [
+      {
+        "name": "Attribute and data errors record",
+        "useWhen": "The error is AttributeValueMustBeUnique, DataValidationFailed, LargeObject, error type 114 or Existing Admin Role Conflict."
+      },
+      {
+        "name": "Cloud sync versus Connect sync record",
+        "useWhen": "You are choosing the sync tool, not fixing an error."
+      }
+    ],
+    "steps": [
+      "Open the sync errors report in Microsoft Entra Connect Health for sync (it updates every 30 minutes) to see which two objects conflict (lines 178 and 183).",
+      "For InvalidSoftMatch and ObjectTypeMismatch: decide which object keeps the duplicated value, remove it from the other object in the directory it is sourced from, and let Connect sync the change (lines 178 to 181 and 214 to 217).",
+      "For InvalidHardMatch: pick the row of the recovery table that matches the block reason, remove the role or clear onPremisesObjectIdentifier, rerun sync (lines 94 to 109).",
+      "Validate: the object no longer shows an export failure, it is linked to the intended on-premises object, and the temporary role removal or bypass flag is reversed (lines 109 to 113)."
+    ],
+    "prerequisites": [
+      "Access to Entra Connect Health for sync or the Synchronization Service Manager on the Connect server.",
+      "To change role assignments or clear onPremisesObjectIdentifier: a role that can manage roles and users, for example Privileged Role Administrator, and Hybrid Identity Administrator for Connect itself."
+    ],
+    "pitfalls": [
+      {
+        "text": "Removing a user from sync scope makes the cloud object soft-deleted with DirSyncEnabled false, it does not turn it into a cloud-only object (lines 85 to 86)."
+      },
+      {
+        "text": "A blocked hard match for a privileged user needs the role removed or made not eligible for a while, then restored after the match succeeds (lines 96 to 97 and 112)."
+      },
+      {
+        "text": "The bypass flag allowOnPremUpdateOfOnPremisesObjectIdentifierEnabled must be switched off again after remediation (line 113)."
+      },
+      {
+        "text": "If the tenant has duplicate attribute resiliency on, new objects with duplicated proxyAddresses or UPN are provisioned anyway and the duplicates no longer show as InvalidSoftMatch, but the data still needs fixing (lines 137 to 140)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-connect-sync-force-a-sync-delta-vs-full-scheduler",
+    "knowledge/overview-entra-connect-health-monitor-sync-ad-fs-and-ad-ds"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/tshoot-connect-sync-errors.md",
+      "lines": "41-217",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/tshoot-connect-sync-errors",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 30,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Exam limits and error-code records thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-10",
+  "updated": "2026-12-10"
+}

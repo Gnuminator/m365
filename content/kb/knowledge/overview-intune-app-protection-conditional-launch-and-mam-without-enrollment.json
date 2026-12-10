@@ -1,0 +1,196 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-app-protection-conditional-launch-and-mam-without-enrollment",
+  "kind": "overview",
+  "title": "App protection conditional launch and MAM for unenrolled devices",
+  "services": [
+    "intune"
+  ],
+  "claim": "Conditional launch is the part of an Intune app protection policy that checks a device or app condition (such as minimum OS version, jailbreak or root, offline time or a disabled account) every time a protected app is opened, and then warns, blocks access or wipes the work data in the app. MAM for unenrolled devices means using app protection policies (and optionally app configuration) on devices that are not enrolled in Intune, which fits personal and BYOD devices. Use conditional launch to set the rules, and MAM without enrollment when users will not enroll their personal phones but must still reach work email and Teams. It is not a replacement for enrollment on organization-owned devices.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. The list of conditional launch settings per platform changes with new releases (the Windows health check settings are marked preview in the source). Settings that depend on Google services (Play integrity, threat scan) change as Google changes its APIs. The Windows MAM data protection page and the full settings reference pages were not read for this record.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Diff lines read 2026-12-10 (sentence comparison, not a full read): live ms.date mam-without-enrollment 2026-11-16, wipe-corporate-data 2026-11-16, create-policy 2026-11-16. Wording changes only, except that the frozen sentence 'the user must open the app for the wipe to occur and the wipe may take up to 30 minutes' has no close live match, so that claim is marked unconfirmed in the wipe pitfall; the report retention (four days) and the iOS 16 and later generic device name statements still match. Earlier stamp: Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 16 frozen sentences differed, 2 with no close live match; the differences read were wording changes, no changed claim found, the unmatched sentences were not read in plain text. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Order of access checks: protection/overview.md line 362 (iOS/iPadOS) says a wipe takes precedence, then a block, then a dismissible warning. The Android section at line 388 says a block takes precedence and then a warning, and does not mention wipe in that sentence. Not yet known whether Android treats wipe differently or the sentence is just shorter.",
+      "Windows settings: configure-conditional-launch.md lines 29 to 38 list the Windows health check settings under a heading marked Preview. The Windows section of overview.md (lines 421 to 425) describes them as Health Checks without the preview label in the lines read. Not yet known whether the preview label is still current."
+    ],
+    "whatItIs": "Conditional launch actions in an app protection policy let you block access or wipe organization data when device or app conditions are not met (configure-conditional-launch.md lines 11 to 13). Each row has a Setting, a Value and an Action; actions are Block access, Wipe data and Warn (lines 27 and 104 to 107). iOS/iPadOS settings include max PIN attempts, offline grace period, jailbroken or rooted devices, OS and app versions, SDK version, device models, threat level and disabled account (lines 41 to 51). Android adds minimum patch version, device manufacturers, Play integrity verdict, threat scan on apps, minimum Company Portal version and require device lock (lines 66 to 80). Windows has health checks, which the page heading marks as Preview: disabled account, max and min OS version, min app version, min SDK version, offline grace period and max allowed device threat level (lines 29 to 38). MAM for unenrolled devices uses app configuration profiles and app protection policies on Android, iOS/iPadOS and Windows without enrolling the device (mam-without-enrollment.md lines 10 to 18).",
+    "whenToUse": [
+      "You want to stop old OS versions, rooted phones or unsupported devices from opening work apps, or wipe their work data (conditional launch).",
+      "Users bring their own phone and will not enroll it, but need Outlook, Teams or other protected apps (MAM without enrollment; mam-without-enrollment.md lines 12 and 34 to 42).",
+      "You have enrolled company devices that need extra control for specific apps: use MDM and MAM together (mam-without-enrollment.md line 43).",
+      "Not for: user-less or shared devices such as kiosks and dedicated devices, which should be enrolled (mam-without-enrollment.md line 44), and not as the only method for organization-owned devices (line 43)."
+    ],
+    "alternatives": [
+      {
+        "name": "Enroll the device and use compliance policies",
+        "useWhen": "The device is owned by the organization. Compliance and Conditional Access then check the whole device (see overview-intune-compliance-policies-and-conditional-access)."
+      },
+      {
+        "name": "App protection vs app configuration",
+        "useWhen": "You need to understand the two policy types before you build one (see overview-intune-app-protection-vs-app-configuration)."
+      }
+    ],
+    "steps": [
+      "Make sure each user has a Microsoft Entra account, an Intune licence, is in a group targeted by the app protection policy, and signs in to the app with that account (protection/overview.md lines 148 to 158).",
+      "In the Intune admin center go to Apps, Protection, Create policy, choose the platform, and open the settings (configure-conditional-launch.md lines 17 to 21).",
+      "In the Conditional launch table, pick a Setting, enter the Value users must meet, and pick the Action: block, wipe or warn (lines 21 to 23 and 102 to 109).",
+      "Where a setting allows several actions, add more rows, for example warn at one version and block at a lower one (lines 109 to 113).",
+      "Tell users how to get the apps: from the store, Company Portal or the Company Portal website, then sign in with the work account, which may need an app restart (mam-without-enrollment.md lines 54 to 69).",
+      "Tell Android users that the Company Portal app must be installed, and iOS users may need a broker app such as Microsoft Authenticator (mam-without-enrollment.md line 71; protection/overview.md lines 382 to 384).",
+      "[Advice, not in source] Test every conditional launch rule on a small pilot group before widening it, because string-based settings such as device model and manufacturer depend on what the device reports (the page itself says to test; configure-conditional-launch.md lines 56 and 90)."
+    ],
+    "prerequisites": [
+      "Entra account and an Intune licence per user, group targeting and the app listed in the policy (protection/overview.md lines 148 to 158).",
+      "Apps that include the Intune SDK or are wrapped with the app wrapping tool (protection/overview.md line 144).",
+      "On Android, the Intune Company Portal installed on the device; for Microsoft 365 apps on Android the device must also be registered in Microsoft Entra ID (protection/overview.md lines 164 to 173 and 382 to 384).",
+      "For the Play integrity verdict and threat scan on apps, a Google determined version of Google Play Services (protection/overview.md line 419).",
+      "[Advice, not in source] Conditional Access is recommended by the page to make sure the policies are enforced (protection/create-policy.md lines 33 to 34)."
+    ],
+    "pitfalls": [
+      {
+        "text": "MAM without enrollment is for personal and BYOD devices. Without MDM there are no deployed apps, certificates, Wi-Fi or VPN settings. It is not recommended as the only method for organization-owned devices (mam-without-enrollment.md lines 32 to 44; protection/overview.md lines 135 to 140).",
+        "record": "knowledge/intune-mam-without-enrollment-fits-byod-not-owned-devices-alone"
+      },
+      {
+        "text": "Users need an Entra account, an Intune licence, a targeted group and the app in the policy. Missing any of these means no policy applies (protection/overview.md lines 148 to 158; policy-delivery-timing.md lines 16 to 34).",
+        "record": "knowledge/intune-mam-apps-need-intune-license-targeted-group-and-the-app-in-the-policy"
+      },
+      {
+        "text": "Device model and manufacturer lists use plain string matching on what the device reports, and different lists in two policies resolve to the intersection (configure-conditional-launch.md lines 53 to 64 and 84 to 98).",
+        "record": "knowledge/intune-mam-conditional-launch-model-and-manufacturer-lists-intersect"
+      },
+      {
+        "text": "iOS/iPadOS rule: when several access settings apply, wipe takes precedence, then block, then a dismissible warning, and among setting types the Intune SDK version is checked first, then app version, then OS version (protection/overview.md lines 360 to 364). The Android section words this differently (block then warn; app version, then OS version, then patch version; no wipe or SDK version in those sentences, lines 386 to 390); see docsDisagree.",
+        "record": "knowledge/intune-mam-access-checks-order-wipe-then-block-then-warn-and-sdk-version-first"
+      },
+      {
+        "text": "Play integrity verdict and threat scan on apps need Google Play Services. A targeted user without it is blocked, and an offline user is blocked after the offline grace period (protection/overview.md lines 413 to 419).",
+        "record": "knowledge/intune-mam-play-integrity-needs-online-and-play-services-and-blocks-if-missing"
+      },
+      {
+        "text": "A selective wipe only runs when the app is opened and can take up to 30 minutes after the request [unconfirmed on the live page, 2026-12-10: the frozen sentence that the user must open the app and that the wipe can take up to 30 minutes has no close live match, while the live page still says completed wipe requests stay in the report for four days and that pending ones stay for the offline grace period plus four days]. A user level wipe keeps issuing commands until the user is removed from the list (wipe-corporate-data.md lines 19, 47 and 66 to 67).",
+        "record": "knowledge/intune-mam-selective-wipe-needs-app-open-and-takes-up-to-30-minutes"
+      },
+      {
+        "text": "Wipe means different things: a full device wipe and an MDM retire need an enrolled device, while an app selective wipe removes only the work data from apps (protection/overview.md lines 312 to 336; wipe-corporate-data.md lines 11 to 19).",
+        "record": "knowledge/intune-mam-selective-wipe-versus-device-wipe-only-mdm-devices-get-full-wipe"
+      },
+      {
+        "text": "Only one minimum OS version can be set per app protection policy in conditional launch. For different versions use several policies with a Managed apps filter; only Managed apps filters work for app protection (device-updates/manage-os-versions.md lines 84 to 99).",
+        "record": "knowledge/intune-osversion-app-protection-one-minimum-os-per-policy-use-managed-app-filter"
+      },
+      {
+        "text": "On Android, MAM needs the Company Portal, and Microsoft 365 apps need the device registered in Entra ID. The Teams app on Microsoft Teams Android devices does not support app protection policies (protection/overview.md lines 164 to 173, 374 to 376 and 382 to 384).",
+        "record": "knowledge/intune-mam-android-needs-company-portal-and-entra-registration-for-m365-apps"
+      },
+      {
+        "text": "iOS/iPadOS Offline grace period (ref-settings-ios.md line 153): Block access (minutes) defaults to 1440 minutes (24 hours), and after it expires the app blocks work or school data until the network is back. Wipe data (days) defaults to 90 days: after that many days offline the app requires the user to connect and reauthenticate, and if that succeeds the offline interval resets, but if it fails the app selectively wipes the account and its data. The timer is calculated for each app from its last check-in with Intune. Each setting takes a positive whole number, and the entry can appear several times with different actions. A block value below the default can cause more frequent user interruptions, and the page does not recommend less than 30 minutes. The Android page was not read for this pitfall, so Android defaults are Not yet known here."
+      },
+      {
+        "text": "Policy delivery timing and deregistration: an app that has not checked in with the Intune MAM service for 90 days may be deregistered automatically. When the user next launches the app, the Intune App SDK tries to register it again, and the user may be prompted to connect to the internet and sign in to finish registering (policy-delivery-timing.md line 30). This 90 day figure is different from the iOS offline grace period Wipe data default of 90 days above: one is about MAM service registration, the other about offline use."
+      }
+    ],
+    "troubleshooting": [
+      "Check whether the user meets the four requirements first (Entra account, Intune licence, targeted group, app in the policy), as the policy delivery table shows retry intervals of 12 or 24 hours for unlicensed or untargeted users (policy-delivery-timing.md lines 16 to 34).",
+      "Wipe requests show as pending, failed or successful under Apps, App selective wipe; completed entries stay in the report for 4 days (wipe-corporate-data.md lines 54 to 60).",
+      "To see which Android devices are registered in Entra for Microsoft 365 MAM, use Devices, All devices in the Entra admin center, filter by OS and sort by Registered (protection/overview.md line 173)."
+    ]
+  },
+  "related": [
+    "knowledge/intune-mam-without-enrollment-fits-byod-not-owned-devices-alone",
+    "knowledge/intune-mam-apps-need-intune-license-targeted-group-and-the-app-in-the-policy",
+    "knowledge/intune-mam-conditional-launch-model-and-manufacturer-lists-intersect",
+    "knowledge/intune-mam-access-checks-order-wipe-then-block-then-warn-and-sdk-version-first",
+    "knowledge/intune-mam-play-integrity-needs-online-and-play-services-and-blocks-if-missing",
+    "knowledge/intune-mam-selective-wipe-needs-app-open-and-takes-up-to-30-minutes",
+    "knowledge/intune-mam-selective-wipe-versus-device-wipe-only-mdm-devices-get-full-wipe",
+    "knowledge/intune-osversion-app-protection-one-minimum-os-per-policy-use-managed-app-filter",
+    "knowledge/intune-mam-android-needs-company-portal-and-entra-registration-for-m365-apps"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/protection/configure-conditional-launch.md",
+      "lines": "11-113",
+      "url": "https://learn.microsoft.com/intune/app-management/protection/configure-conditional-launch",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/protection/mam-without-enrollment.md",
+      "lines": "10-71",
+      "url": "https://learn.microsoft.com/intune/app-management/protection/mam-without-enrollment",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/protection/overview.md",
+      "lines": "126-173",
+      "url": "https://learn.microsoft.com/intune/app-management/protection/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/protection/overview.md",
+      "lines": "312-425",
+      "url": "https://learn.microsoft.com/intune/app-management/protection/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/protection/wipe-corporate-data.md",
+      "lines": "11-67",
+      "url": "https://learn.microsoft.com/intune/app-management/protection/wipe-corporate-data",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/protection/policy-delivery-timing.md",
+      "lines": "16-34",
+      "url": "https://learn.microsoft.com/intune/app-management/protection/policy-delivery-timing",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/manage-os-versions.md",
+      "lines": "84-99",
+      "url": "https://learn.microsoft.com/intune/device-updates/manage-os-versions",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/protection/create-policy.md",
+      "lines": "33-34",
+      "url": "https://learn.microsoft.com/intune/app-management/protection/create-policy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/protection/ref-settings-ios.md",
+      "lines": "153-153",
+      "url": "https://learn.microsoft.com/intune/app-management/protection/ref-settings-ios",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Overview batch 10 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-10"
+}

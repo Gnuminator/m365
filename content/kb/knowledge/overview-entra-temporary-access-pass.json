@@ -1,0 +1,115 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-temporary-access-pass",
+  "kind": "overview",
+  "title": "Temporary Access Pass (TAP): onboarding and recovery without a password",
+  "services": [
+    "entra"
+  ],
+  "claim": "A Temporary Access Pass (TAP) is a time-limited passcode, single-use or multiple-use, that lets a user sign in without a password so they can register passwordless methods such as a passkey, Windows Hello for Business or Authenticator. It also makes recovery easier when a user loses a strong method. You enable TAP in the Authentication methods policy (Authentication Policy Administrator) and create one per user (Authentication Administrator or higher). Defaults: lifetime 1 hour by default, maximum 8 hours by default (the allowed range is 10 minutes to 30 days), length 8 characters (8 to 48), one-time use off. The passcode is shown only once when created. Each user can have only one TAP. A TAP does not replace the password, it cannot be used with the NPS extension or the AD FS adapter, and it can be issued to internal guests but not to external guests. A one-time TAP used to register a passwordless method must be followed by registration within 10 minutes.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-09; the TAP page is dated 03/04/2026), not tested in a tenant. The defaults and ranges are the page's table and can change. Not yet known: how the TAP policy interacts with Conditional Access authentication strengths in your tenant (see the linked records), and whether a lifetime change affects passes already issued (the page does not say).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict unchanged; not a read of the whole page): no cited sentence differed from the live page. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "The 10 minute rule is framed two ways. The Limitations list says that when a one-time TAP is used to register a passwordless method, registration must be completed within 10 minutes of sign-in, and that this does not apply to a TAP that can be used more than once (howto-authentication-temporary-access-pass.md line 221). The device enrollment table says the 10 minute requirement relates to MFA enforcement for new method registrations, not to TAP specifically, and that a multiuse TAP restarts the 10 minute window when the user begins to register (lines 146-147). The page does not reconcile them. [Inference] Plan for the 10 minute window with single-use passes, and expect it to restart with a multiuse pass."
+    ],
+    "whatItIs": "A TAP is a time-limited passcode that can be configured for single use or multiple sign-ins. Users can sign in with a TAP to onboard other passwordless methods, and a TAP makes recovery easier when a user loses or forgets a strong method (howto-authentication-temporary-access-pass.md line 16). The TAP policy in the Authentication methods policy sets the lifetime of passes and who can use one (line 25). A TAP does not replace a user's password, the user can still sign in with it (line 131). For federated domains, a TAP is preferred over federation: the user completes authentication in Entra ID and is not redirected to the federated IdP (line 127).",
+    "whenToUse": [
+      "Onboarding a new user or new device: register a passkey, Windows Hello for Business or Authenticator on first sign-in without other MFA prompts (howto-authentication-temporary-access-pass.md lines 117 and 169).",
+      "Recovery when a user lost a phone or security key and cannot meet MFA. The page says a TAP makes recovery easier (line 16). Users who update methods after losing credentials or a device should remove the old methods (line 130).",
+      "Windows device setup: users with a TAP can do Entra join and set up Windows Hello for Business. On devices already joined, or hybrid joined, the user must first sign in with another method such as a password, smartcard or FIDO2 key (howto-authentication-temporary-access-pass.md lines 151-158).",
+      "Not for: external guests. A TAP can be added to an internal guest (user type Guest with methods registered in Entra) but not to other types of guests (howto-authentication-temporary-access-pass.md lines 177-179).",
+      "Not for: NPS extension or AD FS adapter sign-ins (howto-authentication-temporary-access-pass.md line 224)."
+    ],
+    "alternatives": [
+      {
+        "name": "Existing MFA methods",
+        "useWhen": "The user still has a working method to bootstrap a new one (howto-authentication-temporary-access-pass.md line 13)."
+      },
+      {
+        "name": "Identity-verified onboarding (preview)",
+        "useWhen": "You need identity verification before credential bootstrap. The page says to use Lifecycle Workflows, that it needs separate configuration, and that issuing a TAP alone does not enable it (howto-authentication-temporary-access-pass.md line 19)."
+      }
+    ],
+    "steps": [
+      "Sign in as at least Authentication Policy Administrator. Entra ID > Authentication methods > Policies > Temporary Access Pass. Select Enable, pick the users and groups to include or exclude, optionally Configure lifetime and length, then Save (howto-authentication-temporary-access-pass.md lines 33-47).",
+      "Create a TAP: as at least Authentication Administrator go to Entra ID > Users > the user > Authentication methods > Add authentication method > Temporary Access Pass. Set a custom activation time or duration and select Add (howto-authentication-temporary-access-pass.md lines 68-76).",
+      "Copy the passcode before you select OK, because you cannot view it afterwards. Give it to the user (howto-authentication-temporary-access-pass.md lines 82-83).",
+      "The user goes to Security info, enters their UPN, then the TAP, and registers a method such as a FIDO2 security key (howto-authentication-temporary-access-pass.md lines 117-129).",
+      "After use, a TAP can be deleted from the user's authentication methods. An expired or deleted TAP cannot be used for interactive or non-interactive authentication (howto-authentication-temporary-access-pass.md lines 185 and 193-195)."
+    ],
+    "prerequisites": [
+      "Role to change the policy: Authentication Policy Administrator. Roles to create passes: Privileged Authentication Administrator (admins and members, except themselves) or Authentication Administrator (members, except themselves). Global Readers can view TAP details without reading the code (howto-authentication-temporary-access-pass.md lines 29 and 63-66).",
+      "The user must be included in the TAP policy and have a valid, usable TAP (howto-authentication-temporary-access-pass.md lines 229-231).",
+      "Policy settings: minimum lifetime 1 hour, maximum 8 hours, default lifetime 1 hour, one-time use false, length 8, with allowed ranges 10 to 43,200 minutes and 8 to 48 characters (howto-authentication-temporary-access-pass.md lines 53-57)."
+    ],
+    "pitfalls": [
+      {
+        "text": "A one-time TAP used to register a passwordless method such as a security key or phone sign-in needs the registration finished within 10 minutes of sign-in. The page says this relates to MFA enforcement for new registrations, not TAP itself. For Windows device setup that takes longer, use two single-use TAPs or one multiuse TAP. The page says to monitor TAP usage for a multiuse TAP (howto-authentication-temporary-access-pass.md lines 146-147 and 221).",
+        "record": "knowledge/entra-auth-tap-one-time-use-registration-must-finish-in-10-minutes"
+      },
+      {
+        "text": "If the policy enforces one-time use, all passes in the tenant are one-time use. A multiuse TAP while the policy requires one-time gives the error Temporary Access Pass sign in was blocked due to User Credential Policy (howto-authentication-temporary-access-pass.md lines 56 and 233-236).",
+        "record": "knowledge/entra-auth-tap-policy-default-and-allowed-values"
+      },
+      {
+        "text": "TAP expiry does not end sessions that are already established. Tokens issued during a TAP sign-in are capped at the TAP expiration at issuance, but Conditional Access session controls decide how long established sessions last, so access can outlast the TAP. The page says to configure sign-in frequency to limit that (howto-authentication-temporary-access-pass.md line 189).",
+        "record": "knowledge/entra-auth-tap-expiry-does-not-end-sessions-already-established"
+      },
+      {
+        "text": "Each user can have only one TAP. A new one overrides an existing valid one or an expired one (howto-authentication-temporary-access-pass.md lines 210-213).",
+        "record": "knowledge/entra-auth-tap-one-per-user-new-one-overrides-existing"
+      },
+      {
+        "text": "Users in scope for the SSPR registration policy or the ID Protection MFA registration policy are sent to the interrupt mode of combined registration after a browser TAP sign-in, and that experience does not currently support FIDO2 and phone sign-in registration. Changes can take a few minutes to replicate, so the TAP prompt can lag after adding or expiring a pass (howto-authentication-temporary-access-pass.md lines 222-225).",
+        "record": "knowledge/ca-security-info-registration-tap-and-guest-gaps"
+      },
+      {
+        "text": "On federated domains, the FederatedIdpMfaBehavior setting decides whether the user sees a TAP prompt when setting up Windows Hello for Business: enforceMfaByFederatedIdp redirects to the federated IdP and no TAP prompt, acceptIfMfaDoneByFederatedIdp shows the TAP prompt in Entra ID (howto-authentication-temporary-access-pass.md lines 161-163).",
+        "record": "knowledge/entra-auth-tap-windows-hello-setup-join-state-and-federation"
+      },
+      {
+        "text": "External guests can sign in to a resource tenant with a TAP issued by their home tenant only if it meets the home tenant requirements and cross-tenant access settings trust MFA from the home tenant. Adding a TAP to an external guest gives the error Temporary Access Pass cannot be added to an external guest user (howto-authentication-temporary-access-pass.md lines 177-182).",
+        "record": "knowledge/entra-auth-tap-guests-internal-ok-external-blocked"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/entra-auth-tap-one-time-use-registration-must-finish-in-10-minutes",
+    "knowledge/entra-auth-tap-policy-default-and-allowed-values",
+    "knowledge/entra-auth-tap-expiry-does-not-end-sessions-already-established",
+    "knowledge/entra-auth-tap-one-per-user-new-one-overrides-existing",
+    "knowledge/ca-security-info-registration-tap-and-guest-gaps",
+    "knowledge/entra-auth-tap-windows-hello-setup-join-state-and-federation",
+    "knowledge/entra-auth-tap-guests-internal-ok-external-blocked"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/howto-authentication-temporary-access-pass.md",
+      "lines": "13-236",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-authentication-temporary-access-pass",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Write Entra overview records, batch 3)"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

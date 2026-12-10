@@ -1,0 +1,136 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-passkeys-and-fido2-security-keys",
+  "kind": "overview",
+  "title": "Passkeys and FIDO2 security keys: types, profiles and who gets which",
+  "services": [
+    "entra"
+  ],
+  "claim": "Passkeys (FIDO2) are phishing-resistant sign-in credentials that Microsoft Entra supports in two types. Device-bound passkeys keep the private key on one device (a FIDO2 security key or Microsoft Authenticator). Synced passkeys are encrypted and stored in a cloud provider such as Apple iCloud Keychain or Google Password Manager, and do not support attestation. Passkeys are available in all Entra ID editions, including Free, with no extra licence. You control them with passkey profiles in the Passkey (FIDO2) policy: each profile sets attestation, the passkey types allowed and optional AAGUID (key model) restrictions, and you target profiles to groups. If attestation is turned on in a profile, only device-bound passkeys are allowed and synced ones are excluded. Microsoft says security keys are recommended for highly regulated industries or users with elevated privileges, and synced passkeys suit most other users. Opting in to passkey profiles cannot be undone, up to three profiles are supported, and the policy has a 20 KB size limit.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-09; the concept page is dated 11/10/2026, the main how-to 11/22/2026, the synced passkeys how-to 07/05/2026), not tested in a tenant. Credential provenance and assurance are preview and are not covered here beyond a mention. Not yet known: how quickly a profile change takes effect for people who already hold a passkey, how existing synced passkeys are treated if attestation is turned on later, and whether the three-profile cap has been raised.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict unchanged; not a read of the whole page): no cited sentence differed from the live page. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "The how-to says that if Enforce attestation is No, Entra cannot guarantee any attribute about a passkey, including whether it is synced or device-bound (how-to-authentication-passkeys-fido2.md line 135), while the concept page says synced passkeys do not support attestation (concept-authentication-passkeys-fido2.md line 48). The pages do not say how a profile set to device-bound only behaves when attestation is off. [Inference] Without attestation Entra cannot prove a key is device-bound. Not yet known.",
+      "The synced passkeys how-to says Add profile under Authentication methods > Passkey (FIDO2) > Configure, with Allow self-service setup selected (how-to-synced-passkeys.md lines 50-55). The main how-to puts the passkey profiles opt-in banner under Entra ID > Security > Authentication methods > Policies (how-to-authentication-passkeys-fido2.md lines 106-108). The menu path differs between the two pages, so check the portal wording."
+    ],
+    "whatItIs": "Passkeys use origin-bound public key cryptography: a private key stays on the device or provider and the public key is held by the service, so the credential only works for the site it was created for (concept-authentication-passkeys-fido2.md lines 18-24). They are phishing-resistant, can serve as MFA when combined with a biometric or PIN, and follow FIDO2 standards, using WebAuthn for browsers and CTAP for authenticator communication (line 29). Types: device-bound (Microsoft Authenticator, FIDO2 security keys) and synced (iCloud Keychain, Google Password Manager) (lines 45-50). A passkey profile is a named set of policy rules for the passkey (FIDO2) policy: Enforce attestation, passkey types, and allow or block specific AAGUIDs (how-to-authentication-passkeys-fido2.md lines 47-53).",
+    "whenToUse": [
+      "Use device-bound passkeys (FIDO2 security keys or Authenticator) for admins and highly privileged users, and attestation enforced in their profile (concept-authentication-passkeys-fido2.md lines 72 and 61-68; how-to-synced-passkeys.md line 32; how-to-authentication-passkeys-fido2.md lines 62-65).",
+      "Use synced passkeys for most users outside highly regulated environments or without access to sensitive systems, as a low-cost alternative to traditional MFA (concept-authentication-passkeys-fido2.md line 74).",
+      "Use a built-in or custom authentication strength to require passkeys for sensitive resources (how-to-authentication-passkeys-fido2.md lines 227-244).",
+      "Not for: guests from outside your tenant. Registration is supported for internal guest users and not for external users in the resource tenant (how-to-authentication-passkeys-fido2.md line 269).",
+      "Not for: treating synced passkeys like attested device-bound keys. The page says to treat synced passkeys as phishing-resistant but with the same security posture as other unattested authenticators (how-to-authentication-passkeys-fido2.md line 190)."
+    ],
+    "alternatives": [
+      {
+        "name": "Passkeys in Microsoft Authenticator (device-bound)",
+        "useWhen": "You want phishing-resistant passkeys without buying hardware, and want attestation. The page lists Authenticator as another option for elevated-privilege users (concept-authentication-passkeys-fido2.md line 72)."
+      },
+      {
+        "name": "FIDO2 security key",
+        "useWhen": "Highly regulated industries or elevated privilege. The page warns of equipment, training and help desk costs, especially when users lose physical keys (concept-authentication-passkeys-fido2.md line 72)."
+      },
+      {
+        "name": "Microsoft Authenticator push or code",
+        "useWhen": "Passkeys cannot be deployed yet. Not phishing-resistant. See the Authenticator record."
+      }
+    ],
+    "steps": [
+      "Sign in as at least Authentication Policy Administrator. Go to Entra ID > Security > Authentication methods > Policies and select Passkey (FIDO2) (how-to-authentication-passkeys-fido2.md lines 106-108).",
+      "Opt in to passkey profiles through the banner. You cannot opt out afterwards, and existing global settings move to a Default passkey profile (how-to-authentication-passkeys-fido2.md lines 104 and 110-111).",
+      "On the Configure tab set Allow self-service set up to Yes. If set to No, users cannot register a passkey in Security info, even if the method is enabled. This is a global setting, not per profile (how-to-authentication-passkeys-fido2.md line 115).",
+      "Edit the Default profile or add profiles: choose passkey types (device-bound, synced), Enforce attestation, and optional key restrictions by AAGUID (how-to-authentication-passkeys-fido2.md lines 121 and 128-143).",
+      "Enable and target: Add target, choose All users or groups, and pick the profile for each target (how-to-authentication-passkeys-fido2.md lines 153-159).",
+      "Optional: require passkeys for sensitive resources with a built-in phishing-resistant authentication strength or a custom authentication strength, as at least Conditional Access Administrator (how-to-authentication-passkeys-fido2.md lines 227-244)."
+    ],
+    "prerequisites": [
+      "Role: at least Authentication Policy Administrator to configure the policy (how-to-synced-passkeys.md line 38).",
+      "Devices must support passkeys. For Entra joined Windows the best experience is Windows 10 version 1903 or higher; hybrid joined devices need Windows 10 version 2004 or higher (how-to-authentication-passkeys-fido2.md line 88).",
+      "Users must complete MFA within the past five minutes before they can register a passkey (how-to-authentication-passkeys-fido2.md line 98).",
+      "Synced passkey minimums: Apple Passwords is built in on macOS 13+ and iOS 16+. Google Password Manager is built into Chrome (iOS needs iOS 17+) and natively built in on Android 9+, excluding Samsung devices. Other providers such as 1Password or Bitwarden need a browser extension or app, with iOS 17+ or Android 14+ (how-to-synced-passkeys.md lines 42-46).",
+      "A profile that allows both device-bound and synced passkeys and targets Authenticator needs Authenticator iOS 6.8.37 or Android 6.2507.4749 (how-to-authentication-passkeys-fido2.md line 89)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Opt-in to passkey profiles is one-way. Up to three profiles including Default are supported. The Passkey (FIDO2) policy has a 20 KB limit and you cannot save more profiles when it is reached (how-to-authentication-passkeys-fido2.md lines 90-97, 104 and 111).",
+        "record": "knowledge/entra-auth-passkey-profiles-no-opt-out-three-profile-and-20kb-limits"
+      },
+      {
+        "text": "Changing a profile can lock people out of a passkey they already have: removing an allowed AAGUID, or disabling synced passkeys on a profile, stops targeted users from signing in with a passkey they already registered. A user in an excluded group of the Passkey (FIDO2) policy is blocked from passkey registration and sign-in entirely (how-to-authentication-passkeys-fido2.md lines 146 and 163; how-to-synced-passkeys.md lines 60 and 77).",
+        "record": "knowledge/entra-auth-passkey-profile-removing-aaguid-or-synced-blocks-existing"
+      },
+      {
+        "text": "Attestation is checked only when a passkey is registered. A user who registered without attestation is not blocked from sign-in if Enforce attestation is set to Yes later. [Inference] Turning attestation on later does not by itself remove existing unattested passkeys. Not yet known how existing synced passkeys are treated (how-to-authentication-passkeys-fido2.md lines 135-137).",
+        "record": "knowledge/entra-auth-passkey-attestation-enforced-at-registration-only"
+      },
+      {
+        "text": "Use AAGUID lists as a policy guide rather than a strict security control when Enforce attestation is No (how-to-authentication-passkeys-fido2.md line 147)."
+      },
+      {
+        "text": "When a user is in several profiles, registration and sign-in are allowed if the passkey fully satisfies at least one scoped profile, in no particular order (how-to-authentication-passkeys-fido2.md line 163).",
+        "record": "knowledge/entra-auth-passkey-multiple-profiles-any-match-and-known-issues"
+      },
+      {
+        "text": "If a user's UPN changes you can no longer modify their passkey. The user signs in to Security info, deletes the old passkey and adds a new one (how-to-authentication-passkeys-fido2.md line 273)."
+      },
+      {
+        "text": "Provisioning FIDO2 security keys on behalf of users with Microsoft Graph is preview. The page says it needs the Authentication Administrator role or a client app with the UserAuthenticationMethod.ReadWrite.All permission (how-to-authentication-passkeys-fido2.md lines 247-251 and 265)."
+      },
+      {
+        "text": "Credential provenance and credential assurance classification are preview and apply only to passkeys. A label such as High does not by itself grant access (concept-authentication-passkeys-fido2.md lines 82-87 and 121).",
+        "record": "knowledge/entra-auth-passkey-credential-assurance-levels-and-lifecycle-preview"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/entra-auth-passkey-profiles-no-opt-out-three-profile-and-20kb-limits",
+    "knowledge/entra-auth-passkey-profile-removing-aaguid-or-synced-blocks-existing",
+    "knowledge/entra-auth-passkey-attestation-enforced-at-registration-only",
+    "knowledge/entra-auth-passkey-multiple-profiles-any-match-and-known-issues",
+    "knowledge/entra-auth-passkey-credential-assurance-levels-and-lifecycle-preview"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/concept-authentication-passkeys-fido2.md",
+      "lines": "18-121",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/concept-authentication-passkeys-fido2",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/how-to-authentication-passkeys-fido2.md",
+      "lines": "26-273",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/how-to-authentication-passkeys-fido2",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/how-to-synced-passkeys.md",
+      "lines": "32-77",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/how-to-synced-passkeys",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Write Entra overview records, batch 3)"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

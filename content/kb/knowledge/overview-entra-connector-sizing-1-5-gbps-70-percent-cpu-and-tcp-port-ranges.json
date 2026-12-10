@@ -1,0 +1,104 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-connector-sizing-1-5-gbps-70-percent-cpu-and-tcp-port-ranges",
+  "kind": "overview",
+  "title": "Private network connector sizing: 8 GiB and 4 cores, keep under 70 percent, about 1.5 Gbps per connector, 2,000 requests per second, and dynamic and AutoReuse TCP port ranges",
+  "services": [
+    "entra"
+  ],
+  "claim": "Recommended specification for each private network connector: 8 GiB of memory or more and four CPU cores or more. Keep peak CPU and memory use per connector under 70 percent; if sustained use goes above that, add connectors to the group or scale up the host, and monitor with Windows performance counters. Microsoft says to expect up to 1.5 Gbps aggregate TCP throughput (inbound plus outbound combined) per connector on an Azure VM with four vCPUs and 8 GiB of RAM with standard networking; larger VMs or more connectors in the same group give more. The figure comes from controlled lab tests with iPerf3 TCP streams in a dedicated test tenant and real throughput varies with CPU generation, NIC offloads, TLS cipher suites, latency, packet loss, protocol mix, intermediate devices such as firewalls and SSL inspection, and back-end responsiveness. For standard web traffic an average machine can handle about 2,000 requests per second. CPU (TLS encryption and decryption) and the network define connector performance; memory matters less because the online service does most of the work. Keep at least two healthy connectors in a group. For high volume TCP workloads, set non-overlapping dynamic TCP (start 49152, 16,384 ports, ends 65535) and AutoReuse TCP (start 10000, 39,152 ports, ends 49151) port ranges; AutoReuse applies only to TCP.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-10; page dated 03/12/2026). Not tested in a tenant. The 1.5 Gbps figure is a lab figure from the docs, not a guarantee. Added to close SC-300 round 6 question 25. Not yet known: whether the live page changed the sizing or added the scenario benchmarks that the page says will be added later.",
+  "overview": {
+    "whatItIs": "Guidance for how big a connector server should be and how to tune its outbound source ports. Scale of the services is transparent, but connector scale is your job: you need enough connectors for peak traffic (concept-connectors.md line 113). Connectors are stateless and respond to the number of requests and the payload size, not to the number of users or sessions (concept-connectors.md line 115).",
+    "whenToUse": [
+      "Use this when you size a connector VM: 8 GiB memory or more and four CPU cores or more (concept-connectors.md lines 203-204).",
+      "Use it when connectors run hot: sustained use above 70 percent means add connectors to the group or scale the host up (concept-connectors.md line 206).",
+      "Use it when a connector runs out of outbound source ports under high connection volume to a destination: configure the dynamic and AutoReuse TCP ranges (concept-connectors.md line 135)."
+    ],
+    "steps": [
+      "Check the excluded port ranges first with netsh int ipv4 show excludedportrange tcp and the ipv6 version, and confirm ports 10000 to 49151 are not needed by applications on the server (concept-connectors.md lines 147-151).",
+      "Run from an elevated PowerShell session on Windows Server 2016 or later (concept-connectors.md lines 145-146).",
+      "Set the dynamic range with netsh int ipv4 set dynamicport tcp start=49152 num=16384 and the same for ipv6 (concept-connectors.md lines 160-161).",
+      "Set the AutoReuse range with Set-NetTCPSetting for the setting names Internet, Datacenter and Compat, AutoReusePortRangeStartPort 10000 and AutoReusePortRangeNumberOfPorts 39152 (concept-connectors.md lines 167-170).",
+      "Verify with netsh int ipv4 show dynamicport tcp, the ipv6 version, and Get-NetTCPSetting. Expected: dynamic start 49152, 16384 ports, end 65535; AutoReuse start 10000, 39152 ports, end 49151 (concept-connectors.md line 176)."
+    ],
+    "prerequisites": [
+      "Windows Server 2016 or later and an elevated PowerShell session (concept-connectors.md line 145)."
+    ],
+    "pitfalls": [
+      {
+        "text": "The dynamic and AutoReuse TCP ranges must not overlap (concept-connectors.md line 142)."
+      },
+      {
+        "text": "AutoReuse lets eligible outbound connections reuse a source port only while the full tuple (source IP, source port, destination IP, destination port) stays unique. Connections from the same connector IP to the same resolved destination IP and port still need different source ports, so sustained high volume to one destination can still exhaust source ports. For an FQDN destination, Windows connects to the IP address that DNS returns. AutoReuse is TCP only; UDP keeps its dynamic port range (concept-connectors.md lines 195-197)."
+      },
+      {
+        "text": "The 1.5 Gbps number is aggregate TCP throughput, inbound and outbound combined, for a 4 vCPU, 8 GiB Azure VM with standard networking, from iPerf3 lab tests; mixed workloads, many concurrent connections and latency sensitive apps are not benchmarked yet (concept-connectors.md line 208; concept-connectors.md line 210; concept-connectors.md line 221)."
+      },
+      {
+        "text": "Network quality to the online service, to the back end and to domain controllers all affect performance. For the best performance to the service the page suggests Azure ExpressRoute. Extra proxies between connector and back end can slow or block connections, and connectors doing Kerberos constrained delegation depend on domain controller responsiveness (more common when the connector is in Azure and the domain controllers are on-premises); connectors keep a cache of Kerberos tickets (concept-connectors.md lines 125-127)."
+      },
+      {
+        "text": "Add connectors to the same group to raise throughput if network and internet connectivity allow it, and keep a minimum of two healthy connectors (concept-connectors.md line 225). After enrolment the connector keeps outbound TLS tunnels for the data path, and the control channel (heartbeat, health, updates) uses minimal bandwidth (concept-connectors.md line 223)."
+      }
+    ],
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. Learn is not reachable from the cloud session, a live check on the owner's PC is needed before publishing."
+      }
+    },
+    "docsDisagree": [
+      "The docs give different thresholds for connector load. The cited concept-connectors.md says to keep peak CPU and memory under 70 percent per connector, and to add connectors if sustained use goes above that. The operations page for Private Access (how-to-operate-private-access.md, not cited here) gives a CPU target under 50 percent average, a warning above 70 percent sustained for 30 minutes and critical above 85 percent sustained for 15 minutes, and for memory a target under 60 percent average, a warning above 75 percent and critical above 85 percent; it also has a high resource usage alert at CPU above 80 percent or memory above 85 percent sustained for 15 or more minutes. The same operations page also says to plan to add a connector above 70 percent CPU or 80 percent memory, and has an alert at CPU above 70 percent or memory above 80 percent sustained for 30 minutes. So memory has four different figures (70, 75, 80 and 85 percent), and the pages differ between peak and sustained wording. Our reading: the 70 percent is a sizing guideline and the operations table is monitoring thresholds, but the docs do not say so. The 1.5 Gbps throughput figure and the 8 GiB and four core specification appear only on the cited page."
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-connector-stateless-logs-services-updates-and-certificates",
+    "knowledge/overview-entra-app-proxy-high-availability-connector-groups-and-load-balancing"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/concept-connectors.md",
+      "lines": "113-176",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/concept-connectors",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/concept-connectors.md",
+      "lines": "195-210",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/concept-connectors",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/concept-connectors.md",
+      "lines": "223-225",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/concept-connectors",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/concept-connectors.md",
+      "lines": "208-221",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/concept-connectors",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Cover App Proxy and private networks fully)"
+    }
+  ],
+  "created": "2026-12-10",
+  "updated": "2026-12-10"
+}

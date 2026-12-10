@@ -1,0 +1,98 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-connect-sync-unique-value-large-object-114-admin-role-errors",
+  "kind": "overview",
+  "title": "Entra Connect sync errors: AttributeValueMustBeUnique, DataValidationFailed, LargeObject limits (15 certificates, 100 extensions), error type 114 and Existing Admin Role Conflict",
+  "services": [
+    "entra"
+  ],
+  "claim": "More export errors from Entra Connect sync. AttributeValueMustBeUnique: Entra ID forces a unique value for mail, proxyAddresses, signInName and userPrincipalName, and an add or update that reuses a value already on another object fails (lines 227 to 234); the fix is to find both objects, remove the duplicate where the object is sourced, and let Connect sync (lines 262 to 265). IdentityDataValidationFailed or DataValidationFailed: the userPrincipalName has invalid characters or the wrong format, or onPremisesObjectIdentifier changed during a hard match (lines 283 to 285); fix the UPN, or for the hard match case follow the hard match recovery paths (lines 291 to 292). LargeObject or ExceededAllowedLength: an attribute is over a size, length or count limit, usually userCertificate, userSMIMECertificate, thumbnailPhoto or proxyAddresses (lines 369 to 374). The page gives a hard limit of 15 certificates in userCertificate and up to 100 directory extension attributes, each at most 250 characters, and says the whole object has a size limit, where indexed attributes weigh more and assigned licences use up space too (lines 376 to 380). Examples: a user with only mandatory attributes and mail may sync up to 332 proxy addresses, 329 with a mailNickName and 10 certificates, 311 with 4 subscriptions as well, and the page advises assuming about 300 addresses to leave room (lines 391 to 397). Fix by removing expired certificates and unneeded SMTP, X.400, X.500, MSMail and CcMail addresses (line 401). Error type 114, DeletingCloudOnlyObjectNotAllowed, appears when Connect tries to delete a cloud-only object, for example when moving users out of scope during a move from hybrid to cloud-only (lines 307 to 321), with error code 0x8023134a in the example (line 342). Existing Admin Role Conflict: an on-premises user with the same userPrincipalName as a cloud user that holds an admin role cannot be soft matched (lines 407 to 412); remove the cloud account from all admin roles, hard delete the quarantined object, let the next sync cycle soft match, then restore the roles (lines 420 to 423).",
+  "caveat": "Source is the frozen Entra docs copy of the Connect sync errors page, ms.date 2026-07-01. Not live-checked, not tested in a tenant. The proxy address counts are examples from the page that can vary slightly, the page says so (line 397). Not yet known: how many bytes the whole object limit is, the page does not give it. The match errors (hard match, soft match, object type mismatch) are in the sibling record.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "Frozen entra-docs copy (commit 670712f0, taken 2026-12-03): docs/identity/hybrid/connect/tshoot-connect-sync-errors.md, ms.date 2026-07-01.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. Learn is not reachable from the cloud session, a live check on the owner's PC is needed before publishing."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read."
+    ],
+    "whatItIs": "The rest of the export errors page for Entra Connect: duplicate attribute values, data validation, attribute size limits, error type 114 and the admin role soft match block.",
+    "whenToUse": [
+      "An update fails because a proxyAddress, mail or UPN is already in use by another object: AttributeValueMustBeUnique (lines 227 to 234).",
+      "An object fails to sync with LargeObject or ExceededAllowedLength: count user certificates (limit 15), thumbnailPhoto size and proxyAddresses (about 300 safe) (lines 369 to 397).",
+      "A hybrid to cloud-only migration fails to delete users with error 114 and error code 0x8023134a (lines 307 to 342).",
+      "A synced user with the same UPN as a cloud admin will not match: Existing Admin Role Conflict (lines 407 to 412)."
+    ],
+    "alternatives": [
+      {
+        "name": "Match errors record",
+        "useWhen": "The error is InvalidHardMatch, InvalidSoftMatch or ObjectTypeMismatch."
+      },
+      {
+        "name": "Cloud sync error codes",
+        "useWhen": "The sync tool is Entra Cloud Sync and not Entra Connect."
+      }
+    ],
+    "steps": [
+      "Open the Synchronization Errors report in Connect Health for sync to see the conflicting objects, which updates every 30 minutes (line 262, and line 183 for the update time).",
+      "For duplicate values: decide which object keeps the value, remove it from the other in the directory it is sourced from, and wait for sync (lines 262 to 265).",
+      "For LargeObject: remove old certificates, unneeded addresses and oversized thumbnail photos (lines 384 to 387 and 401).",
+      "For error 114: identify the problem object, soft-delete the cloud account with PowerShell, run Start-ADSyncSyncCycle with the Delta policy so the deletion imports, confirm it, restore the user from the Recycle Bin, and run a delta sync again to confirm the error does not return (lines 353 to 358).",
+      "For Existing Admin Role Conflict: remove the cloud owner's admin roles, hard delete the quarantined cloud object, sync, then give the roles back (lines 420 to 423)."
+    ],
+    "prerequisites": [
+      "Access to the Entra Connect server or Connect Health for sync, and a role that can manage the affected users and roles in Entra ID."
+    ],
+    "pitfalls": [
+      {
+        "text": "After removing a user from sync scope the cloud object is soft-deleted with DirSyncEnabled false, it is not a cloud-managed object, which is how error 114 comes up during a move to cloud-only (line 361)."
+      },
+      {
+        "text": "The userCertificate limit is a hard 15 certificates, the proxy address number is only a guide and shrinks as licences and other attributes are added (lines 376 to 397)."
+      },
+      {
+        "text": "Soft match to an account that holds an admin role is never allowed, so remove the role first and restore it afterwards (lines 412 and 420 to 426)."
+      },
+      {
+        "text": "Directory extension attributes are limited to 100, each at most 250 characters (line 376)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-connect-sync-hard-match-soft-match-and-type-mismatch-errors",
+    "knowledge/overview-entra-connect-sql-localdb-limit-100000-objects-and-group-member-limits"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/tshoot-connect-sync-errors.md",
+      "lines": "183-183",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/tshoot-connect-sync-errors",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/tshoot-connect-sync-errors.md",
+      "lines": "223-426",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/tshoot-connect-sync-errors",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 30,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Exam limits and error-code records thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-10",
+  "updated": "2026-12-10"
+}

@@ -1,0 +1,105 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-cba-limitations-one-crl-http-only-no-ocsp-bindings-and-browsers",
+  "kind": "overview",
+  "title": "Entra certificate-based authentication limits: one CRL distribution point, HTTP only, no OCSP or LDAP, supported bindings, platforms and browsers",
+  "services": [
+    "entra"
+  ],
+  "claim": "The Entra certificate-based authentication (CBA) limitations page lists what is and is not supported. Supported: sign-in to browser apps on all platforms, to Office mobile apps and in mobile native browsers; granular MFA rules by certificate issuer Subject and policy OIDs; certificate-to-user bindings using SAN PrincipalName, SAN RFC822Name, Subject Key Identifier and SHA1PublicKey, mapped to the user attributes userPrincipalName, onPremisesUserPrincipalName or CertificateUserIds (lines 17 to 27). Not supported: Microsoft does not provide a PKI, so customers bring their own (line 33); certificate authority hints, so the certificate list in the UI is not scoped (line 34); more than one CRL distribution point (CDP) for a trusted CA (line 35); CDPs that are not HTTP URLs, so no OCSP and no LDAP URLs (line 36); bindings on subject plus issuer or issuer plus serial number in this release (line 37); and disabling the password option while CBA is enabled (line 38). Operating systems: certificates on the device and smart cards work on Windows and macOS, on iOS and Android certificates work while smart cards work only for supported vendors (lines 42 to 47). Browsers: Chrome, Safari and Edge on Windows and macOS work with device certificates and smart cards; on iOS only Safari works with device certificates (smart card only for supported vendors); on Android Chrome works with device certificates and not smart cards, and Edge does not work in the table (lines 52 to 57). On iOS and Android, a user signed in to Edge with a profile through MSAL can use CBA with on-device certificates and smart cards (line 60). The only smart card provider listed is YubiKey, supported on Windows, macOS, iOS and Android (lines 64 to 66).",
+  "caveat": "Source is the frozen Entra docs copy of the CBA limitations page, ms.date 2025-03-04, so it is old and the limitation list may have changed; another record in this series (CBA PKI based trust store) covers the newer trust store limits. Not live-checked, not tested. [Inference] The CDP and OCSP limits describe the classic trust store behaviour in the page and may differ for the newer PKI trust store, check the live page. Not yet known: whether bindings by subject plus issuer are still unavailable.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "Frozen entra-docs copy (commit 670712f0, taken 2026-12-03): docs/identity/authentication/concept-certificate-based-authentication-limitations.md, ms.date 2025-03-04.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. Learn is not reachable from the cloud session, a live check on the owner's PC is needed before publishing."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read. Possible tension to check: this page says only one CDP per CA and HTTP only, while the newer trust store record in this series may describe different limits for PKI based trust stores (not read for this record)."
+    ],
+    "whatItIs": "Entra CBA lets users sign in with an X.509 certificate or smart card against Entra ID without federation. The limitations page says which certificate bindings, revocation methods, platforms and browsers work.",
+    "whenToUse": [
+      "A question asks which revocation check CBA supports: a single HTTP CRL distribution point, not OCSP or LDAP (lines 35 and 36).",
+      "A question asks which certificate field or user attribute can be bound: SAN PrincipalName, RFC822Name, SKI, SHA1PublicKey to UPN, onPremisesUserPrincipalName or CertificateUserIds (lines 21 to 27).",
+      "Choosing a platform or browser for smart card sign-in: the tables (lines 42 to 57).",
+      "A customer asks if Microsoft issues the certificates: no, the customer provides the PKI (line 33)."
+    ],
+    "alternatives": [
+      {
+        "name": "CBA PKI trust store record",
+        "useWhen": "The question is about the trust store, certificate authorities and how many can be uploaded."
+      },
+      {
+        "name": "Passkeys and FIDO2 record",
+        "useWhen": "A phishing-resistant method without own PKI is acceptable."
+      }
+    ],
+    "steps": [
+      "Check the certificate and CA: one HTTP CDP, a supported binding field, and a supported platform and browser (lines 33 to 57).",
+      "Choose the user attribute to hold the binding: UPN, onPremisesUserPrincipalName or CertificateUserIds (lines 24 to 27).",
+      "For MFA rules by certificate, use the issuer Subject or policy OID (line 20)."
+    ],
+    "prerequisites": [
+      "A customer-run PKI and certificates provisioned to users and devices (line 33). The page does not list the Entra licence, that is Not yet known from this page."
+    ],
+    "pitfalls": [
+      {
+        "text": "OCSP and LDAP CDPs are not supported, only an HTTP CDP, and only one per CA (lines 35 and 36)."
+      },
+      {
+        "text": "Without CA hints the user sees an unscoped list of certificates in the picker (line 34)."
+      },
+      {
+        "text": "The password option still shows when CBA is enabled and cannot be disabled (line 38)."
+      },
+      {
+        "text": "On Android, Chrome works with device certificates only, Edge is not supported in the table (line 57), but Edge with an MSAL profile works (line 60)."
+      },
+      {
+        "text": "A sign-in error 'AADSTS500173: Unable to download CRL. Invalid status code Forbidden from CRL distribution point' means Entra could not download the CRL. The page says the cause is often firewall restrictions, and in most cases the fix is to update the firewall rules to allow the required Azure IP addresses (the Azure IP Ranges and Service Tags download) so Entra can fetch the CRL (concept-certificate-based-authentication-certificate-revocation-list.md lines 196 and 247-249). The same page lists AADSTS500171 (certificate revoked), 500172 (CRL or certificate not valid in time) and 500174 (cannot construct a valid CRL) (lines 194-195 and 197)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-passkeys-and-fido2-security-keys"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/concept-certificate-based-authentication-limitations.md",
+      "lines": "13-66",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/concept-certificate-based-authentication-limitations",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/concept-certificate-based-authentication-certificate-revocation-list.md",
+      "lines": "194-198",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/concept-certificate-based-authentication-certificate-revocation-list",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/concept-certificate-based-authentication-certificate-revocation-list.md",
+      "lines": "247-249",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/concept-certificate-based-authentication-certificate-revocation-list",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 30,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Exam limits and error-code records thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-10",
+  "updated": "2026-12-10"
+}
