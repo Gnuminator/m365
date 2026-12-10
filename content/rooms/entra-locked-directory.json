@@ -1,0 +1,229 @@
+{
+  "id": "entra-locked-directory",
+  "title": "The Locked Directory",
+  "difficulty": "Beginner",
+  "service": "entra",
+  "tagline": "A bad policy has locked out the whole company. Fix identity before the CEO notices.",
+  "estMinutes": 20,
+  "skills": [
+    "Conditional Access",
+    "sign-in logs",
+    "emergency access",
+    "least privilege"
+  ],
+  "intro": "It is 7:58 AM at Northwind Traders. Someone enabled a Conditional Access policy last night and now nobody can sign in, including you. The CEO has a board call at 9. You have a sticky note, a dusty envelope in the safe, and one working admin session you must not lose.\n\nFind out what went wrong, repair the policy safely, and make sure this can never lock the company out again.",
+  "outro": "Sign-ins flow again. The board call starts on time and nobody ever learns how close it was. You leave a note for the next admin: test in report-only, keep emergency accounts out of every policy.",
+  "takeaways": [
+    "Error 53003 means Conditional Access blocked the sign-in.",
+    "Always keep two cloud-only emergency accounts excluded from policies.",
+    "Test new policies in report-only mode first.",
+    "Prefer narrow roles over Global Administrator, and make roles eligible with PIM."
+  ],
+  "puzzles": [
+    {
+      "id": "read-the-log",
+      "type": "choice",
+      "title": "Read the sign-in log",
+      "reward": "Brass key",
+      "story": "The Entra sign-in log is open. One failed sign-in has a long error and a red status.",
+      "prompt": "A failed sign-in shows error code 53003. Users enter the right password and get stopped. What is blocking them?",
+      "options": [
+        "The password has expired",
+        "A Conditional Access policy blocked the request",
+        "The account has been deleted",
+        "The user is not licensed for Microsoft 365"
+      ],
+      "answer": 1,
+      "optionFeedback": [
+        "An expired or wrong password is a different code (50126 is invalid credentials).",
+        "",
+        "Deleted users cannot reach this stage; the error would be about the user not existing.",
+        "Licensing problems do not surface as 53003."
+      ],
+      "hints": [
+        "Entra sign-in errors are numbered. The number tells you which component rejected the sign-in.",
+        "Open the failed sign-in and look at the Conditional Access tab for the evaluated policies.",
+        "53003 means access was blocked by Conditional Access."
+      ],
+      "explanation": "The sign-in log and its Conditional Access tab are the first stop for 'I cannot log in' tickets. They show exactly which policy applied. The log's Conditional Access tab lists one policy marked Failure: 'Require compliant device, All users'. There is your culprit.",
+      "scene": "The IT Office",
+      "learning": {
+        "skill": "Reading Entra sign-in logs",
+        "realWorld": "The sign-in log and its Conditional Access tab are the first stop for 'I cannot log in' tickets. They show exactly which policy applied.",
+        "docs": "https://learn.microsoft.com/entra/identity/monitoring-health/concept-sign-ins"
+      }
+    },
+    {
+      "id": "break-glass",
+      "type": "choice",
+      "title": "The break-glass safe",
+      "reward": "Silver key",
+      "story": "A small safe with a paper label: BREAK GLASS. A lock asks which kind of account belongs inside.",
+      "prompt": "The safe holds credentials for emergency access accounts. Which statements about them are correct? Select all that apply.",
+      "options": [
+        "Create at least two, cloud-only accounts",
+        "Exclude them from Conditional Access policies",
+        "Use them for daily admin work to keep them active",
+        "Monitor their sign-ins and alert on any use",
+        "Sync them from on-premises Active Directory"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "optionFeedback": [
+        "",
+        "",
+        "They should be used only in emergencies, and sign-ins should alert the team.",
+        "",
+        "They should be cloud-only so they work even if sync or federation is down."
+      ],
+      "hints": [
+        "Think about what failure the account is designed to survive.",
+        "If the identity provider, MFA service or a policy fails, the account must still work.",
+        "Two cloud-only accounts, excluded from policies, with alerts on every sign-in."
+      ],
+      "explanation": "Every tenant needs break-glass accounts that are excluded from Conditional Access, so a bad policy cannot lock out all admins. The safe opens. Inside is an envelope with the credentials. You sign in with an account that no policy applies to.",
+      "scene": "The IT Office",
+      "learning": {
+        "skill": "Emergency access accounts",
+        "realWorld": "Every tenant needs break-glass accounts that are excluded from Conditional Access, so a bad policy cannot lock out all admins.",
+        "docs": "https://learn.microsoft.com/entra/identity/role-based-access-control/security-emergency-access"
+      }
+    },
+    {
+      "id": "fix-policy",
+      "type": "misconfig",
+      "title": "Repair the policy safely",
+      "reward": "Glass key",
+      "story": "The broken policy is open for editing.",
+      "prompt": "The policy has to stay, but it must stop locking everyone out. Click every line that is wrong. There is more than one.",
+      "filename": "ca-policy-require-compliant-device.json",
+      "lines": [
+        "{",
+        "  \"displayName\": \"Require compliant device\",",
+        "  \"state\": \"enabled\",",
+        "  \"conditions\": {",
+        "    \"users\": { \"includeUsers\": [\"All\"], \"excludeUsers\": [] },",
+        "    \"applications\": { \"includeApplications\": [\"All\"] }",
+        "  },",
+        "  \"grantControls\": { \"operator\": \"OR\", \"builtInControls\": [\"block\"] }",
+        "}"
+      ],
+      "issues": [
+        3,
+        5,
+        8
+      ],
+      "hints": [
+        "Conditional Access has a mode that logs what would happen without enforcing it.",
+        "Block access is the opposite of what this policy was meant to do.",
+        "Report-only, exclude emergency accounts, grant control is Require compliant device, and do not apply with no exclusions."
+      ],
+      "explanation": "Switch the policy to report-only first so you can see the impact, exclude your emergency access accounts, and use the Require compliant device control instead of Block. The policy flips to report-only. Sign-ins work again and the log shows which users would have failed. You can fix the real gaps before enforcing.",
+      "scene": "The Admin Console",
+      "learning": {
+        "skill": "Report-only mode and policy exclusions",
+        "realWorld": "Roll out Conditional Access in report-only first, review the impact in the insights workbook, then enforce.",
+        "docs": "https://learn.microsoft.com/entra/identity/conditional-access/concept-conditional-access-report-only"
+      }
+    },
+    {
+      "id": "least-privilege",
+      "type": "dragdrop",
+      "title": "Give each person the right role",
+      "reward": "Golden key",
+      "story": "A board of admin roles and the helpdesk staff who need them.",
+      "prompt": "Three staff need access. Match each need to the least privileged built-in role that does the job. One role on the board is a decoy that gives far too much power.",
+      "items": [
+        {
+          "id": "r4",
+          "label": "Global Administrator"
+        },
+        {
+          "id": "r3",
+          "label": "Security Reader"
+        },
+        {
+          "id": "r1",
+          "label": "Helpdesk Administrator"
+        },
+        {
+          "id": "r2",
+          "label": "Global Reader"
+        }
+      ],
+      "targets": [
+        {
+          "id": "l1",
+          "label": "Dana resets passwords for non-admin users"
+        },
+        {
+          "id": "l2",
+          "label": "An auditor reads all settings but changes nothing"
+        },
+        {
+          "id": "l3",
+          "label": "A security analyst reads security alerts and reports"
+        }
+      ],
+      "answer": {
+        "l1": "r1",
+        "l2": "r2",
+        "l3": "r3"
+      },
+      "hints": [
+        "Global Administrator is the decoy. It is almost never the right answer for a single task.",
+        "Reader roles can view but not change. Pick the one scoped to the right area.",
+        "Helpdesk Administrator, Global Reader, Security Reader."
+      ],
+      "explanation": "Global Administrator should be held by very few people. Most tasks have a narrower built-in role. Dana loses Global Admin and gets Helpdesk Administrator. Her sticky note is thrown away.",
+      "scene": "The Admin Console",
+      "learning": {
+        "skill": "Least privilege with built-in roles",
+        "realWorld": "Global Administrator should be held by very few people. Most tasks have a narrower built-in role.",
+        "docs": "https://learn.microsoft.com/entra/identity/role-based-access-control/delegate-by-task"
+      }
+    },
+    {
+      "id": "pim",
+      "type": "choice",
+      "title": "Just in time access",
+      "reward": "Copper key",
+      "story": "The final door. A panel asks how admins should hold powerful roles.",
+      "prompt": "How should your own admin roles be held so a stolen password cannot instantly become a tenant takeover?",
+      "options": [
+        "Permanent Global Administrator with a very long password",
+        "Eligible assignment through Privileged Identity Management, activated when needed with MFA and a time limit",
+        "Share one admin account across the team and rotate the password monthly",
+        "Disable MFA for admins so they can respond faster"
+      ],
+      "answer": 1,
+      "optionFeedback": [
+        "A permanent role is a permanent target.",
+        "",
+        "Shared accounts destroy accountability.",
+        "Admins are the most valuable accounts to protect with MFA."
+      ],
+      "hints": [
+        "Standing access is the risk. Think about access that exists only for a short time.",
+        "Privileged Identity Management turns permanent assignments into eligible ones.",
+        "Eligible assignment through PIM, with activation, MFA and a time limit."
+      ],
+      "explanation": "PIM gives just-in-time, time-bound, audited role activation. It needs Entra ID P2 licensing. The door slides open. Admins now activate roles for an hour at a time, with MFA and a written reason.",
+      "scene": "The Admin Console",
+      "learning": {
+        "skill": "Privileged Identity Management",
+        "realWorld": "PIM gives just-in-time, time-bound, audited role activation. It needs Entra ID P2 licensing.",
+        "docs": "https://learn.microsoft.com/entra/id-governance/privileged-identity-management/pim-configure"
+      }
+    }
+  ],
+  "learnLinks": [
+    {
+      "title": "Conditional Access overview",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/overview"
+    }
+  ]
+}

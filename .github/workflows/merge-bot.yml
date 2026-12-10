@@ -1,0 +1,75 @@
+name: Merge bot
+# Merges a PR that carries the label ready-to-merge once CI, the independent review comment and an
+# up-to-date branch all hold. Rules and limits: claude-workspace docs/decisions/0002-merge-bot.md.
+# It refuses only the guardrail paths in `protected-paths` below (decision 0011, whole folders for workflows and autopilot docs): the owner merges those by hand.
+# Keep that list equal to docs/autopilot/README.md rule 3.
+on:
+  pull_request_target:
+    types: [labeled, unlabeled, ready_for_review]
+  issue_comment:
+    types: [created]
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+  workflow_dispatch:
+  # Backstop so nothing depends on a wake-up alone (decision 0017). Every third hour since decision 0018: every run that
+  # reaches a runner costs a whole minute of the 2,000 a month, even when it finds nothing to do.
+  schedule:
+    - cron: '17 */3 * * *'
+permissions:
+  issues: write
+  contents: write
+  pull-requests: write
+  checks: read
+  actions: write
+jobs:
+  merge:
+    # Skipped runs cost no Actions minutes, so only wake up for events that can change the answer (decision 0018):
+    # - label ready-to-merge added, or hold, needs-owner or major-release taken off (adding a block label never enables a merge);
+    # - a PASS comment on a PR that already carries ready-to-merge (a first pass is followed by the label a second later, and that label wakes the bot);
+    # - a green push CI run on main, which lifts the red-main pause after a hand merge (a CI run the bot starts itself is waited for inside its own run);
+    # - a draft marked ready, a manual run, and the schedule.
+    if: >-
+      github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' ||
+      (github.event_name == 'pull_request_target' && (github.event.action == 'ready_for_review' ||
+        (github.event.action == 'labeled' && github.event.label.name == 'ready-to-merge') ||
+        (github.event.action == 'unlabeled' && contains(fromJSON('["hold","needs-owner","major-release"]'), github.event.label.name)))) ||
+      (github.event_name == 'issue_comment' && github.event.issue.pull_request && contains(github.event.comment.body, 'Review by ') && contains(github.event.comment.body, ': pass at ') && contains(github.event.issue.labels.*.name, 'ready-to-merge')) ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main')
+    uses: Gnuminator/claude-workspace/.github/workflows/merge-bot.yml@52937f3256fe0a91194e2c6f1ce0c58a54c6d27b  # claude-workspace initial public history as of 2026-12-10 (reviewer name check, protected-delete-paths); bump deliberately, in its own PR
+    with:
+      # Merge bot closes the issues a merged PR names with an exact "Closes #N" line (a GITHUB_TOKEN merge does not). Needs issues: write above.
+      close-issues: true
+      # Decision 0017: merge a passed PR that is behind main when no file overlaps, and pause merges while main CI is running or red.
+      # The workflow_run line above wakes the bot on every green CI run, main included, so a pause lifts by itself.
+      allow-behind-without-overlap: true
+      freeze-when-main-red: true
+      protected-paths: |
+        .github/workflows/
+        .github/actions/
+        .claude/
+        scripts/preflight.sh
+        scripts/secret-scan.mjs
+        scripts/secret-scan-allow.txt
+        tests/secret-scan.test.mjs
+        scripts/check-dashes.sh
+        tests/check-dashes.test.mjs
+        tests/autopilot-playbooks.test.mjs
+        tests/autopilot-tick.test.mjs
+        tests/guardrail-list.test.mjs
+        content/validate.py
+        content/validate_kb.py
+        scripts/check-decisions.mjs
+        scripts/check-test-floor.mjs
+        scripts/test-floor.json
+        tests/test-floor.test.mjs
+        package.json
+        docs/autopilot/reviewer.md
+        scripts/autopilot/
+        docs/autopilot/README.md
+        docs/autopilot/stop-rules.md
+        docs/autopilot/settings.yml
+      # Decision 0026: deleting or renaming away a test file is the owner's call. Adding or editing tests is not blocked.
+      protected-delete-paths: |
+        tests/
+        content/tests/

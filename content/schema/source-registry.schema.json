@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "source-registry.schema.json",
+  "title": "Source registry: the machine readable list of feeds, pages and APIs we watch for changes",
+  "description": "Replaces the table in docs/design/change-tracking.md section 2. One entry per source. The lane and tier follow section 3.1 there and docs/design/content-model.md. A collector may only follow links to a host listed here (docs/design/ingestion-safety.md rule 4).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "sources"],
+  "properties": {
+    "schema": { "const": "source-registry/1" },
+    "sources": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "url", "lane", "tier", "method", "normalGapDays", "alarmGapDays", "termsNote", "addedBy", "addedOn"],
+        "properties": {
+          "id": { "description": "Short name. Change events use it as their source field.", "$ref": "common.schema.json#/$defs/slug" },
+          "name": { "$ref": "common.schema.json#/$defs/text" },
+          "url": { "$ref": "common.schema.json#/$defs/url" },
+          "lane": { "description": "signal is the fast lane (leads), confirmation is the slow official lane.", "enum": ["signal", "confirmation"] },
+          "tier": { "description": "1 official docs and release notes, 2 official blog or support, 3 community.", "type": "integer", "minimum": 1, "maximum": 3 },
+          "method": { "enum": ["feed", "page", "api"] },
+          "normalGapDays": { "description": "Longest quiet period that is normal for this source. Assumption until measured.", "type": "integer", "minimum": 1, "maximum": 365 },
+          "alarmGapDays": { "description": "Quiet for longer than this and the brief says the collector may have stopped. Must be larger than normalGapDays.", "type": "integer", "minimum": 1, "maximum": 730 },
+          "termsNote": { "description": "What the source's terms say about automated use, or the words Not yet known. Never empty.", "$ref": "common.schema.json#/$defs/text" },
+          "addedBy": { "$ref": "common.schema.json#/$defs/text" },
+          "addedOn": { "$ref": "common.schema.json#/$defs/date" },
+          "notes": { "description": "Optional free note, for example what is verified and what is not.", "$ref": "common.schema.json#/$defs/text" }
+        }
+      }
+    }
+  }
+}

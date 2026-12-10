@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "change-event.schema.json",
+  "title": "Change Event: one thing a collector found that may change what we know",
+  "description": "From docs/design/change-tracking.md section 4. One shape for roadmap items, What's new entries, Message Center posts and community leads. A lead stays a lead until a tier 1 source confirms it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "type", "id", "source", "sourceUrl", "retrieved", "published", "title", "kind", "services", "summary", "tier", "status", "attribution", "affects"],
+  "properties": {
+    "schema": { "const": "change-event/1" },
+    "type": { "const": "change-event" },
+    "id": { "description": "Stable. From the source's own id, or a hash of source and title.", "$ref": "common.schema.json#/$defs/slug" },
+    "sample": { "const": true },
+    "source": { "description": "Id of the feed, page or API that produced it, for example intune-whats-new.", "$ref": "common.schema.json#/$defs/slug" },
+    "sourceUrl": { "$ref": "common.schema.json#/$defs/url" },
+    "retrieved": { "description": "When we fetched it.", "$ref": "common.schema.json#/$defs/dateTime" },
+    "published": { "description": "The date the source gave.", "$ref": "common.schema.json#/$defs/date" },
+    "title": { "description": "The source's title, as given.", "$ref": "common.schema.json#/$defs/text" },
+    "kind": { "enum": ["new", "changed", "deprecation", "retirement", "action-required", "other"] },
+    "services": { "$ref": "common.schema.json#/$defs/services" },
+    "effectiveDate": { "description": "When it starts or ends, if the source says.", "$ref": "common.schema.json#/$defs/date" },
+    "actionBy": { "description": "Deadline for the reader, if the source says.", "$ref": "common.schema.json#/$defs/date" },
+    "summary": { "description": "Our own words, short.", "$ref": "common.schema.json#/$defs/text" },
+    "tier": {
+      "description": "1 official docs and release notes. 2 official blog or support. 3 community.",
+      "enum": [1, 2, 3]
+    },
+    "status": { "enum": ["lead", "confirmed", "rejected"] },
+    "confirmedBy": {
+      "description": "The tier 1 source that supports it. Required once confirmed.",
+      "$ref": "common.schema.json#/$defs/sourceRef"
+    },
+    "firstSeen": {
+      "description": "When we first saw this as a lead. Set once and never moved, while retrieved changes on every fetch. Lag is confirmedOn minus firstSeen. If missing, use retrieved of the first stored version.",
+      "$ref": "common.schema.json#/$defs/dateTime"
+    },
+    "confirmedOn": {
+      "description": "The date the tier 1 source in confirmedBy confirmed it (its own date, else the day we first saw it there). Required once confirmed.",
+      "$ref": "common.schema.json#/$defs/date"
+    },
+    "pin": {
+      "description": "When the event was found by diffing a pinned repo file: the pin and path. Lets the credit text come from the pin.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pin", "path"],
+      "properties": {
+        "pin": { "$ref": "common.schema.json#/$defs/slug" },
+        "path": { "$ref": "common.schema.json#/$defs/text" }
+      }
+    },
+    "attribution": {
+      "description": "Credit for where the event came from, so the obligation travels with the record even when there is no pin (for example an RSS feed).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["credit", "licenceNote"],
+      "properties": {
+        "credit": { "$ref": "common.schema.json#/$defs/text" },
+        "licenceNote": { "description": "Terms as far as we know them. Write Not yet known if we have not read them.", "$ref": "common.schema.json#/$defs/text" }
+      }
+    },
+    "affects": {
+      "description": "Records of ours that mention the changed thing. Filled in by a later step, empty at first.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "common.schema.json#/$defs/recordRef" }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "status": { "const": "confirmed" } }, "required": ["status"] },
+      "then": { "required": ["confirmedBy", "confirmedOn"] }
+    }
+  ]
+}

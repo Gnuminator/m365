@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "common.schema.json",
+  "title": "Shared pieces used by every knowledge base record",
+  "$defs": {
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "maxLength": 80
+    },
+    "date": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
+    },
+    "dateTime": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "url": {
+      "type": "string",
+      "pattern": "^https://[^ ]+$"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "recordRef": {
+      "description": "A pointer to another record, written type/id, for example fact/graph-list-managed-devices.",
+      "type": "string",
+      "pattern": "^(source-pin|fact|knowledge|change-event)/[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "services": {
+      "description": "Product areas. The one fixed list for the knowledge base. Add a value here, in this file, before using it.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "entra", "exchange", "intune", "autopilot", "defender", "defender-endpoint",
+          "sharepoint", "purview", "azure", "teams", "powershell", "graph", "m365-admin"
+        ]
+      }
+    },
+    "actor": {
+      "description": "Who wrote or changed a record. human: ref is their GitHub login. agent: ref should contain the session id written session_<id> (older records use other wording, still accepted). script: ref is the script name and version. See docs/design/kb-record-format.md, 'Who counts as an author'.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "ref"],
+      "properties": {
+        "kind": { "enum": ["human", "agent", "script"] },
+        "ref": { "$ref": "#/$defs/text" }
+      },
+      "allOf": [
+        {
+          "description": "A person is named by their GitHub login: letters, digits and single hyphens, at most 39 characters, not starting or ending with a hyphen.",
+          "if": { "properties": { "kind": { "const": "human" } }, "required": ["kind"] },
+          "then": { "properties": { "ref": { "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$" } } }
+        }
+      ]
+    },
+    "sourceRef": {
+      "description": "Where a statement comes from. Either a file in a pinned repo (pin and path) or an outside link we only point at (external). Never both.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "changes"],
+      "oneOf": [
+        { "required": ["pin", "path"] },
+        { "required": ["external"] }
+      ],
+      "properties": {
+        "pin": { "description": "Id of a source-pin record. Gives the repo, commit, licence and credit text.", "$ref": "#/$defs/slug" },
+        "path": { "description": "File inside the pinned repo, from the repo root.", "$ref": "#/$defs/text" },
+        "lines": { "description": "Optional line range such as 40-62, to find the passage again.", "type": "string", "pattern": "^[0-9]+(-[0-9]+)?$" },
+        "url": { "description": "Link to the published page this came from, for the reader. Required, so credit always has a link.", "$ref": "#/$defs/url" },
+        "changes": {
+          "description": "CC-BY asks us to say what we changed. as-is: values copied. reworded: our own words. restructured: moved into our shape.",
+          "enum": ["as-is", "reworded", "restructured", "pointer-only"]
+        },
+        "external": {
+          "description": "For an outside source we do not copy, for example a blog or a Reddit post. Only a link and our own summary.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["title", "publisher", "retrieved"],
+          "properties": {
+            "title": { "$ref": "#/$defs/text" },
+            "publisher": { "enum": ["microsoft-learn", "microsoft-blog", "tech-community", "github", "blog", "reddit", "other"] },
+            "retrieved": { "$ref": "#/$defs/date" },
+            "licenceNote": { "description": "Terms as far as we know them. Write Not yet known if we have not read them.", "$ref": "#/$defs/text" }
+          }
+        }
+      }
+    }
+  }
+}

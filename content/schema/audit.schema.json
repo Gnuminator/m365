@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "audit.schema.json",
+  "title": "One audit of a batch of knowledge records (the machine readable ledger entry)",
+  "description": "The counted form of an audit note. The prose note lives in docs/audits/, this file in content/audits/. Follows docs/design/audit-procedure.md sections 3 to 7. If they disagree, the procedure wins. Rules between files (the auditor is not an author of a sampled record, every sampled record exists) are in validate_kb.py.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "type", "id", "batch", "auditor", "date", "commit", "sampleRule", "batchSize", "records"],
+  "properties": {
+    "schema": { "const": "audit/1" },
+    "type": { "const": "audit" },
+    "id": { "$ref": "common.schema.json#/$defs/slug" },
+    "batch": { "description": "The PRs or record ids the batch covers, in plain words.", "$ref": "common.schema.json#/$defs/text" },
+    "auditor": { "description": "The session that audited. Never a session that wrote any sampled record.", "$ref": "common.schema.json#/$defs/actor" },
+    "date": { "$ref": "common.schema.json#/$defs/date" },
+    "commit": { "description": "Full commit id of main that was audited.", "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "sampleRule": { "description": "How the sample was drawn, written so a later reader can repeat it (procedure section 4).", "$ref": "common.schema.json#/$defs/text" },
+    "batchSize": { "description": "How many records the batch held.", "type": "integer", "minimum": 1 },
+    "records": {
+      "description": "One entry per audited record.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["record", "judgment", "reasoning"],
+        "properties": {
+          "record": { "description": "The audited record, written knowledge/id.", "$ref": "common.schema.json#/$defs/recordRef" },
+          "judgment": {
+            "description": "The most serious judgment that applies (procedure section 5).",
+            "enum": ["wrong", "misleading", "unsupported", "overstated label", "minor", "cannot-verify", "ok"]
+          },
+          "recommendedLabel": {
+            "description": "A trust label the auditor recommends, only as far as the evidence it read. The audit does not change the record.",
+            "enum": ["unverified", "checked-against-docs", "tested-in-tenant", "community"]
+          },
+          "reasoning": { "description": "One or two sentences with a source line reference.", "$ref": "common.schema.json#/$defs/text" },
+          "recordSha256": {
+            "description": "SHA-256 of the record as the auditor read it, without its trust, tests, updated and status fields (record_hash in validate_kb.py). Needed for a record to carry a verified label, so an edit after the audit is caught.",
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "notAudited": {
+      "description": "Records of the batch outside the sample.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "common.schema.json#/$defs/recordRef" }
+    },
+    "note": { "description": "Anything the header fields cannot say, for example which Assumption a field rests on.", "$ref": "common.schema.json#/$defs/text" }
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "source-pin.schema.json",
+  "title": "Source pin: one public repo at one commit, with licence and credit",
+  "description": "Layer 0. Every fact and knowledge record that was derived from a repo file points at a pin. The pin holds the credit text once, so it cannot drift between records.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "type", "id", "repo", "branch", "commit", "retrieved", "licence", "licenceCheck", "attribution", "pathScope", "status", "lastSeenLive"],
+  "properties": {
+    "schema": { "const": "source-pin/1" },
+    "type": { "const": "source-pin" },
+    "id": { "$ref": "common.schema.json#/$defs/slug" },
+    "sample": { "description": "True only for example records under content/kb/samples. Never true for real records.", "const": true },
+    "repo": { "description": "owner/name on GitHub.", "type": "string", "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$" },
+    "branch": { "$ref": "common.schema.json#/$defs/text" },
+    "commit": { "description": "Full 40 character commit id that we read. A pin without one is not a pin.", "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "retrieved": { "description": "Day we read the repo at that commit.", "$ref": "common.schema.json#/$defs/date" },
+    "status": {
+      "description": "live: open to contributions as far as we know. closed-to-contributions: still readable, but Microsoft stopped taking changes or announced it. retired: gone, private or archived, so only our pinned copy remains. Put the evidence in notes.",
+      "enum": ["live", "closed-to-contributions", "retired"]
+    },
+    "lastSeenLive": {
+      "description": "Last day we saw the repo publicly readable (cloned or listed). Not before retrieved, because reading it is the first sighting.",
+      "$ref": "common.schema.json#/$defs/date"
+    },
+    "pathScope": {
+      "description": "Folders of the repo this pin covers. Records may cite only paths under these.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "common.schema.json#/$defs/text" }
+    },
+    "licence": {
+      "description": "Licence of the documentation text in the repo (code may differ).",
+      "enum": ["CC-BY-4.0", "MIT", "CC-BY-4.0 (docs) and MIT (code)", "other", "not-yet-known"]
+    },
+    "licenceUrl": { "$ref": "common.schema.json#/$defs/url" },
+    "licenceCheck": {
+      "description": "read: someone read the licence file at this commit. assumption: we believe it from a README or from the usual pattern, but did not read the file.",
+      "enum": ["read", "assumption"]
+    },
+    "attribution": {
+      "description": "What a reader of anything derived from this pin must be shown.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["credit", "sourceUrl", "changeNotice"],
+      "properties": {
+        "credit": { "description": "Who to credit, in the words we will show.", "$ref": "common.schema.json#/$defs/text" },
+        "sourceUrl": { "description": "Link to the repo.", "$ref": "common.schema.json#/$defs/url" },
+        "changeNotice": { "description": "The sentence that says we changed the material.", "$ref": "common.schema.json#/$defs/text" }
+      }
+    },
+    "storage": {
+      "description": "Where the raw mirror lives, by label only. The raw files are not stored in this repo.",
+      "type": "string"
+    },
+    "notes": { "type": "string" },
+    "created": { "$ref": "common.schema.json#/$defs/date" }
+  }
+}

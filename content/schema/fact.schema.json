@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "fact.schema.json",
+  "title": "Fact: layer 1, extracted by script, no opinion",
+  "description": "A small structured statement read out of a pinned source file. It says what the source says, nothing more. Judgment goes in a knowledge record.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "type", "id", "entity", "subject", "services", "statement", "data", "source", "extracted", "status", "created", "updated"],
+  "properties": {
+    "schema": { "const": "fact/1" },
+    "type": { "const": "fact" },
+    "id": { "$ref": "common.schema.json#/$defs/slug" },
+    "sample": { "const": true },
+    "entity": {
+      "description": "What kind of thing the fact is about. Decides which keys data must have.",
+      "enum": ["graph-operation", "cmdlet", "enum", "error-code", "role", "kql-table", "setting", "other"]
+    },
+    "subject": { "description": "The name a person would search for, exactly as the source writes it.", "$ref": "common.schema.json#/$defs/text" },
+    "services": { "$ref": "common.schema.json#/$defs/services" },
+    "statement": { "description": "One plain sentence saying what the source states. No advice, no opinion.", "$ref": "common.schema.json#/$defs/text" },
+    "data": { "description": "The structured values. Keys depend on entity, see docs/design/kb-record-format.md.", "type": "object" },
+    "source": { "$ref": "common.schema.json#/$defs/sourceRef" },
+    "sourceHash": { "description": "sha256 of the source text we read, so a later run can tell it changed.", "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "extracted": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["method", "by", "on"],
+      "properties": {
+        "method": { "enum": ["script", "agent-reading"] },
+        "by": { "description": "Script name and version, or the agent session.", "$ref": "common.schema.json#/$defs/text" },
+        "on": { "$ref": "common.schema.json#/$defs/date" }
+      }
+    },
+    "status": { "description": "extracted: just pulled. reviewed: a different session or person checked it against the source. superseded: a newer fact replaces it.", "enum": ["extracted", "reviewed", "superseded"] },
+    "reviewedBy": { "$ref": "common.schema.json#/$defs/actor" },
+    "reviewedOn": { "$ref": "common.schema.json#/$defs/date" },
+    "supersededBy": { "$ref": "common.schema.json#/$defs/recordRef" },
+    "created": { "$ref": "common.schema.json#/$defs/date" },
+    "updated": { "$ref": "common.schema.json#/$defs/date" },
+    "flags": {
+      "description": "Plausibility flags set by the extractor. A flag says a human should look at the source before relying on the fact. It never removes or changes the extracted data.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["code", "note"],
+        "properties": {
+          "code": { "$ref": "common.schema.json#/$defs/slug" },
+          "permissions": {
+            "description": "Permission names the flag is about, when it is about permissions.",
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "note": { "$ref": "common.schema.json#/$defs/text" }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "entity": { "const": "graph-operation" } }, "required": ["entity"] },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["method", "path", "permissions"],
+            "properties": {
+              "method": { "enum": ["GET", "POST", "PATCH", "PUT", "DELETE"] },
+              "path": { "type": "string", "pattern": "^/" },
+              "permissions": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": ["kind", "name"],
+                  "properties": {
+                    "kind": { "enum": ["delegated", "application"] },
+                    "name": { "$ref": "common.schema.json#/$defs/text" },
+                    "leastPrivileged": { "type": "boolean" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "entity": { "const": "cmdlet" } }, "required": ["entity"] },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["module", "parameters"],
+            "properties": {
+              "module": { "$ref": "common.schema.json#/$defs/text" },
+              "parameters": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["name"],
+                  "properties": {
+                    "name": { "$ref": "common.schema.json#/$defs/text" },
+                    "type": { "type": "string" },
+                    "required": { "type": "boolean" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "entity": { "const": "enum" } }, "required": ["entity"] },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["of", "values"],
+            "properties": {
+              "of": { "description": "Which property this enum belongs to, for example managedDevice.complianceState.", "$ref": "common.schema.json#/$defs/text" },
+              "values": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": { "type": "string", "minLength": 1 }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "entity": { "const": "error-code" } }, "required": ["entity"] },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "object",
+            "required": ["code", "meaning"],
+            "properties": {
+              "code": { "$ref": "common.schema.json#/$defs/text" },
+              "meaning": { "$ref": "common.schema.json#/$defs/text" }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "status": { "const": "reviewed" } }, "required": ["status"] },
+      "then": { "required": ["reviewedBy", "reviewedOn"] }
+    },
+    {
+      "if": { "properties": { "status": { "const": "superseded" } }, "required": ["status"] },
+      "then": { "required": ["supersededBy"] }
+    }
+  ]
+}

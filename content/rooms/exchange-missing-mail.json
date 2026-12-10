@@ -1,0 +1,196 @@
+{
+  "id": "exchange-missing-mail",
+  "title": "The Mail That Never Arrived",
+  "difficulty": "Intermediate",
+  "service": "exchange",
+  "tagline": "A big client says your emails vanish. Trace them through Exchange Online.",
+  "estMinutes": 25,
+  "skills": [
+    "message trace",
+    "SPF DKIM DMARC",
+    "NDR codes",
+    "shared mailboxes"
+  ],
+  "intro": "Fabrikam, your biggest client, claims your invoices land nowhere. Sales insists they sent them. The sales team also wants a shared mailbox they can send from, and the quarter ends tonight.\n\nWork the postroom: trace messages, read the bounce, fix the DNS records that prove your mail is genuine, and grant the right permissions.",
+  "outro": "Invoices arrive in the inbox, not the junk folder. Sales can send from the shared address, and the client's finance team sends you a thank you note. You frame it.",
+  "takeaways": [
+    "Start every mail ticket with message trace.",
+    "5.1.1 means recipient not found, often a stale autocomplete entry.",
+    "SPF, DKIM and DMARC together prove your mail is genuine.",
+    "Shared mailboxes use Full Access and Send As, and need no licence under 50 GB."
+  ],
+  "puzzles": [
+    {
+      "id": "message-trace",
+      "type": "choice",
+      "title": "Trace the message",
+      "reward": "Brass key",
+      "story": "A ledger records every message that passed through. You need the right tool to read it.",
+      "prompt": "You need to see whether Exchange Online accepted, delivered, quarantined or dropped a specific invoice email. Where do you look first?",
+      "options": [
+        "Message trace in the Exchange admin center",
+        "The sender's Outlook Sent Items folder",
+        "The SharePoint site usage report",
+        "Entra audit logs"
+      ],
+      "answer": 0,
+      "optionFeedback": [
+        "",
+        "That only proves it left Outlook, not what happened next.",
+        "That report is about sites, not mail.",
+        "Those cover directory changes, not mail delivery."
+      ],
+      "hints": [
+        "You need a log of what the mail service did with the message.",
+        "The Exchange admin center has a Mail flow section.",
+        "Message trace, under Mail flow in the Exchange admin center."
+      ],
+      "explanation": "Message trace is the standard first step for any 'missing email' ticket. It shows status, timestamps and event details. The trace shows the message to finance@fabrikam.example as Failed, with a bounce. Not junked, not quarantined: rejected by the remote side.",
+      "scene": "The Postroom",
+      "learning": {
+        "skill": "Message trace",
+        "realWorld": "Message trace is the standard first step for any 'missing email' ticket. It shows status, timestamps and event details.",
+        "docs": "https://learn.microsoft.com/exchange/monitoring/trace-an-email-message/message-trace-modern-eac"
+      }
+    },
+    {
+      "id": "read-ndr",
+      "type": "choice",
+      "title": "Decode the bounce",
+      "reward": "Silver key",
+      "story": "A returned message: 'Remote Server returned 550 5.1.1 RESOLVER.ADR.RecipNotFound'.",
+      "prompt": "The bounce says: 550 5.1.1 RESOLVER.ADR.RecipNotFound. What does it tell you?",
+      "options": [
+        "The recipient address does not exist, check for a typo or stale autocomplete entry",
+        "The recipient's mailbox is full",
+        "The message was marked as spam",
+        "Your tenant has run out of licences"
+      ],
+      "answer": 0,
+      "optionFeedback": [
+        "",
+        "A full mailbox is typically 5.2.2.",
+        "Spam rejections use different, policy-related codes.",
+        "Licensing does not cause recipient lookup failures."
+      ],
+      "hints": [
+        "Read the three parts of the status code: class, subject, detail.",
+        "5.1.x problems relate to the address.",
+        "5.1.1 means the recipient was not found. Stale autocomplete is a classic cause."
+      ],
+      "explanation": "NDR enhanced status codes pinpoint the cause. 5.1.1 is a bad recipient, which is often a stale autocomplete cache. Sales had an old autocomplete entry, finance@fabrikam.example instead of the new finance@fabrikam.com. You clear it and resend. One mystery down, but their junk folder is still filling up with your mail.",
+      "scene": "The Postroom",
+      "learning": {
+        "skill": "Reading NDRs",
+        "realWorld": "NDR enhanced status codes pinpoint the cause. 5.1.1 is a bad recipient, which is often a stale autocomplete cache.",
+        "docs": "https://learn.microsoft.com/exchange/mail-flow-best-practices/non-delivery-reports-in-exchange-online/non-delivery-reports-in-exchange-online"
+      }
+    },
+    {
+      "id": "dns-records",
+      "type": "dragdrop",
+      "title": "Prove your mail is genuine",
+      "reward": "Glass key",
+      "story": "Each stamp proves a different thing about your mail. They must go in the right DNS slot.",
+      "prompt": "Match each email authentication purpose to the DNS record you publish for your domain. One record is a decoy.",
+      "items": [
+        {
+          "id": "r2",
+          "label": "CNAME records at selector1._domainkey and selector2._domainkey"
+        },
+        {
+          "id": "r3",
+          "label": "TXT record at _dmarc starting v=DMARC1"
+        },
+        {
+          "id": "r1",
+          "label": "TXT record on the domain starting v=spf1"
+        },
+        {
+          "id": "r5",
+          "label": "A record for autodiscover pointing at your office router"
+        },
+        {
+          "id": "r4",
+          "label": "MX record pointing to the Exchange Online protection host"
+        }
+      ],
+      "targets": [
+        {
+          "id": "l1",
+          "label": "SPF: which servers may send for the domain"
+        },
+        {
+          "id": "l2",
+          "label": "DKIM: signing key for outgoing mail (Microsoft 365 uses selector1 and selector2)"
+        },
+        {
+          "id": "l3",
+          "label": "DMARC: policy for failures and where to send reports"
+        },
+        {
+          "id": "l4",
+          "label": "MX: where inbound mail should be delivered"
+        }
+      ],
+      "answer": {
+        "l1": "r1",
+        "l2": "r2",
+        "l3": "r3",
+        "l4": "r4"
+      },
+      "hints": [
+        "One record is purely for routing inbound mail, three are about proving identity.",
+        "DKIM in Microsoft 365 uses two CNAME records. DMARC lives at a special _dmarc name.",
+        "SPF is a TXT starting v=spf1, DKIM is two CNAMEs, DMARC is a TXT at _dmarc, MX routes inbound mail. The A record is the decoy."
+      ],
+      "explanation": "Without correct SPF, DKIM and DMARC, receiving servers treat your mail as suspicious and attackers can spoof your domain. You publish all four records. Fabrikam's filters now see signed, aligned mail from an authorised sender, and your invoices stop landing in junk.",
+      "scene": "The DNS Room",
+      "learning": {
+        "skill": "SPF, DKIM and DMARC",
+        "realWorld": "Without correct SPF, DKIM and DMARC, receiving servers treat your mail as suspicious and attackers can spoof your domain.",
+        "docs": "https://learn.microsoft.com/defender-office-365/email-authentication-about"
+      }
+    },
+    {
+      "id": "shared-mailbox",
+      "type": "misconfig",
+      "title": "Let sales send as sales@",
+      "reward": "Golden key",
+      "story": "A cabinet with one drawer labelled sales@. Permission tags hang on hooks.",
+      "prompt": "Sales must read and send as sales@ without extra cost or a shared password. Click every line that is wrong.",
+      "filename": "sales-shared-mailbox-setup.txt",
+      "lines": [
+        "Mailbox:          sales@northwind.example (shared, 12 GB)",
+        "Licence:          Microsoft 365 Business Premium assigned",
+        "Full Access:      sales-team@northwind.example",
+        "Send As:          (nobody)",
+        "Direct sign-in:   allowed, shared password kept in the team wiki",
+        "Auto-mapping:     enabled"
+      ],
+      "issues": [
+        2,
+        4,
+        5
+      ],
+      "hints": [
+        "A shared mailbox is accessed by delegates. Nobody should sign in to it directly.",
+        "Reading and sending are separate permissions.",
+        "No licence under 50 GB, grant Full Access and Send As to the group, block direct sign-in."
+      ],
+      "explanation": "Shared mailboxes under 50 GB need no licence. Send As is a separate permission from Full Access, and nobody should sign in directly to a shared mailbox. Sales can now read and send as sales@ from their own accounts, and every action is audited under their name. The cabinet drawer glides open and the exit stamp thuds down.",
+      "scene": "The DNS Room",
+      "learning": {
+        "skill": "Shared mailbox permissions",
+        "realWorld": "Shared mailboxes under 50 GB need no licence. Full Access lets a user read, Send As lets them send as the shared address. Grant them to groups, not individuals.",
+        "docs": "https://learn.microsoft.com/microsoft-365/admin/email/about-shared-mailboxes"
+      }
+    }
+  ],
+  "learnLinks": [
+    {
+      "title": "Exchange Online documentation",
+      "url": "https://learn.microsoft.com/exchange/exchange-online"
+    }
+  ]
+}

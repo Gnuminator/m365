@@ -1,0 +1,99 @@
+{
+  "id": "locked-mailbox",
+  "title": "The Locked Mailbox",
+  "difficulty": "Beginner",
+  "skills": ["Entra ID roles", "Exchange Online PowerShell", "Admin portals", "Conditional Access"],
+  "intro": "It is 8:55 on Monday. Alex, the new starter, cannot sign in, the CEO's security policy is not working, and the door to the server room has just clicked shut behind you. A terminal on the wall says: solve four admin problems and the door will open.",
+  "outro": "The lock clicks open. Alex is signed in, the policy is enforced, and you still have time for coffee.",
+  "takeaways": [
+    "Use the least privileged role that does the job.",
+    "Get-Mailbox is the starting point for inspecting Exchange Online mailboxes.",
+    "Each admin task has a home: Entra, Exchange, Purview or Teams admin center.",
+    "A Conditional Access policy only protects you when it is enabled and targets the right users and apps."
+  ],
+  "puzzles": [
+    {
+      "id": "role",
+      "type": "choice",
+      "title": "The forgotten password",
+      "reward": "Brass key",
+      "story": "Alex forgot their password. The helpdesk needs to reset passwords for regular users, nothing more.",
+      "prompt": "Which Entra role should the helpdesk team get, following least privilege?",
+      "options": ["Global Administrator", "Helpdesk Administrator", "Reports Reader", "Billing Administrator"],
+      "answer": 1,
+      "hints": [
+        "Two of these roles cannot change anything about users.",
+        "One role is far too powerful for a helpdesk."
+      ],
+      "explanation": "Helpdesk Administrator can reset passwords for non-administrators. Global Administrator would work but is far more access than needed."
+    },
+    {
+      "id": "mailbox",
+      "type": "command",
+      "title": "Where is Alex's mailbox?",
+      "reward": "Silver key",
+      "story": "You are connected to Exchange Online PowerShell. Before touching anything you want to look at the mailbox.",
+      "prompt": "Show the mailbox for alex@contoso.com.",
+      "shell": "Exchange Online PowerShell",
+      "promptPrefix": "PS>",
+      "accepts": ["^Get-Mailbox\\s+(-Identity\\s+)?[\"']?alex@contoso\\.com[\"']?$"],
+      "hints": [
+        "Cmdlets are Verb-Noun. You want to get something.",
+        "The noun is Mailbox, and the mailbox is identified by the address."
+      ],
+      "explanation": "Get-Mailbox -Identity alex@contoso.com returns the mailbox and its properties. -Identity is the default first parameter, so you can leave it out."
+    },
+    {
+      "id": "portals",
+      "type": "dragdrop",
+      "title": "Wrong door",
+      "reward": "Glass key",
+      "story": "Four sticky notes fell off the monitor. Put each task back next to the admin center where it lives.",
+      "prompt": "Match every task to the right portal.",
+      "items": [
+        { "id": "ca", "label": "Create a Conditional Access policy" },
+        { "id": "trace", "label": "Run a message trace" },
+        { "id": "ret", "label": "Create a retention label" },
+        { "id": "meet", "label": "Edit a Teams meeting policy" }
+      ],
+      "targets": [
+        { "id": "entra", "label": "Microsoft Entra admin center" },
+        { "id": "exo", "label": "Exchange admin center" },
+        { "id": "purview", "label": "Microsoft Purview portal" },
+        { "id": "teams", "label": "Teams admin center" }
+      ],
+      "answer": { "entra": "ca", "exo": "trace", "purview": "ret", "teams": "meet" },
+      "hints": [
+        "Mail delivery problems usually start in Exchange.",
+        "Retention and compliance belong with Purview."
+      ],
+      "explanation": "Identity and access policies live in Entra, mail flow in Exchange, data governance in Purview, and meeting and calling settings in Teams."
+    },
+    {
+      "id": "capolicy",
+      "type": "misconfig",
+      "title": "The policy that protects nobody",
+      "reward": "Golden key",
+      "story": "The CEO wants admins to need MFA. Someone built the policy, yet admins sign in with just a password.",
+      "prompt": "Click every line of this policy that is wrong. There is more than one.",
+      "filename": "conditional-access-policy.json",
+      "lines": [
+        "{",
+        "  \"displayName\": \"Require MFA for admins\",",
+        "  \"state\": \"disabled\",",
+        "  \"conditions\": {",
+        "    \"users\": { \"includeRoles\": [\"Global Administrator\"], \"excludeUsers\": [\"All\"] },",
+        "    \"applications\": { \"includeApplications\": [\"None\"] }",
+        "  },",
+        "  \"grantControls\": { \"operator\": \"OR\", \"builtInControls\": [\"mfa\"] }",
+        "}"
+      ],
+      "issues": [3, 5, 6],
+      "hints": [
+        "A policy can be switched off.",
+        "Look at who is excluded, and at which apps are targeted."
+      ],
+      "explanation": "The policy is disabled, it excludes all users, and it targets no applications. Any one of these makes it do nothing."
+    }
+  ]
+}

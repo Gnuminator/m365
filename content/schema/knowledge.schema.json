@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "knowledge.schema.json",
+  "title": "Knowledge: layer 2, curated, with a trust label",
+  "description": "Something that needs judgment: a gotcha, a portal path, why a setting matters, how things connect. Written in our own words, backed by facts and sources, and always showing how far it can be trusted.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "type", "id", "kind", "title", "services", "claim", "caveat", "sources", "trust", "status", "reviewEveryDays", "authors", "created", "updated"],
+  "properties": {
+    "schema": { "const": "knowledge/1" },
+    "type": { "const": "knowledge" },
+    "id": { "$ref": "common.schema.json#/$defs/slug" },
+    "sample": { "const": true },
+    "kind": { "enum": ["gotcha", "portal-path", "behaviour", "precedence", "limit", "availability", "connection"] },
+    "title": { "$ref": "common.schema.json#/$defs/text" },
+    "services": { "$ref": "common.schema.json#/$defs/services" },
+    "claim": { "description": "The thing we are saying, in our own words, as plainly as possible.", "$ref": "common.schema.json#/$defs/text" },
+    "caveat": { "description": "When it is wrong or does not apply. Required, even if the answer is: no known exceptions.", "$ref": "common.schema.json#/$defs/text" },
+    "basedOn": {
+      "description": "Layer 1 facts this rests on, written fact/id.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^fact/[a-z0-9]+(-[a-z0-9]+)*$" }
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "common.schema.json#/$defs/sourceRef" }
+    },
+    "trust": {
+      "description": "How far a reader can rely on this. Same levels as docs/design/content-model.md section 5, plus unverified for work in progress.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label"],
+      "properties": {
+        "label": { "enum": ["unverified", "checked-against-docs", "tested-in-tenant", "community"] },
+        "checkedOn": { "$ref": "common.schema.json#/$defs/date" },
+        "checkedBy": { "$ref": "common.schema.json#/$defs/actor" },
+        "method": { "$ref": "common.schema.json#/$defs/text" },
+        "tenantRef": { "description": "Which tenant, by nickname. Never its real name or id.", "$ref": "common.schema.json#/$defs/text" },
+        "uiNote": { "description": "What version or date of the portal or tool this was checked against.", "$ref": "common.schema.json#/$defs/text" },
+        "nextReview": { "$ref": "common.schema.json#/$defs/date" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "label": { "enum": ["checked-against-docs", "tested-in-tenant"] } }, "required": ["label"] },
+          "then": { "required": ["checkedOn", "checkedBy", "method", "nextReview"] }
+        },
+        {
+          "if": { "properties": { "label": { "const": "tested-in-tenant" } }, "required": ["label"] },
+          "then": { "required": ["tenantRef", "uiNote"] }
+        }
+      ]
+    },
+    "tests": {
+      "description": "Tenant test runs behind a tested-in-tenant label.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["date", "tenantRef", "result", "note"],
+        "properties": {
+          "date": { "$ref": "common.schema.json#/$defs/date" },
+          "tenantRef": { "$ref": "common.schema.json#/$defs/text" },
+          "result": { "enum": ["pass", "fail", "partial"] },
+          "note": { "$ref": "common.schema.json#/$defs/text" }
+        }
+      }
+    },
+    "status": { "enum": ["draft", "in-review", "published", "stale", "retired"] },
+    "reviewEveryDays": { "type": "integer", "minimum": 7, "maximum": 730 },
+    "related": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "$ref": "common.schema.json#/$defs/recordRef" }
+    },
+    "retiredBecause": { "type": "string" },
+    "authors": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "common.schema.json#/$defs/actor" }
+    },
+    "created": { "$ref": "common.schema.json#/$defs/date" },
+    "updated": { "$ref": "common.schema.json#/$defs/date" }
+  },
+  "allOf": [
+    {
+      "description": "Nothing is published or in review with the label unverified.",
+      "if": { "properties": { "status": { "enum": ["published", "in-review"] } }, "required": ["status"] },
+      "then": { "properties": { "trust": { "properties": { "label": { "enum": ["checked-against-docs", "tested-in-tenant", "community"] } } } } }
+    },
+    {
+      "if": { "properties": { "status": { "const": "retired" } }, "required": ["status"] },
+      "then": { "required": ["retiredBecause"] }
+    }
+  ]
+}

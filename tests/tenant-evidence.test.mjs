@@ -1,0 +1,150 @@
+// Tenant evidence rule (docs/design/tenant-evidence.md): tracked files must not carry tenant ids,
+// tenant domains or email addresses. This test scans the files git would commit and fails with
+// rule, file and line only, never the matched text. It lives here, not in scripts/preflight.sh,
+// because preflight is a guardrail path; `npm test` runs it inside preflight anyway.
+// Allow list: docs/design/tenant-evidence-allow.txt, one `path rule` pair per line.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { readFileSync, existsSync, mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const GUID = "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}";
+
+export const RULES = [
+  // A tenant domain such as name.onmicrosoft.com. Placeholder names are fine.
+  {
+    name: "tenant-domain",
+    re: /\b[A-Za-z0-9-]+\.onmicrosoft\.com\b/g,
+    ok: (m) => /^(contoso|fabrikam|example|yourtenant|your-tenant|tenant|mytenant)\./i.test(m),
+  },
+  // A GUID on the same line as the words tenant, tenantId or subscription.
+  {
+    name: "tenant-guid",
+    re: new RegExp(`(?:tenant|subscription)[^\\n]{0,80}?\\b${GUID}\\b|\\b${GUID}\\b[^\\n]{0,80}?(?:tenant|subscription)`, "gi"),
+    ok: (m) => /\b(0{8}-0{4}-0{4}-0{4}-0{12}|12345678-1234-1234-1234-123456789012|aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee)\b/i.test(m),
+  },
+  // An email address. Reserved example domains and GitHub no reply addresses are fine.
+  {
+    name: "email-address",
+    re: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b/g,
+    ok: (m) => /(@(example\.(com|org|net)|contoso\.com|fabrikam\.com|northwind\.com)|\.(example|invalid|test|localhost))$|@(users\.noreply\.github\.com|noreply\.github\.com|anthropic\.com)$/i.test(m),
+  },
+];
+
+const MAX_BYTES = 2 * 1024 * 1024;
+
+function listFiles(root) {
+  try {
+    const out = execFileSync("git", ["-C", root, "ls-files", "--cached", "--others", "--exclude-standard", "-z"], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+      maxBuffer: 64 * 1024 * 1024,
+    });
+    return out.split("\0").filter(Boolean);
+  } catch {
+    return [];
+  }
+}
+
+function readAllow(root) {
+  const file = join(root, "docs/design/tenant-evidence-allow.txt");
+  if (!existsSync(file)) return new Set();
+  const pairs = new Set();
+  for (const raw of readFileSync(file, "utf8").split("\n")) {
+    const line = raw.trim();
+    if (!line || line.startsWith("#")) continue;
+    pairs.add(line.replace(/\s+/g, " "));
+  }
+  return pairs;
+}
+
+export function scan(root, files = listFiles(root)) {
+  const allow = readAllow(root);
+  const found = [];
+  for (const file of files) {
+    // This test file and the allow list hold fixtures and examples by design.
+    if (file === "docs/design/tenant-evidence-allow.txt" || file === "tests/tenant-evidence.test.mjs") continue;
+    let text;
+    try {
+      const buf = readFileSync(join(root, file));
+      if (buf.length > MAX_BYTES || buf.includes(0)) continue;
+      text = buf.toString("utf8");
+    } catch {
+      continue;
+    }
+    text.split("\n").forEach((line, i) => {
+      for (const rule of RULES) {
+        if (allow.has(`${file} ${rule.name}`)) continue;
+        for (const m of line.matchAll(rule.re)) {
+          if (rule.ok(m[0])) continue;
+          found.push({ file, line: i + 1, rule: rule.name });
+        }
+      }
+    });
+  }
+  return found;
+}
+
+// Fixtures are built from fragments, so this file holds no tenant shaped text itself.
+const fixtures = {
+  "tenant-domain": "acme" + "corp.onmicro" + "soft.com",
+  "tenant-guid": "tenantId: 3f2b9c1e" + "-7a4d-4e8b-9c3a-1b2d3e4f5a6b",
+  "email-address": "jane.doe" + "@" + "acmecorp.org",
+};
+
+function makeRepo(files) {
+  const root = mkdtempSync(join(tmpdir(), "tenant-evidence-"));
+  for (const [path, text] of Object.entries(files)) {
+    const full = join(root, path);
+    mkdirSync(join(full, ".."), { recursive: true });
+    writeFileSync(full, text);
+  }
+  return root;
+}
+
+for (const [rule, text] of Object.entries(fixtures)) {
+  test(`finds a planted ${rule}`, () => {
+    const root = makeRepo({ "notes/a.md": `line one\nevidence: ${text}\nline three\n` });
+    const found = scan(root, ["notes/a.md"]);
+    assert.ok(found.some((f) => f.rule === rule && f.file === "notes/a.md" && f.line === 2), JSON.stringify(found));
+  });
+}
+
+test("placeholder values pass", () => {
+  const root = makeRepo({
+    "a.md": [
+      "Sign in as admin@" + "contoso.com or user@" + "example.com.",
+      "Test commits use t@" + "example.invalid or bot@" + "host.test.",
+      "Domain contoso.onmicro" + "soft.com is a placeholder.",
+      "tenantId: 00000000-0000-0000-0000-000000000000",
+      "A GUID alone, 3f2b9c1e-7a4d-4e8b-9c3a-1b2d3e4f5a6b, is a Graph object id.",
+    ].join("\n"),
+  });
+  assert.deepEqual(scan(root, ["a.md"]), []);
+});
+
+test("findings never contain the matched text", () => {
+  const root = makeRepo({ "x.txt": fixtures["email-address"] + "\n" });
+  const found = scan(root, ["x.txt"]);
+  assert.equal(found.length, 1);
+  assert.deepEqual(Object.keys(found[0]).sort(), ["file", "line", "rule"]);
+});
+
+test("allow list silences one reviewed file and rule, not others", () => {
+  const root = makeRepo({
+    "docs/example.md": fixtures["email-address"] + "\n",
+    "docs/other.md": fixtures["email-address"] + "\n",
+    "docs/design/tenant-evidence-allow.txt": "# reviewed\ndocs/example.md email-address\n",
+  });
+  const found = scan(root, ["docs/example.md", "docs/other.md"]);
+  assert.deepEqual(found, [{ file: "docs/other.md", line: 1, rule: "email-address" }]);
+});
+
+test("the repo has no tenant evidence", () => {
+  const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
+  const found = scan(root);
+  assert.deepEqual(found, [], "tenant evidence found (rule, file, line): " + JSON.stringify(found));
+});

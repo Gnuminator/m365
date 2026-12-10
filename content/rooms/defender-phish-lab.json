@@ -1,0 +1,225 @@
+{
+  "id": "defender-phish-lab",
+  "title": "The Phish Lab",
+  "difficulty": "Advanced",
+  "service": "defender",
+  "tagline": "A convincing phish landed in 40 inboxes. Contain it, hunt it and harden the defences.",
+  "estMinutes": 30,
+  "skills": [
+    "incident response",
+    "advanced hunting",
+    "Defender for Office 365",
+    "device isolation"
+  ],
+  "intro": "At Adventure Works, an invoice-themed phishing email passed the first filter and reached forty inboxes. Two users clicked. One laptop is already beaconing to a strange server.\n\nYou are on call in the security operations lab. The incident queue is blinking. Work it properly: triage, hunt, contain, and then close the gaps.",
+  "outro": "The email is purged, the laptop is isolated and clean, and the policies that let it through have been tightened. The incident closes with a clear timeline and a lesson the whole company shares.",
+  "takeaways": [
+    "Scope, contain, eradicate, recover, close.",
+    "EmailEvents is the advanced hunting table for email.",
+    "Isolation cuts off the network but keeps the Defender connection.",
+    "Layer Safe Links, Safe Attachments, ZAP and user training."
+  ],
+  "puzzles": [
+    {
+      "id": "triage-order",
+      "type": "dragdrop",
+      "title": "Work the incident",
+      "reward": "Brass key",
+      "story": "One incident, 40 alerts correlated into it. High severity.",
+      "prompt": "Put the incident response steps in the sensible order.",
+      "items": [
+        {
+          "id": "s5",
+          "label": "Close the incident with a classification and lessons learned"
+        },
+        {
+          "id": "s1",
+          "label": "Review the incident, scope the affected users, devices and emails"
+        },
+        {
+          "id": "s4",
+          "label": "Recover: reset credentials, restore normal access"
+        },
+        {
+          "id": "s2",
+          "label": "Contain the threat: isolate affected devices, disable or secure compromised accounts"
+        },
+        {
+          "id": "s3",
+          "label": "Eradicate: purge the malicious emails and remove malware"
+        }
+      ],
+      "targets": [
+        {
+          "id": "step1",
+          "label": "Step 1"
+        },
+        {
+          "id": "step2",
+          "label": "Step 2"
+        },
+        {
+          "id": "step3",
+          "label": "Step 3"
+        },
+        {
+          "id": "step4",
+          "label": "Step 4"
+        },
+        {
+          "id": "step5",
+          "label": "Step 5"
+        }
+      ],
+      "answer": {
+        "step1": "s1",
+        "step2": "s2",
+        "step3": "s3",
+        "step4": "s4",
+        "step5": "s5"
+      },
+      "hints": [
+        "You cannot contain what you have not scoped.",
+        "Stop the spread before you clean up.",
+        "Scope, contain, eradicate, recover, close."
+      ],
+      "explanation": "A structured flow keeps responders calm and complete. Defender XDR groups related alerts into one incident to support it. The queue accepts your plan. The hunting console and device map come alive.",
+      "scene": "The Security Operations Lab",
+      "learning": {
+        "skill": "Incident response flow",
+        "realWorld": "A structured flow keeps responders calm and complete. Defender XDR groups related alerts into one incident to support it.",
+        "docs": "https://learn.microsoft.com/defender-xdr/incident-queue"
+      }
+    },
+    {
+      "id": "hunt-emails",
+      "type": "command",
+      "title": "Hunt every copy",
+      "reward": "Silver key",
+      "story": "An empty query box. You want to find every copy of the phishing email.",
+      "prompt": "Write the first line of a KQL query that reads from the table holding one row per processed email.",
+      "shell": "Defender advanced hunting (KQL)",
+      "promptPrefix": "KQL>",
+      "accepts": [
+        "^EmailEvents(\\s*\\|.*)?$"
+      ],
+      "hints": [
+        "Advanced hunting tables have names starting with the area they cover.",
+        "There are separate tables for email events, attachments and URLs.",
+        "The table is EmailEvents."
+      ],
+      "explanation": "EmailEvents holds one row per email processed by Defender for Office 365. Join it to EmailUrlInfo or EmailAttachmentInfo to follow the whole story. Your query lists 40 delivered copies and three sender addresses. You hand them to the purge action.",
+      "scene": "The Security Operations Lab",
+      "learning": {
+        "skill": "Advanced hunting (KQL)",
+        "realWorld": "EmailEvents holds one row per email processed by Defender for Office 365. Join it to EmailUrlInfo or EmailAttachmentInfo to follow the whole story.",
+        "docs": "https://learn.microsoft.com/defender-xdr/advanced-hunting-emailevents-table"
+      }
+    },
+    {
+      "id": "isolate",
+      "type": "choice",
+      "title": "Contain the laptop",
+      "reward": "Glass key",
+      "story": "One laptop pulses red. Its owner is waiting on the phone.",
+      "prompt": "A laptop is beaconing to an unknown server. You want to stop the attacker but keep the device visible so you can investigate. What do you do?",
+      "options": [
+        "Isolate the device in Defender for Endpoint",
+        "Delete the device from Entra ID",
+        "Turn off the office Wi-Fi for everyone",
+        "Ask the user to restart it"
+      ],
+      "answer": 0,
+      "optionFeedback": [
+        "",
+        "That removes visibility and evidence.",
+        "Too broad, and it does not help a laptop on another network.",
+        "A restart does not stop the malware."
+      ],
+      "hints": [
+        "You need a containment action that cuts the device off from the network.",
+        "The device should still talk to the security service.",
+        "Isolate the device in Defender for Endpoint. It keeps the connection to the Defender service."
+      ],
+      "explanation": "Isolation blocks all network traffic except the connection to Defender for Endpoint, preserving evidence and allowing remote investigation. The beaconing stops. The laptop stays connected to Defender only, so you can run an investigation package and a full scan.",
+      "scene": "The Security Operations Lab",
+      "learning": {
+        "skill": "Device isolation",
+        "realWorld": "Isolation blocks all network traffic except the connection to Defender for Endpoint, preserving evidence and allowing remote investigation.",
+        "docs": "https://learn.microsoft.com/defender-endpoint/respond-machine-alerts"
+      }
+    },
+    {
+      "id": "mdo-features",
+      "type": "dragdrop",
+      "title": "Close the gaps",
+      "reward": "Golden key",
+      "story": "Defender for Office 365 has several protections. Each one covers a specific gap.",
+      "prompt": "Match each Defender for Office 365 capability to what it does.",
+      "items": [
+        {
+          "id": "r3",
+          "label": "Removes malicious email after delivery when new intelligence arrives"
+        },
+        {
+          "id": "r4",
+          "label": "Sends harmless phishing tests to users and tracks who clicks"
+        },
+        {
+          "id": "r2",
+          "label": "Opens attachments in a sandbox before delivery"
+        },
+        {
+          "id": "r5",
+          "label": "Encrypts every message by default"
+        },
+        {
+          "id": "r1",
+          "label": "Checks URLs at the time of click and blocks bad ones"
+        }
+      ],
+      "targets": [
+        {
+          "id": "l1",
+          "label": "Safe Links"
+        },
+        {
+          "id": "l2",
+          "label": "Safe Attachments"
+        },
+        {
+          "id": "l3",
+          "label": "Zero-hour auto purge (ZAP)"
+        },
+        {
+          "id": "l4",
+          "label": "Attack simulation training"
+        }
+      ],
+      "answer": {
+        "l1": "r1",
+        "l2": "r2",
+        "l3": "r3",
+        "l4": "r4"
+      },
+      "hints": [
+        "Two protect at delivery or click, one acts afterwards, one trains people.",
+        "ZAP acts after delivery. Sandboxing happens before.",
+        "Safe Links checks URLs at click, Safe Attachments sandboxes files, ZAP purges after delivery, simulation trains users. Encryption is the decoy."
+      ],
+      "explanation": "Layer protections: filter at delivery, check at click, clean up afterwards, and train users to report suspicious mail. All four shields snap into place. The phish that fooled two users would now have been caught in the sandbox, and users practise on safe simulations.",
+      "scene": "The Hardening Bench",
+      "learning": {
+        "skill": "Defender for Office 365 protections",
+        "realWorld": "Layer protections: filter at delivery, check at click, clean up afterwards, and train users to report suspicious mail.",
+        "docs": "https://learn.microsoft.com/defender-office-365/mdo-about"
+      }
+    }
+  ],
+  "learnLinks": [
+    {
+      "title": "Microsoft Defender XDR documentation",
+      "url": "https://learn.microsoft.com/defender-xdr/"
+    }
+  ]
+}

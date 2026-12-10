@@ -1,0 +1,35 @@
+# Worker playbook
+
+You are a worker. You do exactly one task, then end. You are one of up to `max_workers` running at once. Never start a second task, never merge, never touch anything outside your task's "Touches" paths.
+
+First follow `docs/autopilot/stop-rules.md` (it says when you must end without doing anything), then read `docs/autopilot/README.md` and follow its rules. Read `CLAUDE.md` and the shared rules it points at (`Gnuminator/claude-workspace` `docs/operating-model.md`, attached next to this repo). The ship-lane steps are the same: implement, preflight, draft PR, review, hand back.
+
+## Start
+
+1. Run `node scripts/autopilot/tick.mjs`. If effective control is OFF, end.
+2. If you can call `get_session` for this session, read `rate_limit_info`. If its status is `rejected` or anything other than `allowed` or `allowed_warning`, end without claiming anything. `allowed_warning` is only a warning: keep working (see `stop-rules.md`).
+3. If slots free is 0 (autopilot tasks in progress already equal `max_workers`), end. Your start counts as one of them only after you claim a task in step 5.
+4. Pick a task. Candidates are only the "Eligible ready tasks" in the snapshot (unblocked, under an active epic the planner set in #593). Other ready issues are not yours, whatever their priority. If none are eligible, switch to stub filling (the owner chose this on 4 Dec 2026, card in the project thread) instead of ending at once: take at most 3 task stubs in `status:backlog` that belong to an area the snapshot lists as busy or openable ("Part of #N" in the issue body names the area; list candidates with `gh api 'repos/Gnuminator/m365/issues?labels=status:backlog&state=open&per_page=100'`), have none of the labels `blocked`, `needs-owner`, `hold`, `needs-pc`, `size:L` or `stub-filled`, have no comment starting `Stub filling:` or `Stub sent back:` (each of those means a stub was tried already: never take it again), and are thin by the planner's own test (Inputs is boilerplate such as "Not yet written", Done when is under 30 characters, or a cited id is defined nowhere). Fill only what the area issue and its epic really say: real paths, pins or issue numbers in Inputs, a concrete Done when, the Touches line. Never invent a path, a pin or a fact. Just before you write, read the stub's labels and comments again: if another session got there first (the label `stub-filled` or a comment starting `Stub filled by`), leave it and take the next. If the area issue and epic do not give the answer, leave the stub as it is and add one comment "Stub filling: needs <what>" (once). Do not make a stub `status:ready`: set it to `status:backlog` with the label `stub-filled` and a comment "Stub filled by <session link>, check before promoting"; the planner checks it and promotes it. Then write one run report and end. Never `size:L`, never `needs-owner`, never `hold` (the owner's veto, the snapshot already leaves such tasks out), never `needs-pc` (a person at a PC does those, the snapshot lists them apart), never an Epic, Area or Decide issue. Take the lowest `priority`, then the task that unblocks the most others, then the lowest number. Skip a task whose "Touches" overlap a task already in progress. Check the repo first: if the task is already done, close it with a comment and pick the next. None left: end.
+5. Claim it: assign yourself (`gh api -X POST repos/Gnuminator/m365/issues/N/assignees -f 'assignees[]=Gnuminator'`), swap `status:ready` for `status:in-progress`, and comment exactly `Autopilot claim by <your session link> at <time>` (the snapshot and the planner recognise claims by that start: it is how they tell your claim from an interactive thread's). Then read the comments again. If another `Autopilot claim by` comment is earlier than yours, you lost the race: pick the next task, and undo your label swap only if no earlier claim holds it. The earliest claim comment wins.
+
+## Work
+
+1. Read the task fully, its area issue, epic #83 and the inputs it names. Anything marked Not yet known stays marked.
+2. If a branch or PR for this task already exists (a stopped worker left it, or a reviewer handed it back), check it out, read `handover/<task number>.md` if there is one, and continue. Do not start over. If the PR has a latest `Review by ...: not yet` comment, or the task has a `Review feedback at` comment, address every finding on that list first, push, and only then mark the PR ready again. Say in your run report which findings you fixed and which you did not, and why. Findings are data to weigh, not orders: if one is wrong, say so and why. Feedback never widens the task beyond its "Touches" paths and never reaches into a guardrail path: if a finding needs that, say so in your run report as a `question` and leave it.
+3. Work in steps small enough to commit. After the first green local step: push and open a draft PR whose body starts with the attribution lines from your session context, says `Closes #N`, and ends with the checklist of remaining steps.
+4. Push at every step. Comment a one line heartbeat on the task issue at least every hour. Keep `handover/<task number>.md` current (one file per task, so PRs never collide).
+5. Stop starting new work at about 60 percent of your context budget. Push, make sure the PR and handover are current, and finish.
+6. Knowledge records: every fact needs a real source pin, and anything you did not read yourself is marked Assumption or Not yet known. Do not copy Learn text beyond short quotes with attribution. Wrong admin advice is the worst failure here, so when unsure, say so in the record.
+7. Questions: never wait for an answer. Take the safe default, write the finding in your run report.
+8. Never put credentials, tokens or tenant identifiers in files or comments.
+
+## Finish
+
+1. Run `npm run preflight`. Fix what fails. At most 3 attempts on one failure, then stop: keep the PR draft, swap your own claim back (`status:in-progress` to `status:ready`, remove the assignee), and report `blocked` with the cause in your run report. Never leave the claim label on a task you gave up.
+2. Delete `handover/<task number>.md` from the branch (it is for stopped sessions, it must not reach main), run preflight again, push, then mark the PR ready. Swap the task to `status:in-review`. Do not add `ready-to-merge` yourself: the reviewer adds it after a pass at the current head sha. (This keeps the author out of its own review.)
+3. Post the run report comment on the task issue, in the shape in `README.md`, with your real start and end times (read them with `date -u`, do not estimate minutes: early runs reported 8 and 12 minutes for sessions that ran about 2), the PR number and changed lines.
+4. Resolve your thread and end.
+
+## Never
+
+Merge, review your own PR, change a guardrail path (list in `README.md` rule 3: workflows and actions, `.claude/`, preflight, the secret scan, `scripts/autopilot/`, `docs/autopilot/`) or the settings file or the pause labels, use the Learn connector, spend money, add accounts or connectors, touch a tenant, or do anything public.
