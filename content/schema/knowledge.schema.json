@@ -11,7 +11,88 @@
     "type": { "const": "knowledge" },
     "id": { "$ref": "common.schema.json#/$defs/slug" },
     "sample": { "const": true },
-    "kind": { "enum": ["gotcha", "portal-path", "behaviour", "precedence", "limit", "availability", "connection"] },
+    "kind": { "enum": ["gotcha", "portal-path", "behaviour", "precedence", "limit", "availability", "connection", "overview"] },
+    "overview": {
+      "description": "Only for kind overview: what a feature is, when to use it, the main steps, what you need first, and where people get caught. claim holds the one paragraph summary and caveat when it is wrong or out of date, as for every record. Advice or inference that is not in a cited source is tagged in the text, for example [Advice, not in source] or [Inference]. That tagging is a writing convention, checked by the independent reader, not by this schema.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["asOf", "docsDisagree", "whatItIs", "whenToUse", "steps", "prerequisites", "pitfalls"],
+      "properties": {
+        "asOf": {
+          "description": "How fresh the overview is. A record built on a frozen or old copy of the docs says which copy and whether the live page was checked. The rule: a record may not be published or in review until liveCheck.status is checked. The stamp is only good for reviewEveryDays; after that it counts as stale (Proposed in docs live-check plan section 6, Assumption: that rule is a later check, not in this schema).",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["sourceSnapshot", "liveCheck"],
+          "properties": {
+            "sourceSnapshot": { "description": "Which copy of the source this was read from, with its date.", "$ref": "common.schema.json#/$defs/text" },
+            "liveCheck": {
+              "description": "Was the cited text compared with the live page? Not yet done, or a stamp copied from the live check report.",
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["status"],
+              "properties": {
+                "status": { "enum": ["not-yet-done", "checked"] },
+                "note": { "description": "Plain words, for example why the check was not possible yet.", "$ref": "common.schema.json#/$defs/text" },
+                "date": { "$ref": "common.schema.json#/$defs/date" },
+                "method": { "description": "How, as a short name, for example pc-script-v1 or learn-mcp-spot.", "$ref": "common.schema.json#/$defs/slug" },
+                "verdict": { "enum": ["unchanged", "changed-still-true", "changed-fixed"] },
+                "reportSha": { "description": "SHA-256 of the report row this stamp was copied from.", "type": "string", "pattern": "^[0-9a-f]{64}$" },
+                "checkedBy": { "description": "The independent session or person, or the script for an unchanged verdict.", "$ref": "common.schema.json#/$defs/actor" },
+                "sourcesChecked": { "type": "integer", "minimum": 1 }
+              },
+              "allOf": [
+                {
+                  "if": { "properties": { "status": { "const": "checked" } }, "required": ["status"] },
+                  "then": { "required": ["date", "method", "verdict", "reportSha", "checkedBy", "sourcesChecked"] }
+                },
+                {
+                  "description": "Only an unchanged verdict may be stamped by a script. A changed page needs a person or an agent session to judge it.",
+                  "if": { "properties": { "verdict": { "enum": ["changed-still-true", "changed-fixed"] } }, "required": ["verdict"] },
+                  "then": { "properties": { "checkedBy": { "properties": { "kind": { "enum": ["human", "agent"] } } } } }
+                }
+              ]
+            }
+          }
+        },
+        "docsDisagree": {
+          "description": "Where the source pages conflict with each other. Required, so a conflict cannot vanish. If none were found, say so, for example: None found in the pages read.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "common.schema.json#/$defs/text" }
+        },
+        "whatItIs": { "$ref": "common.schema.json#/$defs/text" },
+        "whenToUse": { "type": "array", "minItems": 1, "items": { "$ref": "common.schema.json#/$defs/text" } },
+        "alternatives": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "useWhen"],
+            "properties": {
+              "name": { "$ref": "common.schema.json#/$defs/text" },
+              "useWhen": { "$ref": "common.schema.json#/$defs/text" },
+              "record": { "description": "The record that explains this alternative. Must also be listed in related.", "$ref": "common.schema.json#/$defs/recordRef" }
+            }
+          }
+        },
+        "steps": { "description": "In order.", "type": "array", "minItems": 1, "items": { "$ref": "common.schema.json#/$defs/text" } },
+        "prerequisites": { "description": "Roles and licences included.", "type": "array", "minItems": 1, "items": { "$ref": "common.schema.json#/$defs/text" } },
+        "pitfalls": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["text"],
+            "properties": {
+              "text": { "$ref": "common.schema.json#/$defs/text" },
+              "record": { "description": "The gotcha record that backs this pitfall. Must also be listed in related.", "$ref": "common.schema.json#/$defs/recordRef" }
+            }
+          }
+        },
+        "troubleshooting": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/text" } }
+      }
+    },
     "title": { "$ref": "common.schema.json#/$defs/text" },
     "services": { "$ref": "common.schema.json#/$defs/services" },
     "claim": { "description": "The thing we are saying, in our own words, as plainly as possible.", "$ref": "common.schema.json#/$defs/text" },
@@ -88,6 +169,19 @@
       "description": "Nothing is published or in review with the label unverified.",
       "if": { "properties": { "status": { "enum": ["published", "in-review"] } }, "required": ["status"] },
       "then": { "properties": { "trust": { "properties": { "label": { "enum": ["checked-against-docs", "tested-in-tenant", "community"] } } } } }
+    },
+    {
+      "description": "A record of kind overview carries the overview block.",
+      "if": { "properties": { "kind": { "const": "overview" } }, "required": ["kind"] },
+      "then": { "required": ["overview"] }
+    },
+    {
+      "description": "Nothing is published or in review until the overview was checked against the live page.",
+      "if": {
+        "properties": { "kind": { "const": "overview" }, "status": { "enum": ["published", "in-review"] } },
+        "required": ["kind", "status"]
+      },
+      "then": { "properties": { "overview": { "properties": { "asOf": { "properties": { "liveCheck": { "properties": { "status": { "const": "checked" } } } } } } } } }
     },
     {
       "if": { "properties": { "status": { "const": "retired" } }, "required": ["status"] },

@@ -113,5 +113,9 @@ test('cloneBackend: no clone counts as broken; a real tiny clone passes and fail
 test('the three real pins load and have well formed commits', () => {
   const pins = loadPins(new URL('../content/kb/pins/', import.meta.url).pathname);
   assert.ok(pins.length >= 3);
-  for (const p of pins) assert.notEqual(licencePath(p), null, `${p.id} licenceUrl`);
+  for (const p of pins) {
+    // Live-capture pins have no repo, commit or licence URL (schema: pinKind live-capture).
+    if (p.pinKind === 'live-capture') continue;
+    assert.notEqual(licencePath(p), null, `${p.id} licenceUrl`);
+  }
 });

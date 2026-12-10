@@ -182,6 +182,23 @@ def clean_path(p):
     return all(part not in ("", ".", "..") for part in p.split("/"))
 
 
+def is_microsoft_host(url):
+    """True for a page on learn.microsoft.com. Anything else is a third-party page: Microsoft docs stay the source of truth."""
+    m = re.match(r"https://([^/\s]+)/", str(url))
+    return bool(m) and m.group(1).lower() == "learn.microsoft.com"
+
+
+def source_is_microsoft(src, by_key):
+    """A source counts as Microsoft's own when it is a repo pin or a page of a live capture on learn.microsoft.com.
+    A source with no pin (an external link) is third-party."""
+    if "pin" not in src:
+        return False
+    cited = by_key.get(("source-pin", src["pin"]))
+    if cited and cited["rec"].get("pinKind") == "live-capture":
+        return is_microsoft_host(src.get("url", ""))
+    return True
+
+
 def relations(records, schemas):
     """Rules between records. Returns a list of error strings."""
     errs = []
@@ -219,6 +236,17 @@ def relations(records, schemas):
     def check_source(from_r, src, label, allow_external):
         if "pin" in src:
             check_pin(from_r, src["pin"], src.get("path"), label)
+            cited = by_key.get(("source-pin", src["pin"]))
+            if cited and cited["rec"].get("pinKind") == "live-capture":
+                if from_r["rec"].get("type") == "fact":
+                    errs.append(f"{from_r['rel']}: {label} cites live capture {src['pin']}. Facts (the script-extracted layer) stay repo-only; only knowledge records may cite a live capture")
+                else:
+                    def page_key(u):
+                        u = re.split(r"[?#]", str(u))[0].rstrip("/").lower()
+                        return u.replace("learn.microsoft.com/en-us/", "learn.microsoft.com/")
+                    pages = {page_key(p.get("url", "")) for p in cited["rec"].get("pages", [])}
+                    if page_key(src.get("url", "")) not in pages:
+                        errs.append(f"{from_r['rel']}: {label} url {src.get('url')} is not one of the pages listed in live capture {src['pin']}")
         elif "external" in src and not allow_external:
             errs.append(f"{from_r['rel']}: {label} uses an external source, which is not allowed here")
 
@@ -247,6 +275,38 @@ def relations(records, schemas):
         if t == "source-pin":
             if not r["sample"] and set(rec.get("commit", "")) == {"0"}:
                 errs.append(f"{rel}: a real pin needs a real commit id")
+            capture = rec.get("pinKind") == "live-capture"
+            for k in ("repo", "branch", "commit", "retrieved", "lastSeenLive") if not capture else ():
+                if k not in rec:
+                    errs.append(f"{rel}: missing {k}. A pin without pinKind live-capture is a repo pin and needs it")
+            for k in ("repo", "branch", "commit", "retrieved", "lastSeenLive") if capture else ():
+                if k in rec:
+                    errs.append(f"{rel}: a live capture has no {k}. Remove it or make this a repo pin")
+            if not capture:
+                for k in ("pages", "fetchedAt", "sha256"):
+                    if k in rec:
+                        errs.append(f"{rel}: {k} belongs to live captures only, set pinKind to live-capture")
+            if capture:
+                scope = rec.get("pathScope", [])
+                if len(scope) != 1:
+                    errs.append(f"{rel}: a live capture pins exactly one file, so pathScope must have one entry")
+                elif scope[0].endswith("/") or "." not in os.path.basename(scope[0]):
+                    errs.append(f"{rel}: a live capture pins one file, not a folder. pathScope entry {scope[0]!r} must name the file")
+                if rec.get("licence") != "not-yet-known" or rec.get("licenceCheck") != "assumption":
+                    errs.append(f"{rel}: a live capture is page text with no licence we have read. Set licence to not-yet-known and licenceCheck to assumption")
+                if "not for republication" not in str(rec.get("attribution", {}).get("credit", "")).lower():
+                    errs.append(f"{rel}: the credit of a live capture must say the text is private and not for republication")
+                for j, pg in enumerate(rec.get("pages", [])):
+                    pub = pg.get("publisher")
+                    if is_microsoft_host(pg.get("url", "")):
+                        if pub not in (None, "microsoft-learn"):
+                            errs.append(f"{rel}: pages[{j}] is on learn.microsoft.com, so publisher must be microsoft-learn or absent")
+                    elif pub in (None, "microsoft-learn"):
+                        errs.append(f"{rel}: pages[{j}] is not on learn.microsoft.com. Set publisher to who publishes it (not microsoft-learn), so it is shown as third-party")
+                if not r["sample"] and set(rec.get("sha256", "")) == {"0"}:
+                    errs.append(f"{rel}: a real live capture needs the real SHA-256 of the stored text")
+                if isinstance(rec.get("fetchedAt"), str) and rec["fetchedAt"] > (datetime.date.today() + datetime.timedelta(days=1)).isoformat():
+                    errs.append(f"{rel}: fetchedAt {rec['fetchedAt']} is in the future")
             seen, got = rec.get("lastSeenLive"), rec.get("retrieved")
             if isinstance(seen, str) and isinstance(got, str) and seen < got:
                 errs.append(f"{rel}: lastSeenLive is before retrieved, but reading the repo is a sighting")
@@ -265,6 +325,32 @@ def relations(records, schemas):
                 target(ref, r, "basedOn")
             for ref in rec.get("related", []):
                 target(ref, r, "related")
+            if "overview" in rec and rec.get("kind") != "overview":
+                errs.append(f"{rel}: the overview block is only for records of kind overview")
+            if isinstance(rec.get("overview"), dict):
+                lc = rec["overview"].get("asOf", {}).get("liveCheck", {})
+                if isinstance(lc, dict) and lc.get("status") == "checked" and isinstance(lc.get("checkedBy"), dict):
+                    by = lc["checkedBy"].get("ref", "")
+                    for au in rec.get("authors", []):
+                        if norm_ref(au.get("ref", "")) == norm_ref(by) or (session_ids(au.get("ref", "")) & session_ids(by)):
+                            errs.append(f"{rel}: overview live check checkedBy is also an author. The live check needs someone who did not write the record")
+                            break
+                    if isinstance(lc.get("date"), str) and lc["date"] > (datetime.date.today() + datetime.timedelta(days=1)).isoformat():
+                        errs.append(f"{rel}: overview live check date {lc['date']} is in the future")
+                for j, alt in enumerate(rec["overview"].get("alternatives", [])):
+                    ref = alt.get("record") if isinstance(alt, dict) else None
+                    if ref is not None:
+                        target(ref, r, f"overview.alternatives[{j}].record")
+                        if ref not in rec.get("related", []):
+                            errs.append(f"{rel}: overview.alternatives[{j}].record {ref} must also be listed in related")
+                for j, pit in enumerate(rec["overview"].get("pitfalls", [])):
+                    ref = pit.get("record") if isinstance(pit, dict) else None
+                    if ref is not None:
+                        target(ref, r, f"overview.pitfalls[{j}].record")
+                        if ref not in rec.get("related", []):
+                            errs.append(f"{rel}: overview.pitfalls[{j}].record {ref} must also be listed in related")
+            if label in VERIFIED_LABELS and rec.get("sources") and not any(source_is_microsoft(x, by_key) for x in rec["sources"]):
+                errs.append(f"{rel}: {label} needs at least one Microsoft source (a repo pin or a learn.microsoft.com page). Third-party pages may sit beside a Microsoft source, but cannot carry a checked record alone")
             if label == "tested-in-tenant" and not any(x.get("result") == "pass" for x in rec.get("tests", [])):
                 errs.append(f"{rel}: tested-in-tenant needs at least one test with result pass")
             trust = rec.get("trust", {})
