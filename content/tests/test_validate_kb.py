@@ -24,6 +24,9 @@ class Tree:
         shutil.copytree(os.path.join(CONTENT, "registry"), os.path.join(self.dir, "registry"))
         shutil.copytree(os.path.join(CONTENT, "vocab"), os.path.join(self.dir, "vocab"))
         shutil.copytree(os.path.join(CONTENT, "audits"), os.path.join(self.dir, "audits"))
+        # Pin scope fragments are part of the pin scope, so a copy of the real tree must carry them too.
+        if os.path.isdir(os.path.join(CONTENT, "kb-pin-scope")):
+            shutil.copytree(os.path.join(CONTENT, "kb-pin-scope"), os.path.join(self.dir, "kb-pin-scope"))
 
     def path(self, folder, name, sample=True):
         base = os.path.join(self.dir, "kb", "samples" if sample else "")
