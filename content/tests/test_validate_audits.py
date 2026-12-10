@@ -23,6 +23,9 @@ class Tree:
         self.dir = tempfile.mkdtemp()
         for part in ("schema", "kb", "registry", "audits", "vocab"):
             shutil.copytree(os.path.join(CONTENT, part), os.path.join(self.dir, part))
+        # Pin scope fragments are part of the pin scope, so a copy of the real tree must carry them too.
+        if os.path.isdir(os.path.join(CONTENT, "kb-pin-scope")):
+            shutil.copytree(os.path.join(CONTENT, "kb-pin-scope"), os.path.join(self.dir, "kb-pin-scope"))
 
     def audit_path(self, name):
         return os.path.join(self.dir, "audits", name + ".json")
