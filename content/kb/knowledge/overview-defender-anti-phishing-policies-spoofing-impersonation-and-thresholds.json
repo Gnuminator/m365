@@ -1,0 +1,142 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-defender-anti-phishing-policies-spoofing-impersonation-and-thresholds",
+  "kind": "overview",
+  "title": "Anti-phishing policies: spoof settings, impersonation protection and phishing thresholds",
+  "services": [
+    "defender-office-365"
+  ],
+  "claim": "Anti-phishing policies decide how Microsoft 365 treats spoofed senders (forged From address) and, with Defender for Office 365, impersonated users and domains (lookalikes that can pass SPF, DKIM and DMARC). Every cloud mailbox gets a default policy with spoof intelligence, the first contact safety tip and unauthenticated sender indicators. Defender for Office 365 adds user and domain impersonation protection, mailbox intelligence, impersonation safety tips, trusted senders and a phishing threshold from 1 (Standard, default) to 4 (Most aggressive). Out of the box the default policy has spoof protection and mailbox intelligence, but no protected users or domains and no actions on impersonation, so impersonation protection needs setup.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. The configure pages (anti-phishing-policies-mdo-configure and eop-configure), the recommended settings page and the order of precedence page were not read for this record. The spoof intelligence insight page was not read in full and the anti-spoofing page only in part (lines 29-63). Not yet known: the exact recommended values per preset beyond what linked records state. Our reading: advice marked [Advice, not in source] is ours.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-08 (frozen defender-docs fork commit 3d56088, pin defender-docs-3d560885; copy read 2026-12-09)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict unchanged; not a read of the whole page): no cited sentence differed from the live page. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Which plan has spoof intelligence: anti-phishing-policies-about.md lines 30 and 59-66 say spoof intelligence and spoof settings are in the policies for all cloud mailboxes, while lines 399-400 say Defender for Office 365 includes enhanced spoof intelligence while all cloud mailboxes get basic spoofing detection through SPF, DKIM and DMARC. Read together: spoof settings exist in both, and the page does not say what the enhancement is. Not yet known."
+    ],
+    "whatItIs": "Anti-phishing policies live in the Defender portal under Email and collaboration > Policies and rules > Threat policies > Anti-phishing. A default policy applies to all recipients; you can add custom policies for specific users, groups or domains, and a custom policy needs at least one recipient condition (anti-phishing-policies-about.md lines 42, 71 and 81). Features in both plans: default and custom policies, common settings, spoof settings and the first contact safety tip. Only Defender for Office 365 has impersonation settings and phishing email thresholds (lines 59-69). Spoof settings: spoof intelligence (recommended on), unauthenticated sender indicators (the question mark and the via tag), and the action for blocked spoofed senders, which is Move to Junk Email by default or Quarantine (lines 115-136). Honor DMARC record policy lets you choose separate actions when the sender's DMARC is p=quarantine or p=reject (lines 140-150). Impersonation settings (Defender for Office 365 only): protected users (up to 350 per policy) and protected domains (up to 50 custom domains), mailbox intelligence, safety tips and trusted senders and domains (lines 248-262, 292 and 371). The phishing email threshold sets how aggressive machine learning verdicts are: 1 Standard (default), 2 Aggressive, 3 More aggressive, 4 Most aggressive; false positives rise as you raise it (lines 386-393).",
+    "whenToUse": [
+      "Users receive mail that looks like it is from your own domain or a partner: check the spoof settings and the spoof intelligence insight (lines 106-136; spoofing page lines 33-63).",
+      "Executives or finance staff are targeted by lookalike names or domains: configure user and domain impersonation protection in a Defender for Office 365 policy (lines 255-296).",
+      "You need to tune sensitivity: change the phishing email threshold and watch false positives (lines 386-393).",
+      "A legitimate sender shows a question mark or via tag: fix that sender's email authentication or allow the spoofed sender (lines 186-191).",
+      "A Microsoft system sender is flagged as impersonation: add it to trusted senders (lines 374-380)."
+    ],
+    "alternatives": [
+      {
+        "name": "Standard or Strict preset security policies",
+        "useWhen": "You want recommended settings applied for you instead of hand-building a policy. Anti-spoofing is on in both presets (line 124). See the linked preset record for what the presets cover."
+      },
+      {
+        "name": "Tenant Allow/Block List spoofed sender entries",
+        "useWhen": "You need a manual allow or block for a specific spoofed sender. Such entries live only on the Spoofed senders tab (lines 117 and 188; see the linked records)."
+      },
+      {
+        "name": "Fix SPF, DKIM and DMARC for the sender",
+        "useWhen": "A legitimate sender fails authentication. Lines 188-189 list allowing the sender or fixing authentication as two options; the preference for fixing authentication comes from the linked tuning record."
+      }
+    ],
+    "steps": [
+      "Open Policies and rules > Threat policies > Anti-phishing in the Defender portal (line 42).",
+      "Keep the default policy, and review its settings. Spoof intelligence should stay on (line 115).",
+      "For Defender for Office 365: add the people to protect under user impersonation protection (up to 350 per policy) and the domains under domain impersonation protection (up to 50 custom domains). By default nothing is configured (lines 262, 268, 292 and 298).",
+      "Choose an action for each detection: for example Quarantine the message, then pick the quarantine policy. The default action is Don't apply any action (lines 274-285).",
+      "Review mailbox intelligence: Enable mailbox intelligence is on by default, but Enable intelligence for impersonation protection is off by default, and both must be on for mailbox intelligence to act (lines 327-328).",
+      "Turn on impersonation safety tips if you want them, and add trusted senders and domains for legitimate lookalikes (lines 343-371).",
+      "Set the phishing email threshold. Start at 1 Standard unless you can handle more false positives (lines 388-393).",
+      "[Advice, not in source] For custom policies, scope them to the most targeted groups first and check detections in Threat Explorer or real-time detections before moving to Quarantine."
+    ],
+    "prerequisites": [
+      "Defender for Office 365 for impersonation settings and phishing thresholds (the pages read do not split this by plan; see the plans record). All cloud mailboxes get the basic policy features (lines 30 and 59-69).",
+      "For custom policies: at least one recipient condition (users, groups or domains). Dynamic distribution groups and dynamic membership Microsoft 365 Groups are not supported (lines 81-87).",
+      "Email authentication (SPF, DKIM, DMARC) for your own domains. If MX does not point to Microsoft 365, Enhanced Filtering for Connectors is the documented alternative to disabling anti-spoofing (line 125)."
+    ],
+    "pitfalls": [
+      {
+        "text": "The default policy in Defender for Office 365 has spoof protection and mailbox intelligence only. Protected users, protected domains and the other impersonation features are not configured in it (lines 234 and 268).",
+        "record": "knowledge/mdo-antiphish-default-policy-has-spoof-and-mailbox-intelligence-only"
+      },
+      {
+        "text": "Impersonation protection is skipped when sender and recipient have emailed before, if both mailbox intelligence settings are on (lines 264, 294 and 323).",
+        "record": "knowledge/mdo-antiphish-impersonation-skips-senders-already-emailed-by-recipient"
+      },
+      {
+        "text": "Honor DMARC policy changes which action applies to a spoofed message. With spoof intelligence on and Honor DMARC on, implicit and explicit failures use different actions; p=none triggers no DMARC-based action (lines 140-162).",
+        "record": "knowledge/mdo-antiphish-honor-dmarc-setting-decides-which-action-applies-to-spoofed-mail"
+      },
+      {
+        "text": "The question mark and via tag only appear when spoof intelligence is on, and the via tag disappears if you allow the spoofed sender (lines 176-191).",
+        "record": "knowledge/mdo-antiphish-via-tag-and-question-mark-depend-on-spoof-intelligence"
+      },
+      {
+        "text": "A higher phishing threshold means more false positives (line 393).",
+        "record": "knowledge/mdo-antiphish-phishing-threshold-1-to-4-raises-false-positives"
+      },
+      {
+        "text": "Trusted domain entries do not include subdomains, so add each subdomain. The trusted senders and domains list holds up to 1,024 entries (lines 371-374).",
+        "record": "knowledge/mdo-tabl-impersonation-detections-cannot-be-allowed-here-use-trusted-senders"
+      },
+      {
+        "text": "If a user is in impersonation protection in one policy, adding them in another policy gives the error 'The email address already exists' in the portal only (line 266).",
+        "record": "knowledge/mdo-preset-impersonation-lists-max-350-users-and-50-domains"
+      },
+      {
+        "text": "The first contact safety tip uses a majority model for multi-recipient messages, which can reveal one recipient's habits to others. It is not stamped on S/MIME signed messages, SCL -1 mail or new mailboxes (lines 220-227).",
+        "record": "knowledge/mdo-antiphish-first-contact-tip-skips-smime-scl-minus-1-and-new-mailboxes"
+      },
+      {
+        "text": "If two policies apply, the higher priority policy wins for the message type: a top policy with anti-spoofing off means no spoof action even if a lower policy has it on (see linked record and the order and precedence page, not read).",
+        "record": "knowledge/mdo-top-anti-phish-policy-with-spoofing-off-blocks-lower-policy-spoof-action"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/mdo-antiphish-default-policy-has-spoof-and-mailbox-intelligence-only",
+    "knowledge/mdo-antiphish-impersonation-skips-senders-already-emailed-by-recipient",
+    "knowledge/mdo-antiphish-honor-dmarc-setting-decides-which-action-applies-to-spoofed-mail",
+    "knowledge/mdo-antiphish-via-tag-and-question-mark-depend-on-spoof-intelligence",
+    "knowledge/mdo-antiphish-phishing-threshold-1-to-4-raises-false-positives",
+    "knowledge/mdo-tabl-impersonation-detections-cannot-be-allowed-here-use-trusted-senders",
+    "knowledge/mdo-preset-impersonation-lists-max-350-users-and-50-domains",
+    "knowledge/mdo-antiphish-first-contact-tip-skips-smime-scl-minus-1-and-new-mailboxes",
+    "knowledge/mdo-top-anti-phish-policy-with-spoofing-off-blocks-lower-policy-spoof-action",
+    "knowledge/mdo-standard-and-strict-presets-differ-only-in-spam-bulk-and-phish-actions",
+    "knowledge/mdo-spoof-allow-is-domain-plus-infrastructure-pair-action-not-final-verdict",
+    "knowledge/mdo-anti-phishing-tuning-do-not-allow-own-domains-and-fix-spf-dkim-dmarc-instead"
+  ],
+  "sources": [
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-office-365/anti-phishing-policies-about.md",
+      "lines": "26-409",
+      "url": "https://learn.microsoft.com/defender-office-365/anti-phishing-policies-about",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-office-365/anti-phishing-protection-spoofing-about.md",
+      "lines": "29-63",
+      "url": "https://learn.microsoft.com/defender-office-365/anti-phishing-protection-spoofing-about",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Defender overview batch 3 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

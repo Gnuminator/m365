@@ -1,0 +1,186 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-defender-device-groups-and-unified-rbac",
+  "kind": "overview",
+  "title": "Defender device groups and unified RBAC: who can see and do what",
+  "services": [
+    "defender"
+  ],
+  "claim": "Two things control access in the Defender portal. Unified RBAC (URBAC) is the permission model that lets you create custom roles, give them to users or groups, and cover Defender for Endpoint, Identity, Office 365, Vulnerability Management, Cloud, Cloud Apps (marked Preview in the docs, and some built-in scoped roles stop being supported once unified RBAC is activated), Exposure Management and Sentinel from one place. Device groups (Settings, Endpoints, Permissions, Device groups) group devices by name, domain, tag and OS, set the automated remediation level for them, and decide which Entra user groups can see them. For Defender for Endpoint the device scope of a role still comes from device groups, not from the role. Unified RBAC is the default model for new Defender for Endpoint and Defender for Identity tenants from 2025; existing tenants keep their old model until they activate the new one per workload.",
+  "caveat": "Based on a frozen docs copy (Sep 2026, merge commit dated 2026-09-08), not tested in a tenant. Role names, permission groups and which workloads are supported change over time. Not yet known: the exact permission names for each task (see the permissions reference page, which was not read in full), and the state of the Defender for Cloud Apps and Sentinel data lake items that the docs mark as preview.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-08 (frozen defender-docs fork commit 3d56088, pin defender-docs-3d560885; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): the unified RBAC pages (manage-rbac, create-custom-rbac-roles) have newer ms.date (2026-08 to 2026-11-26) and the advanced features page 2026-09-15, but every cited sentence matched the live page closely enough that no meaning change was found. The pages were not read in full. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "New Defender for Endpoint tenants: rbac.md line 22 says that from 16 February 2025 new customers have access only to unified RBAC, while manage-rbac.md line 41 says that starting 2025 unified RBAC is the default model for new Defender for Endpoint and Defender for Identity tenants. 'Only' and 'default' are not the same; this record does not decide.",
+      "Reverting: rbac.md line 73 says that after opting in to the classic Defender for Endpoint RBAC you cannot revert to the initial roles, while activate-defender-rbac.md lines 115 and 128 say you can deactivate unified RBAC and go back to the individual models (Defender for Endpoint, Defender for Identity, Sentinel, Defender for Office 365). These are different switches, so this may not be a conflict, but the pages do not explain how they relate."
+    ],
+    "whatItIs": "Unified RBAC is a single permissions area in the Defender portal (System, Permissions) that replaces the separate role systems of the individual products. You create roles from permission groups (Security operations, Security posture, Authorization and settings, and Data operations in preview), then assign them to users or groups together with the data sources they apply to. Device groups are a Defender for Endpoint concept ([Inference] older than unified RBAC), still used for scoping endpoint data and for setting the remediation level.",
+    "whenToUse": [
+      "You want one place to manage who can read or act on security data across Defender products.",
+      "Different teams should see only their own devices (for example one team per country): use device groups for the endpoint scope and assign the user groups to them.",
+      "You want to use less than Global Administrator for day-to-day security work: custom roles with only the permissions needed.",
+      "Not for: Exchange Online PowerShell, Security and Compliance PowerShell, or Purview (DLP, Insider Risk Management) permissions. Unified RBAC does not cover them."
+    ],
+    "alternatives": [
+      {
+        "name": "Entra global roles only (Security Reader, Security Operator, Security Administrator)",
+        "useWhen": "This is the default until you activate unified RBAC, and [Inference] is probably enough for small teams. The docs say access is managed collectively with Entra global roles by default."
+      },
+      {
+        "name": "Classic Defender for Endpoint RBAC",
+        "useWhen": "Only existing tenants that already have roles configured. The docs say new customers only get unified RBAC. Opting in to the classic model cannot be reverted."
+      }
+    ],
+    "steps": [
+      "Make sure you are at least Security Administrator in Microsoft Entra ID (or hold a custom role with all Authorization permissions) to open Permissions and roles.",
+      "Plan the device groups first if you use endpoint scoping: decide matching rules (device name, domain, tags, OS), the remediation level for each group and which Entra user groups should have access.",
+      "Create device groups: Settings, Endpoints, Permissions, Device groups, Add device group. On the General page set name and remediation level. On the Devices page set the matching rule (up to 10 values per property, OR between rows). Use Show preview (up to 10 devices). On User access assign Entra user groups. Then rank the groups: a device that matches several groups goes only to the highest ranked one. Unmatched devices go to Ungrouped devices.",
+      "Create custom roles: Permissions, Microsoft Defender XDR, Roles, Create custom role. Pick permission groups and permissions, then Add assignments: choose the users or groups and the data sources (all, specific, or the Sentinel data lake collection). You can import existing roles from the individual products instead.",
+      "Activate unified RBAC per workload: Permissions, Roles, Activate workloads (or Settings, Microsoft Defender XDR, Permissions and roles). Until a workload is activated Defender keeps using its existing model. Sentinel is activated per workspace.",
+      "Review. [Advice, not in source] Keep a break-glass path (an account that is Security Administrator or higher) before you activate or switch models, because the docs warn about lockout for the classic model."
+    ],
+    "prerequisites": [
+      "Security Administrator in Entra ID (or a custom role with Authorization permissions). To activate a Sentinel workspace you also need Subscription Owner, or User Access Administrator plus Sentinel Contributor on the workspace.",
+      "Defender for Endpoint Plan 1 or Plan 2 for device group creation. Defender for Business manages device groups differently.",
+      "Entra user groups for the teams, and (for device groups) those groups must already hold RBAC roles before you can assign them.",
+      "Unified RBAC applies to the Defender portal only. It does not change the Purview portal or the Exchange admin center."
+    ],
+    "pitfalls": [
+      {
+        "text": "A device is placed only in the highest ranked group it matches. Unmatched devices land in Ungrouped devices, which cannot be re-ranked or deleted. A group with no Entra groups assigned is open to everyone with portal access. Limit is 2,000 groups and changes can take hours to show.",
+        "record": "knowledge/edr-device-group-rank-decides-where-a-device-lands-ungrouped-cannot-be-ranked"
+      },
+      {
+        "text": "Deleting a device group removes it from email notification rules and deletes a rule where it was the only group.",
+        "record": "knowledge/edr-deleting-a-device-group-edits-or-deletes-email-notification-rules"
+      },
+      {
+        "text": "Classic Defender for Endpoint RBAC: turning it on makes read-only users lose access until they get a role, and you cannot go back to the initial roles.",
+        "record": "knowledge/edr-turning-on-endpoint-rbac-locks-out-read-only-users-and-cannot-be-undone"
+      },
+      {
+        "text": "For Defender for Endpoint, unified roles are scoped by device groups on the Device groups page, not in the role itself.",
+        "record": "knowledge/xdr-urbac-endpoint-device-scope-still-comes-from-device-groups-not-the-role"
+      },
+      {
+        "text": "Activation is per workload and can be reversed; when deactivated, the roles you made in unified RBAC stop applying.",
+        "record": "knowledge/xdr-urbac-activation-is-per-workload-and-can-be-reversed-roles-stop-applying"
+      },
+      {
+        "text": "After you activate, imported role permissions replace the existing roles in the individual models, and only actively assigned roles are imported for Email and collaboration.",
+        "record": "knowledge/xdr-urbac-mapping-activation-replaces-roles-and-only-assigned-roles-import"
+      },
+      {
+        "text": "You need at least Security Administrator to manage roles, and Global Administrator does not give automatic permissions over Sentinel workspaces (it lets you assign them).",
+        "record": "knowledge/xdr-urbac-needs-security-administrator-and-global-admin-has-no-workspace-rights"
+      },
+      {
+        "text": "Unified RBAC does not cover Exchange PowerShell, Purview DLP and Insider Risk Management, or three Sentinel roles (Playbook Operator, Automation Contributor, Workbook Contributor).",
+        "record": "knowledge/xdr-urbac-does-not-touch-exchange-purview-or-sentinel-playbook-roles"
+      },
+      {
+        "text": "Changing Sentinel permissions in the Azure portal after activation can cause sync errors.",
+        "record": "knowledge/xdr-urbac-sentinel-changes-made-in-azure-after-activation-can-cause-sync-errors"
+      },
+      {
+        "text": "Unified RBAC is the default for new Defender for Endpoint and Defender for Identity tenants from 2025, and for new Defender for Office 365 Plan 2 organizations from July 2026 (trial licences not supported at first).",
+        "record": "knowledge/xdr-urbac-is-default-for-new-mde-mdi-tenants-from-2025-and-mdo-p2-from-jul-2026"
+      },
+      {
+        "text": "Scoped correlation (an advanced feature) can split one incident into several by device group.",
+        "record": "knowledge/edr-advanced-feature-scoped-correlation-splits-incidents-by-device-group"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/edr-device-group-rank-decides-where-a-device-lands-ungrouped-cannot-be-ranked",
+    "knowledge/edr-deleting-a-device-group-edits-or-deletes-email-notification-rules",
+    "knowledge/edr-turning-on-endpoint-rbac-locks-out-read-only-users-and-cannot-be-undone",
+    "knowledge/xdr-urbac-endpoint-device-scope-still-comes-from-device-groups-not-the-role",
+    "knowledge/xdr-urbac-activation-is-per-workload-and-can-be-reversed-roles-stop-applying",
+    "knowledge/xdr-urbac-mapping-activation-replaces-roles-and-only-assigned-roles-import",
+    "knowledge/xdr-urbac-needs-security-administrator-and-global-admin-has-no-workspace-rights",
+    "knowledge/xdr-urbac-does-not-touch-exchange-purview-or-sentinel-playbook-roles",
+    "knowledge/xdr-urbac-sentinel-changes-made-in-azure-after-activation-can-cause-sync-errors",
+    "knowledge/xdr-urbac-is-default-for-new-mde-mdi-tenants-from-2025-and-mdo-p2-from-jul-2026",
+    "knowledge/edr-advanced-feature-scoped-correlation-splits-incidents-by-device-group"
+  ],
+  "sources": [
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/manage-rbac.md",
+      "lines": "36-128",
+      "url": "https://learn.microsoft.com/defender-xdr/manage-rbac",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/activate-defender-rbac.md",
+      "lines": "32-128",
+      "url": "https://learn.microsoft.com/defender-xdr/activate-defender-rbac",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/create-custom-rbac-roles.md",
+      "lines": "31-153",
+      "url": "https://learn.microsoft.com/defender-xdr/create-custom-rbac-roles",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/custom-roles.md",
+      "lines": "25-45",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-roles",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/machine-groups.md",
+      "lines": "22-120",
+      "url": "https://learn.microsoft.com/defender-endpoint/machine-groups",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/rbac.md",
+      "lines": "20-73",
+      "url": "https://learn.microsoft.com/defender-endpoint/rbac",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/compare-rbac-roles.md",
+      "lines": "86-87",
+      "url": "https://learn.microsoft.com/defender-xdr/compare-rbac-roles",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/advanced-features.md",
+      "lines": "40-47",
+      "url": "https://learn.microsoft.com/defender-endpoint/advanced-features",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Defender overview batch 1 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

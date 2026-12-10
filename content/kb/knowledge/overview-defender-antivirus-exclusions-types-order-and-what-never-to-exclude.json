@@ -1,0 +1,128 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-defender-antivirus-exclusions-types-order-and-what-never-to-exclude",
+  "kind": "overview",
+  "title": "Exclusions in Defender for Endpoint: which type to use, how they are evaluated and what never to exclude",
+  "services": [
+    "defender-endpoint"
+  ],
+  "claim": "An exclusion tells Microsoft Defender Antivirus (and some other Defender for Endpoint features) to skip a file, folder, extension or process. It fixes false positives, performance problems and application compatibility, but it also leaves a gap, so the docs say to find the root cause first and try alternatives (submit the file to Microsoft, suppress the alert) before you exclude anything. Antivirus exclusions apply to antivirus scanning only and EDR can still raise alerts. To allow a file everywhere in Defender for Endpoint you use an indicator instead. Process exclusions also stop network protection and ASR rules from inspecting that process. Some folders, extensions and processes (for example C:\\, C:\\Users, .exe, .dll, cmd.exe) should never be excluded.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. Lists of items not to exclude and the evaluation order are Microsoft's and can change. Not yet known: the full Windows process list (only the start of the list in the source was read in this record) and the exact way contextual exclusions are written. Our reading: the practical advice marked [Advice, not in source] is ours.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-08 (frozen defender-docs fork commit 3d56088, pin defender-docs-3d560885; copy read 2026-12-09)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict unchanged; not a read of the whole page): every cited sentence was found on the live page and the ms.date of the cited pages is unchanged. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Where antivirus exclusions apply: defender-endpoint-exclusions-overview.md line 52 lists custom exclusions as covering Antivirus, ASR rules and Network Protection, while line 116 says Windows antivirus exclusions apply to antivirus scanning only and not to EDR. Lines 52 and 66 say process exclusions and some ASR rules interact with the antivirus exclusions, so the two statements describe different parts. This record does not decide; it keeps the claim that exclusions are scanning only and that process exclusions also reach network protection and ASR.",
+      "Automatic server role exclusions: defender-endpoint-exclusions-overview.md line 84 says automatic exclusions are not scanned by real-time protection but are still subject to quick, full and custom scans. The linked gotcha record states automatic exclusions are not honoured during scans. The overview line is the source read here, so the scan wording is taken from it.",
+      "Image file types: defender-endpoint-exclusions-common-mistakes.md lines 75-113 list .gif, .jpeg, .jpg and .png as extensions not to exclude, and line 116 says you can choose to exclude them if your software is modern with strict update policies. The two sentences point in opposite directions; the note is the exception."
+    ],
+    "whatItIs": "Exclusions are a controlled way to stop Defender Antivirus or related features from acting on specific items. The docs separate them into cross-platform exclusions (custom exclusions, file and certificate allow indicators, domain/URL and IP indicators) and Windows-only ones (preconfigured antivirus exclusions, ASR rule exclusions, automation folder exclusions, controlled folder access exclusions, custom remediation actions). Custom exclusions differ by OS: file extension, file, folder and process on macOS and Linux (Linux also has global exclusions that mute EDR alerts) and path, extension, process and contextual exclusions on Windows. Indicators are a related but separate mechanism.",
+    "whenToUse": [
+      "A trusted file or process is flagged as malicious and you have already reviewed the alerts and submitted it to Microsoft: a custom antivirus exclusion or an allow indicator is the last step (overview lines 182-193).",
+      "An application is slow or crashes alongside Defender: collect diagnostic data and run the performance analyzer first, then exclude if still needed (overview lines 195-207).",
+      "ASR or controlled folder access blocks a legitimate app: use the ASR rule exclusion or the CFA allowed app, not a broad antivirus exclusion (overview lines 124-140).",
+      "A server role or third-party server app (Exchange, SharePoint, SQL Server) needs exclusions: automatic exclusions only cover built-in Windows Server roles, so define others yourself from the vendor guidance (overview lines 82-94).",
+      "You want a file allowed in all Defender for Endpoint capabilities, not only antivirus: use a custom indicator (overview line 116, the Windows paragraph)."
+    ],
+    "alternatives": [
+      {
+        "name": "Submit the file to Microsoft",
+        "useWhen": "You believe a detection is a false positive. Your submission is scanned immediately and then reviewed by analysts, and it reduces false positives for all customers (overview lines 217-224)."
+      },
+      {
+        "name": "Suppress the alert",
+        "useWhen": "A tool or process raises alerts you know are not a threat. A suppression rule can cover a single device or all alerts with the same title in the organization (overview lines 226-230)."
+      },
+      {
+        "name": "Indicator (file hash, certificate, IP, URL)",
+        "useWhen": "You want to allow or block across Defender for Endpoint rather than only exclude from antivirus scanning. File and certificate allow indicators apply to antivirus, ASR rules and controlled folder access (overview lines 44-54)."
+      }
+    ],
+    "steps": [
+      "Find the cause first: review and classify the alerts, review remediation actions, collect diagnostic data for performance issues (overview lines 182-207).",
+      "If you are on a non-Microsoft antivirus as the primary product, set Defender Antivirus to passive mode and use the switching guidance rather than excluding blindly (overview lines 209-211).",
+      "Choose the exclusion type that matches the problem (overview lines 40-64) and pick the narrowest scope. [Advice, not in source] Prefer a contextual or full-path exclusion over a folder or extension.",
+      "Use a fully qualified path for a file exclusion. A bare file name is not a reliable file exclusion in Defender Antivirus on Windows (common-mistakes lines 178-183).",
+      "Split exclusion lists by server workload, for example IIS and SQL Server in separate lists, and check which role exclusions Windows Server already applies (common-mistakes lines 187-195).",
+      "If you use an environment variable in an exclusion, confirm where it resolves for the system account. %TEMP% is an example that resolves differently (common-mistakes lines 201-205).",
+      "Check the lists of folders, extensions and processes you should not exclude before you save the exclusion (common-mistakes lines 43-176).",
+      "[Advice, not in source] Write down who asked for the exclusion and why, and review it when the app changes."
+    ],
+    "prerequisites": [
+      "Permission to manage Defender Antivirus settings in the tool you use (Intune, Configuration Manager, Group Policy or the Defender portal). The tool choice affects which exclusion types you can set, see the exclusions reference page named at overview line 35.",
+      "Automation folder exclusions apply to automated investigation and remediation in Defender for Endpoint Plan 2 (overview line 132). The page describes this as current, but the AIR pages carry a note that AIR no longer runs as a separate experience from 1 Sep 2026 (see the AIR record), so check whether it still applies.",
+      "File and certificate allow indicators and URL or IP indicators are separate from antivirus exclusions and are described on the indicators pages (overview lines 44-54)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Antivirus exclusions do not stop EDR. An excluded file can still trigger EDR alerts. On Linux, only global exclusions mute both antivirus and EDR alerts (overview lines 100-116).",
+        "record": "knowledge/edr-av-exclusions-overview-affect-iocs-netprot-asr-and-still-allow-edr-alerts"
+      },
+      {
+        "text": "Process exclusions on any operating system stop network protection from inspecting traffic and ASR rules from enforcing for that process (overview lines 65-66; common-mistakes line 31).",
+        "record": "knowledge/edr-av-exclusions-overview-affect-iocs-netprot-asr-and-still-allow-edr-alerts"
+      },
+      {
+        "text": "A bare file name is not a reliable file exclusion on Windows, one shared list for many server workloads is a mistake, and a variable like %TEMP% resolves to a different folder for the system account.",
+        "record": "knowledge/edr-exclusions-to-avoid-bare-file-names-shared-lists-and-temp-variable"
+      },
+      {
+        "text": "Server role exclusions are automatic on Windows Server 2016 and later but not for third-party server software, and, as our reading from the page naming only Windows Server 2016 or later, [Inference] not for Windows Server 2012 R2 in the modern unified solution (overview line 82).",
+        "record": "knowledge/edr-server-auto-exclusions-roles-2016-plus-not-2012r2-and-real-time-only"
+      },
+      {
+        "text": "The page lists extensions that should not be excluded, with an exception for four image types in organizations with strict update policies.",
+        "record": "knowledge/edr-exclusions-to-avoid-file-extensions-list-and-image-type-exception"
+      },
+      {
+        "text": "Automated investigation gives a verdict first, then acts on indicators (described on the page as current; see the AIR record, the AIR pages carry a note that AIR no longer runs as a separate experience from 1 Sep 2026). A 'good' file can still be blocked by an indicator and a 'bad' one allowed by an indicator.",
+        "record": "knowledge/exclusions-air-verdict-and-indicator-can-disagree-good-blocked-bad-allowed"
+      },
+      {
+        "text": "Evaluation order on Windows stops at the first match: App Control or AppLocker block, antivirus exclusion allow, block or warn file indicator, SmartScreen block, allow file indicator, then ASR, CFA or antivirus block (overview lines 152-160). So an antivirus exclusion beats a block indicator for the same file."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/edr-av-exclusions-overview-affect-iocs-netprot-asr-and-still-allow-edr-alerts",
+    "knowledge/edr-exclusions-to-avoid-bare-file-names-shared-lists-and-temp-variable",
+    "knowledge/edr-server-auto-exclusions-roles-2016-plus-not-2012r2-and-real-time-only",
+    "knowledge/edr-exclusions-to-avoid-file-extensions-list-and-image-type-exception",
+    "knowledge/exclusions-air-verdict-and-indicator-can-disagree-good-blocked-bad-allowed"
+  ],
+  "sources": [
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/defender-endpoint-exclusions-overview.md",
+      "lines": "25-242",
+      "url": "https://learn.microsoft.com/defender-endpoint/defender-endpoint-exclusions-overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/defender-endpoint-exclusions-common-mistakes.md",
+      "lines": "26-205",
+      "url": "https://learn.microsoft.com/defender-endpoint/defender-endpoint-exclusions-common-mistakes",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Defender overview batch 2 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

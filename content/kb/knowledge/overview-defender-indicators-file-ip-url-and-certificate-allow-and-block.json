@@ -1,0 +1,175 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-defender-indicators-file-ip-url-and-certificate-allow-and-block",
+  "kind": "overview",
+  "title": "Custom indicators in Defender for Endpoint: file hashes, IPs, URLs and certificates",
+  "services": [
+    "defender-endpoint"
+  ],
+  "claim": "Indicators (IoCs) are your own allow, block, warn or audit rules for four kinds of entity: file hashes, IP addresses, URLs and domains, and certificates. You use them to block known bad items or to allow something Microsoft flags wrongly. They apply across Defender for Endpoint, not only to antivirus scanning, and can be scoped to device groups. Which actions exist depends on the type (certificates only allow and block and remediate), each type has its own prerequisites (antivirus in active mode, cloud protection, file hash computation, network protection in block mode, the Allow or block file and Custom network indicators switches), there is a limit of 15,000 indicators per tenant, and changes can take minutes to hours to apply. The docs say hash blocking is a poor way to block an application and prefer App Control.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. Limits, supported OS lists and preview labels change. Not yet known: the current state of the preview items (generate alert for file indicators, advanced hunting for file indicators), and the exact permissions needed to manage indicators (the page names a separate roles page that was not read). Our reading: the practical advice marked [Advice, not in source] is ours.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-08 (frozen defender-docs fork commit 3d56088, pin defender-docs-3d560885; copy read 2026-12-09)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict moved, then the full live text of the merged cloud-protection-configure page): the cited line is the indicators of compromise row of the cloud protection dependency table, and the live row (allow indicators define exceptions to antivirus scans, alert and block indicators stop files or processes, Microsoft Defender for Endpoint Plan 2) matches. The page moved to cloud-protection-configure; the other cited pages were not read in full. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Which plan has indicators: enable-cloud-protection-microsoft-defender-antivirus.md line 58 lists indicators of compromise under Defender for Endpoint Plan 2, while indicator-file.md line 28 says Plan 1 and Defender for Business can create an indicator to block or allow a file, and defender-endpoint-plan-1.md line 69 lists file allow and block indicators under Plan 1. The first is the odd one out.",
+      "Preview label: indicator-file.md lines 124-127 and 154-158 describe alerting on file blocks and the hunting capabilities as preview, while indicators-overview.md lines 108-122 and 142-146 describe the audit, warn and block and remediate actions with the generate alert option as normal functionality. This record does not decide which parts are generally available.",
+      "How long a change takes: indicator-file.md says file blocks are typically enforced and removed within 15 minutes, on average 30 and up to about 2 hours, and indicator-certificates.md line 67 says creating or removing a certificate indicator can take up to 3 hours. These are different types, so the times need not conflict, but the pages give no common rule.",
+      "Hash computation: indicators-overview.md line 104 says EnableFileHashComputation is disabled by default and enabled manually through Group Policy, while indicator-file.md line 67 lists it as a Windows prerequisite you enable with Group Policy or Set-MpPreference. Same fact, but the overview calls it part of AIR and the file page a prerequisite of the feature. Read both."
+    ],
+    "whatItIs": "An indicator tells Defender for Endpoint what to do with a specific entity. File indicators target portable executable files on Windows (.exe and .dll), Mach-O, shell and AppleScript files on macOS, and .sh and ELF files on Linux. Network indicators target IPv4 or IPv6 addresses, domains (which include subdomains) and URL paths, enforced by SmartScreen in Microsoft browsers and by network protection for other browsers and processes. Certificate indicators target leaf certificates (.CER or .PEM). You choose the action, the expiry and the device group scope. The same list is read by the cloud detection engine, the endpoint prevention engine (Defender Antivirus) and the automated investigation engine (described on the indicators page as current; the AIR pages carry a note that AIR no longer runs as a separate experience from 1 Sep 2026, see the AIR record).",
+    "whenToUse": [
+      "A file is a known threat and you want it blocked quickly across the organization as a stop-gap (indicator-file.md lines 34 and indicators-overview.md lines 72-76).",
+      "A trusted signed app triggers ASR or antivirus detections and you want to allow it by its certificate instead of by many file hashes (indicator-certificates.md lines 27-30).",
+      "SmartScreen or web content filtering blocks a site that one team needs: create an allow URL or domain indicator, optionally scoped to a device group (indicators-overview.md lines 56-58).",
+      "You have your own threat intelligence: block listed IPs, domains and URLs (indicator-ip-domain.md lines 28-37)."
+    ],
+    "alternatives": [
+      {
+        "name": "Antivirus exclusion",
+        "useWhen": "You only want to stop antivirus scanning of an item. An antivirus exclusion beats a block indicator in the evaluation order, and file and certificate indicators do not block items that are excluded in Defender Antivirus (indicators-overview.md line 150). See the exclusions record."
+      },
+      {
+        "name": "App Control or AppLocker",
+        "useWhen": "You want to block an application. The overview says indicators on hashes are not the recommended way because each version has a different hash and apps are many files (indicators-overview.md lines 74-76)."
+      },
+      {
+        "name": "Submit to Microsoft or suppress the alert",
+        "useWhen": "You believe a Microsoft verdict is wrong and want it fixed for everyone, or you only need to quiet an alert (see the exclusions record)."
+      }
+    ],
+    "steps": [
+      "Pick the type: File hashes, IP addresses, URLs/domains or Certificates tab under Settings, Endpoints, Indicators (indicator-manage.md lines 24-28; indicator-file.md line 97).",
+      "Turn on the feature switches: Allow or block file for file indicators, and Custom network indicators for IP and URL indicators, both under Settings, Endpoints, General, Advanced features (indicator-file.md line 120; indicator-ip-domain.md line 82).",
+      "Check the prerequisites for the type: Defender Antivirus in active mode, behavior monitoring and cloud protection on, file hash computation for files, network protection in block mode for non-Microsoft browsers and processes (indicator-file.md lines 44-91; indicator-ip-domain.md lines 41-86).",
+      "Add the item: enter the value and expiry, choose the action (Allow, Audit, Warn, Block execution, Block and remediate where available) and a description, and choose the device group scope. Scoping is not available in Defender for Business (indicator-file.md lines 103-109).",
+      "To import many, use the CSV import. Only 500 indicators per batch (indicator-manage.md lines 34-52).",
+      "Wait for it to apply, then verify. For network indicators remember the connection can show as ConnectionSuccess in NetworkConnectionEvents even when blocked (indicators-overview.md lines 60-70).",
+      "[Advice, not in source] Set an expiry on every block indicator and review them. The page limit is 15,000 per tenant."
+    ],
+    "prerequisites": [
+      "Defender for Endpoint (Plan 1 can create file block or allow indicators, per indicator-file.md line 28) and an onboarded device on a supported OS.",
+      "Microsoft Defender Antivirus in active mode. Indicators are not supported when Defender Antivirus is in passive mode (indicators-overview.md line 150).",
+      "Cloud-based protection turned on and the antimalware client at least 4.18.1901.x for files and certificates, 4.18.1906.x for IPs and URLs (indicator-file.md lines 46-66; indicator-ip-domain.md lines 47-55; indicator-certificates.md lines 36-38).",
+      "Windows 10 1703 or later (file and certificate indicators), 1709 or later (network indicators); Server 2012 R2 and 2016 need the modern unified solution (the three pages).",
+      "A role that can manage indicators. Not yet known from the pages read."
+    ],
+    "pitfalls": [
+      {
+        "text": "Each type has different actions: certificates only Allow and Block and remediate, IPs and URLs have no Block and remediate, files have all five (indicators-overview.md lines 130-137).",
+        "record": "knowledge/edr-false-positive-allow-indicator-requirements-per-type-and-15000-limit"
+      },
+      {
+        "text": "Conflicts: the most secure hash wins (SHA-256 over SHA-1 over MD5), the longest URL path wins, and a device-group scoped indicator beats an all-devices one (indicator-file.md lines 147-149 and 215; indicator-ip-domain.md line 102). A blocked certificate always beats an allowed file hash for one of its files, by design (indicator-certificates.md line 54). For the same IP, URL or domain with different actions the order is Allow, then Warn, then Block (indicator-ip-domain.md lines 140-150).",
+        "record": "knowledge/exclusions-indicator-conflicts-secure-hash-longest-url-device-group-win"
+      },
+      {
+        "text": "On Windows the evaluation stops at the first match: App Control or AppLocker, then antivirus exclusions (allow), then block or warn file indicators, then SmartScreen, then allow file indicators, then ASR, controlled folder access or antivirus blocks. So an antivirus exclusion beats a block indicator, and an allow indicator overrides an antivirus block (indicator-file.md lines 183-206).",
+        "record": "knowledge/exclusions-windows-evaluation-order-av-exclusion-beats-block-indicator"
+      },
+      {
+        "text": "Network indicators in non-Microsoft browsers need network protection in block mode, QUIC and Encrypted Client Hello disabled for FQDN blocking, single IPs only (no ranges), external IPs only, and full URL path blocking only works in Edge for HTTPS.",
+        "record": "knowledge/netprot-custom-indicator-limits-and-up-to-two-hour-latency"
+      },
+      {
+        "text": "File blocks cover PE files on Windows only and cannot work if the file's classification already exists in the device cache before the action (respond-file-alerts.md line 225).",
+        "record": "knowledge/file-actions-block-or-allow-indicator-pe-only-needs-av-cloud-not-in-action-ctr"
+      },
+      {
+        "text": "An allow indicator does not make a script engine trusted by controlled folder access. Add it as an allowed app instead (per the linked record; the controlled folder access page was not read here).",
+        "record": "knowledge/cfa-script-engines-are-never-trusted-by-allow-indicators"
+      },
+      {
+        "text": "Microsoft apps cannot be blocked because they are signed by Microsoft, and alerts for block and warn indicators are generic informational alerts only (indicators-overview.md lines 158-166)."
+      },
+      {
+        "text": "Indicators synced from Defender for Cloud Apps for sanctioned or unsanctioned apps overwrite your settings, and the Generate Alert option is on by default for unsanctioned apps (indicators-overview.md line 154)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/edr-false-positive-allow-indicator-requirements-per-type-and-15000-limit",
+    "knowledge/exclusions-indicator-conflicts-secure-hash-longest-url-device-group-win",
+    "knowledge/exclusions-windows-evaluation-order-av-exclusion-beats-block-indicator",
+    "knowledge/netprot-custom-indicator-limits-and-up-to-two-hour-latency",
+    "knowledge/file-actions-block-or-allow-indicator-pe-only-needs-av-cloud-not-in-action-ctr",
+    "knowledge/cfa-script-engines-are-never-trusted-by-allow-indicators"
+  ],
+  "sources": [
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/indicators-overview.md",
+      "lines": "24-166",
+      "url": "https://learn.microsoft.com/defender-endpoint/indicators-overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/indicator-file.md",
+      "lines": "27-218",
+      "url": "https://learn.microsoft.com/defender-endpoint/indicator-file",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/indicator-ip-domain.md",
+      "lines": "26-150",
+      "url": "https://learn.microsoft.com/defender-endpoint/indicator-ip-domain",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/respond-file-alerts.md",
+      "lines": "225-225",
+      "url": "https://learn.microsoft.com/defender-endpoint/respond-file-alerts",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/indicator-certificates.md",
+      "lines": "27-79",
+      "url": "https://learn.microsoft.com/defender-endpoint/indicator-certificates",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/indicator-manage.md",
+      "lines": "24-52",
+      "url": "https://learn.microsoft.com/defender-endpoint/indicator-manage",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/defender-endpoint-plan-1.md",
+      "lines": "65-69",
+      "url": "https://learn.microsoft.com/defender-endpoint/defender-endpoint-plan-1",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/enable-cloud-protection-microsoft-defender-antivirus.md",
+      "lines": "58-58",
+      "url": "https://learn.microsoft.com/defender-endpoint/cloud-protection-configure",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Defender overview batch 2 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

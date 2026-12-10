@@ -1,0 +1,57 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "edr-passive-mode-clients-automatic-servers-need-forcedefenderpassivemode-first",
+  "kind": "gotcha",
+  "title": "Defender Antivirus goes passive by itself on Windows 10 and newer, but on Windows Server you must set ForceDefenderPassiveMode before onboarding, and tamper protection can block a return to passive",
+  "services": [
+    "defender"
+  ],
+  "claim": "On Windows 10 or newer, Defender Antivirus enters passive mode automatically when a non-Microsoft antimalware product is installed and registered. On Windows Server 2016 and later, Windows Server version 1803 or newer, Windows Server 2012 R2 and Azure Stack HCI OS 23H2 and later it does not (and on 2016 and 2012 R2 passive mode works only if the server was onboarded with the modern unified solution, line 119), so set the registry value HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Advanced Threat Protection, name ForceDefenderPassiveMode, type REG_DWORD, value 1, and the docs say to set it before onboarding the device to Defender for Endpoint. Beginning with platform 4.18.2208.0, once a server is onboarded, tamper protection allows a switch to active mode but not to passive mode: after Defender Antivirus has been toggled to active, tamper protection stops it going back to passive even when ForceDefenderPassiveMode is 1. Verify with Get-MpComputerStatus | select AMRunningMode, where Normal is active, Passive is passive and EDR Block Mode means EDR is operating in block mode. The Windows Security app (Virus and threat protection, Manage providers) also shows the provider on Windows 10 and later.",
+  "caveat": "Stated in the docs, not tested. The passive mode page lists Windows Server 2012 R2 or newer as prerequisite without the modern unified solution condition, which the compatibility page (line 119) requires for 2012 R2 and 2016. A server that is not onboarded should have Defender Antivirus disabled or uninstalled manually when a non-Microsoft product is used (line 126). Not yet known: the exact registry state needed to move a tamper protected server back to passive after it was toggled to active. Frozen fork, Sep 2026.",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/microsoft-defender-passive-mode.md",
+      "lines": "46-62",
+      "url": "https://learn.microsoft.com/defender-endpoint/microsoft-defender-passive-mode",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/microsoft-defender-passive-mode.md",
+      "lines": "88-106",
+      "url": "https://learn.microsoft.com/defender-endpoint/microsoft-defender-passive-mode",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/microsoft-defender-antivirus-compatibility.md",
+      "lines": "105-126",
+      "url": "https://learn.microsoft.com/defender-endpoint/microsoft-defender-antivirus-compatibility",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/microsoft-defender-antivirus-compatibility.md",
+      "lines": "221-227",
+      "url": "https://learn.microsoft.com/defender-endpoint/microsoft-defender-antivirus-compatibility",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "related": [],
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "offline Defender drafting thread (nineteenth author), thread cmsg_018WutYaK59B8hgmPqQBjmou6iGU1DbMe7Ek2acWkNh9Yx, session cse_01SuueLNb1qtjzJ5iBRpar2g"
+    }
+  ],
+  "created": "2026-12-06",
+  "updated": "2026-12-06"
+}
