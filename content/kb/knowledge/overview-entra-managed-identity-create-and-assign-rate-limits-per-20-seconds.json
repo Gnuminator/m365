@@ -1,0 +1,82 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-managed-identity-create-and-assign-rate-limits-per-20-seconds",
+  "kind": "overview",
+  "title": "Managed identity rate limits: 400 creates per 20 seconds per tenant and region, 80 per subscription, and assignment limits of 400 and 300",
+  "services": [
+    "entra"
+  ],
+  "claim": "Managed identities have creation and assignment rate limits besides the object quota. Each managed identity counts toward the Entra tenant object quota (include file line 14). Creation rate: 400 create operations per 20 seconds per Entra tenant per Azure region, and 80 create operations per 20 seconds per Azure subscription per region (lines 15 to 18). Assigning a user-assigned managed identity to an Azure resource: 400 assignment operations per 20 seconds per tenant per region, and 300 per 20 seconds per subscription per region (lines 20 to 23).",
+  "caveat": "Source is the frozen Entra docs include file for managed identity limits, ms.date 2021-07-13, which is old. The include file has a 2021 date, so the numbers are old until a live check. The Azure subscription service limits page (frozen azure-docs copy, ms.date 2026-08-04, section Azure Managed Identity limits, lines 401 to 403) includes it, so that page is the host; the managed identities FAQ and best practice page point to it. Not live-checked. The existing managed identity record in this series covers the user-assigned name length and the object quota and does not repeat these rates. Not yet known: whether the numbers changed since 2021, which is the main reason for the live check. [Inference] The limits matter for scripted or pipeline deployment that creates many identities at once.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "Frozen entra-docs copy (commit 670712f0, taken 2026-12-03): docs/includes/managed-identity-limits.md, ms.date 2021-07-13, shown on the Azure subscription service limits page (frozen azure-docs a6ba86c1, ms.date 2026-08-04, lines 401 to 403).",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. Learn is not reachable from the cloud session, a live check on the owner's PC is needed before publishing, in particular because the page date is 2021."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read."
+    ],
+    "whatItIs": "Rate limits for creating managed identities and for assigning user-assigned managed identities to resources, counted in 20 second windows, per tenant and per subscription within one Azure region.",
+    "whenToUse": [
+      "A deployment script that creates many managed identities starts failing with throttling errors: compare to 400 per tenant and 80 per subscription per 20 seconds (include file lines 15 to 18).",
+      "A question asks how many user-assigned identity assignments are allowed per 20 seconds: 400 per tenant per region and 300 per subscription per region (lines 20 to 23)."
+    ],
+    "alternatives": [
+      {
+        "name": "Managed identity create, assign roles, naming quota record",
+        "useWhen": "The question is how to create an identity, give it roles, or the naming and tenant quota rules."
+      }
+    ],
+    "steps": [
+      "Spread creation and assignment over time or over several subscriptions or regions when planning a large deployment (derived from the per subscription and per tenant limits, lines 15 to 23). [Advice, not in source]",
+      "Remember each identity also counts toward the tenant directory object quota (line 14)."
+    ],
+    "prerequisites": [
+      "An Azure subscription and permission to create managed identities and assign them to resources."
+    ],
+    "pitfalls": [
+      {
+        "text": "The per subscription limit (80) is lower than the per tenant limit (400) for creation, so the subscription is the first limit hit when deploying into one subscription (lines 16 to 18)."
+      },
+      {
+        "text": "The limits are per Azure region, so different regions have separate counts (lines 17 to 18 and 22 to 23)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-managed-identity-create-assign-roles-naming-quota-and-moves"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/includes/managed-identity-limits.md",
+      "lines": "14-23",
+      "url": "https://learn.microsoft.com/azure/azure-resource-manager/management/azure-subscription-service-limits",
+      "changes": "reworded"
+    },
+    {
+      "pin": "azure-docs-a6ba86c1",
+      "path": "articles/azure-resource-manager/management/azure-subscription-service-limits.md",
+      "lines": "401-403",
+      "url": "https://learn.microsoft.com/azure/azure-resource-manager/management/azure-subscription-service-limits",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 30,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Exam limits and error-code records thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-10",
+  "updated": "2026-12-10"
+}

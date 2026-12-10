@@ -1,0 +1,145 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-pim-azure-resources-approval-and-audit-history",
+  "kind": "overview",
+  "title": "PIM for Azure resources, request approval, and PIM audit history and reports",
+  "services": [
+    "entra"
+  ],
+  "claim": "PIM also protects Azure resource roles. You discover and manage management groups and subscriptions in ID Governance > Privileged Identity Management > Azure resources (you need Microsoft.Authorization/roleAssignments/write, for example Owner or User Access Administrator); PIM's service principal MS-PIM is then given User Access Administrator, and a managed management group or subscription cannot be unmanaged. Role settings (PIM policies) are per role and per resource. For roles that require approval, delegated approvers (at least one is required, at least two are recommended) have 24 hours, not configurable, and they cannot approve their own request. Audit: the PIM Resource audit for Entra roles keeps 30 days (route to Log Analytics or storage for longer) and is viewed by Global Administrator, Global Reader, Privileged Role Administrator, Security Administrator or Security Reader; Azure resource roles have their own Resource audit, activity per activation, and an Export of all role assignments with children as CSV.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0), not tested in a tenant. The live page was not read (liveCheck not done). The discover page says it describes the legacy experience, because PIM can now manage Azure resources automatically with no onboarding; the new experience is the default. Not yet known: exact steps in the new experience. Page date in the copy for the role settings page: 11/17/2026.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "frozen entra-docs copy (pin entra-docs-670712f0), copy read 2026-12-09",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. The live Learn pages were not read; everything here comes from the frozen copy."
+      }
+    },
+    "docsDisagree": [
+      "Onboarding: pim-resource-roles-discover-resources.md describes a discover and manage step (lines 19 and 56) but its own note says PIM can now manage Azure resources automatically with no onboarding and that the steps describe the legacy experience (line 22). [Inference] Treat the Manage resource step and the cannot-be-unmanaged rule as legacy until the live page confirms them."
+    ],
+    "whatItIs": "When you discover Azure resources, PIM creates the PIM service principal (MS-PIM) assigned as User Access Administrator on the resource; there is no limit on the number of resources, but start with the most critical production ones (pim-resource-roles-discover-resources.md line 19). You can see and manage management groups and subscriptions where you hold Microsoft.Authorization/roleAssignments/write; a Global Administrator who sees none can elevate access (pim-resource-roles-discover-resources.md line 27). Managing a management group or subscription also manages its child resources; a managed management group or subscription cannot be unmanaged, which stops another resource administrator removing PIM settings (pim-resource-roles-discover-resources.md lines 49 and 59). Role settings define MFA and approval requirements for activation, assignment maximum duration and notifications; they are set per role and per resource and are also called PIM policies; you need Owner or User Access Administrator to manage them (pim-resource-roles-configure-role-settings.md lines 16-20). Activation maximum duration is 1 to 24 hours (pim-resource-roles-configure-role-settings.md line 50). Approval: delegated approvers can be users or groups, two or more are recommended, they have 24 hours and the window is not configurable; after that the eligible user must resubmit (pim-resource-roles-approval-workflow.md line 16; pim-approval-workflow.md line 14). Approvers cannot approve their own activation requests and service principals cannot approve (pim-approval-workflow.md line 98). Audit for Entra roles: the Resource audit shows role assignment changes, activations and PIM policy changes for the past 30 days (pim-how-to-use-audit-log.md line 16). For Azure resources you can view activity per activation, export role assignments with children and use Resource audit (azure-pim-resource-rbac.md lines 23-39, 45-59 and 65-73).",
+    "whenToUse": [
+      "You want just-in-time access for subscriptions, resource groups or VMs, not only for Entra roles (azure-pim-resource-rbac.md line 16).",
+      "A role is sensitive enough that a second person must approve each activation: configure approvers in the role settings (pim-resource-roles-approval-workflow.md line 16).",
+      "An auditor asks who held which Azure role including child resources: Assignments > Export > Export all members (azure-pim-resource-rbac.md lines 45-59).",
+      "You need to answer what an admin did during an activation: open the user's role activation to see Azure resource activity during that window (azure-pim-resource-rbac.md lines 23-39).",
+      "You need to keep PIM audit data longer than 30 days: route audit logs to Azure Monitor (pim-how-to-use-audit-log.md line 20)."
+    ],
+    "alternatives": [
+      {
+        "name": "PIM for Microsoft Entra roles and groups",
+        "useWhen": "The privileged access is to directory roles or group membership rather than Azure resources.",
+        "record": "knowledge/overview-entra-pim-for-roles-and-groups"
+      },
+      {
+        "name": "Entra audit logs with KQL",
+        "useWhen": "You need to correlate one activation cycle across several events: use the roleAssignmentRequestId, not only the CorrelationId (pim-how-to-use-audit-log.md lines 54-64).",
+        "record": "knowledge/overview-entra-diagnostic-settings-destinations-and-kql-in-log-analytics"
+      }
+    ],
+    "steps": [
+      "As at least Privileged Role Administrator go to ID Governance > Privileged Identity Management > Azure resources; on first use select Discover resources, filter the management groups or subscriptions you can write to, select them and choose Manage resource (pim-resource-roles-discover-resources.md lines 31-56).",
+      "Open the resource > Settings > pick the role > Edit to set activation maximum duration, MFA or Conditional Access authentication context, justification and approval, then Update (pim-resource-roles-configure-role-settings.md lines 28-42).",
+      "To require approval, add approvers (users or groups; at least one is required and at least two are recommended, pim-resource-roles-configure-role-settings.md line 135) in the role settings; approvers see requests under ID Governance > Privileged Identity Management > Approve requests, enter a justification and approve or deny (pim-resource-roles-approval-workflow.md lines 28-39).",
+      "To read Entra role audit history: PIM > Microsoft Entra roles > Resource audit (all activity) or My audit (your own), filter by date range (pim-how-to-use-audit-log.md lines 28-48).",
+      "To export all Azure role assignments with children: PIM > Azure resources > pick the subscription > Assignments > Export > Export all members (azure-pim-resource-rbac.md lines 49-59)."
+    ],
+    "prerequisites": [
+      "Privileged Role Administrator (at least) to discover resources; Microsoft.Authorization/roleAssignments/write on the scope, such as Owner or User Access Administrator (pim-resource-roles-discover-resources.md lines 27 and 31).",
+      "Owner or User Access Administrator on the resource to change PIM role settings (pim-resource-roles-configure-role-settings.md line 18).",
+      "To view the Entra roles Resource audit: Global Administrator, Global Reader, Privileged Role Administrator, Security Administrator or Security Reader (pim-how-to-use-audit-log.md line 28)."
+    ],
+    "pitfalls": [
+      {
+        "text": "The 24 hour approval window cannot be changed; an unapproved request must be resubmitted (pim-approval-workflow.md line 14)."
+      },
+      {
+        "text": "Approvers cannot approve their own requests, so a single approver who also holds the role is a gap; at least two approvers are recommended (pim-approval-workflow.md line 98; pim-resource-roles-approval-workflow.md line 16)."
+      },
+      {
+        "text": "PIM Resource audit data is available for the past 30 days only (pim-how-to-use-audit-log.md line 16)."
+      },
+      {
+        "text": "Events of one activation can carry different CorrelationId values (scheduled activation, approval, deactivation by the user); correlate them with roleAssignmentRequestId in Additional details (pim-how-to-use-audit-log.md lines 54-64 and 83-88)."
+      },
+      {
+        "text": "Role settings of one role are independent from another role and from other resources; all assignments for the same role and resource share one policy (pim-resource-roles-configure-role-settings.md line 18)."
+      },
+      {
+        "text": "Role settings configured at a higher level, such as a subscription, are not inherited by a lower level such as a resource group: a Contributor setting on the subscription does not apply to Contributor assignments on a resource group inside it, and each needs its own settings. You need Owner or User Access Administrator on the resource to manage them (pim-resource-roles-configure-role-settings.md line 18)."
+      },
+      {
+        "text": "Users may not be prompted for MFA at activation if they already used strong credentials or MFA in the session; to force fresh authentication use a Conditional Access authentication context with authentication strengths (pim-resource-roles-configure-role-settings.md lines 76-78).",
+        "record": "knowledge/overview-entra-authentication-strengths-and-phishing-resistant-mfa"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-pim-for-roles-and-groups",
+    "knowledge/overview-entra-access-reviews",
+    "knowledge/overview-entra-sign-in-audit-and-provisioning-logs-roles-and-retention",
+    "knowledge/overview-entra-diagnostic-settings-destinations-and-kql-in-log-analytics",
+    "knowledge/overview-entra-roles-entra-vs-azure-vs-microsoft-365",
+    "knowledge/overview-entra-authentication-strengths-and-phishing-resistant-mfa"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/privileged-identity-management/pim-resource-roles-discover-resources.md",
+      "lines": "19-59",
+      "url": "https://learn.microsoft.com/entra/id-governance/privileged-identity-management/pim-resource-roles-discover-resources",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/privileged-identity-management/pim-resource-roles-configure-role-settings.md",
+      "lines": "16-135",
+      "url": "https://learn.microsoft.com/entra/id-governance/privileged-identity-management/pim-resource-roles-configure-role-settings",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/privileged-identity-management/pim-resource-roles-approval-workflow.md",
+      "lines": "16-39",
+      "url": "https://learn.microsoft.com/entra/id-governance/privileged-identity-management/pim-resource-roles-approval-workflow",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/privileged-identity-management/pim-approval-workflow.md",
+      "lines": "14-98",
+      "url": "https://learn.microsoft.com/entra/id-governance/privileged-identity-management/pim-approval-workflow",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/privileged-identity-management/pim-how-to-use-audit-log.md",
+      "lines": "16-88",
+      "url": "https://learn.microsoft.com/entra/id-governance/privileged-identity-management/pim-how-to-use-audit-log",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/privileged-identity-management/azure-pim-resource-rbac.md",
+      "lines": "16-73",
+      "url": "https://learn.microsoft.com/entra/id-governance/privileged-identity-management/azure-pim-resource-rbac",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "SC-300 checklist batch 2 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

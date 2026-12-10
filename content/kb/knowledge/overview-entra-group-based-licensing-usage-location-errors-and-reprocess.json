@@ -1,0 +1,153 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-group-based-licensing-usage-location-errors-and-reprocess",
+  "kind": "overview",
+  "title": "Group-based licensing: assign a licence to a group, usage location, licence errors and Reprocess",
+  "services": [
+    "entra",
+    "m365-admin"
+  ],
+  "claim": "Group-based licensing means you assign a product licence to a security group, a mail-enabled group or a Microsoft 365 group, and every member gets that licence (line 3161). Today the live Learn pages for it sit in the Microsoft 365 admin center (Billing, Licenses, Assign licenses), and the old Entra pages for group-based licensing now redirect there. You need at least the Groups Administrator, License Administrator or User Administrator role (line 3165). Two limits matter for exams: nested groups are not supported, so only users in the first-level group get the licence (line 3167), and you can assign licences to at most 20 groups at a time in that portal (line 3170). A licence cannot be applied until the user has a usage location. For group-based licensing, a user with no usage location inherits the location of the tenant (lines 3163 and 3243), and the usage location error appears when it is missing or set to an unsupported country or region (line 3238). Errors are not shown when you assign. They are recorded on the user later and appear on the product's Errors and issues tab (lines 3195 and 3200). After you fix the cause, select the affected group or user and choose Reprocess (line 3281). The common causes are not enough licences, conflicting service plans, a dependency such as Audio Conferencing needing Skype for Business, an unsupported usage location and duplicate proxy addresses (lines 3222 to 3246). To report on licences, use the product page (who holds it, direct users versus group names), the Errors and issues tab, Microsoft Graph PowerShell examples for groups with licences, statistics, errors and direct versus inherited assignment (frozen page licensing-powershell-graph-examples.md), and Billing > Licenses > License usage for Entra P1, P2 and Suite entitlements against feature use.",
+  "caveat": "Live-only source: the Entra pages for group-based licensing are not in the frozen entra-docs copy. Based on the live Learn page text read 2026-12-09 on the owner's PC and kept verbatim in the project files plain-live-text-exam-gaps-part1-2026-12-09.md (line numbers in this record) and plain-live-text-exam-gaps-part2-2026-12-09.md (user licensing page, lines 4057 to 4153). Four requested Entra URLs (licensing-groups-assign, licensing-groups-resolve-problems, licensing-group-advanced, concept-group-based-licensing) all redirect to ONE Microsoft 365 admin center page, ms.date 2026-10-15 (the first three are shown in the capture headers just before their sections, plain-live-text-exam-gaps-part1-2026-12-09.md; the fourth, concept-group-based-licensing, in part2 lines 3905-3909, which show HTTP 200 and the same final URL and ms.date). Note: the user licensing page (part2 line 4068) still names an Entra page, 'Assign licenses to users by group membership in Microsoft Entra ID', for group-based licensing. The captured page does not mention a licence needed to use group-based licensing, dynamic membership, a processing delay or the Entra admin center licence blade as the main route, so this record says Not yet known for those. [Assumption, from memory and not read in any page here] Older documents and exam material may describe an Entra admin center route and an Entra ID P1 requirement. The captured page does not say either, so this record states neither. Not tested in a tenant. Extension 2026-12-09 (thread 'Close last SC-300 checklist gaps'): the licence reporting parts come from the frozen entra-docs copy (pin entra-docs-670712f0), not live pages; the live versions of the PowerShell examples and licence usage pages were not read (live check not done for that part).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "Live Learn page 'Assign or unassign licenses to a group in the Microsoft 365 admin center' (ms.date 2026-10-15, reached by redirect from the Entra licensing-groups-assign URL) and 'Assign or unassign licenses for users in the Microsoft 365 admin center' (ms.date 2026-02-21). Both read 2026-12-09. Live-only, no frozen copy.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "The cited text is the live pages themselves, read 2026-12-09 on the owner's PC. Pages the live text links to were not read."
+      }
+    },
+    "docsDisagree": [
+      "None found between the captured pages. One inconsistency inside the group page: it says licences can be assigned to a maximum of 20 groups at a time (line 3170) while the user page says you can add up to 20 users and/or groups at a time in the Assign licenses panel (line 4076). Same figure, different wording. Another note: the group page calls the engine Azure Active Directory in several rows (for example lines 3195 and 3252), which is the old product name; the page is otherwise current. Where a licence step needs the Entra admin center (finding groups with errors, lines 3205 and 3210) the page switches portals mid-page."
+    ],
+    "whatItIs": "Group-based licensing lets you manage licences by group membership instead of user by user. You assign one or more product licences to a group, and the service gives each member the licence, and [Inference] takes it away when the member leaves the group, because the move steps say a user removed from the source group is unlicensed until the new group's assignment is processed (lines 3161 and 3188 to 3193). The group types named are security groups, mail-enabled groups and Microsoft 365 groups (line 3161). Assignment is done on the Licenses page in the Microsoft 365 admin center (lines 3173 to 3180). Direct user assignments appear as individual users in the product's list, group assignments appear as the group name (lines 4082 to 4083). The service tries to apply every product assigned to the group to each member, so one failing product can block the others in that group (line 3254). Reporting on licences has three layers. In the Microsoft 365 admin center the product page lists who has the licence (individual users for direct assignments, the group name for group assignments, lines 4082 to 4083) and the Errors and issues tab lists users who did not get it and why (lines 3198 to 3201). In Microsoft Graph PowerShell the frozen group-based licensing examples page (ms.date 07/01/2026) shows how to view the product licences on a group (the AssignedLicenses property of Get-MgGroup, licensing-powershell-graph-examples.md lines 53-90), list all groups with licences (lines 92-134), show disabled service plans (lines 136-183), get statistics for groups with licences such as total users, licensed users and error counts (lines 185-213), list groups and users with licence errors (lines 215-311 and 313-420), and check whether a user's licence is assigned directly or inherited from a group, where AssignedBy shows User for a direct assignment (lines 419-491). A script is also given that removes direct licences from users who already inherit the same licence from a group, with a warning to confirm the group licence gives equal service functionality because PowerShell cannot show which services come from inherited versus direct licences (licensing-powershell-graph-examples.md lines 492-498). Separately, the Entra admin center page Billing > Licenses > License usage shows how many Entra ID P1, P2 and Suite licences you own and how much feature usage maps to them: the key metric is Conditional Access users for P1 and risk-based Conditional Access users for P2, the data covers last month and can take up to three days to update, it is public cloud only, and the least privileged role is Reports Reader (concept-license-usage-insights.md lines 16-30, 53-68 and 72-78). Product names and service plan IDs for scripts (String ID, GUID) are in the licensing service plan reference (licensing-service-plan-reference.md lines 16-22).",
+    "whenToUse": [
+      "You have many users who all need the same licence: assign it to a group once (lines 3161 and 4123).",
+      "You must license a large group: the page warns that a group of about 100,000 users can slow processing, so changes can take a long time in high load situations (line 3168).",
+      "You are moving users between teams: add the user to the destination group, confirm the new licence is on the user's Licenses page, then remove the user from the old group. The other order leaves the user unlicensed until processing finishes (lines 3188 to 3193).",
+      "Not for: nested groups (the page's own limit), because only the first-level group members are licensed (line 3167). Also not possible for a self-service purchase subscription bought by a user: admins cannot assign or unassign those until they take over the subscription (line 4063)."
+    ],
+    "alternatives": [
+      {
+        "name": "Direct user assignment (Active users page or Licenses page)",
+        "useWhen": "You need to license one user or a handful of users. Steps are on the user licensing page: Users, Active users, select the user, Licenses and Apps (lines 4107 to 4112). It needs at least the License Administrator or User Administrator role (line 4066)."
+      },
+      {
+        "name": "Microsoft Graph PowerShell SDK",
+        "useWhen": "You want to script it. The group page names Set-MgGroupLicense for groups (line 3166) and the user page names the same SDK for user accounts (line 4067)."
+      }
+    ],
+    "steps": [
+      "Make sure the group is a security group, mail-enabled group or Microsoft 365 group and not a group of groups (lines 3161 and 3167).",
+      "Set the usage location on users who might not have one, or accept that they inherit the tenant location. For many users, set the location as part of the user creation flow (lines 3163 and 3242).",
+      "Sign in to the Microsoft 365 admin center as at least a License Administrator, go to Billing, Licenses, select Assign licenses, search for the group, choose the subscription the licences come from, optionally use Turn apps and services on or off, then select Assign licenses (lines 3174 to 3180).",
+      "Check for errors. In the admin center, Billing, Licenses, pick the product and open the Errors and issues tab (lines 3198 to 3201). To find groups with errors in the Entra admin center use Billing, Licenses, Overview and the information box, or open a group and read the notification for users in error state (lines 3205 to 3214).",
+      "Fix the cause (buy licences, remove a conflicting plan, set usage location, correct duplicate proxy addresses), then pick the affected group or user and choose Reprocess (lines 3276 to 3281).",
+      "To remove the licence, open the product, find the group, use the three dots on its row, then Unassign and confirm (lines 3182 to 3186).",
+      "To report: open the product in Billing, Licenses for the list of users and groups holding it; use the Errors and issues tab for failures (lines 3198 to 3201 and 4082 to 4083). For tenant-wide numbers connect with Connect-MgGraph and run the group statistics, groups with licence errors, and direct versus inherited examples from the PowerShell page (licensing-powershell-graph-examples.md lines 22, 185-213, 215-247 and 422-491). To see Entra licence entitlements against feature use, open Billing > Licenses > License usage as at least Reports Reader (concept-license-usage-insights.md lines 24-30)."
+    ],
+    "prerequisites": [
+      "At least Groups Administrator, License Administrator or User Administrator to assign licences (line 3165). The sign-in step on the same page names License Administrator (line 3174).",
+      "Enough licences for the product in a subscription you own (error 'Not enough licenses', line 3222).",
+      "A usage location on each user, or acceptance of the tenant location (lines 3163 and 3243).",
+      "Not yet known: whether any Microsoft Entra ID plan is required for group-based licensing. The captured page does not say, so do not state it either way. Older Entra pages that said so were not read."
+    ],
+    "pitfalls": [
+      {
+        "text": "Nested groups are not supported. If you assign a licence to a group that contains other groups, only users in the first-level group get it (line 3167)."
+      },
+      {
+        "text": "Errors do not appear when you assign. They are recorded on the user object and surface later in the admin portal (line 3195). Check the Errors and issues tab after every assignment."
+      },
+      {
+        "text": "Usage location: a missing or unsupported location causes the 'Usage location isn't allowed' error (line 3238). With no location, group-based licensing uses the tenant location (line 3243). The fix is to set the right usage location, remove users in unsupported locations from the licensed group and populate the location when you create users (lines 3239 to 3243)."
+      },
+      {
+        "text": "Conflicting service plans: a user with Office 365 E1 assigned directly who then receives Office 365 E3 through a group can hit overlapping plans such as Exchange Online Plan 1 and Plan 2. The page says to disable one conflicting plan, remove the redundant direct licence or adjust the group assignment (lines 3225 to 3231)."
+      },
+      {
+        "text": "Dependencies: Audio Conferencing depends on Skype for Business. If the group licence containing Skype for Business is removed while the user still has Audio Conferencing directly, removal can fail or the inherited licence can be converted to a direct one (lines 3232 to 3236). Deleting a licensed group has the same effect, and all licences must be removed from a group before it is deleted (lines 3256 to 3261)."
+      },
+      {
+        "text": "Add-on products need their prerequisite plan. Assigning Microsoft Workplace Analytics alone to a group fails. Put the prerequisite (the page's example is Office 365 E3 with only Exchange Online Plan 2 enabled) and the add-on in the same group (lines 3262 to 3272)."
+      },
+      {
+        "text": "More than one product on a group: if one product fails because of too few licences, conflicts or dependencies, the other products in that group might also not be assigned (line 3254)."
+      },
+      {
+        "text": "Duplicate proxy addresses block Exchange Online licensing. Correct the address, then reprocess (lines 3244 to 3246). Updating a licence assignment can also trigger recalculation of mail and proxyAddresses (lines 3247 to 3249)."
+      },
+      {
+        "text": "LicenseAssignmentAttributeConcurrencyException in the audit logs: the page says it can appear when several groups assign the same licence at the same time, and that no action is needed because the service retries (lines 3250 to 3252)."
+      },
+      {
+        "text": "Reprocess works on at most 20 users at a time, and the success and failure lists page 999 users at a time (lines 3171 and 3172). For a big error list, expect to repeat Reprocess."
+      },
+      {
+        "text": "Removing a user's licence: Exchange Online data for the account is held for 30 days and then deleted and cannot be recovered, although it is linked to the retention policy and content matching retention labels is retained for discovery. OneDrive files are not deleted unless the user is deleted. Office apps show Unlicensed Product errors (lines 4138 to 4143). This is the user page, not the group page, but it applies when a licence leaves through a group."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-users-and-groups-types-and-dynamic-membership",
+    "knowledge/overview-entra-entitlement-management-access-packages"
+  ],
+  "sources": [
+    {
+      "pin": "live-plain-exam-gaps-part1-2026-12-09",
+      "path": "plain-live-text-exam-gaps-part1-2026-12-09.md",
+      "lines": "3158-3288",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/users/licensing-groups-assign",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-exam-gaps-part2-2026-12-09",
+      "path": "plain-live-text-exam-gaps-part2-2026-12-09.md",
+      "lines": "4057-4153",
+      "url": "https://learn.microsoft.com/en-us/entra/fundamentals/license-users-groups",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-exam-gaps-part2-2026-12-09",
+      "path": "plain-live-text-exam-gaps-part2-2026-12-09.md",
+      "lines": "3905-3909",
+      "url": "https://learn.microsoft.com/en-us/entra/fundamentals/concept-group-based-licensing",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/users/licensing-powershell-graph-examples.md",
+      "lines": "22-498",
+      "url": "https://learn.microsoft.com/entra/identity/users/licensing-powershell-graph-examples",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/fundamentals/concept-license-usage-insights.md",
+      "lines": "16-86",
+      "url": "https://learn.microsoft.com/entra/fundamentals/concept-license-usage-insights",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/users/licensing-service-plan-reference.md",
+      "lines": "16-22",
+      "url": "https://learn.microsoft.com/entra/identity/users/licensing-service-plan-reference",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Write SC-300 records from PC captures thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

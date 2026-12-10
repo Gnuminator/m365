@@ -1,0 +1,108 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-create-and-delete-a-user-wizard-tabs-limits-roles-and-user-types",
+  "kind": "overview",
+  "title": "Entra users: user types, the New user wizard (assignments limits, external tenants), and who can delete whom",
+  "services": [
+    "entra"
+  ],
+  "claim": "A workforce tenant has four user types: internal member (typically an employee), internal guest (an account in your tenant with guest privileges, for example created before B2B collaboration existed), external member (authenticates at its home Entra tenant but has member access, common in multitenant organizations) and external guest (a true guest with an external sign-in and guest privileges). Roles for the portal tasks: Create a new user needs User Administrator, Invite an external guest needs Guest Inviter (User Administrator also works for the invite page), and assigning Entra roles at the same time needs Privileged Role Administrator. The New user wizard (Entra ID, Users, New user, Create new user) has Basics, Properties, Assignments and Review and create tabs. Basics: user principal name (pick a domain after the @, or Domain not listed), mail nickname (derived from the UPN unless you clear the box), display name, password (auto-generated unless you clear the option) and Account enabled (on by default; it was called Block sign in in the old process, and can be changed later). Properties has five categories (identity with User type Member or Guest, job information, contact information, parental controls with age group, and settings with usage location) and can be changed after creation. Assignments: you can assign the new user to administrative unit, groups and Entra roles at creation: up to 20 groups, up to 20 roles, and only one administrative unit (the page's intro sentence says 'up to 20 groups or roles', which is worded loosely; the steps for adding a group and adding a role each say up to 20, so the separate reading is used here). Assignments can also be added after the user is created. External tenants (Microsoft Entra External ID): there you use Create new external user. You give the sign-in email under Identities (sign-in method Email) instead of a UPN and mail nickname, the User type setting does not affect external users, Authorization info and the employee and manager fields are unavailable, and on the Assignments tab Add administrative unit and Add role are unavailable ([Inference] groups can still be added, since the page names only those two as unavailable). Inviting an external guest from the wizard is similar, and you cannot assign external users to administrative units. For a guest invited by email, check the invitation state under the My Feed B2B collaboration tile: if the state is PendingAcceptance you can Resend invitation. Deleting a user: you need at least User Administrator. Privileged Authentication Administrator can delete any user including other administrators; User Administrators can delete non-admin users, Helpdesk Administrators and other User Administrators. A deleted user appears on the Deleted users page for 30 days and can be restored in that time. When a user is deleted, any licences the user consumed are made available for other users, and a later restore puts back the licences held at deletion even if none are free (see the restore record).",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-09; how-to-create-delete-users.md ms.date 05/08/2026). Not read live and not tested in a tenant, so portal wording and the 20 item assignment limits may have changed. Not yet known: whether the limits apply to the Graph API (the page describes only the wizard). The page lists Guest Inviter for inviting a guest in its role table while the invite steps say at least User Administrator (see docsDisagree).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. Frozen copy only (page ms.date 05/08/2026)."
+      }
+    },
+    "docsDisagree": [
+      "The role table says Guest Inviter is the least privileged role to invite an external guest (how-to-create-delete-users.md line 58), but the steps for inviting say to sign in as at least User Administrator (line 166). [Inference] Guest Inviter works when the tenant's external collaboration settings allow it; the page does not say how the two statements fit."
+    ],
+    "whatItIs": "The New user wizard is the one-off way to create a user, invite a guest, or (in an external tenant) create an external user. The page also defines the user types you can end up with and who may delete users (how-to-create-delete-users.md lines 22-60 and 206-226).",
+    "whenToUse": [
+      "Use it when you must create an account and put it in groups, roles and an administrative unit in one go: the Assignments tab allows up to 20 groups, up to 20 roles and one administrative unit (how-to-create-delete-users.md line 103).",
+      "Use it when working in an external tenant for External ID: use Create new external user, and expect no administrative unit or role assignment option on that flow (how-to-create-delete-users.md line 155).",
+      "Use it when someone asks who may delete an administrator account: Privileged Authentication Administrator can delete any user including administrators, while User Administrator can delete non-admin users, Helpdesk Administrators and other User Administrators (how-to-create-delete-users.md lines 210-212).",
+      "Use it when a guest never accepted: check PendingAcceptance on the B2B collaboration tile and resend (how-to-create-delete-users.md lines 188-194)."
+    ],
+    "alternatives": [
+      {
+        "name": "Bulk create from a CSV file",
+        "useWhen": "You are creating many users at once. See the related bulk operations record."
+      },
+      {
+        "name": "Sync from on-premises Active Directory",
+        "useWhen": "You have Windows Server AD: add users by syncing existing account data instead of creating them in the portal (how-to-create-delete-users.md line 204)."
+      },
+      {
+        "name": "Invite external user",
+        "useWhen": "The person authenticates with their own external account and should be a guest. To make a guest from a domain account instead, use Create new user and set User type to Guest (how-to-create-delete-users.md lines 176-178)."
+      }
+    ],
+    "steps": [
+      "Sign in as at least User Administrator, go to Entra ID, Users, New user, Create new user (how-to-create-delete-users.md lines 63-69).",
+      "Fill the Basics tab: UPN with domain, mail nickname, display name, password, Account enabled (how-to-create-delete-users.md lines 77-83).",
+      "Optionally fill Properties, then Assignments: add up to 20 groups, up to 20 roles and one administrative unit (how-to-create-delete-users.md lines 91-123).",
+      "Select Review + create and Create (how-to-create-delete-users.md lines 125-127).",
+      "To delete, open the user and select Delete user; the user stays on Deleted users for 30 days (how-to-create-delete-users.md lines 215-224)."
+    ],
+    "prerequisites": [
+      "User Administrator to create a user; Guest Inviter to invite a guest; Privileged Role Administrator to assign Entra roles in the same wizard (how-to-create-delete-users.md lines 53-59).",
+      "A verified domain for the UPN suffix, or use Domain not listed to add one (how-to-create-delete-users.md line 79)."
+    ],
+    "pitfalls": [
+      {
+        "text": "The wizard caps the Assignments tab at 20 groups, 20 roles and one administrative unit. If a new user needs more, add the rest after creation, which the page says is allowed (how-to-create-delete-users.md line 103)."
+      },
+      {
+        "text": "Assigning an Entra role in the wizard needs Privileged Role Administrator, not only User Administrator. [Inference] A User Administrator may therefore see the role option but be unable to complete the assignment; the page states the role table but not the on-screen behaviour (how-to-create-delete-users.md lines 55-59)."
+      },
+      {
+        "text": "Deleting releases the user's licences: the page says any licences the user consumed are made available for other users, with no timing given. If you restore within 30 days the licences held at deletion come back even if none are free, so the tenant may be temporarily out of compliance (how-to-create-delete-users.md line 226; users-restore.md line 51)."
+      },
+      {
+        "text": "The non-admin 250 object creation quota is a separate limit from these wizard limits; according to the linked gotcha record (not this page), deleted objects that can still be restored count in full against it (see knowledge/entra-users-nonadmin-250-object-quota-counts-deleted-objects)."
+      },
+      {
+        "text": "In an external tenant there is no UPN. The sign-in value is an email under Identities, and the Authorization info, employee and manager fields do not exist for external users (how-to-create-delete-users.md lines 146-153)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-offboard-a-leaver-disable-revoke-devices-and-restore-window",
+    "knowledge/overview-entra-bulk-operations-users-groups-csv-templates-limits-and-powershell",
+    "knowledge/overview-entra-b2b-invitation-guest-properties-bulk-invite-and-guest-cleanup",
+    "knowledge/entra-users-nonadmin-250-object-quota-counts-deleted-objects"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/fundamentals/how-to-create-delete-users.md",
+      "lines": "22-226",
+      "url": "https://learn.microsoft.com/entra/fundamentals/how-to-create-delete-users",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/fundamentals/users-restore.md",
+      "lines": "48-51",
+      "url": "https://learn.microsoft.com/entra/fundamentals/users-restore",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Depth pass on SC-300 skills)"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

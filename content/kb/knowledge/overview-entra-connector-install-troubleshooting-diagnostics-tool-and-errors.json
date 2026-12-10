@@ -1,0 +1,121 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-connector-install-troubleshooting-diagnostics-tool-and-errors",
+  "kind": "overview",
+  "title": "Connector install and registration troubleshooting: Connector Diagnostics tool, TLS 1.2 and SHA512 certificate, TrustSettings.xml, event 1000 expired trust, common error messages",
+  "services": [
+    "entra"
+  ],
+  "claim": "When a connector install or registration fails the cause is usually connectivity (it must reach the Application Proxy cloud service), trust establishment (the new connector creates a self-signed certificate and registers it) or admin authentication (at least Application Administrator). Reboot the connector first. Installation logs are in the %TEMP% folder. The Connector Diagnostics tool (ConnectorDiagnosticsTool in C:/Program Files/Microsoft Entra Private Network Connector) checks certificate validity, ports 80 and 443, outbound proxy configuration, CRL accessibility, that the connector service runs, and back-end endpoint accessibility; it ships in the installer from version 1.5.4287.0 and has a user interface from 1.5.4522.0, so older installs need a new installation to get it. The connector tries to create a SHA512 certificate that supports TLS 1.2, so a machine, proxy or firewall without TLS 1.2 or SHA512 support makes installation fail. The current client certificate thumbprint is in %ProgramData%\\Microsoft\\Microsoft Entra Private Network Connector\\Config\\TrustSettings.xml; IsInUserStore true means the certificate renews automatically and lives in the Network Service user store, false means it was created at install or by Register-MicrosoftEntraPrivateNetworkConnector and lives in the local machine store. A connector disconnected for months can have an expired trust certificate, logged as event 1000 in the connector Admin log, fixed by reinstalling or running Register-MicrosoftEntraPrivateNetworkConnector.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-10; the troubleshooting page is dated 03/13/2026). Not tested in a tenant. Not yet known: whether the live page changed version numbers for the diagnostics tool.",
+  "overview": {
+    "whatItIs": "A checklist of the common causes of a failed connector install, the built-in diagnostics tool, how to find and verify the connector client certificate, and a table of common error messages (troubleshoot-connectors.md line 18).",
+    "whenToUse": [
+      "Use this when the install wizard fails to register: look in the Application log for source Microsoft Entra private network connector, or run Get-EventLog application -source \"Microsoft Entra private network connector\" -EntryType Error -Newest 1 (troubleshoot-connectors.md line 135; troubleshoot-connectors.md line 138).",
+      "Use it when a connector that worked stops after months offline: expired trust certificate, event 1000 (troubleshoot-connectors.md line 107; troubleshoot-connectors.md line 109).",
+      "Use it before opening a support case: run ConnectorDiagnosticsTool for the six built-in checks (troubleshoot-connectors.md line 29; troubleshoot-connectors.md line 42)."
+    ],
+    "steps": [
+      "Reboot the connector, then check the three root causes: connectivity, trust establishment, admin authentication (troubleshoot-connectors.md line 18; troubleshoot-connectors.md line 20; troubleshoot-connectors.md line 22).",
+      "Run the Connector Diagnostics tool from the install folder; its checks are certificate validity, ports 80 and 443, outbound proxy configuration, CRL accessibility, connector service running and back-end service endpoint accessibility (troubleshoot-connectors.md line 31; troubleshoot-connectors.md line 36).",
+      "Test connectivity: telnet or another port test for 80 and 443, check the firewall or back-end proxy allows the required domains, and browse to https://login.microsoftonline.com and sign in (troubleshoot-connectors.md line 58; troubleshoot-connectors.md line 62).",
+      "Verify the certificate: read the thumbprint in TrustSettings.xml. If IsInUserStore is true, run psexec -i -u \"nt authority\\network service\" cmd.exe, then certmgr.msc, Personal, Certificates; if false run certlm.msc and look at Personal. Look for the certificate issued for connectorregistrationca.msappproxy.net (troubleshoot-connectors.md line 79; troubleshoot-connectors.md line 91; troubleshoot-connectors.md line 98).",
+      "Verify the admin: the user must be at least an Application Administrator; sign in at login.microsoftonline.com and check the directory role (troubleshoot-connectors.md line 122; troubleshoot-connectors.md line 128).",
+      "If no sign-in pop-up appears, enable pop-ups and JavaScript; on the next attempt you are asked to add sites to Trusted sites, then re-run the installation (troubleshoot-connectors.md line 131)."
+    ],
+    "prerequisites": [
+      "At least Application Administrator, TLS 1.2 support on the machine, backend proxy and firewall, and the SHA512 hash allowed (troubleshoot-connectors.md line 122; troubleshoot-connectors.md line 69; troubleshoot-connectors.md line 75)."
+    ],
+    "pitfalls": [
+      {
+        "text": "All Windows versions after 2012 R2 support TLS 1.2; 2012 R2 or earlier needs the SHA512 TLS 1.2 update installed. Ask the network admin to confirm the back-end proxy and firewall do not block outgoing SHA512 traffic (troubleshoot-connectors.md line 73; troubleshoot-connectors.md line 75)."
+      },
+      {
+        "text": "The diagnostics tool was added in connector version 1.5.4287.0 and got a user interface in 1.5.4522.0; with an older connector you need a new installation to get it (troubleshoot-connectors.md line 40)."
+      },
+      {
+        "text": "Error 'Connector failed to download the configuration': the client certificate used for authentication expired, typically with a connector behind a proxy that has no internet access. Renew trust with Register-MicrosoftEntraPrivateNetworkConnector, and if the connector is behind a proxy grant internet access to the connector accounts network services and local system (the updater runs as NT Authority\\System, see the FAQ) (troubleshoot-connectors.md line 149)."
+      },
+      {
+        "text": "AADSTS50059 during registration means you used a Microsoft account, not an account from the organisation's domain; the admin must belong to the same domain as the directory (troubleshoot-connectors.md line 147). 'The registration request was denied' means the account is not an admin, so use at least Application Administrator (troubleshoot-connectors.md line 150). A registration window that closes without letting you sign in points to a networking error on the system, and a wrong username or password closes the window with a clear error (troubleshoot-connectors.md line 146)."
+      },
+      {
+        "text": "'Failed to retrieve the current execution policy for running PowerShell scripts': check that the PowerShell execution policy is not disabled; in Group Policy under Turn on Script Execution it must be Not Configured or Enabled with Allow local scripts and remote signed scripts or Allow all scripts (troubleshoot-connectors.md line 148)."
+      },
+      {
+        "text": "'The connector was unable to connect to the service due to networking issues' means a firewall rule blocks the connection; allow the ports and URLs on the configure connectors page (troubleshoot-connectors.md line 151)."
+      },
+      {
+        "text": "A guest user with an active admin role cannot register the connector for the guest tenant; the registration is always attempted in the user's home tenant (troubleshoot-connectors.md line 218)."
+      },
+      {
+        "text": "The debugging flowchart order: find the connector group assigned to the app, install the connector and assign a group, port test, configure domains and ports, check for a back-end proxy, update connector and updater settings with the proxy, load the app's internal URL on the connector server, check internal connectivity, lengthen Backend Application Timeout to Long, then debug the app (troubleshoot-connectors.md line 154; troubleshoot-connectors.md line 171)."
+      }
+    ],
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. Learn is not reachable from the cloud session, a live check on the owner's PC is needed before publishing."
+      }
+    },
+    "docsDisagree": [
+      "None found. The version numbers for the diagnostics tool (1.5.4287.0 and 1.5.4522.0) and the SHA512 certificate and TLS 1.2 note appear only on the cited troubleshoot-connectors.md in the frozen copy, plus a version history page that lists version 1.5.4522.0 (not cited here), so there is no second description to compare."
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-connector-functional-troubleshooting-faq-and-advanced-logging",
+    "knowledge/overview-entra-connector-stateless-logs-services-updates-and-certificates"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/troubleshoot-connectors.md",
+      "lines": "18-42",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/troubleshoot-connectors",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/troubleshoot-connectors.md",
+      "lines": "58-109",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/troubleshoot-connectors",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/troubleshoot-connectors.md",
+      "lines": "122-154",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/troubleshoot-connectors",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/troubleshoot-connectors.md",
+      "lines": "171-171",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/troubleshoot-connectors",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/troubleshoot-connectors.md",
+      "lines": "218-218",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/troubleshoot-connectors",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Cover App Proxy and private networks fully)"
+    }
+  ],
+  "created": "2026-12-10",
+  "updated": "2026-12-10"
+}

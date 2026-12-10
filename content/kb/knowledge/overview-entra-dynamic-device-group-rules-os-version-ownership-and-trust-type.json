@@ -1,0 +1,132 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-dynamic-device-group-rules-os-version-ownership-and-trust-type",
+  "kind": "overview",
+  "title": "Dynamic device group rules in Entra: OS version, ownership, join type and Autopilot attributes",
+  "services": [
+    "entra",
+    "intune"
+  ],
+  "claim": "A dynamic device group in Entra ID fills itself from a rule on device attributes, and a device rule can use device attributes only, never the owner's user attributes. The attributes admins use most are deviceOSType, deviceOSVersion, deviceOwnership (set to Company, not Corporate), deviceTrustType (AzureAD means Entra joined, ServerAD hybrid joined, Workplace registered), enrollmentProfileName, deviceCategory, managementType and devicePhysicalIds for Autopilot. OS version is a string, so you compare it with operators such as -eq and -startsWith (for example device.deviceOSVersion -startsWith \"10.0.1\"). The page documents the less than and greater than operators (-le and -ge) only for the employeeHireDate user attribute. No Entra ID P1 licence is needed for devices in a device based dynamic group. For Intune app and policy targeting the page recommends assignment filters when they meet the need.",
+  "caveat": "Based on a frozen entra-docs copy (taken 2026-12-03), not tested in a tenant. The page carries ms.date 2026-11-16, which is before the snapshot date. Not yet known: whether OS version comparison with -ge or -le works in practice on deviceOSVersion. The page only documents those operators for employeeHireDate, so any claim that OS version supports numeric comparison is unconfirmed.",
+  "related": [
+    "knowledge/entra-users-dynamic-rule-3072-char-limit-and-five-expression-builder",
+    "knowledge/autopilot-device-group-rules-use-autopilot-attributes-only",
+    "knowledge/overview-entra-users-and-groups-types-and-dynamic-membership",
+    "knowledge/overview-autopilot-device-registration-hardware-hash-and-group-tags"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/users/groups-dynamic-membership.md",
+      "lines": "25-50",
+      "url": "https://learn.microsoft.com/entra/identity/users/groups-dynamic-membership",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/users/groups-dynamic-membership.md",
+      "lines": "52-67",
+      "url": "https://learn.microsoft.com/entra/identity/users/groups-dynamic-membership",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/users/groups-create-rule.md",
+      "lines": "56-56",
+      "url": "https://learn.microsoft.com/entra/identity/users/groups-create-rule",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/users/groups-dynamic-membership.md",
+      "lines": "175-203",
+      "url": "https://learn.microsoft.com/entra/identity/users/groups-dynamic-membership",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/users/groups-dynamic-membership.md",
+      "lines": "468-537",
+      "url": "https://learn.microsoft.com/entra/identity/users/groups-dynamic-membership",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Write MD-102 gap topics batch 2 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "Frozen entra-docs copy taken 2026-12-03, pin entra-docs-670712f0; the page carries ms.date 2026-11-16 in that copy. Copy read 2026-12-09.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict unchanged; not a read of the whole page): no cited sentence differed from the live page. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read. One wording gap: the page says to use assignment filters for Intune app and policy assignments when they meet the targeting need, and dynamic groups for non-Intune or cross workload cases such as Conditional Access, licensing or Autopilot (groups-dynamic-membership.md line 470), but gives no firm rule for when a filter does not meet the need. Not yet known."
+    ],
+    "whatItIs": "A dynamic membership group of type Dynamic Device. You write the rule in the text box: the rule builder (up to five expressions) is available only for user-based dynamic groups, and device-based dynamic groups can be created only with the text box (groups-dynamic-membership.md line 67). A single expression has the form Property, Operator, Value. Device rules can only reference device attributes. Documented operators include -eq, -ne, -startsWith, -notStartsWith, -endsWith, -notEndsWith, -contains, -notContains, -match, -notMatch, -in and -notIn. Useful device attributes: deviceOSType (Windows, iPhone, iPad, AndroidEnterprise and similar), deviceOSVersion (string), deviceOwnership (Personal, Company, Unknown; use Company even though Intune shows Corporate), deviceTrustType (AzureAD, ServerAD, Workplace), enrollmentProfileName (Apple ADE, Android dedicated or Autopilot profile name), deviceCategory, managementType (MDM), deviceManagementAppId (the Intune application id for Intune managed devices), isRooted, profileType, extensionAttribute1 to 15 and devicePhysicalIds (for Autopilot, for example the ZTDId tag, OrderID or PurchaseOrderID). Membership is re-evaluated when a device attribute changes; you cannot add or remove members by hand.",
+    "whenToUse": [
+      "You need a group of all Windows devices at a certain OS version for a Conditional Access policy or licensing: use deviceOSType -eq Windows combined with deviceOSVersion -startsWith, for example \"10.0.1\" as the page's Windows 10 example.",
+      "You need a group of all Autopilot devices or one Autopilot batch: use devicePhysicalIds with the -any _ form that the page shows (groups-dynamic-membership.md line 499): device.devicePhysicalIds -any _ -startsWith \"[ZTDId]\" for all Autopilot devices, device.devicePhysicalIds -any _ -eq \"[OrderID]:179887111881\" for one order or group tag batch, and device.devicePhysicalIds -any _ -eq \"[PurchaseOrderId]:76222342342\" for a purchase order.",
+      "You need a group of all company owned or BYOD devices: use deviceOwnership -eq \"Company\" (not Corporate).",
+      "You need a group of Entra joined devices only: deviceTrustType -eq \"AzureAD\". Hybrid joined is ServerAD, registered is Workplace.",
+      "Not for: targeting an Intune app or policy at a subset of an existing group. The page says to use assignment filters there when they meet the need.",
+      "Not for: mixing users and devices in one rule, or using the device owner's department or job title to build a device group."
+    ],
+    "alternatives": [
+      {
+        "name": "Intune assignment filter",
+        "useWhen": "You are assigning an Intune app or policy and want to include or exclude devices by OS version, edition, manufacturer or model inside an already assigned group. See the assignment filters records in this series."
+      },
+      {
+        "name": "Assigned (static) device group",
+        "useWhen": "[Advice, not in source] The set of devices is small, rarely changes, or needs a human to approve each member."
+      }
+    ],
+    "steps": [
+      "Create a security group in Entra and choose a Membership type for devices, then select Add dynamic query (groups-create-rule.md line 56). Security groups can hold devices, Microsoft 365 groups only users (groups-dynamic-membership.md line 25).",
+      "Open Add dynamic query and type the rule in the text box. The rule builder (up to five expressions, line 60) is for user-based groups only; device groups can be created only with the text box (line 67).",
+      "Write device attributes with the device. prefix, for example device.deviceOSType -eq \"Windows\" -and device.deviceOwnership -eq \"Company\" (lines 496 to 504).",
+      "For OS version use the Windows 10 format device.deviceOSVersion -startsWith \"10.0.1\". Check the real value on a device with Get-MgDevice and its OperatingSystemVersion property (lines 477 to 481).",
+      "Save. Devices that match are added and those that stop matching are removed when their attributes change (lines 27 to 31). You cannot add or remove members by hand."
+    ],
+    "prerequisites": [
+      "No Entra ID P1 licence is needed for devices that are members of a device based dynamic group. The licence requirement applies to users in user based dynamic groups (lines 52 to 56).",
+      "The devices must exist as device objects in Entra ID with the attribute filled in. For extensionAttribute1 to 15 someone has to write the value on the device object (footnote 3, line 530).",
+      "A role that can create groups. Not yet known which Entra role the page expects, it was not read."
+    ],
+    "pitfalls": [
+      {
+        "text": "OS version is a string. The page gives -eq and -startsWith examples (device.deviceOSVersion -eq \"9.1\", -startsWith \"10.0.1\"), and documents -le and -ge only for employeeHireDate, so do not assume a rule like deviceOSVersion -ge \"10.0.22000\" works (groups-dynamic-membership.md lines 200 to 203 and 497). [Inference] Use -startsWith on the build prefix, or an Intune assignment filter."
+      },
+      {
+        "text": "deviceOwnership uses Company in an Entra rule, but Intune shows Corporate. A rule written with Corporate matches nothing (footnote 1, line 526)."
+      },
+      {
+        "text": "deviceTrustType values are not intuitive: AzureAD means Entra joined, ServerAD means Entra hybrid joined, Workplace means Entra registered (footnote 2, line 528)."
+      },
+      {
+        "text": "The organizationalUnit attribute is no longer listed and should not be used. No devices are added based on it. The systemLabels attribute is read only (note around lines 473 to 476)."
+      },
+      {
+        "text": "You cannot make a device group from the owner's user attributes, and you cannot mix users and devices in one rule (lines 33 to 34 and 470)."
+      },
+      {
+        "text": "If a dynamic group gates access to something sensitive, the security of that access depends on who can write the attributes in the rule, including attributes synced from on premises (lines 36 to 48). Role assignable groups avoid this by using assigned membership."
+      }
+    ]
+  }
+}

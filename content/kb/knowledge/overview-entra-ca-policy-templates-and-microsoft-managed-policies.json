@@ -1,0 +1,134 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-ca-policy-templates-and-microsoft-managed-policies",
+  "kind": "overview",
+  "title": "Create a Conditional Access policy from a template, and what Microsoft-managed policies do on their own",
+  "services": [
+    "entra"
+  ],
+  "claim": "To create a Conditional Access policy from a template go to Entra admin center > Entra ID > Conditional Access > Create new policy from templates, pick a category tab (Secure foundation, Zero Trust, Remote work, Protect administrator, Emerging threats, AI Agents), select a template, review the summary, and create it. Every template policy is created in Report-only mode, and the template excludes only the person who creates it, so you must add your emergency access accounts and other exclusions afterwards. You can also edit a template first or export its JSON, edit it, and re-import it with Upload policy file. Separately, Microsoft creates its own policies in tenants (the Created by column shows Microsoft): they appear in Report-only, Microsoft turns them On no sooner than 30 days later unless you turn them on or set them Off first, you get an email and Message center post two weeks before, and you can only change the state and the excluded identities (you cannot rename or delete them; duplicate one if you need more changes). Classic Conditional Access policies stopped enforcing on 10 July 2024 and must be recreated, for example from a template.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0), not tested in a tenant. The live pages were not read (liveCheck not done); the template catalogue and the managed policy list change often (the managed-policies page is dated 05/28/2026 and lists a Preview agent policy). The individual template policies behind each link (policy-old-require-mfa-admin.md and others) were not read except the application enforced restrictions one, so what each template sets is not described here beyond its name. Not yet known: the exact count of templates per category on the live portal.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "frozen entra-docs copy (pin entra-docs-670712f0), copy read 2026-12-09. Pages: concept-conditional-access-policy-common.md (ms.date 03/24/2026), managed-policies.md (ms.date 05/28/2026), the shared include entra-policy-deploy-template.md.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. The live Learn pages were not read; everything here comes from the frozen copy."
+      }
+    },
+    "docsDisagree": [
+      "Licence: the managed policies page says Microsoft Entra ID P2 or Microsoft 365 Business Premium is required to use Conditional Access features (managed-policies.md line 24), but the individual managed policies are described for P1 and P2 tenants, and only some of them (risky sign-in, high-risk user) for P2 (managed-policies.md lines 108, 123 and 136). [Inference] Conditional Access itself needs P1 or higher; the P2 statement on that line is about the P2-only policies on the page. Check the licensing page before quoting.",
+      "The Zero Trust and Remote work lists point both 'Require compliant device' and 'Require approved client apps or app protection policies' at the same file, policy-all-users-device-compliance.md (concept-conditional-access-policy-common.md lines 53 and 71-72). [Inference] A link slip on the page, not two policies sharing one file."
+    ],
+    "whatItIs": "Conditional Access templates provide a convenient way to deploy new policies aligned with Microsoft recommendations (concept-conditional-access-policy-common.md line 18). They are grouped in categories: Secure foundation (the base for all organisations, deploy as a group), Zero Trust, Remote work, Protect administrator, Emerging threats and AI Agents (concept-conditional-access-policy-common.md lines 24-98). Examples by name: Require multifactor authentication for admins, Securing security info registration, Block legacy authentication, Require multifactor authentication for all users, Require multifactor authentication for Azure management, Require compliant device, Require multifactor authentication for risky sign-ins and Require password change for high-risk users (both need Entra ID P2), Block access for unknown or unsupported device platform, No persistent browser session, Use application enforced restrictions for unmanaged devices and Require phishing-resistant multifactor authentication for administrators (concept-conditional-access-policy-common.md lines 30-84). The templates live under Entra ID > Conditional Access > Create new policy from templates, and Show more reveals every template in a category (concept-conditional-access-policy-common.md line 102). By default each template policy is created in report-only mode so you can test and monitor before turning it on (concept-conditional-access-policy-common.md line 109). Template policies exclude only the user who creates them; extra exclusions such as emergency access accounts have to be added afterwards in Conditional Access > Policies (concept-conditional-access-policy-common.md lines 106-107). For each template you can view a summary of the settings, edit it, or export the JSON definition; an edited JSON file is imported on the Conditional Access Policies page with Upload policy file (concept-conditional-access-policy-common.md lines 111-116). Other common policies named separately are MFA for device registration, Block access by location and Block access except specific apps (concept-conditional-access-policy-common.md lines 118-122). The how-to pages for single policies say you can build the policy by hand or deploy it from the templates (entra-policy-deploy-template.md line 12). Microsoft-managed policies are different: Microsoft creates and maintains them in eligible tenants, they arrive in Report-only with preconfigured conditions and recommended controls, and Microsoft turns them on no less than 30 days after introduction if you leave them in Report-only; you can enable earlier or set Off to opt out, and email and Message center notices go out 2 weeks before (managed-policies.md lines 30-36). Some can be faster than 30 days, which is stated in the notices and policy details (managed-policies.md lines 38-42). The list includes block legacy authentication, block device code flow, MFA for admins accessing Microsoft admin portals, MFA for all users, MFA for per-user MFA users, MFA and reauthentication for risky sign-ins, block access for high-risk users, require remediation for high-risk users, and (Preview) block high-risk agents (managed-policies.md lines 50-59). Admins can exclude users or move the state between report-only, on and off, but cannot rename or delete them (managed-policies.md line 48). They show Microsoft in the Created by column and their names start with Microsoft-managed in the audit logs (managed-policies.md lines 65-67 and 255). Baseline security mode policies look similar but are created by the administrator and managed in the Microsoft 365 admin center (managed-policies.md lines 73-84). A tenant that upgrades from security defaults gets the block legacy authentication, MFA for Azure management, MFA for admins and MFA for all users policies (managed-policies.md lines 179-186).",
+    "whenToUse": [
+      "You need a standard policy quickly and correctly: start from a template, review the summary, then adjust exclusions (concept-conditional-access-policy-common.md lines 18, 102 and 111-114).",
+      "You want the same policy in several tenants or in source control: export the template or policy JSON and import it with Upload policy file (concept-conditional-access-policy-common.md lines 115-116).",
+      "You are moving off security defaults or classic policies: use the templates or the Microsoft-managed policies as the replacement (managed-policies.md lines 179-186; concept-conditional-access-policy-common.md lines 127-140).",
+      "You find an unfamiliar policy marked Created by Microsoft: it is a Microsoft-managed policy; review it in Report-only, add exclusions, and decide before the date it is turned on (managed-policies.md lines 36 and 65-71)."
+    ],
+    "alternatives": [
+      {
+        "name": "Custom policy built from scratch",
+        "useWhen": "No template matches your scenario; the how-to pages describe both routes (entra-policy-deploy-template.md line 12).",
+        "record": "knowledge/overview-entra-conditional-access-building-blocks"
+      },
+      {
+        "name": "Security defaults",
+        "useWhen": "The tenant has no P1 licence and needs basic protections; managed policies and Conditional Access templates replace them when you outgrow them (managed-policies.md lines 179-186).",
+        "record": "knowledge/overview-entra-security-defaults-vs-conditional-access-vs-per-user-mfa"
+      },
+      {
+        "name": "Microsoft-managed policy",
+        "useWhen": "You want Microsoft to maintain the policy and you accept the narrow set of allowed changes (state and exclusions only); duplicate it if you need more (managed-policies.md lines 48 and 71).",
+        "record": "knowledge/overview-entra-conditional-access-baseline-policy-set-and-rollout-order"
+      }
+    ],
+    "steps": [
+      "Sign in to the Entra admin center as at least Conditional Access Administrator (managed-policies.md line 65; concept-conditional-access-policy-common.md line 102 for the portal path).",
+      "Entra ID > Conditional Access > Create new policy from templates, choose a category tab and Show more to see all templates (concept-conditional-access-policy-common.md line 102).",
+      "Select a template. View the summary of settings, edit if needed, or export the JSON (concept-conditional-access-policy-common.md lines 111-116).",
+      "Create the policy; it starts in Report-only (concept-conditional-access-policy-common.md line 109).",
+      "Open Conditional Access > Policies, select the policy and add your emergency access accounts and any other exclusions, because only the creating user is excluded (concept-conditional-access-policy-common.md lines 106-107).",
+      "Watch the policy impact and the sign-in logs while in Report-only, then switch the state to On (concept-conditional-access-policy-common.md line 109; managed-policies.md lines 227 and 233-244).",
+      "To import an edited template: Conditional Access > Policies > Upload policy file (concept-conditional-access-policy-common.md line 116).",
+      "For Microsoft-managed policies: Conditional Access > Policies, select one with Microsoft in Created by, adjust state and excluded identities, or duplicate it for bigger changes (managed-policies.md lines 65-71)."
+    ],
+    "prerequisites": [
+      "At least the Conditional Access Administrator role (managed-policies.md lines 25 and 65).",
+      "Microsoft Entra ID P1 or higher for Conditional Access, P2 for the risk-based templates (concept-conditional-access-policy-common.md lines 49-50; managed-policies.md lines 24 and 136). Microsoft Purview is needed for the insider risk template (concept-conditional-access-policy-common.md line 56).",
+      "Emergency access accounts created first, so you can exclude them (concept-conditional-access-policy-common.md lines 106-107; managed-policies.md line 71)."
+    ],
+    "pitfalls": [
+      {
+        "text": "A template policy excludes only the person who made it. Other break-glass accounts are not excluded until you edit the policy (concept-conditional-access-policy-common.md lines 106-107).",
+        "record": "knowledge/overview-entra-break-glass-emergency-access-accounts"
+      },
+      {
+        "text": "Report-only is the default state. A policy left there does nothing until you turn it On, but a Microsoft-managed policy left in Report-only is turned on by Microsoft after at least 30 days, sometimes sooner (concept-conditional-access-policy-common.md line 109; managed-policies.md lines 36-42)."
+      },
+      {
+        "text": "You cannot rename or delete a Microsoft-managed policy; you can only change the state and exclusions, or duplicate it (managed-policies.md lines 48 and 71)."
+      },
+      {
+        "text": "Editing the Microsoft-managed per-user MFA policy with the top Edit pencil can give a failed to update error; use Edit under Excluded identities instead (managed-policies.md lines 129-130)."
+      },
+      {
+        "text": "The risky sign-in and user risk managed policies scope users in a generated security group when you have fewer P2 licences than users; the policy then applies only to that group, so adjust the group to change who is covered (managed-policies.md lines 138-143 and 160)."
+      },
+      {
+        "text": "The Require remediation for high-risk users policy is skipped in tenants that already have an enabled customer-managed user risk policy; report-only or off ones do not block creation (managed-policies.md line 168)."
+      },
+      {
+        "text": "Classic Conditional Access policies stopped enforcing on 10 July 2024; after you disable a classic policy you cannot re-enable it, so write down its settings first and rebuild it from a template (concept-conditional-access-policy-common.md lines 129-140).",
+        "record": "knowledge/overview-entra-ca-what-if-tool-and-troubleshooting-a-blocked-user"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-conditional-access-building-blocks",
+    "knowledge/overview-entra-conditional-access-baseline-policy-set-and-rollout-order",
+    "knowledge/overview-entra-conditional-access-report-only-mode-and-insights-workbook",
+    "knowledge/overview-entra-security-defaults-vs-conditional-access-vs-per-user-mfa",
+    "knowledge/overview-entra-break-glass-emergency-access-accounts",
+    "knowledge/overview-defender-cloud-apps-app-enforced-restrictions-and-session-controls",
+    "knowledge/overview-entra-ca-what-if-tool-and-troubleshooting-a-blocked-user"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/concept-conditional-access-policy-common.md",
+      "lines": "18-142",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-conditional-access-policy-common",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/managed-policies.md",
+      "lines": "24-255",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/managed-policies",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/includes/entra-policy-deploy-template.md",
+      "lines": "12-12",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-all-users-app-enforced-restrictions",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "SC-300 last checklist gaps thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

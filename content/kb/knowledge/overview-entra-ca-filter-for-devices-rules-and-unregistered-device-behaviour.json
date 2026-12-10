@@ -1,0 +1,120 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-ca-filter-for-devices-rules-and-unregistered-device-behaviour",
+  "kind": "overview",
+  "title": "Conditional Access filter for devices: rules, attributes, secure admin workstations and unregistered devices",
+  "services": [
+    "entra"
+  ],
+  "claim": "The Conditional Access condition Filter for devices lets one policy target or exclude devices by their Entra device object properties, using a rule such as device.extensionAttribute1 -eq \"SAW\". Typical uses: let privileged admins reach the Azure management API only from tagged secure admin workstations (Policy 1 requires MFA and a compliant device for admins on the Azure Service Management API, Policy 2 blocks the same admins unless the device matches the filter excluded), block old operating systems, or skip MFA for service accounts on tagged Teams phones. Usable attributes include deviceId, displayName, deviceOwnership (Personal or Company), enrollmentProfileName, isCompliant, manufacturer, mdmAppId, model, operatingSystem, operatingSystemVersion, physicalIds, profileType, systemLabels, trustType (AzureAD, ServerAD, Workplace) and extensionAttribute1 to 15. The filter evaluates the device object in Entra, so an unregistered device has null properties: a filter with a positive operator (Equals, Contains) is not applied to an unregistered device, a filter with a negative operator (NotEquals, NotContains) is, and Microsoft says the best way to target unregistered devices is a negative operator. Extension attributes are available only for devices that are Intune managed, compliant or hybrid joined, the rule can be at most 3072 characters, and Conditional Access does not apply to administrative unit scoped or custom roles. In the SC-300 skill list, 'device-enforced restrictions' has no Microsoft heading. [Inference] The most likely meaning is app enforced restrictions (the neighbouring bullets are Conditional Access session controls), so that record is the primary one, and this filter record plus the device-based grant controls record are background for the other readings.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0), not tested in a tenant. The live pages were not read (liveCheck not done). The exam skill 'Implement device-enforced restrictions' is not a heading in any frozen page; mapping it to device-state conditions and controls (filter for devices, compliant or hybrid joined device grants, application enforced restrictions) is an Inference, and the exact intent of the exam bullet is Not yet known. The SharePoint, Exchange and idle session timeout pages that finish the application enforced restrictions scenario were not captured (listed in CAPTURE-URLS.md).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "frozen entra-docs copy (pin entra-docs-670712f0), copy read 2026-12-09. Pages: concept-condition-filters-for-devices.md (ms.date 03/24/2026) and policy-all-users-device-unknown-unsupported.md (ms.date 03/24/2026).",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. The live Learn pages were not read; everything here comes from the frozen copy."
+      }
+    },
+    "docsDisagree": [
+      "Which devices have extension attributes: a warning says devices must be Intune managed, compliant or hybrid joined for a value in extensionAttributes1-15 to be available at evaluation time (concept-condition-filters-for-devices.md line 137), while the behaviour table says that for a registered device not managed by Intune the policy applies if the device is compliant or hybrid joined when extension attributes are used (concept-condition-filters-for-devices.md lines 154 and 158). [Inference] The same rule worded two ways.",
+      "The device platform condition is based on user agent strings and can be spoofed, so the block unknown platform policy should be paired with a compliance or app protection policy (policy-all-users-device-unknown-unsupported.md line 15). The filter for devices page does not say whether its attributes can be spoofed; Not yet known."
+    ],
+    "whatItIs": "The filter for devices condition gives administrators the ability to target specific devices in a Conditional Access policy using supported operators and properties alongside the other conditions (concept-condition-filters-for-devices.md line 13). Scenarios on the page: restrict access to privileged resources, block access from devices running an unsupported operating system, and skip MFA for specific accounts on specific devices (concept-condition-filters-for-devices.md lines 21-32). The privileged scenario uses two policies: Policy 1 includes all users with an administrator role, targets the Windows Azure Service Management API and grants access with Require multifactor authentication and Require device to be marked as compliant; Policy 2 includes the same admins and app, uses Filter for devices with Exclude filtered devices from policy and rule device.extensionAttribute1 equals SAW, and Blocks (concept-condition-filters-for-devices.md lines 43-62 and 74-82). The exclusion mode means the block applies to every device that is not tagged SAW (concept-condition-filters-for-devices.md lines 62 and 77). The operating system scenario blocks all resources for devices that do not match the rule operatingSystem equals Windows and operatingSystemVersion startsWith 10.0 (concept-condition-filters-for-devices.md line 29). Attributes: deviceId, displayName, deviceOwnership (Personal for bring your own devices, Company for corporate owned), enrollmentProfileName (from the Intune profile, Autopilot, Apple ADE or Google enrollment), isCompliant, manufacturer, mdmAppId, model, operatingSystem, operatingSystemVersion, physicalIds (for example the Autopilot ZTDId), profileType (RegisteredDevice default, SecureVM, Printer, Shared, IoT), systemLabels (AzureResource, M365Managed, MultiUser), trustType (AzureAD joined, ServerAD hybrid joined, Workplace registered) and extensionAttribute1 to 15 (concept-condition-filters-for-devices.md lines 120-134). Microsoft recommends using at least one system defined or admin configurable property (concept-condition-filters-for-devices.md line 113). Behaviour: the filter evaluates the device object in Entra, so for an unregistered device all properties are null; positive operators do not apply to unregistered devices and negative operators do, which is why the page says the best way to target unregistered devices is a negative operator (concept-condition-filters-for-devices.md lines 35 and 149-158). Contains behaves as a substring match for string attributes such as operatingSystem and model but as a whole-string match for collections such as physicalIds and systemLabels (concept-condition-filters-for-devices.md line 143). The rule can be at most 3072 characters (concept-condition-filters-for-devices.md line 140). Extension attributes are written through Microsoft Graph (concept-condition-filters-for-devices.md lines 89-93). Conditional Access supports built-in roles but is not enforced for administrative unit scoped or custom roles when a policy targets directory roles (concept-condition-filters-for-devices.md lines 52-53). The platform condition is a separate, user-agent-based way to block unknown or unsupported platforms: include Any device, exclude the platforms you use, Block (policy-all-users-device-unknown-unsupported.md lines 12-39).",
+    "whenToUse": [
+      "Only tagged secure admin workstations may reach Azure management: the two-policy pattern with a SAW extension attribute (concept-condition-filters-for-devices.md lines 21-27).",
+      "You want to block old Windows versions or an unsupported OS: rule on operatingSystem and operatingSystemVersion (concept-condition-filters-for-devices.md line 29).",
+      "Shared devices such as Teams phones or Surface Hub need a different MFA rule for service accounts (concept-condition-filters-for-devices.md lines 30-32).",
+      "You want to include corporate owned devices only, or separate Autopilot-enrolled devices: deviceOwnership or enrollmentProfileName and physicalIds (concept-condition-filters-for-devices.md lines 122-123 and 130)."
+    ],
+    "alternatives": [
+      {
+        "name": "Require compliant or hybrid joined device as a grant control",
+        "useWhen": "You want to demand a managed device for everyone, not target by device property.",
+        "record": "knowledge/overview-entra-ca-device-based-grant-controls-compliant-and-hybrid-joined"
+      },
+      {
+        "name": "Application enforced restrictions",
+        "useWhen": "You want SharePoint or Exchange to limit what unmanaged devices can do instead of blocking them.",
+        "record": "knowledge/overview-defender-cloud-apps-app-enforced-restrictions-and-session-controls"
+      },
+      {
+        "name": "Block unknown or unsupported device platform",
+        "useWhen": "You only need to stop operating systems you do not use; pair it with a compliance policy because user agents can be spoofed (policy-all-users-device-unknown-unsupported.md line 15).",
+        "record": "knowledge/overview-entra-conditional-access-building-blocks"
+      }
+    ],
+    "steps": [
+      "Sign in as at least Conditional Access Administrator and open Entra ID > Conditional Access > Policies > New policy (concept-condition-filters-for-devices.md lines 45-47).",
+      "Assignments: include Directory roles (all roles with administrator in the name) and exclude emergency access accounts; Target resources: Windows Azure Service Management API (concept-condition-filters-for-devices.md lines 49-57).",
+      "Policy 1: Grant access with Require multifactor authentication and Require device to be marked as compliant; turn On (concept-condition-filters-for-devices.md lines 58-60).",
+      "Policy 2: same users and app; Conditions > Filter for devices > Configure Yes > Exclude filtered devices from policy > property ExtensionAttribute1, operator Equals, value SAW; Grant Block access; turn On (concept-condition-filters-for-devices.md lines 74-82).",
+      "Set the attribute on each tagged device through Microsoft Graph (concept-condition-filters-for-devices.md lines 87-89).",
+      "To block unsupported platforms: All users, All resources, Conditions > Device platforms include Any device and exclude the platforms you use, Block, start in Report-only (policy-all-users-device-unknown-unsupported.md lines 29-40)."
+    ],
+    "prerequisites": [
+      "At least Conditional Access Administrator (concept-condition-filters-for-devices.md line 45).",
+      "Devices registered in Entra ID, and for extension attributes also Intune managed, compliant or hybrid joined (concept-condition-filters-for-devices.md lines 137 and 154).",
+      "Graph access to write extensionAttributes on device objects (concept-condition-filters-for-devices.md line 89)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Unregistered devices have null properties and a positive-operator filter is not applied to them. [Inference] In the SAW block policy this means an unregistered device is not excluded, so the block still applies to it, while a positive include filter never picks it up. Test with report-only (concept-condition-filters-for-devices.md lines 35 and 151-155)."
+      },
+      {
+        "text": "Policies that require compliant devices may prompt users on Mac, iOS and Android to select a device certificate even when compliance is not enforced, and the prompts can repeat until the device is compliant (concept-condition-filters-for-devices.md line 85)."
+      },
+      {
+        "text": "Directory-role targeting covers built-in roles only; administrative unit scoped and custom roles are not enforced (concept-condition-filters-for-devices.md lines 52-53).",
+        "record": "knowledge/overview-entra-effective-permissions-role-assignments-scopes-and-where-to-look"
+      },
+      {
+        "text": "The device platform condition uses user agent strings and can be spoofed, so combine it with a compliance or app protection policy (policy-all-users-device-unknown-unsupported.md line 15)."
+      },
+      {
+        "text": "The rule length limit is 3072 characters, so do not list hundreds of device IDs; use an attribute or label instead (concept-condition-filters-for-devices.md line 140)."
+      },
+      {
+        "text": "Contains does not work the same on strings and on collections like physicalIds and systemLabels (substring versus whole string) (concept-condition-filters-for-devices.md line 143)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-ca-device-based-grant-controls-compliant-and-hybrid-joined",
+    "knowledge/overview-defender-cloud-apps-app-enforced-restrictions-and-session-controls",
+    "knowledge/overview-entra-conditional-access-building-blocks",
+    "knowledge/overview-entra-ca-policy-templates-and-microsoft-managed-policies",
+    "knowledge/overview-entra-device-identity-registered-joined-hybrid",
+    "knowledge/overview-entra-effective-permissions-role-assignments-scopes-and-where-to-look"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/concept-condition-filters-for-devices.md",
+      "lines": "13-158",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-condition-filters-for-devices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/policy-all-users-device-unknown-unsupported.md",
+      "lines": "12-41",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-all-users-device-unknown-unsupported",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "SC-300 last checklist gaps thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

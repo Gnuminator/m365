@@ -1,0 +1,91 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-pim-security-alerts-for-roles-triggers-severity-and-thresholds",
+  "kind": "overview",
+  "title": "PIM security alerts for Entra roles: what triggers each alert, its severity and the configurable thresholds",
+  "services": [
+    "entra"
+  ],
+  "claim": "Privileged Identity Management raises security alerts for Microsoft Entra roles when it sees suspicious or unsafe activity. They show on the PIM dashboard, and selecting an alert opens a report of the users or roles behind it. The alerts and their severity are: Administrators aren't using their privileged roles (Low, a configurable 0 to 100 days without activating a role), Roles don't require multifactor authentication for activation (Low), The organization doesn't have Microsoft Entra ID P2 or Microsoft Entra ID Governance (Low), Potential stale accounts in a privileged role (Medium, accounts that have not signed in for a configurable 1 to 365 days), Roles are being assigned outside of Privileged Identity Management (High), There are too many Global Administrators (Low, needs both a minimum count of 2 to 100 and a percentage threshold) and Roles are being activated too frequently (Low, a time period plus 2 to 100 activations). Only Global Administrator, Privileged Role Administrator, Global Reader, Security Administrator and Security Reader can read the alerts, and you change the thresholds as at least a Privileged Role Administrator under Alerts, Setting.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0; the page is dated 04/23/2026), not tested in a tenant. This is the page for Microsoft Entra roles only; the page for Azure resources was not read, and the alert list and the day ranges may differ there. Not yet known: the default values of the thresholds (the page gives ranges, not defaults) and whether the live page changed the ranges.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03; copy read 2026-12-10)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. The frozen page was not compared with the live Learn page. Not yet known: whether the ranges, the alert names or the roles that can read alerts changed."
+      }
+    },
+    "docsDisagree": [
+      "None found. The security operations guide in the frozen copy (architecture/security-operations-privileged-identity-management.md, not cited here) lists the too many Global Administrators alert as Low severity, the same as the cited page. It does not repeat the threshold ranges, so the ranges rest on the cited page alone."
+    ],
+    "whatItIs": "A set of built-in detections in PIM for Entra roles. Each alert has a severity: High requires immediate action because of a policy violation, Medium does not require immediate action but signals a potential policy violation, and Low does not require immediate action but suggests a preferable policy change. Several alerts have an in-portal mitigation action, usually removing the account from the privileged role, and some have settings you can tune (pim-how-to-configure-security-alerts.md lines 14 and 27 to 31).",
+    "whenToUse": [
+      "You review which accounts hold privileged roles they do not use: Administrators aren't using their privileged roles and Potential stale accounts in a privileged role (pim-how-to-configure-security-alerts.md lines 36 to 47 and 71 to 82).",
+      "You need an early warning for role assignments made outside PIM, which the page rates High and says might indicate an active attack (lines 84 to 93).",
+      "You are tuning thresholds to your environment, for example the minimum number of Global Administrators (lines 98 to 110)."
+    ],
+    "alternatives": [
+      {
+        "name": "Access reviews of privileged roles",
+        "useWhen": "The page names regular access reviews as the prevention for the unused and stale account alerts (pim-how-to-configure-security-alerts.md lines 44 and 80)."
+      }
+    ],
+    "steps": [
+      "Open the alerts: the PIM dashboard shows triggered alerts, and selecting one gives a report of the users or roles that triggered it (pim-how-to-configure-security-alerts.md line 14).",
+      "To tune an alert, sign in as at least a Privileged Role Administrator and go to ID Governance, Privileged Identity Management, Microsoft Entra roles, Alerts, Setting, then change the setting of each alert (lines 130 to 136).",
+      "Use the alert's in-portal mitigation action where there is one. For the unused role, stale account, outside of PIM and too many Global Administrators alerts it removes the account from the privileged role; for the no MFA alert it makes multifactor authentication required for activation; the too frequent activation alert has none (lines 45, 58, 81, 93, 107 and 121)."
+    ],
+    "prerequisites": [
+      "Only Global Administrator, Privileged Role Administrator, Global Reader, Security Administrator and Security Reader can read PIM security alerts for Microsoft Entra roles (pim-how-to-configure-security-alerts.md line 34).",
+      "Changing the alert settings needs at least Privileged Role Administrator (line 130).",
+      "PIM licences: the page includes a licence include (entra-id-license-pim.md) that was not read for this record; the organization alert fires when the tenant has neither Entra ID P2 nor Entra ID Governance (lines 21 to 23 and 62 to 69)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Number ranges differ per alert. Administrators aren't using their privileged roles: the number of days a user can go without activating a role is 0 to 100. Potential stale accounts in a privileged role: accounts that have not signed in for n days, where n is configurable between 1 and 365. Minimum number of Global Administrators: 2 to 100. Percentage of Global Administrators: 0 to 100 percent. Roles being activated too frequently: the number of activation renewals is 2 to 100 within a time period you set in days, hours, minutes and seconds (pim-how-to-configure-security-alerts.md lines 47, 78, 109, 110, 123 and 124)."
+      },
+      {
+        "text": "The stale accounts alert is no longer based on the last password change date. The page says it now fires for accounts in a privileged role that have not signed in during the past n days. These accounts might be service or shared accounts that are not maintained and are vulnerable to attackers (line 78). The page's best practice is to rotate the passwords of shared, service and emergency access accounts with highly privileged roles after an incident, after a privilege change, and at regular intervals (line 82)."
+      },
+      {
+        "text": "The Global Administrators alert needs both measures. It fires only if you reach a threshold of Global Administrator assignments and a certain percentage of all role assignments are Global Administrators. If only one measure is met, the alert does not appear (line 108). The percentage setting is described as the minimum percentage of administrators who are Global Administrators below which you do not want the organization to dip (line 110)."
+      },
+      {
+        "text": "The Roles are being assigned outside of PIM alert can send email only if it is enabled in the alert settings. For Entra roles the email goes to Privileged Role Administrators, Security Administrators and Global Administrators that have enabled PIM; for Azure resources it goes to Owners and User Access Administrators (line 96). You can also enable or disable the alert and its email notification in the alert settings (line 91)."
+      },
+      {
+        "text": "One PIM event can send at most 1000 email notifications. If there are more recipients only the first 1000 get an email, which does not stop other assignees, approvers or administrators from using their permissions (line 17)."
+      }
+    ],
+    "troubleshooting": [
+      "An alert you expected does not show: [Inference] check your role first, because only the five listed roles can read the alerts (line 34), then check the thresholds in Alerts, Setting, because for example the Global Administrators alert needs both measures to be met (line 108)."
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-pim-for-roles-and-groups"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/privileged-identity-management/pim-how-to-configure-security-alerts.md",
+      "lines": "14-138",
+      "url": "https://learn.microsoft.com/entra/id-governance/privileged-identity-management/pim-how-to-configure-security-alerts",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Thread 'Fix MD-102 and SC-300 test misses' (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-10",
+  "updated": "2026-12-10"
+}

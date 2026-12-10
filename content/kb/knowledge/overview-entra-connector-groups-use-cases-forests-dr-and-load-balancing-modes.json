@@ -1,0 +1,116 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-connector-groups-use-cases-forests-dr-and-load-balancing-modes",
+  "kind": "overview",
+  "title": "Connector groups: use cases (datacenters, isolated networks, IaaS, one group per forest, DR, multiple companies) and load balancing modes Random, Session persistence and Performance preview",
+  "services": [
+    "entra"
+  ],
+  "claim": "Each connector is in exactly one connector group, and connectors in a group act as a unit for high availability and load balancing. If you create no groups, all connectors sit in the Default group, and the service puts new connectors there. You need multiple connectors to use groups. Assign an app to a group when you publish it and change it any time. Use groups for datacenters (keep traffic local), isolated networks, IaaS virtual networks, one group per forest when forests have no trust and Kerberos constrained delegation cannot cross them, disaster recovery (active/active DR site: same group as the main site, Entra detects failover; separate DR site: its own group and divert apps manually), and one tenant serving several companies. For large deployments keep the Default group idle and serve apps from custom groups. Load balancing inside a group: Random (default), Session persistence (a user and device stick to one connector for a session, useful when apps rely on the connector egress IP for ACLs) and Performance (preview, lowest round trip time). Connector load balancing works only with Private Access applications, not Application Proxy applications. Set it per Global Secure Access application.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-10; the page is dated 04/29/2026). Not tested in a tenant. Performance mode is labelled preview in the docs. Not yet known: whether Performance mode is still preview live.",
+  "overview": {
+    "whatItIs": "Connector groups assign connectors to applications and give more control and optimisation (concept-connector-groups.md line 13). Each connector is in one group; if you create none, all are in the Default group (concept-connector-groups.md line 15).",
+    "whenToUse": [
+      "Sites with several interconnected datacenters: deploy connectors in each datacenter to serve only its apps, reducing cross-datacenter traffic; this is transparent to users (concept-connector-groups.md line 38).",
+      "Apps on isolated networks: install dedicated connectors there and keep the apps contained, common for vendors that maintain a specific app (concept-connector-groups.md line 42).",
+      "Apps on IaaS: install connectors in each cloud datacenter, scope them to the apps in that network, and install several for high availability, so no corporate network dependency is needed (concept-connector-groups.md line 46).",
+      "Multiple forests with no trust: a single connector cannot serve all forests for Kerberos constrained delegation SSO; deploy dedicated connectors per forest, each group represents a forest, and assign users to their forest's apps with Entra groups (concept-connector-groups.md line 58; concept-connector-groups.md line 60).",
+      "Disaster recovery: an active/active DR site that matches main-site networking and Active Directory goes in the same connector group (Entra detects failovers); a separate DR site gets a different group and you use backup apps or manually divert apps (concept-connector-groups.md line 66; concept-connector-groups.md line 67).",
+      "A service provider serving several companies from one tenant can use groups to separate connectors and apps; each company keeps its own domain name and networks (concept-connector-groups.md line 71; concept-connector-groups.md line 73)."
+    ],
+    "alternatives": [
+      {
+        "name": "Random (default)",
+        "useWhen": "New requests for a Global Secure Access application are spread across the available connectors in the group (concept-connector-groups.md line 83)."
+      },
+      {
+        "name": "Session persistence",
+        "useWhen": "Also called session affinity: every request from a given user and device goes to the same connector in the group for the session. Useful when apps rely on the connector egress IP for authentication and ACLs, and it cuts repeated authentication or data retrieval (concept-connector-groups.md line 87)."
+      },
+      {
+        "name": "Performance (preview)",
+        "useWhen": "Routes traffic to the connector with the lowest network latency, measured by round trip time, which helps with geographically spread connectors and users. The page says it is in preview (concept-connector-groups.md line 91; concept-connector-groups.md line 94)."
+      }
+    ],
+    "steps": [
+      "Create groups in the admin center: Global Secure Access, Connect, Connectors, New connector group, name it, choose the connectors, Save (how-to-configure-connectors.md line 231; how-to-configure-connectors.md line 232).",
+      "Assign each app to a group when you publish it; you can change the group later (concept-connector-groups.md line 28).",
+      "Change the routing behaviour per Global Secure Access application; the per-app access page describes the options and Microsoft Graph onPremisesPublishing holds the setting (concept-connector-groups.md line 79)."
+    ],
+    "prerequisites": [
+      "You need multiple connectors to use connector groups; new connectors join the Default group automatically (concept-connector-groups.md line 24)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Connector load balancing works only with Private Access applications, not Application Proxy applications (concept-connector-groups.md line 98). For Application Proxy the high availability page says there is no session affinity (application-proxy-high-availability-load-balancing.md line 19)."
+      },
+      {
+        "text": "For a large Application Proxy deployment do not assign apps to the Default group. New connectors then get no live traffic until you move them to an active group, and you can park connectors back in Default for maintenance (concept-connector-groups.md line 20)."
+      },
+      {
+        "text": "Recommended configuration for large organisations: the Default group holds idle or newly installed connectors and no apps; all apps are served by custom groups (concept-connector-groups.md line 121). Default-only is fine for small deployments, tests and flat networks (concept-connector-groups.md line 111)."
+      },
+      {
+        "text": "The page lists the routing options as Random and Session persistence (concept-connector-groups.md line 77) and then adds Performance as a third, preview option further down (concept-connector-groups.md line 89). Treat all three as options, with Performance in preview."
+      }
+    ],
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. Learn is not reachable from the cloud session, a live check on the owner's PC is needed before publishing."
+      }
+    },
+    "docsDisagree": [
+      "None found. Keyword searches of the frozen copy found the default connector group advice (keep it idle in large deployments, the service adds new connectors to it) only in concept-connector-groups.md and the other cited pages, and no page that says otherwise. This is a search, not a read of every connector page."
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-app-proxy-high-availability-connector-groups-and-load-balancing",
+    "knowledge/overview-entra-gsa-private-network-connector-inactive-cleanup-10-days"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/concept-connector-groups.md",
+      "lines": "13-98",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/concept-connector-groups",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/concept-connector-groups.md",
+      "lines": "111-121",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/concept-connector-groups",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/how-to-configure-connectors.md",
+      "lines": "231-232",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/how-to-configure-connectors",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/app-proxy/application-proxy-high-availability-load-balancing.md",
+      "lines": "19-19",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-high-availability-load-balancing",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Cover App Proxy and private networks fully)"
+    }
+  ],
+  "created": "2026-12-10",
+  "updated": "2026-12-10"
+}

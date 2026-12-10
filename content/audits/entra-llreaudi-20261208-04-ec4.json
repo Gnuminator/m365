@@ -1,0 +1,73 @@
+{
+  "schema": "audit/1",
+  "type": "audit",
+  "id": "entra-llreaudi-20261208-04-ec4",
+  "batch": "Converted offline entra audit ledger entries, auditor helpersubage, dated 2026-12-08, part 4. Only current ok entries (record hash matches). Source files are listed in converter-manifest.json.",
+  "auditor": {
+    "kind": "agent",
+    "ref": "helper subagent full-reaudit-F43 spawned by thread Sample re-audit of old-format audits (no own session id)"
+  },
+  "date": "2026-12-08",
+  "commit": "df767ab0f82a61563f9dcad4b7a883021c6ca3d7",
+  "sampleRule": "Every record in this file was audited one by one in the offline drafting process (procedure section 4). Entries were converted from the offline ledger, reasoning kept as written.",
+  "batchSize": 8,
+  "records": [
+    {
+      "record": "knowledge/entra-auth-passkey-attestation-enforced-at-registration-only",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/howto-authentication-passwordless-security-key-windows.md 83-86 says Enforce attestation requires attestation at registration so Entra can verify make and model, and that enforcement governs only registration so earlier non-attested passkeys are not blocked at sign-in; how-to-register-passkey-authenticator.md 176-179 says the WebAuthn route cannot register in Authenticator if attestation is enabled; how-to-register-entra-passkey-windows.md 22-24 says attestation must not be enforced.; Status words re-read: required, only, aren't blocked, can't register, must not be enforced, selected later, all match; Caveat check: 4 limitation signals in source sections (registration-only line 86, WebAuthn path blocked line 179 and the same note at Android line 374, must not be enforced line 24, no guarantee without attestation line 84), all kept or consistent with the claim; Not yet known items preserved: yes, whether Authenticator sign-in-based registration is affected",
+      "recordSha256": "6a7071a65b78b2ae742243514e0934306d665acfbdbb64d6a6044d8fa63551ed",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-passkey-multiple-profiles-any-match-and-known-issues",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/how-to-authentication-passkeys-fido2.md 162-163 says a user scoped to several passkey profiles may register and sign in if the passkey fully satisfies at least one, with no check order, and excluded-group membership blocks FIDO2 entirely and wins over included groups; 267-273 say guest registration works for internal guests only and a UPN change needs delete and re-add; 248 and 57-58 and 21-26 give preview Graph provisioning, Authenticator iOS 6.8.37 / Android 6.2507.4749, and all editions with no extra license.\nStatus words re-read: at least one profile, no particular order, blocked entirely, takes precedence, supported for internal guests, isn't supported for external users, preview, 6.8.37, 6.2507.4749, all editions no extra licenses, up to three profiles (caveat), can't opt out (caveat), all match\nCaveat check: 5 limitation signals in cited sections (three profile cap line 104, cannot opt out line 111, external guests line 269, UPN line 273, preview lines 248 and 265), all kept; the Authentication Administrator role for Graph provisioning at line 248 is out of scope since the record only says it is preview\nNot yet known items preserved: yes (which profile matched shown to user, logs)",
+      "recordSha256": "b16aa0df7438b4408d30dd1ea17512623dd66d7c4f9bcbf7208df539160d747f",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-passkey-profile-removing-aaguid-or-synced-blocks-existing",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/how-to-authentication-passkeys-fido2.md 134-147, 185, 215-216 line 146 warns key restrictions govern registration and authentication so removing a previously allowed AAGUID stops users who registered it from signing in; line 147 says to use AAGUID lists as a policy guide, not a strict security control, when Enforce attestation is No; line 135 says with attestation No Entra can't guarantee any attribute including synced or device-bound; line 137 says attestation enforcement applies only at registration and earlier unattested users aren't blocked if Yes is set later; line 185 says synced passkeys do not support attestation; line 216 says disabling synced passkeys for a profile blocks targeted users even if already registered.\nStatus words re-read: can no longer use, can't sign in, rather than a strict security control, only during registration, aren't blocked, can't guarantee, do not support attestation, all match.\nCaveat check: 6 limitation signals in source section (AAGUID removal lockout, policy-guide wording, no attribute guarantee, registration-only enforcement, no attestation on synced, disable-synced blocks), all kept; line 190 posture note is implied by the no-attestation statements.\nNot yet known items preserved: yes, how quickly changes take effect for already signed-in sessions.",
+      "recordSha256": "0f0c56ba2ac65472feb4b636c089ef9ad207d4ea00022563a5c8ae3540547acd",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-tap-expiry-does-not-end-sessions-already-established",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/howto-authentication-temporary-access-pass.md 183-189 says an expired or deleted TAP can't be used for interactive or non-interactive authentication, tokens issued during a TAP sign-in have maximum lifetime capped at the TAP expiration at issuance, expiry does not retroactively invalidate established sessions, session lifetime is governed by Conditional Access session controls so access may outlast the TAP, and sign-in frequency should be configured to limit it. Status words re-read: expired or deleted, can't, capped, doesn't retroactively invalidate, could retain, governed by Conditional Access, sign-in frequency, all match; the deletion reading is labelled as own reading. Caveat check: 3 limitation signals in source section (no retroactive invalidation, Conditional Access dependent lifetime, deletion not described for active sessions), all kept. Not yet known items preserved: yes (refresh token behaviour in practice).",
+      "recordSha256": "ac4ca0d7b7696700b42c4068a0c2d762dea8b4267f2038aebdcecca9ce0732b9",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-tap-guests-internal-ok-external-blocked",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/howto-authentication-temporary-access-pass.md 177-181 and 236 say a TAP can be added to an internal guest (UserType Guest with authentication methods registered in Entra ID) but not other guest types, adding one to an external guest gives 'Temporary Access Pass cannot be added to an external guest user.', external guests can use a TAP issued by their home tenant if it meets home-tenant requirements and cross-tenant access policy trusts MFA, and both guest types show an add option but only internal guests can be issued one.\nStatus words re-read: but not other types of guests, cannot be added, if the TAP meets, trust MFA, only internal guest accounts, error text, all match.\nCaveat check: 4 limitation signals in source section (lines 177, 179, 181, 236), all kept; one-per-user and 10-minute and NPS/AD FS limits at lines 210-224 concern TAP generally, not guests.\nNot yet known items preserved: yes (telling internal from external guests in the portal).",
+      "recordSha256": "d749980b2a477d0db9be5a71a5e682ab68b29003490512b5d7d736d593a5f3af",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-tap-one-per-user-new-one-overrides-existing",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/howto-authentication-temporary-access-pass.md 129-131, 191-213: lines 210-213 say each user can only have one TAP usable between start and end time, an admin can create a new TAP over a valid one, and a new TAP overrides an expired one, lines 193-203 say the Detail column shows when the TAP expired and give the portal and PowerShell delete, and line 130 says users who lost credentials or a device should remove old methods.; Status words re-read: only one, override, expired, at least Authentication Administrator (missing), should make sure to remove, all match except missing role; Caveat check: 4 limitation signals in source section (Authentication Administrator role, one-time TAP 10 minute registration line 221, replication delay line 225, sessions not retroactively invalidated line 189), role missing and others outside this claim; Not yet known items preserved: yes (whether override immediately invalidates the older value) Non-blocking nit: Claim mentions deleting an expired TAP in the admin center or with Remove-MgUserAuthenticationTemporaryAccessPassMethod but omits line 195, 'Sign in ... as at least an Authentication Administrator', the role needed for that delete step; also line 188-189 note that overriding or deleting does not invalidate already established sessions (line 189 'TAP expiration doesn't retroactively invalidate sessions') is not stated, though only expiry is described there.",
+      "recordSha256": "20e1cc89248c47955b7489d6ab0bc20deed1570b16cfccc74ff1dbd28acaf802",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-tap-policy-default-and-allowed-values",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/howto-authentication-temporary-access-pass.md 51-57 the table gives minimum lifetime 1 hour, maximum 8 hours, default lifetime 1 hour, each 10-43,200 minutes, one-time use False (line 56: enforcing it makes all tenant passes one-time), length 8 with 8-48 allowed, and line 55 says individual passes can override the default. Status words re-read: default, 1 hour, 8 hours, 10 to 43,200, False, 8 to 48, can override, all match. Caveat check: 2 limitation signals in section (Authentication Policy Administrator role at line 29 is about changing the policy, out of scope for a values record; override rule), all kept or out of scope. Not yet known items preserved: yes (min-lifetime interaction with shorter request; lowering maximum vs existing passes)",
+      "recordSha256": "ef3d6fc53b1b9546a8a205612e473df66123fbfdd45ffd48c4ae5ea24829d398",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-tap-windows-hello-setup-join-state-and-federation",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/howto-authentication-temporary-access-pass.md 126-127 says a TAP is preferred over federation and the user is not redirected to the federated IdP, and 151-163 give the join-state rules (Entra join setup TAP without a password; already-joined and hybrid-joined need another method first; Web sign-in TAP use only for setup or recovery) and the FederatedIdpMfaBehavior values enforceMfaByFederatedIdp and acceptIfMfaDoneByFederatedIdp.; Status words re-read: no password required, must first authenticate, only for initial setup or recovery, preferred over federation, enforceMfaByFederatedIdp, acceptIfMfaDoneByFederatedIdp, all match; Caveat check: 5 limitation signals in source section (join-state conditions lines 155 and 158, Web sign-in only for setup line 156, federated setting line 161, 10-minute single-use limit lines 146-147, TAP policy must include the user line 121), 4 kept and the 10-minute and second-TAP limit missing; Not yet known items preserved: none in record (the caveat states the docs conflict and the author's reading rather than a Not yet known item) Non-blocking nit: The adjacent section (lines 144-147) says a single-use TAP used to register a passwordless method such as Windows Hello for Business must be used within 10 minutes of sign-in and that a second single-use TAP is needed if device enrollment takes longer than 10 minutes; this practical limit on TAP-based Hello setup is not in the claim or caveat. The claim is otherwise accurate.",
+      "recordSha256": "863baea364b2d1990eaaa2b8862b3aee78610ef285e5122ce5f433a0414ee7a2",
+      "recommendedLabel": "checked-against-docs"
+    }
+  ],
+  "note": "Converted from the offline audit ledger by convert_audits.py. recordSha256 is record_hash of the draft at conversion time. Original file and entry index per record: converter-manifest.json. Filtered for an overview record PR: only entries for records in that PR, hash-matched, judgment ok."
+}

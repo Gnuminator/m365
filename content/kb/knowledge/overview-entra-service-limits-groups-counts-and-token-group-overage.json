@@ -1,0 +1,94 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-service-limits-groups-counts-and-token-group-overage",
+  "kind": "overview",
+  "title": "Entra group limits: 250 groups for non-admins, 15,000 dynamic groups, 500 role-assignable groups, 2,048 memberships, and the 150 and 200 token group overage",
+  "services": [
+    "entra"
+  ],
+  "claim": "The Groups row of the Entra service limits table holds many numbers. Creation: a non-admin user can create at most 250 groups, and the quota is shared with other Entra resources; an admin who can manage groups has no such cap (up to the tenant object limit), and the page advises giving a less privileged built-in role such as User Administrator or Groups Administrator to lift the cap (include file line 24). A tenant can have at most 15,000 dynamic groups and dynamic administrative units combined, including dynamic groups from entitlement management automatic assignment policies (line 24), at most 500 role-assignable groups (line 24) and at most 100 owners per group (line 24). Members: any number of resources can be members of one group, and a user can be in any number of groups (line 24). Membership counts that break things: more than 2,048 groups (direct and nested) can block a user's access and Conditional Access policy evaluation supports up to 2,048 group memberships per user (line 24); SharePoint Online allows a user to be in up to 2,047 security groups (line 24); Entra Kerberos allows 1,010 groups per token (line 24). Token group claims: SAML assertions carry up to 150 group memberships and JWT tokens up to 200; above that the groups claim is left out and an overage claim is sent instead (line 24). Entra ID supports group filtering for SAML only if the user is in 1,000 or fewer groups (line 24). Other limits in the row: Entra Connect Sync can synchronise a group with at most 250,000 members (line 24), and a group expiration policy applied to a selected list can cover at most 500 Microsoft 365 groups, with no limit when it applies to all (line 24). Nested groups are supported for group membership claims, Conditional Access scoping, restricting self-service password reset and restricting who can join or register devices, but not for app role assignment, group-based licensing or Microsoft 365 groups (line 24).",
+  "caveat": "Source is the frozen Entra docs copy, the service limits include file (ms.date 2026-11-13), whose Groups row is a single very long table cell. Not live-checked. The older gotcha records about group limits and the group claims overage are not replaced. Not yet known: how the 15,000 dynamic limit is counted when a group is converted between dynamic and assigned. [Inference] The 1,000 filtering limit and the 150 or 200 token limits are different limits for different token types, so a user with 500 groups still gets an overage claim in a SAML token.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "Frozen entra-docs copy (commit 670712f0, taken 2026-12-03): docs/includes/entra-service-limits-include.md, row Groups, ms.date 2026-11-13.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. Learn is not reachable from the cloud session, a live check on the owner's PC is needed before publishing."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read. Two nearby numbers look like a conflict but are not: 2,048 groups (direct and nested) is where access can be blocked and Conditional Access evaluation stops, while 2,047 is the SharePoint Online security group figure (include file line 24)."
+    ],
+    "whatItIs": "The groups part of the Entra service limits table: how many groups a person can create, how many of each type a tenant can have, and the group membership counts at which tokens, Conditional Access, SharePoint and Kerberos stop working as expected.",
+    "whenToUse": [
+      "A question gives a number of groups and asks what happens: 150 groups in a SAML token, 200 in a JWT, 1,000 for SAML group filtering, 2,048 for Conditional Access and general access, 2,047 for SharePoint, 1,010 for Entra Kerberos (include file line 24).",
+      "A helpdesk person asks why a user cannot create groups: the 250 cap for non-admins, lifted by a less privileged built-in role (line 24).",
+      "Planning dynamic groups or role-assignable groups for a large tenant: 15,000 dynamic and 500 role-assignable (line 24).",
+      "Deciding if nested groups will work for a scenario: yes for claims, Conditional Access, SSPR scoping and join restrictions, no for app role assignment, group-based licensing and Microsoft 365 groups (line 24)."
+    ],
+    "alternatives": [
+      {
+        "name": "Users and groups types and dynamic membership record",
+        "useWhen": "The question is about group types, dynamic rules or membership types rather than limits."
+      }
+    ],
+    "steps": [
+      "Identify what the number counts: groups created by a user, groups in the tenant by type, groups a user is in, or groups in a token (include file line 24).",
+      "For token problems, find the token type: SAML 150, JWT 200, SAML filtering 1,000, Kerberos 1,010 (line 24).",
+      "For access problems with very large group memberships, compare the user's direct plus nested count with 2,048 (line 24).",
+      "[Advice, not in source] To avoid the overage claim, assign groups to the app and send only assigned groups in the claim."
+    ],
+    "prerequisites": [
+      "To read membership counts: permission to read users and groups, for example Groups Administrator or User Administrator.",
+      "To lift the 250 creation cap for a person: a role that can manage groups, assigned by a role administrator."
+    ],
+    "pitfalls": [
+      {
+        "text": "Nested groups do not work for app role assignment, group-based licensing or Microsoft 365 groups, so a group nested inside an assigned group gets no access or licence (include file line 24)."
+      },
+      {
+        "text": "Above 150 (SAML) or 200 (JWT) groups the groups claim is omitted and an overage claim is sent instead (include file line 24). [Advice, not in source] An app that only reads the groups claim will then see no groups, so it has to follow the overage claim to look them up."
+      },
+      {
+        "text": "The 250 cap is a quota shared with other Entra resources (include file line 24). [Inference] A user who has created many apps may therefore hit it when creating groups."
+      },
+      {
+        "text": "A group cannot be added as a group owner, the roles row of the table says so (include file line 29), so the 100 owner limit counts users only."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-users-and-groups-types-and-dynamic-membership",
+    "knowledge/overview-entra-group-based-licensing-usage-location-errors-and-reprocess"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/includes/entra-service-limits-include.md",
+      "lines": "24-24",
+      "url": "https://learn.microsoft.com/entra/identity/users/directory-service-limits-restrictions",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/includes/entra-service-limits-include.md",
+      "lines": "29-29",
+      "url": "https://learn.microsoft.com/entra/identity/users/directory-service-limits-restrictions",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 30,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Exam limits and error-code records thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-10",
+  "updated": "2026-12-10"
+}

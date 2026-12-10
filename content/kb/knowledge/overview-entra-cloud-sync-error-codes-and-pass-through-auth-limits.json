@@ -1,0 +1,96 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-cloud-sync-error-codes-and-pass-through-auth-limits",
+  "kind": "overview",
+  "title": "Entra Cloud Sync error codes (agent, Service Bus, 10 minute timeout, duplicate groups) and what pass-through authentication does not support",
+  "services": [
+    "entra"
+  ],
+  "claim": "Entra Cloud Sync error codes and what they mean. TimeOut: a request to the hybrid identity service timed out, the timeout is 10 minutes (cloud sync page line 20). HybridIdentityServiceNoAgentsAssigned: no agent is running for the domain, probably because agents were removed, so register a new agent (line 22). HybridIdentityServiceNoActiveAgents: agents are not listening to the Service Bus endpoint, for example because they sit behind a firewall that blocks Service Bus, and the service Microsoft Entra Connect cloud sync agent should be checked on the server (line 23). HybridIdentityServiceInvalidResource: re-register the agent on the on-premises domain and restart the configuration from the portal (line 24). HybridIdentityServiceAgentSignalingError: Service Bus cannot send a message to the agent, which may be an outage or an unresponsive agent (line 25). AzureDirectoryServiceServerBusy (error code 81): Entra ID is busy and the operation retries automatically, contact support if it lasts more than 24 hours (line 26). HybridSynchronizationActiveDirectoryUnexpectedDuplicateEntriesFound: an AD query returned several objects when one was expected, and for group provisioning to Active Directory in quarantine the fix is to find groups with the same value starting with Group_ in msDS-ExternalDirectoryObjectId and clean up duplicates (lines 28 to 47). Separately, the pass-through authentication limitations page lists what is not supported: detection of users with leaked credentials, tenants using only pass-through where Entra Domain Services is needed (it needs password hash sync), integration with Entra Connect Health, and sign-in to Entra joined devices with a temporary or expired password, which shows 'the sign-in method you're trying to use isn't allowed' (PTA page lines 29 to 32). The workaround for these unsupported scenarios is to enable password hash synchronisation, except for the Entra Connect Health gap, which password hash sync does not fix (PTA page lines 34 to 36), and the failover from pass-through to hash sync is not automatic and must be switched manually in Entra Connect (PTA page lines 34 to 38).",
+  "caveat": "Sources are the frozen Entra docs copy of the Cloud Sync error codes page (ms.date 2026-08-21) and the pass-through authentication current limitations page (ms.date 2025-04-09, older). Not live-checked, not tested in a tenant. Not yet known: whether the PTA limitation about Connect Health is still true, the page is from April 2025. [Inference] If the Connect server is down, the page says Microsoft Support is needed to turn off pass-through authentication, so plan password hash sync before relying on PTA.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "Frozen entra-docs copy (commit 670712f0, taken 2026-12-03): docs/identity/hybrid/cloud-sync/reference-error-codes.md (ms.date 2026-08-21) and docs/identity/hybrid/connect/how-to-connect-pta-current-limitations.md (ms.date 2025-04-09).",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. Learn is not reachable from the cloud session, a live check on the owner's PC is needed before publishing."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read."
+    ],
+    "whatItIs": "Two reference tables for hybrid identity: the error codes Cloud Sync reports when the agent, the hybrid identity service or Service Bus fails, and the list of scenarios that pass-through authentication does not support.",
+    "whenToUse": [
+      "A Cloud Sync configuration shows one of the HybridIdentityService or TimeOut errors: check the agent service, outbound access to Service Bus, and re-register if told so (cloud sync page lines 20 to 26).",
+      "A group provisioning job to Active Directory is in quarantine with duplicate entries: look for duplicate Group_ values in msDS-ExternalDirectoryObjectId (lines 28 to 47).",
+      "Choosing between pass-through and password hash sync: check the PTA unsupported list (PTA page lines 29 to 32)."
+    ],
+    "alternatives": [
+      {
+        "name": "Connect sync errors records",
+        "useWhen": "The sync tool is Entra Connect and the error is a match, duplicate or size error."
+      },
+      {
+        "name": "Hybrid sign-in PHS versus PTA versus federation record",
+        "useWhen": "You are choosing a sign-in method, not troubleshooting."
+      }
+    ],
+    "steps": [
+      "Read the error code and details in the Cloud Sync status pane and note the job ID, which support will ask for (cloud sync page lines 25 and 27).",
+      "Match the code: no agent assigned means register an agent, no active agent means check the service and firewall, invalid resource means re-register the agent and restart the configuration (lines 22 to 24).",
+      "For AzureDirectoryServiceServerBusy, wait: it retries automatically and needs support only after 24 hours (line 26).",
+      "For a PTA gap other than Connect Health, enable password hash synchronisation on the Optional features page in the Entra Connect wizard (PTA page lines 34 and 35); the page says this workaround excludes the Connect Health integration."
+    ],
+    "prerequisites": [
+      "Access to the server running the Entra Connect cloud sync agent, and a role that can manage hybrid identity configuration such as Hybrid Identity Administrator."
+    ],
+    "pitfalls": [
+      {
+        "text": "TimeOut means the request to the hybrid identity service timed out after 10 minutes (cloud sync page line 20). [Inference] It points at the agent or its connection, not at a tenant outage."
+      },
+      {
+        "text": "Detection of users with leaked credentials is not supported with pass-through authentication (PTA page line 29), so a tenant that needs it should use password hash synchronisation."
+      },
+      {
+        "text": "Failover from pass-through authentication to password hash sync is not automatic (PTA page line 38)."
+      },
+      {
+        "text": "If the Entra Connect server goes down, turning off pass-through authentication needs Microsoft Support (PTA page line 38)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-cloud-sync-vs-connect-sync-agent-requirements-and-limits",
+    "knowledge/overview-entra-hybrid-sign-in-phs-vs-pta-vs-federation"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/cloud-sync/reference-error-codes.md",
+      "lines": "18-47",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/reference-error-codes",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/how-to-connect-pta-current-limitations.md",
+      "lines": "15-38",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-pta-current-limitations",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 30,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Exam limits and error-code records thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-10",
+  "updated": "2026-12-10"
+}

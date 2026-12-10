@@ -1,0 +1,118 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-administrative-templates-and-admx-import",
+  "kind": "overview",
+  "title": "Intune administrative templates (ADMX): built-in settings catalog and importing your own ADMX files",
+  "services": [
+    "intune"
+  ],
+  "claim": "To manage Group Policy style settings on Windows devices with Intune, use the Administrative Templates category in the settings catalog. These settings are built in, need no download and no OMA-URI. The older Templates, Administrative Templates profile type is deprecated and read-only since the December 2412 release. For software that Intune does not cover, such as Firefox, Zoom or Adobe Reader, you can import third-party ADMX and ADML files (a public preview feature in this docs copy) and then deploy them with a profile of type Imported Administrative templates (Preview). Imported files have strict limits: 20 ADMX files, 1 MB each, en-us ADML only, no combo box settings.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; page dates in the copy 09/25/2025 for the settings catalog page and 09/04/2025 for the import page). Not tested in a tenant. The import feature was still labelled public preview in the copy, so limits and the profile name might have changed. Not yet known: whether the Windows.admx dependency is now handled automatically (the page says a future release with no date). Not yet known: how to bring in an ADMX file by hand with a custom profile (OMA-URI, the ADMX ingestion route of the Windows policy CSP). The frozen Intune pages only name a custom profile as the alternative for built-in settings (import-custom-admx-templates.md line 74) and link a Windows page on Win32 and Desktop Bridge app ADMX ingestion for the allowed registry areas (line 70), which was not read. Do not describe that route until the Windows page is captured.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 22 of 31 frozen sentences with no close live match, not read in plain text and not confirmed (they may be rewording or moved text); treat the record as unconfirmed against the live page until that is read. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "A file-name slip inside the import page: the Firefox example says to import mozilla.admx and mozilla.adml first, and then says the import fails if you upload firefox.admx before mozilla.adml (import-custom-admx-templates.md lines 42 to 47). The second sentence most likely means mozilla.admx, since the dependency is on the ADMX namespace. Not tested. [Inference]",
+      "Preview status: the import page title says public preview (line 9, line 31) while the settings catalog page links to it as a normal way to import custom ADMX files without saying it is preview (configure-admx-templates-windows.md lines 21, 35). Both pages are in the copy; treat the import feature as preview unless the current docs say otherwise."
+    ],
+    "whatItIs": "Two routes for the same idea. Route 1: the settings catalog includes Administrative Templates, which are Microsoft's own ADMX backed Windows policies mapped to the same paths as in the Local Group Policy Editor. Settings with (User) in the name apply to users when they sign in; the rest apply to the device (configure-admx-templates-windows.md lines 15 to 31, 58). Route 2: Import ADMX lets you upload a custom or partner ADMX and its ADML language file, then build a profile from those settings (import-custom-admx-templates.md lines 11 to 17). Windows built-in ADMX files run through configuration service providers and should not be imported to configure them (import-custom-admx-templates.md lines 72 to 77).",
+    "whenToUse": [
+      "You are moving Group Policy settings to Intune and the setting exists in the Windows Administrative Templates category: use the settings catalog (configure-admx-templates-windows.md lines 15 to 23).",
+      "You need to manage a non-Microsoft application that ships ADMX files, for example Firefox, Zoom or Adobe Reader: import them (import-custom-admx-templates.md lines 79 to 85).",
+      "You want a Known Issue Rollback activation delivered through Intune: the page says to use an administrative templates policy (configure-admx-templates-windows.md lines 85 to 92).",
+      "Not for: Windows editions where the underlying CSP is not supported. The page says some settings are not in all Windows editions (it names Home, Professional and Enterprise as examples) and recommends Windows Enterprise (configure-admx-templates-windows.md lines 27 to 29). [Inference] Home is the edition most likely to lack settings.",
+      "Not for: configuring settings already built into Windows by importing their ADMX files; use the settings catalog or a custom profile instead (import-custom-admx-templates.md lines 72 to 77)."
+    ],
+    "alternatives": [
+      {
+        "name": "Settings catalog (non-ADMX settings)",
+        "useWhen": "The setting exists as a native catalog setting, for example Edge, Chrome, Office update or USB restriction. The import page's tip points to the settings catalog first (import-custom-admx-templates.md lines 19 to 23)."
+      },
+      {
+        "name": "Custom profile (OMA-URI)",
+        "useWhen": "A built-in Windows setting is missing in the catalog; the import page names a custom profile as the alternative to importing built-in ADMX (import-custom-admx-templates.md line 74). No overview record for custom profiles exists yet."
+      },
+      {
+        "name": "Group Policy analytics",
+        "useWhen": "[Advice, not in source] You first want to know which of your GPO settings Intune supports; see the Group Policy analytics record."
+      }
+    ],
+    "steps": [
+      "Built-in route: Devices, Manage devices, Configuration, Create, New policy, Windows 10 and later, Settings catalog. In Add settings expand Administrative Templates and pick settings; mind (User) versus device settings (configure-admx-templates-windows.md lines 39 to 62).",
+      "Assign the profile. User groups apply the settings to any device the user signs in to; device groups apply them to any user of the device, depending on whether the setting is HKLM or HKCU (lines 73 to 77).",
+      "Import route: download the ADMX and ADML files, check the ADMX for dependencies in the policyNamespaces node (look for using prefix), and import dependency files first (import-custom-admx-templates.md lines 40 to 60, 79 to 85).",
+      "Devices, Manage devices, Configuration, Import ADMX tab, Import. Upload one ADMX, one en-us ADML, and check the language; wait until the status shows Available (lines 89 to 109, 44).",
+      "Create a profile: Windows 10 and later, Templates, Imported Administrative templates (Preview). Pick settings, scope tags and assignments (lines 113 to 145).",
+      "To replace an imported file with the same settings, delete the profiles that use it, delete the old ADMX, then import the new one; or create a new ADMX with a different namespace that contains a version number (lines 147 to 167)."
+    ],
+    "prerequisites": [
+      "Windows client devices (the features apply to Windows) (configure-admx-templates-windows.md lines 17 to 19).",
+      "An Intune role with the rights to create configuration profiles. The import page says the least privileged built-in role is Policy and Profile Manager, and changing an imported ADMX setting back to Not Configured needs the Device configurations Delete permission, which that role has (import-custom-admx-templates.md lines 27 to 29).",
+      "ADMX and ADML files that fit the limits: at most 20 ADMX files, each 1 MB or smaller, one en-us ADML per ADMX (import-custom-admx-templates.md lines 33 to 38)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Limits on imported files: 20 ADMX files at most, each 1 MB or smaller, one ADML per ADMX, one language per ADMX, only en-us ADML, and ADMX files that use the combo box setting type fail to import. Only some registry areas can be set by custom ADMX (import-custom-admx-templates.md lines 33 to 38, 68 to 70).",
+        "record": "knowledge/intune-custom-admx-import-limits-20-files-1-mb-en-us-no-combo-box"
+      },
+      {
+        "text": "Dependencies: import dependency ADMX files first, and delete in the reverse order. Some files need Windows.admx uploaded first, otherwise the error says NamespaceMissing Microsoft.Policies.Windows. Do not import built-in Windows ADMX files to configure them; only import them when another file needs the parent namespace (import-custom-admx-templates.md lines 40 to 77).",
+        "record": "knowledge/intune-custom-admx-import-dependencies-and-built-in-admx-warning"
+      },
+      {
+        "text": "Uploading an ADMX file whose settings are already imported fails, for example a new version of the same file fails with a namespace error. Delete the profiles and the original file first, or give the new file a new namespace (import-custom-admx-templates.md lines 147 to 167)."
+      },
+      {
+        "text": "The old Templates, Administrative Templates profile type has been deprecated and read-only since the December 2412 release. History, not a method: existing profiles of that type are read-only, so build new ones in the settings catalog (configure-admx-templates-windows.md lines 33 to 35)."
+      },
+      {
+        "text": "A computer setting assigned to a user group can still affect other users of the same device, because some settings write to HKEY_LOCAL_MACHINE (configure-admx-templates-windows.md line 75)."
+      },
+      {
+        "text": "Some settings are not available in all Windows editions, because they use the Windows policy CSPs. Check the CSP page for the edition you manage (configure-admx-templates-windows.md lines 27 to 29)."
+      },
+      {
+        "text": "[Advice, not in source] Test each imported ADMX on a pilot device group first: imported settings write registry values and a wrong value can only be undone by deleting the profile."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-custom-admx-import-limits-20-files-1-mb-en-us-no-combo-box",
+    "knowledge/intune-custom-admx-import-dependencies-and-built-in-admx-warning"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/settings-catalog/configure-admx-templates-windows.md",
+      "lines": "15-92",
+      "url": "https://learn.microsoft.com/intune/device-configuration/settings-catalog/configure-admx-templates-windows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/settings-catalog/import-custom-admx-templates.md",
+      "lines": "9-167",
+      "url": "https://learn.microsoft.com/intune/device-configuration/settings-catalog/import-custom-admx-templates",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune overview batch 8 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-09"
+}
