@@ -1,0 +1,107 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-pim-role-settings-compared-entra-roles-groups-and-azure",
+  "kind": "overview",
+  "title": "PIM role settings compared: who can edit them, default approvers (Entra roles yes, groups and Azure no), 10 minute reauth window, notification options",
+  "services": [
+    "entra"
+  ],
+  "claim": "PIM role settings (also called PIM policies) are set per role, and for groups per group and per role (Member or Owner), and the settings of one role do not affect another. The same options exist for Entra roles, groups and Azure resources (Azure resources also have the Preview setting Allow least-privilege role activation, see the pitfalls): activation maximum duration of 1 to 24 hours, MFA on activation, Conditional Access authentication context on activation, justification, ticket information (an information-only field that is not checked against any ticket system), approval, assignment duration (allow permanent or expire after, separately for eligible and active), and MFA and justification on active assignment. Who can edit differs: at least Privileged Role Administrator for Entra roles, Owner or User Access Administrator on the resource for Azure roles, and for groups an Entra role with the group owner and member update permissions or an active owner of the group. Default approvers also differ: for Entra roles, if no approver is chosen the active Privileged Role Administrators and Global Administrators approve, while for groups and Azure resources there are no default approvers. Approvers do not need any role, and at least two are recommended.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-10; the Entra roles and groups pages are dated 04/23/2026, the Azure resource page 11/17/2026). Not tested in a tenant. The existing PIM roles and groups record already holds the activation duration slider and the lock-out case, so this record adds the comparison and the settings that were not carried.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. Learn is not reachable from the cloud session, a live check on the owner's PC is needed before publishing."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read."
+    ],
+    "whatItIs": "A side by side view of PIM role settings for the three PIM providers, to answer which role can change what and what the defaults are.",
+    "whenToUse": [
+      "A question asks who can configure PIM settings for an Azure resource: Owner or User Access Administrator (pim-resource-roles-configure-role-settings.md line 18).",
+      "A question asks who approves when no approver is selected: Entra roles use active Privileged Role Administrators and Global Administrators, groups and Azure resources have none (pim-how-to-change-default-settings.md line 123; groups-role-settings.md line 126; pim-resource-roles-configure-role-settings.md line 135).",
+      "A question asks if the ticket field is validated: no, it is information only (pim-how-to-change-default-settings.md line 119)."
+    ],
+    "steps": [
+      "Entra roles: ID Governance, Privileged Identity Management, Microsoft Entra roles, Roles, select the role, Role settings, Edit, Update (pim-how-to-change-default-settings.md lines 27-40).",
+      "Groups: Privileged Identity Management, Groups, select the group, Settings, choose Member or Owner, Edit, Update (groups-role-settings.md lines 36-52)."
+    ],
+    "prerequisites": [
+      "Entra roles: at least Privileged Role Administrator (pim-how-to-change-default-settings.md line 17).",
+      "Groups: for role-assignable groups an Entra role such as Privileged Role Administrator or Global Administrator, or an active owner; for other groups a role such as Groups Administrator or Identity Governance Administrator, or an active owner. To read policies, eligible owners and active or eligible members also work. PIM does not support permissions that start with microsoft.directory/groups.security or groups.unified, and groups in restricted management administrative units are not supported (groups-role-settings.md lines 17-23).",
+      "Azure resources: Owner or User Access Administrator for the resource (pim-resource-roles-configure-role-settings.md line 18)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Activation maximum duration is 1 to 24 hours for all three (pim-how-to-change-default-settings.md line 48; groups-role-settings.md line 60; pim-resource-roles-configure-role-settings.md line 50)."
+      },
+      {
+        "text": "Assignment duration options: Allow permanent eligible assignment or Expire eligible assignment after; Allow permanent active assignment or Expire active assignment after. For Entra roles and Azure resources, Global Administrators and Privileged Role Administrators can renew assignments with an end date; the groups page says instead that resource administrators can renew all assignments with an end date (pim-how-to-change-default-settings.md lines 138-152; pim-resource-roles-configure-role-settings.md line 157; groups-role-settings.md line 148)."
+      },
+      {
+        "text": "MFA on active assignment is only checked when the active assignment is created. PIM cannot enforce MFA when the user uses the role, because they are already active (pim-how-to-change-default-settings.md line 156)."
+      },
+      {
+        "text": "Authentication context: do not scope the Conditional Access policy to the authentication context and the directory role or group at once, because the user does not have the role yet at activation. Create and enable the policy before setting the context in PIM. The backup MFA prompt does not apply if the policy is off, in report-only mode, or the eligible user is excluded. People who manage Conditional Access policies (Conditional Access Administrator, Security Administrator) can block activations and should be treated as highly privileged (pim-how-to-change-default-settings.md lines 74-87)."
+      },
+      {
+        "text": "To force reauthentication at each activation use a sign-in frequency of Every time in the policy. A 10 minute window applies after a reauthentication across Entra roles, Azure roles and PIM for Groups (pim-how-to-change-default-settings.md lines 89-93)."
+      },
+      {
+        "text": "After activation nothing stops the user using the role from another session or device. For Entra roles add a second policy that targets the directory role; for groups scope policies to the eligible users directly (pim-how-to-change-default-settings.md lines 99-109; groups-role-settings.md lines 108-112)."
+      },
+      {
+        "text": "Notifications tab options: turn an email off, limit to specified addresses (separate several with a semicolon), send to default and additional recipients, or Critical emails only, which skips emails such as extend requests but keeps emails that need an admin to approve an extension. Maximum 1000 notifications per event (pim-how-to-change-default-settings.md lines 164-172)."
+      },
+      {
+        "text": "Graph: Entra roles use v1.0 roleManagementPolicies filtered by scopeType DirectoryRole; groups use the beta endpoint with scopeType Group. Role settings are called rules and are attached through container policies (pim-how-to-change-default-settings.md lines 178-181; groups-role-settings.md lines 174-177)."
+      },
+      {
+        "text": "Azure resources only: Allow least-privilege role activation (Preview) lets an eligible user activate a lower-privileged Azure role whose permissions are a subset of the eligible role. It is set on the policy of the role the user is eligible for, and that policy still governs approval, authentication, justification and maximum duration for the lower role (pim-resource-roles-configure-role-settings.md lines 56-62)."
+      },
+      {
+        "text": "Administrators and group owners can manage groups through the Groups experience and other interfaces, overriding changes made in PIM (groups-role-settings.md line 26)."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/privileged-identity-management/pim-how-to-change-default-settings.md",
+      "lines": "15-184",
+      "url": "https://learn.microsoft.com/entra/id-governance/privileged-identity-management/pim-how-to-change-default-settings",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/privileged-identity-management/groups-role-settings.md",
+      "lines": "15-178",
+      "url": "https://learn.microsoft.com/entra/id-governance/privileged-identity-management/groups-role-settings",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/privileged-identity-management/pim-resource-roles-configure-role-settings.md",
+      "lines": "18-177",
+      "url": "https://learn.microsoft.com/entra/id-governance/privileged-identity-management/pim-resource-roles-configure-role-settings",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Cover SC-300 governance and monitoring fully)"
+    }
+  ],
+  "created": "2026-12-10",
+  "updated": "2026-12-10"
+}

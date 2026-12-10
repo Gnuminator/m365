@@ -1,0 +1,124 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-connector-install-tls-1-2-http-2-registry-keys-and-verification",
+  "kind": "overview",
+  "title": "Connector install details: TLS 1.2 and HTTP/2 registry keys, server recommendations, marketplace deployment preview, verify in portal and services, maintenance connector group",
+  "services": [
+    "entra"
+  ],
+  "claim": "Prepare the connector server before install. TLS 1.2 must be enabled first: set DisabledByDefault 0 and Enabled 1 for the TLS 1.2 Client and Server keys under SCHANNEL\\Protocols and SchUseStrongCrypto 1 under .NETFramework\\v4.0.30319, then restart. On Windows Server 2019 or later, for apps published through Application Proxy, HTTP/2 must be off: set EnableDefaultHTTP2 to 0 under HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Internet Settings\\WinHttp (a machine-wide key; the WinHttp key does not exist on a fresh server, so create it) and restart. This is not needed when the connector is used only for Private Access. Do not install the connector with the Password Protection Proxy on the same machine: they install incompatible versions of the Connect Agent Updater service. Place the connector near the app servers; for SSO with integrated Windows authentication and Kerberos constrained delegation, the connector server and app servers must be in the same domain or trusting domains, and if they are in different domains use resource-based delegation. The minimum connector version for Private Access is 1.5.3417.0 and from 1.5.3437.0 .NET 4.7.1 or later is required to install or upgrade. Verify in the admin center (Global Secure Access, Connect, Connectors; a green Active label does not rule out a network problem) and in services.msc (connector and connector updater services must run). Upgrading: uninstall the existing connector and delete related folders, then install the latest.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-10; the configure connectors page is dated 05/26/2026). Not tested in a tenant. The existing ports and URLs record already has the ports, URL list and the .NET version conflict (docsDisagree); this record adds the registry, recommendation and verification details. Not yet known: whether the marketplace offerings are still preview live.",
+  "overview": {
+    "whatItIs": "Install-time details for the connector server: TLS 1.2, HTTP/2, server recommendations, install options and verification (how-to-configure-connectors.md line 58; how-to-configure-connectors.md line 111).",
+    "whenToUse": [
+      "Use it when published web apps fail through Application Proxy on Windows Server 2019 or later: check that HTTP/2 is disabled for WinHttp (how-to-configure-connectors.md line 36).",
+      "Use it before install on an older server: TLS 1.2 must already be enabled (how-to-configure-connectors.md line 60).",
+      "Use it when the connector must reach apps in other AD domains: use resource-based delegation if the connector and web app servers are in different domains (how-to-configure-connectors.md line 114)."
+    ],
+    "steps": [
+      "Enable TLS 1.2 with the registry keys or the PowerShell script, then restart (how-to-configure-connectors.md line 64; how-to-configure-connectors.md line 106).",
+      "Disable HTTP/2 for Application Proxy on Windows Server 2019 or later: EnableDefaultHTTP2 dword 0 under the WinHttp key (create the key first if missing), then restart (how-to-configure-connectors.md line 44; how-to-configure-connectors.md line 52).",
+      "Install from the admin center: Global Secure Access, Connect, Connectors, Download connector service, accept terms, run the installer, sign in as Application Administrator when asked to register (how-to-configure-connectors.md line 172; how-to-configure-connectors.md line 177).",
+      "Verify in the portal (connector and groups listed, Active label) and in services.msc: Microsoft Entra private network connector and its updater must be Running; start them if not (how-to-configure-connectors.md line 206; how-to-configure-connectors.md line 217).",
+      "For upgrades uninstall the existing connector, delete related folders and install the latest; with several servers install and register on each (how-to-configure-connectors.md line 182; how-to-configure-connectors.md line 184)."
+    ],
+    "prerequisites": [
+      "Windows Server 2016 or later; .NET 4.7.2 or later (see the docs conflict); Application Administrator; Entra ID licence per the Global Secure Access licensing section (how-to-configure-connectors.md line 28; how-to-configure-connectors.md line 22; how-to-configure-connectors.md line 21). Identity sync or cloud users so Entra can pre-authenticate users and do SSO (how-to-configure-connectors.md line 24)."
+    ],
+    "pitfalls": [
+      {
+        "text": "HTTP/2 only matters for web apps published through Application Proxy; the change is not required when the connector is used only with Private Access. HTTP/2 is off by default on earlier supported OS versions, and the registry key is machine wide (how-to-configure-connectors.md line 38)."
+      },
+      {
+        "text": "Do not install Application Proxy and Microsoft Entra Password Protection Proxy on the same machine; they install incompatible versions of the Connect Agent Updater service (how-to-configure-connectors.md line 56)."
+      },
+      {
+        "text": "A green Active label only means the connector can connect to the service; a network issue can still block it from receiving messages (how-to-configure-connectors.md line 206)."
+      },
+      {
+        "text": "With Internet Explorer Enhanced Security Configuration on, the registration screen may not appear; turn it off (how-to-configure-connectors.md line 178)."
+      },
+      {
+        "text": "Marketplace deployment (preview): the connector is offered in Azure, AWS and GCP marketplaces as a Windows VM with a pre-installed connector, in addition to the admin center (how-to-configure-connectors.md line 161)."
+      },
+      {
+        "text": "Multi-geo (preview, Private Access): by default the cloud service instances for your connector are in the same region as your tenant, or the closest, even if the connectors are elsewhere; multi-geo lets you assign connector groups by preferred geo (how-to-configure-connectors.md line 189)."
+      },
+      {
+        "text": "Azure services are moving to TLS certificates from a different set of root CAs because the current CA certificates do not meet a CA/Browser Forum baseline requirement (how-to-configure-connectors.md line 109)."
+      },
+      {
+        "text": "Maintenance without cutting users off: create a maintenance connector group assigned only to a Private Access test app, move the connector there (no new connections, existing ones finish), wait for sessions to drain, patch and reboot, check that the connector services are healthy, test the app, then move it back (how-to-configure-connectors.md line 243; how-to-configure-connectors.md line 250; how-to-configure-connectors.md line 258)."
+      }
+    ],
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. Learn is not reachable from the cloud session, a live check on the owner's PC is needed before publishing."
+      }
+    },
+    "docsDisagree": [
+      "Draining connections: the connector concept page says existing connections do not drain immediately when you change the connector group, so you restart the affected servers (concept-connectors.md line 86), while the maintenance steps say a connector moved to the maintenance group gets no new connections and existing ones finish gracefully, so you wait for sessions to drain (how-to-configure-connectors.md line 248; how-to-configure-connectors.md line 251). The pages do not reconcile them. [Inference] The restart advice is for a server that is down, the maintenance steps are for a healthy connector you move on purpose."
+    ]
+  },
+  "related": [],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/how-to-configure-connectors.md",
+      "lines": "21-64",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/how-to-configure-connectors",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/how-to-configure-connectors.md",
+      "lines": "106-114",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/how-to-configure-connectors",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/how-to-configure-connectors.md",
+      "lines": "161-189",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/how-to-configure-connectors",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/how-to-configure-connectors.md",
+      "lines": "206-217",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/how-to-configure-connectors",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/how-to-configure-connectors.md",
+      "lines": "243-258",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/how-to-configure-connectors",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/concept-connectors.md",
+      "lines": "86-86",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/concept-connectors",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Cover App Proxy and private networks fully)"
+    }
+  ],
+  "created": "2026-12-10",
+  "updated": "2026-12-10"
+}
