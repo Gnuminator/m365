@@ -1,0 +1,238 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-app-registrations-vs-enterprise-applications",
+  "kind": "overview",
+  "title": "App registrations vs enterprise applications: application object and service principal",
+  "services": [
+    "entra"
+  ],
+  "claim": "An app registration is the application object: the one global definition of an app, stored in the tenant where it was registered (its home tenant). An enterprise application is the service principal: the local copy of that app inside one tenant, where you set who can sign in, who is assigned, single sign-on, consent and Conditional Access. A single-tenant app has one service principal, in its home tenant. A multitenant app gets one more service principal in every tenant where it is used. In the admin center, App registrations lists application objects, and Enterprise applications lists service principals (the page says it lists the service principals in a tenant, and that service principals can be of type Application, Managed identity or Legacy [Inference: so all three types appear there]).",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-03), not tested in a tenant. Developer topics (redirect URIs, credentials, exposing APIs, token versions) and SSO set-up per protocol are out of scope here. Not yet known: how current the portal menu paths are, because Learn was not reachable to check them.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Done 2026-12-09 on the owner's PC (sentence comparison of the cited page, script verdict changed): the ms.date is unchanged (2026-05-14) and the only flagged sentence differs by an inline icon image. No meaning change found. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Restore conflict. The application and service principal page says restoring a deleted application object through the app registrations UI will not restore its service principal (app-objects-and-service-principals.md line 103). The restore page says restoring the deleted registration in the admin center also restores the service principal and its earlier configuration, except policies such as Conditional Access (restore-application.md line 19). Both are kept as written. Safe assumption [Advice, not in source]: after a restore, check that the enterprise application exists and that its settings and policies are back.",
+      "One wording point to watch: the overview says registering an app creates a service principal automatically, then adds that when you register through the Microsoft Graph APIs, creating the service principal is a separate step (app-objects-and-service-principals.md lines 23 and 51). Read the first as the admin center behaviour [Inference]."
+    ],
+    "whatItIs": "Two objects that represent one app. The application object is the template: how tokens are issued, which resources the app may need, and what it can do (app-objects-and-service-principals.md lines 27-33). The service principal is the instance in a tenant that holds the access policy and permissions for the app there (lines 45 and 65). One app object has a one-to-many relationship with its service principals (lines 69-70). There are three types of service principal: Application, Managed identity and Legacy (lines 47-55).",
+    "whenToUse": [
+      "You build or integrate your own app and need an identity for it: register it in App registrations (quickstart-register-app.md lines 15 and 31).",
+      "You manage how an app behaves in your tenant: assignment, sign-in on or off, visibility, SSO, consent and Conditional Access. Do that on the enterprise application (app-objects-and-service-principals.md line 59; what-is-application-management.md lines 49-63).",
+      "You use a gallery or other third-party app: you add it as an enterprise application. A service principal exists in your tenant, and the app object lives in the vendor's tenant (app-objects-and-service-principals.md lines 72 and 124-125).",
+      "You want to find the service principal for an app registration: open the registration and select 'Managed application in local directory', or run Get-MgServicePrincipal with an appId filter (app-objects-and-service-principals.md lines 80-90).",
+      "Not for: managing per-tenant settings on the app registration. The app registration describes the app everywhere, so changes there reach the service principal in the home tenant only (app-objects-and-service-principals.md line 103)."
+    ],
+    "alternatives": [
+      {
+        "name": "Managed identity",
+        "useWhen": "An Azure resource needs to call services that use Entra authentication without you managing credentials. It shows up as a service principal of type Managed identity (app-objects-and-service-principals.md line 53)."
+      },
+      {
+        "name": "Gallery application",
+        "useWhen": "A pre-integrated app exists with set-up steps. This is the easiest start for managing a third-party app (what-is-application-management.md lines 27 and 35)."
+      },
+      {
+        "name": "Application Proxy",
+        "useWhen": "An on-premises app should be published to remote users with Entra sign-in (what-is-application-management.md line 45)."
+      },
+      {
+        "name": "'Create your own application' under Enterprise applications",
+        "useWhen": "You want to register your own app from the enterprise side. The docs describe it as another way to register an app (what-is-application-management.md line 39)."
+      }
+    ],
+    "steps": [
+      "Register: Entra ID > App registrations > New registration, as at least Application Developer. Give it a name and choose supported account types. The docs recommend single tenant for most apps. Note the Application (client) ID (quickstart-register-app.md lines 29-44).",
+      "The registration cannot be moved between tenants after creation (quickstart-register-app.md line 25).",
+      "Find the service principal in Enterprise applications (or via 'Managed application in local directory') and set tenant behaviour there: assignment required, Enabled for users to sign in, Visible to users, owners, SSO, provisioning (what-is-application-management.md lines 69-75; application-properties.md lines 95-103).",
+      "Show the app to users: new app registrations are hidden in My Apps by default. Set 'Visible to users' to Yes on the enterprise application's Properties page when ready (quickstart-register-app.md line 47).",
+      "Grant consent where needed. Users can consent where the tenant allows it. Admins can grant tenant-wide consent. For an admin consent workflow, users request admin review (what-is-application-management.md lines 59-63).",
+      "To stop an app, choose the mildest tool that fits: disable user sign-in on the enterprise application (one tenant), deactivate the app registration (all tenants, new tokens blocked), or delete (30-day recycle bin) (disable-user-sign-in-portal.md line 21; deactivate-app-registration.md line 14; delete-application-portal.md lines 16-19)."
+    ],
+    "prerequisites": [
+      "To register: at least Application Developer (quickstart-register-app.md lines 20 and 29).",
+      "To manage enterprise applications: Application Administrator or Cloud Application Administrator. The Cloud one has the same permissions except Application Proxy management. Neither role is added as owner when they create apps (delegate-app-roles.md lines 66-77).",
+      "To delete an enterprise app: Cloud Application Administrator, Application Administrator or owner of the service principal (delete-application-portal.md lines 26-29). The same three can disable user sign-in (disable-user-sign-in-portal.md lines 27-30).",
+      "Owners: an owner of an enterprise application can configure SSO, provisioning and user assignment, and add or remove other owners, but only for apps they own (assign-app-owners.md line 15)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Deleting an app registration in its home tenant also deletes its service principal. The restore page says restoring the app registration in the admin center restores the service principal and its earlier configuration, except policies such as Conditional Access policies, which are not restored (restore-application.md lines 17-19). The application and service principal page says the opposite, that restoring the app registration does not restore the service principal (app-objects-and-service-principals.md line 103). The two pages disagree, so check the enterprise application after any restore.",
+        "record": "knowledge/entra-apps-restore-deleted-app-reg-restores-sp-but-not-ca-policies"
+      },
+      {
+        "text": "A deleted enterprise application stays suspended in the recycle bin for 30 days and can be restored, then it is hard deleted. The page asks you to consider deactivation first, which keeps the configuration (delete-application-portal.md lines 16-19).",
+        "record": "knowledge/entra-apps-delete-enterprise-app-30-day-recycle-bin-and-roles"
+      },
+      {
+        "text": "Deactivating an app registration stops new access tokens and sign-ins in every tenant, but tokens already issued stay valid until they expire. The configuration and service principal are kept (deactivate-app-registration.md lines 14 and 35-44).",
+        "record": "knowledge/entra-apps-deactivate-app-registration-blocks-new-tokens-not-existing"
+      },
+      {
+        "text": "Disabling user sign-in on an enterprise application sets accountEnabled to false on the service principal and works for one tenant only. It also makes Activation status show Deactivated, which does not prove the registration is deactivated. Disabling across all tenants means deactivating the app registration (disable-user-sign-in-portal.md lines 16-21).",
+        "record": "knowledge/entra-apps-disable-sign-in-accountenabled-false-single-tenant"
+      },
+      {
+        "text": "Activation status shows Deactivated for three different causes: sign-in disabled on the service principal, the app registration deactivated, or Microsoft disabled the app. Enabling sign-in does not override the other two, and reactivating the registration does not enable a service principal whose accountEnabled is still false (application-properties.md lines 19-33).",
+        "record": "knowledge/entra-apps-activation-status-deactivated-three-causes"
+      },
+      {
+        "text": "Hiding an app (Visible to users set to No) does not remove the permission to use it, and does not stop sign-in by other routes such as shared links. The steps apply to non-first-party Microsoft apps only (hide-application-from-user-portal.md lines 15 and 42-43).",
+        "record": "knowledge/entra-apps-hide-app-does-not-block-sign-in-and-excludes-first-party"
+      },
+      {
+        "text": "Visible to users only decides whether assigned users see the app in My Apps. Whatever the assignment setting, only assigned users see it. The homepage URL must be present for launching from My Apps, and it can only be edited on the application object, not on the enterprise application (application-properties.md lines 51-53 and 95-103).",
+        "record": "knowledge/entra-apps-visible-to-users-needs-assignment-and-homepage-url"
+      },
+      {
+        "text": "A user who registers an app is added as its owner automatically, but default ownership of the enterprise application is assigned only when a user with no administrator role registers the app. A Cloud Application Administrator assigning an owner on the enterprise application also adds that user as app owner for single-tenant OIDC and SAML apps. In other cases, nobody is made owner. Users can be owners, groups cannot (overview-assign-app-owners.md lines 14-18).",
+        "record": "knowledge/entra-apps-owner-default-assignment-only-for-non-admin-app-registration"
+      },
+      {
+        "text": "Service principals inherit some properties from the app registration, but the sync is not immediate or continuous. Updating the enterprise application can also trigger a refresh that changes properties you did not touch (add-application-portal-configure.md line 124).",
+        "record": "knowledge/entra-apps-service-principal-properties-sync-not-immediate"
+      },
+      {
+        "text": "Application Administrator and Cloud Application Administrator are not added as owners when they create apps. Both can add credentials to an app and use them to impersonate the app, which may carry more permissions than the admin role. Neither manages Conditional Access (delegate-app-roles.md lines 66-77).",
+        "record": "knowledge/entra-rbac-app-admin-roles-differences-and-owner-behaviour"
+      },
+      {
+        "text": "An owner manages only the enterprise applications they own. If the setting 'Restrict access to Microsoft Entra administration portal' is Yes, non-admin owners cannot use the admin center to manage them (assign-app-owners.md lines 15 and 79-80).",
+        "record": "knowledge/entra-apps-owners-limited-to-owned-apps-and-portal-restriction"
+      },
+      {
+        "text": "By default all users can use an enterprise application without being assigned to it. To limit it, require user assignment and assign users or groups (what-is-application-management.md line 71)."
+      },
+      {
+        "text": "The app is trusted one way: the app trusts the Microsoft identity platform, not the other way round (quickstart-register-app.md line 25)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/entra-apps-restore-deleted-app-reg-restores-sp-but-not-ca-policies",
+    "knowledge/entra-apps-delete-enterprise-app-30-day-recycle-bin-and-roles",
+    "knowledge/entra-apps-deactivate-app-registration-blocks-new-tokens-not-existing",
+    "knowledge/entra-apps-disable-sign-in-accountenabled-false-single-tenant",
+    "knowledge/entra-apps-activation-status-deactivated-three-causes",
+    "knowledge/entra-apps-hide-app-does-not-block-sign-in-and-excludes-first-party",
+    "knowledge/entra-apps-visible-to-users-needs-assignment-and-homepage-url",
+    "knowledge/entra-apps-owner-default-assignment-only-for-non-admin-app-registration",
+    "knowledge/entra-apps-service-principal-properties-sync-not-immediate",
+    "knowledge/entra-rbac-app-admin-roles-differences-and-owner-behaviour",
+    "knowledge/entra-apps-owners-limited-to-owned-apps-and-portal-restriction",
+    "knowledge/overview-entra-create-app-registration-steps-defaults-and-graph-gotchas",
+    "knowledge/overview-entra-app-reg-redirect-uris-account-types-publisher-verification"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity-platform/app-objects-and-service-principals.md",
+      "lines": "15-125",
+      "url": "https://learn.microsoft.com/entra/identity-platform/app-objects-and-service-principals",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity-platform/quickstart-register-app.md",
+      "lines": "15-47",
+      "url": "https://learn.microsoft.com/entra/identity-platform/quickstart-register-app",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/enterprise-apps/what-is-application-management.md",
+      "lines": "14-75",
+      "url": "https://learn.microsoft.com/entra/identity/enterprise-apps/what-is-application-management",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/enterprise-apps/application-properties.md",
+      "lines": "19-103",
+      "url": "https://learn.microsoft.com/entra/identity/enterprise-apps/application-properties",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/enterprise-apps/deactivate-app-registration.md",
+      "lines": "14-44",
+      "url": "https://learn.microsoft.com/entra/identity/enterprise-apps/deactivate-app-registration",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/enterprise-apps/delete-application-portal.md",
+      "lines": "16-29",
+      "url": "https://learn.microsoft.com/entra/identity/enterprise-apps/delete-application-portal",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/enterprise-apps/restore-application.md",
+      "lines": "15-19",
+      "url": "https://learn.microsoft.com/entra/identity/enterprise-apps/restore-application",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/enterprise-apps/disable-user-sign-in-portal.md",
+      "lines": "16-30",
+      "url": "https://learn.microsoft.com/entra/identity/enterprise-apps/disable-user-sign-in-portal",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/enterprise-apps/hide-application-from-user-portal.md",
+      "lines": "15-43",
+      "url": "https://learn.microsoft.com/entra/identity/enterprise-apps/hide-application-from-user-portal",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/enterprise-apps/overview-assign-app-owners.md",
+      "lines": "14-18",
+      "url": "https://learn.microsoft.com/entra/identity/enterprise-apps/overview-assign-app-owners",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/enterprise-apps/assign-app-owners.md",
+      "lines": "15-80",
+      "url": "https://learn.microsoft.com/entra/identity/enterprise-apps/assign-app-owners",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/enterprise-apps/add-application-portal-configure.md",
+      "lines": "124",
+      "url": "https://learn.microsoft.com/entra/identity/enterprise-apps/add-application-portal-configure",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/role-based-access-control/delegate-app-roles.md",
+      "lines": "66-77",
+      "url": "https://learn.microsoft.com/entra/identity/role-based-access-control/delegate-app-roles",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Write Entra overview records, batch 1)"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

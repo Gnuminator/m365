@@ -1,0 +1,179 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-roles-and-owners-to-manage-enterprise-apps-and-delegate-access",
+  "kind": "overview",
+  "title": "Entra roles and owners for managing enterprise apps: Application Administrator, Cloud Application Administrator, owners and custom roles",
+  "services": [
+    "entra"
+  ],
+  "claim": "Four ways to delegate app management in Entra: limit who can register apps (set Users can register applications to No under User settings, and Consent and permissions to Do not allow user consent, then give exceptions the Application Developer role), assign owners to a single app, assign a built-in role for all apps, or create a custom role scoped to one app or all apps. The two built-in roles are Application Administrator (all aspects of enterprise apps, app registrations and Application Proxy settings, can consent to delegated permissions and to application permissions excluding Microsoft Graph) and Cloud Application Administrator (the same without Application Proxy). Neither manages Conditional Access and neither is added as owner when they create an app. Both can add credentials to an app and impersonate it, which can be an elevation of privilege if the app has more permissions than the admin. An owner (users only, groups cannot own enterprise apps) manages SSO, provisioning and user assignment for apps they own only; owners added through Graph or PowerShell cannot manage attributes and claims, SAML certificate properties or token encryption. A custom role with microsoft.directory/servicePrincipals/appRoleAssignedTo/update lets someone manage user and group assignments to one app or all apps; creating it needs Entra ID P1 or P2 and Privileged Role Administrator.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0), not tested in a tenant. The live pages were not read (liveCheck not done). delegate-app-roles.md marks custom roles for app management as preview, so wording may have moved. The record names only the roles these pages name; it does not compare every other role that touches apps. Pitfalls on Application Developer, the two admin roles and owners were added on 2026-12-09 from the role include pages (application-developer.md, application-administrator.md, cloud-application-administrator.md, all dated 01/26/2026 in the copy) and the owner pages (overview-assign-app-owners.md and assign-app-owners.md, both dated 12/06/2024); they were not live checked. Not yet known: the current licence requirement for owners and for the built-in roles beyond the custom role P1 or P2 statement.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "frozen entra-docs copy (pin entra-docs-670712f0), copy read 2026-12-09. Pages: delegate-app-roles.md, custom-enterprise-apps.md, overview-assign-app-owners.md, assign-app-owners.md, users-default-permissions.md (owner sections).",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. The live Learn pages were not read; everything here comes from the frozen copy."
+      }
+    },
+    "docsDisagree": [
+      "Application Administrator consent rights: the delegate page says it can consent to delegated permissions and to application permissions excluding Microsoft Graph (delegate-app-roles.md line 68), while a Cloud Application Administrator is described as having the same permissions except Application Proxy (delegate-app-roles.md line 69). [Inference] The Graph exclusion therefore applies to both roles; the pages do not repeat it for the second.",
+      "Who owns an app by default: the ownership overview says default ownership is assigned only when a user without any administrator role creates an app registration (overview-assign-app-owners.md line 14), while the default permissions page says a user who adds a new enterprise application is automatically owner (users-default-permissions.md line 95). [Inference] The second describes ordinary users; users with an admin role, including the two application roles, are not added as owners (delegate-app-roles.md lines 68-69)."
+    ],
+    "whatItIs": "Entra lets you delegate application and agent management in four ways: restrict who can create apps and manage the ones they create, assign one or more owners to an app, assign a built-in administrative role for all apps (the recommended route for IT experts), or create a custom role scoped to a single app or the directory (delegate-app-roles.md lines 15-18). By default all users can register applications and manage everything about their own, consent to apps on their own behalf and create agent blueprints (delegate-app-roles.md line 24). To turn that off: Entra ID > Users > User settings > Users can register applications = No; Enterprise apps > Consent and permissions > Do not allow user consent; Users can create agent blueprints = No (delegate-app-roles.md lines 32-54). The Application Developer role gives the ability to create app registrations (and to consent on one's own behalf) when those settings are No (delegate-app-roles.md line 58). Built-in roles: Application Administrator can create and manage all aspects of enterprise applications, app registrations and Application Proxy settings and consent to delegated permissions and application permissions excluding Microsoft Graph; Cloud Application Administrator has the same permissions excluding Application Proxy; users in either role are not added as owners when they create apps (delegate-app-roles.md lines 68-69). Both can add credentials to an app and use them to impersonate it; if the app has more permissions than the admin role, that is an elevation of privilege, and neither role can manage Conditional Access settings (delegate-app-roles.md lines 75-77). Owners: a user who registers an app becomes its owner, and users can be owners of enterprise applications but groups cannot (overview-assign-app-owners.md lines 14-18). An owner manages the organisation-specific configuration (single sign-on, provisioning, user assignment) and can add or remove other owners, with application-administrator-level permissions limited to apps they own (overview-assign-app-owners.md lines 20-22). The enterprise app owner actions include app role assignments, authentication, credentials, owners, provisioning jobs and credentials, and reading all audit and sign-in report properties (users-default-permissions.md lines 133-153). Owners added by any route other than the Entra admin center (Graph, PowerShell) cannot manage attributes and claims, configured SAML certificate properties or token encryption settings (overview-assign-app-owners.md line 27; assign-app-owners.md line 82). Custom roles: create a role definition with the permission microsoft.directory/servicePrincipals/appRoleAssignedTo/update to manage user and group assignments (read permission is the matching /read), then assign it at tenant scope or at the scope of one app, in which case the assignee manages assignments only for that app (custom-enterprise-apps.md lines 27-35 and 83-84). Custom roles for app management only work in the current app registration blades, do not give access to the admin center when Restrict access to Microsoft Entra administration portal is Yes, and role-assigned apps appear only in All applications, not Owned applications (delegate-app-roles.md lines 89-91).",
+    "whenToUse": [
+      "A helpdesk or app team must manage SSO, provisioning and assignments for all apps but nothing else in Entra: assign Cloud Application Administrator (or Application Administrator when Application Proxy is in scope) (delegate-app-roles.md lines 17 and 68-69).",
+      "One business owner should manage a single SaaS app: make them an owner of that enterprise app (assign-app-owners.md lines 15 and 30-35; overview-assign-app-owners.md lines 20-22).",
+      "A team should manage only who is assigned to apps, not their settings: custom role with appRoleAssignedTo/update, assigned at the right scope (custom-enterprise-apps.md lines 27-35 and 83-85).",
+      "You are tired of every user registering apps and consenting: switch the user settings off and hand Application Developer to the few who need it (delegate-app-roles.md lines 24-58)."
+    ],
+    "alternatives": [
+      {
+        "name": "Owner instead of a role",
+        "useWhen": "The person should touch only the apps they own; roles apply to all apps unless a custom role is scoped (overview-assign-app-owners.md line 22; delegate-app-roles.md line 16)."
+      },
+      {
+        "name": "Custom role",
+        "useWhen": "The built-in roles give too much (for example you only want assignment management), and you hold P1 or P2 and Privileged Role Administrator (custom-enterprise-apps.md lines 16-17 and 27-35)."
+      },
+      {
+        "name": "Admin consent workflow",
+        "useWhen": "Users may request apps, but the actual consent stays with admins.",
+        "record": "knowledge/overview-entra-admin-consent-workflow-what-it-does-and-where-to-enable"
+      }
+    ],
+    "steps": [
+      "Restrict creation: Entra ID > Users > User settings > Users can register applications = No; Enterprise apps > Consent and permissions > Do not allow user consent (delegate-app-roles.md lines 32-40).",
+      "Grant exceptions: assign Application Developer to the people who still need to register apps (delegate-app-roles.md line 58).",
+      "Assign a built-in role: Roles & admins > Application Administrator or Cloud Application Administrator > Add assignments (delegate-app-roles.md lines 68-73).",
+      "Add an owner: Entra ID > Enterprise apps > All applications > the app > Owners > Add > select the user (assign-app-owners.md lines 30-35). The scripted route is New-MgServicePrincipalOwnerByRef with Application.ReadWrite.All (assign-app-owners.md lines 41-54).",
+      "Custom role: Roles & admins > New custom role > name, permissions (search microsoft.directory/servicePrincipals/appRoleAssignedTo/update) > Create, then open the role and Add assignment. For one app, open the app's own Roles and administrators list; for all apps start from the tenant Roles and administrators list (custom-enterprise-apps.md lines 49-77 and 83-84).",
+      "Test the custom role: sign in as the assignee and check that Add user is enabled on the app's Users and groups page (custom-enterprise-apps.md line 85).",
+      "Find apps you or others own: Enterprise applications > All applications > Add filter > owned by (overview-assign-app-owners.md lines 51-53)."
+    ],
+    "prerequisites": [
+      "Cloud Application Administrator or Application Administrator to assign an owner (assign-app-owners.md line 22).",
+      "Entra ID P1 or P2 and Privileged Role Administrator to create the custom role (custom-enterprise-apps.md lines 16-17).",
+      "Custom roles are created at tenant level, from the organisation's Roles and administrators page only (custom-enterprise-apps.md line 45)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Application Administrator and Cloud Application Administrator can add credentials to an app and impersonate it, so they can act with the app's permissions, which may exceed their own role (delegate-app-roles.md lines 75-76; overview-assign-app-owners.md line 25).",
+        "record": "knowledge/overview-entra-app-credentials-certificates-secrets-and-federated-credentials"
+      },
+      {
+        "text": "Neither application role manages Conditional Access, and Cloud Application Administrator cannot manage Application Proxy (delegate-app-roles.md lines 69 and 77)."
+      },
+      {
+        "text": "Groups cannot be owners of enterprise apps; only users can (overview-assign-app-owners.md line 18)."
+      },
+      {
+        "text": "An owner added with Graph or PowerShell instead of the admin center cannot manage attributes and claims, SAML certificate properties or token encryption (assign-app-owners.md line 82)."
+      },
+      {
+        "text": "If Restrict access to Microsoft Entra administration portal is Yes, non-admin owners cannot use the admin center to manage their apps, and custom roles give no admin center access either (assign-app-owners.md line 79; delegate-app-roles.md line 90)."
+      },
+      {
+        "text": "Ownerless apps happen when owners leave: keep at least two owners, and set the serviceManagementReference property on the app to a team contact (overview-assign-app-owners.md lines 37-39)."
+      },
+      {
+        "text": "Apps a user manages through a role assignment show only in All applications, not in Owned applications (delegate-app-roles.md line 91)."
+      },
+      {
+        "text": "Application Developer works even when Users can register applications is No: the role can create app registrations (and service principals and OAuth grants) with the creator as first owner, can update the apps the user owns, and also lets the user consent on their own behalf when Users can consent to apps accessing company data on their behalf is No. It is labelled a privileged role. The page lists actions only for owned apps, so [Inference] the role gives no rights over apps the user does not own (application-developer.md lines 11 and 18-24).",
+        "record": "knowledge/overview-entra-roles-entra-vs-azure-vs-microsoft-365"
+      },
+      {
+        "text": "Of the three application roles, only Application Developer is stated to be added automatically as owner of what it creates (the other two role pages say they are not). Application Administrator and Cloud Application Administrator are not added as owners when they create app registrations or enterprise apps (application-administrator.md line 11; cloud-application-administrator.md line 11). A user without any administrator role who registers an app is added as owner of it; a Cloud Application Administrator who makes someone owner of an enterprise app's service principal also makes that user owner of single-tenant OIDC and SAML apps (overview-assign-app-owners.md lines 14-16)."
+      },
+      {
+        "text": "Both application admin roles can consent to delegated permissions and to application permissions, except application permissions for Microsoft Graph and Azure AD Graph. They can still request those permissions on an app registration, but granting (consenting to) them needs a more privileged administrator such as Privileged Role Administrator. The page does not describe the exact error shown when an Application Administrator tries (application-administrator.md lines 13-16; cloud-application-administrator.md lines 13-16)."
+      },
+      {
+        "text": "Who can add owners: existing owners, and users with a privileged role such as Application Administrator or Cloud Application Administrator (overview-assign-app-owners.md line 47; assign-app-owners.md lines 15 and 22). Owners have the same permissions as an application administrator scoped to the one app (overview-assign-app-owners.md lines 20-22)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-built-in-roles-least-privilege-which-role-for-which-job",
+    "knowledge/overview-entra-app-registrations-vs-enterprise-applications",
+    "knowledge/overview-entra-assign-users-and-groups-to-an-enterprise-app",
+    "knowledge/overview-entra-admin-consent-workflow-what-it-does-and-where-to-enable",
+    "knowledge/overview-entra-effective-permissions-role-assignments-scopes-and-where-to-look",
+    "knowledge/overview-entra-tenant-user-and-group-settings-what-each-switch-controls",
+    "knowledge/overview-entra-app-credentials-certificates-secrets-and-federated-credentials",
+    "knowledge/overview-entra-roles-entra-vs-azure-vs-microsoft-365"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/role-based-access-control/delegate-app-roles.md",
+      "lines": "13-118",
+      "url": "https://learn.microsoft.com/entra/identity/role-based-access-control/delegate-app-roles",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/role-based-access-control/custom-enterprise-apps.md",
+      "lines": "12-110",
+      "url": "https://learn.microsoft.com/entra/identity/role-based-access-control/custom-enterprise-apps",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/enterprise-apps/overview-assign-app-owners.md",
+      "lines": "14-57",
+      "url": "https://learn.microsoft.com/entra/identity/enterprise-apps/overview-assign-app-owners",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/role-based-access-control/includes/application-developer.md",
+      "lines": "11-24",
+      "url": "https://learn.microsoft.com/entra/identity/role-based-access-control/permissions-reference#application-developer",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/role-based-access-control/includes/application-administrator.md",
+      "lines": "11-16",
+      "url": "https://learn.microsoft.com/entra/identity/role-based-access-control/permissions-reference#application-administrator",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/role-based-access-control/includes/cloud-application-administrator.md",
+      "lines": "11-16",
+      "url": "https://learn.microsoft.com/entra/identity/role-based-access-control/permissions-reference#cloud-application-administrator",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/enterprise-apps/assign-app-owners.md",
+      "lines": "15-82",
+      "url": "https://learn.microsoft.com/entra/identity/enterprise-apps/assign-app-owners",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/fundamentals/users-default-permissions.md",
+      "lines": "93-153",
+      "url": "https://learn.microsoft.com/entra/fundamentals/users-default-permissions",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "SC-300 last checklist gaps thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

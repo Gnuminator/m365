@@ -1,0 +1,50 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "entra-connect-filtering-apply-full-import-or-sync-verify-csexport",
+  "kind": "behaviour",
+  "title": "After filter changes run Full Import plus Delta Sync (domain or OU) or Full Sync (attribute), and check pending exports before exporting",
+  "services": [
+    "entra"
+  ],
+  "claim": "Per the filtering page, domain or OU filter changes need a Full Import followed by a Delta Synchronization, and attribute filter changes need a Full Synchronization. As best practice, put the server in staging mode and run an initial sync cycle (Start-ADSyncSyncCycle -PolicyType Initial). Before exporting, review the staged changes with csexport on the Entra connector and CSExportAnalyzer, which produces a CSV of changes about to be exported; repeat until correct, then run Export. If the changes delete more than the threshold (500 by default) the export errors, and the accidental-deletes protection must be temporarily disabled. Re-enable the scheduler afterwards. With several forests, the same filtering must be applied to every forest if the same configuration is wanted. If user objects were deleted in Entra ID by a filtering error, removing the filter and syncing again restores the users from the recycle bin, but other object types cannot be undeleted (for example a deleted security group used in resource ACLs, and its ACLs, cannot be recovered).",
+  "caveat": "Stated by the docs, not tested in a tenant. Not yet known: whether newer Connect builds still ship CSExportAnalyzer; the page gives no version. Our inference: skipping the verification before export is the main way to cause an unintended mass deletion.",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/how-to-connect-sync-configure-filtering.md",
+      "lines": "47-49",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-sync-configure-filtering",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/how-to-connect-sync-configure-filtering.md",
+      "lines": "43",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-sync-configure-filtering",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/how-to-connect-sync-configure-filtering.md",
+      "lines": "175-206",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-sync-configure-filtering",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "related": [],
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "offline drafting thread, session cse_01SuueLLdHTiw9KLhrCLDprN"
+    }
+  ],
+  "created": "2026-12-07",
+  "updated": "2026-12-07"
+}

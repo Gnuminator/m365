@@ -1,0 +1,160 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-id-protection-user-risk-vs-sign-in-risk-policies-and-remediation",
+  "kind": "overview",
+  "title": "ID Protection risk policies: user risk vs sign-in risk and how each one is remediated",
+  "services": [
+    "entra"
+  ],
+  "claim": "ID Protection gives Conditional Access two risk conditions. Sign-in risk is the probability that this particular sign-in was not made by the account owner, so the usual control is multifactor authentication (Microsoft recommends requiring MFA at medium or high). User risk is the probability that the account itself is compromised, for example leaked credentials, so the remedy is to fix the account: Microsoft recommends Require risk remediation at high user risk, and the Require password change control makes the user prove who they are with MFA and then do a secure password change. The secure password change is not the same as self-service password reset (SSPR): in the secure password change the user knows the password and must pass MFA first, while SSPR is for users who do not know their password. Completing the secure password change remediates the user risk (the risk detail label says User performed secured password reset, which is a system label that does not mean SSPR was used). Do not put both conditions in one policy. Users must be registered for MFA before risk hits, or they are blocked. Risk-based policies need Entra ID P2.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-09; the concept page is dated 11/03/2026, the how-to 10/08/2026, the remediation page 10/08/2026). Not tested in a tenant. Live page not read (liveCheck not done). The how-to page contains an unresolved note for subject matter experts about risk-flow permissions and session behaviour (a TODO comment in the source), so parts of the identity verification flow may change. The Require identity verification control is in preview and is not covered here. Not yet known: whether SSPR must be enabled for the remediation password change itself (the pages say the flow does not use SSPR).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-10 on the owner's PC (sentence comparison of the risks concept page, not a full read): live ms.date 2026-12-08 (frozen 2026-10-21), and every frozen sentence of the cited lines was found on the live page (0 without a close live match), so the concept page is not shown to have changed in meaning. The other cited pages (policies and remediation) were not compared and the live text was not read in plain text."
+      }
+    },
+    "docsDisagree": [
+      "SSPR and risk remediation: one section says the password change used for risk remediation does not use SSPR and SSPR is a separate recovery flow (howto-identity-protection-remediate-unblock.md lines 33-34 and 79), yet the same page says a password reset through SSPR also remediates user risk (line 34), and, for hybrid users given an admin-generated temporary password, SSPR must be enabled (line 152). Lines 33-34 already state two paths that both clear user risk (secure password change, and an SSPR reset). [Inference] SSPR being needed only for the admin-generated temporary password path is this record's reading of line 152; the page does not say so. Whether SSPR must be on for the remediation password change itself is Not yet known.",
+      "Legacy risk policies: the concept page warns that the old user risk and sign-in risk policies inside ID Protection retire on 1 October 2026 (concept-identity-protection-policies.md lines 106-107). That date has passed (the concept page itself is dated 11/03/2026 and still says retiring) and the retirement is history; the page does not say it has completed. Use Conditional Access risk policies. Not yet known whether the legacy policies are already gone in a given tenant."
+    ],
+    "whatItIs": "Risk-based access policies are Conditional Access policies that use ID Protection signals. Conditional Access has two user-specific risk conditions: sign-in risk and user risk. During each sign-in ID Protection sends the detected risk levels to Conditional Access, and you choose an access control (concept-identity-protection-policies.md line 19). A main benefit is automatic risk remediation: when the user completes the control, such as a secure password change, their risk is remediated and the administrator does nothing (line 27). User risk is a score for the probability that the account is compromised, based on risky sign-in behaviour or leaked credentials (line 37). Sign-in risk is calculated at each sign-in from hundreds of signals and represents the probability that the authentication request is not authorized (line 87).",
+    "whenToUse": [
+      "Use a sign-in risk policy to step up risky sign-ins: require multifactor authentication when sign-in risk is medium or high, so the user can prove it is them and clear the sign-in risk (howto-identity-protection-configure-risk-policies.md line 68; concept-identity-protection-policies.md line 95).",
+      "Use a user risk policy to remediate compromised accounts. Microsoft's recommendation is Require risk remediation at high user risk. For users with passwords, they complete a secure password change after Entra MFA. For passwordless users, Entra revokes their sessions so they sign in again (howto-identity-protection-configure-risk-policies.md line 60).",
+      "Use Require password change if you want the explicit password change control: ID Protection blocks access until the user completes a secure password change (concept-identity-protection-policies.md line 40).",
+      "Use Block access only where the risk is unacceptable. The page says blocking sometimes stops legitimate users and that self-remediation is the better option (howto-identity-protection-configure-risk-policies.md line 47).",
+      "Not for: guests and external users with Require risk remediation. It is not supported for them because Entra does not support session revocation for those users (concept-identity-protection-policies.md line 59)."
+    ],
+    "alternatives": [
+      {
+        "name": "Require risk remediation (adaptive)",
+        "useWhen": "You have both password and passwordless users. The control picks the flow: a secure password change for password users with a compromised password, sign-out and re-sign-in for passwordless users, and device disablement for an attacker-added device (concept-identity-protection-policies.md lines 48-52)."
+      },
+      {
+        "name": "Require password change",
+        "useWhen": "You want the explicit password change control for user risk (concept-identity-protection-policies.md line 40). If a user falls under several policies, Require risk remediation overrides Require password change and Block overrides all (line 57)."
+      },
+      {
+        "name": "Administrator reset or temporary password",
+        "useWhen": "The user cannot self-remediate, for example when they are not registered for MFA. The page lists generating a temporary password in the admin center or, for hybrid users, with password hash sync, the on-premises password change setting and SSPR enabled (howto-identity-protection-remediate-unblock.md lines 146-153)."
+      },
+      {
+        "name": "Allow on-premises password change to reset user risk (hybrid)",
+        "useWhen": "Hybrid users change their password on-premises. With password hash synchronization on and this opt-in setting enabled, user risk is remediated automatically (howto-identity-protection-remediate-unblock.md lines 237-243)."
+      }
+    ],
+    "steps": [
+      "Confirm licensing and role: Entra ID P2 (or Entra Suite) for full ID Protection features, and at least Conditional Access Administrator to create or edit policies (howto-identity-protection-configure-risk-policies.md lines 27-29).",
+      "Decide the risk level. High triggers less often and is less disruptive but leaves low and medium risk unaddressed; medium or low causes more prompts (line 41).",
+      "Create a sign-in risk policy: Conditions, Sign-in risk, medium and high; Grant, require multifactor authentication; consider also sign-in frequency every time (lines 68-70).",
+      "Create a separate user risk policy: User risk high; Grant, Require risk remediation. Require authentication strength and Sign-in frequency every time are applied automatically (lines 60-64).",
+      "Make sure users are registered for MFA first. For hybrid users synced from on-premises, password writeback must be enabled. Unregistered users are blocked and need admin help (lines 49-50).",
+      "Investigate and remediate active risks before enabling the policies, and set the policy exclusions the page asks for (howto-identity-protection-configure-risk-policies.md lines 76-82). [Advice, not in source] Exclude emergency access accounts, and start in report-only mode with a pilot group."
+    ],
+    "prerequisites": [
+      "Microsoft Entra ID P2 or Entra Suite for full ID Protection features (howto-identity-protection-configure-risk-policies.md line 27; concept-identity-protection-policies.md line 33).",
+      "At least Conditional Access Administrator to create or edit the policies (howto-identity-protection-configure-risk-policies.md line 29).",
+      "Users registered for Entra multifactor authentication before they face remediation. Hybrid users need password writeback (howto-identity-protection-configure-risk-policies.md line 50)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Do not combine sign-in risk and user risk in one policy. Create a separate policy for each risk condition (howto-identity-protection-configure-risk-policies.md line 21)."
+      },
+      {
+        "text": "Require risk remediation fixes user risk, not sign-in risk (concept-identity-protection-policies.md line 56). Use an MFA policy for sign-in risk."
+      },
+      {
+        "text": "Unregistered users get blocked. They must register for Entra MFA before risk is detected. A plain password change outside the risk remediation flow does not meet the secure password change requirement (howto-identity-protection-configure-risk-policies.md lines 49-52)."
+      },
+      {
+        "text": "The risk detail label User performed secured password reset is misleading. It means the user did MFA plus a password change, not an SSPR reset (howto-identity-protection-remediate-unblock.md lines 81-85). Do not conclude from an audit log that SSPR was used."
+      },
+      {
+        "text": "Guests and external users are not supported by Require risk remediation (concept-identity-protection-policies.md line 59)."
+      },
+      {
+        "text": "Policy precedence: Require risk remediation overrides Require password change, and Block overrides all others. Assign each user to one of these at a time to avoid conflicts (concept-identity-protection-policies.md line 57)."
+      },
+      {
+        "text": "A sign-in risk policy that needs MFA fails for users with no registered method. Users must have registered a method that can satisfy the requirement before they trigger the policy (concept-identity-protection-policies.md line 100)."
+      },
+      {
+        "text": "Real-time versus offline, by detection (risk detections page dated 10/21/2026, detection types page 06/10/2026, concept-identity-protection-risks.md lines 28-50 and 58-70). Real-time detections take 5-10 minutes to show in the reports, offline ones up to 48 hours (concept-risk-detection-types.md line 45). Sign-in risk detections that are real-time: Suspicious MFA authentication approval, Anonymous IP address, Atypical travel, Unfamiliar sign-in properties, Verified threat actor IP. Offline: Activity from anonymous IP address, Admin confirmed user compromised, Impossible travel, Malicious IP address, Mass Access to Sensitive Files, New country, Suspicious browser, Suspicious inbox forwarding, Suspicious inbox manipulation rules, Token issuer anomaly. Real-time or offline: Additional risk detected, Anomalous Token, Microsoft Entra threat intelligence, Password spray. So Atypical travel and Anonymous IP address are real-time, while Impossible travel and New country are offline only. Licence column on the same table: Additional risk detected, Admin confirmed user compromised, Anonymous IP address and Microsoft Entra threat intelligence are nonpremium, the rest of the sign-in list is marked Premium."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/entra-idp-password-change-and-sspr-are-different-remediation-flows",
+    "knowledge/entra-idp-require-risk-remediation-flows-by-auth-method",
+    "knowledge/entra-idp-users-must-register-mfa-before-risk-or-get-blocked",
+    "knowledge/overview-entra-self-service-password-reset-set-up-and-registration"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-protection/concept-identity-protection-policies.md",
+      "lines": "19-107",
+      "url": "https://learn.microsoft.com/entra/id-protection/concept-identity-protection-policies",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-protection/concept-identity-protection-risks.md",
+      "lines": "28-70",
+      "url": "https://learn.microsoft.com/entra/id-protection/concept-identity-protection-risks",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-protection/concept-risk-detection-types.md",
+      "lines": "39-52",
+      "url": "https://learn.microsoft.com/entra/id-protection/concept-risk-detection-types",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-protection/howto-identity-protection-configure-risk-policies.md",
+      "lines": "21-82",
+      "url": "https://learn.microsoft.com/entra/id-protection/howto-identity-protection-configure-risk-policies",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-protection/howto-identity-protection-remediate-unblock.md",
+      "lines": "29-90",
+      "url": "https://learn.microsoft.com/entra/id-protection/howto-identity-protection-remediate-unblock",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-protection/howto-identity-protection-remediate-unblock.md",
+      "lines": "146-153",
+      "url": "https://learn.microsoft.com/entra/id-protection/howto-identity-protection-remediate-unblock",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-protection/howto-identity-protection-remediate-unblock.md",
+      "lines": "237-243",
+      "url": "https://learn.microsoft.com/entra/id-protection/howto-identity-protection-remediate-unblock",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Close SC-300 test gaps)"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

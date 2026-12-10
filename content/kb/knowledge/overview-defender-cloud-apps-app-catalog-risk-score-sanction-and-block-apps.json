@@ -1,0 +1,126 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-defender-cloud-apps-app-catalog-risk-score-sanction-and-block-apps",
+  "kind": "overview",
+  "title": "Defender for Cloud Apps app catalog: risk scores, sanctioned and unsanctioned apps, blocking",
+  "services": [
+    "defender-cloud-apps"
+  ],
+  "claim": "The Defender for Cloud Apps Cloud app catalog lists over 31,000 discoverable cloud apps, each scored 0 to 10 from more than 90 risk factors in four categories (General, Security, Compliance, Legal). You can reweight factors under Settings > Cloud Apps > Cloud Discovery > Score metrics, override the score of one app, or ask Microsoft to update a score or add an app. After reviewing discovered apps you tag them Sanctioned or Unsanctioned. Unsanctioning does not block by itself. Blocking happens through Defender for Endpoint (after turning on Enforce app access and Custom network indicators), a supported secure web gateway, or a block script or domain export that you import into a third-party appliance. The pages disagree on how long Defender for Endpoint blocking takes (up to three hours versus a few minutes).",
+  "caveat": "Based on a frozen defender-docs copy (Sep 2026), not tested in a tenant. Page dates: risk-score, governance-discovery and mde-govern 07/03/2026. Live page not read (liveCheck not done). The catalog category list changes (it now includes AI categories) and was not copied here. Not yet known: whether the 3 hour block latency or the few minutes figure is current.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-08 (frozen defender-docs fork commit 3d56088, pin defender-docs-3d560885; copy read 2026-12-09)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. The live Learn pages were not read; everything here comes from the frozen copy."
+      }
+    },
+    "docsDisagree": [
+      "How long blocking through Defender for Endpoint takes: one note says up to three hours (up to one hour to sync sanctioned and unsanctioned apps to Defender for Endpoint plus up to two hours to push the policy to devices) (mde-govern.md line 20), another section says unsanctioned apps sync to custom URL indicators usually within a few minutes (mde-govern.md line 72) and the Enforce app access setting can take up to 30 minutes (mde-govern.md line 58). [Inference] The few minutes line is in the block-page education section and may describe only the indicator sync, not the time until a device blocks. Plan for up to three hours.",
+      "The nonblockable list names Microsoft Purview twice and Microsoft Support twice (governance-discovery.md lines 70-85); the duplicates look like a page error, not two different items.",
+      "Unsanctioning is described as not blocking use (governance-discovery.md line 26), while apps unsanctioned in a tenant that uses Defender for Endpoint are blocked automatically (governance-discovery.md line 34). These fit together: tagging alone is monitoring, blocking needs a connected enforcement point."
+    ],
+    "whatItIs": "The Cloud app catalog page in the Defender portal (Cloud apps > Cloud app catalog) lists over 31,000 discoverable cloud apps so you can check whether an app fits your security requirements (risk-score.md lines 14-21 and 56-58). An app's total score is a weighted average of subscores for four risk categories: General (company basics such as domain, founding year, popularity), Security (for example multifactor authentication, encryption, data classification, data ownership), Compliance (for example HIPAA, CSA, PCI-DSS) and Legal (for example DMCA and data retention) (risk-score.md lines 28-37). Each property scores 0 to 10: true or false gives 10 or 0, continuous values such as domain age fall within the range (risk-score.md lines 39-42). An unscored app usually has unknown properties (risk-score.md line 44). By default all parameters carry equal weight, and you can change the importance of a field or category to Ignored, Low, Medium, High or Very High, and choose whether N/A values count, in which case they contribute negatively to the score (risk-score.md lines 85-93). Governing discovered apps means tagging them Sanctioned (approved) or Unsanctioned (prohibited or monitored) (governance-discovery.md line 14).",
+    "whenToUse": [
+      "You need to judge whether a discovered app is safe enough: filter the catalog by risk score and by Compliance, Security, General or Legal risk factors (risk-score.md lines 54-68 and 144-159).",
+      "A score does not match how your organisation treats an app: override the score for that app only, or reweight the metrics for all apps (risk-score.md lines 83-107).",
+      "An app is missing or its data is outdated: use Suggest new app or Request score update (risk-score.md lines 109-139).",
+      "You want to stop staff using a risky app: tag it Unsanctioned and enforce the block through Defender for Endpoint, a gateway, or a block script (governance-discovery.md lines 24-66)."
+    ],
+    "alternatives": [
+      {
+        "name": "Block with Defender for Endpoint",
+        "useWhen": "Your devices run Defender for Endpoint with network protection; you can also scope blocking to device groups and warn and educate users (governance-discovery.md line 34; mde-govern.md lines 49-64)."
+      },
+      {
+        "name": "Block with a supported secure web gateway",
+        "useWhen": "You use Zscaler NSS, iboss, Corrata, Menlo or Open Systems; unsanctioned apps are blocked, but you cannot scope by device group or use the warn and educate features (governance-discovery.md line 36)."
+      },
+      {
+        "name": "Block script from the cloud discovery dashboard",
+        "useWhen": "You have a supported on-premises security appliance and do not want to redirect all web traffic to a proxy (governance-discovery.md lines 38-60)."
+      },
+      {
+        "name": "Export domains of unsanctioned apps",
+        "useWhen": "None of the above applies; export all unsanctioned domains from Discovered apps and configure your appliance to block them (governance-discovery.md lines 62-66)."
+      }
+    ],
+    "steps": [
+      "Open the Defender portal, Cloud apps > Cloud app catalog, pick a category and turn on Advanced filters (for example Compliance risk factor SOC 2 equals Yes) (risk-score.md lines 58-68 and 146-159).",
+      "Review the filtered apps and the weights behind each risk factor in the expanded app details (risk-score.md lines 76-78).",
+      "To change weights: Settings > Cloud Apps > Cloud Discovery > Score metrics, then set Importance per field or category (risk-score.md lines 89-93).",
+      "To override one app: open the three dot menu on the app, choose Override app score, pick the score, Save, and add an App note with the business reason (risk-score.md lines 99-107).",
+      "To tag an app, use the three dots at the end of its row and select Unsanctioned (or Sanctioned) (governance-discovery.md line 26).",
+      "For Defender for Endpoint blocking: Settings > Cloud Apps > Cloud Discovery > Microsoft Defender for Endpoint > Enforce app access, then Settings > Endpoints > Advanced features > Custom network indicators (mde-govern.md lines 53-62).",
+      "For a block script: tag apps Unsanctioned, choose Actions > Generate block script, select the appliance, Generate script and import the file to the appliance (governance-discovery.md lines 44-60)."
+    ],
+    "prerequisites": [
+      "For Defender for Endpoint blocking: Cloud Protection and Network Protection turned on in Defender for Endpoint, and the Microsoft Defender Browser Protection add-on in all non-Microsoft browsers (governance-discovery.md lines 18-22).",
+      "A licence of Defender for Cloud Apps plus Endpoint or Microsoft 365 E5, onboarded devices on a supported OS (Windows 10 1809 or later, Windows 11, Android 8.0, iOS 14.0, macOS 11 or Linux), and administrator access in Defender for Cloud Apps (mde-govern.md lines 26-47).",
+      "Defender Antivirus with real-time protection, cloud-delivered protection and network protection in block mode (mde-govern.md lines 31-35)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Unsanctioning an app does not block it. It only makes use easier to monitor with the cloud discovery filters unless an enforcement point is connected (governance-discovery.md line 26)."
+      },
+      {
+        "text": "Some Microsoft services cannot be blocked in the UI or by policy, to avoid downtime, including Defender for Cloud Apps, Microsoft Intune, Microsoft Purview, Conditional Access Application Control, Microsoft Secure Score and Microsoft Online Services (governance-discovery.md lines 68-85)."
+      },
+      {
+        "text": "Apps onboarded to the inline proxy or connected through an app connector are automatically in a sanctioned state in Cloud Discovery (governance-discovery.md line 31)."
+      },
+      {
+        "text": "If a manual sanction or unsanction conflicts with a governance action from a cloud discovery policy, the last operation applied wins (governance-discovery.md line 90)."
+      },
+      {
+        "text": "Block indicators are created in Defender for Endpoint for all unsanctioned apps, but the page warns that vendors can add or change URLs, so the list may lag behind the app (risk-score.md line 142)."
+      },
+      {
+        "text": "Allow up to three hours from tagging an app Unsanctioned to the app being blocked on a device through Defender for Endpoint (mde-govern.md line 20)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-defender-cloud-apps-cloud-discovery-how-it-works-and-feeding-logs",
+    "knowledge/overview-defender-indicators-file-ip-url-and-certificate-allow-and-block",
+    "knowledge/overview-defender-mde-advanced-features-page-which-switches-matter"
+  ],
+  "sources": [
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-for-cloud-apps/risk-score.md",
+      "lines": "14-159",
+      "url": "https://learn.microsoft.com/defender-cloud-apps/risk-score",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-for-cloud-apps/governance-discovery.md",
+      "lines": "14-90",
+      "url": "https://learn.microsoft.com/defender-cloud-apps/governance-discovery",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-for-cloud-apps/mde-govern.md",
+      "lines": "13-80",
+      "url": "https://learn.microsoft.com/defender-cloud-apps/mde-govern",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "SC-300 checklist batch 1 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

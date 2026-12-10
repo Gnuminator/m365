@@ -1,0 +1,144 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-defender-cloud-apps-oauth-app-policies-and-app-permissions",
+  "kind": "overview",
+  "title": "Defender for Cloud Apps OAuth app policies: find, investigate, ban or approve risky apps",
+  "services": [
+    "defender-cloud-apps",
+    "entra"
+  ],
+  "claim": "Defender for Cloud Apps shows which user-installed OAuth apps have delegated access to Microsoft 365, Google Workspace and Salesforce data, how much access (High, Medium or Low permission level), how many users authorized each app and how common the app is across your users (Community use: common, uncommon, rare). You can mark an app approved, banned or leave it undetermined; banning an app disables the enterprise application behind it. OAuth app policies (Cloud Apps > Policies > Policy management > Threat detection > Create policy > OAuth app policy) alert when apps meet criteria, for example high permissions authorized by more than 50 users, and can revoke automatically. Built-in anomaly detection policies flag misleading app or publisher names and malicious consent, and their severity cannot be changed. Only delegated permissions and apps authorized by users in the tenant are covered.",
+  "caveat": "Based on a frozen defender-docs copy (Sep 2026), not tested in a tenant. Page dates: app-permission-policy and manage-app-permissions 07/03/2026, investigate-risky-oauth 01/23/2024, app-governance-get-started 07/03/2026 (only its prerequisites, turn-on steps and roles were read). The app governance get-started and manage-app-permissions pages were read in plain text 2026-12-10 (see liveCheck); the other pages were compared by sentence only. The pages say that with the Defender preview features and app governance turned on, this work moves to the App governance page. Not yet known: how OAuth app policies and app governance policies interact in a tenant with both.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-08 (frozen defender-docs fork commit 3d56088, pin defender-docs-3d560885; copy read 2026-12-09)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-10 on the owner's PC (sentence comparison, not a full read): live ms.date app-permission-policy 2026-11-16 (frozen 2026-07-03), manage-app-permissions 2026-11-16, investigate-risky-oauth 2026-11-16 (frozen 2024-01-23), app-governance-get-started 2026-12-04 (frozen 2026-07-03). The pages now speak of the SaaS security capabilities in Microsoft Defender instead of Defender for Cloud Apps, but the described behaviour matches: app permission policies monitor and control OAuth app behaviour, the app permissions page shows which user installed OAuth apps access Microsoft 365, Google Workspace and Salesforce data and who granted them, and OAuth authorization activity is audited. Then, 2026-12-10, the app governance get started page and the manage app permissions page were read in plain text (plain-live-text-livecheck-fixes-2026-12-10-20261210T134915-7190.md lines 3289 to 3563): the settings path (Microsoft Defender > Settings > Cloud Apps > App governance > Use app governance), the five allowed Entra roles, the wait of up to 10 hours, the excluded billing regions and the licence requirement all match the record; the page adds a unified RBAC custom role option (preview). The OAuth apps page columns (permissions level, app state, community use, authorized by) match the record's description. The policy page and the investigate page were not read in plain text."
+      }
+    },
+    "docsDisagree": [
+      "The manage page describes the OAuth apps page for tenants without app governance (manage-app-permissions.md lines 18-23), but its ban and approve steps start on the Google or Salesforce tabs of the App governance page (manage-app-permissions.md lines 62 and 100). [Inference] The steps belong to the App governance version of the page; the OAuth apps version has the same actions with the page name changed.",
+      "The policy page says to create the policy from the App governance page rather than Policy management when preview features and app governance are on (app-permission-policy.md line 32), while the next steps start from Policy management (app-permission-policy.md lines 39-41). Both are correct for different tenants."
+    ],
+    "whatItIs": "Many third-party apps ask users for permission to read their data and sign in on their behalf in Microsoft 365, Google Workspace or Salesforce, and users often accept without reading the prompt, which is a risk (manage-app-permissions.md line 12; investigate-risky-oauth.md line 16). Defender for Cloud Apps lists the OAuth apps with their permissions and the users who granted them, and only identifies apps that request delegated permissions (manage-app-permissions.md lines 14 and 40). The OAuth apps page shows App, Authorized by (number of users; the list also shows whether an admin consented previously), Permissions Level (High, Medium, Low), App state (approved, banned or undetermined), Community use (common, uncommon, rare), Last authorized and Publisher (manage-app-permissions.md lines 49-56). Marking an app permission as banned disables the enterprise application associated with that OAuth app (app-permission-policy.md line 18). Approving has no effect on the end user and only marks apps you have reviewed (manage-app-permissions.md line 84). OAuth app policies let you filter apps (for example Permission equals Modify calendars in your mailbox), use the Community use filter, and set the policy by group membership of the authorizing users (app-permission-policy.md lines 49-54). The out-of-the-box anomaly detection policies are Misleading OAuth app name, Misleading publisher name for an OAuth app, Malicious OAuth app consent and Suspicious OAuth app file download activities (app-permission-policy.md lines 61-68).",
+    "whenToUse": [
+      "You want an alert when risky apps appear, for example apps that need a high permission level and were authorized by more than 50 users: create an OAuth app policy (app-permission-policy.md line 16).",
+      "You want to hunt for risky apps with no alert: filter the OAuth apps page for Permission level high and Community use not common, for apps authorized by external users, or by risky permissions such as Full access to all mailboxes (investigate-risky-oauth.md lines 55-62).",
+      "A user may have been compromised: look at apps authorized by a small number of users (investigate-risky-oauth.md line 64).",
+      "You decided an app must go: ban it manually, or let a policy revoke the app automatically (investigate-risky-oauth.md lines 92-97)."
+    ],
+    "alternatives": [
+      {
+        "name": "Entra admin consent workflow and user consent settings",
+        "useWhen": "[Advice, not in source] You want to control which apps users can consent to before they authorize them. The Defender page covers detection and response after consent (see the admin consent workflow record)."
+      },
+      {
+        "name": "App governance",
+        "useWhen": "App governance is turned on in your tenant; policies and the OAuth app list then live on the App governance page, with conditions for alerts and app compliance policies (app-permission-policy.md lines 20-26 and 32)."
+      }
+    ],
+    "steps": [
+      "Connect a supported platform (Microsoft 365, Google Workspace or Salesforce) to Defender for Cloud Apps first (manage-app-permissions.md line 28).",
+      "Open the Defender portal, Cloud Apps > OAuth apps, and review apps, filters and saved queries such as Apps authorized by external users (manage-app-permissions.md lines 34-36; investigate-risky-oauth.md lines 55-62).",
+      "Open an app's drawer: check Permissions, Community use, App activity, Related activities and Consent activities, and the app's name, publisher and website (manage-app-permissions.md lines 62-66; investigate-risky-oauth.md lines 66 and 79-80).",
+      "To ban: select the ban icon at the end of the app row, choose whether to notify the users who granted access, write a message and select Ban app. To approve: select the approve icon (manage-app-permissions.md lines 68-84).",
+      "To create a policy: Cloud Apps > Policies > Policy management > Threat detection tab > Create policy > OAuth app policy; name it, filter the apps, select New policy from search, and set the alert or revoke actions (app-permission-policy.md lines 39-54).",
+      "To audit: select the Authorized by number for the app and Export to get the users who authorized it (manage-app-permissions.md lines 96-102)."
+    ],
+    "prerequisites": [
+      "One or more of Microsoft 365, Google Workspace or Salesforce connected to Defender for Cloud Apps (manage-app-permissions.md line 28).",
+      "OAuth app policies only trigger alerts for apps authorized by users in the tenant (app-permission-policy.md lines 34-35).",
+      "Anomaly detection policies for OAuth apps are available only for apps authorized in your Microsoft Entra ID (app-permission-policy.md line 73)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Only apps that request delegated permissions are identified (manage-app-permissions.md line 40). [Inference] Apps that use application permissions without a user consent do not appear on this page."
+      },
+      {
+        "text": "Banning an app disables the associated enterprise application, and users lose access to the connected app through it. The page recommends telling the users, and the Notify users setting in the dialog seems to be selected by default [Inference: the page says to unselect it if you do not want users to know] (app-permission-policy.md line 18; manage-app-permissions.md lines 72-73)."
+      },
+      {
+        "text": "Approving an app does not change anything for users; it is only a marker (manage-app-permissions.md line 84)."
+      },
+      {
+        "text": "The severity of OAuth app anomaly detection policies cannot be modified (app-permission-policy.md line 74)."
+      },
+      {
+        "text": "The Community use filter helps when an app is rare but requests a high-severity permission or has many authorizing users (app-permission-policy.md line 50)."
+      },
+      {
+        "text": "Some apps perform activities registered as performed by a user, and those are filtered out of the Activity log results for the app (investigate-risky-oauth.md line 79)."
+      },
+      {
+        "text": "Rules of thumb from the tutorial: more common apps are more likely safe, an app should only need permissions related to its purpose, and apps needing high privileges or admin consent are more likely risky (investigate-risky-oauth.md lines 75-77)."
+      },
+      {
+        "text": "Turning on app governance (Defender portal > Settings > Cloud Apps > App governance > Use app governance; history: the frozen copy said Defender XDR > Settings, the live page of 2026-12-10 says Microsoft Defender settings) needs a Defender for Cloud Apps licence (standalone or in a package) and one of Company Admin, Security Admin, Compliance Admin, Compliance Data Admin or Cloud App Security Admin (read in plain text 2026-12-10: the live Required roles section lists exactly these five Entra roles, and now also allows a unified RBAC custom role with the permissions listed on the page, which is in preview). The billing address must not be in Singapore, Poland, Italy, Qatar, Israel, Spain, Mexico or Taiwan. After sign-up wait up to 10 hours; if the option is missing, the region is not supported yet or there is a capacity limit, and you can join the waitlist (app-governance-get-started.md lines 19-27, 34-49, 54 and 58-65)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-admin-consent-workflow-what-it-does-and-where-to-enable",
+    "knowledge/overview-entra-app-registrations-vs-enterprise-applications",
+    "knowledge/overview-defender-cloud-apps-connected-apps-api-connectors-and-m365-connector"
+  ],
+  "sources": [
+    {
+      "pin": "live-plain-livecheck-fixes-2026-12-10",
+      "path": "plain-live-text-livecheck-fixes-2026-12-10-20261210T134915-7190.md",
+      "lines": "3289-3457",
+      "url": "https://learn.microsoft.com/defender-cloud-apps/app-governance-get-started",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-livecheck-fixes-2026-12-10",
+      "path": "plain-live-text-livecheck-fixes-2026-12-10-20261210T134915-7190.md",
+      "lines": "3459-3563",
+      "url": "https://learn.microsoft.com/defender-cloud-apps/manage-app-permissions",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-for-cloud-apps/app-permission-policy.md",
+      "lines": "12-74",
+      "url": "https://learn.microsoft.com/defender-cloud-apps/app-permission-policy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-for-cloud-apps/manage-app-permissions.md",
+      "lines": "12-102",
+      "url": "https://learn.microsoft.com/defender-cloud-apps/manage-app-permissions",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-for-cloud-apps/investigate-risky-oauth.md",
+      "lines": "16-97",
+      "url": "https://learn.microsoft.com/defender-cloud-apps/investigate-risky-oauth",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-for-cloud-apps/app-governance-get-started.md",
+      "lines": "17-65",
+      "url": "https://learn.microsoft.com/defender-cloud-apps/app-governance-get-started",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "SC-300 checklist batch 1 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

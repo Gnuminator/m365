@@ -1,0 +1,122 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-app-reg-redirect-uris-account-types-publisher-verification",
+  "kind": "overview",
+  "title": "Plan an app registration: redirect URI rules and limits, account types and publisher verification",
+  "services": [
+    "entra"
+  ],
+  "claim": "Three planning choices decide most app registration problems. (1) Redirect URIs: they must start with https (http is allowed only for localhost), are case sensitive, cannot contain ! $ ' ( ) , ; and are limited to 256 per app when the sign-in audience is single or multiple organizations, 100 when personal Microsoft accounts are included, each at most 256 characters, a limit that cannot be raised. Wildcards are allowed only for work or school only apps and only through the manifest, and are discouraged. Localhost ignores the port when matching, so separate localhost URIs by path, not by port, and http://127.0.0.1 can only be added through the manifest replyUrlsWithType attribute. (2) Account types (signInAudience): AzureADMyOrg, AzureADMultipleOrgs, AzureADandPersonalMicrosoftAccount or PersonalMicrosoftAccount; changing a single tenant app to multitenant fails when the Application ID URI host is not one of the tenant's verified domains (or the onmicrosoft.com name), because multitenant URIs must be globally unique. (3) Publisher verification gives the blue verified badge and needs a verified Microsoft AI Cloud Partner Program account that is the partner global account (not a location ID), a publisher domain that is not onmicrosoft.com, an Application Administrator or Cloud Application Administrator who also holds CPP Partner Admin or Account Admin in Partner Center and signs in with MFA; national clouds are not supported.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0), not tested in a tenant. Page dates in the copy: redirect URI page 05/14/2025, modify supported accounts 09/15/2023 (old), validation by account type 09/25/2026, publisher verification overview 08/13/2024. The live pages were not read (liveCheck not done). Not yet known: whether national cloud support for publisher verification has changed since 2024.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "frozen entra-docs copy (pin entra-docs-670712f0), copy read 2026-12-09",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. The live Learn pages were not read; everything here comes from the frozen copy."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read. Note that the multitenant Application ID URI rule is worded in two ways: the validation page says it must be globally unique (supported-accounts-validation.md line 36) and the modify page says the host name must match one of the tenant's 'verified publisher domains' (howto-modify-supported-accounts.md line 49). The modify page states that the second is how the first is enforced (howto-modify-supported-accounts.md line 49)."
+    ],
+    "whatItIs": "A redirect URI (reply URL) is the location the sign-in service sends the user and the token to after sign-in; it must be registered on the app registration or the request fails (reply-url.md lines 19-25). The sign-in audience is the signInAudience property of the manifest, shown in the portal as the Supported account types (supported-accounts-validation.md lines 19-26). Validation depends on it: Application ID URI must be unique in the tenant for single tenant, globally unique for the other types; client secrets are limited to two for personal-account types; API permissions are limited to 50 APIs and 400 permissions (200 and 30 per resource for personal-account types); the display name is limited to 120 characters (90 for personal-account types); and there is an aggregate limit of 1,200 entries across the manifest collections (supported-accounts-validation.md lines 34-48).",
+    "whenToUse": [
+      "Choosing the platform for a redirect URI: web apps use Web, single-page apps use Single-page application, iOS and macOS use IOS/macOS, Android uses Android, and desktop, UWP, Electron or React Native use Mobile and desktop applications (reply-url.md lines 52-72).",
+      "A single tenant app must become multitenant: edit signInAudience in the manifest and check the Application ID URI first (howto-modify-supported-accounts.md lines 27-53).",
+      "You want the verified badge on the consent prompt so users and user consent policies treat the app as lower risk: complete publisher verification (publisher-verification-overview.md lines 15-40)."
+    ],
+    "alternatives": [
+      {
+        "name": "Flows that need no redirect URI",
+        "useWhen": "Device code flow (TVs, IoT, printers), resource owner password credential, Windows Integrated Auth, On-Behalf-Of and native authentication do not need a redirect URI (reply-url.md lines 39-46)."
+      }
+    ],
+    "steps": [
+      "Decide the sign-in audience first and set Supported account types at registration; change later only through the manifest signInAudience (supported-accounts-validation.md lines 19-28).",
+      "Register only the redirect URIs you use. Keep them https, match path case exactly, and add them to the application object, never to a service principal because a sync can remove them (reply-url.md lines 86-87 and 123-124).",
+      "For local testing add http://localhost or https://localhost URIs, or http://127.0.0.1 through the manifest replyUrlsWithType attribute (reply-url.md lines 158-188).",
+      "For publisher verification: sign in with an account that has the Entra and Partner Center roles, with MFA, and associate the verified CPP partner global account Partner One ID with the app (publisher-verification-overview.md lines 46-65)."
+    ],
+    "prerequisites": [
+      "To change account types: at least Application Developer, using the manifest editor (howto-modify-supported-accounts.md line 29).",
+      "Publisher verification: a Partner One ID for a verified Microsoft AI Cloud Partner Program account that is the partner global account for the organization; the app registered with a Microsoft Entra work or school account (not a personal Microsoft account); the app's tenant associated with the partner global account; a publisher domain set; the CPP verification email domain matching the publisher domain or a DNS verified custom domain; Terms of Use accepted (publisher-verification-overview.md lines 46-67)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Redirect URI limits: 256 URIs when signInAudience is AzureADMyOrg or AzureADMultipleOrgs, 100 when it is AzureADandPersonalMicrosoftAccount. Each URI can be at most 256 characters. The limit cannot be raised, so use a shared redirect URI and a state parameter instead of many URIs (reply-url.md lines 110-119 and 200-211)."
+      },
+      {
+        "text": "Redirect URIs must start with https except localhost, are case sensitive, do not support the characters ! $ ' ( ) , ; and do not support internationalized domain names. A URI with no path comes back with a trailing slash when the response mode is query or fragment (reply-url.md lines 86-108)."
+      },
+      {
+        "text": "Query parameters in a redirect URI are allowed only for apps that sign in work or school accounts alone: allowed for single tenant and multitenant, not allowed when personal Microsoft accounts are included (reply-url.md lines 126-137)."
+      },
+      {
+        "text": "Localhost: the port is ignored when matching, so http://localhost:5000/MyApp and :8080 are the same URI. Do not register localhost URIs that differ only by port (the login server picks one arbitrarily and may use the wrong web, native or spa behaviour); differ by path. The IPv6 loopback [::1] is not supported. Prefer 127.0.0.1 over localhost. The portal text box rejects http loopback URIs, so edit replyUrlsWithType in the manifest (reply-url.md lines 162-188)."
+      },
+      {
+        "text": "Why single tenant to multitenant fails: a multitenant app needs a globally unique Application ID URI, enforced by requiring the URI host name to match one of the tenant's 'verified publisher domains' (howto-modify-supported-accounts.md line 49). https://contoso.onmicrosoft.com/myapp and, with a verified domain contoso.com, https://contoso.com/myapp work; https://api.northwind.com/myapp fails if northwind.com is not verified in the tenant (howto-modify-supported-accounts.md lines 45-51)."
+      },
+      {
+        "text": "Account type changes other limits: for the personal-account types the Application ID URI has a 120 character limit, no urn scheme, no wildcards, fragments or query strings, and at most 50 URIs; national clouds are not supported; appRoles are not supported for PersonalMicrosoftAccount and are not supported for consumer users at runtime for AzureADandPersonalMicrosoftAccount (supported-accounts-validation.md lines 36-44)."
+      },
+      {
+        "text": "Publisher verification is blocked by: a publisher domain ending in onmicrosoft.com; using a partner location Partner One ID instead of the partner global account; an app registered with a personal Microsoft account; an Azure AD B2C tenant; and any national cloud tenant (publisher-verification-overview.md lines 46-57 and 71-73)."
+      },
+      {
+        "text": "Risk-based step-up consent: since November 2020 users cannot consent to most newly registered multitenant apps that are not publisher verified and ask for more than basic sign-in and profile permissions, when risk-based step-up consent is on (publisher-verification-overview.md line 40).",
+        "record": "knowledge/overview-entra-admin-consent-workflow-what-it-does-and-where-to-enable"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-app-registrations-vs-enterprise-applications",
+    "knowledge/overview-entra-api-permissions-delegated-vs-application-consent-and-app-roles",
+    "knowledge/overview-entra-app-credentials-certificates-secrets-and-federated-credentials",
+    "knowledge/overview-entra-admin-consent-workflow-what-it-does-and-where-to-enable"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity-platform/reply-url.md",
+      "lines": "15-211",
+      "url": "https://learn.microsoft.com/entra/identity-platform/reply-url",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity-platform/howto-modify-supported-accounts.md",
+      "lines": "24-53",
+      "url": "https://learn.microsoft.com/entra/identity-platform/howto-modify-supported-accounts",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity-platform/supported-accounts-validation.md",
+      "lines": "17-48",
+      "url": "https://learn.microsoft.com/entra/identity-platform/supported-accounts-validation",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity-platform/publisher-verification-overview.md",
+      "lines": "15-73",
+      "url": "https://learn.microsoft.com/entra/identity-platform/publisher-verification-overview",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "SC-300 depth pass thread, part 2 (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

@@ -1,0 +1,102 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-app-proxy-wildcard-apps-custom-domain-cname-and-connector-regions",
+  "kind": "overview",
+  "title": "Application Proxy wildcard apps: URL format, custom domain, CNAME targets and connector group regions",
+  "services": [
+    "entra"
+  ],
+  "claim": "One Application Proxy app can publish many on-premises apps that share the same users, SSO method and protocol, if both the internal and external URL use a single wildcard in the form http(s)://*.<domain> (the external URL must be https://*.<custom domain>). Wildcards are supported only when the external URL uses a custom domain, which needs a verified domain and an uploaded PFX certificate (a wildcard certificate is advised). In DNS, a CNAME for *.adventure-works.com must point to <tenantId>.tenant.runtime.msappproxy.net, or to the regional name when the connector group is optimized for another region (asia, aus, eur or nam in the host name, for example <tenantId>.aus.tenant.runtime.msappproxy.net). The most specific app always wins, so an app published as budgets.finance.adventure-works.com beats the wildcard. A connector group's region can be changed only when it has no connectors and no apps, and a connector can be moved to a region-optimised group only while it sits in a group that uses the default region.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0), not tested in a tenant. Page dates in the copy: wildcard page 03/25/2026, network topology page 03/25/2026. The live pages were not read (liveCheck not done). The wildcard page is in the Application Proxy section that the knowledge base already covers for connectors and timeouts; this record adds only wildcard publishing and region handling.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "frozen entra-docs copy (pin entra-docs-670712f0), copy read 2026-12-09",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. The live Learn pages were not read; everything here comes from the frozen copy."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read. The wildcard page says the internal and external URLs may use different domains but should be the same as best practice (application-proxy-wildcard.md line 38)."
+    ],
+    "whatItIs": "Wildcard application publishing reduces configuration errors and admin work when many apps need the same settings: same group of users, same single sign-on method and same access protocol (application-proxy-wildcard.md lines 16-30). You publish it with the normal application publishing flow, adding a wildcard to the URLs and possibly the SSO configuration (application-proxy-wildcard.md line 40). Other positions of the wildcard, multiple wildcards or regex strings are not supported and cause errors (application-proxy-wildcard.md line 91).",
+    "whenToUse": [
+      "Several internal sites, for example expenses, hr and travel on one domain, use the same users and Integrated Windows authentication: publish one wildcard app (application-proxy-wildcard.md lines 112-130).",
+      "One site under the wildcard needs different users or settings: publish it as a regular app before the wildcard, and the most specific app wins (application-proxy-wildcard.md lines 95-100).",
+      "Your connectors are far from the default Application Proxy region: create a connector group optimized for a closer region, and use the regional CNAME target (application-proxy-network-topology.md lines 40-54; application-proxy-wildcard.md lines 65-76)."
+    ],
+    "alternatives": [
+      {
+        "name": "One Application Proxy app per site",
+        "useWhen": "Each site needs its own users, SSO or protocol; custom domains are optional for regular apps (application-proxy-wildcard.md line 48).",
+        "record": "knowledge/overview-entra-app-proxy-connector-outbound-ports-urls-and-server-requirements"
+      }
+    ],
+    "steps": [
+      "Create the custom domain: add a verified domain in Azure, then upload a PFX TLS certificate to Application Proxy; prefer a wildcard certificate (application-proxy-wildcard.md lines 46-53).",
+      "Add a DNS CNAME for the external URL (for example *.adventure-works.com) pointing to <tenantId>.tenant.runtime.msappproxy.net, and check it with nslookup on one of the host names (application-proxy-wildcard.md lines 57-63).",
+      "If the connector group uses a non-default region, point the CNAME to the regional target: asia, aus, eur or nam in <tenantId>.<region>.tenant.runtime.msappproxy.net (application-proxy-wildcard.md lines 65-76).",
+      "Publish the app with Internal URL http(s)://*.<domain> and External URL https://*.<custom domain> (application-proxy-wildcard.md lines 83-89).",
+      "Optional: to exclude an app, publish it as a regular app first, or point only chosen host names at the wildcard in DNS and also add a CNAME for <AppId>.<domain> to the same target (application-proxy-wildcard.md lines 95-104).",
+      "To show the app's one tile on My Apps, set a homepage URL and set Show Application to true (application-proxy-wildcard.md lines 106-112)."
+    ],
+    "prerequisites": [
+      "A custom domain with a PFX certificate for the external URL; wildcards are not available with the default msappproxy.net domain, for security reasons (application-proxy-wildcard.md lines 46-55).",
+      "Connectors at version 1.5.1975.0 or later to use connector group region optimization, and at least Application Administrator to create the connector group (application-proxy-network-topology.md lines 37-40)."
+    ],
+    "pitfalls": [
+      {
+        "text": "If either URL has no wildcard the publish step shows an error. The external URL must use https and a custom domain (application-proxy-wildcard.md lines 38 and 87)."
+      },
+      {
+        "text": "A connector group assigned to a region other than your default needs the regional CNAME target. Targets: asia, aus (Australia), eur (Europe), nam (North America), for example <tenantId>.aus.tenant.runtime.msappproxy.net (application-proxy-wildcard.md lines 68-76)."
+      },
+      {
+        "text": "Connector group region rules: you can change a group's region only when it has no connectors and no apps assigned. A connector can be moved to a region-optimised group only while it sits in a connector group that uses the default region, so start with a connector in the Default connector group and move it from there to the group you want (application-proxy-network-topology.md lines 50-52)."
+      },
+      {
+        "text": "Exceptions: the most specific application always takes precedence. Publish exceptions before the wildcard so they are enforced from the beginning (application-proxy-wildcard.md line 100)."
+      },
+      {
+        "text": "Kerberos constrained delegation: the SPN listed for the SSO method needs a wildcard, for example HTTP/*.adventure-works.com (application-proxy-wildcard.md line 114)."
+      },
+      {
+        "text": "The wildcard app shows as a single tile on My Apps and that tile is hidden by default (application-proxy-wildcard.md lines 106-112)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-app-proxy-connector-outbound-ports-urls-and-server-requirements",
+    "knowledge/overview-entra-gsa-private-access-quick-access-per-app-overlap-and-private-dns"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/app-proxy/application-proxy-wildcard.md",
+      "lines": "16-130",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-wildcard",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/app-proxy/application-proxy-network-topology.md",
+      "lines": "37-54",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-network-topology",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "SC-300 depth pass thread, part 2 (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

@@ -1,0 +1,80 @@
+{
+  "schema": "audit/1",
+  "type": "audit",
+  "id": "entra-llreaudi-20261208-04-ec2",
+  "batch": "Converted offline entra audit ledger entries, auditor helpersubage, dated 2026-12-08, part 4. Only current ok entries (record hash matches). Source files are listed in converter-manifest.json.",
+  "auditor": {
+    "kind": "agent",
+    "ref": "helper subagent full-reaudit-F43 spawned by thread Sample re-audit of old-format audits (no own session id)"
+  },
+  "date": "2026-12-08",
+  "commit": "df767ab0f82a61563f9dcad4b7a883021c6ca3d7",
+  "sampleRule": "Every record in this file was audited one by one in the offline drafting process (procedure section 4). Entries were converted from the offline ledger, reasoning kept as written.",
+  "batchSize": 9,
+  "records": [
+    {
+      "record": "knowledge/entra-auth-phish-resistant-shared-devices-whfb-limit-of-10-users",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/how-to-deploy-phishing-resistant-passwordless-authentication.md 127-128 and 141-142 say users who share devices should only use Entra passkey on Windows or portable credentials (128), Windows Hello for Business should only be used when each user signs into the PC as themselves and not on kiosk devices with a shared account, supports up to 10 users per device, and shared devices needing more use a portable credential such as security keys (141), Cloud Kerberos Trust is the deployment method for synced users on joined or hybrid joined PCs (141), biometrics optional but recommended (141), and Entra passkey on Windows uses Windows Hello, works on non-joined devices, allows several accounts, is device-bound and doesn't sync (142).\nStatus words re-read: only, up to 10 users per device, should only be used, shouldn't be used on kiosk devices, optional but recommended, not Microsoft Entra joined or registered, device-bound, do not sync, all match\nCaveat check: 3 limitation signals in section (kiosk shared account exclusion line 141, 10-user cap line 141, per-account per-device registration line 142), all kept\nNot yet known items preserved: yes (behaviour for an 11th user)",
+      "recordSha256": "4f705a3d88fe3d538f74874a834aa9b7f9c2cd0e51f70c2774454da8d8ddccfc",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-security-questions-sspr-retiring-march-2027",
+      "judgment": "ok",
+      "reasoning": "Source: concept-authentication-security-questions.md 5, 12-19 and 28 says security questions are not a sign-in authentication method but are used in SSPR (12), administrators can't use them with SSPR (12), a WARNING says they will be retired for SSPR in March 2027 with users unable to reset afterwards and admins should set up supported methods first (15), reasons are security risks and low reliability, guessable or social engineering (17), and pair them with another method such as Authenticator or phone as fallback (28); line 5 is ms.date 02/18/2026. Status words re-read: not an authentication method for sign-in, only in SSPR, can't use (admins), retired March 2027, no longer able to reset, recommended with another method, 02/18/2026, all match in body; title 'at all' is broader. Caveat check: 3 limitation signals in section (March 2027 retirement, admin exclusion, less secure) all kept. Not yet known items preserved: yes (exact March day, whether date can change). Non-blocking nit: concept-authentication-security-questions.md line 12 says 'Administrator accounts can't use security questions as verification method with SSPR'; the title says admins 'cannot use them at all', which is broader than the SSPR-only statement (the claim body is accurate).",
+      "recordSha256": "24da151706396966139920ab8b536e70a13597b35d07303d3caaaa4f00eb45c0",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-sms-voice-microsoft-provided-retiring-feb-2027",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/howto-authentication-sms-signin.md 5, 12-13, 15, 17-28 and 36-38 give ms.date 10/29/2026, the warning that Microsoft-provided SMS and voice authentication retires February 1, 2027 including SMS first-factor sign-in with advice to move to passkeys or a customer-managed telecom provider, the phishing-resistant list of passkeys, Windows Hello for Business and certificate-based authentication, SMS designed for frontline workers and not recommended for information workers, QR code for shared-device frontline scenarios, and enabling SMS only for frontline workers. Read the whole page 10-172 including known issues 61-71.; Status words re-read: retiring February 1, 2027, should enable only, not recommended, may want to consider, we suggest, 10/29/2026, all match except the dropped only noted in defect; Caveat check: 6 limitation signals in source section (retirement date, only for frontline workers, not compatible with MFA, not compatible with native Office apps except Teams, not supported for B2B, cross-tenant sync unsupported), 3 kept in claim and the known issues at 65-70 are outside this retirement claim; Not yet known items preserved: yes (behaviour on the retirement date for customer-managed providers) Non-blocking nit: Line 36 (cited range 36-38) says You should enable SMS authentication only for frontline workers, and line 38 says to suggest moving to QR code authentication when it is enabled for frontline workers. The claim softens this to SMS sign-in being designed for frontline workers and not recommended for information workers (line 26), dropping the only instruction.",
+      "recordSha256": "da7dcb896ade341c7d36127ef71902d81a9c34bbea2cc053508f241b4d24a110",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-sspr-authenticator-and-oath-count-as-one-method",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/concept-sspr-howitworks.md 5, 167-178, 187-191, 193-211: line 195 says Authenticator, software OATH and hardware OATH count as a single method whether or not the tenant migrated to the centralized policy, lines 199-204 give code only for one required and code or notification for two without migration, 209 says Authenticator cannot be the only method when one is required nor paired with only one additional method when two are required, and 211 says at least one or two additional methods should be selected; 172 marks hardware OATH preview, 187 gives one or two as the number. Status words re-read: single method, can't, only, at least, preview, one or two, 11/09/2026, all match (line 211 says should where record says needed, same sense as 209). Caveat check: 4 limitation signals in section 165-211 (administrator roles differ at 181, users need an enabled registered method at 178, users with too few methods see an error at 191, non-migrated tenant code-only rule at 199); the administrator warning at 181 is not in the record. Not yet known items preserved: yes (SMS and voice retirement effect). Non-blocking nit: concept-sspr-howitworks.md lines 180-181 (WARNING in the same Authentication methods section) say accounts with Azure administrator roles must use the methods defined in Administrator reset policy differences; the record states the required number is one or two without saying this applies to non-administrator accounts.",
+      "recordSha256": "ac2a25551de73a63df88d186d82b3958c6d46b267f09427302cfbd2d9faba89c",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-sspr-one-group-for-enablement-nested-groups-supported",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/troubleshoot-sspr.md 68-72, 76-78 and docs/identity/authentication/tutorial-enable-sspr.md 49-52 says SSPR can be enabled for all, none or selected users, only one Entra group can currently be enabled through the admin center, nested groups are supported in a wider deployment, and users in chosen groups need appropriate licenses (troubleshoot 70, tutorial 52).; Status words re-read: none/selected/all, only one, currently, nested groups supported, appropriate licenses, has not enabled you to use this feature, all match (title drops 'currently' but the claim keeps it); Caveat check: 3 limitation signals in source section (70 only one group currently, 70 licences needed, 52 currently you can only enable one group), all kept; the tutorial P1 licence and Authentication Policy Administrator prerequisites at 39-40 sit under a different heading and are not claimed; Not yet known items preserved: yes (single-group limit still applies)",
+      "recordSha256": "e2f4cb8076d41a0e728fb35f5f386448ad6039dc4ef940bda196646d2258fecf",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-sspr-phone-reset-extensions-stripped-use-plus-format",
+      "judgment": "ok",
+      "reasoning": "Source: troubleshoot-sspr.md 94 and 98 says for a user who never receives the SMS or call the directory number may be malformed and should look like +1 4251234567, password reset doesn't support extensions and they are stripped before the call so use a number without one or integrate it in the PBX (94), and a phone validation error means the entered number doesn't match the one on file, so enter the complete number with area and country code (98). Status words re-read: may be malformed, doesn't support extensions, stripped, +1 4251234567, doesn't match, all match. Caveat check: 2 limitation signals in section (may be malformed, throttling after five attempts per hour at 97 which is a different row), the first kept and 97 is out of scope. Not yet known items preserved: yes (office phone method interaction).",
+      "recordSha256": "704101d2692315c696ecaae6150e354591878a4f6507a2bb9e8534063740f938",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-sspr-registration-prompts-and-reconfirm-0-730-days",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/concept-sspr-howitworks.md 139-163: 139-145 list the app types covered by require-registration, 152-154 say users can dismiss the page but are prompted every sign-in and an existing session isn't broken, 158-160 make reconfirmation available only with require-registration and accept 0 to 730 days with 0 meaning never, 163 covers deleting one of several required methods.\nStatus words re-read: require, can dismiss, each time, only available, 0 to 730, never, isn't required, all match.\nCaveat check: 4 limitation signals in source section (158 only available, 160 users must sign in to reconfirm, 154 existing session, 167 and 178 methods enabled by admin, 181 admin roles differ), all kept or out of scope for the registration and reconfirm claim.\nNot yet known items preserved: yes (interaction with combined registration).",
+      "recordSha256": "fd9fec898bcce4708816f963205f8c2cb41dabb699fa30e46fa8e4c18990545a",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-sspr-throttle-five-attempts-per-hour-then-24-hour-wait",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/troubleshoot-sspr.md 97 says throttling blocks a user who validates a phone number, uses the security questions gate, or resets the same account five times in one hour, and that they must wait 24 hours after the last attempt; howto-sspr-reporting.md 68 says the blocked activity means more than five total times in 24 hours; Status words re-read: five, in one hour, must wait 24 hours after the last attempt, more than five total in 24 hours, all match; Caveat check: 3 limitation signals in source section (line 97 heading says 'in a day' while bullets say hour, reporting line 68 24-hour window, line 96 admin accounts follow a Microsoft-managed policy), the first two are kept and the third is a separate admin-policy row; Not yet known items preserved: yes, whether admins can clear a throttle early and which window is accurate",
+      "recordSha256": "b1900ecd307f005ed2ef5f1b289a5a0eb94d21f4bbd2ab50a2b6a5dcf7c0c558",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-whfb-sign-in-nonce-5-minutes-prt-tpm-protected",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/concept-authentication-windows-hello.md 22-28 lists the seven CloudAP steps: gesture unlocks the private key, nonce requested (line 23) and valid for 5 minutes (line 24), signed nonce validated, PRT with session key encrypted to the device transport key (26), session key decrypted and protected by the TPM (27).\nStatus words re-read: valid for 5 minutes, encrypted to the transport key, protected by TPM, SSO to cloud and on-premises, all match.\nCaveat check: 0 limitation signals in source section (16-30 is a plain flow list, no Note or Important), all kept; the record's own Not yet known about no-TPM devices is accurate because the page is silent.\nNot yet known items preserved: yes, behaviour on devices without a TPM.",
+      "recordSha256": "60c618ade40fcad889051315ce6fd92c9e758096427b1e09bc40589204048626",
+      "recommendedLabel": "checked-against-docs"
+    }
+  ],
+  "note": "Converted from the offline audit ledger by convert_audits.py. recordSha256 is record_hash of the draft at conversion time. Original file and entry index per record: converter-manifest.json. Filtered for an overview record PR: only entries for records in that PR, hash-matched, judgment ok."
+}

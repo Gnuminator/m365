@@ -1,0 +1,119 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-risky-workload-identities-detections-ca-policy-and-remediation",
+  "kind": "overview",
+  "title": "Risky workload identities: what ID Protection detects, the Conditional Access policy, and how to remediate",
+  "services": [
+    "entra"
+  ],
+  "claim": "ID Protection also scores risk on workload identities (service principals and the apps behind them): single-tenant apps, non-Microsoft SaaS and multitenant apps, but not managed identities. Detections cover sign-in behaviour and offline indicators: Microsoft Entra threat intelligence, Suspicious sign-ins (baseline learned over 2 to 60 days), Admin confirmed service principal compromised, Leaked credentials, Malicious application, Suspicious application, Anomalous service principal activity and Suspicious API traffic. You see them under ID Protection > Risky workload identities (and the Workload identity detections tab), or through the riskyServicePrincipals and servicePrincipalRiskDetections Graph collections, with at least Security Reader. Everyone gets all detections with limited detail; full risk details and risk-based access controls need Workload Identities Premium. To act automatically, create a Conditional Access policy that applies to Workload identities, target All resources, set the Service principal risk condition, and Block access (the only grant); it only covers single-tenant service principals and must name the service principal directly because group membership is not enforced. Remediate by inventorying credentials, adding a new one (certificates recommended), removing the compromised one (all of them if in doubt), rotating Key Vault secrets the service principal can reach, then dismissing the risk, confirming compromised, or disabling the service principal.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0), not tested in a tenant. The live pages were not read (liveCheck not done); concept-workload-identity-risk.md is dated 08/06/2025 and workload-identity.md 03/24/2026, so detection names and licensing wording may have moved. Not yet known: the Workload Identities Premium price or whether any bundle includes it; the full list of what 'limited reporting details' hides.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "frozen entra-docs copy (pin entra-docs-670712f0), copy read 2026-12-09. Pages: concept-workload-identity-risk.md (ms.date 08/06/2025) and workload-identity.md (ms.date 03/24/2026).",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. The live Learn pages were not read; everything here comes from the frozen copy."
+      }
+    },
+    "docsDisagree": [
+      "Scope of 'risk' versus 'policy': the risk page says ID Protection detects risk on single tenant, non-Microsoft SaaS and multitenant apps (concept-workload-identity-risk.md line 26), while the Conditional Access side says policy covers only single-tenant service principals registered in your tenant and that Microsoft and third-party SaaS, multitenant apps and managed identities are out of scope (workload-identity.md line 27; concept-workload-identity-risk.md line 81). They agree: more apps can be flagged than you can block with policy.",
+      "Managed identities: the risk page says they are not currently in scope (concept-workload-identity-risk.md line 26) and the policy page suggests an access review for them instead (workload-identity.md line 27)."
+    ],
+    "whatItIs": "Workload identities cannot do MFA, often have no lifecycle process and must store their credentials somewhere, which makes them harder to manage and a higher compromise risk than users (concept-workload-identity-risk.md lines 14-20). ID Protection can detect, investigate and remediate risk on them in the same way as for users (concept-workload-identity-risk.md line 12). Everyone gets all detections with limited reporting; full risk details and risk-based access controls require Workload Identities Premium (concept-workload-identity-risk.md line 23). Detections: Microsoft Entra threat intelligence (known attack patterns), Suspicious sign-ins (unfamiliar IP or ASN, target resource, user agent, hosting change, IP country or credential type compared with a baseline that takes 2 to 60 days to learn), Admin confirmed service principal compromised, Leaked credentials (for example credentials checked into public code on GitHub), Malicious application (Microsoft disabled the app, shown as DisabledDueToViolationOfServicesAgreement), Suspicious application (flagged but not disabled), Anomalous service principal activity (suspicious directory changes) and Suspicious API traffic (abnormal Graph traffic or enumeration) (concept-workload-identity-risk.md lines 48-57). All are offline detections. Where to look: ID Protection > Risky workload identities at Security Reader or higher, the Workload identity detections tab, the riskyServicePrincipals and servicePrincipalRiskDetections Graph collections, or diagnostic settings to Log Analytics, a storage account, an event hub or a SIEM (concept-workload-identity-risk.md lines 63-77). Reports can be downloaded as CSV (concept-workload-identity-risk.md line 87). Roles: Security Administrator, Security Operator or Security Reader see the reports; Conditional Access Administrator creates policies using risk as a condition (concept-workload-identity-risk.md lines 32-37). Conditional Access for workload identities applies to service principals owned by your organisation; it can block service principals from outside known public IP ranges, based on ID Protection risk, or in combination with authentication contexts (workload-identity.md lines 12 and 32-36). Creating or changing such policies needs Workload Identities Premium; in unlicensed directories existing policies keep working but cannot be modified (workload-identity.md lines 22-24). A service principal in a group is not covered by a policy assigned to that group; it must be assigned directly as a workload identity (workload-identity.md line 30). The policy applies only when a service principal requests a token, and Block access is the only grant (workload-identity.md lines 51-53 and 70-75). Continuous access evaluation for workload identities gives instant enforcement of Conditional Access and risk signals for CAE-enabled clients (concept-workload-identity-risk.md line 83).",
+    "whenToUse": [
+      "An app registration shows unusual sign-ins or Graph traffic: open Risky workload identities and the detections tab (concept-workload-identity-risk.md lines 56-57 and 63-64).",
+      "A client secret was committed to a public repository: Leaked credentials detection, then remediate the credentials (concept-workload-identity-risk.md lines 53 and 104-107).",
+      "You want automatic blocking of a compromised app: a risk-based Conditional Access policy for the service principals that matter (workload-identity.md lines 57-77).",
+      "An automation account should only be used from your datacentre IPs: a location-based workload identity policy (workload-identity.md lines 40-55)."
+    ],
+    "alternatives": [
+      {
+        "name": "Access reviews for managed identities",
+        "useWhen": "The workload is a managed identity: the risk and policy features do not cover it (concept-workload-identity-risk.md line 26; workload-identity.md line 27).",
+        "record": "knowledge/overview-entra-managed-identities-system-assigned-vs-user-assigned-and-sharing"
+      },
+      {
+        "name": "Rotating credentials and workload identity federation",
+        "useWhen": "You want to reduce the secret exposure that leaked credential detections react to.",
+        "record": "knowledge/overview-entra-app-credentials-certificates-secrets-and-federated-credentials"
+      },
+      {
+        "name": "User risk and sign-in risk policies",
+        "useWhen": "The risky principal is a person, not a service principal.",
+        "record": "knowledge/overview-entra-id-protection-user-risk-vs-sign-in-risk-policies-and-remediation"
+      }
+    ],
+    "steps": [
+      "Open ID Protection > Risky workload identities (Security Reader or higher) and review the risk level and detections for the service principal (concept-workload-identity-risk.md lines 63-64).",
+      "Investigate: suspicious sign-ins, unauthorised credential changes, suspicious configuration changes, and any application roles the account gained (concept-workload-identity-risk.md lines 91-94).",
+      "Decide: Dismiss the risk, Confirm compromised, or Disable service principal to block further sign-ins (concept-workload-identity-risk.md line 98).",
+      "Remediate if compromised: inventory credentials on both the service principal and the application object, add a new credential (x509 certificates recommended), remove the compromised credentials (all if unsure), rotate Key Vault secrets the service principal can access (concept-workload-identity-risk.md lines 104-107).",
+      "Automate: Conditional Access > New policy > Users or workload identities > Workload identities > Select service principals; Target resources All resources; Conditions > Service principal risk > Configure Yes and pick risk levels; Grant Block access; start Report-only (workload-identity.md lines 63-77).",
+      "Location variant: same assignments, Conditions > Locations include Any location and exclude the allowed ones, Block access (workload-identity.md lines 44-55).",
+      "Check results in Sign-in logs > Service principal sign-ins > Conditional Access tab; the block reason reads 'Access has been blocked due to Conditional Access policies' (workload-identity.md lines 87-90). Use the service principal's Object ID from Enterprise apps, not the app registration's (workload-identity.md lines 102-105)."
+    ],
+    "prerequisites": [
+      "Security Administrator, Security Operator or Security Reader to read the reports; Conditional Access Administrator for policies (concept-workload-identity-risk.md lines 32-37).",
+      "Workload Identities Premium to create or change Conditional Access policies for service principals and to get full risk details (workload-identity.md lines 22-24; concept-workload-identity-risk.md lines 23 and 39)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Without Workload Identities Premium you still see all detections but with limited details, and you cannot create or edit workload identity policies (concept-workload-identity-risk.md line 23; workload-identity.md lines 22-24)."
+      },
+      {
+        "text": "A policy assigned to a group does not apply to service principals in that group; assign each service principal directly as a workload identity (workload-identity.md line 30)."
+      },
+      {
+        "text": "The Suspicious sign-ins baseline takes 2 to 60 days to learn, so a new app cannot trigger it right away, and sign-ins after an authorised configuration change can trigger it (concept-workload-identity-risk.md line 51)."
+      },
+      {
+        "text": "Use the Object ID from Enterprise apps; the App registrations Object ID is the application object, not the service principal, and the policy will not find the calling app (workload-identity.md lines 102-105)."
+      },
+      {
+        "text": "Microsoft, third-party SaaS and multitenant apps and managed identities cannot be blocked by this policy even though some can be flagged by ID Protection (workload-identity.md line 27; concept-workload-identity-risk.md lines 26 and 81)."
+      },
+      {
+        "text": "Removing only the credential you found is not enough if the account might be compromised: inventory both service principal and application credentials and remove all existing ones if you believe the account is at risk (concept-workload-identity-risk.md lines 104-106)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-id-protection-investigate-and-remediate-risk",
+    "knowledge/overview-entra-id-protection-user-risk-vs-sign-in-risk-policies-and-remediation",
+    "knowledge/overview-entra-app-credentials-certificates-secrets-and-federated-credentials",
+    "knowledge/overview-entra-managed-identities-system-assigned-vs-user-assigned-and-sharing",
+    "knowledge/overview-entra-app-registrations-vs-enterprise-applications",
+    "knowledge/overview-entra-continuous-access-evaluation-critical-events-and-location-limits"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-protection/concept-workload-identity-risk.md",
+      "lines": "12-109",
+      "url": "https://learn.microsoft.com/entra/id-protection/concept-workload-identity-risk",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/workload-identity.md",
+      "lines": "12-105",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/workload-identity",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "SC-300 last checklist gaps thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

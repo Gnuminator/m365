@@ -1,0 +1,209 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-device-identity-registered-joined-hybrid",
+  "kind": "overview",
+  "title": "Entra device identities: registered, joined and hybrid joined",
+  "services": [
+    "entra"
+  ],
+  "claim": "A device gets an identity in Entra ID in one of three ways. Entra registered is for personal (BYOD) and mobile devices: the user signs in to the device with a local account and adds a work account. Entra joined is for organisation-owned Windows and macOS devices (Linux is covered by the docs too): the user signs in to the device with an organisation account, and the device is managed through MDM such as Intune. Entra hybrid joined is for Windows devices that are joined to on-premises Active Directory and also known to Entra ID, for organisations that still need Group Policy or Active Directory machine authentication. Microsoft calls hybrid join an interim step on the way to Entra join. A device identity is a prerequisite for device-based Conditional Access and for MDM with Intune.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-03), not tested in a tenant. Linux support is listed differently on different pages (see docsDisagree), and Apple Automated Device Enrollment for Entra join is labelled preview in the copy. Not yet known: the current OS support lists.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict unchanged): every cited sentence was found on the live page and the ms.date of the cited pages is unchanged. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Linux. concept-device-registration.md line 19 lists Linux (Ubuntu 22.04/24.04 and RHEL 8/9) under Entra registered. concept-directory-join.md lines 29-34 lists Ubuntu 22.04/24.04/26.04 and RHEL 9/10 as Entra joined with sign-in options. plan-device-deployment.md line 116 puts Ubuntu 20.04/22.04/24.04 and RHEL 8/9 only under registered and shows no Linux under joined. The OS version lists also differ. Not resolved here.",
+      "Deleting a device. manage-device-identities.md line 77 (dated 12 Nov 2026 in the copy) says deleting a device is a nonrecoverable activity. concept-soft-delete-devices.md (preview, ms.date 04/05/2026) lines 15 and 34 say deleted devices move to a soft-deleted container and are hard deleted after 30 days, and that they can be recovered until then. manage-stale-devices.md (older date) describes disable then delete with no recovery step. Treat soft delete as a preview feature that may not be on in every tenant [Inference]; check before relying on either.",
+      "No other conflict found in the pages read."
+    ],
+    "whatItIs": "The three device identity states in Entra ID: registered (Workplace joined), joined, hybrid joined. Registration is not the same as MDM enrollment (concept-device-registration.md line 29). All three can coexist in one organisation (overview.md line 34).",
+    "whenToUse": [
+      "Entra registered: personal devices (BYOD) and phones and tablets. iOS and Android devices can only be registered (plan-device-deployment.md line 110). A registered device can still be held to a compliance check if enrolled in Intune, or to an app protection policy (concept-device-registration.md line 23).",
+      "Entra joined: organisation-owned Windows 11 and Windows 10 (not Home) devices, Windows Server 2019 or later VMs in Azure (not Server Core), and macOS 13 or later, for cloud-first management with Intune (concept-directory-join.md lines 14-22 and 54-60).",
+      "Entra hybrid joined: you have an on-premises AD and want to keep Group Policy, existing imaging solutions, or Win32 apps that rely on Active Directory machine authentication (concept-hybrid-join.md lines 45-49).",
+      "Not for: using Group Policy on a joined device. Group Policy is not supported on Entra joined devices, only MDM (device-join-plan.md lines 94-97).",
+      "[Advice, not in source] For new organisation-owned Windows devices with no strong AD dependency, Entra join is the target state, because the docs themselves call hybrid join interim."
+    ],
+    "alternatives": [
+      {
+        "name": "Plain on-premises domain join (no Entra identity)",
+        "useWhen": "Not sensible for device-based Conditional Access: a device identity is a prerequisite (overview.md line 21)."
+      },
+      {
+        "name": "Windows Autopilot",
+        "useWhen": "You want users to Entra join (or hybrid join) a new device out of the box without IT touching it. Autopilot is a provisioning method for joined and hybrid joined devices, not a fourth identity type (concept-directory-join.md line 20; concept-hybrid-join.md lines 27-29)."
+      }
+    ],
+    "steps": [
+      "Pick the state from the planning page decision tree: personal or BYOD devices always result in Entra registration (plan-device-deployment.md lines 99-110). For organisation-owned devices choose join or hybrid join.",
+      "Set the tenant device settings under Entra ID > Devices > Device settings. You need Cloud Device Administrator to change them; Intune Administrator and Windows 365 Administrator can only read (manage-device-identities.md lines 149-157): who may join devices (default All), who may register devices, whether MFA is required to register or join (default No), and the maximum devices per user (default 50, up to 100) (lines 164-180).",
+      "Registered: the user adds a work or school account on the device (Windows Settings, Company Portal on iOS, Android and macOS, or Microsoft Authenticator) (concept-device-registration.md lines 17-20 and 31). Enroll it in Intune only if you allow enrollment.",
+      "Joined: users join in the Windows Out of Box Experience or Settings, or you use bulk enrollment, Windows Autopilot, or (preview) Apple Automated Device Enrollment (concept-directory-join.md lines 20 and 48).",
+      "Hybrid joined: devices must be domain joined (by IT or Windows Autopilot) and then auto-join through Entra Connect or AD FS configuration, or through Cloud Sync device sync (concept-hybrid-join.md lines 27-29 and 39). Plan with hybrid-join-plan.md.",
+      "To change state: a device must be unjoined or unregistered first. For example registered to joined means unregister first; hybrid joined to joined means unjoin from both the on-premises domain and Entra ID. Joined to hybrid joined means unjoin from Entra ID first (plan-device-deployment.md lines 192-195 and 230; see the linked record).",
+      "Review and clean up devices regularly with the stale device guidance (manage-stale-devices.md; see the linked record)."
+    ],
+    "prerequisites": [
+      "Roles: Cloud Device Administrator for device settings changes (manage-device-identities.md lines 153-157).",
+      "Joined: Windows 11 or 10 except Home editions; macOS 13 or newer; MDM such as Intune for management (concept-directory-join.md lines 19 and 62). For P1 or P2 or EMS customers, MDM enrollment is part of the join (device-join-plan.md line 99).",
+      "Hybrid joined: periodic network line of sight to domain controllers; supported devices are Windows 11, Windows 10 and Windows Server 2016, 2019 and 2022 (Azure national clouds need version 1803 for Server 2016); minimum DC version Windows Server 2008 R2 for Windows 10 or newer (hybrid-join-plan.md lines 22-30 and 45-52).",
+      "Intune enrollment of registered devices requires the register setting to allow it; when Intune or MDM for Microsoft 365 is configured, the 'Users may register their devices' setting is All and None is unavailable (manage-device-identities.md line 169)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Registration is not enrollment. A registered device is controlled by MDM only if the administrators let users enroll it. Conditional Access for registered devices works through Intune enrollment or an app protection policy. Registered devices do not support Unified Write Filter (concept-device-registration.md lines 23, 27-29 and 39-40).",
+        "record": "knowledge/entra-registered-device-is-not-enrolled-and-no-uwf"
+      },
+      {
+        "text": "Hybrid joined devices need regular line of sight to domain controllers or they become unusable. A device password change, a user password change (cached credentials) and a TPM reset all break without it (hybrid-join-plan.md lines 24-30).",
+        "record": "knowledge/entra-hybrid-join-line-of-sight"
+      },
+      {
+        "text": "Hybrid join is not supported on Windows Server with the domain controller role, Server Core does not support any device registration, and USMT does not work with device registration (hybrid-join-plan.md lines 58-62).",
+        "record": "knowledge/entra-hybrid-join-unsupported-and-imaging"
+      },
+      {
+        "text": "Group Policy does not work on Entra joined devices, only MDM (device-join-plan.md lines 94-104). Check parity with Group Policy analytics in Intune before moving.",
+        "record": "knowledge/entra-join-no-group-policy-mdm-only"
+      },
+      {
+        "text": "The 'Maximum number of devices' setting (default 50, max 100) covers joined and registered devices but not hybrid joined devices (manage-device-identities.md lines 177-180).",
+        "record": "knowledge/entra-device-max-devices-default-50-and-hybrid-exempt"
+      },
+      {
+        "text": "The 'Users may join devices' setting and the MFA-on-join toggle do not apply to hybrid joined devices, Entra joined Azure VMs, or Autopilot self-deploying mode (manage-device-identities.md lines 164-175). If you enforce MFA with the Conditional Access user action 'Register or join devices', the MFA-on-join toggle must be No (line 171).",
+        "record": "knowledge/entra-device-join-setting-skips-hybrid-vms-and-autopilot-self-deploying"
+      },
+      {
+        "text": "'Manage additional local administrators on Entra joined devices' gives the Entra Joined Device Local Administrator role, which applies to every joined device in the tenant (manage-device-identities.md lines 182-183).",
+        "record": "knowledge/entra-device-local-admin-setting-grants-role-tenant-wide"
+      },
+      {
+        "text": "A device can be both registered and hybrid joined for a time. From Windows 10 1803 with KB4489894 the registered state is removed automatically, but only for a domain user and only after that user signs in (hybrid-join-plan.md lines 74-85).",
+        "record": "knowledge/entra-hybrid-join-registered-dual-state"
+      },
+      {
+        "text": "Changing state needs an unjoin or unregister first, not an in-place switch (plan-device-deployment.md lines 192-195 and 230).",
+        "record": "knowledge/entra-device-state-changes-need-unjoin-or-unregister-first"
+      },
+      {
+        "text": "Stale device clean-up: back up BitLocker recovery keys first, disable before deleting, and retire devices in Intune before disabling or deleting them. Do not delete system-managed devices such as Autopilot devices (manage-stale-devices.md lines 58-71 and 73-113). Note: deleting is described as nonrecoverable on the device management page, but a preview soft delete page says deleted devices can be recovered for 30 days (see docsDisagree).",
+        "record": "knowledge/entra-stale-device-cleanup-rules"
+      },
+      {
+        "text": "Stale device timeframe: the activity timestamp (ApproximateLastSignInDateTime) is only replaced when the stored value is more than 14 days old (plus or minus 5 days of variance). So do not treat a timestamp younger than 21 days (variance included) as a sign of a stale device. [Advice, not in source] Set your own stale timeframe longer than that. The page says to disable a device for a grace period before you delete it, because a deletion cannot be undone if it was a false positive (but see docsDisagree: a preview soft delete page says deleted devices can be recovered for 30 days). A device can look stale while it is not, for example when its owner is on long leave (manage-stale-devices.md lines 40 and 82-88; the page date in the frozen copy is 06/27/2025)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/entra-registered-device-is-not-enrolled-and-no-uwf",
+    "knowledge/entra-hybrid-join-line-of-sight",
+    "knowledge/entra-hybrid-join-unsupported-and-imaging",
+    "knowledge/entra-join-no-group-policy-mdm-only",
+    "knowledge/entra-device-max-devices-default-50-and-hybrid-exempt",
+    "knowledge/entra-device-join-setting-skips-hybrid-vms-and-autopilot-self-deploying",
+    "knowledge/entra-device-local-admin-setting-grants-role-tenant-wide",
+    "knowledge/entra-hybrid-join-registered-dual-state",
+    "knowledge/entra-device-state-changes-need-unjoin-or-unregister-first",
+    "knowledge/entra-stale-device-cleanup-rules",
+    "knowledge/entra-device-comparison-matrix-and-linux-support-differs-by-page"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/devices/overview.md",
+      "lines": "15-40",
+      "url": "https://learn.microsoft.com/entra/identity/devices/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/devices/concept-device-registration.md",
+      "lines": "12-40",
+      "url": "https://learn.microsoft.com/entra/identity/devices/concept-device-registration",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/devices/concept-directory-join.md",
+      "lines": "14-62",
+      "url": "https://learn.microsoft.com/entra/identity/devices/concept-directory-join",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/devices/concept-hybrid-join.md",
+      "lines": "15-49",
+      "url": "https://learn.microsoft.com/entra/identity/devices/concept-hybrid-join",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/devices/plan-device-deployment.md",
+      "lines": "99-231",
+      "url": "https://learn.microsoft.com/entra/identity/devices/plan-device-deployment",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/devices/hybrid-join-plan.md",
+      "lines": "12-85",
+      "url": "https://learn.microsoft.com/entra/identity/devices/hybrid-join-plan",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/devices/device-join-plan.md",
+      "lines": "94-104",
+      "url": "https://learn.microsoft.com/entra/identity/devices/device-join-plan",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/devices/manage-device-identities.md",
+      "lines": "77-184",
+      "url": "https://learn.microsoft.com/entra/identity/devices/manage-device-identities",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/devices/manage-stale-devices.md",
+      "lines": "28-40",
+      "url": "https://learn.microsoft.com/entra/identity/devices/manage-stale-devices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/devices/manage-stale-devices.md",
+      "lines": "58-113",
+      "url": "https://learn.microsoft.com/entra/identity/devices/manage-stale-devices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/devices/concept-soft-delete-devices.md",
+      "lines": "12-34",
+      "url": "https://learn.microsoft.com/entra/identity/devices/concept-soft-delete-devices",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Entra overview records thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-10"
+}

@@ -1,0 +1,135 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-gsa-macos-android-ios-client-requirements-and-app-keys",
+  "kind": "overview",
+  "title": "Global Secure Access clients for macOS, Android and iOS: requirements and the Intune app keys",
+  "services": [
+    "entra"
+  ],
+  "claim": "The macOS client needs a Mac with an Intel, M1, M2, M3 or M4 processor on macOS 14 or later, registered to the Entra tenant through the Company Portal app. The Android client is built into the Microsoft Defender for Endpoint app and needs Android 11 or later and an Entra registered device (Authenticator on unmanaged devices, Company Portal on devices not managed through Intune). The iOS client is also delivered through Defender for Endpoint, needs iOS 16 or later with Authenticator or Company Portal, and uses a local self-looping VPN. On Android and iOS you control what the user sees with app configuration keys, and the key names differ: Android uses Global Secure Access and GlobalSecureAccessPrivateChannel (do not use the iOS names), iOS uses EnableGSA and EnableGSAPrivateChannel. For the main key, 1 shows the tile off by default, 2 shows it on and the user can switch it, 3 shows it on and the user cannot disable it, 0 hides it. When the private channel key is not set, Android behaves as value 2 (Private Access toggle visible, on by default, user can turn it off), while iOS follows the main EnableGSA setting.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0), not tested in a tenant. Page dates in the copy: macOS 08/21/2026, Android 02/21/2026, iOS 10/13/2025 (the oldest), Windows 11/03/2026. The live pages were not read (liveCheck not done). The known limitations list for each client is a shared include that is not summarised here beyond the iOS QUIC line. Not yet known: whether the live iOS page still says iOS 16.0 as the minimum, since its copy is the oldest of the four.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "frozen entra-docs copy (pin entra-docs-670712f0), copy read 2026-12-09",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. The live Learn pages were not read; everything here comes from the frozen copy."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read. Note the Windows page and the macOS page both say a registered or Company Portal registered device is enough to get the client onto the device, but only the Windows page says registered devices carry only Private Access traffic (how-to-install-windows-client.md line 27). The macOS, Android and iOS pages do not say whether the same restriction applies. Not yet known."
+    ],
+    "whatItIs": "The Global Secure Access client sends the traffic your forwarding profiles select to the service and leaves everything else direct (how-to-install-macos-client.md line 13). On macOS it installs a system extension and a transparent application proxy that must be approved, either by the user or by an MDM policy (how-to-install-macos-client.md line 47). The Android client is not a separate app: it is part of the Defender for Endpoint Android app and appears in the Defender dashboard after you enable a traffic forwarding profile (how-to-install-android-client.md lines 14 and 117-119). The iOS client is also deployed through Defender for Endpoint on iOS, and uses a local VPN that loops back to the device (127.0.0.1) rather than a normal VPN (how-to-install-ios-client.md lines 16 and 94-98).",
+    "whenToUse": [
+      "You are rolling the client out to Macs through Intune: deploy the .pkg as a macOS app (PKG), set the minimum OS to macOS 14.0, and add policies that approve the system extension and the transparent proxy (how-to-install-macos-client.md lines 51-72 and 76-116).",
+      "You manage Android with Intune and want users on Global Secure Access with the toggle locked on: create an app configuration policy for Microsoft Defender and set Global Secure Access to 3 (how-to-install-android-client.md lines 60-93).",
+      "You use a non-Microsoft MDM on Android: this is called Global Secure Access only mode, you must enable a traffic forwarding profile, and you pass the same two keys in the managed app configuration (how-to-install-android-client.md lines 45-54)."
+    ],
+    "alternatives": [
+      {
+        "name": "Windows client",
+        "useWhen": "Devices run Windows; it needs Entra join, hybrid join or registration (registered carries only Private Access) and a separate installer for Windows on Arm.",
+        "record": "knowledge/overview-entra-global-secure-access-clients-profiles-private-internet"
+      }
+    ],
+    "steps": [
+      "macOS: confirm the Mac is on macOS 14 or later, registered through the Company Portal app, and the tenant is onboarded; download the client at Global Secure Access > Connect > Client download > macOS tab > Download Client (how-to-install-macos-client.md lines 17-35).",
+      "macOS silent install: run sudo installer -pkg with the downloaded GlobalSecureAccessClient.pkg and -target / ; upgrades use the same command (how-to-install-macos-client.md lines 43-45 and 252-256).",
+      "macOS through Intune: Apps > All apps > Create > macOS app (PKG), set the minimum operating system to macOS 14.0, optionally remove com.microsoft.autoupdate2 from the detection rules (how-to-install-macos-client.md lines 54-72).",
+      "macOS silent approval: a Settings catalog profile with Allowed System Extensions for the bundle ids com.microsoft.globalsecureaccess.tunnel and com.microsoft.globalsecureaccess (team id UBF8T346G9), plus a Custom profile with a transparent proxy payload (how-to-install-macos-client.md lines 76-116 and 120-207).",
+      "Android through Intune: Apps > Android > Manage Apps > Configuration > Create > Managed devices, Platform Android Enterprise, Profile type Fully Managed, Dedicated, and Corporate-Owned Work Profile Only, Targeted app Microsoft Defender, then add the Global Secure Access keys (how-to-install-android-client.md lines 60-81).",
+      "iOS through Intune: a VPN profile with connection type Custom VPN, server address 127.0.0.1, VPN identifier com.microsoft.scmx, split tunneling disabled, then the EnableGSA key, SilentOnboard set to True, and optionally EnableGSAPrivateChannel (how-to-install-ios-client.md lines 90-122)."
+    ],
+    "prerequisites": [
+      "macOS: Intel, M1, M2, M3 or M4 on macOS 14 or later; registered to the Entra tenant through Company Portal; tenant onboarded to Global Secure Access; internet connection; optionally the Microsoft Enterprise SSO plug-in for Apple devices for single sign-on with the Company Portal sign-in (how-to-install-macos-client.md lines 19-23).",
+      "Android: Android 11.0 or later; Entra registered; Authenticator on devices your organization does not manage; Company Portal on devices not managed through Intune; enrolment is needed to enforce Intune compliance policies; at least one traffic forwarding profile enabled (how-to-install-android-client.md lines 20-29). Supported Android Enterprise scenarios: fully managed, corporate-owned with work profile, personal with work profile (how-to-install-android-client.md lines 39-43).",
+      "iOS and iPadOS: Entra registered device; iOS 16.0 or newer; Authenticator or Company Portal on the device; if the device is supervised it must be enrolled to apply Intune compliance policies; Defender for Endpoint on iOS is not supported on userless or shared devices; the firewall or proxy must allow the Defender for Endpoint service URLs (how-to-install-ios-client.md lines 23 and 32-43)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Android and iOS use different key names. On Android use Global Secure Access and GlobalSecureAccessPrivateChannel; do not use EnableGSA and EnableGSAPrivateChannel there. The old GlobalSecureAccessPA key is no longer supported on Android (how-to-install-android-client.md lines 82-85)."
+      },
+      {
+        "text": "Values for the main key (Android Global Secure Access, iOS EnableGSA): no value behaves as 1; 0 means off and the tile is hidden; 1 shows the tile, off by default, user can switch it; 2 shows it on by default and the user can switch it; 3 shows it on and the user cannot disable it (how-to-install-android-client.md lines 89-93; how-to-install-ios-client.md lines 106-110)."
+      },
+      {
+        "text": "Values for the private channel key: 0 hides the Private Access toggle; 1 shows it off by default; 2 shows it on by default and the user can change it; 3 shows it greyed out (visible but unavailable) and on, so the user cannot disable Private Access (how-to-install-android-client.md lines 94-98; how-to-install-ios-client.md lines 118-122)."
+      },
+      {
+        "text": "The defaults differ when the private channel key is missing. Android: no value behaves as 2, so even with the main key at 3 the user can still turn Private Access off. iOS: no value means use the EnableGSA setting, so with EnableGSA at 3 the user cannot turn Private Access off (how-to-install-android-client.md line 94; how-to-install-ios-client.md line 118). [Inference] To lock Private Access on in Android, set GlobalSecureAccessPrivateChannel to 3 explicitly."
+      },
+      {
+        "text": "macOS needs two approvals on a device with no MDM policy: the system extension (System Settings > Privacy & Security > Allow, with an admin credential) and the proxy configuration prompt. The Extensions profile type is deprecated; the page tells you to move to Allowed System Extensions in the Settings catalog (how-to-install-macos-client.md lines 78-79 and 223-239)."
+      },
+      {
+        "text": "From version 1.1.26060207 the macOS package also contains com.microsoft.autoupdate2. If that app is already installed, keeping it in the Intune detection rules can cause a conflict, so you can remove it from the list (how-to-install-macos-client.md lines 53-54)."
+      },
+      {
+        "text": "On iOS, Tunneling QUIC (UDP) traffic is not supported except for Exchange Online. Running non-Microsoft endpoint protection next to Defender for Endpoint on iOS is likely to cause performance problems and unpredictable errors (reference-current-known-limitations.md lines 211-212; how-to-install-ios-client.md lines 18-19)."
+      },
+      {
+        "text": "Windows on Arm devices, such as Surface Pro and Surface Laptop with Snapdragon processors, need the separate Windows on Arm installer; the x64 installer must not be used on Arm64 (how-to-install-windows-client.md line 34).",
+        "record": "knowledge/overview-entra-global-secure-access-clients-profiles-private-internet"
+      },
+      {
+        "text": "Kerberos single sign-on on Android needs a non-Microsoft SSO client; on iOS it needs an SSO app extension profile (how-to-install-android-client.md line 31; how-to-install-ios-client.md line 26)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-global-secure-access-clients-profiles-private-internet",
+    "knowledge/overview-entra-global-secure-access-known-limitations-and-licences",
+    "knowledge/overview-entra-device-identity-registered-joined-hybrid"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/how-to-install-macos-client.md",
+      "lines": "13-256",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/how-to-install-macos-client",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/how-to-install-android-client.md",
+      "lines": "14-119",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/how-to-install-android-client",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/how-to-install-ios-client.md",
+      "lines": "14-122",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/how-to-install-ios-client",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/how-to-install-windows-client.md",
+      "lines": "27-34",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/how-to-install-windows-client",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/reference-current-known-limitations.md",
+      "lines": "211-212",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/reference-current-known-limitations",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "SC-300 depth pass thread, part 2 (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

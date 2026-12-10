@@ -1,0 +1,156 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-managed-identity-create-assign-roles-naming-quota-and-moves",
+  "kind": "overview",
+  "title": "Managed identities: roles to create and assign, naming rules, 98 percent directory quota and moves",
+  "services": [
+    "entra"
+  ],
+  "claim": "To create or delete a user-assigned managed identity you need the Azure role Managed Identity Contributor; listing or reading one needs Managed Identity Operator or Contributor. To turn on a system-assigned identity on a VM you need write permission on the VM (the Virtual Machine Contributor role has Microsoft.Compute/virtualMachines/write) and no Entra directory role. To assign a user-assigned identity to a VM you need that write permission on the VM and Microsoft.ManagedIdentity/userAssignedIdentities/*/assign/action on the identity (in Managed Identity Operator). The Azure portal cannot assign a user-assigned identity while the VM is being created, so create the VM first. User-assigned names start with a letter or number, may contain letters, digits, hyphens and underscores, and should be 24 characters or fewer so assignment to a VM or scale set works; the system-assigned identity of a deployment slot is named app-name/slots/slot-name. Creation of a new managed identity service principal is blocked when it would take total directory objects to 98 percent of the tenant quota (294,000 of 300,000), soft-deleted objects count, and assigning an existing user-assigned identity is not blocked. Moving a subscription to another directory breaks existing managed identities (disable and re-enable system-assigned ones, delete, re-create and re-attach user-assigned ones, and redo role assignments), and a user-assigned identity cannot be moved to another resource group.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0), not tested in a tenant. Page dates in the copy: FAQ 02/27/2025 (contains the 98 percent quota section; the section itself has no date), known issues 01/11/2022 (old, but the FAQ repeats the same advice), user-assigned portal page 09/09/2025, VM portal include 01/16/2025, overview 08/19/2025, character limit include 03/11/2024. The statement that the portal cannot assign a user-assigned identity at VM creation comes from the January 2025 include and may have changed; check live. The live pages were not read (liveCheck not done). Not yet known: the exact limit on user-assigned identities per subscription or region, which the FAQ only links to.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "frozen entra-docs copy (pin entra-docs-670712f0), copy read 2026-12-09",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-10 on the owner's PC (sentence comparison, not a full read of the pages): three of the cited pages moved and their old addresses redirect. The user-assigned portal page (and its character limits include) is now manage-user-assigned-managed-identities-azure-portal, and the VM portal include appears on how-to-configure-managed-identities. The URLs in sources are updated. The comparison script does not compare redirected pages, so the sentences of the moved pages were NOT compared with the new pages and the cited claims (naming, quota, roles, the portal limits) are unconfirmed on the live site. The FAQ, known issues and overview pages were not part of this comparison and the live text was not read in plain text. Not yet known: the exact per-subscription or per-region limit, as before."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read. The FAQ confirms the 30 day soft delete (managed-identities-faq.md line 138) that the older managed identities record mentions."
+    ],
+    "whatItIs": "A managed identity is a service principal in Entra ID with no application object behind it (managed-identities-faq.md lines 70-77). A system-assigned identity is tied to one Azure resource and gets the same name as that resource; for a deployment slot the name is <app-name>/slots/<slot-name> (overview.md lines 33-37). A user-assigned identity is a standalone Azure resource you create, then assign to one or more resources (overview.md line 39). The security boundary of an identity is the resource it is attached to, so any code on that VM can request tokens (managed-identities-faq.md line 106).",
+    "whenToUse": [
+      "You need to know which role lets someone create, list or assign managed identities: use the role table in the FAQ (managed-identities-faq.md lines 20-25).",
+      "A tenant gets the error that creation of new managed identities is blocked: check directory object usage against the 98 percent threshold (managed-identities-faq.md lines 144-186).",
+      "A subscription moves to another tenant and identities stop working: re-create them there (managed-identities-faq.md lines 108-113)."
+    ],
+    "alternatives": [
+      {
+        "name": "Use identities and permissions",
+        "useWhen": "You are ready to give the identity access and request tokens.",
+        "record": "knowledge/overview-entra-managed-identity-access-other-resources-rbac-app-roles-and-tokens"
+      }
+    ],
+    "steps": [
+      "Create a user-assigned identity: Azure portal > Managed Identities > Create, pick subscription, resource group, region and a name that follows the naming rule, Review + create. You need Managed Identity Contributor (manage-user-assigned-managed-identities-azure-portal.md lines 19-36).",
+      "Enable a system-assigned identity on a VM: open the VM > Security > Identity > System assigned > Status On > Save. Or tick Enable system assigned managed identity on the Management tab when creating the VM. You need Virtual Machine Contributor and no Entra directory role (qs-configure-portal-windows-vm.md lines 18-40).",
+      "Assign a user-assigned identity to an existing VM: VM > Security > Identity > User assigned > Add, pick the identity, Add. You need Virtual Machine Contributor and Managed Identity Operator (qs-configure-portal-windows-vm.md lines 66-75).",
+      "To grant the identity access to other resources, a separate role assignment is needed: Owner or User Access Administrator on the target resource, and Reader on the resource with the system-assigned identity or on the user-assigned identity (managed-identities-faq.md line 25)."
+    ],
+    "prerequisites": [
+      "Managed Identity Contributor to create or delete a user-assigned identity; Managed Identity Operator or Contributor to list or read one (manage-user-assigned-managed-identities-azure-portal.md lines 21 and 40).",
+      "Write permission on the target Azure resource; for a VM that is Microsoft.Compute/virtualMachines/write, included in Virtual Machine Contributor (managed-identities-faq.md lines 22-23).",
+      "To assign a user-assigned identity, also Microsoft.ManagedIdentity/userAssignedIdentities/*/assign/action over the identity, included in Managed Identity Operator (managed-identities-faq.md line 23)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Naming: a user-assigned identity name must start with a letter or number and may use letters, digits, hyphens and underscores. For assignment to a VM or scale set to work properly the name is limited to 24 characters (managed-identity-ua-character-limits.md line 14, the include shown on manage-user-assigned-managed-identities-azure-portal.md line 31)."
+      },
+      {
+        "text": "Operator is not enough to create: Managed Identity Operator can list, read and assign, but creating or deleting needs Managed Identity Contributor (manage-user-assigned-managed-identities-azure-portal.md lines 21, 40 and 51; managed-identities-faq.md line 24)."
+      },
+      {
+        "text": "Deleting a user-assigned identity does not remove it from the resources it was assigned to (manage-user-assigned-managed-identities-azure-portal.md line 51)."
+      },
+      {
+        "text": "Directory quota: each managed identity has a service principal that counts toward the tenant's directory object quota. Creation is blocked when the new service principal would push usage to or over 98 percent of the total quota. The rule is on total directory objects, not a separate managed identity quota. With a 300,000 object quota the threshold is 294,000 (managed-identities-faq.md lines 146-150 and 169-171)."
+      },
+      {
+        "text": "Affected operations: creating a user-assigned identity, enabling a system-assigned identity, and re-enabling a system-assigned identity when it needs a new service principal. Not affected: assigning an existing user-assigned identity to another resource, and existing identities keep working and getting tokens. Soft-deleted objects count toward the quota. The error says creation of new managed identities is blocked; fix it by deleting objects or having Microsoft Support raise the quota (managed-identities-faq.md lines 153-186)."
+      },
+      {
+        "text": "Moving a subscription to another directory does not carry identities over. System-assigned: disable and re-enable. User-assigned: delete, re-create and attach again. Azure role assignments must be granted again (managed-identities-faq.md lines 108-113; known-issues.md lines 37-44)."
+      },
+      {
+        "text": "A user-assigned identity cannot be moved to a different resource group or subscription. Create a new one and give it the permissions (managed-identities-faq.md line 130)."
+      },
+      {
+        "text": "The portal cannot assign a user-assigned identity during VM creation. Create the VM first, then assign (qs-configure-portal-windows-vm.md line 64). A system-assigned identity can be turned on at creation (qs-configure-portal-windows-vm.md lines 20-24)."
+      },
+      {
+        "text": "Managed identities are soft deleted for 30 days; the deleted service principal can be viewed but not restored or purged by you. Tokens already issued stay valid until they expire, and Azure RBAC keeps accepting them (managed-identities-faq.md lines 138-142)."
+      },
+      {
+        "text": "Managed identities cannot access resources in a different directory (managed-identities-faq.md line 117)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-managed-identities-system-assigned-vs-user-assigned-and-sharing",
+    "knowledge/overview-entra-managed-identity-access-other-resources-rbac-app-roles-and-tokens",
+    "knowledge/overview-entra-app-registrations-vs-enterprise-applications"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/managed-identities-azure-resources/managed-identities-faq.md",
+      "lines": "20-25",
+      "url": "https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/managed-identities-faq",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/managed-identities-azure-resources/managed-identities-faq.md",
+      "lines": "70-77",
+      "url": "https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/managed-identities-faq",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/managed-identities-azure-resources/managed-identities-faq.md",
+      "lines": "104-186",
+      "url": "https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/managed-identities-faq",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/managed-identities-azure-resources/known-issues.md",
+      "lines": "37-44",
+      "url": "https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/known-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/managed-identities-azure-resources/manage-user-assigned-managed-identities-azure-portal.md",
+      "lines": "19-55",
+      "url": "https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/manage-user-assigned-managed-identities-azure-portal",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/includes/managed-identity-ua-character-limits.md",
+      "lines": "13-14",
+      "url": "https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/manage-user-assigned-managed-identities-azure-portal",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/managed-identities-azure-resources/includes/qs-configure-portal-windows-vm.md",
+      "lines": "18-75",
+      "url": "https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/how-to-configure-managed-identities",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/managed-identities-azure-resources/overview.md",
+      "lines": "33-39",
+      "url": "https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/overview",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "SC-300 depth pass thread, part 2 (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

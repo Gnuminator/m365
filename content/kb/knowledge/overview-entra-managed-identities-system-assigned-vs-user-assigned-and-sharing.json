@@ -1,0 +1,105 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-managed-identities-system-assigned-vs-user-assigned-and-sharing",
+  "kind": "overview",
+  "title": "Managed identities: system-assigned vs user-assigned, sharing one identity and what survives a rebuild",
+  "services": [
+    "entra"
+  ],
+  "claim": "A managed identity lets code on an Azure resource get Entra tokens without any stored secret. There are two types. A system-assigned identity is switched on for one resource, belongs to that one resource only and is deleted with it. A user-assigned identity is a separate Azure resource: it can be assigned to several resources, it has its own life cycle, and it stays (with its role assignments) when a resource it was assigned to is deleted or rebuilt. So one user-assigned identity is the way to share one identity across several resources. Microsoft's best practice page says user-assigned identities fit a broader range of cases. A system-assigned identity fits when each resource needs its own identity, when you want the permissions to go away with the resource, or when audit logs must show which resource acted. A resource can have both types at once. Role assignments are not deleted automatically when either type is deleted.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-09). The overview page is dated 08/19/2025 and the best practice page 03/14/2025. Not tested in a tenant, live page not read (liveCheck not done). Which resource types support which identity type is on a separate status page that is not in this record. Not yet known: current Azure limits for managed identities (the page only links to them).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. The frozen copy was read 2026-12-09; the live pages were not compared."
+      }
+    },
+    "docsDisagree": [
+      "Default access token lifetime: the best practice page says a human user can wait for the token lifetime to expire, which is 1 hour by default (managed-identity-best-practice-recommendations.md line 109). The identity platform token pages say the default is a random value between 60 and 90 minutes (see overview-entra-access-token-lifetime-60-to-90-minutes-not-one-hour). Use the 60 to 90 minute figure; the 1 hour on this page is a rounding. [Inference] The pages do not say which is meant.",
+      "Which page lists what a system-assigned identity gives you: the overview page says system-assigned identities can be enabled or disabled at the resource level and lists activity log and sign-in log visibility for both types (overview.md lines 47-60). The best practice page says to use a system-assigned identity when you need to log which resource, not which identity, did something (managed-identity-best-practice-recommendations.md line 32). The pages do not explain how the two fit; both are stated here as written."
+    ],
+    "whatItIs": "A managed identity is an identity in Microsoft Entra ID that Azure manages for an Azure resource, so developers do not handle secrets, credentials or certificates. Credentials are not even accessible to you, it works with any resource that supports Entra authentication, and it costs nothing extra (overview.md lines 15-17 and 25-27). There are two types. System-assigned: enabled directly on a resource such as a virtual machine; Azure creates a special service principal tied to the resource's life cycle, deletes it when the resource is deleted, and by design only that resource can use it to request tokens (overview.md lines 33-37). User-assigned: created as a standalone Azure resource, the service principal is managed separately from the resources that use it, and the identity can be used by several resources (overview.md lines 39-42). Microsoft calls user-assigned identities the recommended type for Microsoft services (overview.md line 45).",
+    "whenToUse": [
+      "Choose user-assigned when several resources need the same access. One identity assigned to all of them means fewer identities and role assignments to manage. The page's own example is four virtual machines needing two storage accounts: two role assignments with one user-assigned identity against eight with four system-assigned identities (managed-identity-best-practice-recommendations.md lines 22 and 39-45).",
+      "Choose user-assigned when the identity must survive the resource. Its life cycle is independent and it must be explicitly deleted, so it stays when a resource it is assigned to is deleted or replaced (overview.md line 71; managed-identity-best-practice-recommendations.md lines 16 and 87-89). [Inference] This is what lets a rebuilt resource be given the same identity and the same permissions again; the pages describe recycled resources and unchanged permissions (overview.md line 73) but do not walk through a rebuild.",
+      "Choose user-assigned when access is needed before the resource exists, for example during deployment. A system-assigned identity may not be created in time, and role assignments cannot be made in advance for it (best-practice page lines 18-20 and 31).",
+      "Choose user-assigned when resources are created quickly (ephemeral compute). Many system-assigned identities created in a short time can exceed the Entra object creation rate limit and fail with HTTP 429 (best-practice page line 28).",
+      "Choose system-assigned when each resource needs its own identity or a unique set of permissions, and you want the identity deleted with the resource (best-practice page lines 24 and 33), or when you need to log which resource did something rather than which identity (line 32).",
+      "Not for: sharing one identity across resources. The overview page lists system-assigned identities for workloads contained within a single Azure resource and workloads needing independent identities, for example an application on a single virtual machine (overview.md line 73)."
+    ],
+    "alternatives": [
+      {
+        "name": "Security group holding system-assigned identities, with role assignments on the group",
+        "useWhen": "You want fewer role assignments and want to keep system-assigned identities. The page says it gives a similar result but not the same Resource Manager template capabilities as user-assigned identities (managed-identity-best-practice-recommendations.md line 47). The page also warns that group or role changes reach managed identities only after the cached token expires (lines 109-111)."
+      },
+      {
+        "name": "Both types on one resource",
+        "useWhen": "A resource needs a shared user-assigned identity plus specific permissions of its own. The page says resources can have a system-assigned identity and one or more user-assigned identities (managed-identity-best-practice-recommendations.md lines 53-63)."
+      }
+    ],
+    "steps": [
+      "Decide per resource group of workloads with the table on the best practice page (managed-identity-best-practice-recommendations.md lines 26-33): shared, recycled, pre-authorised or compliance-controlled workloads get a user-assigned identity; per-resource audit and permissions that must disappear with the resource get a system-assigned one.",
+      "For a user-assigned identity: create it as a standalone resource, then assign it to each resource that needs it and grant it roles once (overview.md lines 39-42 and 83-90). Assigning can be controlled with the Managed identity contributor and Managed identity operator roles (managed-identity-best-practice-recommendations.md line 111).",
+      "For a system-assigned identity: enable it on the resource, then grant the roles it needs; role assignments cannot be created before the resource exists (overview.md lines 33-37; best-practice page line 20).",
+      "Grant the least permissions needed. Anyone who can run code on a resource, or who can assign the identity to another resource, gets everything the identity can do (managed-identity-best-practice-recommendations.md lines 69-83).",
+      "Clean up. A user-assigned identity must be deleted by hand when no longer needed, and role assignments of deleted identities of either type stay behind as Identity not found, with ObjectType Unknown, until removed (managed-identity-best-practice-recommendations.md lines 87-101)."
+    ],
+    "prerequisites": [
+      "A resource type that supports managed identities. The best practice page points to a separate support list that is not part of this record (managed-identity-best-practice-recommendations.md line 16).",
+      "Permission to create the identity and to assign roles. The page says a user who creates a resource only needs the right to assign an existing user-assigned identity, not to create identities or role assignments (managed-identity-best-practice-recommendations.md line 18)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Deleting a resource does not delete its role assignments, and deleting the identity (either type) does not either. They show as Identity not found with ObjectType Unknown until you remove them, and they count towards the role assignments per subscription limit (managed-identity-best-practice-recommendations.md lines 91-101)."
+      },
+      {
+        "text": "A user-assigned identity is not deleted when its last resource is removed. It stays until you delete it by hand (managed-identity-best-practice-recommendations.md line 89)."
+      },
+      {
+        "text": "Group or role changes for a managed identity can take several hours to work. Managed identity tokens are cached for around 24 hours per resource URI and cannot be forced to refresh. For fast changes, the page recommends putting permissions directly on a user-assigned identity instead of using groups (managed-identity-best-practice-recommendations.md lines 109-111)."
+      },
+      {
+        "text": "Sharing has a security cost. Everything an identity may do becomes available to every resource it is assigned to, and to anyone who can run code on those resources or can assign the identity (managed-identity-best-practice-recommendations.md lines 75-83). [Inference] A widely shared user-assigned identity therefore widens the blast radius the page warns about at line 71."
+      },
+      {
+        "text": "Many system-assigned identities created fast can hit HTTP 429 on Entra object creation. A deleted system-assigned identity still counts towards the limit until purged after 30 days (managed-identity-best-practice-recommendations.md line 28)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-app-registrations-vs-enterprise-applications",
+    "knowledge/overview-entra-access-token-lifetime-60-to-90-minutes-not-one-hour"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/managed-identities-azure-resources/overview.md",
+      "lines": "15-90",
+      "url": "https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/managed-identities-azure-resources/managed-identity-best-practice-recommendations.md",
+      "lines": "10-111",
+      "url": "https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/managed-identity-best-practice-recommendations",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Close SC-300 test gaps)"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

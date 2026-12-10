@@ -1,0 +1,171 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-hybrid-sign-in-phs-vs-pta-vs-federation",
+  "kind": "overview",
+  "title": "Hybrid sign-in: choosing password hash sync, pass-through authentication or federation",
+  "services": [
+    "entra"
+  ],
+  "claim": "When on-premises Active Directory users sign in to cloud apps there are three sign-in methods. Password hash synchronization (PHS) and pass-through authentication (PTA) are 'cloud authentication': Entra ID handles the sign-in. PHS checks a synced password hash in the cloud and needs no extra servers. PTA validates the password against your domain controllers through agents you run, so on-premises account states apply at sign-in. Federation (for example AD FS) hands the sign-in to a separate system you run, and is needed for requirements Entra ID does not cover natively, such as third-party MFA or sign-in with sAMAccountName. Microsoft recommends turning PHS on whichever method you pick. The choice is independent of whether you sync with Connect Sync or Cloud Sync.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-03), not tested in a tenant. Several cited pages are old in style (decision tree is an image that is not readable in the copy). Not yet known: current support dates for AD FS versions and whether Microsoft has changed its recommendation since the pages were written; check the live page.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03); choose-ad-authn.md and staged rollout pages as in that commit",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): the flagged page (PTA quick start) has an unchanged ms.date (2025-09-09) and no unmatched sentence, only a wording difference that was filtered as rewording. No meaning change found. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "choose-ad-authn.md line 107 (the pass-through authentication 'User experience' bullet) recommends 'seamless SSO with password hash synchronization', which is the same sentence as the PHS section (line 81). It is probably a copy-paste in the page. Read it as a quirk, not as a PTA rule.",
+      "No other conflict found in the pages read."
+    ],
+    "whatItIs": "A choice about where the password is checked when a synced on-premises user signs in to Microsoft 365 or another Entra app: in the cloud against a synced hash (PHS), in the cloud after a secure exchange with an on-premises agent that asks AD (PTA), or on-premises in a federation farm you run (AD FS or another system).",
+    "whenToUse": [
+      "Choose PHS when you want the least effort and no extra infrastructure. It is the page's default recommendation and also the backup for the other two (choose-ad-authn.md lines 42, 79, 187-199).",
+      "Choose PTA when you must enforce on-premises account state at each sign-in (disabled, locked out, expired account or password, sign-in hours) and do not want federation (lines 47-49, 109, 177).",
+      "Choose federation when you need something Entra ID does not do natively: a third-party MFA provider that needs a federated IdP, third-party authentication solutions, or sign-in with sAMAccountName instead of UPN. It is also the choice if you already run and want to keep a federation system (lines 129-139).",
+      "Use Staged Rollout when you are federated today and want to test cloud authentication with pilot groups before converting a whole domain (how-to-connect-staged-rollout.md lines 16, 36-42).",
+      "[Advice, not in source] If you are building new, start from PHS and add PTA or federation only for a named requirement, because both add servers you must keep available."
+    ],
+    "alternatives": [
+      {
+        "name": "Cloud-only identities",
+        "useWhen": "There is no on-premises directory; this page is not for that case (choose-ad-authn.md lines 27-28)."
+      },
+      {
+        "name": "Microsoft Entra certificate-based authentication in cloud",
+        "useWhen": "You use smart cards or certificates and want them without AD FS; Staged Rollout also covers it as a third option (how-to-connect-staged-rollout.md lines 48-51)."
+      }
+    ],
+    "steps": [
+      "Decide using the page's questions: can sign-in be handled in the cloud; do you need to apply AD account state at each sign-in; do you need a feature Entra ID does not support natively (third-party sign-in, multi-site on-premises authentication) (choose-ad-authn.md lines 62-70).",
+      "Configure the sign-in method with Microsoft Entra Connect, which also provisions the users (line 31). Authentication choice applies the same way with Connect Sync or Cloud Sync (line 12).",
+      "For PTA: install at least one agent and plan for three, on servers that can reach domain controllers and the internet outbound. Do not put agents in a perimeter network (lines 103-105, 113).",
+      "For federation: build a farm (two or more AD FS servers and two or more Web Application Proxy servers, TLS/SSL certificate, load balancing, inbound access to the proxies) (lines 135 and 169-171).",
+      "Enable PHS in the Entra Connect wizard even if you use PTA or federation, so you can switch if on-premises goes down (lines 187-199; concept-resilient-controls.md lines 217-230).",
+      "To move from federation to cloud authentication, pilot with Staged Rollout: Entra ID > Entra Connect > Connect sync > Enable staged rollout for managed user sign-in, choose the feature, add groups (how-to-connect-staged-rollout.md lines 205-211), then convert the domain from federated to managed once testing is good (lines 31-34).",
+      "Add single sign-on so users are not prompted: use Entra joined or hybrid joined devices, or seamless SSO (choose-ad-authn.md lines 81 and 173)."
+    ],
+    "prerequisites": [
+      "Roles: Hybrid Identity Administrator to use Staged Rollout; domain administrator to enable seamless SSO on a forest (how-to-connect-staged-rollout.md lines 63-65).",
+      "Licences: Conditional Access needs Entra ID P1 and ID Protection (leaked credentials report) needs P2 (choose-ad-authn.md lines 73 and 88). Custom branding of sign-in pages needs P1 or P2 for PHS and PTA (line 180).",
+      "PTA: agents with access to domain controllers and outbound internet; PTA has its own agent prerequisites (see the PTA quickstart records).",
+      "Federation: servers, certificates and a farm you own and secure (choose-ad-authn.md lines 125 and 169-171).",
+      "Before Staged Rollout: set up branding and Conditional Access for the migrated users and, if you use Entra MFA, combined registration (how-to-connect-staged-rollout.md lines 57-61)."
+    ],
+    "pitfalls": [
+      {
+        "text": "PHS does not enforce on-premises account state immediately. A disabled account can keep cloud access until the state syncs (the comparison table says up to a 30-minute delay for disabled accounts). Locked-out and expired states are not enforced by PHS the way PTA and AD FS do (choose-ad-authn.md lines 92, 97 and 177).",
+        "record": "knowledge/entra-connect-choose-auth-phs-account-state-lag"
+      },
+      {
+        "text": "Failing over to PHS is not automatic. For PTA you must switch the sign-on method manually in Entra Connect, and the backup only works if PHS was already configured before the failure (lines 70, 117 and 137).",
+        "record": "knowledge/entra-connect-choose-auth-failover-to-phs-is-manual"
+      },
+      {
+        "text": "ID Protection's leaked credentials report needs PHS whatever sign-in method you choose, and it needs P2. If you need MFA with PHS or PTA you must use Entra MFA or Conditional Access custom controls (a preview feature: the page links it as custom-controls-preview), not third-party MFA that relies on federation. The page also notes custom controls do not currently support device registration (lines 70, 73, 85, 111 and 184).",
+        "record": "knowledge/entra-connect-choose-auth-leaked-creds-need-phs-and-mfa-options"
+      },
+      {
+        "text": "PTA agents cannot be deployed in a perimeter network because they need unconstrained access to domain controllers (lines 103-105).",
+        "record": "knowledge/entra-connect-choose-auth-pta-agents-not-in-perimeter"
+      },
+      {
+        "text": "For production the PTA quickstart recommends at least 3 agents and states a limit of 40 per tenant. More agents give availability but not deterministic load balancing (how-to-connect-pta-quick-start.md lines 112-123).",
+        "record": "knowledge/entra-hybrid-pta-agent-count-min-3-limit-40-no-load-balancing"
+      },
+      {
+        "text": "Staged Rollout is a temporary test, not a permanent setup. Keep the federated IdP as fallback while testing and cut over once it works (how-to-connect-staged-rollout.md lines 16, 31-42).",
+        "record": "knowledge/entra-hybrid-staged-rollout-is-temporary-keep-federated-idp-until-cutover"
+      },
+      {
+        "text": "Staged Rollout allows at most 10 groups per feature, no nested or dynamic groups, no contact objects in the group, and a first-time group is limited to 200 users (lines 78-103 and 211-233).",
+        "record": "knowledge/entra-hybrid-staged-rollout-group-limits-200-initial-10-per-feature"
+      },
+      {
+        "text": "Pilot surprises under Staged Rollout: a user added to a rollout group needs one more interactive federated sign-in before managed authentication applies. Group edits can take up to 24 hours to take effect. SSPR with password writeback through Entra Connect Sync is not supported in Staged Rollout (how-to-connect-staged-rollout.md lines 92, 218 and 225)."
+      },
+      {
+        "text": "Legacy authentication clients fall back to federated flows under Staged Rollout, and apps that send a domain_hint continue to use federation (how-to-connect-staged-rollout.md lines 76 and 94). POP3 and SMTP are not supported (line 90)."
+      },
+      {
+        "text": "Federation is the most complex to operate and troubleshoot, and the farm is yours to keep secure and available (choose-ad-authn.md lines 125 and 139). A third-party MFA provider with federation must support WS-Trust to allow devices to join Entra ID (line 141)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/entra-connect-choose-auth-phs-account-state-lag",
+    "knowledge/entra-connect-choose-auth-failover-to-phs-is-manual",
+    "knowledge/entra-connect-choose-auth-leaked-creds-need-phs-and-mfa-options",
+    "knowledge/entra-connect-choose-auth-pta-agents-not-in-perimeter",
+    "knowledge/entra-hybrid-pta-agent-count-min-3-limit-40-no-load-balancing",
+    "knowledge/entra-hybrid-staged-rollout-is-temporary-keep-federated-idp-until-cutover",
+    "knowledge/entra-hybrid-staged-rollout-group-limits-200-initial-10-per-feature"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/choose-ad-authn.md",
+      "lines": "12-73",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/choose-ad-authn",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/choose-ad-authn.md",
+      "lines": "75-146",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/choose-ad-authn",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/choose-ad-authn.md",
+      "lines": "164-199",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/choose-ad-authn",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/how-to-connect-staged-rollout.md",
+      "lines": "14-103",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-staged-rollout",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/how-to-connect-staged-rollout.md",
+      "lines": "205-233",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-staged-rollout",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/how-to-connect-pta-quick-start.md",
+      "lines": "112-123",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-pta-quick-start",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/concept-resilient-controls.md",
+      "lines": "217-230",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/concept-resilient-controls",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Entra overview records thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

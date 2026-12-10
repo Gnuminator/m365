@@ -1,0 +1,134 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-defender-cloud-apps-cloud-discovery-how-it-works-and-feeding-logs",
+  "kind": "overview",
+  "title": "Defender for Cloud Apps cloud discovery: how it works and how to feed it logs",
+  "services": [
+    "defender-cloud-apps"
+  ],
+  "claim": "Cloud discovery in Microsoft Defender for Cloud Apps analyses your web traffic logs against the Defender for Cloud Apps catalog of over 31,000 cloud apps, each scored on more than 90 risk factors, to show Shadow IT use. There are two report types: snapshot reports from logs you upload by hand from firewalls and proxies, and continuous reports built from logs that are forwarded automatically. Continuous data can come from native Microsoft Defender for Endpoint integration, a log collector (syslog or FTP), a supported secure web gateway (Zscaler, iboss, Corrata, Menlo Security) or the cloud discovery API. The pipeline is upload, parse, analyse, report, and data is analysed and updated four times a day. By default an app that is not in the catalog is not discovered; you can create a custom app or ask for it to be added.",
+  "caveat": "Based on a frozen defender-docs copy (Sep 2026), not tested in a tenant. The cloud app discovery overview page is dated 12/20/2023 and the Shadow IT tutorial 01/29/2023, so the supported-appliance list and the 31,000 and 90 factor counts may have changed; the Defender for Endpoint integration page is dated 07/03/2026. Live page not read (liveCheck not done). Not yet known: the exact licences needed for cloud discovery without Defender for Endpoint, and the current portal path for continuous reports (the pages read describe Settings > Cloud Apps > Cloud Discovery).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-08 (frozen defender-docs fork commit 3d56088, pin defender-docs-3d560885; copy read 2026-12-09)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. The live Learn pages were not read; everything here comes from the frozen copy."
+      }
+    },
+    "docsDisagree": [
+      "The Shadow IT tutorial puts Defender for Endpoint integration first as the quick start and says the log collector is important for coverage of all devices on the network (tutorial-shadow-it.md lines 39-41), while the overview page lists Defender for Endpoint, the log collector and secure web gateways side by side with no ranking (set-up-cloud-discovery.md lines 25-33). [Inference] They fit together: Defender for Endpoint is quickest for Windows devices, the log collector fills the gaps.",
+      "None found on the 31,000 apps and 90 risk factors figures: set-up-cloud-discovery.md line 11, tutorial-shadow-it.md line 49 and risk-score.md lines 14 and 21 agree."
+    ],
+    "whatItIs": "Cloud discovery is the Shadow IT feature of Defender for Cloud Apps. It reads traffic logs, matches the traffic to apps in the cloud app catalog (over 31,000 apps ranked and scored on more than 90 risk factors) and gives ongoing visibility into cloud use and the risk it poses (set-up-cloud-discovery.md line 11). Two kinds of report exist. Snapshot reports are ad hoc: you manually upload a set of traffic logs from your firewalls and proxies. Continuous reports analyse all logs forwarded from your network, give better visibility over all data and identify anomalous use with the machine learning anomaly detection engine or with custom policies (set-up-cloud-discovery.md lines 21-25). Continuous reports can be fed by Microsoft Defender for Endpoint integration, a log collector, a secure web gateway (Zscaler, iboss, Corrata, Menlo Security) or the cloud discovery API (set-up-cloud-discovery.md lines 25-35). Producing a report goes through four steps, Upload, Parse (a dedicated parser per data source), Analyze (against the catalog, also finding active users and IP addresses) and Generate report, which takes a few minutes to several hours depending on data volume (set-up-cloud-discovery.md lines 37-47). Discovery data is analysed and updated four times a day (set-up-cloud-discovery.md line 50).",
+    "whenToUse": [
+      "You want to know which cloud apps staff really use, including ones nobody approved: run cloud discovery (tutorial-shadow-it.md lines 12-14 and 37).",
+      "You want a one-off look at what is on the network without deploying anything: create a snapshot report from uploaded logs (set-up-cloud-discovery.md line 23).",
+      "You want ongoing, automatic visibility and alerts on anomalous use: set up a continuous report with Defender for Endpoint, a log collector or a secure web gateway (set-up-cloud-discovery.md lines 25-33).",
+      "You want visibility for devices that leave the corporate network: use the Defender for Endpoint integration, which the page says extends cloud discovery beyond the corporate network (set-up-cloud-discovery.md line 27). The tutorial names Windows 10 and 11 devices, on and off your network (tutorial-shadow-it.md line 39); macOS is also supported with network protection on (mde-integration.md line 42)."
+    ],
+    "alternatives": [
+      {
+        "name": "Defender for Endpoint integration",
+        "useWhen": "Your Windows 10 and 11 devices are already onboarded to Defender for Endpoint Plan 2 or Defender for Business; no log routing or traffic mirroring is needed, and it adds user and device context (mde-integration.md lines 24-40 and 55-62)."
+      },
+      {
+        "name": "Log collector (Docker)",
+        "useWhen": "You need coverage of all devices on your network, not only Windows endpoints; the collector runs on your network and receives logs over syslog or FTP (set-up-cloud-discovery.md line 28; tutorial-shadow-it.md line 41)."
+      },
+      {
+        "name": "Secure web gateway integration",
+        "useWhen": "You already use Zscaler, iboss, Corrata or Menlo Security; it gives automatic blocking of unsanctioned apps and risk assessment in the gateway's portal (set-up-cloud-discovery.md lines 29-33)."
+      },
+      {
+        "name": "Cloud discovery API",
+        "useWhen": "You want to automate log upload and get automated reports and block scripts (set-up-cloud-discovery.md line 35)."
+      },
+      {
+        "name": "Custom log parser",
+        "useWhen": "Your firewall log format is not on the supported list or is a newly released format and the upload fails (set-up-cloud-discovery.md lines 93-96)."
+      }
+    ],
+    "steps": [
+      "Choose the data source: Defender for Endpoint integration, log collector, secure web gateway or API (set-up-cloud-discovery.md lines 25-35; tutorial-shadow-it.md lines 37-43).",
+      "For Defender for Endpoint: in the Defender portal go to Settings > Endpoints > General > Advanced features, turn on Microsoft Defender for Cloud Apps and select Save preferences. Data takes up to two hours to appear (mde-integration.md lines 72-79).",
+      "Optionally set the global alert severity for alerts sent to Defender for Endpoint under Settings > Cloud Apps > Cloud Discovery > Microsoft Defender for Endpoint (mde-integration.md lines 83-89).",
+      "For a snapshot report, upload a log from a supported firewall or proxy; if the log is not supported, choose Other as the data source and name the appliance and log, or define a custom parser (set-up-cloud-discovery.md line 93).",
+      "Open the cloud discovery dashboard and the Discovered apps tab, review apps by category and risk (tutorial-shadow-it.md lines 47-53).",
+      "Create custom app tags under Settings > Cloud Apps > Cloud Discovery > App tags, and create app discovery policies for alerts (tutorial-shadow-it.md lines 74-84)."
+    ],
+    "prerequisites": [
+      "A Microsoft Defender for Cloud Apps licence (mde-integration.md line 24).",
+      "For the Defender for Endpoint integration: devices onboarded to Defender for Endpoint, with Defender for Endpoint Plan 2 or Defender for Business (standalone or in Microsoft 365 Business Premium), and Windows 10 version 1709 or later or Windows 11 (mde-integration.md lines 26-40).",
+      "Recommended for the integration: Microsoft Defender Antivirus real-time protection and cloud-delivered protection enabled, and network protection in block mode (mde-integration.md lines 44-48). For macOS apps, network protection must be turned on; it only audits TCP connection close events, so UDP is not covered (mde-integration.md line 42).",
+      "For a log collector, a supported appliance and log format (set-up-cloud-discovery.md lines 52-96)."
+    ],
+    "pitfalls": [
+      {
+        "text": "An app that is not in the catalog is not discovered by default. The page's two options are to create a custom app or to check the roadmap or suggest the app to Microsoft (set-up-cloud-discovery.md lines 13-16)."
+      },
+      {
+        "text": "Snapshot reports are one-off uploads; they do not update themselves. Only continuous reports analyse forwarded logs and flag anomalies (set-up-cloud-discovery.md lines 23-25)."
+      },
+      {
+        "text": "Supported log sources differ in which fields they provide. For example the table shows Check Point and Cisco ASA (Syslog) with no username, and several sources with no target app URL, which limits per-user and per-URL reporting (set-up-cloud-discovery.md lines 98-138)."
+      },
+      {
+        "text": "For Cisco ASA firewalls the information level must be set to 6, and ForcePoint Web Security Cloud versions 8.5 and later are not supported (set-up-cloud-discovery.md lines 58 and 138)."
+      },
+      {
+        "text": "After turning on the Defender for Endpoint integration, allow up to two hours before data appears (mde-integration.md line 79). Customers integrating macOS devices may see a spike in CPU use (mde-integration.md line 63)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-defender-cloud-apps-app-catalog-risk-score-sanction-and-block-apps",
+    "knowledge/overview-defender-mde-advanced-features-page-which-switches-matter",
+    "knowledge/overview-defender-xdr-portal-and-how-the-products-fit-together",
+    "knowledge/overview-defender-cloud-apps-discovery-snapshot-upload-anonymization-policies"
+  ],
+  "sources": [
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-for-cloud-apps/set-up-cloud-discovery.md",
+      "lines": "9-138",
+      "url": "https://learn.microsoft.com/defender-cloud-apps/set-up-cloud-discovery",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-for-cloud-apps/tutorial-shadow-it.md",
+      "lines": "12-96",
+      "url": "https://learn.microsoft.com/defender-cloud-apps/tutorial-shadow-it",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-for-cloud-apps/risk-score.md",
+      "lines": "14-21",
+      "url": "https://learn.microsoft.com/defender-cloud-apps/risk-score",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-for-cloud-apps/mde-integration.md",
+      "lines": "15-92",
+      "url": "https://learn.microsoft.com/defender-cloud-apps/mde-integration",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "SC-300 checklist batch 1 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

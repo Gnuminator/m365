@@ -1,0 +1,109 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-admin-consent-workflow-what-it-does-and-where-to-enable",
+  "kind": "overview",
+  "title": "Admin consent workflow: what it does, who reviews and where to turn it on",
+  "services": [
+    "entra"
+  ],
+  "claim": "The admin consent workflow lets users ask an administrator for consent to an app they cannot consent to themselves, for example because the app needs admin consent or user consent is off. Instead of a dead end, the user sees a request prompt, the request goes to reviewers you designate, and the user gets an email when it is processed. You enable it in the Microsoft Entra admin center under Entra ID > Enterprise apps > Consent and permissions > Admin consent settings > Admin consent requests, set Users can request admin consent to apps they are unable to consent to to Yes, and choose reviewers (users, groups or roles), email notifications, expiration reminders and how many days a request stays valid. Turning it on needs a Global Administrator, and it can take up to an hour to take effect. Designating someone as a reviewer does not give them permission to approve: only people with the rights to grant consent for that app can approve, and only Global Administrators can approve requests for Microsoft Graph application permissions.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-09). The overview page is dated 11/29/2024 and the configure page 12/29/2024, so portal labels may have moved. Not tested in a tenant. Live page not read (liveCheck not done). The page also points to a least privilege note that is not read here; Not yet known whether a role below Global Administrator can turn the workflow on.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. The frozen copy was read 2026-12-09; the live pages were not compared."
+      }
+    },
+    "docsDisagree": [
+      "New reviewers and existing requests: the overview page says reviewers can view and act on all pending requests in the tenant, including requests created before they were designated, so newly assigned reviewers can act on existing requests (admin-consent-workflow-overview.md line 43). The configure page says new reviewers are not able to act on existing or expired requests, and that new reviewers will not be assigned to requests created before they became reviewers (configure-admin-consent-workflow.md lines 42 and 50). The pages do not say which is current. Test with a new reviewer in a test tenant. Not yet known."
+    ],
+    "whatItIs": "A queue for admin consent requests. When user consent is off, or the app needs permissions that need admin consent, a user who tries to sign in sees a consent prompt they cannot complete. With the workflow on, the prompt lets them send a request (admin-consent-workflow-overview.md lines 15-17 and 35). The request is sent to the reviewers you designate, who act on it in the admin center, and the user is notified of the outcome (configure-admin-consent-workflow.md line 16; overview line 39). Without it, a user who does not know who can grant access may be unable to use the app, and administrators need a separate way to track requests (overview line 23).",
+    "whenToUse": [
+      "User consent is limited and you still want a managed way for users to ask for new apps: the page says to use the workflow to keep admin-only consent for some permissions while helping users onboard, with a queue of requests you can track and respond to in the admin center (admin-consent-workflow-overview.md line 29).",
+      "Users keep hitting a consent prompt they cannot approve for apps that need admin consent (overview lines 15 and 23).",
+      "Not for: letting reviewers approve everything. Designating a reviewer does not elevate their privileges. To approve, they need the permissions required to grant admin consent for that app (configure-admin-consent-workflow.md line 18), and for apps asking for Microsoft Graph application permissions only Global Administrators can approve (line 42).",
+      "Not for: sensitive-data tenants that want user consent turned off completely. The page says the best practice is to keep user consent open if you have sensitive data (admin-consent-workflow-overview.md line 28). [Inference] The page lists three options; the choice depends on your risk position."
+    ],
+    "alternatives": [
+      {
+        "name": "Turn user consent off",
+        "useWhen": "The page's example is a school IT administration that wants full control of all apps in the tenant (admin-consent-workflow-overview.md line 27)."
+      },
+      {
+        "name": "Let users consent to the required permissions",
+        "useWhen": "The page says this is the best practice if you have sensitive data in your tenant (admin-consent-workflow-overview.md line 28). [Inference] The page's wording is brief; read the user consent configuration page for the details."
+      },
+      {
+        "name": "Grant admin consent directly",
+        "useWhen": "[Advice, not in source] An admin already knows the app is approved and wants to grant tenant-wide consent without waiting for requests. The configure page only links to a page on granting tenant-wide admin consent (configure-admin-consent-workflow.md line 58)."
+      }
+    ],
+    "steps": [
+      "Sign in to the Microsoft Entra admin center as a Global Administrator (configure-admin-consent-workflow.md lines 25 and 34).",
+      "Go to Entra ID > Enterprise apps > Consent and permissions > Admin consent settings. Under Admin consent requests select Yes for Users can request admin consent to apps they are unable to consent to (lines 35-36).",
+      "Choose Who can review admin consent requests: users, groups or roles. Choose whether reviewers get email notifications, whether they get expiration reminders, and how many days a request stays valid (lines 42-45).",
+      "Select Save. It can take up to an hour for the workflow to become enabled (line 47).",
+      "Reviewers see requests in the pane for admin consent requests: My pending shows active requests where the signed-in user is a reviewer, and All (Preview) shows all requests, active or expired (admin-consent-workflow-overview.md lines 41-48).",
+      "To configure the workflow by script use the Update adminConsentRequestPolicy API in Microsoft Graph (configure-admin-consent-workflow.md line 54)."
+    ],
+    "prerequisites": [
+      "A Global Administrator to turn the workflow on (configure-admin-consent-workflow.md lines 25 and 34).",
+      "Reviewers who have the permissions to grant admin consent for the app (line 18).",
+      "Optional email notifications. If notification emails to reviewers are turned off, emails to requesters when a request is made and reviewed are also turned off (line 43)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Reviewer is not approver. Reviewers can view, block or deny requests, but only people with the right RBAC permissions can consent, and only Global Administrators can approve requests for apps asking for Microsoft Graph application permissions (admin-consent-workflow-overview.md line 47; configure-admin-consent-workflow.md lines 18 and 42)."
+      },
+      {
+        "text": "It can take up to an hour after saving before the workflow works (configure-admin-consent-workflow.md line 47)."
+      },
+      {
+        "text": "Turning off notification emails to reviewers also turns off the emails to requesters when requests are made and reviewed (configure-admin-consent-workflow.md line 43)."
+      },
+      {
+        "text": "Removing a reviewer does not remove everything at once. The page lists a limitation: a removed reviewer keeps the ability to review requests made while they were a reviewer, and still gets expiration reminder emails for them (configure-admin-consent-workflow.md line 50)."
+      },
+      {
+        "text": "Audit log entries for the workflow show an app context actor and the page says you cannot currently find the user context. For an approval the app ID that was granted consent is also not available (admin-consent-workflow-overview.md lines 69-76)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/entra-apps-consent-workflow-can-take-60-minutes-to-appear",
+    "knowledge/entra-apps-consent-error-aadsts65004-is-expected-in-admin-consent-workflow",
+    "knowledge/overview-entra-app-registrations-vs-enterprise-applications"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/enterprise-apps/admin-consent-workflow-overview.md",
+      "lines": "15-76",
+      "url": "https://learn.microsoft.com/entra/identity/enterprise-apps/admin-consent-workflow-overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/enterprise-apps/configure-admin-consent-workflow.md",
+      "lines": "14-58",
+      "url": "https://learn.microsoft.com/entra/identity/enterprise-apps/configure-admin-consent-workflow",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Close SC-300 test gaps)"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

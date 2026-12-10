@@ -1,0 +1,118 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-offboard-a-leaver-disable-revoke-devices-and-restore-window",
+  "kind": "overview",
+  "title": "Offboarding a leaver in Entra ID: disable, revoke sessions, disable devices",
+  "services": [
+    "entra"
+  ],
+  "claim": "To cut off a leaver or a compromised account in a cloud-only tenant, disable the account (clear Account enabled), select Revoke sessions on the user's Overview page, and disable the user's registered devices. In a hybrid environment, first disable the user in on-premises Active Directory and reset the password twice. Revocation stops new tokens, but existing access can continue until the access token (the revoke page says 1 hour by default; the token pages say a random 60 to 90 minutes, and the pages do not settle which; see the token lifetime record for the longer cases) or the app's own session token ends, because Entra ID cannot revoke a session token issued by an application. A deleted user stays restorable for 30 days.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-09; the revoke page is dated 06/19/2026 and the restore page 06/18/2026), not tested in a tenant. Not yet known: how long your apps keep sessions open, which depends on each app. The page says it depends on how the app grants access. Not covered here: joiner onboarding steps, and automating leaver steps (see the lifecycle workflows record).",
+  "overview": {
+    "docsDisagree": [
+      "Access token lifetime: the revoke page says access tokens last 1 hour by default and speaks of a one-hour lifespan (users-revoke-access.md lines 47 and 50). The token pages say the default is a random value between 60 and 90 minutes, 75 on average (configurable-token-lifetimes.md line 41; access-tokens.md line 54). The page dates are 06/19/2026 for the revoke page, 04/08/2026 for the lifetime page and 05/14/2025 for the access tokens page, so the newest page is on the 1 hour side and the dates do not settle it. The pages do not say which is right. See overview-entra-access-token-lifetime-60-to-90-minutes-not-one-hour.",
+      "Not a conflict: the revoke page lists Cloud Device Administrator as the role to disable devices and User Administrator for non-admin users (users-revoke-access.md lines 24-25), while the restore page says at least User Administrator to restore or permanently delete (users-restore.md line 36). [Inference] The restore page's Prerequisites section (line 28) says \"at least the following role\" but lists none in this copy, so the line 36 role is the one to use."
+    ],
+    "whatItIs": "An offboarding sequence that stops a user from getting new tokens and ends their sessions as far as Entra ID can. The page names compromised accounts, employee termination and insider threats as the cases (users-revoke-access.md line 16). After the steps, the user cannot gain new tokens for any app tied to Entra ID, but how fast they lose access depends on the app's token type (lines 139-143).",
+    "whenToUse": [
+      "An employee leaves and must lose access now (users-revoke-access.md line 16).",
+      "A user account is suspected compromised and you need to block new sign-ins and kill refresh tokens (users-revoke-access.md lines 96 and 106).",
+      "Restoring a user deleted by mistake, within 30 days (users-restore.md lines 17 and 32)."
+    ],
+    "alternatives": [
+      {
+        "name": "Lifecycle workflows",
+        "useWhen": "You want leaver tasks to run automatically on an event such as the employee leave date, instead of by hand each time (see the lifecycle workflows record, and users-revoke-access.md line 150 for the on-premises update option)."
+      },
+      {
+        "name": "Continuous access evaluation (CAE)",
+        "useWhen": "You need apps that support CAE to drop access faster than the 60 to 90 minute default access token life (the revoke page calls it one hour; see docsDisagree). The page says CAE lets admins revoke session and access tokens for CAE capable apps (users-revoke-access.md line 161)."
+      }
+    ],
+    "steps": [
+      "Hybrid only: in on-premises Active Directory, disable the user, then reset the password twice to reduce pass-the-hash risk. The page says one reset can be enough if you can assume the account is not compromised (users-revoke-access.md lines 73-82). Use a random string, not the example passwords (line 85).",
+      "Entra admin center: Entra ID > Users > All users > select the user > Account status > Edit > clear Account enabled > Save (users-revoke-access.md lines 100-104).",
+      "On the user's Overview page, select Revoke sessions (users-revoke-access.md line 106).",
+      "Disable the user's registered devices, which the page shows only with PowerShell: Get-MgUserRegisteredDevice then Update-MgDevice with AccountEnabled false (users-revoke-access.md lines 123-129). For managed devices, Intune can wipe a device, and a selective wipe is available for managed apps, but the device must be online (line 154).",
+      "Deprovision the user from apps that do not follow Entra ID automatically, for example with app provisioning, which typically runs every 20 to 40 minutes (users-revoke-access.md lines 147-152).",
+      "The delete action itself is not described on these pages. After a user is deleted the account is suspended for 30 days and can be restored from Entra ID > Users > Deleted users (users-restore.md lines 17 and 36-57)."
+    ],
+    "prerequisites": [
+      "User Administrator to disable non-admin users, Privileged Authentication Administrator for admin accounts, and at minimum Cloud Device Administrator to disable devices (users-revoke-access.md lines 24-25).",
+      "For the PowerShell steps: the Microsoft Graph PowerShell SDK modules and a connection with the scopes User.ReadWrite.All and Directory.AccessAsUser.All (users-revoke-access.md lines 27-39).",
+      "To restore or permanently delete users: at least User Administrator (users-restore.md line 36)."
+    ],
+    "pitfalls": [
+      {
+        "text": "The revoke page says access tokens last 1 hour by default, but the token pages say the default is a random 60 to 90 minutes, 75 on average (configurable-token-lifetimes.md line 41), so a user with a valid access token keeps access until it expires. [Advice, not in source] Plan for 60 to 90 minutes, and for two hours for Teams and Microsoft 365 clients in a tenant without Conditional Access or longer for long-lived CAE tokens (see overview-entra-access-token-lifetime-60-to-90-minutes-not-one-hour). Apps using session tokens can keep a session as long as the app's own token is valid, and Entra ID cannot revoke a session token issued by an application (users-revoke-access.md lines 47, 62 and 141-143)."
+      },
+      {
+        "text": "Wiping a device or selectively wiping managed apps only works when the device is connected to the internet. An offline device still has access to locally stored data, and data cannot be recovered after a wipe (users-revoke-access.md lines 154-157)."
+      },
+      {
+        "text": "Deleting a synced user in Entra ID is not final for a hybrid user: if the user still exists on-premises, the sync engine may restore it at the next sync cycle (users-restore.md line 24)."
+      },
+      {
+        "text": "After the 30 day window, permanent deletion starts and cannot be stopped. A permanently deleted user cannot be restored by anyone, including Microsoft Support (users-restore.md lines 19 and 63)."
+      },
+      {
+        "text": "A restored user gets back the licences assigned at deletion even if none are available, so the organization can be temporarily out of licence compliance (users-restore.md line 51)."
+      }
+    ],
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict unchanged; not a read of the whole page): no cited sentence differed from the live page. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    }
+  },
+  "related": [
+    "knowledge/overview-entra-access-token-lifetime-60-to-90-minutes-not-one-hour",
+    "knowledge/entra-users-bulk-delete-and-restore-csv-keys-and-role"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/users/users-revoke-access.md",
+      "lines": "11-167",
+      "url": "https://learn.microsoft.com/entra/identity/users/users-revoke-access",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/fundamentals/users-restore.md",
+      "lines": "11-80",
+      "url": "https://learn.microsoft.com/entra/fundamentals/users-restore",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity-platform/configurable-token-lifetimes.md",
+      "lines": "41-41",
+      "url": "https://learn.microsoft.com/entra/identity-platform/configurable-token-lifetimes",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity-platform/access-tokens.md",
+      "lines": "54-54",
+      "url": "https://learn.microsoft.com/entra/identity-platform/access-tokens",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Write Entra overview records, batch 4)"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

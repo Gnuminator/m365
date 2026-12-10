@@ -1,0 +1,172 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-cloud-sync-vs-connect-sync-agent-requirements-and-limits",
+  "kind": "overview",
+  "title": "Entra Cloud Sync vs Entra Connect Sync: how Cloud Sync works, agent requirements and limits",
+  "services": [
+    "entra"
+  ],
+  "claim": "Microsoft Entra Cloud Sync is cloud-managed synchronization of users, groups and contacts between Active Directory and Entra ID (and, with device sync enabled, computer objects for hybrid join). The configuration lives in Entra ID; a lightweight provisioning agent on a domain-joined server only needs outbound connections (ports 80 and 443). It can run several active agents for failover (3 recommended), handles disconnected forests, and Microsoft says new features are developed mainly for Cloud Sync. Compared with Entra Connect Sync it has limits: up to 150,000 objects per domain, groups of up to 50,000 members, no advanced sync rules, only basic attribute filtering, no cross-forest references and no PTA or AD FS setup. Install needs a Hybrid Identity Administrator (not a guest), and Domain or Enterprise Administrator credentials to create the gMSA.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0), not tested in a tenant. The FAQ page (reference-cloud-sync-faq.yml, ms.date 03/30/2026) is older than the other two Cloud Sync pages (10/21/2026), and the agent and cadence disagreements rest on it. The live page was not read (liveCheck not done); the comparison table and limits are the kind of fact that changes, so check the live decision guide before advising a migration. Not yet known: the full Connect Sync install and sync error handling (not covered here).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "frozen entra-docs copy (pin entra-docs-670712f0), copy read 2026-12-09",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. The live Learn pages were not read; everything here comes from the frozen copy."
+      }
+    },
+    "docsDisagree": [
+      "Active agents: the FAQ answers 'Does the cloud provisioning agent load balance if I have multiple agents installed?' with 'No. Only one agent is ever active' (reference-cloud-sync-faq.yml lines 125-128), while the overview and the decision guide describe multiple active agents with automatic failover and load distribution (what-is-cloud-sync.md line 58; connect-to-cloud-sync-decision-guide.md line 68). The pages do not reconcile this. [Inference] The FAQ may describe load balancing of one object across agents, but the page does not say. [Advice, not in source] Plan for several agents for availability, as the overview says.",
+      "References: the FAQ says that in a multi-forest environment all references (for example manager) need to be within the domain (reference-cloud-sync-faq.yml line 40), while the decision guide marks cross-domain references as supported in both products and cross-forest references as Connect Sync only (connect-to-cloud-sync-decision-guide.md lines 86-87). Read side by side, 'within the domain' and 'cross-domain supported' look contradictory and the pages do not reconcile them. [Inference] The guide row may describe a single forest with several domains and the FAQ the multi-forest case, but neither page says so; treat references that cross a domain boundary as Not yet known in a multi-forest setup.",
+      "Sync cadence: the overview says the provisioning service synchronizes every two minutes (what-is-cloud-sync.md line 40), while the FAQ says provisioning of users and groups runs approximately every 10 to 20 minutes and password hash synchronization every 2 to 5 minutes, depending on the number of pending changes (reference-cloud-sync-faq.yml lines 19-24). The pages do not reconcile this.",
+      "Also note the decision guide marks Device Synchronization as supported in both products but also says the guided migration tool lists device sync as a migration blocker (connect-to-cloud-sync-decision-guide.md line 67); these answer different questions."
+    ],
+    "whatItIs": "Cloud Sync is a hybrid identity synchronization service that provides cloud-managed synchronization of users, groups and contacts between Active Directory and Microsoft Entra ID; with device sync enabled it can synchronize computer objects so devices can become hybrid joined (what-is-cloud-sync.md line 17). It has two parts: the on-premises Microsoft Entra provisioning agent, which needs only outbound connections and updates itself from the cloud, and the cloud provisioning service, which runs on a scheduler with synchronization every two minutes (what-is-cloud-sync.md lines 38-40). It uses SCIM; the agent keeps an outbound connection through Azure Service Bus and answers requests from the cloud service (what-is-cloud-sync.md lines 46-51). Key capabilities are cloud-managed configuration, multiple active agents with automatic failover, disconnected forest support, device sync, simple installation and cloud-to-AD group provisioning (what-is-cloud-sync.md lines 57-62). The same provisioning agent also delivers on-premises app provisioning (what-is-provisioning-agent.md lines 19-22). Versus Connect Sync (decision guide table): Cloud Sync adds disconnected forests, multiple active instances, group provisioning to AD, on-demand provisioning and cloud configuration; Connect Sync keeps advanced sync rules, full attribute filtering, cross-forest references, merging attributes from multiple domains, reconciliation, PTA and AD FS configuration, device writeback, and larger scale (connect-to-cloud-sync-decision-guide.md lines 61-93). Scale limits for Cloud Sync are 150,000 objects per domain and 50,000 members per group; Connect Sync supports larger groups (250,000 members) (connect-to-cloud-sync-decision-guide.md lines 69-70). Password hash synchronization, password writeback, Exchange hybrid attributes, OU filtering and Seamless SSO are supported in both (connect-to-cloud-sync-decision-guide.md lines 71-75 and 80 and 92).",
+    "whenToUse": [
+      "You have multiple disconnected AD forests (mergers and acquisitions) and do not want to consolidate them (what-is-cloud-sync.md lines 59 and 86-89).",
+      "You want to remove the single Connect server as a point of failure and manage the config from the cloud (connect-to-cloud-sync-decision-guide.md lines 32-36).",
+      "You need to provision groups from Entra ID to Active Directory (connect-to-cloud-sync-decision-guide.md line 84).",
+      "You are under 150,000 objects per domain and 50,000 members per group, use OU-based filtering and do not need advanced sync rules: the guide calls this ready for immediate migration (connect-to-cloud-sync-decision-guide.md lines 105-110)."
+    ],
+    "alternatives": [
+      {
+        "name": "Entra Connect Sync",
+        "useWhen": "You depend on advanced sync rules, complex attribute filtering, cross-forest references, merged attributes, reconciliation, device writeback, or more than 150,000 objects per domain (connect-to-cloud-sync-decision-guide.md lines 127-130)."
+      },
+      {
+        "name": "Guided migration tool or manual pilot",
+        "useWhen": "You are moving from Connect Sync; review the tool prerequisites first, and use the pilot tutorial to test (what-is-cloud-sync.md lines 26-30; connect-to-cloud-sync-decision-guide.md line 143)."
+      }
+    ],
+    "steps": [
+      "Check the decision guide table against your current Connect Sync features (connect-to-cloud-sync-decision-guide.md lines 139-142).",
+      "Meet the agent prerequisites: a domain-joined server (Windows Server 2022 or 2025 recommended), TLS 1.2 enabled, Windows Credential Manager service not disabled, an AD schema with msDS-ExternalDirectoryObjectId, outbound access on ports 80 and 443 (how-to-prerequisites.md lines 19-29, 115 and 145-146).",
+      "Install the provisioning agent with the wizard (AADConnectProvisioningAgent.msi) and verify the installation (how-to-install.md lines 18-43).",
+      "Create a configuration in the Entra admin center; the agent does not synchronize until you configure and enable it (how-to-install.md lines 42-43).",
+      "Optional: enable password writeback in Entra ID > Password reset > On-premises integration (how-to-install.md lines 54-59), or with Set-AADCloudSyncPasswordWritebackConfiguration (how-to-install.md line 63).",
+      "Optional: if the server is FIPS locked down and you use password hash sync, set enforceFIPSPolicy to false in AADConnectProvisioningAgent.exe.config (how-to-install.md lines 74-82)."
+    ],
+    "prerequisites": [
+      "A Hybrid Identity Administrator account in the tenant that is not a guest user (how-to-prerequisites.md line 21).",
+      "Domain Administrator or Enterprise Administrator credentials to create the cloud sync gMSA (how-to-prerequisites.md line 19).",
+      "The agent server should be treated as a tier 0 (control plane) server; installing on a domain controller is supported (how-to-prerequisites.md lines 25 and 44).",
+      "Microsoft recommends three active agents for high availability (how-to-prerequisites.md line 31).",
+      "Outbound ports: 80 (certificate revocation lists), 443 (all service communication) and optionally 8080 for status reports if 443 is unavailable (how-to-prerequisites.md lines 145-147)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Multi-forest rule: Cloud Sync can sync from multiple Active Directory forests, but in a multi-forest environment all references (for example manager) must be within the domain. Cross-domain references are supported, cross-forest references are not (reference-cloud-sync-faq.yml lines 37-40; connect-to-cloud-sync-decision-guide.md lines 86-87). Merging attributes from multiple domains and nested group scoping beyond the first level are also not available (connect-to-cloud-sync-decision-guide.md line 88; reference-cloud-sync-faq.yml lines 122-124)."
+      },
+      {
+        "text": "PTA and AD FS are not configured by Cloud Sync, but PTA and Seamless SSO keep working after a migration (connect-to-cloud-sync-decision-guide.md lines 73-74)."
+      },
+      {
+        "text": "Cloud-to-AD user provisioning is not supported; only group provisioning to AD is (connect-to-cloud-sync-decision-guide.md lines 84-85)."
+      },
+      {
+        "text": "Device writeback is discontinued in favour of Cloud Kerberos Trust, and the current guided migration tool lists device sync as a blocker (connect-to-cloud-sync-decision-guide.md lines 67 and 82).",
+        "record": "knowledge/overview-entra-windows-hello-for-business-sign-in-and-cloud-kerberos-trust"
+      },
+      {
+        "text": "Wrong DNS or AD site and subnet mapping can cause failures or intermittent sync problems; place agent servers in correctly defined AD sites (how-to-prerequisites.md lines 36-38)."
+      },
+      {
+        "text": "In the 21Vianet (China) cloud, SSPR for on-premises identities is not available with Cloud Sync (what-is-cloud-sync.md line 22)."
+      },
+      {
+        "text": "If an attacker controls the agent server they can change users in Entra ID, so harden it and use MFA for privileged accounts (how-to-prerequisites.md lines 42-53)."
+      },
+      {
+        "text": "An uninstalled or stopped Cloud Sync agent does not leave the portal at once. After about 1 hour it shows as Inactive, after about 10 days it is soft-deleted and no longer appears in the portal, and when the agent certificate expires it is permanently removed and can no longer interact with Microsoft services (how-to-configure.md lines 164-168). To skip the wait, delete the configuration associated with the agent in the portal (line 170)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-connect-sync-force-a-sync-delta-vs-full-scheduler",
+    "knowledge/overview-entra-hybrid-sign-in-phs-vs-pta-vs-federation",
+    "knowledge/overview-entra-hybrid-join-plan-configure-and-requirements",
+    "knowledge/overview-entra-connect-health-monitor-sync-ad-fs-and-ad-ds",
+    "knowledge/overview-entra-seamless-sso-and-migrating-from-ad-fs-to-cloud-authentication",
+    "knowledge/overview-entra-windows-hello-for-business-sign-in-and-cloud-kerberos-trust"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/cloud-sync/what-is-cloud-sync.md",
+      "lines": "17-100",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/what-is-cloud-sync",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/cloud-sync/connect-to-cloud-sync-decision-guide.md",
+      "lines": "32-143",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/connect-to-cloud-sync-decision-guide",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/cloud-sync/how-to-prerequisites.md",
+      "lines": "19-147",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/how-to-prerequisites",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/cloud-sync/how-to-install.md",
+      "lines": "18-82",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/how-to-install",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/cloud-sync/what-is-provisioning-agent.md",
+      "lines": "14-25",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/what-is-provisioning-agent",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/cloud-sync/reference-cloud-sync-faq.yml",
+      "lines": "18-24",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/reference-cloud-sync-faq",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/cloud-sync/reference-cloud-sync-faq.yml",
+      "lines": "37-40",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/reference-cloud-sync-faq",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/cloud-sync/reference-cloud-sync-faq.yml",
+      "lines": "117-128",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/reference-cloud-sync-faq",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/cloud-sync/how-to-configure.md",
+      "lines": "160-170",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/how-to-configure",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "SC-300 checklist batch 2 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

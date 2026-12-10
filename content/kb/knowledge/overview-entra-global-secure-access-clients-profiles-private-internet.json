@@ -1,0 +1,211 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-global-secure-access-clients-profiles-private-internet",
+  "kind": "overview",
+  "title": "Global Secure Access: client, traffic forwarding profiles, Private Access and Internet Access",
+  "services": [
+    "entra"
+  ],
+  "claim": "Global Secure Access (GSA) is Microsoft's identity-aware network access service. The GSA client on a device acquires traffic (with a lightweight filter driver, not a VPN) and sends only the traffic your traffic forwarding profiles select to the service; everything else goes direct. There are three profiles evaluated in this order: Microsoft traffic (Exchange Online, SharePoint and OneDrive, Teams, Microsoft 365 common; needs Entra ID P1 or P2), Private access (private FQDNs and IPs through Quick Access or per-app Global Secure Access apps and a private network connector; needs Private Access or the Entra Suite) and Internet access (public internet and SaaS, with web content filtering; needs Internet Access or the Entra Suite). A fourth system profile for Entra authentication traffic turns on automatically. You need the Global Secure Access Administrator role to enable profiles and Conditional Access Administrator to build the policies. The Windows client needs a 64-bit Windows 10 (LTSC 2021 or newer) or Windows 11 device that is Entra joined, hybrid joined or registered (registered is preview and supports only Private Access traffic).",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0), not tested in a tenant. The live page was not read (liveCheck not done). GSA changes fast and several features are preview (custom Private Access profiles, Entra registered device support); licence details should be checked live. The Microsoft traffic profile concept page is dated 10/11/2024 while other pages are from 2026 (the Microsoft profile how-to is dated 03/25/2026, the known limitations page 11/30/2026). The Microsoft profile pitfalls added on 2026-12-09 were read from the frozen copy only and not live checked. Not yet known: the content of the known limitations include and the licence table beyond the lines cited.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "frozen entra-docs copy (pin entra-docs-670712f0), copy read 2026-12-09",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. The live Learn pages were not read; everything here comes from the frozen copy."
+      }
+    },
+    "docsDisagree": [
+      "Licensing wording: the traffic forwarding page lists Entra ID P1 or P2 as a prerequisite plus the Private Access or Internet Access product (concept-traffic-forwarding.md lines 51 and 70-73 and 86-89), while the overview page says users need P1 or P2 for both and that Internet Access for Microsoft services is included in P1 or P2 (overview-what-is-global-secure-access.md lines 69-71). [Inference] They agree: P1 or P2 is the base, Private Access and Internet Access are add-ons or in the Entra Suite."
+    ],
+    "whatItIs": "The client gives control over traffic at the end-user device, so you can route specific traffic profiles through Entra Internet Access and Entra Private Access, with controls such as continuous access evaluation, device compliance or MFA (concept-clients.md line 13). It uses a lightweight filter driver rather than a VPN connection, so it can coexist with other solutions (concept-clients.md line 15). Clients exist for Windows, Android, macOS and iOS (concept-clients.md line 20). Traffic is evaluated through the Microsoft access profile first, then Private access, then Internet access; traffic matching none is not forwarded (concept-traffic-forwarding.md line 22). For each profile you configure who gets it, which platforms, which traffic and which Conditional Access policies apply (concept-traffic-forwarding.md lines 26-29). If several enabled profiles of one traffic type apply, the client uses only the one with the highest priority (concept-traffic-forwarding.md line 35). The Microsoft traffic profile derives its rules from the Microsoft 365 IP and FQDN list, grouped by workload; each rule is Forward or Bypass, and a group can be disabled so all its traffic bypasses (concept-microsoft-traffic-profile.md lines 15-22; how-to-manage-microsoft-profile.md lines 13-18). Private Access lets you define the FQDNs and IPs you consider private so users reach them without a VPN, via Quick Access (the primary group always tunneled) or Global Secure Access per-app apps for a subset with different Conditional Access policies or time frames (concept-private-access.md lines 15-17 and 29-43). Each such app is an enterprise application that uses a private network connector (concept-private-access.md line 23). Private network connectors are lightweight agents on Windows Server with outbound connections only (ports 80 and 443); use at least two per connector group (concept-connectors.md lines 17, 23 and 36). Internet Access is an identity-centric secure web gateway; web content filtering policies are grouped in security profiles, linked to Conditional Access policies, with priorities from 100 (highest) to 65,000 (lowest); the baseline security profile applies to all Internet Access traffic (concept-internet-access.md lines 14-43). Internet access acquisition policies are Custom Bypass, Default Bypass, Microsoft Traffic Bypass, Custom Acquire and Default Acquire (ports 80 and 443 over TCP) and Agentic Acquire (how-to-manage-internet-access-profile.md lines 34-39).",
+    "whenToUse": [
+      "You want to replace a VPN for private apps with identity-based access and Conditional Access: use Private Access (concept-private-access.md lines 15 and 19).",
+      "You want Conditional Access, compliant device or MFA enforced for Microsoft 365 traffic at the network layer: enable the Microsoft traffic profile (concept-clients.md line 13; how-to-manage-microsoft-profile.md lines 34-37).",
+      "You want to block categories or FQDNs of web sites for any user, remote or local: use Internet Access web content filtering (concept-internet-access.md lines 18-22).",
+      "A private resource needs different access policies for a subset of users or only for a time frame: use a Global Secure Access per-app app, not Quick Access (concept-private-access.md lines 35-39).",
+      "You need to stop the client capturing certain traffic, such as your VPN endpoints: add it to Custom Bypass (how-to-manage-internet-access-profile.md line 34)."
+    ],
+    "alternatives": [
+      {
+        "name": "Application Proxy",
+        "useWhen": "You publish on-premises web apps for remote users; connectors serve both Private Access and application proxy (concept-connectors.md line 13).",
+        "record": "knowledge/overview-entra-app-proxy-connector-outbound-ports-urls-and-server-requirements"
+      },
+      {
+        "name": "Remote network connectivity",
+        "useWhen": "Branch offices rather than single devices send Microsoft traffic to the service (concept-traffic-forwarding.md line 43)."
+      }
+    ],
+    "steps": [
+      "Make sure the tenant is onboarded to Global Secure Access and you have a licence; sign in as Global Secure Access Administrator (how-to-install-windows-client.md lines 20-44).",
+      "Download the Windows client at Global Secure Access > Connect > Client download > Download Client (how-to-install-windows-client.md lines 44-48).",
+      "Install with local admin rights, silently with the /quiet switch or deploy with Intune or another MDM; the installer must be named GlobalSecureAccessClient.exe for the sample script (how-to-install-windows-client.md lines 36 and 56-75).",
+      "Enable the profiles at Global Secure Access > Connect > Traffic forwarding: Microsoft traffic profile, Internet access profile and Private access profile (how-to-manage-microsoft-profile.md lines 34-37; how-to-manage-internet-access-profile.md lines 29-31).",
+      "Review policy groups and rules (Forward or Bypass) with View links; for Internet access set Custom Bypass and Custom Acquire as needed (how-to-manage-microsoft-profile.md lines 43-57; how-to-manage-internet-access-profile.md lines 31-39).",
+      "For Private Access: install at least two private network connectors, configure Quick Access or per-app apps, assign users and groups, then build Conditional Access policies (concept-private-access.md lines 23 and 29-43; concept-connectors.md lines 23-26 and 36).",
+      "Assign profiles to users, groups, devices and platforms, and set priority when several apply (concept-traffic-forwarding.md lines 33-35)."
+    ],
+    "prerequisites": [
+      "A tenant onboarded to Global Secure Access and a licence; Microsoft traffic profile needs Entra ID P1 or P2, Private Access and Internet Access need their add-on or the Entra Suite (concept-traffic-forwarding.md lines 51, 70-73 and 86-89).",
+      "A device that is Entra joined, hybrid joined or registered (registered is labelled preview and supports only Private Access traffic); if not joined, the client registers it when the user signs in (how-to-install-windows-client.md lines 24-27).",
+      "Windows: 64-bit Windows 10 (LTSC 2021 or newer), Windows 11 or Arm64 Windows 11 with a separate Arm installer; Azure Virtual Desktop single-session and Windows 365 are supported, AVD multi-session is not (how-to-install-windows-client.md lines 29-34).",
+      "Global Secure Access Administrator to enable traffic profiles; Conditional Access Administrator for the Conditional Access policies (how-to-manage-microsoft-profile.md lines 24-25).",
+      "For connectors: Windows Server inside the network with outbound ports 80 and 443 (concept-connectors.md lines 17 and 23)."
+    ],
+    "pitfalls": [
+      {
+        "text": "The Internet access profile does not include destinations covered by the Microsoft traffic profile; enable both for full coverage (concept-traffic-forwarding.md line 80)."
+      },
+      {
+        "text": "Setting a Microsoft traffic rule to Bypass means the Internet Access profile will not acquire that traffic either; it egresses through the client's normal route (concept-microsoft-traffic-profile.md line 20)."
+      },
+      {
+        "text": "If the client cannot connect to the service for Microsoft traffic (for example an authorization or Conditional Access failure), the service bypasses the traffic: it is sent direct and local, not blocked. To block it instead, create a Conditional Access policy that uses the compliant network check (how-to-manage-microsoft-profile.md line 68)."
+      },
+      {
+        "text": "A new Microsoft traffic rule that Microsoft adds later appears in your configuration in Forward mode in the Microsoft traffic profile and in Bypass mode in the Internet Access profile (concept-microsoft-traffic-profile.md line 26). Licence for the Microsoft traffic profile: Entra ID P1 or P2 is the prerequisite (concept-traffic-forwarding.md line 51)."
+      },
+      {
+        "text": "On iOS, tunneling QUIC (UDP) traffic is not supported except for Exchange Online (reference-current-known-limitations.md line 212). Windows on Arm devices such as Surface Pro and Surface Laptop with Snapdragon processors need the separate Arm installer, not the x64 one (how-to-install-windows-client.md line 34).",
+        "record": "knowledge/overview-entra-gsa-macos-android-ios-client-requirements-and-app-keys"
+      },
+      {
+        "text": "Acquisition is not a firewall decision: an acquire rule does not allow or block; configure security policies such as cloud firewall separately, and make sure acquisition covers the protocol and ports (for example UDP is not acquired by Default Acquire) (how-to-manage-internet-access-profile.md lines 43-47)."
+      },
+      {
+        "text": "The Microsoft Entra traffic profile cannot be enabled or disabled on its own; it is on whenever any other profile is active. If you use network conditions in Conditional Access, enable Conditional Access signaling for Entra ID in Global Secure Access (concept-traffic-forwarding.md lines 97-103).",
+        "record": "knowledge/overview-entra-named-locations-and-the-network-condition-in-conditional-access"
+      },
+      {
+        "text": "The client name must stay GlobalSecureAccessClient.exe for the Intune sample script, and the sample sets IPv4Preferred and prompts for a reboot (how-to-install-windows-client.md lines 72-75)."
+      },
+      {
+        "text": "Administrators can stop non-privileged users from disabling the client and hide the Disable button through registry keys, but test with unrestricted users first and keep a local admin process to stop the client (how-to-install-windows-client.md lines 734-748)."
+      },
+      {
+        "text": "Within a security profile, policies run by priority number (100 highest to 65,000 lowest); the baseline security profile always runs at lowest priority and applies even if another profile matches (concept-internet-access.md lines 38-43)."
+      },
+      {
+        "text": "Traffic evaluated by profile order means a private resource listed in Private Access is matched before the Internet profile; use at least two connectors in each group for resilience (concept-traffic-forwarding.md line 22; concept-connectors.md line 36)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-app-proxy-connector-outbound-ports-urls-and-server-requirements",
+    "knowledge/overview-entra-named-locations-and-the-network-condition-in-conditional-access",
+    "knowledge/overview-entra-conditional-access-building-blocks",
+    "knowledge/overview-entra-session-controls-sign-in-frequency-and-persistent-browser",
+    "knowledge/overview-entra-device-identity-registered-joined-hybrid",
+    "knowledge/overview-entra-gsa-internet-access-acquire-rules-tls-inspection-web-filtering",
+    "knowledge/overview-entra-gsa-macos-android-ios-client-requirements-and-app-keys"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/concept-clients.md",
+      "lines": "13-20",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/concept-clients",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/concept-traffic-forwarding.md",
+      "lines": "20-103",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/concept-traffic-forwarding",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/concept-microsoft-traffic-profile.md",
+      "lines": "15-26",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/concept-microsoft-traffic-profile",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/concept-private-access.md",
+      "lines": "15-43",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/concept-private-access",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/concept-internet-access.md",
+      "lines": "14-43",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/concept-internet-access",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/concept-connectors.md",
+      "lines": "13-36",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/concept-connectors",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/how-to-manage-microsoft-profile.md",
+      "lines": "13-57",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/how-to-manage-microsoft-profile",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/how-to-manage-microsoft-profile.md",
+      "lines": "59-68",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/how-to-manage-microsoft-profile",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/reference-current-known-limitations.md",
+      "lines": "212-212",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/reference-current-known-limitations",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/how-to-manage-internet-access-profile.md",
+      "lines": "17-47",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/how-to-manage-internet-access-profile",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/how-to-install-windows-client.md",
+      "lines": "20-75",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/how-to-install-windows-client",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/how-to-install-windows-client.md",
+      "lines": "734-748",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/how-to-install-windows-client",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/overview-what-is-global-secure-access.md",
+      "lines": "67-73",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/overview-what-is-global-secure-access",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "SC-300 checklist batch 2 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}
