@@ -1,0 +1,132 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-autopilot-deployment-report-what-it-shows-and-where-it-misleads",
+  "kind": "overview",
+  "title": "Windows Autopilot deployment report: where to find it, what it covers and where it misleads",
+  "services": [
+    "intune",
+    "autopilot"
+  ],
+  "claim": "The Windows Autopilot deployment report in the Intune admin center lists each device deployed through Autopilot, with data kept for 30 days after deployment (profiles.md lines 187 to 189; reports/overview.md lines 310 to 312). Only new Intune enrollment events create a record, so resets that keep the enrollment and the user part of pre-provisioning do not appear (profiles.md line 191). The deployment duration it shows includes the time up to the end of the Account setup phase of the Enrollment status page, so when the ESP is set to show during Account setup and a reboot happened during OOBE, the user signing in again at the lock screen adds to the duration (known-issues.md lines 90 to 94). The report and the AutopilotEvents Graph API return 50 records at a time (lines 156 to 163), the report did not support column sorting according to a known issue dated August 29, 2024 that says it will be addressed in future (lines 180 to 184), and older known issues say a deployment can show Failed while it succeeded or can be missing when it takes longer than one hour (lines 286 to 296).",
+  "caveat": "Based on a frozen docs copy (Sep 2026). The reporting experience changes often and several of these entries are dated 2022 to 2025, so some may be fixed. Not tested in a tenant. Not yet known: the full list of report columns (for example a failure phase column) and the current default sort and filter options. The frozen copy names the report location and limits but does not list the columns. A live capture of the report page is needed for the column list.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-09).",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not yet done. Cloud threads cannot reach learn.microsoft.com."
+      }
+    },
+    "docsDisagree": [
+      "The report name and menu differ between two pages: the Autopilot profiles page says Devices, Monitor, Windows Autopilot deployment status (profiles.md line 189) and the Intune reports overview says Devices, Monitor, Windows Autopilot deployments (reports/overview.md lines 310 and 317). The profiles page also marks the report as preview (line 191), while the reports overview calls it an Operational report with no preview label. Not yet known which name the portal shows today. [Inference] Treat them as the same report.",
+      "One known issue says the report turns In progress into Failed after 4 hours without a success or failure status, but it is marked resolved (known-issues.md lines 141 to 148). A 2022 entry says a device with an early failure stays Failed after Try again or Continue to desktop (line 290). The page does not say whether the 2022 entry still applies."
+    ],
+    "whatItIs": "A report of devices deployed through Windows Autopilot, in the Intune admin center under Devices, Monitor. It shows deployment details for the last 30 days (reports/overview.md line 312) and is the place to see how long a deployment took and whether it succeeded or failed. It is built from Intune enrollment events, which is why a reset that keeps the enrollment does not create a new row (profiles.md line 191).",
+    "whenToUse": [
+      "You want to see recent Autopilot deployments and their result, for example after a pilot of a new device batch: use the report for devices deployed in the last 30 days.",
+      "A user says the device took very long: read the deployment duration, remembering it includes the user sign-in time at the lock screen when OOBE needed a reboot before Account setup (known-issues.md lines 92 to 94).",
+      "You need all records, not only the first 50: use the Graph API with skipToken, or the export API with report name AutopilotV1DeploymentStatus (known-issues.md lines 160 to 163)."
+    ],
+    "alternatives": [
+      {
+        "name": "Enrollment status page and the per-device troubleshooting view",
+        "useWhen": "You need to see which app or policy blocked one device, not the overall deployment result. See the linked Autopilot failure records."
+      },
+      {
+        "name": "Windows Autopilot devices list",
+        "useWhen": "You want the registered devices and their profile assignment, not deployment results. See the linked device registration record."
+      }
+    ],
+    "steps": [
+      "In the Intune admin center open Devices, Monitor and select the Windows Autopilot deployments report (named Windows Autopilot deployment status on the profiles page).",
+      "Look at the recent deployments. Data older than 30 days is not available (reports/overview.md line 312).",
+      "For more than 50 records, page the AutopilotEvents Graph API with skipToken, or use the export API with report name AutopilotV1DeploymentStatus (known-issues.md lines 160 to 163).",
+      "Treat a Failed row with care: check the device before acting (see pitfalls)."
+    ],
+    "prerequisites": [
+      "An Intune role that can read reports (Not yet known which permission the report needs; the reports overview was not read for roles).",
+      "Devices deployed through Autopilot in the last 30 days that created a new Intune enrollment (profiles.md lines 189 and 191)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Resets that keep the enrollment do not show up, and neither does the user part of pre-provisioning, because only new Intune enrollment events create records (profiles.md line 191).",
+        "record": "knowledge/autopilot-deployment-report-30-days-new-enrollments-only"
+      },
+      {
+        "text": "Deployment duration includes the time up to the end of the Account setup phase of the Enrollment status page. If a reboot during OOBE means the user must sign in again at the lock screen before Account setup can start, that waiting time counts (known-issues.md lines 90 to 94, added August 13, 2025). [Inference] A long duration can be user waiting time and not slow provisioning."
+      },
+      {
+        "text": "Only 50 records at a time come back from the report and the AutopilotEvents Graph API since the 2411 release, and the report cannot be sorted (known-issues.md lines 156 to 163 and 180 to 184).",
+        "record": "knowledge/autopilot-ki-reporting-quirks-50-records-no-sorting-enrolled-date"
+      },
+      {
+        "text": "A Failed row can be wrong or stale. One 2022 entry says a device that failed first stays Failed in the report after the user chooses Try again or Continue to desktop, and a reset creates a new row while the old one stays Failed (known-issues.md lines 286 to 290). Another says a deployment that takes longer than one hour can show an incomplete status (lines 292 to 296). An entry about a Failed status after 4 hours is marked resolved (lines 141 to 148). [Advice, not in source] Confirm on the device or in the device record before you troubleshoot a Failed row."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-autopilot-failures-where-to-look",
+    "knowledge/overview-intune-enrollment-status-page-esp",
+    "knowledge/overview-autopilot-device-registration-hardware-hash-and-group-tags",
+    "knowledge/autopilot-deployment-report-30-days-new-enrollments-only",
+    "knowledge/autopilot-ki-reporting-quirks-50-records-no-sorting-enrolled-date"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/profiles.md",
+      "lines": "187-191",
+      "url": "https://learn.microsoft.com/autopilot/profiles",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/reports/overview.md",
+      "lines": "310-317",
+      "url": "https://learn.microsoft.com/intune/device-management/reports/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/known-issues.md",
+      "lines": "90-94",
+      "url": "https://learn.microsoft.com/autopilot/known-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/known-issues.md",
+      "lines": "141-163",
+      "url": "https://learn.microsoft.com/autopilot/known-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/known-issues.md",
+      "lines": "180-184",
+      "url": "https://learn.microsoft.com/autopilot/known-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/known-issues.md",
+      "lines": "286-296",
+      "url": "https://learn.microsoft.com/autopilot/known-issues",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "MD-102 round 2 gaps thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

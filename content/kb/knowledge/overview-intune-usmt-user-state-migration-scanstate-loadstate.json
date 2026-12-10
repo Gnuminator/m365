@@ -1,0 +1,144 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-usmt-user-state-migration-scanstate-loadstate",
+  "kind": "overview",
+  "title": "USMT (User State Migration Tool): ScanState, LoadState, store types, and what it does not support",
+  "services": [
+    "intune"
+  ],
+  "claim": "USMT is a command line tool in the Windows Assessment and Deployment Kit (ADK) that moves user accounts, files, operating system settings and application settings from a source Windows PC to a new or reinstalled Windows installation. ScanState runs on the source and writes a migration store. LoadState runs on the destination and applies it. It is meant for large scale automated deployments and for PC refresh (same hardware, new operating system) and PC replacement (new hardware). Migration rules are XML files. Run both tools from an elevated prompt with a full administrator account or only the signed in profile is migrated. Install apps on the destination before LoadState. It does not support Windows Server, Microsoft Entra joined devices as source or destination, or Microsoft Store app settings. Microsoft Entra hybrid joined is not tested and so not supported.",
+  "caveat": "Live-only source: no frozen copy of the Windows deployment docs exists. Based on live Learn pages under /windows/deployment/usmt/ read 2026-12-09 on the owner's PC, kept verbatim in the project file live-usmt-2026-12-09.md. Line numbers below refer to that text file, not to a docs repo. All seven pages carry ms.date 2025-01-29 or 2025-03-27, so they are not new. Not tested on a machine. Pages not read: the XML reference, Config.xml details, migration store encryption, UsmtUtils, and the plan and estimate store size pages. The sections of the ScanState and LoadState syntax pages on user options, monitoring options and the incompatible options tables were skimmed, not studied. Alternatives marked [Advice, not in source] are general knowledge, not read on these pages.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "Live Learn pages https://learn.microsoft.com/en-us/windows/deployment/usmt/ usmt-overview (ms.date 2025-03-27), usmt-how-it-works, usmt-scanstate-syntax, usmt-loadstate-syntax, usmt-requirements, usmt-common-migration-scenarios, usmt-hard-link-migration-store (all 2025-01-29). Read 2026-12-09. Live-only source, no frozen copy.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "The cited text is the live pages themselves, read 2026-12-09 on the owner's PC. Linked pages were not read."
+      }
+    },
+    "docsDisagree": [
+      "None found between the pages read. One wording oddity: the requirements page table lists Windows 7 and Windows 8 as supported for ScanState (source) only, while its text says migrating between previous versions of Windows is not supported and that USMT is meant to move to a currently supported version (live text lines 880 to 891 and 899 to 901). That is consistent: old source is fine, old destination is not."
+    ],
+    "whatItIs": "USMT is not a Windows feature that is installed by default. It is part of the Windows ADK and you pick User State Migration Tool on the feature page of the ADK installer (usmt-overview, lines 9 to 36). It has two tools. ScanState collects migration units (files, registry keys and values) from the source, based on built in manifest files for operating system settings, plus MigXML .xml files such as MigApp.xml and MigDocs.xml that you pass on the command line, and saves them to a store. LoadState reads the store and applies it to the destination (how it works, lines 48 to 100). ScanState does not modify the source computer (line 79). Rule files control what is included and excluded. A Config.xml file, generated with /genconfig, is how you exclude operating system settings, because the built in manifests cannot be edited (lines 66 to 67 and 135 to 136).",
+    "whenToUse": [
+      "Large scale automated PC refresh or PC replacement where users must keep files and settings: the overview says it is meant for administrators doing large scale automated deployments (line 29).",
+      "PC refresh on the same hardware with little free disk space or a slow network: a hard-link migration store keeps files in place on the same volume instead of copying them (hard-link page, lines 1018 to 1050).",
+      "A refresh that reinstalls Windows without a network: run ScanState in Windows PE, or point at a Windows.old folder with the offline options (lines 19, 170 to 190, 961 to 984).",
+      "Not for: migrating only a few PCs (the page points to Laplink PCmover Express, a paid partner tool, line 29), migrations needing user interaction or machine by machine customisation (lines 30 to 32), Windows Server, Microsoft Entra joined devices, and Microsoft Store app settings (lines 895 to 898)."
+    ],
+    "alternatives": [
+      {
+        "name": "Laplink PCmover Express",
+        "useWhen": "You are migrating only a few computers. The overview page names it and says it is a paid partner product, not free (line 29)."
+      },
+      {
+        "name": "OneDrive Known Folder Move, Enterprise State Roaming, and a clean Autopilot rebuild",
+        "useWhen": "Your devices are Microsoft Entra joined, which USMT does not support (line 896). [Advice, not in source: these are not named on the USMT pages. Check the OneDrive and Enterprise State Roaming docs before relying on this.]"
+      }
+    ],
+    "steps": [
+      "Install the Windows ADK and tick User State Migration Tool on the features page (lines 33 to 36).",
+      "On the source PC, open an elevated command prompt (Run as administrator) with an account that holds the full admin privileges listed on the requirements page. Otherwise only the signed in profile is included (lines 905 to 920).",
+      "Optionally generate a Config.xml to exclude settings: ScanState.exe /i:MigApp.xml /i:MigDocs.xml /genconfig:Config.xml /v:13 (line 135).",
+      "Run ScanState with a store path (not C:\\), the XML files and options, for example /o to overwrite, /encrypt with a key, /nocompress, /hardlink, /vsc (lines 130 to 160). Write down the encryption key. It is not kept anywhere in the store (lines 122 to 125).",
+      "Install the new operating system and then install the applications on the destination, before LoadState, so the migrated settings are preserved (lines 924 to 926).",
+      "Run LoadState from an elevated prompt with the same XML files, because destination rules such as locationModify are ignored if you do not pass them again (the Important note at the end of the LoadState section, how it works lines 98 to 101). Add /lac to create local accounts that do not exist on the destination (lines 87 to 88).",
+      "Check the logs. With a hard-link store, delete the store only after the files are confirmed migrated, and check logs for errors first if you used /c (lines 1038 to 1042)."
+    ],
+    "prerequisites": [
+      "Source Windows 7, 8, 10 or 11. Destination Windows 10 or 11 on a supported version (live text lines 869 to 893).",
+      "An elevated command prompt and an account with full administrative rights. Missing elevation migrates only the signed in user (lines 905 to 920).",
+      "Enough free disk space for the store and on the destination for the data. No fixed CPU or RAM limit beyond the operating system's own requirement (lines 870 and 927 to 928).",
+      "The latest version of Windows PE if you run it offline (line 903 to 904).",
+      "Comfort with command line tools and, if you author rules, MigXML and the registry (lines 929 to 934)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Microsoft Entra joined devices are not supported as source or destination, and Entra hybrid joined devices are untested and so unsupported. This rules out USMT for most cloud native fleets (lines 896 to 897)."
+      },
+      {
+        "text": "A 32-bit system can migrate to 64-bit but not the reverse (line 892). Windows Server is not supported (line 895). Store app settings are not migrated (line 898)."
+      },
+      {
+        "text": "If you do not run ScanState and LoadState elevated, only the signed in user is migrated (lines 907 to 908)."
+      },
+      {
+        "text": "Without /c, USMT stops when it cannot migrate a file or setting. With /c it logs an error for each in use file and carries on, so check the log. Error handling can also be set in Config.xml with ErrorControl (lines 921 to 923). /vsc handles locked files but cannot be combined with /hardlink (lines 149 to 151)."
+      },
+      {
+        "text": "LoadState needs the XML files on its own command line. If you leave them out, destination rules like locationModify are ignored even if ScanState used them (how it works, Important note after line 98)."
+      },
+      {
+        "text": "Local accounts that do not exist on the destination are not migrated unless you use /lac on LoadState (lines 87 to 88)."
+      },
+      {
+        "text": "Encryption: /encrypt and /nocompress cannot be combined, /key and /keyfile cannot be combined, and the key is not stored anywhere. Lose it and the store cannot be decrypted. Scripts that contain /key expose the key to anyone who can read them (lines 122 to 125 and 153 to 158)."
+      },
+      {
+        "text": "Hard-link store only works for an in place upgrade on the same volume. It cannot be used to move to another computer, between volumes, or if the disk is formatted or repartitioned during setup (lines 1024 to 1030). Profiles whose SID cannot be resolved on a domain joined computer are not migrated, which can lose data with a hard-link store (line 1052). The read-only attribute is lost when the store is deleted (hard-link page Important note near line 1043)."
+      },
+      {
+        "text": "Deleting the hard-link store only removes one path to each file, not the files, but deleting it before you have checked the migration is the data loss risk the page warns about (lines 1038 to 1042)."
+      }
+    ]
+  },
+  "related": [],
+  "sources": [
+    {
+      "pin": "live-usmt-2026-12-09",
+      "path": "live-usmt-2026-12-09.md",
+      "lines": "6-44",
+      "url": "https://learn.microsoft.com/windows/deployment/usmt/usmt-overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-usmt-2026-12-09",
+      "path": "live-usmt-2026-12-09.md",
+      "lines": "46-109",
+      "url": "https://learn.microsoft.com/windows/deployment/usmt/usmt-how-it-works",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-usmt-2026-12-09",
+      "path": "live-usmt-2026-12-09.md",
+      "lines": "111-190",
+      "url": "https://learn.microsoft.com/windows/deployment/usmt/usmt-scanstate-syntax",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-usmt-2026-12-09",
+      "path": "live-usmt-2026-12-09.md",
+      "lines": "860-944",
+      "url": "https://learn.microsoft.com/windows/deployment/usmt/usmt-requirements",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-usmt-2026-12-09",
+      "path": "live-usmt-2026-12-09.md",
+      "lines": "946-1012",
+      "url": "https://learn.microsoft.com/windows/deployment/usmt/usmt-common-migration-scenarios",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-usmt-2026-12-09",
+      "path": "live-usmt-2026-12-09.md",
+      "lines": "1014-1110",
+      "url": "https://learn.microsoft.com/windows/deployment/usmt/usmt-hard-link-migration-store",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Cover Windows 365, USMT and other unsourced topics thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

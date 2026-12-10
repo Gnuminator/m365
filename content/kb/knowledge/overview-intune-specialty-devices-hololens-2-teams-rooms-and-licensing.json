@@ -1,0 +1,167 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-specialty-devices-hololens-2-teams-rooms-and-licensing",
+  "kind": "overview",
+  "title": "Specialty devices in Intune: HoloLens 2 (Windows Holographic for Business), Teams Rooms and Surface Hub, headsets, and what each needs for licensing and profiles",
+  "services": [
+    "intune"
+  ],
+  "claim": "Intune groups AR/VR headsets, large smart-screen devices and some conference room meeting devices as specialty devices (specialty-devices.md line 14). Licensing differs: headsets such as Apple Vision Pro, RealWear and HTC need a required license assigned to the users; Microsoft Teams Rooms devices including Surface Hub need enough Teams Rooms Pro licenses, a Teams Shared Device license for conference area phones, or a Teams plan that includes Intune Plan 1; HoloLens needs no extra license for Intune Plan 1 subscribers (lines 45 to 49). HoloLens 2 runs Windows Holographic for Business, so no edition upgrade is needed on any HoloLens 2, while HoloLens (1st gen) can need a Commercial Suite license file and an Edition upgrade profile (ref-holographic-upgrade-settings.md lines 16 to 19 and 33 to 34; windows-holographic.md line 16). For Windows Holographic for Business you manage with compliance policies, apps (Store apps and LOB), device actions (Wipe, Retire, Sync), configuration profiles (custom OMA-URI, kiosk, device restrictions, VPN, Wi-Fi), shared device settings, software updates, terms and conditions and Windows Hello for Business (windows-holographic.md lines 43 to 146).",
+  "caveat": "Based on a frozen docs copy (Sep 2026). specialty-devices.md is dated 05/12/2026, windows-holographic.md 03/17/2025, the HoloLens kiosk and shared-device pages are older. Not tested in a tenant. The Teams Rooms part is thin: the frozen Intune docs only cover Teams Rooms licensing and, for Surface Hub, an older Windows 10 Team device restrictions page. How Teams Rooms devices are enrolled, which Intune policies apply to Teams Rooms on Windows or Android, and the Teams admin center side are on Teams pages that are not in the frozen copy. The Teams Rooms pitfall was live-checked from the 2026-12-09 PC capture (lines 2085 to 2185): that page has no Intune content, so how Teams Rooms enroll in Intune is Not yet known. The HoloLens 2 enrollment and policy detail now lives in two newer records (see related). The rest of this record is from the frozen copy only and has not been checked on the live page.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-09). Page dates: specialty-devices.md 05/12/2026, windows-holographic.md 03/17/2025, ref-holographic-upgrade-settings.md and the kiosk page as in the frozen copy, configure-wdac-hololens.md 06/06/2024, ref-device-restrictions-surface-hub.md 10/14/2025.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done from the 2026-12-09 PC capture: only the Teams Rooms pitfall (lines 2085 to 2185) was read live. The rest is frozen only, not yet live-checked."
+      }
+    },
+    "docsDisagree": [
+      "The HoloLens licensing line says Intune Plan 1 subscribers need no more licenses for HoloLens (specialty-devices.md line 49), while the page's prerequisites include the Plan 2 licensing include for specialty device management in general (lines 20 to 25). [Inference] The Plan 2 requirement applies to the specialty device management feature, and HoloLens is called out as an exception for licensing users; the page does not reconcile the two. Not yet known."
+    ],
+    "whatItIs": "Specialty device management is a range of management, configuration and protection capabilities for specialized devices: AR/VR headsets, large smart-screen devices and select conference room meeting devices (specialty-devices.md line 14). It is supported in the public cloud and in GCC High and DoD (lines 35 to 39). Windows Holographic for Business is the Windows edition that HoloLens runs, and Intune treats it as a Windows platform with a limited set of supported settings (windows-holographic.md lines 10 to 16).",
+    "whenToUse": [
+      "You manage HoloLens 2 headsets: enroll them (bulk enrollment with provisioning packages joins them to Microsoft Entra ID and enrolls in Intune, windows-holographic.md line 28), then use compliance, profiles, apps and device actions as listed on that page.",
+      "You run HoloLens 2 as a kiosk: create a Windows kiosk profile, single-app or multi-app, and a matching Microsoft Edge device restrictions profile (ref-kiosk-settings-windows-holographic.md lines 11 to 33).",
+      "You need to allow or block apps on HoloLens 2: use the WDAC CSP through a custom profile with a policy binary built in PowerShell (configure-wdac-hololens.md lines 9 to 40).",
+      "You have Teams Rooms or Surface Hub devices: licensing is covered above, and Surface Hub running Windows 10 Team has an older Windows 10 Team device restrictions template (page dated 10/14/2025, titled for Windows 10 Team, so check it still fits your Surface Hub OS) with settings such as wake-up screen and meeting information on the welcome screen (ref-device-restrictions-surface-hub.md lines 10 to 30). Teams Rooms enrollment in Intune and Teams Rooms policies are Not yet known: the live Teams Rooms page has no Intune content (see the pitfall)."
+    ],
+    "alternatives": [
+      {
+        "name": "Windows Autopilot for HoloLens and Teams Meeting Room devices",
+        "useWhen": "The Autopilot comparison record lists HoloLens and Teams Meeting Room devices among the cases that use classic Autopilot, not Autopilot device preparation. See the related record."
+      },
+      {
+        "name": "Zebra devices",
+        "useWhen": "Your specialty devices are rugged Zebra Android devices: see the Zebra record."
+      }
+    ],
+    "steps": [
+      "HoloLens 2: create a user or device group with the HoloLens devices (configure-wdac-hololens.md line 42).",
+      "Enroll the devices. The page names bulk enrollment with provisioning packages for Windows Holographic for Business devices (windows-holographic.md line 28). Other HoloLens enrollment routes are Not yet known here.",
+      "Do not create an edition upgrade for HoloLens 2. For HoloLens (1st gen), create an Edition upgrade profile with Windows 10 Holographic for Business and the XML license file (ref-holographic-upgrade-settings.md lines 17 and 33 to 34).",
+      "Create the profiles you need: device restrictions, kiosk, custom OMA-URI, VPN (assign to the device scope), Wi-Fi, shared device settings (windows-holographic.md lines 91 to 128).",
+      "To block or allow apps with WDAC: build the policy with PowerShell, convert it to XML and then a binary, and add it to a custom profile (configure-wdac-hololens.md lines 21 to 24). Use at least the Policy and Profile Manager role (line 35).",
+      "Apply security baselines if wanted: Intune has HoloLens 2 standard and advanced security baselines (ref-hololens2-standard-settings.md lines 20 to 25)."
+    ],
+    "prerequisites": [
+      "Licenses as in the claim, plus Intune Plan 2 or an add-on for specialty device management in general (specialty-devices.md lines 20 to 25).",
+      "A group of the devices to assign profiles to (configure-wdac-hololens.md line 42).",
+      "For WDAC on HoloLens 2: PowerShell familiarity and the Policy and Profile Manager role or higher (lines 33 to 36)."
+    ],
+    "pitfalls": [
+      {
+        "text": "HoloLens 2 devices all use Windows Holographic for Business, so do not assign an edition upgrade to them. The upgrade profile is for HoloLens (1st gen) and needs the Commercial Suite license file (ref-holographic-upgrade-settings.md lines 16 to 19)."
+      },
+      {
+        "text": "Many Windows kiosk settings are not supported on Windows Holographic for Business: Auto logon, Add Kiosk browser, Add Win32 app, Windows Taskbar, Allow access to Downloads folder, Specify maintenance window for app restarts, and S mode (ref-kiosk-settings-windows-holographic.md lines 42, 57, 62 and 80 to 97)."
+      },
+      {
+        "text": "For shared HoloLens devices only the Account management settings apply. Other shared PC settings, including Shared PC mode, have no effect on these devices (ref-shared-device-settings-windows-holographic.md lines 27 to 29)."
+      },
+      {
+        "text": "Assign VPN profiles to Windows Holographic for Business devices at the device scope. Only device scope is supported, and a user-scope VPN profile is treated as a device profile (windows-holographic.md line 118)."
+      },
+      {
+        "text": "Licensing differs by device type, so check it before you roll out: headsets need a license assigned to the users, Teams Rooms need Teams Rooms Pro or equivalents, HoloLens needs nothing extra with Intune Plan 1 (specialty-devices.md lines 45 to 49). For devices in Microsoft Entra shared device mode the number of specialty licenses must match the number of core Intune licenses for those users (line 51)."
+      },
+      {
+        "text": "Remote actions for Windows Holographic for Business named on the Microsoft page are Wipe, Retire and Sync (windows-holographic.md lines 75 to 81)."
+      },
+      {
+        "text": "Teams Rooms and Intune, status after the PC capture of 2026-12-09: the live Teams Rooms pages read (plain-live-text-exam-gaps-part1-2026-12-09.md lines 2085 to 2185) have no Intune content. The Teams Rooms landing page says Teams Rooms come in Windows and Android variants from partners and splits the docs into Plan, Deploy and Manage (lines 2097 to 2106). The Manage page redirected to Teams Rooms Pro Management, a cloud service that monitors and updates rooms, runs update management with configurable deployment rings, and supports all Microsoft clouds except DoD and Office 365 operated by 21Vianet (lines 2136 to 2166). The guessed path rooms-intune-management is a 404 (lines 2117 to 2121). Not yet known: how Teams Rooms devices are enrolled in Intune, and which Intune policies apply to Teams Rooms on Windows or Android. This record does not answer that."
+      },
+      {
+        "text": "HoloLens enrollment and management on the live HoloLens pages (Autopilot self-deploying, enrollment methods, TenantLockdown, provisioning packages, what Intune can configure) is in two newer records of this series: the HoloLens 2 enrollment and Autopilot record and the HoloLens 2 policies, sync and provisioning packages record."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-intune-hololens-2-enrollment-methods-and-autopilot-self-deploying",
+    "knowledge/overview-intune-hololens-2-policies-sync-and-provisioning-packages",
+    "knowledge/overview-autopilot-vs-autopilot-device-preparation",
+    "knowledge/overview-intune-provisioning-packages-and-windows-configuration-designer",
+    "knowledge/overview-intune-security-baselines",
+    "knowledge/overview-intune-zebra-devices-oemconfig-mx-and-stagenow",
+    "knowledge/overview-intune-android-dedicated-devices-and-managed-home-screen"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/specialty-devices.md",
+      "lines": "12-51",
+      "url": "https://learn.microsoft.com/intune/device-management/specialty-devices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/solutions/windows-holographic.md",
+      "lines": "10-146",
+      "url": "https://learn.microsoft.com/intune/solutions/windows-holographic",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/ref-holographic-upgrade-settings.md",
+      "lines": "10-34",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-holographic-upgrade-settings",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/ref-kiosk-settings-windows-holographic.md",
+      "lines": "11-97",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-kiosk-settings-windows-holographic",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/ref-shared-device-settings-windows-holographic.md",
+      "lines": "10-45",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-shared-device-settings-windows-holographic",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/configure-wdac-hololens.md",
+      "lines": "9-45",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/configure-wdac-hololens",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/ref-device-restrictions-surface-hub.md",
+      "lines": "10-30",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-device-restrictions-surface-hub",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/security-baselines/ref-hololens2-standard-settings.md",
+      "lines": "20-25",
+      "url": "https://learn.microsoft.com/intune/device-security/security-baselines/ref-hololens2-standard-settings",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-exam-gaps-part1-2026-12-09",
+      "path": "plain-live-text-exam-gaps-part1-2026-12-09.md",
+      "lines": "2085-2185",
+      "url": "https://learn.microsoft.com/en-us/microsoftteams/rooms/rooms-manage",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "MD-102 checklist gaps thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

@@ -1,0 +1,223 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-remote-help",
+  "kind": "overview",
+  "title": "Intune Remote Help: remote support sessions for Windows, macOS and Android",
+  "services": [
+    "intune"
+  ],
+  "claim": "Remote Help is Intune's cloud-based remote support tool. A helper (IT support) connects to a sharer (the user) in real time, and both must sign in with a Microsoft Entra account from the same organization. It is off by default, needs a Remote Help licence for helpers and sharers, and uses Intune roles to decide who may view, take control, elevate (Windows) or connect unattended (Windows and Android dedicated devices). Use it instead of a generic remote tool when you want Entra sign-in, Conditional Access, compliance warnings and audit logs. It cannot help users in another tenant.",
+  "caveat": "Based on a frozen docs copy (Sep 2026) with a partial live check on 2026-12-08 (government cloud lines updated), not tested in a tenant. The docs say Remote Help might not be available in all markets, and the supported OS and app versions move quickly (latest Windows app version in the copy is 5.2.1037.0). Licence: the advanced capabilities page lists Remote Help and says these capabilities come through Intune Plan 2, the Intune Suite and select Microsoft 365 bundles (advanced-capabilities.md lines 55-57 and 84). Not yet known: which exact bundles; the Remote Help licensing include is outside our pinned scope.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-08 on the owner's PC (sentence comparison, not a full read). Live ms.date: remote-help/plan 2026-09-08 (frozen 2026-08-13), remote-help/index 2026-11-11 (frozen 2026-08-13), remote-help/deploy 2026-08-13 (unchanged). Only the government cloud lines differ in meaning; index and deploy show no changed claims. See LIVECHECK-FIXES-2026-12-08.md."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read. Note: the Remote Help mode table in plan.md lines 82 to 88 is hard to read (it shows a Windows web helper giving unattended control to a Windows native sharer). This record does not rely on that table; the linked gotcha records on it disagree with each other, so check it against the live page."
+    ],
+    "whatItIs": "A support session with two roles. The helper is the support person; the sharer is the end user who shares the screen. Sessions are attended (the user takes part and consents; view only, full control, optional UAC elevation on Windows) or unattended (an authorized helper connects without the user accepting each time; supported on Windows and Android). Helpers use the Remote Help app or start from the Intune admin center. A web app lets a sharer who cannot install the native app share the screen, but the helper then only gets view only.",
+    "whenToUse": [
+      "Helpdesk staff must see or control a user's Windows or macOS screen to troubleshoot, with consent and an audit trail.",
+      "You need to run something that needs admin approval on a user's Windows device: use elevation (UAC prompts) in an attended session.",
+      "You support shared kiosks or scanners: Android dedicated devices (Samsung Knox or Zebra) can get unattended help, and the docs say only the helper needs a licence for those.",
+      "Not for: helping people outside your tenant, outsourced helpdesks working from another tenant's devices, or DoD tenants. (The frozen copy listed GCC High as not supported; the live plan page lists GCC High as supported.)"
+    ],
+    "alternatives": [
+      {
+        "name": "Another remote support tool",
+        "useWhen": "[Advice, not in source] You must help users in another tenant or on platforms Remote Help does not cover (the docs say it is not supported on Linux, though the web app may work in some browsers)."
+      }
+    ],
+    "steps": [
+      "Enable Remote Help: Tenant administration, Remote Help, Settings, set Enable Remote Help to Enabled. Optionally allow unenrolled devices (off by default) and leave chat enabled or set Disable chat to Yes. Save. New or trial licences can take 30 minutes to 8 hours to become active.",
+      "Give helpers permissions through Intune roles. The built-in Help Desk Operator role has most of them but not Windows unattended remote sign-in; create a custom role for that and scope it to specific devices.",
+      "Install the Remote Help app on helper and sharer devices (Windows from the download or as an Enterprise App Catalog or Win32 app, macOS native app, Android: add the Remote Help app in managed Google Play and assign it as Required on the dedicated devices; Android also needs camera, Zebra or Samsung permission setup per deploy.md). Windows unattended support also needs the Azure Virtual Desktop agent and its bootloader installed on the target.",
+      "Configure the platform: for example macOS needs the Enterprise SSO plug-in and Company Portal sign-in if you restrict to enrolled devices; Windows unattended needs Remote Desktop enabled (a settings catalog profile can do it).",
+      "Start a session from the app, from the Intune admin center (remote launch on Windows), or via the web app. Review sessions under the Remote Help reports and Tenant administration audit logs."
+    ],
+    "prerequisites": [
+      "Remote Help enabled for the tenant, and a Remote Help licence for everyone targeted, helpers and sharers (for Samsung or Zebra dedicated Android devices only the helper).",
+      "Helper and sharer both sign in with Entra accounts in your tenant, and the devices must be in the same tenant. Intune-enrolled devices must be registered with Microsoft Entra.",
+      "Helper RBAC: Remote Tasks - Offer remote assistance, Remote Assistance Connector - Read, and at least one Remote Help app permission (View screen, Take full control, Elevation, Android unattended control, Windows unattended control remote sign-in).",
+      "Network: port 443 to https://remotehelp.microsoft.com; if a proxy does SSL inspection, exclude the Remote Help domains.",
+      "Platforms: Windows (x86, x64, ARM64, Windows 365, Azure Virtual Desktop for attended), macOS 13, 14, 15 and 26.0 (app version 1.0.2509231 or later), Android Enterprise dedicated devices (Samsung Knox, Zebra MX 8.3 or later) with managed Google Play and Intune app later than 5.0.5541.0."
+    ],
+    "pitfalls": [
+      {
+        "text": "A helper needs three kinds of permission together, and the sharer must be in the helper's scope. The All Devices scope group does not include unenrolled devices, so use a user scope group.",
+        "record": "knowledge/intune-remote-help-needs-three-rbac-permissions-together-and-scope-groups"
+      },
+      {
+        "text": "The built-in Help Desk Operator role does not include Windows unattended control remote sign-in; add it with a custom role (deploy.md line 62).",
+        "record": "knowledge/intune-remote-help-help-desk-operator-lacks-windows-unattended-permission"
+      },
+      {
+        "text": "Remote Help is off by default, and unenrolled-device support is also off. New licences can take up to 8 hours to activate, and sessions may keep saying Remote Help is not enabled meanwhile.",
+        "record": "knowledge/intune-remote-help-tenant-settings-off-by-default-and-licence-activation-delay"
+      },
+      {
+        "text": "Windows unattended control works only on physical, corporate-owned, Intune-managed x64 devices (Entra joined or hybrid joined), not on Windows 365, Azure Virtual Desktop, unenrolled or BYOD devices. The device must be powered on and online.",
+        "record": "knowledge/intune-remote-help-windows-unattended-needs-physical-corporate-x64-and-avd-agent"
+      },
+      {
+        "text": "Android support is only for Android Enterprise dedicated devices with Samsung Knox or Zebra, and the device configuration must not block screen capture.",
+        "record": "knowledge/intune-remote-help-android-only-dedicated-samsung-knox-or-zebra-mx-with-gms"
+      },
+      {
+        "text": "Conditional Access for Remote Help is supported only on Windows and macOS, and applies to attended sessions; the docs strongly recommend requiring MFA or a compliant device for helper accounts.",
+        "record": "knowledge/intune-remote-help-conditional-access-for-helpers-and-ssl-inspection-exclusions"
+      },
+      {
+        "text": "Remote Help is supported in GCC and GCC High, but not in DoD, and a session cannot cross tenants. The live page (ms.date 2026-09-08, read in full 2026-12-09) says Remote Help does not support Azure Virtual Desktop (AVD) in GCC or GCC High, the same exception the earlier copy had for GCC, so do not rely on AVD in a government cloud. History: before 2026-09-08 the docs said GCC High was not supported.",
+        "record": "knowledge/intune-remote-help-gcc-supported-gcc-high-and-dod-not"
+      },
+      {
+        "text": "On macOS, restricting to enrolled devices needs the Enterprise SSO plug-in and a signed-in Company Portal; devices without user affinity need unenrolled devices set to Allowed.",
+        "record": "knowledge/intune-remote-help-macos-needs-sso-plugin-company-portal-or-unenrolled-allowed"
+      },
+      {
+        "text": "Windows session start has two different timers, so do not mix them up. For an attended screen sharing or full control session, the sharer must select Accept, and if they do not accept within 5 minutes the session times out (start-session.md lines 101 and 327). For an unattended control session, there is no accept step: the session begins automatically after 30 seconds if there is no response (lines 103 and 329). The 5 minute figure is also stated in the Android dedicated device record. The start-session page has not been compared with the live page. [Not yet known: whether the live page still says 5 minutes.]"
+      }
+    ],
+    "troubleshooting": [
+      "Session data (who helped whom, on what device, features used) is kept on Microsoft servers for 30 days; no screen images or keystrokes are recorded (plan.md lines 359 to 366).",
+      "[Advice, not in source] Start by checking tenant setting, licence activation, role scope and group membership before suspecting the network.",
+      "Remote launch on Windows depends on the Intune Management Extension (plan.md line 164)."
+    ]
+  },
+  "related": [
+    "knowledge/intune-remote-help-needs-three-rbac-permissions-together-and-scope-groups",
+    "knowledge/intune-remote-help-help-desk-operator-lacks-windows-unattended-permission",
+    "knowledge/intune-remote-help-tenant-settings-off-by-default-and-licence-activation-delay",
+    "knowledge/intune-remote-help-windows-unattended-needs-physical-corporate-x64-and-avd-agent",
+    "knowledge/intune-remote-help-android-only-dedicated-samsung-knox-or-zebra-mx-with-gms",
+    "knowledge/intune-remote-help-conditional-access-for-helpers-and-ssl-inspection-exclusions",
+    "knowledge/intune-remote-help-gcc-supported-gcc-high-and-dod-not",
+    "knowledge/intune-remote-help-macos-needs-sso-plugin-company-portal-or-unenrolled-allowed"
+  ],
+  "sources": [
+    {
+      "pin": "live-plain-remote-help-2026-12-09",
+      "path": "plain-live-text-remote-help-2026-12-09.md",
+      "lines": "66-275",
+      "url": "https://learn.microsoft.com/intune/remote-help/plan",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/remote-help/index.md",
+      "lines": "14-76",
+      "url": "https://learn.microsoft.com/intune/remote-help/index",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/remote-help/plan.md",
+      "lines": "39-88",
+      "url": "https://learn.microsoft.com/intune/remote-help/plan",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/remote-help/plan.md",
+      "lines": "103-188",
+      "url": "https://learn.microsoft.com/intune/remote-help/plan",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/remote-help/plan.md",
+      "lines": "225-266",
+      "url": "https://learn.microsoft.com/intune/remote-help/plan",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/remote-help/plan.md",
+      "lines": "359-376",
+      "url": "https://learn.microsoft.com/intune/remote-help/plan",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/remote-help/deploy.md",
+      "lines": "43-87",
+      "url": "https://learn.microsoft.com/intune/remote-help/deploy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/advanced-capabilities.md",
+      "lines": "54-58",
+      "url": "https://learn.microsoft.com/intune/fundamentals/advanced-capabilities",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/advanced-capabilities.md",
+      "lines": "84-84",
+      "url": "https://learn.microsoft.com/intune/fundamentals/advanced-capabilities",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/remote-help/deploy.md",
+      "lines": "104-124",
+      "url": "https://learn.microsoft.com/intune/remote-help/deploy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/remote-help/deploy.md",
+      "lines": "238-253",
+      "url": "https://learn.microsoft.com/intune/remote-help/deploy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/remote-help/deploy.md",
+      "lines": "96-98",
+      "url": "https://learn.microsoft.com/intune/remote-help/deploy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/remote-help/deploy.md",
+      "lines": "255-273",
+      "url": "https://learn.microsoft.com/intune/remote-help/deploy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/remote-help/start-session.md",
+      "lines": "99-103",
+      "url": "https://learn.microsoft.com/intune/remote-help/start-session",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/remote-help/start-session.md",
+      "lines": "325-329",
+      "url": "https://learn.microsoft.com/intune/remote-help/start-session",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Overview batch 3 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-10"
+}

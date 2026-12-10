@@ -1,0 +1,165 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-defender-alert-tuning-rules-classification-and-alert-policies",
+  "kind": "overview",
+  "title": "Alert tuning rules, alert classification and alert policies: reducing noise without hiding real attacks",
+  "services": [
+    "defender-xdr",
+    "defender-endpoint"
+  ],
+  "claim": "Three different things are easy to mix up. Classifying an alert (True positive, Informational expected activity, False positive) is a label you set on one alert or a set of similar alerts, and it helps Microsoft improve detections. An alert tuning rule (formerly alert suppression) is a standing rule that hides or resolves matching alerts automatically, or turns them into behaviors, based on evidence such as files, processes or scheduled tasks. An alert policy is something else: it is how the Microsoft 365 activity alerts (for example Exchange admin elevation or forwarding rule creation) are defined, and it creates alerts rather than hiding them. Use tuning rules only for known benign activity such as an internal tool or a security test. [Advice, not in source] Find the root cause first.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. Not yet known: which roles are needed for the Defender XDR Alert tuning page (the older Endpoint suppression page names Security administrator or Global Administrator, the XDR page names none in the lines read), and how many rules a tenant can have. The shared include page that lists the built-in tuning rules was not cited here because it is outside the pin scope, so the list of built-in rules is not covered. The page describes automated investigation (AIR) in the present tense; Defender for Endpoint AIR as a separate experience stopped on 1 Sep 2026 (see the AIR record), so how a suppressed endpoint alert is reactivated today is Not yet known. Our reading: advice marked [Advice, not in source] is ours.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-08 (frozen defender-docs fork commit 3d56088, pin defender-docs-3d560885; copy read 2026-12-09)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (live text of three pages read in the batch 3 capture: the new defender-xdr/alert-tuning page, the Tune an alert section of investigate-alerts, and the false positives page; the alert-policies page and the manage-suppression-rules page were not re-read; not a read of the whole of any page). The tuning text moved: History: before the live check on 2026-12-09 this record cited the Tune an alert section of defender-xdr/investigate-alerts, which on the live page (ms.date 2026-12-08) now only points to the separate Alert tuning page. A case-sensitivity statement was corrected (see steps). See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Where the rules live: manage-suppression-rules.md line 34 says Settings > Endpoints > Rules > Alert suppression and line 25 calls them suppression rules, while investigate-alerts.md lines 238 and 262 say alert suppression is now called alert tuning and live at Settings > Microsoft Defender XDR > Alert tuning. This record treats the investigate-alerts page as newer (Assumption: both pages cover the same rules, not checked in a tenant). Live update 2026-12-09: the live investigate-alerts page now sends readers to a separate page, defender-xdr/alert-tuning, which says alert tuning was previously called alert suppression; the line numbers in this record that cite investigate-alerts.md are to the frozen copy, whose wording is close to the new page's Tune an alert section.",
+      "Hide alert scope: investigate-alerts.md line 247 and line 318 say Hide alert only applies to Defender for Endpoint alerts, while line 244 introduces the three actions as general rule actions. The record follows the narrower statement."
+    ],
+    "whatItIs": "Alert classification, alert tuning rules and alert policies all deal with alert noise, but they work differently. (1) Classification: on an alert, Manage alert lets you set the status (New, In progress, Resolved), an owner, a comment and a classification of True positive (with a threat type), Informational, expected activity (with an activity type) or False positive. Informational, expected activity is for alerts that are technically right but normal, such as red team work. False positive is for alerts raised when nothing malicious happened, and the page says classifying helps Defender XDR improve detection quality (investigate-alerts.md lines 191-206). View similar alerts lets you classify a whole set at once (lines 216-220). (2) Alert tuning rules: the page says alert tuning, previously called alert suppression, hides or resolves alerts automatically when conditions about evidence types such as files, processes and scheduled tasks are met (lines 237-240). The actions are Hide alert (suppresses the alert and prevents an incident, only for Defender for Endpoint alerts), Resolve alert (alert and incident are created already resolved) and Set as behavior (the signal becomes a behavior, not an alert, and stays in the BehaviorInfo and BehaviorEntities tables; not supported for Defender for Cloud or Defender for Office 365 alerts) (lines 244-249). Built-in tuning rules also exist and do not affect AIR investigations or email notifications; if an AIR investigation finds something malicious, the suppressed alert is reactivated (line 242). [Inference] This is page text in the present tense; the AIR record says Defender for Endpoint AIR stopped as a separate experience on 1 Sep 2026, so how this reactivation works for endpoint alerts today is Not yet known. (3) Alert policies: a separate feature that defines which Microsoft 365 activities raise an alert, with category, severity, thresholds and email notifications; default policies can only be turned off or on, given recipients and a daily notification limit (alert-policies.md lines 52-69 and 127).",
+    "whenToUse": [
+      "A known internal tool or a planned security test keeps raising the same alert: create an alert tuning rule for that evidence (investigate-alerts.md lines 251-252 say to use tuning for known internal applications or security tests).",
+      "An alert was wrong, or right but unimportant: classify it first, then consider a rule (false-positives page lines 81-82 set this order for Defender for Endpoint alerts).",
+      "You want to create or change what Microsoft 365 activity raises an alert, for example forwarding rules or malware delivered after the fact: use an alert policy, not a tuning rule (alert-policies.md lines 52-60).",
+      "An exam or runbook asks how to see why an alert is missing from the queue: check the Alert tuning page for a rule that hides, resolves or converts it (investigate-alerts.md lines 244-249)."
+    ],
+    "alternatives": [
+      {
+        "name": "Classify only",
+        "useWhen": "You want to keep seeing similar alerts but record the verdict. Informational, expected activity keeps the alert type useful for catching real attacker use of the same behavior (investigate-alerts.md line 204)."
+      },
+      {
+        "name": "Indicator (allow) or exclusion",
+        "useWhen": "The thing is being blocked. The page after creating a rule from the alert page offers to add the IOC to an allow list (lines 323-327). The false positives page table (line 81) lists classify, suppress, create an indicator, then submit a file for a false positive; the linked record reads a different part of that page, which puts exclusions and indicators last and says they create a protection gap. The two orders differ, so check the page."
+      },
+      {
+        "name": "Alert policy changes",
+        "useWhen": "The noise comes from a Microsoft 365 activity alert policy. Default policies can only be switched, given recipients and a daily limit, and custom policies can be created (alert-policies.md line 127 and 58)."
+      }
+    ],
+    "steps": [
+      "Decide what the alert is: accurate, false positive, or accurate but unimportant (false-positives page lines 70-82).",
+      "On the alert, select Manage alert, set status and classification, and add a comment (investigate-alerts.md lines 197-206).",
+      "To suppress future matches, select Tune alert on the Alerts page or an alert details page, or go to Settings > Microsoft Defender XDR > Alert tuning and select Add new rule (lines 262-266 and 288).",
+      "Pick the service sources (only the ones you have permission for) and choose whether the rule applies only to this alert type or to any alert type with the same conditions (lines 268 and 296).",
+      "Add conditions on the evidence that triggered the alert. Use Add filter with AND, OR and grouping. Wildcard support depends on the field. Only * is supported, and matching with * after Equals or Not equals is case-sensitive; Contains and Does not contain are case-insensitive and treat * as a literal character (lines 272-278 of the frozen page; wording from the live Alert tuning page, Use wildcards in rule conditions). History: before the live check on 2026-12-09 this step said values are not case sensitive, which the live page contradicts for wildcard matching. A rule can have up to 200 conditions (live Alert tuning page).",
+      "Choose the action: Hide alert, Resolve alert or Set as behavior, then give the rule a name and a comment and save (lines 280-282).",
+      "If you started from an alert details page, the next page offers to add the alert's IOC to an allow list; this is optional and has its own risk (lines 323-327).",
+      "[Advice, not in source] Review tuning rules on a schedule, and record in the rule comment why it exists and who agreed."
+    ],
+    "prerequisites": [
+      "Access to the Microsoft Defender portal and permission for the service sources you pick (investigate-alerts.md lines 268 and 296).",
+      "For the older Endpoint suppression page: Security administrator or Global Administrator is named (manage-suppression-rules.md line 32). Roles for the XDR tuning page: Not yet known from the lines read.",
+      "To create alert policies you need the Manage Alerts role or the Organization Configuration role, and viewing needs View-Only Manage Alerts (alert-policies.md lines 60 and 80). Advanced alert policy options (thresholds, unusual activity) need E5, or E1 or E3 plus an add-on such as Defender for Office 365 Plan 2 (lines 39-48 and 100)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Hide alert only works for Defender for Endpoint alerts, and Set as behavior is not supported for Defender for Cloud or Defender for Office 365 alerts (investigate-alerts.md lines 247, 249 and 318)."
+      },
+      {
+        "text": "Alert suppression does not work for custom detections. Tune the detection query itself to cut false positives (investigate-alerts.md line 321).",
+        "record": "knowledge/overview-defender-custom-detection-rules-from-hunting-queries"
+      },
+      {
+        "text": "A rule that resolves or hides alerts is a blind spot if it is too broad. The page says to use it with caution and only for known internal applications or tests (investigate-alerts.md lines 251-252). [Advice, not in source] Scope rules to one device group or one evidence value, not a whole product."
+      },
+      {
+        "text": "Hidden alerts are not gone: they stay in the AlertInfo and AlertEvidence tables, so hunting can still find them (investigate-alerts.md line 246)."
+      },
+      {
+        "text": "Built-in tuning rules do not apply to alerts from custom detection rules and Custom TI. They are on the Alert tuning page (Settings > Microsoft Defender XDR > Rules) and you can select one and choose Disable. The Security Copilot Phishing Triage Agent does not classify alerts that tuning suppressed, so if you use it, disable the built-in Auto-Resolve rule for email reported by user as malware or phish and any custom rule that suppresses that alert. Also, a rule created for only the selected alert type applies to that type, not to every alert with the same title; to tune by title, create the rule on the Alert tuning page with an Alert title condition (live Alert tuning page, 2026-12-09; not in the frozen copy)."
+      },
+      {
+        "text": "Exclusions and allow indicators create a protection gap and should come after root cause work, with submission and suppression as the lighter options.",
+        "record": "knowledge/exclusions-create-them-last-root-cause-first-and-submit-or-suppress-instead"
+      },
+      {
+        "text": "Alert policies take up to 24 hours to start working after you create or edit them (alert-policies.md line 63). Do not judge a new policy before then."
+      },
+      {
+        "text": "If you use a SIEM, the false positives page says to define a suppression rule there too (false-positives page line 95), because tuning in Defender does not change the SIEM side. [Inference] This matters when the SIEM receives alerts through its own pipeline."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-defender-custom-detection-rules-from-hunting-queries",
+    "knowledge/exclusions-create-them-last-root-cause-first-and-submit-or-suppress-instead"
+  ],
+  "sources": [
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/investigate-alerts.md",
+      "lines": "191-333",
+      "url": "https://learn.microsoft.com/defender-xdr/investigate-alerts",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-batch3-2026-12-09",
+      "path": "plain-live-text-batch3-2026-12-09-20261209T131102-4b0d.md",
+      "lines": "4307-4384",
+      "url": "https://learn.microsoft.com/defender-xdr/alert-tuning",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-batch3-2026-12-09",
+      "path": "plain-live-text-batch3-2026-12-09-20261209T131102-4b0d.md",
+      "lines": "172-366",
+      "url": "https://learn.microsoft.com/defender-xdr/investigate-alerts",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-batch3-2026-12-09",
+      "path": "plain-live-text-batch3-2026-12-09-20261209T131102-4b0d.md",
+      "lines": "367-639",
+      "url": "https://learn.microsoft.com/defender-endpoint/defender-endpoint-false-positives-negatives",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/manage-suppression-rules.md",
+      "lines": "25-47",
+      "url": "https://learn.microsoft.com/defender-endpoint/manage-suppression-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/defender-endpoint-false-positives-negatives.md",
+      "lines": "62-108",
+      "url": "https://learn.microsoft.com/defender-endpoint/defender-endpoint-false-positives-negatives",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/alert-policies.md",
+      "lines": "25-134",
+      "url": "https://learn.microsoft.com/defender-xdr/alert-policies",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/alert-policies.md",
+      "lines": "160-211",
+      "url": "https://learn.microsoft.com/defender-xdr/alert-policies",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Defender overview batch 3 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

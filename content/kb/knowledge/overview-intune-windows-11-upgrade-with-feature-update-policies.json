@@ -1,0 +1,223 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-windows-11-upgrade-with-feature-update-policies",
+  "kind": "overview",
+  "title": "Upgrading to Windows 11 with Intune feature update policies: readiness, rollout and reports",
+  "services": [
+    "intune"
+  ],
+  "claim": "A feature update policy tells Windows Update which Windows version devices should be offered and keeps them on it. To move Windows 10 devices to Windows 11, create a policy that picks a Windows 11 version. Devices that meet the hardware requirements upgrade, and devices that do not stay on Windows 10 unless you tick the box that installs the latest Windows 10 update for them instead. You check readiness first with endpoint analytics (Work from anywhere report) and the Windows feature update readiness and compatibility risk reports, and you control timing with rollout options (as soon as possible, a date, or gradually in offer groups). A policy never downgrades a device.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. The Windows 10 and Windows 11 support dates change, and the policy dropdown only lists versions still in support. Not yet known: exactly which licences the whole feature update policy needs (see docsDisagree). Windows 10 reached end of support in October 2025 [Assumption from general knowledge, not read in the cited pages]; check the live pages.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 3 frozen sentences differed, 3 with no close live match; the differences read were wording changes, no changed claim found, the unmatched sentences were not read in plain text. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Licence for feature update policies: the shared licensing include (device-updates/windows/includes/prerequisites-licensing.md lines 12 to 14), which manage-feature-updates.md line 22 pulls in, lists Microsoft Intune Plan 1 plus a Windows licence with the Autopatch entitlement. configure-feature-update-policy.md line 35 says only the optional update choice requires a Windows Autopatch licence. These can both be read as true, but the pages do not say whether a Required-only policy works without the Autopatch entitlement. Not yet known.",
+      "Setting name: configure-rollout-options.md line 59 and line 79 call the setting Allow Windows Update for Business Cloud Processing, but the table at line 71 says Allow WUfB Cloud Processing. Same setting; the exact name in the catalog is Not yet known."
+    ],
+    "whatItIs": "The feature update policy lives under Devices, Windows, Windows updates, Feature updates. It names one Windows version, whether the update is Required or Optional, rollout options and the device groups. It is separate from update rings, which keep controlling restarts, deadlines and active hours. For a Windows 11 upgrade, you pick a Windows 11 version from the dropdown. By submitting the policy you accept the Windows 11 licence terms on behalf of the users, and users do not see a licence prompt (upgrade-to-windows-11.md lines 27 to 35). When a feature update installs, the latest monthly quality update is included (configure-feature-update-policy.md line 13).",
+    "whenToUse": [
+      "You are moving a fleet from Windows 10 to Windows 11 in phases and want Intune to decide the offer, not users.",
+      "You want to hold a fleet on one Windows version until you approve a newer one.",
+      "You need a gradual rollout in offer groups, with optional smarter group selection (intelligent rollouts) and likely issue safeguard holds.",
+      "Not for: Windows Enterprise LTSC (use update rings), and not for installing an older version (devices only install a newer update)."
+    ],
+    "alternatives": [
+      {
+        "name": "Update rings with feature update deferrals",
+        "useWhen": "A simple delay model is enough. The docs recommend moving away from ring deferrals once you use feature update policies, because combining both can delay or block updates (configure-feature-update-policy.md lines 121 to 127). See the update rings record (batch 2, record 12)."
+      },
+      {
+        "name": "Windows Autopatch",
+        "useWhen": "You want Microsoft to manage the rollout. Feature update policies can be used on their own or as part of Autopatch (manage-feature-updates.md lines 47 to 51)."
+      }
+    ],
+    "steps": [
+      "Check which devices can run Windows 11: use endpoint analytics, Work from anywhere report, the Windows tab for device by device readiness (upgrade-to-windows-11.md lines 21 to 25).",
+      "Optionally generate the Windows feature update device readiness report and compatibility risks report for the Windows 11 version you plan to deploy (Reports, Device management, Windows updates, Reports). They use Windows diagnostic data and can be up to 52 hours late (monitor-compatibility.md lines 19 to 37, 72 to 87, 182 to 185).",
+      "Plan the update rings: the docs want the Feature update deferral period at 0 and feature updates not paused, so the feature update policy is not delayed (manage-feature-updates.md lines 31 to 37). Do NOT set the deferral to 0 yet. The safe order is in the later steps: create the policy first, wait for OfferReady, then set the deferral to 0, otherwise a device can be offered an unintended version in between (configure-feature-update-policy.md lines 133 to 143).",
+      "Create the policy: Devices, Windows, Windows updates, Feature updates, Create profile. Choose the Windows 11 version, Required or Optional, and tick When a device isn't capable of running Windows 11, install the latest Windows 10 feature update if you want ineligible devices to go to Windows 10 instead of staying (configure-feature-update-policy.md lines 25 to 39, upgrade-to-windows-11.md lines 39 to 45).",
+      "Pick rollout options: as soon as possible, a specific date, or gradually (first group date at least two days away, final group date, days between groups) (configure-rollout-options.md lines 15 to 35).",
+      "Assign to device groups, create, and watch the Feature updates reports. A state of OfferReady means Windows Update processed the policy. Once all targeted devices show OfferReady, set Feature update deferral period (days) to 0 in the applicable update ring (configure-feature-update-policy.md lines 137 to 143).",
+      "Optionally enable intelligent rollouts with a settings catalog profile (Windows, System, Allow WUfB Cloud Processing = Enabled) assigned to the same groups (configure-rollout-options.md lines 53 to 75)."
+    ],
+    "prerequisites": [
+      "Licences: Microsoft Intune Plan 1 and a Windows licence with the Autopatch entitlement (see docsDisagree), per the shared prerequisites include (includes/prerequisites-licensing.md lines 12 to 14).",
+      "Devices Intune managed, Entra joined or hybrid joined, Windows Pro, Pro Education, Enterprise or Education (not LTSC), telemetry at Required or higher, and the Microsoft Account Sign-In Assistant service (wlidsvc) running (includes/prerequisites-platform.md and prerequisites-device-configuration.md lines 12 to 20).",
+      "Public cloud or GCC are the supported clouds listed (includes/prerequisites-cloud.md lines 12 to 15). [Inference] Other clouds are therefore not supported.",
+      "Access to Intune, Windows Update and Windows Autopatch endpoints (includes/prerequisites-network.md lines 12 to 16).",
+      "Intune access to Windows diagnostic data for the reports (includes/prerequisites-tenant.md lines 12 to 14).",
+      "Role: Policy and Profile manager, or a custom role with the listed Device configurations permissions. To view reports: Endpoint Security Manager, Read Only Operator, Help Desk Operator or a custom role with Managed devices, View Reports (includes/prerequisites-rbac.md lines 12 to 24)."
+    ],
+    "pitfalls": [
+      {
+        "text": "A Windows 10 device that cannot run Windows 11 and is targeted by a Windows 11 policy stops receiving future Windows 10 updates automatically. Remove it from the Windows 11 policy and assign it a Windows 10 feature update policy.",
+        "record": "knowledge/intune-wufb-win11-upgrade-ineligible-devices-stay-on-windows-10-and-lose-offers"
+      },
+      {
+        "text": "The fallback checkbox cannot be set on an existing policy. Changing it ends the current deployment and starts two new ones. Delete the policy and create a new one.",
+        "record": "knowledge/intune-wufb-win11-upgrade-fallback-checkbox-cannot-be-set-on-existing-policy"
+      },
+      {
+        "text": "Submitting the policy accepts the Windows 11 licence terms for your users. The reminder shows every time you select a Windows 11 build.",
+        "record": "knowledge/intune-wufb-win11-upgrade-submitting-policy-accepts-license-terms-for-users"
+      },
+      {
+        "text": "A policy never downgrades a device and includes the latest quality update. With several policies, the latest applicable version wins and Required beats Optional for the same version.",
+        "record": "knowledge/intune-wufb-feature-update-policies-latest-version-wins-required-beats-optional"
+      },
+      {
+        "text": "Optional updates need a Windows Autopatch licence. The user must open Windows Update and choose Download.",
+        "record": "knowledge/intune-wufb-feature-update-optional-needs-autopatch-licence-and-switching-rules"
+      },
+      {
+        "text": "Remove feature update deferrals from update rings only after the targeted devices show OfferReady, otherwise a device may be offered a version you did not intend.",
+        "record": "knowledge/intune-wufb-move-from-ring-deferrals-to-feature-policies-wait-for-offerready"
+      },
+      {
+        "text": "With co-management, protect devices with a feature update policy before you switch the Windows Update workload to Intune.",
+        "record": "knowledge/intune-wufb-feature-update-co-management-protect-before-switching-workload"
+      },
+      {
+        "text": "Gradual rollout needs a first date at least two days out and offer groups of at least 100 devices. Changing dates or assignments reassigns devices that have not yet received an offer.",
+        "record": "knowledge/intune-wufb-rollout-gradual-offer-groups-two-day-lead-and-100-device-minimum"
+      },
+      {
+        "text": "A safeguard hold blocks the update for affected devices until the issue is fixed (configure-feature-update-policy.md lines 21 to 23). Intelligent rollouts and likely issue holds need the cloud processing setting.",
+        "record": "knowledge/intune-wufb-intelligent-rollouts-need-wufb-cloud-processing-setting"
+      },
+      {
+        "text": "Feature update policies do not apply during Autopilot OOBE. They take effect at the first Windows Update scan after provisioning (manage-feature-updates.md line 41)."
+      }
+    ],
+    "troubleshooting": [
+      "If a device shows Unknown readiness, check it sends Windows diagnostic data (monitor-compatibility.md line 63).",
+      "Readiness reports are generated on demand, cached per user and specific to the target OS you chose (monitor-compatibility.md lines 36 to 43). Regenerate with Generate again for fresh data.",
+      "If the policy no longer targets an Autopatch managed device, it is not offered a feature update until it is assigned again, unenrolled, or removed through the Autopatch Graph API (manage-feature-updates.md lines 53 to 56).",
+      "Policy evaluation by Windows Update normally takes about 10 minutes and sometimes longer (configure-feature-update-policy.md line 133)."
+    ]
+  },
+  "related": [
+    "knowledge/intune-wufb-win11-upgrade-ineligible-devices-stay-on-windows-10-and-lose-offers",
+    "knowledge/intune-wufb-win11-upgrade-fallback-checkbox-cannot-be-set-on-existing-policy",
+    "knowledge/intune-wufb-win11-upgrade-submitting-policy-accepts-license-terms-for-users",
+    "knowledge/intune-wufb-feature-update-policies-latest-version-wins-required-beats-optional",
+    "knowledge/intune-wufb-feature-update-optional-needs-autopatch-licence-and-switching-rules",
+    "knowledge/intune-wufb-move-from-ring-deferrals-to-feature-policies-wait-for-offerready",
+    "knowledge/intune-wufb-feature-update-co-management-protect-before-switching-workload",
+    "knowledge/intune-wufb-rollout-gradual-offer-groups-two-day-lead-and-100-device-minimum",
+    "knowledge/intune-wufb-intelligent-rollouts-need-wufb-cloud-processing-setting"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/windows/upgrade-to-windows-11.md",
+      "lines": "11-48",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/upgrade-to-windows-11",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/windows/manage-feature-updates.md",
+      "lines": "11-57",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/manage-feature-updates",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/windows/configure-feature-update-policy.md",
+      "lines": "11-143",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/configure-feature-update-policy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/windows/configure-rollout-options.md",
+      "lines": "11-84",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/configure-rollout-options",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/windows/monitor-compatibility.md",
+      "lines": "11-87",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/monitor-compatibility",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/windows/monitor-compatibility.md",
+      "lines": "182-185",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/monitor-compatibility",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/windows/includes/prerequisites-licensing.md",
+      "lines": "12-14",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/manage-feature-updates",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/windows/includes/prerequisites-platform.md",
+      "lines": "12-19",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/manage-feature-updates",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/windows/includes/prerequisites-device-configuration.md",
+      "lines": "12-20",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/manage-feature-updates",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/windows/includes/prerequisites-cloud.md",
+      "lines": "12-15",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/manage-feature-updates",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/windows/includes/prerequisites-network.md",
+      "lines": "12-16",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/manage-feature-updates",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/windows/includes/prerequisites-tenant.md",
+      "lines": "12-14",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/manage-feature-updates",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/windows/includes/prerequisites-rbac.md",
+      "lines": "12-24",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/manage-feature-updates",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Overview batch 6 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

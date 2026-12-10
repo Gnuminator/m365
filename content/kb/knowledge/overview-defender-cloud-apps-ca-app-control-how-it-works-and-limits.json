@@ -1,0 +1,166 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-defender-cloud-apps-ca-app-control-how-it-works-and-limits",
+  "kind": "overview",
+  "title": "Conditional Access app control: how the reverse proxy works, onboarding and limits",
+  "services": [
+    "defender-cloud-apps",
+    "entra"
+  ],
+  "claim": "Conditional Access app control is the Defender for Cloud Apps feature that gives real-time monitoring and control over browser-based sessions to cloud apps, using a reverse proxy. A Microsoft Entra Conditional Access policy with the session control Use Conditional Access App Control routes users to Defender for Cloud Apps, where access policies and session policies decide what is allowed. Microsoft Entra apps are onboarded automatically; apps behind a non-Microsoft identity provider must be onboarded manually. Nothing is installed on the device. It supports SAML 2.0 single sign-on for any IdP, and for Entra apps also OpenID Connect and Application Proxy apps. Session controls work only in browsers and do not cover the Teams desktop app, and installed apps with non-interactive sign-in cannot be used with access controls (the page recommends an Entra access policy for them). Other browsers than Edge get an mcas.ms suffix in the URL.",
+  "caveat": "Based on a frozen defender-docs copy (Sep 2026) and the frozen entra-docs copy, not tested in a tenant. Page dates: Defender for Cloud Apps how-to 07/03/2026, concept page proxy-intro-aad 02/29/2024, Entra session page 11/04/2026, the Conditional Access policy include 09/03/2026. App onboarding page 10/10/2024 (older than the others). Some labels on the pages are marked Preview. The Conditional Access policy steps and the Session Controls note were read live 2026-12-10 (see liveCheck). Not yet known: the current list of apps that onboard automatically, and the current state of in-browser protection with Edge for Business (labelled preview on the page).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-08 (frozen defender-docs fork commit 3d56088, pin defender-docs-3d560885) and frozen entra-docs copy (pin entra-docs-670712f0); copies read 2026-12-09",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Done 2026-12-10 for the Conditional Access policy steps and the Session Controls enterprise application note: read in plain text on the owner's PC from the live access policy and session policy pages (capture lines 5136 to 5527), where the include text appears. The sample steps (Report-only first, then On) and the note that a Block access policy targeting the Session Controls application stops access to protected apps, so exclude it, match the frozen include. The how-to overview and proxy-intro pages were read in the same capture (lines 4980 to 5133); only the sentences of the other cited pages were not individually compared, so those stay frozen-copy based."
+      }
+    },
+    "docsDisagree": [
+      "Automatic onboarding is labelled Preview on the how-to page (conditional-access-app-control-how-to-overview.md line 25) but the access policy page says Microsoft Entra apps are automatically onboarded without that label (access-policy-aad.md line 32). [Inference] Treat automatic onboarding as available but check the live label.",
+      "The concept page says the proxy needs no install and works for unmanaged devices (proxy-intro-aad.md line 60), but also says built-in apps with non-interactive sign-in flows cannot be used with access controls (proxy-intro-aad.md line 86) and the Teams desktop app is not supported for session controls (proxy-intro-aad.md lines 101-103). These fit together: no agent, but only interactive browser sessions are controlled."
+    ],
+    "whatItIs": "Conditional Access app control (also written Conditional Access App Control) uses access policies and session policies to monitor and control user app access and sessions in real time (proxy-intro-aad.md lines 34-36). It gives deep visibility and control over browser-based sessions through integration with any identity provider (proxy-intro-aad.md line 10). It uses a reverse proxy architecture integrated with Microsoft Entra Conditional Access: Conditional Access defines which users, groups, cloud apps, locations and networks the policy applies to, then routes users to Defender for Cloud Apps where access and session controls apply (concept-conditional-access-session.md line 38; proxy-intro-aad.md line 36). Users of browsers other than Microsoft Edge are redirected through the reverse proxy and see an mcas.ms suffix on the app URL, for example myapp.com.mcas.ms (proxy-intro-aad.md line 26). Policies apply at the application level, not at individual file level (proxy-intro-aad.md line 38). The supported activities include preventing data exfiltration, requiring authentication context, protecting files on download, preventing upload of unlabeled files, blocking potential malware, monitoring sessions, blocking access and blocking custom activities (proxy-intro-aad.md lines 40-51).",
+    "whenToUse": [
+      "You want to allow access from unmanaged devices or partner users but limit what they can do in the session, without installing software on the device (proxy-intro-aad.md lines 58-60).",
+      "You need to block downloads of sensitive files to unmanaged devices, or block uploads of malware (proxy-intro-aad.md lines 19-22).",
+      "You need a policy that follows the session, such as re-checking multifactor authentication when a sensitive action happens (proxy-intro-aad.md line 45)."
+    ],
+    "alternatives": [
+      {
+        "name": "Application enforced restrictions",
+        "useWhen": "You only need SharePoint Online or Exchange Online to give a limited experience on unmanaged devices and want to avoid the proxy (concept-conditional-access-session.md lines 28-34)."
+      },
+      {
+        "name": "Microsoft Purview DLP in Edge for Business",
+        "useWhen": "Your users browse in Edge for Business; the page names Purview DLP as the enforcement there, with the Custom setting needed for apps in those policies (concept-conditional-access-session.md line 44). Edge also gets in-browser protection without the reverse proxy (proxy-intro-aad.md line 99)."
+      },
+      {
+        "name": "Entra access policy for installed apps",
+        "useWhen": "The app uses non-interactive sign-in, such as the Authenticator app; the page recommends an Entra access policy in addition to Defender for Cloud Apps access policies (proxy-intro-aad.md line 86)."
+      }
+    ],
+    "steps": [
+      "Check the prerequisites: the firewall allows the IP addresses in Network requirements, and your app has a full certificate chain (conditional-access-app-control-how-to-overview.md lines 45-46).",
+      "Decide who manages the app identity: Microsoft Entra apps are onboarded automatically, non-Microsoft IdP catalog apps need the IdP integration, custom apps need the integration and each app onboarded (conditional-access-app-control-how-to-overview.md lines 25-31).",
+      "Create the Entra Conditional Access policy: as at least Conditional Access Administrator, go to Entra ID > Conditional Access > Policies > New policy, choose the target apps, and under Access controls > Session select Use Conditional Access App Control (entra-conditional-access-policy.md lines 19-30). Start in Report-only and then switch it On (entra-conditional-access-policy.md lines 31-34).",
+      "Create the access and session policies in the Defender portal under Cloud Apps > Policies > Policy management > Conditional Access (access-policy-aad.md line 46; session-policy-aad.md line 48).",
+      "Test with a dedicated test user, signing out of existing sessions first and checking the Activity log (access-policy-aad.md lines 96-120)."
+    ],
+    "prerequisites": [
+      "A Defender for Cloud Apps licence, stand-alone or part of another licence, and a Microsoft Entra ID P1 licence, stand-alone or part of another licence; with a non-Microsoft IdP, the IdP's own licence (access-policy-aad.md lines 24-28).",
+      "A Microsoft Entra Conditional Access policy configured for Defender for Cloud Apps, which creates the permission to control traffic (access-policy-aad.md line 30).",
+      "Apps onboarded: automatic for Entra apps, manual for non-Microsoft IdP apps (access-policy-aad.md line 32).",
+      "Supported apps and clients: any interactive single sign-on using SAML 2.0; access controls also for built-in mobile and desktop clients. For Entra apps also OpenID Connect and on-premises apps published with Entra Application Proxy (proxy-intro-aad.md lines 74-79).",
+      "Latest versions of Microsoft Edge, Google Chrome, Mozilla Firefox or Apple Safari for session controls (proxy-intro-aad.md lines 92-97)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Session controls apply only to interactive browser sessions. The Teams desktop app is not supported for session controls such as Block download, so users may still download through the desktop app; block desktop sign-in for the targeted users if you need to stop that (proxy-intro-aad.md lines 90 and 101-116)."
+      },
+      {
+        "text": "To stop bypass, the page says to configure access policies that block native client access and allow only browser-based sessions (proxy-intro-aad.md line 28)."
+      },
+      {
+        "text": "An Entra Conditional Access policy that blocks access and targets the Microsoft Defender for Cloud Apps - Session Controls enterprise application stops users reaching protected apps through session controls. Exclude it from block-all policies unless blocking it is intended, and include it in location-based policies (entra-conditional-access-policy.md lines 39-51)."
+      },
+      {
+        "text": "Policies for a host app are not linked to its resource apps; a policy for Teams, Exchange or Gmail does not cover SharePoint, OneDrive or Google Drive, so create a separate policy for the resource app (access-policy-aad.md line 15)."
+      },
+      {
+        "text": "Browsers and built-in clients that do not support TLS 1.2 or later cannot reach apps configured with session control (proxy-intro-aad.md line 128)."
+      },
+      {
+        "text": "In rare cases blocking an activity on the server side would make an app unusable, so the activity is secured only on the client side, which a malicious insider could exploit (proxy-intro-aad.md line 64)."
+      },
+      {
+        "text": "If you customised apps with plug-ins, add the custom domains to the app in the catalog (proxy-intro-aad.md line 83)."
+      },
+      {
+        "text": "Entra apps need single sign-on configured in Entra ID to be used with Conditional Access app control. Every SaaS app in the Entra catalog can be picked in the access and session policy filter and is onboarded automatically when chosen, but only apps that are also in an Entra Conditional Access policy with the Defender for Cloud Apps control are actively managed; if that Conditional Access policy is missing the portal shows an alert while you create and when you save the policy (app-onboarding.md lines 24 and 28-43)."
+      },
+      {
+        "text": "Automatically onboarded apps start as Enabled. After a user's first sign-in the app appears under Settings > Connected apps > Conditional Access App Control apps, where you can see its status, whether an inline policy is connected, whether it came through Entra or a non-Microsoft IdP, and edit domains or disable it (app-onboarding.md lines 49-58)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-defender-cloud-apps-access-policies-vs-session-policies",
+    "knowledge/overview-defender-cloud-apps-app-enforced-restrictions-and-session-controls",
+    "knowledge/overview-entra-session-controls-sign-in-frequency-and-persistent-browser",
+    "knowledge/overview-entra-conditional-access-building-blocks"
+  ],
+  "sources": [
+    {
+      "pin": "live-plain-livecheck-fixes-2026-12-10",
+      "path": "plain-live-text-livecheck-fixes-2026-12-10-20261210T134915-7190.md",
+      "lines": "4980-5527",
+      "url": "https://learn.microsoft.com/en-us/defender-cloud-apps/session-policy-aad",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-for-cloud-apps/proxy-intro-aad.md",
+      "lines": "9-128",
+      "url": "https://learn.microsoft.com/defender-cloud-apps/proxy-intro-aad",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-for-cloud-apps/conditional-access-app-control-how-to-overview.md",
+      "lines": "13-70",
+      "url": "https://learn.microsoft.com/defender-cloud-apps/conditional-access-app-control-how-to-overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-for-cloud-apps/access-policy-aad.md",
+      "lines": "13-120",
+      "url": "https://learn.microsoft.com/defender-cloud-apps/access-policy-aad",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-for-cloud-apps/session-policy-aad.md",
+      "lines": "48-48",
+      "url": "https://learn.microsoft.com/defender-cloud-apps/session-policy-aad",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-for-cloud-apps/includes/entra-conditional-access-policy.md",
+      "lines": "15-51",
+      "url": "https://learn.microsoft.com/defender-cloud-apps/includes/entra-conditional-access-policy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/concept-conditional-access-session.md",
+      "lines": "26-44",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-conditional-access-session",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-for-cloud-apps/app-onboarding.md",
+      "lines": "20-58",
+      "url": "https://learn.microsoft.com/defender-cloud-apps/app-onboarding",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "SC-300 checklist batch 1 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

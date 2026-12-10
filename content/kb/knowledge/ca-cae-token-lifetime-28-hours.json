@@ -1,0 +1,69 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "ca-cae-token-lifetime-28-hours",
+  "kind": "behaviour",
+  "title": "CAE-aware sessions get access tokens that last up to 28 hours and ignore your token lifetime policy",
+  "services": ["entra"],
+  "claim": "Clients that negotiate a CAE-aware session do not use the static access token lifetime. The configurable token lifetime policy is not honoured for them, and tokens can live up to 28 hours, because critical events and policy evaluation, not a timer, drive revocation. Clients that are not CAE-capable keep the default access token lifetime, unless you changed it with Configurable Token Lifetime (CTL). The CAE page calls the default one hour, while the identity platform token pages say a random 60 to 90 minutes (see overview-entra-access-token-lifetime-60-to-90-minutes-not-one-hour).",
+  "caveat": "Stated by the docs, not tested. Because tokens last longer, you depend on CAE actually reaching the resource: for an app or client without CAE support the CAE page says the default access token lifetime remains 1 hour (the token pages say 60 to 90 minutes), see the related record on client gaps. The page says Sign-in Frequency is honored with or without CAE (lines 249 to 251). A CAE session gets a one-hour token, not up to 28 hours, in some cases: when the user comes from an MFA trusted IP or a country or region based location (line 206), when the IP ranges in location policies add up to more than 5,000 (line 213), and for Office web apps when a Conditional Access policy is set (line 80). The egress table gives a one-hour token in scenario 2, where egress IPs are dedicated for Microsoft Entra but not for the resource provider (line 199). The page says CAE does not support guest user accounts (lines 245 to 247). Our reading, not stated on the page: a guest session therefore does not get the long CAE token. The resilience defaults page says 24 hours instead of 28, see the related record.",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/concept-continuous-access-evaluation.md",
+      "lines": "199-199",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-continuous-access-evaluation",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/concept-continuous-access-evaluation.md",
+      "lines": "245-247",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-continuous-access-evaluation",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/concept-continuous-access-evaluation.md",
+      "lines": "80-80",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-continuous-access-evaluation",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/concept-continuous-access-evaluation.md",
+      "lines": "206-206",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-continuous-access-evaluation",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/concept-continuous-access-evaluation.md",
+      "lines": "213-213",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-continuous-access-evaluation",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/concept-continuous-access-evaluation.md",
+      "lines": "249-251",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-continuous-access-evaluation",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/concept-continuous-access-evaluation.md",
+      "lines": "100-106",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-continuous-access-evaluation",
+      "changes": "reworded"
+    }
+  ],
+  "trust": { "label": "unverified" },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "related": ["knowledge/ca-cae-client-support-gaps", "knowledge/ca-cae-critical-events-any-tenant", "knowledge/ca-cae-token-lifetime-docs-disagree"],
+  "authors": [{ "kind": "agent", "ref": "offline drafting thread, session_01SuueLQfggZ3NJMzVDMe7vG" }],
+  "created": "2026-12-06",
+  "updated": "2026-12-06"
+}

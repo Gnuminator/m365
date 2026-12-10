@@ -1,0 +1,209 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-recovery-keys-and-rotation-bitlocker-filevault-laps",
+  "kind": "overview",
+  "title": "Intune recovery keys and rotation: BitLocker, FileVault and local admin password (LAPS)",
+  "services": [
+    "intune"
+  ],
+  "claim": "Intune has three remote device actions that replace a secret that may have been exposed: BitLocker key rotation (Windows), Rotate FileVault recovery key (corporate-owned macOS) and Rotate local admin password (Windows corporate-owned, and macOS enrolled through ADE). Each needs its own Intune permission under Remote tasks, a device that has already escrowed its key or password, and for some a policy setting first. The admin permissions to rotate are not the same as the permissions to view: viewing a BitLocker key or LAPS password needs a Microsoft Entra permission, and viewing a FileVault key is limited to corporate Macs.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; the three action pages are dated 10/27/2025 in the copy), not tested in a tenant. The role names for the same permission differ between pages (Endpoint Security Manager vs Endpoint Security Administrator); probably the same role, not confirmed. Not yet known: whether a Read Only Operator can actually reveal a FileVault key (the permission is in its table). Rotation does not make a key already used harmless: it only replaces the current key.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 8 of 29 frozen sentences with no close live match, not read in plain text and not confirmed (they may be rewording or moved text); treat the record as unconfirmed against the live page until that is read. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Role name: rotate-bitlocker-keys.md and rotate-filevault-recovery-key.md name 'Endpoint Security Manager' (lines 39 and 52), while encrypt-bitlocker-windows.md and encrypt-filevault-macos.md name 'Endpoint Security Administrator' for the same permission (BitLocker page lines 40 to 43, FileVault page lines 56 to 59). Probably the same built-in role under two names: ref-built-in-roles.md has only one such role, Endpoint Security Manager (line 111), and its table includes the rotate and FileVault key permissions. Still an inference.",
+      "FileVault admin access: encrypt-filevault-macos.md line 272 says admins can manage and rotate FileVault keys for any managed Mac using the encryption report, but lines 273, 283 to 287 and 343 say admins can view and manually rotate only for devices marked Corporate. The record follows the Corporate-only statements. Whether a Personal Mac can be rotated from the report is Not yet known.",
+      "BitLocker rotation prerequisites: the action page (rotate-bitlocker-keys.md lines 14 to 43) lists only platform and roles, while the BitLocker policy page adds three policy settings and Windows 10 1909 or later for Entra joined and hybrid joined devices (encrypt-bitlocker-windows.md lines 372 to 379). The pages are not in conflict, the action page is just shorter."
+    ],
+    "whatItIs": "Remote tasks you start from Devices, All devices, select the device. Their purpose is to cut off a key or password that may have been shared, used or exposed, for example when a helpdesk technician reads out a BitLocker recovery key over the phone (rotate-bitlocker-keys.md lines 10 to 12). The admin center shows the action icons at the top of the device overview, or under the ellipsis menu if not visible.",
+    "whenToUse": [
+      "A recovery key or local admin password was disclosed or used and must stop working (for example a helpdesk technician read out a BitLocker recovery key).",
+      "You want a manual rotation outside the scheduled one (LAPS PasswordAgeDays, or the FileVault automatic interval of 1 to 12 months).",
+      "Not for: viewing a key (see the BitLocker and LAPS records), and not for bulk rotation of local admin passwords (one device at a time only)."
+    ],
+    "alternatives": [
+      {
+        "name": "Automatic rotation in policy",
+        "useWhen": "You want keys rotated on a schedule: BitLocker Configure Recovery Password Rotation, FileVault Personal recovery key rotation (1 to 12 months), LAPS PasswordAgeDays."
+      },
+      {
+        "name": "Wipe or retire",
+        "useWhen": "The device itself is lost or compromised; rotation only replaces the key. [Advice, not in source]"
+      }
+    ],
+    "steps": [
+      "BitLocker (Windows): confirm the BitLocker policy has Client-driven recovery password rotation set to Enable rotation, Save BitLocker recovery information to Microsoft Entra ID set to Enabled, and Store recovery information in Microsoft Entra ID before enabling BitLocker set to Required (Entra joined and hybrid joined devices). Then Devices, All devices, the device, BitLocker key rotation, Yes.",
+      "FileVault (macOS): the Mac must be corporate-owned, encrypted with FileVault through an Intune disk encryption policy, and have its key escrowed to Intune. Then Devices, All devices, the device, Rotate FileVault recovery key, Yes (or under Monitor, Recovery keys).",
+      "Local admin password (Windows): the device must be Entra joined or hybrid joined with Windows LAPS configured and actively backing up to Entra ID. Then Devices, All devices, the device, Rotate local admin password. For macOS the local admin account must have been set up in the ADE profile before enrollment.",
+      "Afterward the user or admin gets the new key or password the usual way (Company Portal website for FileVault, Show Recovery Key for BitLocker, Local admin password for LAPS). The LAPS manual rotation resets the clock for the next scheduled rotation."
+    ],
+    "prerequisites": [
+      "BitLocker: Windows 10 version 1909 or later or Windows 11; permission Remote tasks, Rotate BitLockerKeys (preview) plus read access to managed devices (for example Organization/Read, Managed devices/Read). Built-in roles named: Help Desk Operator and Endpoint Security Manager (or Administrator, see docsDisagree).",
+      "FileVault: macOS corporate-owned; permission Remote tasks, Rotate FileVault key; same two built-in roles named.",
+      "LAPS: Remote tasks, Rotate Local Admin Password plus Managed devices Read and Organization Read. The action page names only a custom role that includes these (rotate-local-admin-password.md lines 62 to 66).",
+      "Entra joined devices must be online when a LAPS manual rotation is requested, or it fails (deploy-policy.md line 186)."
+    ],
+    "pitfalls": [
+      {
+        "text": "BitLocker key rotation needs Windows 10 1909 or later or Windows 11, and for Entra joined and hybrid joined devices three BitLocker policy settings: client-driven recovery password rotation, save recovery information to Entra ID, and store recovery information before enabling BitLocker (encrypt-bitlocker-windows.md lines 368 to 390).",
+        "record": "knowledge/intune-bitlocker-key-rotation-needs-three-policy-settings-and-windows-1909"
+      },
+      {
+        "text": "The Rotate local admin password permission is not in any Intune built-in role, so you need a custom role, otherwise the button is greyed out. The action works for one device at a time and an Entra joined device must be online (deploy-policy.md lines 152 to 188; the built-in role statement and the greyed-out button are in laps/overview.md lines 116 and 179 to 180).",
+        "record": "knowledge/intune-laps-rotate-password-needs-custom-role-and-device-online"
+      },
+      {
+        "text": "Admins can view and manually rotate FileVault personal recovery keys only for Corporate devices. For Personal (BYOD) Macs keys are still escrowed and users retrieve them themselves, and automatic rotation from policy still works (encrypt-filevault-macos.md lines 263 to 343 and 437 to 453).",
+        "record": "knowledge/intune-filevault-admins-can-read-recovery-keys-only-for-corporate-macs"
+      },
+      {
+        "text": "Users get a rotated FileVault key from the Company Portal website, which the page calls the primary and most reliable path (lines 295 to 316).",
+        "record": "knowledge/intune-filevault-key-retrieval-company-portal-website-is-the-reliable-path"
+      },
+      {
+        "text": "Viewing a LAPS password needs the Entra permission microsoft.directory/deviceLocalCredentials/password/read; showing a password writes an audit event.",
+        "record": "knowledge/intune-laps-password-view-needs-entra-permission-and-logs-audit-event"
+      },
+      {
+        "text": "Viewing a BitLocker key needs the Entra permission microsoft.directory/bitlockerKeys/key/read; Entra keeps at most 200 keys per device (encrypt-bitlocker-windows.md lines 318 to 353).",
+        "record": "knowledge/intune-bitlocker-key-view-needs-entra-permission-200-key-limit-breaks-silent"
+      },
+      {
+        "text": "The Read Only Operator role is described as unable to change anything, yet its permission table includes Remote tasks, Get FileVault key. Whether it can reveal a key is Not yet known, so treat the role as sensitive until checked.",
+        "record": "knowledge/intune-rbac-read-only-operator-includes-get-filevault-key"
+      },
+      {
+        "text": "[Advice, not in source] Check who holds the rotate and view permissions before you rely on rotation after a disclosure; view and rotate permissions come from different places (Intune role for rotating, Entra role for viewing BitLocker and LAPS secrets)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-bitlocker-key-rotation-needs-three-policy-settings-and-windows-1909",
+    "knowledge/intune-laps-rotate-password-needs-custom-role-and-device-online",
+    "knowledge/intune-filevault-admins-can-read-recovery-keys-only-for-corporate-macs",
+    "knowledge/intune-filevault-key-retrieval-company-portal-website-is-the-reliable-path",
+    "knowledge/intune-laps-password-view-needs-entra-permission-and-logs-audit-event",
+    "knowledge/intune-bitlocker-key-view-needs-entra-permission-200-key-limit-breaks-silent",
+    "knowledge/intune-rbac-read-only-operator-includes-get-filevault-key"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/actions/rotate-bitlocker-keys.md",
+      "lines": "10-50",
+      "url": "https://learn.microsoft.com/intune/device-management/actions/rotate-bitlocker-keys",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/actions/rotate-filevault-recovery-key.md",
+      "lines": "10-63",
+      "url": "https://learn.microsoft.com/intune/device-management/actions/rotate-filevault-recovery-key",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/actions/rotate-local-admin-password.md",
+      "lines": "11-73",
+      "url": "https://learn.microsoft.com/intune/device-management/actions/rotate-local-admin-password",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/laps/deploy-policy.md",
+      "lines": "109-188",
+      "url": "https://learn.microsoft.com/intune/device-security/laps/deploy-policy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/laps/overview.md",
+      "lines": "109-125",
+      "url": "https://learn.microsoft.com/intune/device-security/laps/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/laps/overview.md",
+      "lines": "154-180",
+      "url": "https://learn.microsoft.com/intune/device-security/laps/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/role-based-access-control/ref-built-in-roles.md",
+      "lines": "111-111",
+      "url": "https://learn.microsoft.com/intune/fundamentals/role-based-access-control/ref-built-in-roles",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/role-based-access-control/ref-built-in-roles.md",
+      "lines": "421-421",
+      "url": "https://learn.microsoft.com/intune/fundamentals/role-based-access-control/ref-built-in-roles",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/role-based-access-control/ref-built-in-roles.md",
+      "lines": "473-473",
+      "url": "https://learn.microsoft.com/intune/fundamentals/role-based-access-control/ref-built-in-roles",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/endpoint-security/encrypt-bitlocker-windows.md",
+      "lines": "36-43",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/encrypt-bitlocker-windows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/endpoint-security/encrypt-bitlocker-windows.md",
+      "lines": "318-390",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/encrypt-bitlocker-windows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/endpoint-security/encrypt-filevault-macos.md",
+      "lines": "52-59",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/encrypt-filevault-macos",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/endpoint-security/encrypt-filevault-macos.md",
+      "lines": "263-343",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/encrypt-filevault-macos",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/endpoint-security/encrypt-filevault-macos.md",
+      "lines": "437-453",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/encrypt-filevault-macos",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune overview batch 5 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

@@ -1,0 +1,36 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "intune-esp-tracks-what-and-ignores-security-policies",
+  "kind": "behaviour",
+  "title": "The ESP does not track device restriction policies, only certain policies, certificates, network profiles and apps",
+  "services": [
+    "intune",
+    "autopilot"
+  ],
+  "claim": "The ESP tracks three phases: device preparation, device setup and account setup. It does not track security policies such as device restrictions, which install in the background, but does track Microsoft Edge, Assigned Access and Kiosk Browser policies. It tracks SCEP certificate profiles, VPN and Wi-Fi profiles (user phase: Wi-Fi only), and apps: device-targeted per-machine LOB MSI, device-context LOB store apps, Win32 and WinGet apps (Win32 only for currently supported versions of Windows, source line 291). User-targeted apps are tracked in account setup, and Win32 apps there for Windows 10 version 1903 and later (source line 327); the other app types are tracked only when assigned to all devices, all users, or a user group that includes the enrolling device user (source line 329). With Entra hybrid join, Win32 and UWP apps assigned to the device with user context are not tracked.",
+  "caveat": "Stated by the docs from a frozen copy (Sep 2026), not tested in a tenant. Our reading: a policy that must be in place before the desktop cannot rely on the ESP showing it. Mixing limit: the page says not to mix LOB (MSI) and Win32 apps, because both use TrustedInstaller, which does not allow simultaneous installations; if an MSI install is running, the Win32 install fails with the error Another installation is in progress, please try again later, and in that situation the ESP fails (source lines 294-296). For a scenario that needs both, the page points to Windows Autopilot device preparation, which does not use the ESP and so supports mixing (source line 298).",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/windows/setup-status-page.md",
+      "lines": "224-335",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/windows/setup-status-page",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune offline drafting thread, cse_01SuueLQ8JYk1TF8fYeB4yHM"
+    }
+  ],
+  "created": "2026-12-06",
+  "updated": "2026-12-08"
+}

@@ -1,0 +1,190 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-macos-apps-dmg-pkg-lob-and-defender-edge",
+  "kind": "overview",
+  "title": "Deploying macOS apps with Intune: DMG, PKG, LOB, Defender and Edge",
+  "services": [
+    "intune"
+  ],
+  "claim": "Intune has four ways to put an app on a Mac. The macOS app (DMG) type installs apps from a disk image, the macOS app (PKG) type installs unmanaged packages (including unsigned ones, with optional scripts), the line-of-business (LOB) type installs signed .pkg files and can make the app managed so it can be uninstalled, and Microsoft Defender for Endpoint and Microsoft Edge have their own ready-made app types. Pick the type from the file you have: a .dmg with .app files inside goes to DMG, a signed component .pkg goes to LOB, and a .pkg that is unsigned, has scripts or installs outside Applications goes to the unmanaged PKG type. DMG and PKG apps are delivered by the Intune management agent for macOS.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. Agent version numbers, size limits and macOS minimums change, and the Defender and Edge pages in the source are short and carry old wording (the Edge page still says macOS 10.14 and Edge 77). Apple and macOS behaviour (full disk access, managed apps) is only described here as the Intune pages state it. Check the live pages before relying on any version number. The DMG type may still be in preview (add-dmg-macos.md line 146); Not yet known whether that still applies.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 2 frozen sentences differed, 2 with no close live match; the differences read were wording changes, no changed claim found, the unmatched sentences were not read in plain text. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Updating an Available app: add-dmg-macos.md lines 40 and 137 say users must select Reinstall or Install in Company Portal to get a new version of an Available DMG app, while add-unmanaged-pkg-macos.md lines 131 to 132 say that for an Available PKG app users do not need to act and it installs automatically. These are two different app types, so both can be true. [Inference]",
+      "When the agent is installed: management-agent-macos.md line 20 says the agent is installed when you assign at least one shell script, and add-dmg-macos.md line 28 and add-unmanaged-pkg-macos.md line 24 list the agent as a prerequisite for DMG and PKG apps. The pages do not say whether assigning a DMG or PKG app installs the agent by itself. Not yet known.",
+      "Size limits differ by type: DMG and unmanaged PKG up to 8 GB (add-dmg-macos.md line 27, add-unmanaged-pkg-macos.md line 23), LOB up to 2 GB (add-lob-macos.md line 19). This is a difference between types, not a conflict.",
+      "Edge macOS channels: add-edge-macos.md line 18 says the app type offers developer and beta channels for macOS, while lines 53 to 57 list Stable, Beta and Dev, with Stable as the recommended channel. Not yet known which is current.",
+      "DMG preview label: add-dmg-macos.md line 146 says Collect logs on macOS apps (DMG) is unavailable during preview, so the DMG type may still carry a preview label. Not yet known whether the label still applies.",
+      "Edge page age: add-edge-macos.md lines 15 and 22 still say Edge version 77 and later and macOS 10.14 or later. No other page read here contradicts it, but the wording looks old. Not yet known whether 10.14 is still the real minimum."
+    ],
+    "whatItIs": "Four app routes for macOS in the Intune admin center (Apps, All apps, Create, macOS). (1) macOS app (DMG): a disk image with one or more .app files, installed to /Applications, Required, Available or Uninstall assignments (add-dmg-macos.md lines 17 to 20 and 118 to 122). (2) macOS app (PKG), called unmanaged PKG: installs nonflat, component, unsigned, payload-free and scripted packages and packages that install outside /Applications; only Required and Available (add-unmanaged-pkg-macos.md lines 29 to 39 and 144). (3) Line-of-business app: a signed component .pkg; with Install as managed set to Yes on macOS 11 and later the app is managed and can be uninstalled (add-lob-macos.md lines 27 to 40 and 62 to 65). (4) Microsoft Defender for Endpoint and Microsoft Edge app types, which need no wrapping tool (add-defender-macos.md lines 14 and 29; add-edge-macos.md lines 15 and 30). The DMG and PKG types rely on the Intune management agent for macOS, which runs scripts and apps outside the native MDM channel (management-agent-macos.md lines 16 to 26).",
+    "whenToUse": [
+      "You have a .dmg from a vendor and want it installed on managed Macs (DMG type).",
+      "You have a .pkg that is unsigned, installs outside /Applications, or needs pre or post install scripts (unmanaged PKG type).",
+      "You have a signed Developer ID Installer .pkg, and want to remove the app later with an Uninstall assignment (LOB type with Install as managed set to Yes).",
+      "You want Defender for Endpoint or Edge on Macs (their own app types). Defender setup also needs its configuration policies from the endpoint security area (add-defender-macos.md lines 69 to 70).",
+      "Not for: Mac App Store apps bought in bulk (use Apple volume purchased apps, see overview-intune-apple-volume-purchased-apps-vpp), or macOS built-in apps such as Stocks and Maps, which Intune cannot redeploy (add-lob-macos.md line 23)."
+    ],
+    "alternatives": [
+      {
+        "name": "Apple volume purchased apps (VPP)",
+        "useWhen": "The app comes from the App Store and you want licences managed in Apple Business Manager."
+      },
+      {
+        "name": "Microsoft 365 Apps type",
+        "useWhen": "[Advice, not in source] You are deploying the Office suite. It has its own type (see overview-intune-microsoft-365-apps-deployment-windows-and-macos)."
+      },
+      {
+        "name": "Shell script",
+        "useWhen": "[Advice, not in source] The install needs logic the package types cannot express. See overview-intune-powershell-scripts-and-macos-shell-scripts."
+      }
+    ],
+    "steps": [
+      "Pick the type from the file you have (see whenToUse), then go to Apps, All apps, Create and choose macOS and the matching app type (add-dmg-macos.md lines 44 to 47; add-unmanaged-pkg-macos.md lines 45 to 48; add-lob-macos.md lines 42 to 45).",
+      "Check prerequisites for that type: DMG needs devices managed by Intune, a file under 8 GB and the macOS management agent (add-dmg-macos.md lines 24 to 28); unmanaged PKG needs agent 2308.006 or later and a package that runs with the installer command in Terminal (add-unmanaged-pkg-macos.md lines 20 to 25); LOB needs a .pkg signed with a Developer ID Installer certificate with a payload (add-lob-macos.md lines 27 to 32).",
+      "Upload the package file and fill in the app information. LOB apps also need a logo or they are not shown (add-lob-macos.md lines 21 and 51 to 73).",
+      "Set the minimum operating system, and for DMG and PKG set the detection rules: Ignore app version and the Included apps list with bundle ID and build number (add-dmg-macos.md lines 76 to 103; add-unmanaged-pkg-macos.md lines 89 to 113).",
+      "For unmanaged PKG, optionally add a pre-install script (must return zero for the install to proceed) and a post-install script (each under 15,360 characters, agent 2309.007 or later) (add-unmanaged-pkg-macos.md lines 76 to 85).",
+      "For LOB, set Install as managed if you want to be able to uninstall it later (add-lob-macos.md line 64).",
+      "Assign the app: Required, Available, or Uninstall where the type allows it, then review and create (add-dmg-macos.md lines 111 to 130; add-unmanaged-pkg-macos.md lines 121 to 138; add-lob-macos.md lines 83 to 97).",
+      "To update later: DMG, upload a newer package with the same bundle ID (agent 2304.039 or later); LOB, raise the CFBundleShortVersionString of the .pkg (add-dmg-macos.md line 40; add-lob-macos.md lines 104 to 110)."
+    ],
+    "prerequisites": [
+      "Macs enrolled and managed by Intune (add-dmg-macos.md line 26; add-unmanaged-pkg-macos.md line 22).",
+      "Intune management agent for macOS for DMG and PKG apps (add-dmg-macos.md line 28; add-unmanaged-pkg-macos.md line 24). It installs silently when a shell script is assigned (management-agent-macos.md line 20).",
+      "For LOB: a Developer ID Installer certificate from an Apple Developer account for signing the .pkg (add-lob-macos.md lines 31 and 40).",
+      "For Defender: macOS 13 or later and at least 1 GB disk space (add-defender-macos.md lines 18 to 20). For Edge: macOS 10.14 or later (add-edge-macos.md line 22), but see docsDisagree.",
+      "Full disk access is needed to update or delete DMG apps; Intune requests it automatically on macOS 13 and later when a DMG app policy is assigned (add-dmg-macos.md lines 30 to 31)."
+    ],
+    "pitfalls": [
+      {
+        "text": "DMG: the file must hold .app files, be under 8 GB, and need the agent. Other installer types inside the DMG are not installed (error 0x87D3013E) (add-dmg-macos.md lines 19 to 31 and 163).",
+        "record": "knowledge/intune-macos-dmg-needs-agent-8gb-limit-and-app-files-inside"
+      },
+      {
+        "text": "Do not put independent apps in one DMG. A failure of one makes the others reinstall and the report shows the whole DMG as failed (add-dmg-macos.md lines 35 to 37 and 134 to 135).",
+        "record": "knowledge/intune-macos-dmg-several-independent-apps-in-one-dmg-fail-together"
+      },
+      {
+        "text": "Ignore app version decides install and uninstall matching. Set it to Yes for apps with their own updater; for Uninstall, No needs bundle ID and version to match (add-dmg-macos.md lines 84 to 87; add-unmanaged-pkg-macos.md line 97).",
+        "record": "knowledge/intune-macos-dmg-ignore-app-version-controls-install-and-uninstall-matching"
+      },
+      {
+        "text": "DMG updates need the same bundle ID and agent 2304.039 or later. Available DMG apps need the user to Install or Reinstall in Company Portal, while Required apps update on their own (add-dmg-macos.md lines 40 and 137).",
+        "record": "knowledge/intune-macos-dmg-update-needs-same-bundle-id-and-agent-2304-available-needs-user"
+      },
+      {
+        "text": "The unmanaged PKG type has no Uninstall assignment and takes unsigned, scripted and outside-Applications packages, which the LOB type may reject (add-unmanaged-pkg-macos.md lines 29 to 39 and 144).",
+        "record": "knowledge/intune-macos-unmanaged-pkg-accepts-unsigned-and-scripted-packages-not-uninstall"
+      },
+      {
+        "text": "A failed pre-install script blocks the install (error 2016214710) and runs again at the next check-in; a failed post-install script is not reported, because the app still shows success (add-unmanaged-pkg-macos.md lines 76 to 85, 154 and 157).",
+        "record": "knowledge/intune-macos-pkg-preinstall-script-gates-install-postinstall-failure-unreported"
+      },
+      {
+        "text": "LOB packages must be signed with a Developer ID Installer certificate, be component packages with a payload and have a logo; the limit is 2 GB (add-lob-macos.md lines 18 to 32).",
+        "record": "knowledge/intune-macos-lob-pkg-needs-developer-id-installer-signature-payload-and-logo"
+      },
+      {
+        "text": "Install as managed controls Uninstall for LOB apps, and a LOB update needs a higher CFBundleShortVersionString (add-lob-macos.md lines 62 to 65, 87 to 88 and 108 to 110).",
+        "record": "knowledge/intune-macos-lob-install-as-managed-needed-for-uninstall-and-version-bump-rules"
+      },
+      {
+        "text": "Apps installed by the agent (DMG, unmanaged PKG) stay on the Mac when the device is retired; remove them first. Company Portal can show an Available app as Pending after a good install (add-dmg-macos.md lines 115 to 116 and 153; add-unmanaged-pkg-macos.md lines 125 to 126 and 145).",
+        "record": "knowledge/intune-macos-apps-deployed-by-agent-stay-on-device-when-retired"
+      },
+      {
+        "text": "The agent installs when the first shell script is assigned, checks in about every 8 hours separately from the MDM check-in, and the admin center Sync does not force an agent check-in (management-agent-macos.md lines 20 to 35).",
+        "record": "knowledge/intune-macos-agent-installs-with-first-shell-script-checks-in-every-8-hours"
+      },
+      {
+        "text": "Intune has no way to uninstall Microsoft Defender for Endpoint on macOS, because Apple does not provide one (add-defender-macos.md lines 31 to 32)."
+      },
+      {
+        "text": "The Edge macOS deployment is English only, though users can change the display language in the browser (add-edge-macos.md line 18). Lines 53 to 57 list three channels (Stable, Beta, Dev) while line 18 mentions only two (developer and beta); see docsDisagree."
+      }
+    ],
+    "troubleshooting": [
+      "Failed installs show an error code in device status; failed installs are retried at the next agent check-in while the app stays assigned (add-dmg-macos.md lines 152 and 158; add-unmanaged-pkg-macos.md line 149).",
+      "DMG codes in the table: 0x87D30137 minimum OS not met, 0x87D3013E no .app inside, 0x87D30139 DMG could not be mounted, 0x87D3013B not installable to Applications, 0x87D30135 device error or disk space (add-dmg-macos.md lines 162 to 169).",
+      "To look up a bundle ID and build number, read CFBundleIdentifier and CFBundleShortVersionString from the app's Info.plist (add-dmg-macos.md lines 94 to 103)."
+    ]
+  },
+  "related": [
+    "knowledge/intune-macos-dmg-needs-agent-8gb-limit-and-app-files-inside",
+    "knowledge/intune-macos-dmg-several-independent-apps-in-one-dmg-fail-together",
+    "knowledge/intune-macos-dmg-ignore-app-version-controls-install-and-uninstall-matching",
+    "knowledge/intune-macos-dmg-update-needs-same-bundle-id-and-agent-2304-available-needs-user",
+    "knowledge/intune-macos-unmanaged-pkg-accepts-unsigned-and-scripted-packages-not-uninstall",
+    "knowledge/intune-macos-pkg-preinstall-script-gates-install-postinstall-failure-unreported",
+    "knowledge/intune-macos-lob-pkg-needs-developer-id-installer-signature-payload-and-logo",
+    "knowledge/intune-macos-lob-install-as-managed-needed-for-uninstall-and-version-bump-rules",
+    "knowledge/intune-macos-apps-deployed-by-agent-stay-on-device-when-retired",
+    "knowledge/intune-macos-agent-installs-with-first-shell-script-checks-in-every-8-hours"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/add-dmg-macos.md",
+      "lines": "15-169",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-dmg-macos",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/add-unmanaged-pkg-macos.md",
+      "lines": "14-157",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-unmanaged-pkg-macos",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/add-lob-macos.md",
+      "lines": "14-110",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-lob-macos",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/management-agent-macos.md",
+      "lines": "12-51",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/management-agent-macos",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/add-defender-macos.md",
+      "lines": "12-72",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-defender-macos",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/add-edge-macos.md",
+      "lines": "13-79",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-edge-macos",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Overview batch 10 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

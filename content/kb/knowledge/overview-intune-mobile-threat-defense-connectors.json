@@ -1,0 +1,139 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-mobile-threat-defense-connectors",
+  "kind": "overview",
+  "title": "Intune Mobile Threat Defense connectors: using a third-party mobile threat score in compliance",
+  "services": [
+    "intune"
+  ],
+  "claim": "A Mobile Threat Defense (MTD) connector links Intune to a third-party mobile security vendor (Lookout, Zimperium, CrowdStrike and others) or to Microsoft Defender for Endpoint. The vendor app on the phone reports a threat level (clear, low, medium, high). You set the level you allow in an Intune device compliance policy for enrolled devices, or in an app protection policy for unenrolled devices, and Conditional Access can then block access from devices that are over the limit. You add the connector under Tenant administration, Connectors and tokens, Mobile Threat Defense, and you configure the connector in the partner console too. This record covers third-party vendors; the Defender for Endpoint connector has its own record.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; page dates in the copy: 05/26/2026 for the overview and enable-connector.md, 08/20/2024 for enable-unenrolled-devices.md and 09/30/2024 for create-compliance-policy.md, so the older page is the likelier stale one on classic Conditional Access). Not tested with any vendor. The vendor list, supported OS versions and connector status rules change; check the live pages. Each vendor has its own setup page that this record does not summarise. The docs disagree on classic Conditional Access policies, see docsDisagree. Not yet known: which vendors support Certificate Sync other than the one named.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 6 frozen sentences differed, 4 with no close live match; the differences read were wording changes, no changed claim found, the unmatched sentences were not read in plain text. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Classic Conditional Access policies: enable-connector.md line 35 says that since the April 2024 release (2404) Intune no longer needs classic Conditional Access policies for third-party MTD connectors and existing ones can be deleted, while enable-unenrolled-devices.md lines 16 to 22 says that each new third-party MTD integration creates a classic policy, that it should not be edited, deleted or disabled, and that classic policies continue to be needed for third-party partners. Both pages are in the copy and neither mentions the other. Not yet known which is current.",
+      "One vendor or several: overview.md line 118 says to use one MTD vendor per tenant per platform, while the next lines (120 to 122) say you can use several vendors for device compliance if every vendor's app is installed and scans, which is a caution rather than a ban. The recommendation and the allowance are on the same page."
+    ],
+    "whatItIs": "An integration between Intune and an MTD vendor. The vendor's mobile app scans for threats such as a man-in-the-middle network, classes each threat as low, medium or high, and Intune compares that with the level you allow, so access can be revoked while the device is compromised (overview.md lines 15 to 17, 38 to 42). The connector has a status: Unavailable and Not Set Up block device threat and sync messages; Available and Enabled do not; Unresponsive for longer than the configured number of days makes Intune ignore the compliance state; Error means the partner sent an error code (overview.md lines 48 to 59). Intune only shares app and certificate inventory with a partner when an admin turns on the opt-in toggles (overview.md lines 61 to 97).",
+    "whenToUse": [
+      "You already use a third-party mobile security product and want its risk rating to drive access decisions for phones and tablets (overview.md lines 15 to 17).",
+      "You want to protect unenrolled devices: the same connector data can feed Intune app protection policies, which can block or selectively wipe company data (overview.md line 17).",
+      "Not for: Microsoft Defender for Endpoint on mobile, which the page says is covered in its own article (overview.md line 13).",
+      "Not for: Windows device risk from a third party, apart from the Windows Security Center entry in the partner list (overview.md line 143)."
+    ],
+    "alternatives": [
+      {
+        "name": "Microsoft Defender for Endpoint connector",
+        "useWhen": "You use Defender for Endpoint and want its risk level in compliance; see the Defender for Endpoint connector record. It is listed as a partner for Android, iOS/iPadOS and Windows (overview.md line 135)."
+      }
+    ],
+    "steps": [
+      "Set up the vendor and its policies in the vendor's console, including how it classes threats, and configure the Intune connector there (create-compliance-policy.md lines 13 to 23; enable-connector.md line 13).",
+      "In Intune, Tenant administration, Connectors and tokens, Mobile Threat Defense, Add, pick the vendor (enable-connector.md lines 25 to 31). You need Endpoint Security Manager equivalent rights, or a custom role with Read and Modify on Mobile Threat Defense (lines 19 to 21).",
+      "Turn on the toggles you need. They fall in four groups: compliance policy evaluation (per platform), app protection policy evaluation, Mobile Threat Defense role (Android) and shared settings (days until the partner is unresponsive) (lines 37 to 54, 130 to 132).",
+      "Add and assign the MTD app to users before you create compliance and Conditional Access rules, so the app is available before access is affected (lines 134 to 135).",
+      "Create a device compliance policy: Endpoint security, Device compliance, Create policy; under Device Health set Require the device to be at or under the Device Threat Level; add actions for noncompliance; assign to user groups (create-compliance-policy.md lines 27 to 61).",
+      "For unenrolled devices, enable the app protection toggles and create an app protection policy that uses the threat level rule (enable-connector.md lines 94 to 100; enable-unenrolled-devices.md lines 54 to 70).",
+      "Check the connector status and Last synchronized in the Mobile Threat Defense pane, and the risk score in Reports, Device compliance (enable-connector.md lines 137 to 138; create-compliance-policy.md lines 63 to 65)."
+    ],
+    "prerequisites": [
+      "An MTD vendor account and the Intune connector configured in the vendor console (enable-connector.md line 13).",
+      "Tenant MDM authority set to Intune to see all toggles (enable-connector.md lines 43 to 45).",
+      "The MTD app deployed to the devices and active (create-compliance-policy.md lines 45, 57 to 59; enable-connector.md lines 134 to 135).",
+      "Android MTD role: Android Enterprise fully managed or corporate-owned work profile devices enrolled through the Android Management API; personally owned work profiles are not supported for that toggle (enable-connector.md lines 119 to 123).",
+      "Government clouds: connectors are available in GCC High and 21Vianet if the vendor supports them (overview.md lines 21 to 24)."
+    ],
+    "pitfalls": [
+      {
+        "text": "The device threat level setting supports user groups only; device groups are not supported. Even the High level (reporting only) needs the MTD app activated, (create-compliance-policy.md lines 45, 57 to 59). [Inference] A device without the active app is therefore likely to show as not meeting the setting.",
+        "record": "knowledge/intune-mtd-threat-level-compliance-user-groups-only-app-must-be-active"
+      },
+      {
+        "text": "Two vendors on the same platform: every device must run both apps and scan, and if any app does not submit a scan the device is marked noncompliant. This does not apply to Defender for Endpoint with a third-party app (overview.md lines 117 to 122).",
+        "record": "knowledge/intune-mtd-two-vendors-per-platform-need-both-apps-or-noncompliant"
+      },
+      {
+        "text": "A connector in Unavailable or Not Set Up status has threat and sync messages blocked (from releases 2308, 2309 and 2601 as listed), and an Unresponsive connector makes Intune ignore the compliance state after the configured number of days (overview.md lines 48 to 59).",
+        "record": "knowledge/intune-mtd-connector-status-unavailable-or-not-set-up-blocks-messages"
+      },
+      {
+        "text": "You need the right Intune role and the MDM authority set to Intune, otherwise toggles are missing or you cannot add the connector (enable-connector.md lines 19 to 21, 43 to 54).",
+        "record": "knowledge/intune-mtd-connector-needs-intune-mdm-authority-and-security-manager-role"
+      },
+      {
+        "text": "App Sync and Certificate Sync apply to iOS/iPadOS devices only and need MDM enrolled devices. They are opt-in but, once on, the partner receives inventories from both corporate and personally owned iOS/iPadOS devices. The personal-device full inventory toggles control whether unmanaged apps and certificates are shared (overview.md lines 61 to 97; enable-connector.md lines 62 to 90).",
+        "record": "knowledge/intune-mtd-app-and-certificate-sync-opt-in-and-reach-personal-devices"
+      },
+      {
+        "text": "Granting the Android MTD role exempts the app from suspension, hibernation, power restrictions and user controls, and only one partner per tenant can hold it (enable-connector.md lines 102 to 123).",
+        "record": "knowledge/intune-mtd-android-role-exempts-app-from-suspension-needs-android-mgmt-api"
+      },
+      {
+        "text": "The two pages disagree on whether classic Conditional Access policies are still created or needed for third-party connectors; if one exists, the page says not to edit, delete or disable it unless you accept re-creating the connection (enable-unenrolled-devices.md lines 16 to 22).",
+        "record": "knowledge/intune-mtd-classic-ca-docs-disagree-if-third-party-connectors-need-them"
+      },
+      {
+        "text": "[Advice, not in source] A phone that is noncompliant because the MTD app was never installed will lose access once Conditional Access requires compliance, so roll out the app and test with a pilot user group first."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-mtd-threat-level-compliance-user-groups-only-app-must-be-active",
+    "knowledge/intune-mtd-two-vendors-per-platform-need-both-apps-or-noncompliant",
+    "knowledge/intune-mtd-connector-status-unavailable-or-not-set-up-blocks-messages",
+    "knowledge/intune-mtd-connector-needs-intune-mdm-authority-and-security-manager-role",
+    "knowledge/intune-mtd-app-and-certificate-sync-opt-in-and-reach-personal-devices",
+    "knowledge/intune-mtd-android-role-exempts-app-from-suspension-needs-android-mgmt-api",
+    "knowledge/intune-mtd-classic-ca-docs-disagree-if-third-party-connectors-need-them"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/mobile-threat-defense/overview.md",
+      "lines": "11-144",
+      "url": "https://learn.microsoft.com/intune/device-security/mobile-threat-defense/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/mobile-threat-defense/enable-connector.md",
+      "lines": "11-138",
+      "url": "https://learn.microsoft.com/intune/device-security/mobile-threat-defense/enable-connector",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/mobile-threat-defense/create-compliance-policy.md",
+      "lines": "11-69",
+      "url": "https://learn.microsoft.com/intune/device-security/mobile-threat-defense/create-compliance-policy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/mobile-threat-defense/enable-unenrolled-devices.md",
+      "lines": "14-70",
+      "url": "https://learn.microsoft.com/intune/device-security/mobile-threat-defense/enable-unenrolled-devices",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune overview batch 8 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

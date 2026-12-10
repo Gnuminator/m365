@@ -1,0 +1,127 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-defender-action-center-pending-actions-history-and-undo",
+  "kind": "overview",
+  "title": "Action center: approve or reject pending actions, read the history and undo",
+  "services": [
+    "defender-xdr"
+  ],
+  "claim": "The Action center in the Defender portal lists pending and completed remediation actions across devices, email and identities. The Pending tab holds actions waiting for approval, which you approve or reject one at a time or in bulk for one action type. The History tab is the audit log of automatic, manual, hunting, live response and API actions, with an Action source column, and lets you undo actions such as isolate device, contain device, restrict code execution and quarantine. Permissions differ by workload, and email remediation also needs the Search and Purge role. The page (Sep 2026 copy) says that from 1 September 2026 Defender for Endpoint AIR no longer runs as a separate investigation experience (Defender for Office 365 AIR is unchanged); that is the page's statement, not a tenant status.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. The AIR results, false positive and incident approval pages were not read; Defender for Office 365 AIR is covered by another record when it exists. Not yet known: how the pending list behaves for endpoints now that AIR is retired as a separate experience. Our reading: the Inference tag marks conclusions the pages do not state.",
+  "overview": {
+    "docsDisagree": [
+      "Action center page header still presents the Pending tab as the place for automated investigation approvals (m365d-action-center.md lines 29-35 and 73), while the AIR deprecation note at the top of both pages (lines 27 and includes/defender-endpoint-air-deprecation.md lines 1-5) says that from 1 September 2026 AIR no longer runs as a separate investigation experience for Defender for Endpoint. [Inference] Pending approvals for endpoints become rarer; Defender for Office 365 AIR is unchanged. The page text was not rewritten around this.",
+      "Two permission models are given for the same tasks: Entra roles, Email and collaboration permissions, Unified RBAC and Defender for Endpoint roles (m365d-action-center.md lines 120-152). They do not all grant the same scope; the page says Security Administrator in the email role groups does not grant Action center access (line 149)."
+    ],
+    "whatItIs": "The Action center is one list in the Defender portal (Actions and submissions > Action center) of pending and completed remediation actions for devices, email and collaboration content, and identities (m365d-action-center.md lines 29-35 and 40-44 and 67). It has two tabs. Pending holds actions waiting for approval, which you can approve or reject one at a time or in bulk for the same action type. History is the audit log of actions already taken, whether automatic, manual or from live response and APIs (lines 69-76). You can also approve or reject while reviewing an incident (m365d-autoir-actions.md line 61). Actions tracked include isolate device, collect investigation package, restrict code execution, run antivirus scan, stop and quarantine, release from quarantine, offboard machine and contain device (m365d-action-center.md lines 89-99). An Action source column says where each action came from, for example manual device action, automated email action, advanced hunting action or live response action (m365d-action-center.md lines 107-118).",
+    "whenToUse": [
+      "You need to approve or reject remediation proposed by an automated investigation: Pending tab (m365d-action-center.md line 73; m365d-autoir-actions.md lines 42-58).",
+      "You need an audit trail of who or what isolated a device or quarantined a file: History tab and the Action source column (m365d-action-center.md lines 74 and 107-118).",
+      "A false positive was quarantined or a device was isolated by mistake: undo it from History (m365d-autoir-actions.md lines 63-82)."
+    ],
+    "alternatives": [
+      {
+        "name": "Approve from the incident page",
+        "useWhen": "You are already working an incident and want to approve or reject there (m365d-autoir-actions.md lines 60-61)."
+      },
+      {
+        "name": "Device page or Defender for Endpoint response actions",
+        "useWhen": "You are taking a one-off response on a device. The action still lands in the Action center History (m365d-action-center.md line 102)."
+      }
+    ],
+    "steps": [
+      "Open the Defender portal, go to Actions and submissions > Action center, or use View pending actions on the homepage card (m365d-action-center.md lines 57-58 and 65-67).",
+      "On the Pending tab select an item, review the flyout, then select Approve, Reject, Open investigation page or Go hunt (m365d-autoir-actions.md lines 50-58).",
+      "To approve many at once, select items that have the same action type (m365d-action-center.md line 73).",
+      "On the History tab, select an action and choose Undo, or select several of the same type (m365d-autoir-actions.md lines 74-92).",
+      "To release a quarantined file across devices, select the Quarantine file entry and use Apply to X more instances, then Undo (m365d-autoir-actions.md lines 94-103).",
+      "Sort, filter by period (day, week, 30 days, 6 months) and Export to CSV as needed (m365d-action-center.md lines 76-85)."
+    ],
+    "prerequisites": [
+      "A subscription with Defender for Endpoint, Defender for Office 365 or Defender XDR, plus permissions (m365d-action-center.md lines 46-50).",
+      "Device remediation: Security Administrator Entra role, or Security operations / Security data / Response (manage) in Unified RBAC, or the Active remediation actions role in Defender for Endpoint (m365d-action-center.md lines 125-152).",
+      "Email remediation: Security Administrator and also a role group with the Search and Purge role, by default Data Investigator and Organization Management (m365d-action-center.md lines 127-132).",
+      "Undo actions such as file quarantine: Security Administrators and higher only (m365d-autoir-actions.md lines 71-72)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Pending actions hold investigations open until someone approves or rejects them, so unreviewed approvals leave investigations running (m365d-action-center.md line 73; m365d-autoir-actions.md line 44).",
+        "record": "knowledge/xdr-pending-actions-hold-investigations-open-and-not-every-alert-starts-one"
+      },
+      {
+        "text": "Permissions differ by workload. Being Security Administrator in the email role groups does not give Action center access; you need the Entra Security Administrator role (m365d-action-center.md lines 125-149).",
+        "record": "knowledge/xdr-action-center-approval-permissions-differ-by-workload-email-role-group-no"
+      },
+      {
+        "text": "Undo works for nine action types, and bulk undo needs items of the same type (m365d-autoir-actions.md lines 65-92).",
+        "record": "knowledge/xdr-action-center-undo-nine-actions-same-type-bulk-security-admin-only"
+      },
+      {
+        "text": "Pending actions that nobody handles expire; the linked record says a pending action times out after 7 days and counts as rejected. That detail comes from the linked record, not the pages read here. The linked record xdr-pending-actions-hold-investigations-open says Not yet known whether pending actions expire, so it is silent, not contradicting.",
+        "record": "knowledge/edr-semi-automation-has-three-variants-and-pending-times-out-in-7-days-as-reject"
+      },
+      {
+        "text": "HISTORY and dated change: the page says that from 1 September 2026, Defender for Endpoint AIR no longer runs as a separate investigation experience or can be triggered manually. Defender for Office 365 AIR is unaffected (includes/defender-endpoint-air-deprecation.md lines 1-5).",
+        "record": "knowledge/overview-defender-air-for-endpoint-stopped-1-sep-2026-and-automation-levels"
+      },
+      {
+        "text": "For a false positive that was quarantined, undo from History is one route; the linked record covers the other routes. Detail from the linked record, not read here.",
+        "record": "knowledge/edr-false-positive-restore-quarantined-file-undo-in-action-center-or-mpcmdrun"
+      }
+    ],
+    "asOf": {
+      "sourceSnapshot": "2026-09-08 (frozen defender-docs fork commit 3d56088, pin defender-docs-3d560885; copy read 2026-12-09)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the two Action center pages, script verdict unchanged; not a read of the whole page). The cited include file includes/defender-endpoint-air-deprecation.md is not a page of its own on Learn: the live address returns 404, which is expected for an include, so its text was not re-read live and stays unconfirmed beyond the frozen copy. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    }
+  },
+  "related": [
+    "knowledge/xdr-pending-actions-hold-investigations-open-and-not-every-alert-starts-one",
+    "knowledge/xdr-action-center-approval-permissions-differ-by-workload-email-role-group-no",
+    "knowledge/xdr-action-center-undo-nine-actions-same-type-bulk-security-admin-only",
+    "knowledge/edr-semi-automation-has-three-variants-and-pending-times-out-in-7-days-as-reject",
+    "knowledge/overview-defender-air-for-endpoint-stopped-1-sep-2026-and-automation-levels",
+    "knowledge/edr-false-positive-restore-quarantined-file-undo-in-action-center-or-mpcmdrun",
+    "knowledge/overview-defender-endpoint-device-response-actions",
+    "knowledge/overview-defender-incidents-and-alerts-triage-flow"
+  ],
+  "sources": [
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/m365d-action-center.md",
+      "lines": "25-157",
+      "url": "https://learn.microsoft.com/defender-xdr/m365d-action-center",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/m365d-autoir-actions.md",
+      "lines": "24-110",
+      "url": "https://learn.microsoft.com/defender-xdr/m365d-autoir-actions",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "includes/defender-endpoint-air-deprecation.md",
+      "lines": "1-5",
+      "url": "https://learn.microsoft.com/includes/defender-endpoint-air-deprecation",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Defender overview batch 4 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

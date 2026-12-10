@@ -1,0 +1,111 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-hololens-2-policies-sync-and-provisioning-packages",
+  "kind": "overview",
+  "title": "HoloLens 2 management: what Intune can configure, how MDM sync works, and provisioning packages built with Windows Configuration Designer",
+  "services": [
+    "intune"
+  ],
+  "claim": "HoloLens 2 is managed from Intune like a Windows device that runs Windows Holographic for Business. The HoloLens page lists what can be managed: device categories and groups, configuration profiles (custom OMA-URI, device restrictions, VPN, Wi-Fi, kiosk), certificates, a proxy for Ethernet and Wi-Fi (not VPN), SSL VPN through a vendor plugin, apps, update rings and kiosk mode (part 2 lines 5239 to 5277). A device syncs to MDM at first enrollment, when the user presses sync, on a regular 8 hour interval on established devices (more often in the first 24 hours), and when a policy or profile is assigned. Sync applies policies, checks compliance and refreshes access tokens, but does not install LOB apps, which update on a 24 hour check-in (part 2 lines 5279 to 5298). For bulk setup you build a provisioning package (.ppkg) with Windows Configuration Designer, which must run on Windows 10 for the Microsoft Entra enrollment wizards (lines 2290 to 2291). Do not password protect or encrypt the package, because provisioning then fails (lines 2320 and 2344).",
+  "caveat": "Based on two live Learn pages read from the PC capture on 2026-12-09: Configure HoloLens by using a provisioning package (ms.date 2024-06-27; lines in plain-live-text-exam-gaps-part1-2026-12-09.md) and Using Microsoft's Endpoint Manager Intune to manage HoloLens devices (ms.date 2024-06-27; lines marked 'part 2' in plain-live-text-exam-gaps-part2-2026-12-09.md). Both are old and use Endpoint Manager names. Not tested on a device. The frozen Intune policy detail for Windows Holographic (kiosk, shared device and restriction settings) is in the HoloLens 2 and Teams Rooms licensing record, not repeated here. The first path I tried, hololens-mdm-configure-policies, is a 404.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "Live Learn pages https://learn.microsoft.com/en-us/hololens/hololens-provisioning (ms.date 2024-06-27) and https://learn.microsoft.com/en-us/hololens/hololens-mdm-configure (2024-06-27), fetched 2026-12-09 from the owner's PC. Live-only source, no frozen copy.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "done from the capture: the cited text is the live pages themselves, read 2026-12-09. Linked pages (supported CSPs and policies, kiosk, updates, VPN) were not read."
+      }
+    },
+    "docsDisagree": [
+      "None found. The provisioning page has one inconsistency of its own: the Windows Configuration Manager download line says it includes HoloLens 2 capabilities and the ADK does not (line 2296 to 2297), while other lines call the tool Windows Configuration Designer. [Inference] Same tool, different name. Not confirmed."
+    ],
+    "whatItIs": "Two ways to configure HoloLens at scale. MDM through Intune assigns profiles, apps and policies to groups of users or devices, most of them through CSPs (part 2 lines 5239 to 5250). A provisioning package is a file built with Windows Configuration Designer that configures a device without imaging, including the first experience (OOBE), Wi-Fi, Entra enrollment or a local account, certificates, Developer Mode and kiosk (lines 2271 to 2289).",
+    "whenToUse": [
+      "Assign settings and apps to many headsets after enrollment: Intune configuration profiles and app assignments (part 2 lines 5245 to 5271).",
+      "Group headsets by use: device categories add devices to groups automatically, groups can be dynamic or manual (part 2 line 5242).",
+      "Stage a headset before it can reach your network: apply a provisioning package from USB during OOBE (lines 2351 to 2364).",
+      "Keep a headset on a fixed set of apps: kiosk mode, single-app or multi-app (part 2 line 5276)."
+    ],
+    "alternatives": [
+      {
+        "name": "Autopilot self-deploying",
+        "useWhen": "You want zero-touch rollout at scale. See the HoloLens 2 enrollment record in this series. The HoloLens enrollment page (cited in that record) suggests Autopilot for production shared devices."
+      }
+    ],
+    "steps": [
+      "Wizard route: open Windows Configuration Designer, choose Provision HoloLens devices, pick the device, name the project, then set up the device (edition license for HoloLens 1st gen, skip Wi-Fi setup, region and time zone), the Wi-Fi network (SSID, Open or WPA2-Personal), accounts (Entra bulk token or local account), certificates and Developer Mode, and create (lines 2300 to 2321).",
+      "Entra bulk token: the maximum number of devices per user in your tenant decides how often the bulk token can be used. You give the token a friendly name and an expiration date (line 2313).",
+      "Advanced route: Advanced provisioning, Windows 10 Holographic, set Runtime settings, then Export, Provisioning package. Change Owner to IT Admin so the package has higher precedence than packages from other sources, set a package version, do not encrypt, and build (lines 2325 to 2349).",
+      "Apply during setup: on HoloLens 2 with Windows Holographic 2004 (build 19041.1103) or later copy the .ppkg to the root of a USB drive. With 20H2 or later the prompt can open automatically and apply after a 10 second countdown, so no UI is needed (lines 2351 to 2388).",
+      "Apply after setup: copy the package to Documents over USB, then Settings, Accounts, Access work or school, Add or remove a provisioning package, Add a package. The same page removes it (lines 2392 to 2400).",
+      "To update an existing package, change it and raise the version number (line 2341)."
+    ],
+    "prerequisites": [
+      "Windows Configuration Designer from the Microsoft Store, which includes HoloLens 2 capabilities. The ADK version does not, so an offline PC needs the offline app installation instructions (lines 2296 to 2297).",
+      "Windows 10 PC to run the Entra enrollment wizards (line 2291).",
+      "Microsoft Entra join set up in your organization before using a wizard for bulk enrollment (line 2312)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Never password protect or encrypt a HoloLens provisioning package. Provisioning fails (lines 2320 and 2344)."
+      },
+      {
+        "text": "Project files are not encrypted and the package can hold sensitive data. Store the project files securely and delete them when they are no longer needed (lines 2304 and 2336)."
+      },
+      {
+        "text": "MDM sync does not install LOB apps. Required LOB apps install at device setup and later updates come on a 24 hour check-in (part 2 lines 5285 to 5286)."
+      },
+      {
+        "text": "Proxy settings apply to Ethernet and Wi-Fi connections, not to VPN connections (part 2 line 5257). HoloLens 2 supports SSL VPN through a vendor plugin from the Microsoft Store (part 2 line 5260)."
+      },
+      {
+        "text": "HoloLens (1st gen) has limited app install through provisioning packages: only during OOBE and only with user context installs. HoloLens 2 can install apps by package (lines 2415 to 2417)."
+      },
+      {
+        "text": "Local accounts created in a package on Windows 10 version 1607 need a password change in Settings every 42 days or the account may lock (line 2332)."
+      },
+      {
+        "text": "Packages are only applied from the root of the USB drive (line 2351). Devices bought before August 2016 need a Microsoft account sign-in, an OS update and a reset before a package can apply (line 2366)."
+      }
+    ],
+    "troubleshooting": [
+      "A package that fails to apply: the device shows whether it applied. Fix the package and try again (lines 2363 to 2364). Check that it is not encrypted or password protected (lines 2320 and 2344)."
+    ]
+  },
+  "related": [
+    "knowledge/overview-intune-specialty-devices-hololens-2-teams-rooms-and-licensing",
+    "knowledge/overview-intune-hololens-2-enrollment-methods-and-autopilot-self-deploying",
+    "knowledge/overview-intune-provisioning-packages-and-windows-configuration-designer",
+    "knowledge/overview-intune-kiosk-and-shared-devices-windows"
+  ],
+  "sources": [
+    {
+      "pin": "live-plain-exam-gaps-part1-2026-12-09",
+      "path": "plain-live-text-exam-gaps-part1-2026-12-09.md",
+      "lines": "2258-2422",
+      "url": "https://learn.microsoft.com/en-us/hololens/hololens-provisioning",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-exam-gaps-part2-2026-12-09",
+      "path": "plain-live-text-exam-gaps-part2-2026-12-09.md",
+      "lines": "5226-5303",
+      "url": "https://learn.microsoft.com/en-us/hololens/hololens-mdm-configure",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "MD-102 from PC captures thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

@@ -1,0 +1,156 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-microsoft-tunnel-for-mam",
+  "kind": "overview",
+  "title": "Microsoft Tunnel for MAM: VPN access from phones that are not enrolled in Intune",
+  "services": [
+    "intune"
+  ],
+  "claim": "Tunnel for MAM (mobile application management) extends an existing Microsoft Tunnel gateway so that Android and iOS/iPadOS devices that are not enrolled in Intune can reach on-premises apps through the VPN. It needs the Tunnel gateway first, extra licensing beyond Intune Plan 1 (the docs say Intune Plan 2 or an additional subscription), and a set of Intune policies: on Android two app configuration policies (Microsoft Edge and Microsoft Defender) plus an app protection policy for Edge; on iOS an app configuration policy for line of business apps and Edge, an app protection policy, and the Tunnel for MAM SDK in your own apps.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. Platform details differ and we only read the overview pages and the start of the Android and iOS pages, not every setting. Not yet known: current licence names after Sep 2026 (our copy says Plan 2 or an additional subscription).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-08 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 1 frozen sentences differed, 1 with no close live match; the ones read were wording changes, no changed claim found. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read."
+    ],
+    "whatItIs": "The same Tunnel gateway, used by unmanaged devices through MAM policies instead of a device VPN profile. On Android the VPN is provided through the Microsoft Defender app (per-app or device-wide VPN). On iOS it is provided through the Tunnel for MAM SDK and is per-app only, with no device-wide VPN.",
+    "whenToUse": [
+      "Personal (BYOD) or otherwise unenrolled phones need access to on-premises web apps or your own line of business apps, with Conditional Access and single sign-on.",
+      "You want company data protected without enrolling the device in MDM.",
+      "Not for: devices already using the MDM Tunnel configuration. An enrolled device must use either MDM Tunnel or MAM Tunnel configurations, not both."
+    ],
+    "alternatives": [
+      {
+        "name": "Microsoft Tunnel (enrolled devices)",
+        "useWhen": "Devices are enrolled in Intune; see the Tunnel gateway overview record."
+      }
+    ],
+    "steps": [
+      "Deploy and test the Microsoft Tunnel gateway first (prerequisites, server configuration, site, install).",
+      "Android: have users install Microsoft Defender, Microsoft Edge and Company Portal from Google Play (no Company Portal sign-in or enrollment needed). Create the app configuration policy for Edge, the app configuration policy for Defender, and the app protection policy for Edge, and assign all three to the same groups. When all are deployed the app protection policy starts the VPN whenever Edge is launched.",
+      "iOS/iPadOS line of business app: create an app configuration policy under Apps, Configuration, Create, Managed Apps. Target the app by Bundle ID, then in the Tunnel for MAM settings set Use Microsoft Tunnel for MAM to Yes, name the connection, select the Tunnel Site, and, if the app needs a trusted certificate (for example from a private CA), select a trusted certificate profile as the Root Certificate. Assign it to Entra user groups.",
+      "iOS/iPadOS in full: create the app configuration policies (line of business apps, Edge), the app protection policy and, if needed, a trusted certificate profile. For line of business apps, register the app in Microsoft Entra, integrate the Intune App SDK and the Tunnel for MAM SDK, and set up the Microsoft Tunnel Gateway service principal.",
+      "Add trusted root certificates if your apps connect to services secured by a private CA. A trusted certificate profile is also needed; the app configuration policy only points to it (mam-ios.md lines 81-83 and 119)."
+    ],
+    "prerequisites": [
+      "Microsoft Tunnel gateway already deployed.",
+      "Licensing: Tunnel for MAM is an Intune advanced capability; the docs say it needs Microsoft Intune Plan 2 or an additional subscription.",
+      "Android: Android Enterprise platform support; Company Portal installed, plus Microsoft Defender (Defender for Endpoint version 1.0.4722.0101 or higher, mam-android.md line 46) and Edge. Line of business apps need the Intune App SDK for Android and MSAL; the trusted roots feature needs MAM SDK 9.5.0 or later.",
+      "iOS: line of business apps need the Intune App SDK, MSAL, an Entra app registration and the Tunnel for MAM SDK.",
+      "Third-party browsers on Android work only with device-wide VPN enabled; on iOS the docs table lists none."
+    ],
+    "pitfalls": [
+      {
+        "text": "Edge is the main supported browser path; Strict Tunnel Mode blocks internet traffic in Edge when the VPN is not connected and the user signs in with a work account (mam.md line 53, same sentence in both platform columns)."
+      },
+      {
+        "text": "MAM Tunnel is not supported when the MDM Tunnel is used on the same enrolled device (known issue in both the iOS and Android pages: mam-ios.md lines 400-406 and the Known Issues section of mam-android.md)."
+      },
+      {
+        "text": "For Edge for Android, the docs name Microsoft MAM Tunnel as a use case for turning off the built-in root store (MicrosoftRootStoreEnabled = false) so the system certificate verifier is used. See the linked gotcha.",
+        "record": "knowledge/intune-edge-mobile-android-root-store-default-and-tunnel-needs-system-verifier"
+      },
+      {
+        "text": "On Android, Tunnel for MAM does not support Microsoft Defender in Personal Profile mode (known issue)."
+      },
+      {
+        "text": "Android line of business apps must support direct proxy or PAC for both MDM and MAM (docs note)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-edge-mobile-android-root-store-default-and-tunnel-needs-system-verifier"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/microsoft-tunnel/mam.md",
+      "lines": "14-54",
+      "url": "https://learn.microsoft.com/intune/device-security/microsoft-tunnel/mam",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/microsoft-tunnel/mam-android.md",
+      "lines": "34-62",
+      "url": "https://learn.microsoft.com/intune/device-security/microsoft-tunnel/mam-android",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/microsoft-tunnel/mam-android.md",
+      "lines": "76-88",
+      "url": "https://learn.microsoft.com/intune/device-security/microsoft-tunnel/mam-android",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/microsoft-tunnel/mam-android.md",
+      "lines": "263-267",
+      "url": "https://learn.microsoft.com/intune/device-security/microsoft-tunnel/mam-android",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/microsoft-tunnel/mam-ios.md",
+      "lines": "14-32",
+      "url": "https://learn.microsoft.com/intune/device-security/microsoft-tunnel/mam-ios",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/microsoft-tunnel/mam-ios.md",
+      "lines": "77-130",
+      "url": "https://learn.microsoft.com/intune/device-security/microsoft-tunnel/mam-ios",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/microsoft-tunnel/mam-ios.md",
+      "lines": "135-137",
+      "url": "https://learn.microsoft.com/intune/device-security/microsoft-tunnel/mam-ios",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/microsoft-tunnel/mam-ios.md",
+      "lines": "224-231",
+      "url": "https://learn.microsoft.com/intune/device-security/microsoft-tunnel/mam-ios",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/microsoft-tunnel/mam-ios.md",
+      "lines": "396-406",
+      "url": "https://learn.microsoft.com/intune/device-security/microsoft-tunnel/mam-ios",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/includes/licensing/additional-licensing-plan2.md",
+      "lines": "6-6",
+      "url": "https://learn.microsoft.com/intune/device-security/microsoft-tunnel/mam",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Trial overview records thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

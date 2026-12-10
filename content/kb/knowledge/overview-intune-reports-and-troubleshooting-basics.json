@@ -1,0 +1,125 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-reports-and-troubleshooting-basics",
+  "kind": "overview",
+  "title": "Intune reports and first steps when a policy does not apply",
+  "services": [
+    "intune"
+  ],
+  "claim": "When a policy or profile does not reach a device, start with the policy's own status pages (check-in status, assignment status, per-setting status), then think about timing: devices sync about every 8 hours, new devices sync more often at first, and some reports lag by 24 to 48 hours. Then look for conflicts, since two policies setting the same setting differently is the most common cause of Conflict status. The Devices, Monitor area and Intune reports hold the wider operational, organizational, historical and specialist reports.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. Intune reporting changes roll out gradually, so names and places may differ from the live portal. Not yet known: current report names after the snapshot. This is a starting checklist, not a full troubleshooting guide.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-08 on the owner's PC (sentence comparison of the cited pages, script verdict changed): the cited pages only had a newer ms.date, no changed sentence was found. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read."
+    ],
+    "whatItIs": "Two layers of visibility. First, per-policy reports on each profile: Device and user check-in status (Succeeded, Error, Conflict, Pending, Not applicable), Device assignment status and Per setting status. Second, tenant-wide Intune reports under Devices, Monitor, grouped as Operational (act now), Organizational (summary), Historical (trends) and Specialist (raw data for custom reports), with search, sort, paging and export. Reports cover compliance, configuration, enrollment, updates, security and apps. Read Only Operator is the least privileged built-in role that can read reports.",
+    "whenToUse": [
+      "A user says a setting did not arrive, or an app or policy is missing.",
+      "You want to check that a new policy reached the right devices and see errors or conflicts.",
+      "A manager wants a summary of noncompliant devices or update failures: use the Organizational or Historical reports and export."
+    ],
+    "alternatives": [
+      {
+        "name": "Device actions (Sync, Collect diagnostics)",
+        "useWhen": "You want to force a check-in or pull logs from one device instead of waiting."
+      },
+      {
+        "name": "Microsoft Copilot in Intune",
+        "useWhen": "You want help reading policies, settings and conflicts. The docs say it can help resolve conflicts."
+      }
+    ],
+    "steps": [
+      "Open the policy: Devices, Manage devices, Configuration, Policies tab, pick the policy. Check Device and user check-in status. Pending means the device has not checked in yet.",
+      "Open Device assignment status and select Generate report for the latest states. Filter to errors or conflicts.",
+      "Open Per setting status to see which single setting failed. Per-setting reporting is limited for MDM Firewall Rules and ASR Rules policies.",
+      "If it is Pending, run Sync on the device, or ask the user to sync from Company Portal (Settings, Sync). New devices check in often during the first hours, then about every 8 hours.",
+      "For Conflict, look in every place a policy can be created (configuration profiles, endpoint security, security baselines, Group Policy analytics), because the conflict may be with a policy from another area.",
+      "[Advice, not in source] Write down what you changed and the time, so you can tell a timing delay from a real failure."
+    ],
+    "prerequisites": [
+      "Read Only Operator can view policies and reports. Policy and Profile Manager can also change policies.",
+      "For push notifications and sync, devices must reach the required Intune network endpoints.",
+      "The pages apply to Android, iOS/iPadOS, macOS and Windows."
+    ],
+    "pitfalls": [
+      {
+        "text": "The check-in status and assignment status reports can differ. The assignment status report can take 24 to 48 hours to show changes, especially on large tenants.",
+        "record": "knowledge/intune-assignment-status-report-lags-24-48-hours-and-differs-from-check-in"
+      },
+      {
+        "text": "Maintenance syncs run about every 8 hours, and a device is only allowed one maintenance sync every 6.5 hours. Newly enrolled Windows and Android devices sync every 3 minutes for 15 minutes, then every 15 minutes for 2 hours.",
+        "record": "knowledge/intune-policy-refresh-intervals-8-hours-and-new-device-schedule"
+      },
+      {
+        "text": "Policies assigned to a dynamic device group may not arrive right after enrollment because group membership needs extra processing. Use user groups, assignment filters or enrollment time grouping if speed matters.",
+        "record": "knowledge/intune-dynamic-device-group-targeting-delays-first-policies-at-enrollment"
+      },
+      {
+        "text": "Conflict rules depend on policy type. For configuration profiles, two conflicting settings show Conflict and you resolve them by hand. A compliance setting beats the same setting in a configuration profile; two compliance policies use the most restrictive. For MAM policies, the first deployed policy stays applied and the second shows a conflict. For custom Apple or OMA-URI policies Intune does not read the payload and Apple may apply settings randomly.",
+        "record": "knowledge/intune-policy-conflicts-compliance-wins-configuration-conflicts-need-manual-fix"
+      },
+      {
+        "text": "Removing a profile does not always remove its settings. Android keeps most settings, Windows depends on the CSP (some keep the setting, called tattooing), and user group removal can take 7 hours or more."
+      },
+      {
+        "text": "To apply a less restrictive device restriction profile, some devices must be retired and re-enrolled."
+      },
+      {
+        "text": "A setting showing Not applicable on Windows usually means the Windows version or edition does not support it."
+      },
+      {
+        "text": "An unassigned compliance policy can still show as assigned and enforced until the device syncs. This is by design."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-assignment-status-report-lags-24-48-hours-and-differs-from-check-in",
+    "knowledge/intune-policy-refresh-intervals-8-hours-and-new-device-schedule",
+    "knowledge/intune-dynamic-device-group-targeting-delays-first-policies-at-enrollment",
+    "knowledge/intune-policy-conflicts-compliance-wins-configuration-conflicts-need-manual-fix"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/monitor-device-profile.md",
+      "lines": "13-95",
+      "url": "https://learn.microsoft.com/intune/device-configuration/monitor-device-profile",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/troubleshoot-device-profiles.md",
+      "lines": "28-193",
+      "url": "https://learn.microsoft.com/intune/device-configuration/troubleshoot-device-profiles",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/reports/overview.md",
+      "lines": "11-37",
+      "url": "https://learn.microsoft.com/intune/device-management/reports/overview",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Trial overview records thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

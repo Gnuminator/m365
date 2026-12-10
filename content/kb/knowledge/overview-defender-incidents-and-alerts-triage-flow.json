@@ -1,0 +1,258 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-defender-incidents-and-alerts-triage-flow",
+  "kind": "overview",
+  "title": "Defender incidents and alerts: a basic triage flow from queue to resolved",
+  "services": [
+    "defender"
+  ],
+  "claim": "In the Defender portal an alert is one signal from a detection, and an incident is a container that groups the related alerts into one attack story. You work from the incident queue (Incidents & alerts, Incidents): sort by the automatic priority score (0 to 100), open the incident, read the attack story, take ownership, set severity and tags, approve or reject any pending remediation actions, then classify and resolve with a note. Classifying incidents (true positive, informational expected activity, false positive) is what the docs say helps tune detection over time. Move an alert to another incident or merge incidents when the automatic grouping is wrong. New since our frozen copy (live pages, checked 2026-12-09): Microsoft now calls 'incident cases' (in preview) the recommended way to manage incidents, and the pages this record is based on describe the legacy incident experience, which stays available during the preview. Everything below describes the legacy experience.",
+  "caveat": "Based on a frozen docs copy (Sep 2026, merge commit dated 2026-09-08) and a live sentence check on 2026-12-09, not tested in a tenant. The triage order below is a reading of the docs pages, not an official playbook; steps that are our reading are tagged. The portal changes often, and parts of the incident pages are marked preview or prerelease. Not yet known: how the incident case experience differs in practice (separate pages: manage, investigate, move alerts, merge and split incident cases; not read). Not yet known: current menu names.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-08 (frozen defender-docs fork commit 3d56088, pin defender-docs-3d560885; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed, then verbatim live text read for the correlation, incidents overview, move alert and investigate incidents pages): the pages now say the incident case experience is recommended and these pages are the legacy experience (added to the claim). Moving alerts, manual merge of up to five incidents, similar incidents and Pending approval remediation are still on the live pages. The manage-incidents, merge-incidents-manually and alerts pages were only compared by sentence. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Incident status names: incident-queue.md line 99 lists the status filter as New, In progress or Resolved, while manage-incidents.md lines 197 and 225 say incidents begin life as Active and an unresolved incident displays as Active. The alert page (investigate-alerts.md line 199) uses New, In progress and Resolved. This record does not decide which name the portal shows.",
+      "Where the incident queue sits in the menu: incident-queue.md line 30 says Incidents & alerts > Incidents, while manage-incidents.md line 37 says Investigation & response > Incidents & alerts > Incidents."
+    ],
+    "whatItIs": "A triage flow for Defender XDR incidents. Alerts come from many sources (Defender for Endpoint, Office 365, Identity, Cloud Apps, Entra ID Protection, Sentinel and others). Defender correlates them into incidents. An incident page gives you the attack story, alerts, assets, automated investigations, evidence and a summary, plus an activity log for comments.",
+    "whenToUse": [
+      "You are the first person to look at new incidents and need to decide what comes first and who owns it.",
+      "You want a consistent way to close incidents so that classification data is useful for tuning.",
+      "Not for: deep forensic work on a single device. That is done with advanced hunting and device response actions, which this record does not cover."
+    ],
+    "alternatives": [
+      {
+        "name": "Work from the alerts queue instead of the incident queue",
+        "useWhen": "You need to look at a single alert in depth. The alerts queue shows new and in progress alerts of the last seven days by default; incidents tell the whole attack story."
+      },
+      {
+        "name": "Automated investigation and response (AIR)",
+        "useWhen": "You want Defender to investigate and propose or take remediation. For Defender for Endpoint AIR no longer runs as a separate investigation experience since 1 September 2026, per the docs banner (see pitfalls)."
+      }
+    ],
+    "steps": [
+      "Open the incident queue (Incidents & alerts, Incidents). By default it shows incidents from the last week; change the time range or add filters (status, severity, assignment, service sources, tags, device groups and others).",
+      "Sort by the priority score. The queue gives each incident a score from 0 to 100 (red above 85, orange 15 to 85, gray below 15), built from signals such as attack disruption, threat analytics, severity, MITRE techniques, asset criticality and alert rarity.",
+      "Select the incident row (not the name) to open the summary pane: priority assessment, factors behind the score, details, recommended actions and related threats. Use the arrows to move to the next incident.",
+      "Open the incident page for the full attack story: alert story, graph, alerts, assets (devices, users, mailboxes, apps, cloud resources), investigations, evidence and response, summary, and similar incidents.",
+      "Take ownership: open Manage incident and assign an owner (only one user or group). Assigning an owner gives the same owner to the incident's alerts. Set the status to In progress. Adjust severity if needed; it starts as the highest severity among its alerts. Add tags.",
+      "Approve or reject pending remediation actions from the Evidence and Response tab (remediation status Pending approval; live page, 2026-12-09). Our frozen copy also named the Investigations tab and a 'pending actions' tab; the live investigate-incidents page no longer shows those words, so treat the Investigations tab route as unconfirmed.",
+      "If an alert clearly belongs elsewhere, move it to another incident (every alert must belong to an incident). If two incidents are the same story, merge them; Defender picks the direction.",
+      "When you know the outcome, set the classification (True positive with a threat type, Informational expected activity, False positive), set the status to Resolved and write a resolution note. Resolving an incident also resolves its linked active alerts. Add comments in the activity log as you go (30,000 characters each).",
+      "[Advice, not in source] Use the same few tags and the same classification choices across your team, so that filters and later reports mean the same thing to everyone."
+    ],
+    "prerequisites": [
+      "Access to the Defender portal with a role that lets you see and manage incidents: Entra roles such as Security Reader, Security Operator or Security Administrator, or Defender custom roles such as Security data basics (read), plus manage rights to assign and resolve. The manage page only says an appropriate role through Defender XDR RBAC is needed (manage-incidents.md line 35); the exact role names for managing are [Not yet known] from these pages.",
+      "For alerts that contain Microsoft Sentinel data: the right Azure RBAC on the Sentinel workspace, because Sentinel data keeps using workspace permissions.",
+      "The products whose alerts you want to see must be deployed. The incident queue only shows what your products and licences produce."
+    ],
+    "pitfalls": [
+      {
+        "text": "Incident names are generated and change (for example when Sentinel is onboarded or when another incident is merged in). Do not use the incident name as a condition in automation rules.",
+        "record": "knowledge/xdr-incident-name-is-generated-and-changes-so-do-not-use-it-in-automation-rules"
+      },
+      {
+        "text": "Owner, severity and resolve rules: only one owner can be assigned, severity follows the worst alert, and resolving an incident resolves its active alerts.",
+        "record": "knowledge/xdr-incident-owner-severity-resolve-one-owner-severity-follows-worst-alert"
+      },
+      {
+        "text": "The priority score is a machine learning estimate with colour bands; the CSV export from the queue is capped at 10,000 records.",
+        "record": "knowledge/xdr-incident-queue-priority-score-0-100-default-view-and-csv-cap-10000"
+      },
+      {
+        "text": "Incidents are not merged automatically when one is closed, when owners differ, when classification or determination differs, and (only if turned on) when devices are in different device groups. Manual merging is for up to five incidents at a time (frozen copy called it a preview; the live correlation page does not use that word, so the preview label is unconfirmed).",
+        "record": "knowledge/xdr-incidents-not-merged-if-closed-or-owner-or-classification-differs"
+      },
+      {
+        "text": "For a manual merge the two incidents need the same Assigned to, Classification and Determination (or null).",
+        "record": "knowledge/xdr-manual-merge-needs-matching-assigned-to-classification-determination"
+      },
+      {
+        "text": "Moving an alert needs read and write on the alerts, and the alert must land in an existing or new incident.",
+        "record": "knowledge/xdr-move-alert-needs-write-on-alerts-and-must-land-in-an-incident"
+      },
+      {
+        "text": "The All associated incidents view shows more related items but changes nothing about grouping or merging.",
+        "record": "knowledge/xdr-all-associated-incidents-view-changes-nothing-about-correlation-or-merging"
+      },
+      {
+        "text": "Alert classification: the old determination values Apt and SecurityPersonnel were deprecated in August 2022 and are no longer available through the API.",
+        "record": "knowledge/xdr-alert-classification-values-deprecated-apt-and-tag-rename-only-new-alerts"
+      },
+      {
+        "text": "Pending actions keep automated investigations open until someone approves or rejects them. Not every alert starts an investigation.",
+        "record": "knowledge/xdr-pending-actions-hold-investigations-open-and-not-every-alert-starts-one"
+      },
+      {
+        "text": "Deprecated since 1 September 2026: automated investigation and response no longer runs as a separate investigation experience, and cannot be triggered manually, for Defender for Endpoint alerts. The docs say AIR detection and response capabilities are included in the default antivirus protection stack and run automatically, and to run a full antivirus scan for on-demand investigations. For Defender for Office 365 AIR remains available. [Inference] The banner in the Sep 2026 copy is worded in the future tense (will no longer run); that date has now passed, so it is written here as in effect. Check the live page.",
+        "record": "knowledge/xdr-air-for-defender-endpoint-stops-as-a-separate-experience-1-sep-2026"
+      },
+      {
+        "text": "False positives go to different places by workload: email items to Defender for Office 365 submissions, files on devices to the Microsoft file submission, and recurring ones can be allowed with a Defender for Endpoint indicator.",
+        "record": "knowledge/xdr-false-positive-routes-submit-to-microsoft-allow-indicator-or-undo-action"
+      },
+      {
+        "text": "Alert IDs carry a prefix that shows the source (for example da for Defender for Endpoint, fa for Defender for Office 365), but only in the unified views.",
+        "record": "knowledge/xdr-alert-id-prefixes-map-the-source-and-only-appear-in-unified-views"
+      },
+      {
+        "text": "Alert tuning rules can hide, resolve or convert alerts to behaviors automatically. The Hide alert action only applies to Defender for Endpoint alerts. [Advice, not in source] Review tuning rules regularly, because a tuning rule can also hide a real attack."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/xdr-incident-name-is-generated-and-changes-so-do-not-use-it-in-automation-rules",
+    "knowledge/xdr-incident-owner-severity-resolve-one-owner-severity-follows-worst-alert",
+    "knowledge/xdr-incident-queue-priority-score-0-100-default-view-and-csv-cap-10000",
+    "knowledge/xdr-incidents-not-merged-if-closed-or-owner-or-classification-differs",
+    "knowledge/xdr-manual-merge-needs-matching-assigned-to-classification-determination",
+    "knowledge/xdr-move-alert-needs-write-on-alerts-and-must-land-in-an-incident",
+    "knowledge/xdr-all-associated-incidents-view-changes-nothing-about-correlation-or-merging",
+    "knowledge/xdr-alert-classification-values-deprecated-apt-and-tag-rename-only-new-alerts",
+    "knowledge/xdr-pending-actions-hold-investigations-open-and-not-every-alert-starts-one",
+    "knowledge/xdr-air-for-defender-endpoint-stops-as-a-separate-experience-1-sep-2026",
+    "knowledge/xdr-false-positive-routes-submit-to-microsoft-allow-indicator-or-undo-action",
+    "knowledge/xdr-alert-id-prefixes-map-the-source-and-only-appear-in-unified-views"
+  ],
+  "sources": [
+    {
+      "pin": "live-plain-entra-defender-2026-12-09",
+      "path": "plain-live-text-entra-defender-2026-12-09.md",
+      "lines": "210-265",
+      "url": "https://learn.microsoft.com/defender-xdr/alerts-incidents-correlation",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-entra-defender-2026-12-09",
+      "path": "plain-live-text-entra-defender-2026-12-09.md",
+      "lines": "266-288",
+      "url": "https://learn.microsoft.com/defender-xdr/incidents-overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-entra-defender-2026-12-09",
+      "path": "plain-live-text-entra-defender-2026-12-09.md",
+      "lines": "289-307",
+      "url": "https://learn.microsoft.com/defender-xdr/move-alert-to-another-incident",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-entra-defender-2026-12-09",
+      "path": "plain-live-text-entra-defender-2026-12-09.md",
+      "lines": "308-340",
+      "url": "https://learn.microsoft.com/defender-xdr/investigate-incidents",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/incidents-overview.md",
+      "lines": "23-43",
+      "url": "https://learn.microsoft.com/defender-xdr/incidents-overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/incident-queue.md",
+      "lines": "26-116",
+      "url": "https://learn.microsoft.com/defender-xdr/incident-queue",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/manage-incidents.md",
+      "lines": "31-262",
+      "url": "https://learn.microsoft.com/defender-xdr/manage-incidents",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/investigate-incidents.md",
+      "lines": "26-62",
+      "url": "https://learn.microsoft.com/defender-xdr/investigate-incidents",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/investigate-incidents.md",
+      "lines": "204-342",
+      "url": "https://learn.microsoft.com/defender-xdr/investigate-incidents",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/investigate-alerts.md",
+      "lines": "34-108",
+      "url": "https://learn.microsoft.com/defender-xdr/investigate-alerts",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/investigate-alerts.md",
+      "lines": "190-250",
+      "url": "https://learn.microsoft.com/defender-xdr/investigate-alerts",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/alerts-incidents-correlation.md",
+      "lines": "38-106",
+      "url": "https://learn.microsoft.com/defender-xdr/alerts-incidents-correlation",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/m365d-autoir.md",
+      "lines": "51-70",
+      "url": "https://learn.microsoft.com/defender-xdr/m365d-autoir",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/move-alert-to-another-incident.md",
+      "lines": "1-103",
+      "url": "https://learn.microsoft.com/defender-xdr/move-alert-to-another-incident",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/merge-incidents-manually.md",
+      "lines": "22-40",
+      "url": "https://learn.microsoft.com/defender-xdr/merge-incidents-manually",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/investigate-alerts.md",
+      "lines": "134-138",
+      "url": "https://learn.microsoft.com/defender-xdr/investigate-alerts",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "includes/defender-endpoint-air-deprecation.md",
+      "lines": "1-5",
+      "url": "https://learn.microsoft.com/defender-xdr/m365d-action-center",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Defender overview batch 1 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

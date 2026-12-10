@@ -1,0 +1,100 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-ios-vpn-user-enrollment-limit-and-restriction-enrollment-types",
+  "kind": "overview",
+  "title": "iOS/iPadOS profiles: VPN with User Enrollment, and which enrollment type each device restriction needs (App Store example)",
+  "services": [
+    "intune"
+  ],
+  "claim": "Two detail facts for iOS/iPadOS configuration profiles in Intune. VPN settings are available for all iOS/iPadOS enrollment types except User Enrollment, which is limited to per-app VPN (macOS VPN settings are available for all enrollment types). In the device restrictions reference, every setting is grouped under a heading that says which enrollment type it applies to, with headings such as: all enrollment types, Device enrollment plus Automated device enrollment (supervised), User approved device enrollment plus Automated device enrollment (supervised), or Automated device enrollment (supervised) only. For example, Block App store sits under the supervised heading and, from iOS/iPadOS 13.0, requires a supervised device; its sub-setting Block installing apps using App Store hides the App Store from the home screen while users can still install apps through iTunes or Apple Configurator.",
+  "caveat": "Based on the frozen memdocs copy (pin memdocs-4b5429df, pages dated 02/09/2026 and 05/14/2026, read 2026-12-09), not tested in a tenant, not read live. Not yet known: the enrollment type of every other restriction; only the headings and the App Store example were read in detail.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "memdocs fork commit 4b5429d (pin memdocs-4b5429df, frozen copy read 2026-12-09)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-10 on the owner's PC (sentence comparison of the Apple VPN settings reference, not a full read): live ms.date 2026-02-09, same as the frozen copy, and every frozen sentence matched except 1: the shared include that names the minimum RBAC role (marked unconfirmed in the role step). The restrictions page that carries the enrollment type labels was not part of this comparison, so Not yet known: whether the enrollment type labels changed. The live text was not read in plain text."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read."
+    ],
+    "whatItIs": "Rules for which iOS/iPadOS and macOS settings work with which enrollment type. VPN: for iOS/iPadOS the settings are available for all enrollment types except user enrollment, which is limited to per-app VPN (ref-vpn-settings-apple.md line 56). For macOS, VPN settings are available for all enrollment types (line 64). The available VPN settings also depend on the VPN client chosen, because some settings exist only for specific clients (line 58). The profile uses Apple's VPN payload (line 68). Device restrictions: the reference page groups each setting under 'Settings apply to' headings such as All enrollment types (line 57), Device enrollment and Automated device enrollment (supervised) (line 81), Automated device enrollment (supervised) (line 96), and User approved device enrollment, Automated device enrollment (supervised) (line 348) (ref-device-restrictions-apple.md).",
+    "whenToUse": [
+      "A VPN profile does not appear to work on a personally owned iPhone enrolled with User Enrollment: only per-app VPN is available there (ref-vpn-settings-apple.md line 56).",
+      "A restriction such as Block App store is not taking effect on a device: the setting requires supervised devices from iOS/iPadOS 13.0 (ref-device-restrictions-apple.md lines 96-100). [Inference] Supervision is a likely cause of the missing effect; the page states the requirement, not the symptom.",
+      "You want access to the Microsoft Tunnel instead of a vendor VPN for on-premises resources with modern authentication and Conditional Access: Tunnel supports split tunneling (ref-vpn-settings-apple.md line 54)."
+    ],
+    "alternatives": [
+      {
+        "name": "Per-app VPN",
+        "useWhen": "The device is enrolled with User Enrollment, where per-app VPN is the only VPN option (ref-vpn-settings-apple.md line 56)."
+      }
+    ],
+    "steps": [
+      "Check the enrollment type of the target devices before you choose settings. The device restrictions page says per setting group whether it works for all enrollment types, for Device enrollment and supervised devices, for user approved enrollment and supervised, or for supervised only (ref-device-restrictions-apple.md headings at lines 57, 81, 96 and 348).",
+      "For Block App store, set Block App store to Yes on supervised devices. Optional sub-settings: Block installing apps using App Store (hides the app store from the home screen; users can still use iTunes or Apple Configurator) and Block automatic app downloads (stops automatic downloads of apps bought on other devices and automatic updates to new apps, but does not affect updates to existing apps) (lines 98-103).",
+      "For a VPN profile, create a VPN device configuration profile and pick the connection type, then set the client-specific settings (ref-vpn-settings-apple.md lines 44 and 72-75)."
+    ],
+    "prerequisites": [
+      "The minimum Intune role is the Policy and Profile Manager built-in role (ref-vpn-settings-apple.md line 35 includes the shared text intune/includes/minimum-rbac-role-policy-profile-manager.md, which names it (minimum-rbac-role-policy-profile-manager.md line 8); the device restrictions page uses the same include). [Unconfirmed on the live page, 2026-12-10: the include directive itself has no close live match in the sentence comparison because includes are not published as pages, so whether the live page still names the Policy and Profile Manager role was not read.]",
+      "Supervised-only settings need a supervised device, usually from Automated Device Enrollment (ref-device-restrictions-apple.md line 96)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Not Configured (the default) does not change the setting: Intune does not update it, and the OS default (which might allow the App Store) applies (ref-device-restrictions-apple.md line 98)."
+      },
+      {
+        "text": "Block automatic app downloads does not stop updates to existing apps (ref-device-restrictions-apple.md line 103)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-intune-device-restrictions-profiles",
+    "knowledge/overview-intune-vpn-profiles-and-per-app-vpn"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/ref-vpn-settings-apple.md",
+      "lines": "35-75",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-vpn-settings-apple",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/includes/minimum-rbac-role-policy-profile-manager.md",
+      "lines": "8-8",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-vpn-settings-apple",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/ref-device-restrictions-apple.md",
+      "lines": "53-103",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-device-restrictions-apple",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/ref-device-restrictions-apple.md",
+      "lines": "348-348",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-device-restrictions-apple",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Depth pass MD-102 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

@@ -1,0 +1,118 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-hololens-2-enrollment-methods-and-autopilot-self-deploying",
+  "kind": "overview",
+  "title": "HoloLens 2 enrollment into Intune: enrollment methods, Autopilot self-deploying, TenantLockdown and enrollment troubleshooting",
+  "services": [
+    "intune",
+    "entra"
+  ],
+  "claim": "HoloLens devices enroll into Intune in different ways depending on identity and device type. The HoloLens pages recommend Autopilot for multi-user shared devices in production, Microsoft Entra join during OOBE for a pilot, and joining from the Settings app for a proof of concept (page text lines 2208 to 2210). Autopilot on HoloLens 2 is the self-deploying mode only, needs Windows Holographic version 2004 (build 19041.1103) or later, and supports Microsoft Entra join only, not Active Directory join or hybrid join (part 2 lines 5325, 5328 and 5354). Autopilot profile download is over Ethernet on 2004, and over Wi-Fi from 20H2 (build 19041.1128) (part 2 lines 5356 to 5364). A device enrolled with an Entra account or Autopilot cannot be unenrolled from Intune, it must be reset or reflashed (lines 2234 to 2235). The TenantLockdown CSP, set to RequireNetworkInOOBE true through an OMA-URI profile, keeps a HoloLens 2 locked to the tenant through resets and reflashes (part 2 lines 5453 to 5462).",
+  "caveat": "Based on two live Learn pages read from the PC capture on 2026-12-09: Enroll HoloLens in MDM (ms.date 2024-06-27; lines in plain-live-text-exam-gaps-part1-2026-12-09.md) and Windows Autopilot for HoloLens 2 (ms.date 2023-10-27; lines marked 'part 2' in plain-live-text-exam-gaps-part2-2026-12-09.md). Both pages are old and the Autopilot page still says Microsoft Endpoint Manager and 'transitioning from Public Preview to General Availability' (part 2 line 5324), so menu paths and names may have changed. Not tested on a device. Not yet known: current admin center menu names for the HoloLens Autopilot profile.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "Live Learn pages https://learn.microsoft.com/en-us/hololens/hololens-enroll-mdm (ms.date 2024-06-27) and https://learn.microsoft.com/en-us/hololens/hololens2-autopilot (2023-10-27), fetched 2026-12-09 from the owner's PC. The guessed path hololens-autopilot was a 404; the real page was found by a link. Live-only source, no frozen copy.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "done from the capture: the cited text is the live pages themselves, read 2026-12-09. Linked pages (Windows Autopilot requirements, self-deploying mode, enrollment restrictions, offline diagnostics, reset or reflash) were not read."
+      }
+    },
+    "docsDisagree": [
+      "The two pages differ in age and wording only. The MDM page says Autopilot for multi-user shared devices is available in builds 19041.1103 and later (line 2217), the Autopilot page gives the same build as the minimum for self-deploying (part 2 line 5354). No conflict found."
+    ],
+    "whatItIs": "HoloLens counts as a Windows device in Intune, so Windows enrollment restrictions apply and can block it (lines 2243 to 2244). The MDM provider can be Intune or a third party that uses Microsoft MDM APIs (line 2205). MDM features such as VPN, BitLocker and kiosk mode only work on Windows Holographic for Business (line 2203). HoloLens (1st gen) needs an upgrade to get it (line 2203). [Inference] HoloLens 2 devices already run it, which the frozen HoloLens 2 licensing record in this series states.",
+    "whenToUse": [
+      "Production rollout of shared multi-user devices: Autopilot (lines 2208 and 2216 to 2217).",
+      "A pilot with shared devices: Microsoft Entra join during OOBE (line 2209).",
+      "A proof of concept with one user: Settings, Access Work or School, Connect. Local users use the Enroll only in device management link, also called pure MDM enrollment (lines 2210 and 2220 to 2226).",
+      "Bulk setup without Autopilot: a provisioning package, see the policies and provisioning record in this series.",
+      "Devices that must never leave your tenant: Autopilot plus the TenantLockdown CSP (part 2 lines 5452 to 5456)."
+    ],
+    "alternatives": [
+      {
+        "name": "Provisioning package with bulk Microsoft Entra token",
+        "useWhen": "You cannot or do not want Autopilot. See the HoloLens policies and provisioning record in this series, which cites the provisioning page."
+      }
+    ],
+    "steps": [
+      "Autopilot setup order from the page: review requirements, enable automatic MDM enrollment, make sure MDM enrollment is not blocked for Windows, register the devices in Windows Autopilot, create a device group, create an Autopilot profile of type HoloLens and assign it to the group, create an ESP configuration and assign it, then verify the profile status is Assigned (part 2 lines 5333 to 5341 and 5433 to 5437).",
+      "Devices must not already be in Microsoft Entra ID or enrolled in Intune. Check both portals and clean up, because the self-deploying process does these steps itself (part 2 line 5348).",
+      "Register devices: the reseller registers them in Partner Center (the recommended path), or you submit a support request, or you import the hardware hash CSV yourself (part 2 lines 5372 to 5377). The hash is collected by pressing Power and Volume Down together, which writes AutopilotDiagnostics.zip with a DeviceHash CSV to the Documents folder (part 2 lines 5383 to 5392).",
+      "Group for the devices: assigned, or dynamic with a rule such as (device.devicePhysicalIDs -any _ -contains \"[ZTDId]\") for all Autopilot devices. The group tag maps to the OrderID attribute (part 2 lines 5403 to 5409).",
+      "Profile: Devices, Windows, Windows enrollment, Windows Autopilot deployment profiles, Create profile, HoloLens. OOBE options include language, automatic keyboard and a device name template. A name template makes OOBE restart once before the Entra join (part 2 lines 5414 to 5422).",
+      "User experience: connect to the internet (Wi-Fi in OOBE on 20H2 or newer, or a USB-C to Ethernet or Wi-Fi adapter), then do not touch OOBE or put the device in standby until Autopilot finishes (part 2 lines 5440 to 5450).",
+      "To lock the tenant: create a custom OMA-URI profile for ./Vendor/MSFT/TenantLockdown/RequireNetworkInOOBE with value true, assign it to a group holding the HoloLens, sync, and verify it applied (part 2 lines 5460 to 5465)."
+    ],
+    "prerequisites": [
+      "Windows Holographic 2004 (build 19041.1103) or later for self-deploying Autopilot. Devices shipped until late September 2020 have 1903, so use the Advanced Recovery Companion to reflash (part 2 lines 5350 and 5354).",
+      "Automatic MDM enrollment enabled in Microsoft Entra ID, and an Azure Premium subscription for auto-enrollment (part 2 line 5366 and line 2229).",
+      "No Windows enrollment restriction that blocks the device, and a valid licence assigned to the user (lines 2241 to 2244 and part 2 line 5369).",
+      "For devices on GCC High, sign in from another device is not available and credentials must be typed (line 2214)."
+    ],
+    "pitfalls": [
+      {
+        "text": "With TenantLockdown RequireNetworkInOOBE true, OOBE waits indefinitely for an Autopilot profile. Local user creation, Entra join through runtime provisioning and choosing the owner in OOBE are blocked. If you later unassign the profile, the device waits for the profile and the lock must first be removed by enrolling with the original tenant through Autopilot and setting the node to false (part 2 lines 5455 to 5459 and 5473 to 5474)."
+      },
+      {
+        "text": "The value of RequireNetworkInOOBE stays on the device through reflashing and OS updates once it is set to true or false (part 2 line 5454)."
+      },
+      {
+        "text": "Ethernet adapters must be connected before OOBE starts. The device decides on the first OOBE screen whether it is provisioning as Autopilot, and you cannot switch to Autopilot later if it was not (part 2 line 5446). USB hubs are not recommended because they often need third-party drivers (part 2 line 5356)."
+      },
+      {
+        "text": "Autopilot waits 15 seconds to detect Autopilot after finding the internet. If no profile is detected in that time, you see the EULA page (part 2 line 5490)."
+      },
+      {
+        "text": "Before build 20H2, if telemetry was set to Required during OOBE, the hardware hash cannot be collected that way until telemetry is set to Full (part 2 line 5381)."
+      },
+      {
+        "text": "A device enrolled through Entra or Autopilot cannot be unenrolled in Intune. To unjoin it or move it to another tenant you must reset or reflash the device (line 2234). Devices enrolled by an MSA that added a work account, or by a local account that enrolled only in device management, can be disconnected in Settings (line 2235)."
+      },
+      {
+        "text": "Entra join can change who counts as the device owner (line 2231)."
+      }
+    ],
+    "troubleshooting": [
+      "MDM enrollment fails with 0x80180014 during Autopilot on a device that already went through Autopilot and is being reused: remove the device from Intune, restart and sign in, then reset it from Settings, Update and Security, Reset and recovery, Get started, and Autopilot should enroll (part 2 lines 5476 to 5487).",
+      "Autopilot does not start although a profile is assigned: confirm the profile is shown as assigned in Intune, then reboot and try again (part 2 lines 5490 to 5493).",
+      "Enrollment after OOBE: check the device has internet, Entra join is not disabled in the tenant, a valid licence is assigned, and no enrollment restriction blocks Windows MDM (lines 2237 to 2244)."
+    ]
+  },
+  "related": [
+    "knowledge/overview-intune-specialty-devices-hololens-2-teams-rooms-and-licensing",
+    "knowledge/overview-intune-hololens-2-policies-sync-and-provisioning-packages",
+    "knowledge/overview-autopilot-modes-user-driven-pre-provisioning-self-deploying",
+    "knowledge/overview-autopilot-device-registration-hardware-hash-and-group-tags",
+    "knowledge/overview-intune-enrollment-restrictions"
+  ],
+  "sources": [
+    {
+      "pin": "live-plain-exam-gaps-part1-2026-12-09",
+      "path": "plain-live-text-exam-gaps-part1-2026-12-09.md",
+      "lines": "2188-2249",
+      "url": "https://learn.microsoft.com/en-us/hololens/hololens-enroll-mdm",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-exam-gaps-part2-2026-12-09",
+      "path": "plain-live-text-exam-gaps-part2-2026-12-09.md",
+      "lines": "5306-5516",
+      "url": "https://learn.microsoft.com/en-us/hololens/hololens2-autopilot",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "MD-102 from PC captures thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

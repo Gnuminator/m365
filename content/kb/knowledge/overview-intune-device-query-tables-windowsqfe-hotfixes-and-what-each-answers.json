@@ -1,0 +1,126 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-device-query-tables-windowsqfe-hotfixes-and-what-each-answers",
+  "kind": "overview",
+  "title": "Intune device query tables: which table answers which question (hotfixes, services, registry, events) and the query limits",
+  "services": [
+    "intune"
+  ],
+  "claim": "Device query in Intune reads from named tables (the docs call them entities), and the table you pick decides what you can ask. For installed Windows updates and hotfixes the table is WindowsQfe: it has the update ID (HotFixId), a description, who installed it and the install date, and it works in single device query, in device query for multiple devices and in inventory. Other tables answer other questions: WindowsService for services, WindowsRegistry for registry values, WindowsEvent for event logs, Process for running processes, Tpm and EncryptableVolume for TPM and BitLocker state, OsVersion for the Windows version. Some tables work only on one device at a time. Queries use a subset of Kusto Query Language (KQL) and have hard limits: 15 queries a minute, 2048 characters per query and a 128 KB result.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; device-query.md is dated 09/01/2026, ref-data-platform-schema.md 03/24/2026), not tested in a tenant. The live check has not been done for this record. The data platform schema page also lists Apple, Android and other tables that this record does not describe; this record names only the Windows tables that device query lists as supported (device-query.md lines 168-192). Not yet known: whether a table works on a device that has no matching data (for example Tpm on a VM). KQL syntax examples are from the schema page notes, not tested.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-09). Page dates: device-query.md 09/01/2026, ref-data-platform-schema.md 03/24/2026.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-10 on the owner's PC (sentence comparison of the data platform schema reference, not a full read): live ms.date 2026-10-26 (frozen 2026-03-24). Every frozen sentence of the cited lines matched except 1, a column description row (OnDisk, the process path exists: yes 1, no 0, unknown -1), which has no close live match and is not confirmed live. Tables and column lists may have grown since the snapshot and the live text was not read in plain text."
+      }
+    },
+    "docsDisagree": [
+      "device-query.md line 168 says device query supports the entities listed, with the column properties on the schema page, and lists the entities in lines 172-192. The schema page also has many more tables (for example Battery, Bluetooth, NetworkAdapter, VideoController) that are not on the device query list. The schema page says its tables serve single device query, multiple device query and inventory (ref-data-platform-schema.md line 10), so those extra tables are probably for multiple devices or inventory only. That is an Inference; the pages do not say it plainly."
+    ],
+    "whatItIs": "Device query asks a Windows device a question in real time with KQL (device-query.md lines 13 and 58). The supported tables are BiosInfo, Certificate, Cpu, DiskDrive, EncryptableVolume, FileInfo, LocalGroup, LocalUserAccount, LogicalDrive, MemoryInfo, OsVersion, Process, SystemEnclosure, SystemInfo, Tpm, WindowsAppCrashEvent, WindowsDriver, WindowsEvent, WindowsQfe, WindowsRegistry and WindowsService (lines 172-192). For each table the schema page lists the properties, their types, and where it works: single device query, device query for multiple devices, and inventory.",
+    "whenToUse": [
+      "You need to know whether a device has a specific hotfix or update installed: query WindowsQfe and look for the HotFixId (ref-data-platform-schema.md lines 570-584). Because WindowsQfe is also supported in device query for multiple devices, the same table can answer it across the fleet, once Windows devices have the properties catalog policy for inventory (device-query-multiple-devices.md line 48).",
+      "A service is stopped or set to the wrong start type: WindowsService has the state, start mode and account (lines 602-621).",
+      "An app is configured through the registry: WindowsRegistry, where you must pass the registry key you want (lines 586-600).",
+      "You want recent errors: WindowsEvent, where you must give the log name and a look back time, for example Application and 1 day (lines 551-558), or WindowsAppCrashEvent for application crashes (line 517).",
+      "Not for: Windows devices that are not corporate owned, or devices that are not Microsoft Entra joined or hybrid joined (device-query.md lines 28-32)."
+    ],
+    "alternatives": [
+      {
+        "name": "Device query for multiple devices",
+        "useWhen": "The question is about many devices. Only the tables marked as supported for multiple devices work there: for example BiosInfo, Cpu, DiskDrive, EncryptableVolume, LogicalDrive, MemoryInfo, OsVersion, SystemEnclosure, SystemInfo, Tpm and WindowsQfe. Certificate, FileInfo, LocalGroup, LocalUserAccount, Process, WindowsAppCrashEvent, WindowsDriver, WindowsEvent, WindowsRegistry and WindowsService are marked single device only (ref-data-platform-schema.md, each table header)."
+      },
+      {
+        "name": "Intune reports and the Windows updates reports",
+        "useWhen": "You want update compliance reporting rather than a one-off hotfix check. [Advice, not in source] This record only covers device query."
+      }
+    ],
+    "steps": [
+      "Open the device: Devices, Windows, select the device, then Device Query under Monitor (device-query.md lines 55-56).",
+      "Type a KQL query that starts with a table name, for example the WindowsQfe table, and select Run (lines 58-60). [Inference] A query such as WindowsQfe | where HotFixId == 'KB1234567' follows the operators the page lists (where and project are supported, lines 91-100); the KB number is only an example.",
+      "For event and registry tables pass the needed argument. WindowsEvent needs the log name and look back time. WindowsRegistry needs a registry key (ref-data-platform-schema.md lines 557-558 and 592-593).",
+      "Read the Results tab. If the query is rejected, check the limits below (device-query.md lines 194-213).",
+      "Optionally run a remote action based on the result, such as a restart or a remediation script. The available actions depend on platform and configuration (device-query.md lines 72-76)."
+    ],
+    "prerequisites": [
+      "Windows devices managed by Intune and marked corporate owned, Microsoft Entra joined or hybrid joined. Windows Push Notification Services (WNS) must work, because the query is sent through it and cannot run without it (device-query.md lines 28-36).",
+      "A custom role with Managed Devices/Query plus permissions to see managed devices, such as Organization/Read and Managed devices/Read (device-query.md lines 47-49).",
+      "For fleet queries with these tables: a properties catalog policy for Windows devices so inventory data is collected (device-query-multiple-devices.md line 48)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Query limits: 15 queries a minute (wait a minute after the query limit exceeded error), a query input of at most 2048 characters, and a result string of at most 128 KB, after which the result is truncated (device-query.md lines 196-198)."
+      },
+      {
+        "text": "Only a subset of KQL is supported, and the !like operator is not supported. In the input window the contains, !contains, startswith, !startswith and endswith operators need single quotes even though the window suggests double quotes (device-query.md lines 80, 200-206)."
+      },
+      {
+        "text": "Known table limits: WindowsRegistry does not return the RegistryKey for the root, 64-bit shared registry keys or binary ValueData. If TPM 2.0 is present, activated and enabled is always returned as TRUE. FileInfo returns an error when the file is in use. With several network cards only the first configured domain is returned (device-query.md lines 207-212)."
+      },
+      {
+        "text": "A user with admin access to the device might be able to change client based information that the query returns, such as OS version and registry, so treat results as evidence, not proof (device-query.md line 213)."
+      },
+      {
+        "text": "WindowsQfe InstalledByUserAccount and InstalledDate are empty when the value is unknown, so a missing date does not mean the update is missing (ref-data-platform-schema.md lines 583-584). [Inference] Test on the HotFixId, not on the date."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-intune-advanced-analytics-and-device-query",
+    "knowledge/overview-intune-copilot-device-troubleshooting-prompts-and-device-query",
+    "knowledge/overview-intune-bulk-device-actions-and-graph-report-export"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/advanced-analytics/device-query.md",
+      "lines": "11-76",
+      "url": "https://learn.microsoft.com/intune/advanced-analytics/device-query",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/advanced-analytics/device-query.md",
+      "lines": "78-213",
+      "url": "https://learn.microsoft.com/intune/advanced-analytics/device-query",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/advanced-analytics/ref-data-platform-schema.md",
+      "lines": "8-26",
+      "url": "https://learn.microsoft.com/intune/advanced-analytics/ref-data-platform-schema",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/advanced-analytics/ref-data-platform-schema.md",
+      "lines": "94-621",
+      "url": "https://learn.microsoft.com/intune/advanced-analytics/ref-data-platform-schema",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/advanced-analytics/device-query-multiple-devices.md",
+      "lines": "44-52",
+      "url": "https://learn.microsoft.com/intune/advanced-analytics/device-query-multiple-devices",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "MD-102 round 3 gaps thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

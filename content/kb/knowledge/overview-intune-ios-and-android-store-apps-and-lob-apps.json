@@ -1,0 +1,197 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-ios-and-android-store-apps-and-lob-apps",
+  "kind": "overview",
+  "title": "iOS and Android apps in Intune: store apps vs line-of-business (LOB) apps",
+  "services": [
+    "intune"
+  ],
+  "claim": "For phones and tablets Intune offers store app types (the iOS store app and the Android store app, for free apps from the public stores) and line-of-business (LOB) types for apps you build yourself (an .ipa for iOS/iPadOS and an .apk for Android). Use store apps for free public apps, Apple volume purchased apps for paid iOS apps, Managed Google Play for most Android Enterprise work, and the LOB types for in-house apps. The common traps are version numbers (an updated package must have a higher or different version value than the old one), iOS provisioning profile expiry, the uninstall-on-device-removal default, and Android apps deployed both through Managed Google Play and directly.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. The Android store app page is short and does not say which Android management modes it fits. The Managed Google Play and Apple volume purchased apps are covered in their own overview records and only touched here. Declarative Device Management (DDM) app management is new and may have changed since the snapshot.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 4 frozen sentences differed, 1 with no close live match; the differences read were wording changes, no changed claim found, the unmatched sentences were not read in plain text. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "iOS LOB update and Available intent: add-lob-ios.md line 96 says the update to the LOB app is installed automatically, while lines 101 to 110 then list conditions under which an Available app does not update automatically (user installed it from Company Portal or already has it, targeting unchanged, not previously installed by Required intent, no manual downgrade). The first line is a general statement and the list qualifies it. [Inference] Treat the list as the real rule for Available assignments.",
+      "Android update prompt: add-lob-android.md line 85 says that with Check apps from external sources enabled the user is prompted before the update installs, otherwise the update installs automatically. The Android store app page does not describe updates at all. Not yet known how store apps update on Android.",
+      "Android store app scope: add-store-android.md does not say which device types the Android store app is for, while add-lob-android.md line 20 says direct APK deployment is supported only for Android Enterprise fully managed and dedicated devices. Not yet known where the store app type is supported."
+    ],
+    "whatItIs": "Four plain app types for mobile. iOS store app: you search the App Store by country or region, pick the app and Intune fills in the details; it only works for apps that are free, and paid apps should use the iOS/iPadOS volume purchase program (add-store-ios.md lines 14 to 21 and 31 to 37). Android store app: you copy details from the Google Play page and enter the app store URL by hand (add-store-android.md lines 25 to 30). iOS/iPadOS LOB app: you upload an .ipa from your own developer program (add-lob-ios.md lines 15 and 36). Android LOB app: you upload an .apk; direct deployment is for Android Enterprise fully managed and dedicated devices only (add-lob-android.md lines 20 and 40). iOS/iPadOS LOB apps have a 2 GB limit (add-lob-ios.md line 19). iOS LOB apps can now be managed through MDM or Declarative Device Management on iOS/iPadOS 18 and later (add-lob-ios.md line 53).",
+    "whenToUse": [
+      "A free public app from the App Store or Google Play that you want to push or offer in Company Portal (store app types).",
+      "An in-house app you built and signed yourself (LOB types).",
+      "iOS LOB apps for Shared iPad devices, which must be assigned as Required to a device group that contains the Shared iPad devices (add-lob-ios.md line 22).",
+      "Not for: paid iOS apps (use volume purchased apps, add-store-ios.md line 21), built-in apps such as Stocks and Maps that Intune cannot redeploy (add-store-ios.md line 17), or most Android Enterprise public apps (use Managed Google Play; add-store-android.md line 55 points there as a related topic)."
+    ],
+    "alternatives": [
+      {
+        "name": "Apple volume purchased apps (VPP)",
+        "useWhen": "The iOS app is paid or you need licences managed through Apple Business Manager (add-store-ios.md line 21; see overview-intune-apple-volume-purchased-apps-vpp)."
+      },
+      {
+        "name": "Managed Google Play",
+        "useWhen": "Android Enterprise devices that should get public, private or web apps through Google's enterprise store (add-managed-google-play.md line 17; see overview-intune-managed-google-play-connection)."
+      },
+      {
+        "name": "Managed Google Play private apps",
+        "useWhen": "You want to publish an in-house Android app through Google instead of uploading the .apk directly, or the devices are not fully managed or dedicated [Inference from the direct upload limit]. The page calls this the way LOB apps are managed and deployed with Managed Google Play and Android Enterprise (add-managed-google-play.md lines 47 and 77 to 88). Direct .apk upload is limited to fully managed and dedicated devices (add-lob-android.md line 20). Within the private app route, publishing directly in the Intune admin center is the simpler route and needs no Google developer account, and the Google Play Developer Console route is still supported for advanced distribution features (add-managed-google-play.md lines 87 to 88 and 116). The docs do not rank the two Android LOB routes beyond that. [Advice, not in source] For a new in-house app on a modern Android Enterprise estate, start with a Managed Google Play private app, and use the direct .apk type only for fully managed or dedicated devices where you need to bypass Play."
+      }
+    ],
+    "steps": [
+      "Go to Apps, All apps, Create and pick the app type: iOS store app, Android store app, or Line-of-business app for the platform (add-store-ios.md lines 26 to 30; add-store-android.md lines 20 to 24; add-lob-ios.md lines 26 to 29; add-lob-android.md lines 30 to 33).",
+      "Store apps: for iOS search the App Store and select the app; for Android enter the details and the Google Play store URL yourself (add-store-ios.md lines 31 to 38; add-store-android.md lines 25 to 30).",
+      "LOB apps: select the package file (.ipa or .apk), then fill in the app information. iOS LOB has a Management type setting, MDM (default) or DDM (add-lob-ios.md lines 35 to 53; add-lob-android.md lines 39 to 45).",
+      "Optional scope tags, then assignments. iOS LOB allows Required, Available for enrolled devices, Available with or without enrollment and Uninstall; Android LOB allows Required, Available for enrolled devices and Uninstall (add-lob-ios.md lines 72 to 76; add-lob-android.md lines 69 to 72).",
+      "For iOS, check the Uninstall on device removal default on each assignment (the default table is in assign-groups.md lines 189 to 196).",
+      "Review and create (add-lob-ios.md lines 80 to 85). To update a LOB app later, edit the app, select the new package and check that the app version changed (includes/shared-proc-lob-updateapp.md lines 6 to 13)."
+    ],
+    "prerequisites": [
+      "iOS LOB: an iOS developer program account for signing and an .ipa; the page says to join the iOS Developer Enterprise Program first (add-lob-ios.md line 15). Provisioning profiles expire after a year while the enterprise signing certificate typically lasts three years (manage-provisioning-profiles-ios.md lines 21 to 22).",
+      "Android LOB direct deployment: Android Enterprise fully managed or dedicated devices (add-lob-android.md line 20).",
+      "A unique name for each app, because if the same name appears twice only one shows in Company Portal (add-store-ios.md line 40; add-lob-ios.md line 43)."
+    ],
+    "pitfalls": [
+      {
+        "text": "iOS LOB apps: 2 GB limit, and each LOB app in the list is its own app even with the same bundle ID. To run a beta next to production, the beta needs a different bundle ID. Built-in apps cannot be redeployed (add-lob-ios.md lines 17 to 22).",
+        "record": "knowledge/intune-lob-ios-2gb-limit-same-bundle-id-separate-app-builtins-not-redeployed"
+      },
+      {
+        "text": "iOS LOB update: CFBundleVersion and CFBundleShortVersionString in Info.plist must change, though lower values are allowed; identical values cannot be uploaded. Available updates have the conditions listed on the page (add-lob-ios.md lines 98 to 110; ref-lob-app-versioning.md lines 41 to 48).",
+        "record": "knowledge/intune-lob-ios-update-needs-new-bundle-version-and-available-updates-have-rules"
+      },
+      {
+        "text": "iOS LOB DDM management type needs iOS/iPadOS 18 or later and does not work with app configuration policies; apps with the Intune App SDK can only be MDM (add-lob-ios.md lines 53 to 59).",
+        "record": "knowledge/intune-lob-ios-ddm-management-type-needs-ios-18-and-blocks-app-config-policies"
+      },
+      {
+        "text": "Uninstall on device removal defaults to Yes for iOS LOB apps and No for store, VPP and built-in apps; assignments made before May 2019 are not changed (assign-groups.md lines 185 to 203).",
+        "record": "knowledge/intune-apps-ios-uninstall-on-removal-default-yes-only-for-lob-old-differ"
+      },
+      {
+        "text": "Android: when the same app goes out through Managed Google Play and as a direct LOB app, the directly uploaded copy wins, and the highest version of several direct versions is installed. A new APK needs a higher android:versionCode (add-lob-android.md lines 20 to 26 and 87 to 88; ref-lob-app-versioning.md lines 64 to 69).",
+        "record": "knowledge/intune-lob-android-direct-apk-wins-over-play-copy-and-higher-version-wins"
+      },
+      {
+        "text": "Android: after a new LOB version the old app configuration policies no longer apply; make a new one for the new version. Reporting can show Installed instead of In-Conflict even though the install is fine (add-lob-android.md lines 85 to 99).",
+        "record": "knowledge/intune-lob-android-new-version-loses-app-config-policy-and-misreports-conflicts"
+      },
+      {
+        "text": "Provisioning profiles for iOS LOB apps give a 30 day notice before they expire (add-lob-ios.md lines 89 to 90). The profile page says you can proactively assign a new profile to devices with apps nearing expiry; after the signing certificate expires you must re-sign the app (manage-provisioning-profiles-ios.md lines 21 to 22 and 26 to 48)."
+      },
+      {
+        "text": "Users may see an Open in iTunes prompt when installing a LOB app from the iOS Company Portal; tell them to choose Open (add-lob-ios.md lines 78 to 79)."
+      }
+    ],
+    "troubleshooting": [
+      "App not installing on an old device: check the Minimum Operating System setting, since devices below it do not get the app (add-lob-ios.md line 46; add-lob-android.md line 51; add-store-ios.md line 44).",
+      "To find an iOS package version: rename the .ipa to .zip, extract, open Payload, the .app folder and Info.plist (ref-lob-app-versioning.md lines 50 to 58). For an APK, decode it with Apktool and read AndroidManifest.xml (lines 71 to 83).",
+      "Wrong version showing in the admin center: iOS shows the CFBundleVersion value and Android shows versionCode as the app version (ref-lob-app-versioning.md lines 48 and 69)."
+    ]
+  },
+  "related": [
+    "knowledge/intune-lob-ios-2gb-limit-same-bundle-id-separate-app-builtins-not-redeployed",
+    "knowledge/intune-lob-ios-update-needs-new-bundle-version-and-available-updates-have-rules",
+    "knowledge/intune-lob-ios-ddm-management-type-needs-ios-18-and-blocks-app-config-policies",
+    "knowledge/intune-apps-ios-uninstall-on-removal-default-yes-only-for-lob-old-differ",
+    "knowledge/intune-lob-android-direct-apk-wins-over-play-copy-and-higher-version-wins",
+    "knowledge/intune-lob-android-new-version-loses-app-config-policy-and-misreports-conflicts"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/add-store-ios.md",
+      "lines": "14-61",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-store-ios",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/add-store-android.md",
+      "lines": "14-55",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-store-android",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/add-lob-ios.md",
+      "lines": "15-110",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-lob-ios",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/add-lob-android.md",
+      "lines": "15-99",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-lob-android",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/ref-lob-app-versioning.md",
+      "lines": "12-83",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/ref-lob-app-versioning",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/manage-provisioning-profiles-ios.md",
+      "lines": "15-48",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/manage-provisioning-profiles-ios",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/assign-groups.md",
+      "lines": "185-203",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/assign-groups",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/add-managed-google-play.md",
+      "lines": "15-19",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-managed-google-play",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/add-managed-google-play.md",
+      "lines": "40-48",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-managed-google-play",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/add-managed-google-play.md",
+      "lines": "77-130",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-managed-google-play",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/includes/shared-proc-lob-updateapp.md",
+      "lines": "6-13",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-lob-ios",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Overview batch 10 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-09"
+}

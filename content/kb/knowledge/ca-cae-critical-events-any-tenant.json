@@ -1,0 +1,62 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "ca-cae-critical-events-any-tenant",
+  "kind": "behaviour",
+  "title": "Continuous access evaluation cuts off access within minutes after five critical events, without any Conditional Access policy",
+  "services": ["entra", "exchange", "sharepoint", "teams"],
+  "claim": "Normally an access token is valid for about an hour (the CAE page says one hour; the identity platform token pages say a random 60 to 90 minutes, see overview-entra-access-token-lifetime-60-to-90-minutes-not-one-hour) and policies are rechecked only when it is refreshed. With continuous access evaluation (CAE), Exchange Online, SharePoint Online and Teams subscribe to critical Entra events and react in near real time: a user account is deleted or disabled, a password is changed or reset, multifactor authentication is enabled for the user, an admin revokes all refresh tokens, or Entra ID Protection detects high user risk. Users then lose access to files, mail, calendar and tasks in Microsoft 365 client apps within minutes. This critical event part does not depend on Conditional Access policies, so it works in any tenant. The second part, policy evaluation, lets Exchange, SharePoint, Teams and Microsoft Graph enforce key policies themselves, for example network location changes, immediately.",
+  "caveat": "Stated by the docs, not tested. 'Within minutes' is Microsoft's wording and not a guarantee: the page says the goal is near real time but latency of up to 15 minutes might be seen because of event propagation, while IP location policy enforcement is instant. The same page says CAE does not support guest user accounts, and that country or region locations and MFA trusted IPs are not seen by CAE, so those users get a one hour token without instant IP enforcement. Real-time location enforcement also needs all IPv4 and IPv6 addresses configured (source line 209), and when the sum of all IP ranges in location policies exceeds 5,000, CAE can't enforce the change-location flow in real time and Entra issues a one-hour CAE token, while other events and policies are still enforced (source line 213). It depends on the client supporting CAE, see the related records. The page says the first implementation targets Exchange, Teams and SharePoint Online only. Exceptions on the same page: when several users coauthor one document, CAE might not cut access immediately after a policy change, and access ends only when they close the document or the Office app, or after 1 hour when an IP policy is set (source lines 226-230); a re-enabled user can wait about 15 minutes in SharePoint Online and Teams and 35-40 minutes in Exchange Online (source lines 238-239); and if the Office WAM settings DisableADALatopWAMOverride or DisableAADWAM are enabled on the Semi-Annual Enterprise Channel, CAE isn't supported (source line 219). Policy and group changes are not instant: changes made by administrators to Conditional Access policies and group membership could take up to one day to take effect because of replication to resource providers, and some optimisation cuts this to two hours for some policy updates but not all scenarios (source line 167). To apply a change to a user at once, revoke that user's refresh tokens with PowerShell or use Revoke Session on the user profile page (source lines 169-172). Push notification message previews are not protected by an IP address policy (source line 243). Teams is only 'Partially supported' in the client table (source lines 76-78), and the Teams calls and chat services don't adhere to IP-based Conditional Access policies (source line 83), so the network location example does not hold for those parts of Teams. Outside commercial tenants, CAE is available in Azure Government tenants (GCC High and DOD) for Exchange Online (source line 85). Tenants that explicitly disabled the old preview are not auto-enabled for CAE and need to migrate (source line 159).",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/concept-continuous-access-evaluation.md",
+      "lines": "19-55",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-continuous-access-evaluation",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/concept-continuous-access-evaluation.md",
+      "lines": "206-243",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-continuous-access-evaluation",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/concept-continuous-access-evaluation.md",
+      "lines": "247-247",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-continuous-access-evaluation",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/concept-continuous-access-evaluation.md",
+      "lines": "165-172",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-continuous-access-evaluation",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/concept-continuous-access-evaluation.md",
+      "lines": "76-85",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-continuous-access-evaluation",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/concept-continuous-access-evaluation.md",
+      "lines": "158-159",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-continuous-access-evaluation",
+      "changes": "reworded"
+    }
+  ],
+  "trust": { "label": "unverified" },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "related": ["knowledge/ca-cae-client-support-gaps", "knowledge/ca-cae-token-lifetime-28-hours"],
+  "authors": [{ "kind": "agent", "ref": "offline drafting thread, session_01SuueLQfggZ3NJMzVDMe7vG" }],
+  "created": "2026-12-06",
+  "updated": "2026-12-08"
+}

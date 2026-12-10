@@ -1,0 +1,80 @@
+{
+  "schema": "audit/1",
+  "type": "audit",
+  "id": "intune-qjfpkus7-20261207-01-eb",
+  "batch": "Converted offline intune audit ledger entries, auditor 01suuelnpmfl, dated 2026-12-07, part 1. Only current ok entries (record hash matches). Source files are listed in converter-manifest.json.",
+  "auditor": {
+    "kind": "agent",
+    "ref": "second auditor session cse_01SuueLNPmfLfp6vQjFpKUs7"
+  },
+  "date": "2026-12-07",
+  "commit": "4b5429df8b47046c6b251e572ee61199fb5d4a5d",
+  "sampleRule": "Every record in this file was audited one by one in the offline drafting process (procedure section 4). Entries were converted from the offline ledger, reasoning kept as written.",
+  "batchSize": 9,
+  "records": [
+    {
+      "record": "knowledge/intune-basic-mobility-coexistence-switches-licensed-users-to-intune",
+      "judgment": "ok",
+      "reasoning": "Source: setup-mdm-authority.md 21-25, 75-80, 86 and 95: with coexistence Basic Mobility and Security manages users licensed only for Microsoft 365 Basic or Standard and Intune manages users whose license entitles it, adding an Intune license switches that user's devices to Intune, the page recommends not assigning Intune licenses until coexistence is enabled and deploying Intune policies first because without them users may lose Basic Mobility settings such as managed email profiles (and may be prompted to re-authenticate email), Basic Mobility cannot be unprovisioned and only its policies turned off, and enabling needs Entra Global or Intune service administrator rights.\nStatus words re-read: only have a license, are switched, we recommend not assigning, may cause them to lose, can't unprovision, Global or Intune service administrator, all match; line 95 adds that Basic Mobility settings are no longer applied and are removed from the devices after the switch, which the claim covers through the lost configuration remark.\nCaveat check: 3 limitation signals read in the section (switch on license, settings lost without Intune policies, cannot unprovision), all kept.\nNot yet known items preserved: yes, the full list of lost settings is labelled Not yet known.",
+      "recordSha256": "d2fa095a48551e4b5a5f0dffce34ae449dcad109a791996ffe36624c998db8f6",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-firewall-profile-conflicts-drop-setting-rules-conflicts-reach-device",
+      "judgment": "ok",
+      "reasoning": "Source: firewall.md 65 and 100-114: each Windows Firewall rules profile supports up to 150 custom rules, a conflict between two policy instances or types managing the same setting with different values means the setting is not sent to the device, that applies to the Windows Firewall profile (which does not conflict with Windows Firewall rules profiles), several rules profiles can apply to one device and different rules for the same thing are both sent and conflict on the device (a Teams.exe block versus allow example), non-conflicting rules merge into a combined configuration which allows more than 150 rules, and the page advises planning for a single policy.\nStatus words re-read: isn't sent to the device, don't conflict, both are sent, up to 150, merge, all match.\nCaveat check: 2 limitation signals read in the section (setting conflicts dropped versus rule conflicts delivered, 150 rule cap per profile), both kept; which of two clashing rules wins is labelled an assumption.\nNot yet known items preserved: none in record (the caveat holds the assumption about Windows Firewall behavior).",
+      "recordSha256": "e240759905437fe818afcd3009be358e126237c21f8d9a72ddd5b60977dfcac2",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-firewall-rules-atomic-blocks-apply-partially-on-older-windows-builds",
+      "judgment": "ok",
+      "reasoning": "Source: firewall.md 27-35: beginning with Windows 11 21H2, Windows 11 22H2 and Windows 10 21H2 the Windows Firewall CSP applies the rules of each Atomic block all or nothing, on earlier Windows versions it processes the rules one at a time, if it hits a problem it stops applying later rules and does not roll back the rules already applied, which can leave a partial deployment of firewall rules on the device.\nStatus words re-read: all-or-nothing, earlier version, stops applying subsequent rules, doesn't roll back, partial deployment, all match.\nCaveat check: 2 limitation signals read in the section (partial deployment on older builds, no rollback), both kept; later Windows versions are labelled an assumption.\nNot yet known items preserved: none in record (the caveat holds the assumption about later versions and the Windows 10 support include).",
+      "recordSha256": "f32d57058b4f0d32905652f9ac69411f0ca436a9571c2137754ad85045316afb",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-laps-assign-to-device-groups-and-avoid-conflicting-policies",
+      "judgment": "ok",
+      "reasoning": "Matches deploy-policy.md 48-50, 75-77, 83-84, 194-197 and 199-204. Status words re-read: single configuration per setting, existing settings stay at last value with both policies in conflict, settings not sent when two conflicting policies arrive at once, one policy per device through device groups, resolve by removing assignments or aligning settings, backup directory must match the join type and Active Directory on a device that is only Entra joined applies without error but cannot back up (line 75-77), all match. Caveat check: no limitation signal is missing.",
+      "recordSha256": "c8e43740985385898671a815ed09ed4590abf6b57131fd32cfc3a5e8e3e5ac2e",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-laps-backup-directory-must-match-join-type-and-wpj-unsupported",
+      "judgment": "ok",
+      "reasoning": "Source: overview.md 58-82 and deploy-policy.md 54-55, 76-77 and 143-148: Intune LAPS policy backs up to Entra ID (hybrid join and Entra join, where Entra join needs LAPS enabled in Entra device settings by a Cloud Device Administrator and hybrid join does not) or to on-premises Active Directory but not both, the backup directory must be supported by the device join type so an Active Directory directory on an Entra-only device is accepted but LAPS cannot back up the account, workplace-joined devices are not supported by Intune for LAPS, and the password cannot be viewed in Intune for devices that back up to Active Directory.\nStatus words re-read: one directory type or the other but not both, requires you to enable LAPS, doesn't require, can't successfully use that configuration, aren't supported, can't view password details, all match.\nCaveat check: 3 limitation signals read in the section (one directory only, join type match, WPJ unsupported), all kept.\nNot yet known items preserved: none in record (the caveat says build numbers and portal wording may have moved on).",
+      "recordSha256": "bd351c7a1bfbfd621da21a648e3c15a34f173211d3d9cbc51ef3caa12b3b1f8d",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-m365-apps-esp-tracked-app-should-be-win32-not-the-suite-type",
+      "judgment": "ok",
+      "reasoning": "add-microsoft-365-windows.md lines 37-38: the page recommends a Win32 deployment when the suite is a tracked ESP app, says the suite app type is not installed by the management extension, and describes the concurrency problem that makes ESP fail, plus the settings catalog conflict warning. The record keeps the page's wording (recommend, can create).",
+      "recordSha256": "ee7e70c7045f23dfad070db4949855a1eb2d9144671d439cfeb6f7cf7d109e48",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-macos-ade-psso-profiles-must-not-target-userless-ade-devices",
+      "judgment": "ok",
+      "reasoning": "setup-automated-macos.md lines 92-93 say not to target PSSO profiles that enable registration during Setup Assistant at userless ADE devices, which can cause unexpected enrollment behavior and loss of expected affinity. The record matches and states that the linked article was not read.",
+      "recordSha256": "d6ed11d2d03abe437d032a5d90b307119fff9bd3004b8ca5ac291bedac5c714e",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-macos-dmg-needs-agent-8gb-limit-and-app-files-inside",
+      "judgment": "ok",
+      "reasoning": "Matches add-dmg-macos.md 19-31, 35-37, 89, 93, 116, 146-147 and 163. Status words re-read: managed device, under 8 GB, management agent, .app files required, error 0x87D3013E, full disk access on macOS 13 and later, first Included app used for reports, preview log collection limit, retire does not remove the app, and the new caveat sentence that independent apps in one DMG cause reinstalls and a failed report (lines 35-37) matches the page. Caveat check: no limitation signal is missing.",
+      "recordSha256": "b7fd1a55e170ba6873539f4d527ff45bef8a274a93fb283500822357ea4bf299",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-mdm-authority-change-delays-up-to-8-hours-and-apns-gap",
+      "judgment": "ok",
+      "reasoning": "Source: setup-mdm-authority.md 57-61 and 107-123: after the switch devices need up to eight hours before they check in, some basic profiles from the previous authority stay on the device for up to seven days or until the first connection (email, VPN, cert, Wi-Fi and configuration profiles), between the change and uploading the renewed APNs certificate to the new authority new enrollments and all iOS and iPadOS check-ins fail, devices without associated users (typically iOS/iPadOS Device Enrollment Program or bulk enrollment) are not migrated and need support, compliance data in the admin center can take up to a week to be accurate while Entra and device states are accurate, and settings meant to overwrite old ones need the same names or redundant profiles remain.\nStatus words re-read: up to eight hours, up to seven days, fail, aren't migrated, up to a week, same name, all match.\nCaveat check: 4 limitation signals read in the section (8 hour delay, 7 day leftover profiles, APNs gap, non-migrated devices), all kept.\nNot yet known items preserved: none in record (the caveat states which platforms the profile list does not name).",
+      "recordSha256": "20dcdf62620e7a8b8bef29fea98795c1de52f169fb20a892a2f6b3a3f6d0c691",
+      "recommendedLabel": "checked-against-docs"
+    }
+  ],
+  "note": "Converted from the offline audit ledger by convert_audits.py. recordSha256 is record_hash of the draft at conversion time. Original file and entry index per record: converter-manifest.json. Filtered for an overview record PR: only entries for records in that PR, hash-matched, judgment ok."
+}

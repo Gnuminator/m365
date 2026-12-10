@@ -1,0 +1,117 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-autopilot-vs-autopilot-device-preparation",
+  "kind": "overview",
+  "title": "Windows Autopilot or Autopilot device preparation: which to choose",
+  "services": [
+    "autopilot",
+    "intune"
+  ],
+  "claim": "Windows Autopilot (the classic one) and Windows Autopilot device preparation are two different Intune features with similar goals. Device preparation is newer, simpler and faster to set up, works on Windows 11 only with Entra join only, and needs no device registration. Classic Autopilot has more modes (pre-provisioning, self-deploying, existing devices, reset), supports hybrid join and Windows 10 (legacy: Windows 10 support ended 14 October 2025, per another record in this project), and allows more apps and scripts during setup (the docs disagree on the exact limit, see docsDisagree). Pick device preparation when it covers your needs; pick classic Autopilot when you need something only it offers.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. The compare page is dated 08/07/2026 in the copy; device preparation is still gaining features, so the gaps may have closed since. The recommendation sentence is our reading of the docs comparison.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-08 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 2 frozen sentences differed, 0 with no close live match; the ones read were wording changes, no changed claim found. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "compare.md line 25 says device preparation can deliver up to 25 apps and 10 PowerShell scripts, but lines 54-55 say installing more than 10 applications during OOBE is not supported by device preparation. The pages do not explain the gap (see the linked limits record). Not yet known which is right."
+    ],
+    "whatItIs": "Classic Autopilot: you register devices, build a deployment profile and an Enrollment Status Page (ESP). Device preparation: you build a device preparation policy and a device security group owned by the Intune Provisioning Client; no device registration is needed.",
+    "whenToUse": [
+      "Device preparation: Windows 11 (24H2, or 23H2 and 22H2 with the March 2024 update KB5035942), Entra join, user-driven or automatic deployment, apps and PowerShell scripts during setup (limit disputed, see docsDisagree), near real-time monitoring, and GCC High or DoD cloud.",
+      "Classic Autopilot: Windows 10 (legacy, support ended 14 October 2025), hybrid join, pre-provisioning, self-deploying, existing devices, Autopilot Reset, HoloLens, Teams Meeting Room devices, DFCI, more than 10 apps or scripts, or blocking the desktop until user-based configuration finishes."
+    ],
+    "alternatives": [
+      {
+        "name": "Windows Autopilot device preparation",
+        "useWhen": "The first list above."
+      },
+      {
+        "name": "Windows Autopilot",
+        "useWhen": "The second list above."
+      }
+    ],
+    "steps": [
+      "[Advice, not in source] Check your needs against the table of requirements in the docs comparison.",
+      "For device preparation: create the device security group, make the Intune Provisioning Client its owner, create the policy with the apps and scripts, create a user group (tutorial step 4), assign the apps and scripts to the device group (tutorial step 5), and have the user sign in at first start.",
+      "For classic Autopilot: register devices, create a deployment profile and ESP, assign them to groups (see the profile settings record)."
+    ],
+    "prerequisites": [
+      "Device preparation: Windows 11 version as above, Microsoft Entra join (the only join type supported).",
+      "If a device is also registered in classic Autopilot, which one runs depends on whether the device is associated with your tenant: not associated means the classic profile wins; associated means device preparation runs."
+    ],
+    "pitfalls": [
+      {
+        "text": "Feature gaps between the two are listed in a gotcha record; check it before you choose.",
+        "record": "knowledge/autopilot-device-prep-versus-autopilot-feature-gaps"
+      },
+      {
+        "text": "Registered-device precedence: association decides which one runs.",
+        "record": "knowledge/autopilot-device-prep-registered-device-precedence-association"
+      },
+      {
+        "text": "The device security group must be owned by the Intune Provisioning Client.",
+        "record": "knowledge/autopilot-device-prep-needs-security-group-owned-by-intune-provisioning-client"
+      },
+      {
+        "text": "Device preparation limits: 25 apps, 10 scripts, device-based only (but see docsDisagree).",
+        "record": "knowledge/autopilot-device-prep-limits-25-apps-10-scripts-device-based-only"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/autopilot-device-prep-versus-autopilot-feature-gaps",
+    "knowledge/autopilot-device-prep-registered-device-precedence-association",
+    "knowledge/autopilot-device-prep-needs-security-group-owned-by-intune-provisioning-client",
+    "knowledge/autopilot-device-prep-limits-25-apps-10-scripts-device-based-only",
+    "knowledge/autopilot-device-prep-entra-join-and-windows-11-only"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/device-preparation/compare.md",
+      "lines": "15-28",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/compare",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/device-preparation/compare.md",
+      "lines": "30-60",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/compare",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/device-preparation/tutorial/user-driven/entra-join-workflow.md",
+      "lines": "73-74",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/tutorial/user-driven/entra-join-workflow",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/device-preparation/overview.md",
+      "lines": "30-48",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/overview",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Trial overview records thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

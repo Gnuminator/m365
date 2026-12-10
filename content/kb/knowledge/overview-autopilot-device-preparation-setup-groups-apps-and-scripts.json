@@ -1,0 +1,239 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-autopilot-device-preparation-setup-groups-apps-and-scripts",
+  "kind": "overview",
+  "title": "Set up Autopilot device preparation (user-driven): groups, apps, scripts and policy",
+  "services": [
+    "intune"
+  ],
+  "claim": "To set up user-driven Windows Autopilot device preparation you need five things in a set order: automatic Intune enrollment turned on, permission for users to join devices to Microsoft Entra ID, an assigned security device group that has the Intune Provisioning Client service principal as owner, a user group, and the apps and PowerShell scripts you want during setup assigned to that device group. Then you create the device preparation policy that points at the device group (where devices land) and is assigned to the user group (who gets it), and that names up to 25 apps and 10 scripts to install before the user reaches the desktop. Only the apps and scripts named in the policy install during setup; anything else assigned to the group installs afterwards.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; the tutorial pages are dated August 2026), not tested in a tenant. This record covers the user-driven Microsoft Entra join flow only. The automatic flow (used with Windows 365) and device association are not covered here. Several known issues are marked resolved in the copy; a live check is needed before anyone relies on the list.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 10 of 35 frozen sentences with no close live match, not read in plain text and not confirmed (they may be rewording or moved text); treat the record as unconfirmed against the live page until that is read. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Standard user: the policy page says that with User account type set to Standard User, the deployment removes the user from the local Administrators group before it finishes (entra-join-autopilot-policy.md lines 85-89, and the workflow page line 44). The known issues page says there is a conflict with the Microsoft Entra Local administrator settings and lists three setting combinations that give a standard user, one of which sets the policy to Administrator (known-issues.md lines 168-188). The known issue has no 'resolved' note in the copy. Not yet known which is current.",
+      "Managed installer: the known issues page says the issue where Win32, Store and Enterprise App Catalog apps are skipped when the Managed installer policy is active was resolved in April 2026 (known-issues.md lines 57-70). The reporting include still describes it as a known issue that causes those apps to be skipped (includes/reporting-monitoring.md lines 54-55). Not yet known which is current."
+    ],
+    "whatItIs": "The setup work behind Autopilot device preparation, which is the newer, simpler Autopilot flow for Windows 11. Instead of registering hardware hashes, the device is put into a group you choose at the moment the user signs in (enrollment time grouping), and the apps and scripts you picked are delivered during the setup screens with a progress percentage (overview.md lines 59-62, 115-128). For how it differs from classic Autopilot, see the Autopilot versus device preparation record.",
+    "whenToUse": [
+      "You deploy new Windows 11 devices that go to a user, who signs in with a work account and joins Microsoft Entra (device preparation supports only Microsoft Entra join: overview.md line 36).",
+      "You want a short list of essential apps and scripts to finish before the user sees the desktop, with a report of what happened.",
+      "Not for: hybrid joined devices or Windows 10 (only Microsoft Entra join and Windows 11 are supported, requirements.md lines 45-69 and overview.md line 36)."
+    ],
+    "alternatives": [
+      {
+        "name": "Windows Autopilot (classic, with hardware hash registration)",
+        "useWhen": "You need features device preparation does not have, such as hybrid join. See the comparison record."
+      },
+      {
+        "name": "Automatic device preparation flow",
+        "useWhen": "[Inference from overview.md line 79 and the policy menu line 45] Used for non-user scenarios such as Windows 365; not read for this record."
+      }
+    ],
+    "steps": [
+      "Step 1: set up Windows automatic Intune enrollment (skip if already set up). Step 2: allow users to join devices to Microsoft Entra ID; the first user who signs in needs Entra join permission (requirements.md lines 212-214; entra-join-workflow.md lines 70-71).",
+      "Step 3: create an assigned (not dynamic) security device group. Under Owners add the service principal Intune Provisioning Client, AppId f1346770-5b25-470b-88bd-d5744ab7952c (in some tenants it is named Intune Autopilot ConfidentialClient). Leave the Microsoft Entra roles setting at No. The page recommends a separate group for each policy (entra-join-device-group.md lines 35-48; includes/create-assigned-device-group.md lines 31-43).",
+      "Step 4: create a user group (assigned or dynamic) for the people who receive the deployment (entra-join-user-group.md lines 35-40).",
+      "Step 5: assign the apps and scripts you want during setup to the device group. Apps go under Required with Group mode Included and, where it applies, Device context; scripts go under Included groups, not Excluded (entra-join-assign-apps-scripts.md lines 79-87 and 117-125). The page says apps and scripts should install in System context, because nobody is signed in yet (line 38).",
+      "Step 6: in the Intune admin center go to Devices > Windows > Enrollment > Device preparation policies > Create > User Driven. Pick the device group on the Device group page, set the deployment settings (User-driven, Single user, Microsoft Entra joined, Standard User or Administrator), set the out-of-box settings (timeout 15 to 720 minutes for the whole deployment, custom error message, Continue anyway, diagnostics link), select the apps (up to 25) and scripts (up to 10), then assign the policy to the user group (entra-join-autopilot-policy.md lines 35-69, 77-100, 127-177).",
+      "Step 7 (optional): if enrollment restrictions block personal devices, add each device with a corporate identifier or with device association. You need only one of the two (entra-join-workflow.md lines 77-86).",
+      "Watch results at Devices > Monitor > Windows Autopilot device preparation deployments. The report shows status, phase (policy, script or app installation), deployment time and per app and script status. Logs are cleaned up every 28 days (includes/reporting-monitoring.md lines 19-32 and reporting-monitoring.md line 24)."
+    ],
+    "prerequisites": [
+      "Windows 11 24H2 or later, or 23H2 or 22H2 with KB5035942 or later; supported editions include Pro, Enterprise and Education (requirements.md lines 45-69).",
+      "A subscription that includes Entra ID and Intune, for example Microsoft 365 Business Premium, E3 or E5, with licences assigned to users who enroll (requirements.md lines 187-199).",
+      "A custom Intune role for admins with Device configurations (Read, Delete, Assign, Create, Update), Enrollment programs (Enrollment time device membership assignment), Managed apps (Read), Mobile apps (Read) and Organization (Read) (requirements.md lines 230-249).",
+      "Network access as listed on the requirements page, including https://login.live.com for the Autopilot service and UDP 123 to time.windows.com. Set proxy settings on the proxy server, not through Intune policy (requirements.md lines 95-97, 139 and 179)."
+    ],
+    "pitfalls": [
+      {
+        "text": "The device group must be an assigned security group with Intune Provisioning Client as owner. The known issues page says removing that owner, switching the group from assigned to dynamic after the policy exists, or deleting the group can make membership updates fail and leave devices non-compliant. It also says the group should not be assignable to other groups (known-issues.md lines 72-93).",
+        "record": "knowledge/autopilot-device-prep-needs-security-group-owned-by-intune-provisioning-client"
+      },
+      {
+        "text": "Only apps and scripts selected in the policy install during setup. Others assigned to the group install after setup is complete. Policies assigned to the device group are synced but their application is not tracked during the deployment (overview.md lines 124-128).",
+        "record": "knowledge/autopilot-device-prep-oobe-only-selected-apps-policies-not-tracked"
+      },
+      {
+        "text": "The limit is 25 apps and 10 scripts during setup. If one LOB or Microsoft 365 app or one script fails, the deployment fails at that point (entra-join-workflow.md lines 31-32, 48 and 50).",
+        "record": "knowledge/autopilot-device-prep-limits-25-apps-10-scripts-device-based-only"
+      },
+      {
+        "text": "The page lists the Intune role permissions an admin needs and shows how to build a custom role for them. It calls them required, not a proven minimum. A resolved known issue also needed Device configurations Assign to save a user group assignment (requirements.md lines 230-249; known-issues.md lines 136-154).",
+        "record": "knowledge/autopilot-device-prep-rbac-minimum-permissions"
+      },
+      {
+        "text": "A device that is registered as a classic Autopilot device and is not associated with your tenant gets the classic Autopilot profile, not device preparation. Associate it or deregister it first (entra-join-autopilot-policy.md lines 179-186).",
+        "record": "knowledge/autopilot-device-prep-registered-device-precedence-association"
+      },
+      {
+        "text": "The language, keyboard, licence terms, privacy, change account and device name settings only take effect on associated devices (entra-join-autopilot-policy.md line 109). [Advice, not in source] Do not promise users a renamed device or a hidden screen unless you also use device association."
+      },
+      {
+        "text": "If several policies apply, the one with the smallest priority number wins, and a device-based assignment beats a user-based one (entra-join-autopilot-policy.md lines 190-192)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/autopilot-device-prep-needs-security-group-owned-by-intune-provisioning-client",
+    "knowledge/autopilot-device-prep-oobe-only-selected-apps-policies-not-tracked",
+    "knowledge/autopilot-device-prep-limits-25-apps-10-scripts-device-based-only",
+    "knowledge/autopilot-device-prep-rbac-minimum-permissions",
+    "knowledge/autopilot-device-prep-registered-device-precedence-association"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/device-preparation/overview.md",
+      "lines": "30-40",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/device-preparation/overview.md",
+      "lines": "59-62",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/device-preparation/overview.md",
+      "lines": "79-79",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/device-preparation/overview.md",
+      "lines": "115-128",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/device-preparation/tutorial/user-driven/entra-join-workflow.md",
+      "lines": "27-88",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/tutorial/user-driven/entra-join-workflow",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/device-preparation/tutorial/user-driven/entra-join-device-group.md",
+      "lines": "29-52",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/tutorial/user-driven/entra-join-device-group",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/includes/create-assigned-device-group.md",
+      "lines": "24-49",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/tutorial/user-driven/entra-join-device-group",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/device-preparation/tutorial/user-driven/entra-join-user-group.md",
+      "lines": "33-44",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/tutorial/user-driven/entra-join-user-group",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/device-preparation/tutorial/user-driven/entra-join-assign-apps-scripts.md",
+      "lines": "29-129",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/tutorial/user-driven/entra-join-assign-apps-scripts",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/device-preparation/tutorial/user-driven/entra-join-autopilot-policy.md",
+      "lines": "29-192",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/tutorial/user-driven/entra-join-autopilot-policy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/device-preparation/requirements.md",
+      "lines": "45-69",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/requirements",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/device-preparation/requirements.md",
+      "lines": "93-97",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/requirements",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/device-preparation/requirements.md",
+      "lines": "139-139",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/requirements",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/device-preparation/requirements.md",
+      "lines": "177-249",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/requirements",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/device-preparation/reporting-monitoring.md",
+      "lines": "23-26",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/reporting-monitoring",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/device-preparation/includes/reporting-monitoring.md",
+      "lines": "13-62",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/reporting-monitoring",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/device-preparation/known-issues.md",
+      "lines": "57-99",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/known-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/device-preparation/known-issues.md",
+      "lines": "136-154",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/known-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/device-preparation/known-issues.md",
+      "lines": "168-198",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/known-issues",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune overview batch 7 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

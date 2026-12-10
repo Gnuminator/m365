@@ -1,0 +1,140 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-settings-catalog-how-it-works-and-why-to-prefer-it",
+  "kind": "overview",
+  "title": "Intune settings catalog: how it works and when to use it instead of templates",
+  "services": [
+    "intune"
+  ],
+  "claim": "The settings catalog is the Intune policy type that lists the settings of a platform in one searchable place, so you build a policy by adding only the settings you want to control. It covers Windows 10 and later, iOS/iPadOS, macOS, tvOS, visionOS, Android Enterprise (corporate-owned) and Android (AOSP). Creating a settings catalog policy creates a device configuration profile that you assign like any other. Use it when you want to see all the settings of one area (all firewall or all BitLocker settings) or look for a specific setting. Use a template when you want a ready-made group of settings such as kiosk, VPN or Wi-Fi. The page says more settings keep being added to the catalog.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; page dates in the copy are 04/30/2026 for index.md and 03/24/2026 for common-tasks.md), not tested in a tenant. The settings list changes often, so check the live page before telling someone a setting is or is not there. The pages describe the difference between the catalog and templates but do not say the catalog is preferred; 'prefer' in the title is the author's reading [Inference].",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 4 frozen sentences differed, 1 with no close live match; the differences read were wording changes, no changed claim found, the unmatched sentences were not read in plain text. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "common-tasks.md lines 15 and 121 describe the catalog as for 'Windows and macOS devices', and its 'applies to' list (lines 17 to 21) names iOS/iPadOS, macOS and Windows, while index.md lines 28 to 71 list Android, Apple (iOS/iPadOS, macOS, tvOS, visionOS) and Windows. The common-tasks list is about the tasks on that page, so this is a wording gap, not a real conflict; the index page is the wider list."
+    ],
+    "whatItIs": "A policy type in the Intune admin center (Devices, Manage devices, Configuration, Create, New policy, Profile type: Settings catalog). You start from an empty policy and add settings from a picker, instead of filling in a fixed form. For Windows the settings come directly from the Windows configuration service providers (CSPs), including administrative templates (ADMX) and Office, Edge and OneDrive settings. For Apple the settings are generated from Apple's profile payload keys and declarative device management (DDM) is built in. It is comparable to how Group Policy lets you pick single settings (the page says this itself, line 22).",
+    "whenToUse": [
+      "You need one specific setting, or all settings of one area (all firewall settings, all BitLocker settings), and you want to search for them.",
+      "You are moving from on-premises Group Policy and want setting-level control (the page says the catalog is a natural transition).",
+      "You want Edge, Chrome (Windows), Office or OneDrive settings built in instead of a custom OMA-URI profile (Edge and Chrome: common-tasks.md lines 32 to 36, where the OMA-URI remark is about Chrome only; Office and OneDrive settings: index.md lines 71 and 179).",
+      "On macOS you want built-in settings instead of a plist file for Edge, Defender for Endpoint, Microsoft AutoUpdate, Office or Outlook; if a setting is missing, the page says keep using the preference file (common-tasks.md lines 97 to 117).",
+      "Not for: a ready-made bundle such as kiosk, VPN or Wi-Fi (use the template), or endpoint security areas where you prefer the dedicated endpoint security policy (see the linked comparison record)."
+    ],
+    "alternatives": [
+      {
+        "name": "Templates (device configuration)",
+        "useWhen": "You want a logical group of settings such as kiosk, VPN or Wi-Fi (index.md lines 299 to 303)."
+      },
+      {
+        "name": "Custom profile (OMA-URI)",
+        "useWhen": "A setting is not in the catalog or a template; see the configuration profile types record. [Advice, not in source] Try the catalog search first."
+      },
+      {
+        "name": "Endpoint security policies",
+        "useWhen": "You are configuring antivirus, firewall, disk encryption, ASR or account protection through the security-focused policy types."
+      }
+    ],
+    "steps": [
+      "Sign in to the Intune admin center with an account that has at least the Policy and Profile Manager built-in role.",
+      "Select Devices, Manage devices, Configuration, Create, New policy. Choose the platform (Android Enterprise, Android (AOSP), iOS/iPadOS, macOS, tvOS, visionOS or Windows 10 and later) and Profile type: Settings catalog.",
+      "Basics: name the policy so you can find it later (the page suggests names such as 'macOS: Microsoft Edge settings') and add an optional but recommended description.",
+      "Configuration settings: select Add settings, pick a category in the settings picker, and select the settings you want (or Select all these settings). Use Search or Add filter to find settings; filters include Windows edition, user or device scope and Android management mode.",
+      "Each added setting starts with the same default value the operating system has. To stop managing one, select the minus sign next to it.",
+      "Optional: scope tags. Assignments: choose users or groups. Review + create: when you select Create the changes are saved and the profile is assigned.",
+      "The settings apply the next time the device checks in for configuration updates."
+    ],
+    "prerequisites": [
+      "An account with at least the Policy and Profile Manager built-in role (index.md line 89).",
+      "A platform the catalog covers (see the claim). Android coverage on the page is AOSP and corporate-owned Android Enterprise only (index.md line 32).",
+      "[Inference] A group or device set to assign to; licences are not discussed on these two pages, so Not yet known."
+    ],
+    "pitfalls": [
+      {
+        "text": "The minus sign next to a setting means Not configured: Intune stops managing it, removes it from the policy, and at the next check-in the setting is no longer locked on the device (index.md lines 128 to 132). Another policy or the user can then change it.",
+        "record": "knowledge/intune-settings-catalog-minus-removes-the-setting-and-unlocks-the-device"
+      },
+      {
+        "text": "Settings tagged (Device) write to HKLM and settings tagged (User) write to HKCU, and the target group type does not have to match the scope. Assigning a device scope setting to a user applies it to all users on the device after that user signs in and Intune syncs (index.md lines 309 to 332).",
+        "record": "knowledge/intune-settings-catalog-device-and-user-scope-assignment-behaviour"
+      },
+      {
+        "text": "Duplicating a policy copies settings and scope tags but not assignments, and export to JSON and import are shown for Windows policies only (index.md lines 211 and 221 to 235). Other platforms are not mentioned and are Not yet known.",
+        "record": "knowledge/intune-settings-catalog-export-import-duplicate-and-unsupported-copies"
+      },
+      {
+        "text": "When two policies set the same setting to different values you get a conflict. Use the policy's View report, per-setting status, and Devices, Monitor, Assignment failures to find them (index.md lines 239 to 271).",
+        "record": "knowledge/intune-settings-catalog-per-setting-status-and-assignment-failures-report"
+      },
+      {
+        "text": "If you filter the settings list by a Windows edition such as Professional, the Edge, Office and OneDrive settings are not shown, because edition does not decide whether those apply (index.md lines 178 to 179). Filtering by Android management mode shows settings that apply to at least one chosen mode, not only to all of them (lines 181 to 187)."
+      },
+      {
+        "text": "[Advice, not in source] Name policies by platform and purpose and keep one topic per policy, so the per-setting reports and conflict checks stay readable."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-settings-catalog-minus-removes-the-setting-and-unlocks-the-device",
+    "knowledge/intune-settings-catalog-device-and-user-scope-assignment-behaviour",
+    "knowledge/intune-settings-catalog-export-import-duplicate-and-unsupported-copies",
+    "knowledge/intune-settings-catalog-per-setting-status-and-assignment-failures-report"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/settings-catalog/index.md",
+      "lines": "13-77",
+      "url": "https://learn.microsoft.com/intune/device-configuration/settings-catalog/",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/settings-catalog/index.md",
+      "lines": "85-152",
+      "url": "https://learn.microsoft.com/intune/device-configuration/settings-catalog/",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/settings-catalog/index.md",
+      "lines": "154-235",
+      "url": "https://learn.microsoft.com/intune/device-configuration/settings-catalog/",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/settings-catalog/index.md",
+      "lines": "237-332",
+      "url": "https://learn.microsoft.com/intune/device-configuration/settings-catalog/",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/settings-catalog/common-tasks.md",
+      "lines": "9-121",
+      "url": "https://learn.microsoft.com/intune/device-configuration/settings-catalog/common-tasks",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune overview batch 5 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

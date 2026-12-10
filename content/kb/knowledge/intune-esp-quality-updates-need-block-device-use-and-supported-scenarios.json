@@ -1,0 +1,43 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "intune-esp-quality-updates-need-block-device-use-and-supported-scenarios",
+  "kind": "gotcha",
+  "title": "ESP quality updates need Block device use set to Yes and are skipped in several scenarios",
+  "services": [
+    "intune",
+    "autopilot"
+  ],
+  "claim": "To make sure quality updates install, set Block device use until all apps and profiles are installed to Yes, because with No the device may leave the ESP before Windows Update for Business policies and updates are applied. The setting is honored only on a supported Windows 11 device with an ESP profile set to Yes, assigned to Autopilot registered devices, or to non-registered devices through the All Devices assignment. User-targeted ESP profiles are not supported and a disabled ESP page means no updates. Not honored: Autopilot device preparation (no ESP) and the pre-provisioning technician flow, though the user flow honors it. Update rings must also be assigned to All Devices for non-registered devices, and Autopatch groups cannot be assigned to All Devices. The Install Windows quality updates setting on the ESP profile defaults to Yes on new profiles and No on existing profiles, so an existing profile must be edited to install quality updates during OOBE (setup-status-page.md lines 144-148). It installs only monthly security update releases, not the other update types. Installing them during OOBE adds 20-40 minutes to provisioning and might require restarts; after a restart the user is not automatically signed in, which can break some autologon provisioning scenarios, and the page recommends setting the setting to No in those scenarios (line 150). Monthly security update releases are not installed during OOBE when the device is on a metered network (line 152).",
+  "caveat": "Stated by the docs from a frozen copy (Sep 2026), not tested in a tenant. By default quality updates are not installed during OOBE (line 124). Not yet known: the exact OS update level required, because the page states it two ways: the operating system control comes with the 2025-06 D update (KB5060829 for 24H2, KB5060826 for 23H2 and 22H2, automatic in 25H2; lines 126-135), or with the 2025-11 D zero day package on other Windows 11 versions (line 126), while line 139 says the OS enforcement is included in the 2026-01 B quality update. Expedited updates are separate and start sometime after OOBE.",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/windows/setup-status-page.md",
+      "lines": "154-189",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/windows/setup-status-page",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/windows/setup-status-page.md",
+      "lines": "122-152",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/windows/setup-status-page",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune offline drafting thread, cse_01SuueLQ8JYk1TF8fYeB4yHM"
+    }
+  ],
+  "created": "2026-12-06",
+  "updated": "2026-12-07"
+}

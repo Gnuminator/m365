@@ -1,0 +1,192 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-defender-advanced-hunting-and-kql-basics",
+  "kind": "overview",
+  "title": "Defender advanced hunting: what it is and KQL basics to get started",
+  "services": [
+    "defender"
+  ],
+  "claim": "Advanced hunting is the query tool in the Defender portal (Hunting, Advanced hunting) for exploring up to 30 days of raw Defender data by default, or up to 90 days of supported data with an eligible Integrated Security Operations Center (ISOC) licence (live page, checked 2026-12-09; history: the frozen copy said 30 days only), using Kusto Query Language (KQL). A query starts with a table name and adds steps joined by pipes: filter by time, filter rows with where, pick columns with project, aggregate with summarize, and combine tables with join. There are two modes: guided mode (a query builder, no KQL needed) and advanced mode (KQL editor). Each query is limited to 100,000 rows, 64 MB of results and 10 minutes, and each tenant has a CPU allowance. The same queries can be turned into custom detection rules.",
+  "caveat": "Based on a frozen docs copy (Sep 2026, merge commit dated 2026-09-08), not tested in a tenant. This is a starter overview of KQL for the hunting tool, not a KQL course. Operators and tables listed here are the ones the docs name; the schema has many more tables and changes often. Not yet known: whether table names or time column names changed after Sep 2026.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-08 (frozen defender-docs fork commit 3d56088, pin defender-docs-3d560885; hunting overview ms.date 08/07/2026; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed, then verbatim live text read for the hunting overview data range section): the 30 day look-back changed (90 days with an eligible ISOC licence) and is fixed below. The schema, custom detection and other cited pages changed only in date or wording. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Roles for hunting (not a clean conflict, an unreconciled point): the hunting overview lists several role models (unified RBAC permissions, Email and collaboration role groups, Exchange Online role groups, Entra roles) and says Entra Global Administrator, Security Administrator, Security Reader and Global Reader grant full read access to all hunting data (lines 81 to 85), but then says endpoint data access is still determined by Defender for Endpoint RBAC settings (line 87). The two statements are in the same page and are not reconciled there."
+    ],
+    "whatItIs": "A query tool over the raw data that Defender products collect (device events, email events, identity events, alerts, cloud app events and more), kept in a schema of tables with columns. You write or build a query, run it, look at results and charts, and can take action on results, link them to an incident, or save the query as a custom detection rule that runs automatically.",
+    "whenToUse": [
+      "You want to answer a question the incident page does not answer, for example whether the same file or command ran on other devices.",
+      "You want to build a custom detection rule (the docs say you can use the same hunting queries for this).",
+      "You are new to KQL: start in guided mode, then move to advanced mode.",
+      "Not for: long-term log storage. The look-back is 30 days of native Defender data by default, or 90 days for supported data (Defender, Azure Activity and Office 365 Activity tables on the live page's list) if the tenant has an eligible ISOC licence (Microsoft Defender Suite, Microsoft 365 E5 or Microsoft 365 E7, per the live page). Longer retention needs a Sentinel workspace or the streaming API."
+    ],
+    "alternatives": [
+      {
+        "name": "Guided mode (query builder)",
+        "useWhen": "You do not know KQL yet. It uses dropdown menus for filters and conditions."
+      },
+      {
+        "name": "Shared queries and the Get started pane",
+        "useWhen": "You want ready-made queries for common scenarios to modify."
+      },
+      {
+        "name": "Streaming API or Microsoft Sentinel",
+        "useWhen": "You need to keep data for more than 30 days (or more than 90 days if you have the ISOC 90-day benefit)."
+      }
+    ],
+    "steps": [
+      "Get access. The docs list several options: unified RBAC permissions (Security operations, Raw data, Email and collaboration metadata (read) for email tables, and Security data basics (read) for alerts and behaviors tables), Email and collaboration role groups, Exchange Online role groups, or Entra roles such as Security Reader.",
+      "Open the portal, go to Hunting, Advanced hunting. Pick guided or advanced mode.",
+      "Start a query with a table name, for example DeviceProcessEvents. Add steps with a pipe character: | where Timestamp > ago(7d) to set the time range first (time filters are in UTC), then more where filters, for example on FileName or on text in a command line (has, has_any, in~).",
+      "Choose what you see with project (columns) and limit the output with top or limit. The docs suggest sizing a new query with count first if it may return a lot.",
+      "Aggregate with summarize and combine tables with join or union. Use the Schema tree and Schema reference in the portal for table and column names and the ActionType values.",
+      "Run the query. You can view results as charts, and take action or link results to an incident. Use several queries in one editor by separating them with an empty line, and use the tabs inside the hunting page instead of browser tabs.",
+      "To make a query run automatically, create a custom detection rule from it (see the custom detections pages)."
+    ],
+    "prerequisites": [
+      "Defender XDR turned on and the products whose data you want to query deployed. Microsoft Sentinel data needs a workspace onboarded to the Defender portal.",
+      "A role with hunting access (see step 1). Endpoint data access also follows Defender for Endpoint RBAC.",
+      "[Advice, not in source] Learn the basic KQL operators first (where, project, summarize, join, count, top, limit, extend) before writing joins."
+    ],
+    "pitfalls": [
+      {
+        "text": "Limits: 30 days of native data by default (90 days of supported data with an eligible ISOC licence; the live page says the range depends on the data retained for the tenant, and queries over 30 days show 'Kusto' as data source), 100,000 rows, 10 minute timeout, 64 MB of results and a CPU allowance that blocks queries at 100% until the next 15 minute cycle. Warnings start above 10%.",
+        "record": "knowledge/xdr-hunting-portal-quotas-100000-rows-10-min-timeout-64-mb-cpu-per-15-min"
+      },
+      {
+        "text": "To keep tables longer than 30 days (without the ISOC 90-day benefit) you need a Sentinel workspace and analytics-tier retention. Data only in the Sentinel data lake is not available in advanced hunting.",
+        "record": "knowledge/xdr-hunting-30-day-window-extend-with-sentinel-tables-but-not-data-lake-only"
+      },
+      {
+        "text": "The default join flavour (innerunique) keeps one random row per join key on the left table, which can hide rows. Use kind=inner when you need all matches.",
+        "record": "knowledge/xdr-hunting-join-default-innerunique-drops-left-rows-use-kind-inner"
+      },
+      {
+        "text": "Process IDs are reused on Windows, so use ProcessUniqueId (or the device, process ID and creation time together) to follow a process tree.",
+        "record": "knowledge/xdr-hunting-process-ids-are-reused-so-use-processuniqueid-on-windows"
+      },
+      {
+        "text": "Unscoped search or union queries span every table and can fail with a size error. Scope them with search in and a table list. Other failures are syntax, semantic, timeout, throttling and excessive resource errors.",
+        "record": "knowledge/xdr-hunting-errors-timeouts-throttling-and-unscoped-search-or-union-too-big"
+      },
+      {
+        "text": "Filter by time first and filter early, use has instead of contains, put the smaller table on the left of a join, and project only the columns you need. These are tips from the best practices page (lines 50 to 68, 75)."
+      },
+      {
+        "text": "The query resources report shows CPU use by queries; Security Reader or above sees all users' queries, others see their own.",
+        "record": "knowledge/xdr-hunting-resource-report-security-reader-sees-all-others-see-own-queries"
+      },
+      {
+        "text": "Queries used for Continuous (near real time) custom detections must use one table, no joins or unions and no comments.",
+        "record": "knowledge/xdr-custom-detection-continuous-nrt-needs-single-table-no-joins-no-comments"
+      },
+      {
+        "text": "Query results are shown in the time zone you set, but the query itself uses UTC for time filters (advanced-hunting-overview.md line 128 and query-language page line 85)."
+      },
+      {
+        "text": "[Advice, not in source] Save the queries you reuse and note what they are for; the docs say a comment at the start of the query helps if you later share it (query-language page line 65)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/xdr-hunting-portal-quotas-100000-rows-10-min-timeout-64-mb-cpu-per-15-min",
+    "knowledge/xdr-hunting-30-day-window-extend-with-sentinel-tables-but-not-data-lake-only",
+    "knowledge/xdr-hunting-join-default-innerunique-drops-left-rows-use-kind-inner",
+    "knowledge/xdr-hunting-process-ids-are-reused-so-use-processuniqueid-on-windows",
+    "knowledge/xdr-hunting-errors-timeouts-throttling-and-unscoped-search-or-union-too-big",
+    "knowledge/xdr-hunting-resource-report-security-reader-sees-all-others-see-own-queries",
+    "knowledge/xdr-custom-detection-continuous-nrt-needs-single-table-no-joins-no-comments"
+  ],
+  "sources": [
+    {
+      "pin": "live-plain-entra-defender-2026-12-09",
+      "path": "plain-live-text-entra-defender-2026-12-09.md",
+      "lines": "5-38",
+      "url": "https://learn.microsoft.com/defender-xdr/advanced-hunting-overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/advanced-hunting-overview.md",
+      "lines": "29-150",
+      "url": "https://learn.microsoft.com/defender-xdr/advanced-hunting-overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/advanced-hunting-modes.md",
+      "lines": "30-70",
+      "url": "https://learn.microsoft.com/defender-xdr/advanced-hunting-modes",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/advanced-hunting-query-language.md",
+      "lines": "29-200",
+      "url": "https://learn.microsoft.com/defender-xdr/advanced-hunting-query-language",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/advanced-hunting-best-practices.md",
+      "lines": "28-109",
+      "url": "https://learn.microsoft.com/defender-xdr/advanced-hunting-best-practices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/advanced-hunting-schema-tables.md",
+      "lines": "31-53",
+      "url": "https://learn.microsoft.com/defender-xdr/advanced-hunting-schema-tables",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/advanced-hunting-best-practices.md",
+      "lines": "195-227",
+      "url": "https://learn.microsoft.com/defender-xdr/advanced-hunting-best-practices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/advanced-hunting-limits.md",
+      "lines": "51-69",
+      "url": "https://learn.microsoft.com/defender-xdr/advanced-hunting-limits",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/custom-detection-rules.md",
+      "lines": "190-224",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/microsoft-365-defender.md",
+      "lines": "85-85",
+      "url": "https://learn.microsoft.com/defender-xdr/microsoft-365-defender",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Defender overview batch 1 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

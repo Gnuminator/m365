@@ -1,0 +1,108 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-email-profiles-and-email-apps-by-platform",
+  "kind": "overview",
+  "title": "Intune email profiles: deploy the email app first, then the profile or an app configuration policy",
+  "services": [
+    "intune"
+  ],
+  "claim": "Setting up email in Intune is a two-step process: first deploy the email app, then create and deploy the email profile (configure-email.md line 13). An email device configuration profile holds the connection settings the email app uses to reach organization email, such as an Exchange server name and an authentication method (lines 11 and 15). For some apps, such as Outlook on iOS and Android, an app configuration policy is used instead of an email profile (lines 61 and 91). Email profiles are typically assigned to user groups, not device groups (line 42). The page lists email profile support for Android device administrator on Samsung Knox Standard 5.0 and newer (outdated, see caveat), Android Enterprise personally owned devices with a work profile, iOS 11.0 and newer, iPadOS 13.0 and newer, and Windows (lines 24 to 30).",
+  "caveat": "Based on a frozen docs copy (Sep 2026, page dated 02/19/2025), not tested in a tenant. History: Android device administrator is deprecated and the page still lists it with Samsung Knox Standard 5.0 and newer (lines 26 and 269). Treat that as history, not a current option, and check the live page and the Android device administrator support include (line 34, not read for this record). [Inference] The page's iOS 11.0 and iPadOS 13.0 minimums are old numbers and may not match the current Intune platform support. Not yet known: whether the live page still lists the same platforms.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-09). Page date: configure-email.md 02/19/2025.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict unchanged: no cited sentence differed; page text not captured, so not a read of the whole pages). See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read. The page itself notes that for some apps either an app configuration policy or an email device configuration profile can preconfigure the app, depending on platform and app (configure-email.md line 61)."
+    ],
+    "whatItIs": "A configuration profile of type Email that gives users a ready-made mailbox connection. Once assigned, the page says users get access to organization email without configuring it themselves (configure-email.md line 17). The profile is deployed for the user who enrolled the device: Intune uses the Microsoft Entra properties of that user, and the email app must support Microsoft Entra identities (line 40). Two things are needed on the device: the email app (Outlook, Gmail, Nine Work, the built-in Mail app or another app) and the settings that connect it, delivered either by this profile or by an app configuration policy (lines 59 to 61).",
+    "whenToUse": [
+      "You want the same email settings on many devices and fewer support calls from users who do not know the server settings (configure-email.md lines 19 to 22).",
+      "You use the built-in Mail app on iOS/iPadOS or Windows, or Gmail or Nine Work in an Android Enterprise personally owned work profile: those cases point to the email profile (lines 112, 130, 188, 243).",
+      "Not for: Outlook on Android Enterprise or iOS/iPadOS and other managed Android apps, where the page points to an app configuration policy (lines 91, 106, 180)."
+    ],
+    "alternatives": [
+      {
+        "name": "App configuration policy for the email app",
+        "useWhen": "Outlook on Android Enterprise or iOS/iPadOS, Gmail or Nine Work on Android Enterprise organization-owned devices, and other apps on those platforms (configure-email.md lines 91, 104 to 106, 124, 140, 180, 198). When you create one, choose the enrollment type Managed devices or Managed apps carefully (lines 153 to 154)."
+      },
+      {
+        "name": "Microsoft Entra Conditional Access to block native mail apps",
+        "useWhen": "You do not want users to use the built-in Mail app for organization email. The page says CA policies can block native mail apps or allow only specific apps (lines 79, 186, 241)."
+      }
+    ],
+    "steps": [
+      "Step 1: decide which email apps your organization allows, add the app to Intune and assign it to users or user groups, so it installs (configure-email.md lines 59 to 61).",
+      "If the app is configured by an app configuration policy, create and assign that policy and stop here. The page says to skip the profile step in that case (lines 61 and 261).",
+      "Step 2: in the Intune admin center go to Devices, Manage devices, Configuration, Create, New policy. Pick the platform (Android device administrator for Samsung Knox Standard only, Android Enterprise personally owned work profiles, iOS/iPadOS, or Windows 10 and later) and the profile type Email (or Templates, Email) (lines 264 to 274).",
+      "Name the policy, then set the configuration settings, which differ by platform and are described on four platform reference pages (lines 277 to 289).",
+      "Optionally set a scope tag, then assign. Assign to users or device groups with care (see pitfalls). Review and select Create (lines 292 to 300).",
+      "If you use certificates for authentication, deploy the email profile, the certificate profile and the trusted root profile to the same groups (line 316).",
+      "To remove the profile, either take the group out of the profile assignments (Include tab, remove, then Save), or wipe or retire the device (lines 306 to 308)."
+    ],
+    "prerequisites": [
+      "An Intune role that can create profiles. The page names the minimum role through an include (line 38) that this record did not read. Not yet known: the exact role name.",
+      "Users who enrolled their devices. The email profile is deployed for the user who enrolled the device (line 40).",
+      "An email app that supports Microsoft Entra identities (line 40).",
+      "The built-in Mail app is preinstalled with the OS (lines 186 and 241). For Outlook on Windows the page says to add the Outlook app to Intune, and describes it as available in the Microsoft 365 Apps suite (line 231)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Assign email profiles to user groups. If the profile includes user certificates, assign to user groups. If one profile in a chain of certificate profiles is deployed to a device group, users can be continuously prompted for their password (configure-email.md lines 44 to 46)."
+      },
+      {
+        "text": "Device groups are typically used only when there is no primary user. A profile targeted to a device group might not be delivered. For an all iOS/iPadOS devices group, any device without a user might not get the profile (lines 48 to 53)."
+      },
+      {
+        "text": "An existing duplicate email account is handled differently by platform. Android device administrator Samsung Knox Standard (history): detected by email address and overwritten, so do not create profiles with the same address on different hosts. iOS/iPadOS: duplicates are detected by host name and email address and block the Intune profile, the Company Portal tells the user they are not compliant and asks them to remove the profile manually. Windows: Intune overwrites the existing profile (lines 326, 332, 334)."
+      },
+      {
+        "text": "Changes to an assigned profile can lead to a message asking end users to approve the reconfiguration of their email settings (line 338)."
+      },
+      {
+        "text": "With user name and password authentication the password is not in the email profile. The user enters it when connecting (line 320)."
+      },
+      {
+        "text": "Email apps such as Nine Work might not be free. Check the app's licensing before you deploy it widely (line 330)."
+      },
+      {
+        "text": "Gmail with modern authentication on Android Enterprise may need the Google Chrome app deployed to the work profile (line 100)."
+      },
+      {
+        "text": "Existing Gmail or Nine Work device configuration policies keep applying, and the page says it is not necessary to move them to app configuration policies (line 330)."
+      }
+    ],
+    "troubleshooting": [
+      "The page links an Intune email profile troubleshooting article (Common issues with email profiles) for problems with device group targeting (line 55). This record did not read it.",
+      "[Inference] If an iOS user is told they are not compliant after the profile is assigned, check for an email account the user added by hand, because the page says a duplicate account blocks the Intune profile (line 332)."
+    ]
+  },
+  "related": [],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/configure-email.md",
+      "lines": "11-342",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/configure-email",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune overview batch 12 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}
