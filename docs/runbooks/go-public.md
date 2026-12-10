@@ -55,7 +55,7 @@ A force push does not remove `refs/pull/*` (m365 has 88 pull requests) or cached
 
 ## Merge bot in a public repo
 
-The bot uses `pull_request_target` and `issue_comment`. It trusts only OWNER, MEMBER and COLLABORATOR for the review pass comment, so a stranger cannot fake a pass (checked in `merge-bot.yml`, one read, not tested with a real outsider). A public repo cannot call reusable workflows in a private repo, which is why claude-workspace goes public first.
+The bot uses `issue_comment`, `workflow_run` and `schedule`, not `pull_request_target`, which GitHub restricts on public repos (claude-workspace decision 0008; the first public run failed to start for that reason). Label first, then post the pass comment. It trusts only OWNER, MEMBER and COLLABORATOR for the review pass comment, so a stranger cannot fake a pass (checked in `merge-bot.yml`, one read, not tested with a real outsider). A public repo cannot call reusable workflows in a private repo, which is why claude-workspace goes public first.
 
 ## Done when
 

@@ -4,8 +4,6 @@ name: Merge bot
 # It refuses only the guardrail paths in `protected-paths` below (decision 0011, whole folders for workflows and autopilot docs): the owner merges those by hand.
 # Keep that list equal to docs/autopilot/README.md rule 3.
 on:
-  pull_request_target:
-    types: [labeled, unlabeled, ready_for_review]
   issue_comment:
     types: [created]
   workflow_run:
@@ -25,15 +23,15 @@ permissions:
 jobs:
   merge:
     # Skipped runs cost no Actions minutes, so only wake up for events that can change the answer (decision 0018):
-    # - label ready-to-merge added, or hold, needs-owner or major-release taken off (adding a block label never enables a merge);
-    # - a PASS comment on a PR that already carries ready-to-merge (a first pass is followed by the label a second later, and that label wakes the bot);
+    # - a PASS comment on a PR that already carries ready-to-merge (so: label first, then the pass comment, which wakes the bot);
+    # - a green CI run on a PR, which picks up a pass that was posted while CI was still running;
     # - a green push CI run on main, which lifts the red-main pause after a hand merge (a CI run the bot starts itself is waited for inside its own run);
-    # - a draft marked ready, a manual run, and the schedule.
+    # - a manual run, and the schedule (the backstop if the order was reversed).
+    # No pull_request or pull_request_target trigger (claude-workspace decision 0008): GitHub restricts pull_request_target on public repos,
+    # and pull_request would run the PR's own copy of this file, so a PR could rewrite its own protected-paths.
     if: >-
       github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' ||
-      (github.event_name == 'pull_request_target' && (github.event.action == 'ready_for_review' ||
-        (github.event.action == 'labeled' && github.event.label.name == 'ready-to-merge') ||
-        (github.event.action == 'unlabeled' && contains(fromJSON('["hold","needs-owner","major-release"]'), github.event.label.name)))) ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'pull_request') ||
       (github.event_name == 'issue_comment' && github.event.issue.pull_request && contains(github.event.comment.body, 'Review by ') && contains(github.event.comment.body, ': pass at ') && contains(github.event.issue.labels.*.name, 'ready-to-merge')) ||
       (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main')
     uses: Gnuminator/claude-workspace/.github/workflows/merge-bot.yml@52937f3256fe0a91194e2c6f1ce0c58a54c6d27b  # claude-workspace initial public history as of 2026-12-10 (reviewer name check, protected-delete-paths); bump deliberately, in its own PR
