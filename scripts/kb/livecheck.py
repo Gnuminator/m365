@@ -258,7 +258,33 @@ def read_lines(text, spec):
     return "\n".join(out), lines
 
 
+ALLOWED_REPOS = {"MicrosoftDocs/azure-docs", "MicrosoftDocs/azure-docs-cli", "MicrosoftDocs/azure-docs-powershell",
+                 "MicrosoftDocs/entra-docs", "MicrosoftDocs/powershell-docs", "merill/memdocs",
+                 "microsoftgraph/microsoft-graph-devx-content", "microsoftgraph/msgraph-metadata"}
+ID_OK = re.compile(r"[A-Za-z0-9._-]{1,120}")
+
+
+def safe(v):
+    """Printable ASCII only. Record and pin text comes from a pull request, so nothing with a newline
+    or control character may reach the log, where a line starting with :: is a workflow command."""
+    return re.sub(r"[^\x20-\x7e]", "?", str(v if v is not None else ""))
+
+
 def check_source(rec_id, idx, src, pins, http_raw, http_live, outdir):
+    """One source, with every text value in the result cleaned by safe()."""
+    if not isinstance(src, dict):
+        return {"record": safe(rec_id), "n": idx, "pin": "", "path": "", "lines": "", "liveUrl": "",
+                "verdict": "baseline-error", "note": "source is not an object"}
+    if not ID_OK.fullmatch(str(rec_id)):
+        return {"record": safe(rec_id)[:60], "n": idx, "pin": safe(src.get("pin")), "path": safe(src.get("path")),
+                "lines": safe(src.get("lines")), "liveUrl": "", "verdict": "baseline-error",
+                "note": "record id must be letters, digits, dot, dash or underscore"}
+    res = _check_source(rec_id, idx, src, pins, http_raw, http_live, outdir)
+    return {k: (safe(v) if isinstance(v, str) else v) for k, v in res.items()}
+
+
+def _check_source(rec_id, idx, src, pins, http_raw, http_live, outdir):
+    src = {k: safe(v) for k, v in src.items()}
     out = {"record": rec_id, "n": idx, "pin": src.get("pin"), "path": src.get("path"), "lines": src.get("lines"),
            "liveUrl": src.get("url", "")}
     pin = pins.get(src.get("pin"))
@@ -281,6 +307,9 @@ def check_source(rec_id, idx, src, pins, http_raw, http_live, outdir):
     # Record and pin text comes from a pull request, so it is checked before it becomes part of a request.
     if not out["liveUrl"].startswith(LEARN + "/"):
         out.update(verdict="baseline-error", note="url is not on learn.microsoft.com")
+        return out
+    if pin.get("repo") not in ALLOWED_REPOS:
+        out.update(verdict="baseline-error", note="pin repo is not on the allow-list in livecheck.py")
         return out
     if not (re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", str(pin.get("repo", "")))
             and re.fullmatch(r"[0-9a-f]{40}", str(pin.get("commit", "")))
@@ -330,7 +359,11 @@ def check_source(rec_id, idx, src, pins, http_raw, http_live, outdir):
         near = nearest_live(missing, live_text)
         os.makedirs(os.path.join(outdir, "diffs"), exist_ok=True)
         name = "%s__%d.txt" % (rec_id, idx)
-        with open(os.path.join(outdir, "diffs", name), "w", encoding="utf-8") as f:
+        target = os.path.realpath(os.path.join(outdir, "diffs", name))
+        if not target.startswith(os.path.realpath(os.path.join(outdir, "diffs")) + os.sep):
+            out.update(verdict="baseline-error", note="record id would write outside the output folder")
+            return out
+        with open(target, "w", encoding="utf-8") as f:
             f.write("RECORD %s source %d\n%s lines %s\nlive %s\nfrozen ms.date %s, live ms.date %s\n\n"
                     % (rec_id, idx, src["path"], src.get("lines"), out["liveUrl"], out["frozenMsDate"], live_date))
             f.write("Cited sentences NOT found on the live page, with closest live sentence:\n\n")
@@ -363,7 +396,8 @@ def run(record_files, pins, out, delay=1.0, raw_delay=0.15, fixtures=None, max_p
         except Exception:
             continue
         if d.get("type") == "knowledge" and d.get("sources"):
-            d["_file"] = f
+            d["_file"] = safe(f)
+            d["id"] = safe(d.get("id"))[:120]
             recs.append(d)
     pages = set()
     for d in recs:
@@ -454,7 +488,8 @@ def main(argv=None):
         print("No records to check.")
         return 0
     rep, md = run(files, load_pins(a.pins), a.out, a.delay, fixtures=a.fixtures, max_pages=a.max_pages)
-    print(md[:6000])
+    # Every printed line starts with a space, so no line can begin with :: (a workflow command).
+    print("\n".join(" " + l for l in md[:6000].split("\n")))
     if a.github:
         for line in annotations(rep, a.out):
             print(line)

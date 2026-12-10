@@ -95,6 +95,46 @@ class Escaping(unittest.TestCase):
         self.assertEqual(len(lines), 2)
 
 
+class Hostile(unittest.TestCase):
+    """A pull request controls the record text, so nothing in it may reach the log as a command or a path."""
+
+    def run_hostile(self, rec, pins=None):
+        with tempfile.TemporaryDirectory() as t:
+            rf = os.path.join(t, "r.json")
+            json.dump(rec, open(rf, "w"))
+            out = os.path.join(t, "out")
+            rep, md = L.run([rf], pins or {}, out, fixtures=os.path.join(t, "none"))
+            ann = "\n".join(L.annotations(rep, out))
+            outside = os.path.exists(os.path.join(t, "x.txt")) or os.path.exists(os.path.join(t, "pwn"))
+            return rep, md, ann, outside
+
+    def test_newlines_and_commands_in_every_field(self):
+        evil = "x\n::add-mask::secret\n::stop-commands::abc"
+        rec = {"type": "knowledge", "id": evil, "sources": [
+            {"pin": "p\n::error::a", "path": "a\n::error::boom", "lines": "1\n::warning::z", "url": "u\n::error::q"}]}
+        rep, md, ann, _ = self.run_hostile(rec)
+        for text in (md, ann):
+            for line in text.split("\n"):
+                self.assertFalse(line.startswith("::add-mask") or line.startswith("::stop-commands")
+                                 or line.startswith("::error"), line)
+        for line in ann.split("\n"):
+            self.assertTrue(line.startswith("::notice ") or line.startswith("::warning "), line)
+
+    def test_record_id_cannot_leave_the_output_folder(self):
+        rec = {"type": "knowledge", "id": "../../pwn", "sources": [
+            {"pin": "memdocs-1", "path": "intune/a.md", "lines": "1", "url": "https://learn.microsoft.com/intune/a"}]}
+        rep, md, ann, outside = self.run_hostile(rec, {"memdocs-1": {"id": "memdocs-1", "repo": "merill/memdocs", "commit": "c" * 40}})
+        self.assertFalse(outside)
+        self.assertEqual(rep["sources"][0]["verdict"], "baseline-error")
+
+    def test_pin_repo_must_be_on_the_allow_list(self):
+        rec = {"type": "knowledge", "id": "ok-1", "sources": [
+            {"pin": "mine", "path": "a.md", "lines": "1", "url": "https://learn.microsoft.com/intune/a"}]}
+        rep, md, ann, _ = self.run_hostile(rec, {"mine": {"id": "mine", "repo": "someone/else", "commit": "c" * 40}})
+        self.assertEqual(rep["sources"][0]["verdict"], "baseline-error")
+        self.assertIn("allow-list", rep["sources"][0]["note"])
+
+
 class EndToEnd(unittest.TestCase):
     def test_unchanged_changed_gone_capture(self):
         frozen = ("---\nms.date: 05/29/2025\n---\n# Title\n\n"
@@ -109,10 +149,10 @@ class EndToEnd(unittest.TestCase):
             fx = os.path.join(t, "fx")
             os.makedirs(os.path.join(fx, "raw"))
             os.makedirs(os.path.join(fx, "live"))
-            pins = {"memdocs-1": {"id": "memdocs-1", "repo": "o/r", "commit": "c" * 40},
+            pins = {"memdocs-1": {"id": "memdocs-1", "repo": "merill/memdocs", "commit": "c" * 40},
                     "live-plain-x": {"id": "live-plain-x", "pinKind": "live-capture"}}
             for path in ("intune/a.md", "intune/b.md", "intune/c.md"):
-                raw = "%s/o/r/%s/%s" % (L.RAW, "c" * 40, path)
+                raw = "%s/merill/memdocs/%s/%s" % (L.RAW, "c" * 40, path)
                 open(os.path.join(fx, "raw", fname(raw)), "w").write(frozen)
             open(os.path.join(fx, "live", fname(url_ok)), "w").write(live_ok)
             open(os.path.join(fx, "live", fname(url_changed)), "w").write(live_changed)
