@@ -1,0 +1,197 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-autopilot-hybrid-join-and-intune-connector-for-active-directory",
+  "kind": "overview",
+  "title": "Autopilot for Entra hybrid joined devices and the Intune Connector for Active Directory",
+  "services": [
+    "intune"
+  ],
+  "claim": "Autopilot can set up Microsoft Entra hybrid joined devices (joined to on-premises Active Directory and registered in Entra ID), but Microsoft recommends cloud-native Entra join for new devices and says deploying new devices as hybrid joined is not recommended, including through Autopilot. If you still need it, you need the Intune Connector for Active Directory (the Offline Domain Join connector) on a Windows Server that can reach the internet and a domain controller, a Domain Join profile, an Autopilot profile set to Microsoft Entra hybrid joined, a device group, and a device that can reach a domain controller (on the internal network or over VPN). Connector versions older than 6.2501.2000.5 are deprecated and no longer process enrollment requests.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; the connector include is dated 11/21/2025), not tested in a tenant. Connector version numbers move fast; check the live page for the current minimum (6.2501.2000.5 on the page read 2026-12-10). Not yet known: what the live Intune admin center shows today for the connector and its status. This record is about Autopilot hybrid join only; the general certificate connector for PKCS and SCEP is a different connector and is not covered here.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Done 2026-12-10 for the hybrid page, its connector, OU limit and Domain Join sections and the connector proxy page (plain text read of both full pages, plain-live-text-livecheck-fixes-2026-12-10-20261210T134915-7190.md lines 2321 to 2897; hybrid page live ms.date 2026-10-20, proxy page 2025-11-24). Matches this record: requirements, admin rights, connector version 6.2501.2000.5 and the deprecation of older versions, one connector per server and per domain, the Intune admin center steps, the OU config key, the 10 computer limit, the device group rules and Group Tag as OrderID, registration, duplicate device objects, VPN lists, Domain Join profile OU rules and prefix only naming, ESP, and the proxy bypass with both config files and a service restart. The user-driven and self-deploying pages (Configuration Manager client, self-deploying not for hybrid) were not in this read and stay as compared by sentence on 2026-12-09 and 2026-12-10. Earlier notes follow. Update 2026-12-10 (diff lines read, plus the verbatim live paragraphs of windows-autopilot-hybrid in plain-live-text-2026-12-09.md lines 689 to 705, live ms.date 2026-10-20): the installing admin rights are confirmed live (local administrator on the server; required: create msDs-ManagedServiceAccount objects in the Managed Service Accounts container; optional: modify permissions in OUs, with extra steps by another admin if missing; Microsoft recommends but does not require the domain rights). Matching live sentences were also found for one connector per server (virtual or physical), more servers per domain for redundancy with failover to another connector, the computer account limit section (live ms.date 2026-10-20), and for the user-driven page (live ms.date 2026-10-28): new devices should be cloud native with Entra join, Entra hybrid join is not recommended including through Autopilot, the Configuration Manager client cannot be deployed during hybrid join provisioning, and the VPN support skip of the connectivity check. History, superseded by the full read above: the 2026-12-09 sentence comparison had found 81 of 114 frozen sentences with no close live match (mostly the Intune admin center steps for the Domain Join profile, groups and device registration); those were read in plain text on 2026-12-10 for the hybrid page and the connector proxy page. Only the user-driven and self-deploying pages were not read in plain text. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Rights for the installing admin: the include says Microsoft recommends (not required) domain rights for the installing admin (includes/intune-connector.md line 38), while the same include (lines 66 to 69) and the hybrid page (windows-autopilot-hybrid.md lines 77 to 80) say the installation needs an account with the required right to create msDs-ManagedServiceAccount objects, and the right to modify OU permissions is the optional one. Read it as: the MSA creation right is required, the OU permission right is optional. [Inference]"
+    ],
+    "whatItIs": "Hybrid join means the computer account lives in on-premises Active Directory and the device is also registered in Entra ID. With Autopilot, the Intune Connector for Active Directory creates the computer object in a named OU during the domain join, so the user does not need rights to join computers to the domain (user-driven.md line 140; includes/intune-connector.md line 14). The connector enrolls with an Intune admin sign-in and runs under a Managed Service Account named msaODJ plus five random characters (includes/intune-connector.md lines 95 to 106).",
+    "whenToUse": [
+      "Your devices must be domain joined (for example for apps or file shares that still need Active Directory) and you still deploy with Autopilot.",
+      "You are moving from on-premises towards cloud-native and need a bridge; the docs say cloud-native Entra join is the recommended target for new devices.",
+      "Not for: self-deploying mode, which is Entra join only (self-deploying.md line 38).",
+      "Not for: new device rollouts where an Entra joined device would work. [Advice, not in source, based on the not-recommended statement at windows-autopilot-hybrid.md line 22]"
+    ],
+    "alternatives": [
+      {
+        "name": "Microsoft Entra join (cloud-native)",
+        "useWhen": "New devices that do not need to join an on-premises domain. This is the Microsoft recommendation (windows-autopilot-hybrid.md line 22)."
+      },
+      {
+        "name": "Autopilot hybrid join over VPN",
+        "useWhen": "Devices are not on the internal network. Set Skip domain connectivity check to Yes in the profile and deliver a VPN configuration with Intune before sign-in (user-driven.md lines 154 to 185; windows-autopilot-hybrid.md lines 185 to 198 and 244). Always-On VPNs should not need the skip option because they connect automatically (windows-autopilot-hybrid.md line 198)."
+      }
+    ],
+    "steps": [
+      "Confirm hybrid join already works in the environment and verify it with Get-MgDevice. If Entra Connect uses domain and OU filtering, the default OU or container for Autopilot devices must be inside the sync scope (windows-autopilot-hybrid.md lines 38 to 39).",
+      "Set up automatic MDM enrolment: Entra ID, Mobility (MDM and WIP), Microsoft Intune, make sure the users are in the MDM user scope, keep the default URLs and save (windows-autopilot-hybrid.md lines 94 to 100).",
+      "Install the updated Intune Connector for Active Directory: Intune admin center, Devices, Windows, Enrollment, Windows Autopilot, Intune Connector for Active Directory, Add, download ODJConnectorBootstrapper.exe, run it on the server, launch the connector and sign in with an Intune administrator who has an Intune licence. Use connector version 6.2504.2001.8 or later: from that version it uses WebView2 and the Internet Explorer Enhanced Security Configuration no longer needs to be turned off (includes/intune-connector.md line 44). The account is needed only for enrolment (includes/intune-connector.md lines 46 to 110).",
+      "Verify the server shows as Active with version 6.2501.2000.5 or later; it can take several minutes. Inactive connectors stay listed and are cleaned up after 30 days (includes/intune-connector.md lines 112 to 141).",
+      "If the Managed Service Account must create computers in OUs (not just the default Computers container), list the OUs in the OrganizationalUnitsUsedForOfflineDomainJoin key of ODJConnectorEnrollmentWizard.exe.config, or have an admin with the right permissions delegate Create computer accounts to the MSA (includes/intune-connector.md lines 145 to 161; includes/computer-account-limit.md lines 24 to 40).",
+      "Create a device group, for example dynamic with the rule for all Autopilot devices or for a group tag. The page says the Intune Group Tag maps to the OrderID attribute on Entra devices (windows-autopilot-hybrid.md lines 114 to 142).",
+      "Register the devices (convert targeted devices, manual registration or OEM registration), then create an Autopilot deployment profile: User-driven, Join to Microsoft Entra ID as Microsoft Entra hybrid joined, and Skip domain connectivity check only for VPN scenarios (windows-autopilot-hybrid.md lines 144 to 162 and 218 to 256).",
+      "Create and assign a Domain Join profile (Windows 10 and later, Templates, Domain Join) with a computer name prefix, the domain name and optionally an OU in distinguished name format, assigned to the same group (windows-autopilot-hybrid.md lines 282 to 316).",
+      "Optionally turn on the Enrollment Status Page in the default ESP profile (windows-autopilot-hybrid.md lines 262 to 280)."
+    ],
+    "prerequisites": [
+      "Connector server: Windows Server 2016 or later with .NET Framework 4.7.2 or later, internet access and Active Directory access, standard domain client access to domain controllers including the RPC ports. Several connectors can be installed for scale and availability (windows-autopilot-hybrid.md lines 61 to 73).",
+      "Installing admin: local administrator on the server; domain right to create msDs-ManagedServiceAccount objects in the Managed Service Accounts container (required); optionally the right to modify permissions on OUs (windows-autopilot-hybrid.md lines 75 to 82).",
+      "Device: supported Windows, internet access, a domain controller it can reach and ping, WPAD proxy setting enabled if a proxy is used, and OOBE with an authorization type Entra ID supports (windows-autopilot-hybrid.md lines 47 to 53).",
+      "The connector uses the same endpoints as Intune (windows-autopilot-hybrid.md line 88). For proxies see the proxy page: by default the connector tries to find a proxy with WPAD, and bypassing the proxy is the recommended option where network policy allows (autopilot-hybrid-connector-proxy.md lines 20 to 28).",
+      "To bypass the proxy, set the defaultProxy element to enabled=\"False\" in ODJConnectorEnrollmentWizard.exe.config (under Program Files\\Microsoft Intune\\ODJConnector\\ODJConnectorEnrollmentWizard) and make the same change in ODJConnectorSvc.exe.config (the Connector Updater service, under ...\\ODJConnector\\ODJConnectorSvc). Keep copies of the originals, then restart the Intune ODJConnector Service in services.msc (autopilot-hybrid-connector-proxy.md lines 28 to 81). To use a different proxy instead, put proxyaddress and port in the same two files (lines 83 to 138)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Versions older than 6.2501.2000.5 are deprecated and no longer process enrollment requests. There is no automatic update: uninstall the legacy connector by hand, then install the updated one (includes/intune-connector.md lines 16 to 22).",
+        "record": "knowledge/autopilot-intune-connector-legacy-versions-deprecated"
+      },
+      {
+        "text": "With only one connector in a domain, install the updated connector on another server before you uninstall the legacy one. Uninstall is local on the server (not through the portal or Graph), and you may need to run the original installer again to finish the uninstall (windows-autopilot-hybrid.md lines 324 to 347; includes/intune-connector.md lines 79 to 81).",
+        "record": "knowledge/autopilot-intune-connector-update-uninstall-locally-install-other-server-first"
+      },
+      {
+        "text": "At most one connector per server, and each domain needs its own connector, because a connector only processes requests for the domain of its own server. Extra servers in the same domain give redundancy (includes/intune-connector.md lines 26 to 28).",
+        "record": "knowledge/autopilot-intune-connector-one-per-server-and-per-domain"
+      },
+      {
+        "text": "The installing account needs the right to create msDs-ManagedServiceAccount objects; without the optional OU permission right another admin has to finish the OU setup (windows-autopilot-hybrid.md lines 77 to 82).",
+        "record": "knowledge/autopilot-intune-connector-install-account-needs-msa-create-right"
+      },
+      {
+        "text": "By default the MSA can only create computers in the Computers container, not in OUs. Add OUs to the config key or delegate rights (includes/intune-connector.md lines 145 to 161).",
+        "record": "knowledge/autopilot-intune-connector-msa-needs-ou-config-or-delegation"
+      },
+      {
+        "text": "Active Directory lets one account join only 10 computers by default, so joins may work at first and then stop. Administrators and Domain Administrators are not limited, but the page does not recommend that for the MSA; delegating Create computer accounts on the OU is the recommended route (includes/computer-account-limit.md lines 24 to 33).",
+        "record": "knowledge/autopilot-hybrid-join-ten-computer-limit-needs-delegated-create-right"
+      },
+      {
+        "text": "In the Domain Join profile the OU must be a distinguished name with DC parts, never a container such as CN=Computers, and without quotation marks. Leaving it blank uses the default container. The naming option only supports a prefix, not variables such as %SERIAL% (windows-autopilot-hybrid.md lines 296 to 320).",
+        "record": "knowledge/autopilot-hybrid-domain-join-profile-ou-and-naming-rules"
+      },
+      {
+        "text": "If Entra Connect filters by domain or OU, the default OU or container for Autopilot devices must be in sync scope (windows-autopilot-hybrid.md line 39).",
+        "record": "knowledge/autopilot-hybrid-entra-connect-sync-scope-must-include-default-ou"
+      },
+      {
+        "text": "Expect duplicate device objects in Entra ID: one is pre-created at registration and another is created by design during the hybrid deployment (windows-autopilot-hybrid.md line 183).",
+        "record": "knowledge/autopilot-hybrid-duplicate-device-objects-by-design"
+      },
+      {
+        "text": "VPN: tested clients exist but the list is not exhaustive; UWP-based VPN plug-ins, anything needing a user certificate, and DirectAccess are known not to work, and BYO VPN configurations are not supported in pre-provisioning (windows-autopilot-hybrid.md lines 187 to 216).",
+        "record": "knowledge/autopilot-hybrid-vpn-skips-domain-check-but-user-certs-unsupported"
+      },
+      {
+        "text": "Proxy changes touch two config files: the page says a similar change is needed in ODJConnectorSvc.exe.config so the Connector Updater service also bypasses the proxy [Inference: so the wizard file alone would leave the updater on the default WPAD behaviour], and the Intune ODJConnector Service must be restarted after editing (autopilot-hybrid-connector-proxy.md lines 56, 77 to 81)."
+      },
+      {
+        "text": "The Configuration Manager client cannot be installed while provisioning in user-driven hybrid mode, because the device identity changes during Entra join; install it after Autopilot (user-driven.md line 122).",
+        "record": "knowledge/autopilot-user-driven-hybrid-cannot-install-configmgr-client"
+      }
+    ],
+    "troubleshooting": [
+      "After install the connector logs in Event Viewer under Applications and Services Logs, Microsoft, Intune, ODJConnectorService (Admin and Operational) (includes/intune-connector.md line 143).",
+      "If the server does not appear in the portal, select Refresh or leave the page and return; the server only appears if it can reach the Intune service (includes/intune-connector.md lines 135 and 139)."
+    ]
+  },
+  "related": [
+    "knowledge/autopilot-intune-connector-legacy-versions-deprecated",
+    "knowledge/autopilot-intune-connector-update-uninstall-locally-install-other-server-first",
+    "knowledge/autopilot-intune-connector-one-per-server-and-per-domain",
+    "knowledge/autopilot-intune-connector-install-account-needs-msa-create-right",
+    "knowledge/autopilot-intune-connector-msa-needs-ou-config-or-delegation",
+    "knowledge/autopilot-hybrid-join-ten-computer-limit-needs-delegated-create-right",
+    "knowledge/autopilot-hybrid-domain-join-profile-ou-and-naming-rules",
+    "knowledge/autopilot-hybrid-entra-connect-sync-scope-must-include-default-ou",
+    "knowledge/autopilot-hybrid-duplicate-device-objects-by-design",
+    "knowledge/autopilot-hybrid-vpn-skips-domain-check-but-user-certs-unsupported",
+    "knowledge/autopilot-user-driven-hybrid-cannot-install-configmgr-client",
+    "knowledge/autopilot-hybrid-join-not-recommended-needs-internal-network"
+  ],
+  "sources": [
+    {
+      "pin": "live-plain-livecheck-fixes-2026-12-10",
+      "path": "plain-live-text-livecheck-fixes-2026-12-10-20261210T134915-7190.md",
+      "lines": "2321-2787",
+      "url": "https://learn.microsoft.com/autopilot/windows-autopilot-hybrid",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-livecheck-fixes-2026-12-10",
+      "path": "plain-live-text-livecheck-fixes-2026-12-10-20261210T134915-7190.md",
+      "lines": "2789-2897",
+      "url": "https://learn.microsoft.com/autopilot/autopilot-hybrid-connector-proxy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/windows-autopilot-hybrid.md",
+      "lines": "20-347",
+      "url": "https://learn.microsoft.com/autopilot/windows-autopilot-hybrid",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/includes/intune-connector.md",
+      "lines": "14-161",
+      "url": "https://learn.microsoft.com/autopilot/windows-autopilot-hybrid",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/includes/computer-account-limit.md",
+      "lines": "16-40",
+      "url": "https://learn.microsoft.com/autopilot/windows-autopilot-hybrid",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/autopilot-hybrid-connector-proxy.md",
+      "lines": "18-138",
+      "url": "https://learn.microsoft.com/autopilot/autopilot-hybrid-connector-proxy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/user-driven.md",
+      "lines": "110-185",
+      "url": "https://learn.microsoft.com/autopilot/user-driven",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/self-deploying.md",
+      "lines": "36-38",
+      "url": "https://learn.microsoft.com/autopilot/self-deploying",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Overview batch 4 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-10"
+}

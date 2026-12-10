@@ -1,0 +1,199 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-autopilot-device-registration-hardware-hash-and-group-tags",
+  "kind": "overview",
+  "title": "Autopilot device registration: hardware hash, OEM and partner routes, deregistering",
+  "services": [
+    "intune"
+  ],
+  "claim": "A device must be registered with the Windows Autopilot service before it can be deployed: its hardware hash is uploaded and it is tied to your tenant. Ideally the OEM, reseller or distributor does this when you buy the device, after your Global Administrator approves them. You can also register devices yourself, either by collecting the hardware hash and uploading a CSV in Intune (up to 500 devices at a time, mainly for testing and evaluation), or by letting Intune register existing corporate devices with the profile setting Convert all targeted devices to Autopilot. Registration creates a Microsoft Entra object for the device that Autopilot needs, so do not delete it by hand. When a device leaves the organisation for good, deregister it in a set order: delete from Intune first, then from Autopilot.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; pages dated 2025 to Feb 2026), not tested in a tenant. The wording on what happens to the Entra device object after deregistration is not the same in two pages (see docsDisagree). Microsoft Store for Business is deprecated and still appears in one table. Group tags are only mentioned as an optional CSV column and an editable attribute in these pages; what a group tag is used for (for example dynamic groups) is not explained in them, so this record does not explain it. Not yet known: current list of OEM and reseller partners, which is on a live page.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 106 of 172 frozen sentences with no close live match, not read in plain text and not confirmed (they may be rewording or moved text); treat the record as unconfirmed against the live page until that is read. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Removing a device completely: add-devices.md line 362 says completely removing a device needs the records in Intune, Microsoft Entra ID and Windows Autopilot all deleted, in order. The deregister include (includes/deregister-autopilot-device.md lines 70 and 85 to 87) says that for Entra joined devices no further steps are needed after deregistering and warns to avoid manually deleting the device from Entra ID, because the Entra object may or may not be removed depending on the enrollment state. The newer include (dated 02/27/2026) is the more specific one; treat the older line 362 as the one that may be outdated. [Inference]",
+      "Microsoft Store for Business is listed in the manual registration table (manual-registration.md line 60) while the same page says it is deprecated (lines 47 to 51) and that profile assignment there will be retired. Treat the Store for Business row as history, not an option."
+    ],
+    "whatItIs": "Registration is the step that makes Autopilot know a device. Two things have to happen: the device's unique hardware identity (the hardware hash) is captured and uploaded, and the device is associated with your tenant ID (registration-overview.md lines 19 to 22). The hash contains details such as manufacturer, model and serial numbers; it changes each time it is generated, but the service tolerates changes such as a new hard drive, while a motherboard replacement needs a new hash (lines 54 to 63). Registered devices appear in Intune under Devices, Enrollment, Windows, Windows Autopilot, Devices; they only join the normal Windows devices list after registration succeeds and a licensed user has signed in (lines 72 to 79).",
+    "whenToUse": [
+      "OEM or reseller route: you buy new devices and want them registered for you with no hash handling (oem-registration.md lines 21 to 35; partner-registration.md lines 18 to 23).",
+      "Manual registration: the device came from a non-participating seller, is a virtual machine, or is an existing legacy device, and you are testing (manual-registration.md lines 17 to 21 and 29).",
+      "Automatic registration of existing devices: they run a supported Windows, are enrolled in an MDM such as Intune, and are corporate devices not yet registered (automatic-registration.md lines 19 to 25).",
+      "Not for: personal or Entra registered devices, or devices enrolled by MDM-only enrolment; they should not be registered as Autopilot devices (includes/registered-vs-joined.md lines 13 to 22)."
+    ],
+    "alternatives": [
+      {
+        "name": "Partner Center registration",
+        "useWhen": "A CSP partner registers devices for you. The add-devices page says that for most cases Partner Center is preferred over registering a 4K hash through Intune (add-devices.md lines 192 to 197)."
+      },
+      {
+        "name": "Autopilot for existing devices (Configuration Manager)",
+        "useWhen": "Devices do not need to be preregistered; a configuration file with the profile settings is used (automatic-registration.md lines 35 to 37). Known issue: Sysprep /Generalize deletes AutopilotConfigurationFile.json, so disabled screens can still show (known-issues.md lines 448 to 463)."
+      }
+    ],
+    "steps": [
+      "Check who will register: OEM, CSP partner or you. For an OEM or CSP, your Microsoft Entra Global Administrator must approve them first (oem-registration.md line 35; registration-auth.md lines 21 to 29 and 80 to 98). The Global Administrator role is highly privileged, so use it only for that approval (includes/global-administrator.md line 6).",
+      "[Advice, not in source] If you register yourself, decide first whether this is a test or a real rollout, because the pages say hash upload through Intune is mainly for testing and evaluation.",
+      "Collect the hardware hash from the device: Configuration Manager, the Get-WindowsAutopilotInfo PowerShell script (save to CSV, or upload directly with the Online switch while the device is in OOBE), the Autopilot diagnostics page (Windows 11 only, Ctrl+Shift+D during OOBE) or the management log export in Settings, Accounts, Access work or school (add-devices.md lines 52 to 62, 76 to 84, 205 to 245).",
+      "Prepare the CSV with the header Device Serial Number,Windows Product ID,Hardware Hash,Group Tag,Assigned User. Max 500 rows, no extra columns, no quotation marks, ANSI text only, case-sensitive headers, edit with a plain text editor and not Excel (add-devices.md lines 249 to 288).",
+      "Import: Intune admin center, Devices, Windows, Enrollment, Windows Autopilot, Devices, Import, choose the file, wait, then Sync and Refresh until the devices appear (add-devices.md lines 290 to 316).",
+      "Assign a deployment profile (the device gets the default Autopilot profile if none is assigned) and, if wanted, edit device name, group tag or assigned user afterwards. Device names are ignored for hybrid joined devices (registration-overview.md line 37; add-devices.md lines 318 to 344).",
+      "To deregister a device that is leaving for good: first delete it from Intune (note the serial number), then in Windows Autopilot devices unassign the user if the option is available, delete the device, and sync and refresh until it is gone (includes/deregister-autopilot-device.md lines 17 to 66). For hybrid joined devices also delete the computer object from on-premises AD DS so it is not resynced to Entra ID (same include, line 72)."
+    ],
+    "prerequisites": [
+      "Manual registration through Intune needs an Intune subscription, Windows automatic enrollment enabled, and a Microsoft Entra ID P1 or P2 subscription (add-devices.md lines 38 to 40).",
+      "Roles: Intune Administrator or Policy and Profile Manager, or a custom RBAC role with all Enrollment programs permissions except the four token management options. The admin also needs consent for the Microsoft Intune PowerShell and Microsoft Graph PowerShell enterprise applications (add-devices.md lines 44 to 48). For the Get-WindowsAutopilotInfo -Online command, the Microsoft Entra sign-in prompt that appears when the last command runs needs an account that is at least an Intune Administrator (add-devices.md line 154). [Inference] The minimum for -Online is therefore Intune Administrator; the Policy and Profile Manager role named in the general sentence is not what the -Online step says.",
+      "Devices must have a serial number and manufacturer in the hash, or registration fails (add-devices.md line 374).",
+      "Customers can only register with a hardware hash. Other device IDs (PKID, tuple) are available only through OEMs or CSP partners (manual-registration.md lines 28 and 33)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Once an OEM has been authorised for your tenant, an admin cannot remove it. To remove an OEM or revoke permissions, send a request to msoemops@microsoft.com (registration-auth.md line 102)."
+      },
+      {
+        "text": "Registering a hardware hash through Intune is recommended only for testing or limited scenarios. Intune accounts are easy to get without strong vetting and 4K hashes hold sensitive information that only device owners should keep. In most cases use Partner Center (add-devices.md lines 192 to 197).",
+        "record": "knowledge/autopilot-hardware-hash-registration-testing-only-use-partner-center"
+      },
+      {
+        "text": "CSV rules are strict: 500 rows, exact header, no quotation marks, ANSI only, and not Excel (add-devices.md lines 268 to 284).",
+        "record": "knowledge/autopilot-manual-registration-csv-rules"
+      },
+      {
+        "text": "Microsoft only checks that the domain of an assigned UPN is valid, not that the user exists. A wrong UPN can leave the device inaccessible until the assignment is removed (add-devices.md lines 286 to 288).",
+        "record": "knowledge/autopilot-manual-registration-assigned-user-upn-not-validated"
+      },
+      {
+        "text": "Import errors: StorageError (retry later), ZtdDeviceAssignedToAnotherTenant, ZtdDeviceAlreadyAssigned, ZtdDeviceDuplicated, InvalidZtdHardwareHash (add-devices.md lines 366 to 378).",
+        "record": "knowledge/autopilot-registration-errors-meaning"
+      },
+      {
+        "text": "Convert all targeted devices to Autopilot registers corporate devices in the assigned groups (allow 48 hours), and turning it off or removing the assignment later does not deregister them; they must be deleted from Autopilot directly (automatic-registration.md lines 27 to 33).",
+        "record": "knowledge/autopilot-convert-all-targeted-devices-registers-and-sticks"
+      },
+      {
+        "text": "Deleting an Autopilot device from Intune and Entra ID has to follow the documented order. Skipping steps or deleting out of order can leave orphaned or unrecoverable devices, and the Entra device object is needed by Autopilot, so deleting it can cause enrolment failures (includes/deregister-autopilot-device.md lines 76 and 87; registration-overview.md line 33).",
+        "record": "knowledge/autopilot-delete-device-needs-intune-entra-and-autopilot-records"
+      },
+      {
+        "text": "If OOBE is restarted too many times it can enter a recovery mode and skip Autopilot. The page says to set the UserOOBE registry value to 1 to avoid it (add-devices.md lines 64 to 70).",
+        "record": "knowledge/autopilot-oobe-restart-count-recovery-mode-registry-reset"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/autopilot-hardware-hash-registration-testing-only-use-partner-center",
+    "knowledge/autopilot-manual-registration-csv-rules",
+    "knowledge/autopilot-manual-registration-assigned-user-upn-not-validated",
+    "knowledge/autopilot-registration-errors-meaning",
+    "knowledge/autopilot-convert-all-targeted-devices-registers-and-sticks",
+    "knowledge/autopilot-delete-device-needs-intune-entra-and-autopilot-records",
+    "knowledge/autopilot-oobe-restart-count-recovery-mode-registry-reset",
+    "knowledge/autopilot-manual-registration-permissions-and-consent"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/registration-overview.md",
+      "lines": "17-83",
+      "url": "https://learn.microsoft.com/autopilot/registration-overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/add-devices.md",
+      "lines": "18-378",
+      "url": "https://learn.microsoft.com/autopilot/add-devices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/manual-registration.md",
+      "lines": "17-66",
+      "url": "https://learn.microsoft.com/autopilot/manual-registration",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/oem-registration.md",
+      "lines": "21-35",
+      "url": "https://learn.microsoft.com/autopilot/oem-registration",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/partner-registration.md",
+      "lines": "18-38",
+      "url": "https://learn.microsoft.com/autopilot/partner-registration",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/registration-auth.md",
+      "lines": "21-111",
+      "url": "https://learn.microsoft.com/autopilot/registration-auth",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/automatic-registration.md",
+      "lines": "19-37",
+      "url": "https://learn.microsoft.com/autopilot/automatic-registration",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/profiles.md",
+      "lines": "45-49",
+      "url": "https://learn.microsoft.com/autopilot/profiles",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/known-issues.md",
+      "lines": "448-463",
+      "url": "https://learn.microsoft.com/autopilot/known-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/includes/deregister-autopilot-device.md",
+      "lines": "13-118",
+      "url": "https://learn.microsoft.com/autopilot/registration-overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/includes/registered-vs-joined.md",
+      "lines": "13-22",
+      "url": "https://learn.microsoft.com/autopilot/registration-overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/includes/global-administrator.md",
+      "lines": "6-6",
+      "url": "https://learn.microsoft.com/autopilot/registration-overview",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Overview batch 4 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-10"
+}

@@ -1,0 +1,156 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-defender-xdr-portal-and-how-the-products-fit-together",
+  "kind": "overview",
+  "title": "Microsoft Defender XDR and the Defender portal: how the security products fit together",
+  "services": [
+    "defender"
+  ],
+  "claim": "The Microsoft Defender portal (security.microsoft.com) is the one place where the Microsoft security products are shown together. Microsoft Defender XDR is the layer on top that joins alerts from Defender for Endpoint (devices), Defender for Office 365 (email and collaboration), Defender for Identity (on-premises Active Directory) and Defender for Cloud Apps (SaaS apps), and others, into one incident queue, one hunting tool, one action center and threat analytics. It only correlates signals from products you have licensed and set up, and the portal only shows the features your subscription includes. Use it as your daily working surface; you still configure each product's own policies inside the portal.",
+  "caveat": "Based on a frozen docs copy (Sep 2026, merge commit dated 2026-09-08), not tested in a tenant. Product names, portal menus and licence bundles change often; check the live pages before relying on any licence list. Not yet known: whether the docs statements about regions without Defender for Office 365 integration (see prerequisites) are still current.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-08 (frozen defender-docs fork commit 3d56088, pin defender-docs-3d560885; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): the portal overview, attack disruption and onboard-server pages have an unchanged ms.date and only a rewording or page-chrome difference; threat analytics has a newer ms.date (2026-05-26 to 2026-12-02) and the one unmatched line is a video link. No meaning change found, but the pages were not read in full. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Automatic attack disruption licence: prerequisites.md line 49 says it requires Defender for Endpoint Plan 2, while configure-attack-disruption.md line 40 lists many subscriptions (for example Defender for Identity, Defender for Cloud Apps, Defender for Office 365 Plan 2). Both are in the source copy; this record does not decide between them.",
+      "Threat analytics licence: prerequisites.md line 50 says it also requires Defender for Endpoint Plan 2, while threat-analytics.md lines 61 to 64 say any one Defender product licence is enough and only Defender for Endpoint Plan 1 is excluded.",
+      "Who can turn it on: prerequisites.md line 63 says at least Security Administrator, while m365d-enable.md lines 44 to 54 list nine roles, including read-only ones such as Global Reader and Security Reader."
+    ],
+    "whatItIs": "Defender XDR is Microsoft's name for the cross-product layer of its security suite. The Defender portal is where you use it. It does not replace the individual products: Defender for Endpoint, Defender for Office 365, Defender for Identity and Defender for Cloud Apps still do the detecting and protecting. XDR joins what they find into incidents, lets you hunt across their raw data, and coordinates automatic response such as automatic attack disruption and self-healing.",
+    "whenToUse": [
+      "You run more than one Microsoft security product and want one incident queue instead of one console per product.",
+      "You want to hunt across endpoint, email, identity and cloud app data with one query tool (30 days of raw data from those four products).",
+      "You want automatic attack disruption or automated investigation and response, which work across products.",
+      "Not for: collecting logs from non-Microsoft systems for long-term storage. [Inference, from the Sentinel pitfall below and the portal page] That is what Microsoft Sentinel is for; the portal page (line 35) lists Sentinel as another service available in the same portal."
+    ],
+    "alternatives": [
+      {
+        "name": "Each product's own admin center or console",
+        "useWhen": "You only run one product, or you need settings that only live in that product's console."
+      },
+      {
+        "name": "Microsoft Sentinel",
+        "useWhen": "[Inference] You need a SIEM with long retention and non-Microsoft data sources. The docs say Sentinel can be onboarded into the same Defender portal and extends hunting retention."
+      }
+    ],
+    "steps": [
+      "Check you have a licence that gives access. The prerequisites page lists many (for example Microsoft 365 E5 or A5, Microsoft 365 E3 with the Defender Suite add-on, Microsoft 365 Business Premium, or a single Defender product licence). View yours in the Microsoft 365 admin center under Billing, then Licenses (needs Billing admin or higher).",
+      "Check your role. You need one of the roles listed on the Turn on page (for example Global Administrator, Security Administrator, Security Operator, Global Reader or Security Reader). [Advice, not in source] Use the lowest role that works; the prerequisites page itself recommends roles with the fewest permissions.",
+      "Allow the portal through your network firewall: add the outbound IP addresses from the Azure Monitor IP addresses page, and set up each Defender product's own proxy and connectivity requirements.",
+      "Deploy the products you want covered. Defender for Office 365 needs no provisioning (it comes with Office 365) but its policies need configuring. Defender for Endpoint and Defender for Identity need their own deployment. The docs recommend deploying all applicable services for the best protection.",
+      "Open https://security.microsoft.com and select an item such as Incidents & alerts, Hunting, Action center or Threat analytics. That starts onboarding; it turns on automatically for eligible customers with the right permissions.",
+      "Read the data center location shown on screen. If you have Defender for Endpoint, XDR uses the same location; otherwise one is selected from your active Microsoft 365 security services. To ask for a different location, select Need help? in the portal."
+    ],
+    "prerequisites": [
+      "A licence from the prerequisites list (see step 1). Licence bundles can change; check the live page.",
+      "One of the roles from the Turn on page (see step 2).",
+      "A browser: the prerequisites page names Microsoft Edge, Internet Explorer 11 or any HTML 5 browser. [Inference] Internet Explorer 11 is a legacy browser (the page does not say so); [Advice, not in source] use Edge or another current browser.",
+      "Deployed products. XDR correlates only products you have licensed and provisioned, and remediation only applies to entities managed by services you deployed.",
+      "Not available for Defender for Office 365 integration in the Office 365 data center locations of Norway, South Africa, the United Arab Emirates, Sweden and Singapore, per the prerequisites page (see caveat)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Licence rules differ per feature, and the source pages do not agree (see docsDisagree). Threat analytics needs a Defender product licence, and Defender for Endpoint Plan 1 alone does not give access.",
+        "record": "knowledge/xdr-threat-analytics-needs-defender-licence-not-mde-p1-and-product-roles"
+      },
+      {
+        "text": "Attack disruption coverage depends on which products you deployed: a detection that uses a Cloud Apps signal needs Cloud Apps, and containing a device needs Defender for Endpoint.",
+        "record": "knowledge/xdr-attack-disruption-needs-defender-products-deployed-and-listed-licences"
+      },
+      {
+        "text": "Hunting looks back 30 days of native Defender XDR data. To keep tables longer you need a Microsoft Sentinel workspace and retention set there.",
+        "record": "knowledge/xdr-hunting-30-day-window-extend-with-sentinel-tables-but-not-data-lake-only"
+      },
+      {
+        "text": "The data location follows Defender for Endpoint. If the Defender for Endpoint tenant was created by Defender for Cloud, the data is stored in the location identified when that tenant was provisioned, and if Defender for Endpoint was used first the location chosen at tenant creation stays even after you integrate Defender for Cloud (onboard-server.md lines 69-70). Once configured you cannot change the location; to move data you contact support to reset the tenant (onboard-server.md line 71). m365d-enable.md line 87 also points to support for a different location.",
+        "record": "knowledge/mde-first-product-sets-the-tenant-data-location-and-it-cannot-be-changed"
+      },
+      {
+        "text": "[Inference] Because the portal shows only features your subscription includes (portal page line 55 to 56), a missing menu item usually means a missing licence or role rather than a broken portal."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/xdr-threat-analytics-needs-defender-licence-not-mde-p1-and-product-roles",
+    "knowledge/xdr-attack-disruption-needs-defender-products-deployed-and-listed-licences",
+    "knowledge/xdr-hunting-30-day-window-extend-with-sentinel-tables-but-not-data-lake-only",
+    "knowledge/mde-first-product-sets-the-tenant-data-location-and-it-cannot-be-changed"
+  ],
+  "sources": [
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/microsoft-365-defender.md",
+      "lines": "25-85",
+      "url": "https://learn.microsoft.com/defender-xdr/microsoft-365-defender",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/microsoft-365-defender-portal.md",
+      "lines": "22-60",
+      "url": "https://learn.microsoft.com/defender-xdr/microsoft-365-defender-portal",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/prerequisites.md",
+      "lines": "24-82",
+      "url": "https://learn.microsoft.com/defender-xdr/prerequisites",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/m365d-enable.md",
+      "lines": "32-87",
+      "url": "https://learn.microsoft.com/defender-xdr/m365d-enable",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/deploy-supported-services.md",
+      "lines": "38-74",
+      "url": "https://learn.microsoft.com/defender-xdr/deploy-supported-services",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/configure-attack-disruption.md",
+      "lines": "38-42",
+      "url": "https://learn.microsoft.com/defender-xdr/configure-attack-disruption",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/onboard-server.md",
+      "lines": "69-72",
+      "url": "https://learn.microsoft.com/defender-endpoint/onboard-server",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/threat-analytics.md",
+      "lines": "59-76",
+      "url": "https://learn.microsoft.com/defender-xdr/threat-analytics",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Defender overview batch 1 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

@@ -1,0 +1,136 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-provisioning-packages-and-windows-configuration-designer",
+  "kind": "overview",
+  "title": "Provisioning packages (.ppkg) and Windows Configuration Designer: configure Windows devices without imaging",
+  "services": [
+    "intune",
+    "entra"
+  ],
+  "claim": "A provisioning package (.ppkg) is a file holding a set of Windows settings that you build in Windows Configuration Designer (WCD, a Microsoft Store app, with a command line version icd.exe) and apply to a device without reimaging it. It can join the device to Active Directory or Microsoft Entra ID (bulk enrolment with a token), set the device name, Wi-Fi, certificates, apps and policies, and it works with no network and no MDM. You apply it from USB, email, a share or similar, either at the first setup screen (OOBE) or later through Settings or by double-clicking, and it needs local administrator rights. The docs say it fits small and medium deployments of tens to a few hundred devices. For large fleets use Autopilot or Intune enrolment instead [Advice, not in source]. The page appears to contradict itself on Intune: one place lists Microsoft Intune as a supported enrolment target for the mobile device enrolment scenario, another says provisioning packages do not support autoenrolment into Intune. [Inference: they may describe different scenarios.] Not yet known: which statement is current.",
+  "caveat": "Live-only source: no frozen copy of the Windows configuration docs exists. Based on five live Learn pages under /windows/configuration/provisioning-packages/ read 2026-12-09 on the owner's PC, kept verbatim in the project file live-provisioning-packages-2026-12-09.md. Line numbers below refer to that text file, not to a docs repo. Most pages are dated 2024-07, only the install page is 2026-02-20. Not tested on a device. Not read: the Windows provisioning settings reference, the multivariant page, the simple provisioning (desktop wizard) page, and the Setup School PCs app. Not yet known: whether the apparent Intune contradiction is stale wording or two different scenarios. Check the live page before publishing.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "Live Learn pages https://learn.microsoft.com/en-us/windows/configuration/provisioning-packages/ provisioning-packages (ms.date 2024-07-08), provisioning-create-package (2024-07-09), provisioning-apply-package (2024-07-09), provisioning-install-icd (2026-02-20), provisioning-command-line (2024-07-09). Read 2026-12-09. Live-only source, no frozen copy.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "The cited text is the live pages themselves, read 2026-12-09 on the owner's PC. Linked pages were not read."
+      }
+    },
+    "docsDisagree": [
+      "These two lines appear to contradict each other. The mobile device enrolment scenario (lines 35 to 39) lists Microsoft Intune (certificate-based enrollment) as a supported management endpoint (line 36). The advanced editor table, row bulk enrollment into MDM, says using a provisioning package for autoenrollment to Microsoft Intune isn't supported and to use the Configuration Manager console to enrol devices (line 111). [Inference: they may describe different scenarios, retail devices enrolled by tethered or SD card delivery versus automatic bulk enrolment, so both could be true. Or line 36 could be stale.] Not yet known: which one is current. Treat Intune enrolment through a provisioning package as unconfirmed and test before relying on it."
+    ],
+    "whatItIs": "A provisioning package is a container of configuration settings (lines 15 to 17). You author it in Windows Configuration Designer, available from the Microsoft Store, either with a step by step wizard (desktop, kiosk, HoloLens, Surface Hub, lines 41 to 64) or the advanced editor, which is based on Windows configuration service providers (CSPs) (lines 156 to 200 and 186). Wizard settings include device name, product key upgrade, Wi-Fi, join Active Directory or Microsoft Entra ID or create a local admin, bulk enrolment in Entra ID with a bulk token, apps and certificates (lines 63 to 75). The advanced editor adds bulk AD join with names from serial numbers, connectivity profiles, enterprise policies, start menu layout and more (lines 101 to 125). A project can be started in the wizard and switched to the advanced editor (lines 100 and 159). The output is a .ppkg that can be carried on removable media, email, a network share or NFC and barcodes (lines 26 to 29).",
+    "whenToUse": [
+      "Configure many new or reset devices quickly without building an image, or with no network at all (lines 20 to 24).",
+      "Set up user owned devices in an organisation that has no MDM (line 23).",
+      "Bulk join devices to Microsoft Entra ID using a bulk enrolment token, after setting up Entra join in your organisation (line 68 to 70).",
+      "Small to medium deployments of tens to a few hundred devices, where the page says it is best suited (line 15).",
+      "Not for: large fleets, where Autopilot or Intune enrolment scale better [Advice, not in source: the page only says best suited for small to medium]. Intune enrolment: line 111 warns against autoenrolment to Intune and line 36 lists Intune, so do not rely on either without a test (see docsDisagree)."
+    ],
+    "alternatives": [
+      {
+        "name": "Windows Autopilot",
+        "useWhen": "You want cloud driven, hands off enrolment of many devices into Intune. [Advice, not in source: Autopilot is not named on these pages.]"
+      },
+      {
+        "name": "Setup School PCs app",
+        "useWhen": "You are setting up school devices. The page says the Provision school devices wizard was removed from WCD and points to this Store app (line 40)."
+      },
+      {
+        "name": "Custom image and imaging tools",
+        "useWhen": "You want a fully baked image. Provisioning packages are described as a way to configure a device without installing a new image (line 17)."
+      }
+    ],
+    "steps": [
+      "Install Windows Configuration Designer from the Microsoft Store on Windows 10 or 11 (or Server 2016, 2019 or 2022). Use a Windows client PC if you need any wizard that configures Microsoft Entra enrolment (lines 270 to 287).",
+      "Start a project: Advanced provisioning on the start page, or a wizard. Pick the Windows edition scope, for example All Windows desktop editions. Optionally import an existing package so common settings are shared (lines 158 to 183).",
+      "Configure settings in the Available customizations pane. Settings are based on CSPs. To target Windows before 10 version 2004, set the computer name in Accounts/ComputerAccount/ComputerName in the advanced editor (lines 184 to 188).",
+      "Export, Provisioning Package. Set name, version, owner IT Admin and rank 0 to 99 (default 0). Optionally encrypt (an autogenerated password is shown) and sign with a certificate. Choose the output folder and Build (lines 195 to 215).",
+      "Apply it. At OOBE: reset the device if past the first screen, insert the USB drive (press the Windows key five times if nothing happens), pick the .ppkg. After setup: Settings, Accounts, Access work or school, Add or remove a provisioning package, or double-click the file. Accept the UAC prompt and confirm you trust the package (lines 232 to 260).",
+      "To automate building, use the command line: icd.exe /Build-ProvisioningPackage /CustomizationXML:<xml> /PackagePath:<ppkg>, run from an admin command window. Multivariant packages need the CLI and edited customizations.xml (lines 323 to 360 and 293)."
+    ],
+    "prerequisites": [
+      "Local administrator rights to apply a package on a desktop device (live text line 234, 252 and 257).",
+      "For bulk Entra enrolment: Entra join set up in your organisation first, and WCD run on Windows client (lines 68 to 70 and 287).",
+      "A trusted way to carry the .ppkg: USB, share, SharePoint, email (lines 25 to 29 and 254)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Apparent contradiction on Intune: the page lists Intune as a certificate-based enrolment endpoint (line 36) and also says provisioning package autoenrolment to Intune is not supported (line 111). [Inference: may be different scenarios.] Not yet known which is current. Test before depending on it."
+      },
+      {
+        "text": "A package can change system policies and run scripts at system level, so it asks for UAC and a trust confirmation. A package signed by a trusted provisioner can install without consent, but only if TrustedProvisioners was set before installing. Encrypt or sign only when it carries sensitive content such as certificates or credentials (lines 203 to 207 and 252 to 257)."
+      },
+      {
+        "text": "Encrypted packages show an autogenerated password once. Keep it (line 203)."
+      },
+      {
+        "text": "WCD limits: only one instance at a time, one build at a time, the UI does not support multivariant settings, and adding apps or drivers imports every file in the same folder, which can break the build (lines 291 to 296)."
+      },
+      {
+        "text": "If you copy a project to another PC, copy all asset files (apps, drivers, .INF) to the same paths, or file paths may resolve to the original PC. Copy source files to the local PC before building instead of using shares or USB (lines 298 to 304)."
+      },
+      {
+        "text": "Older Windows (before 10 version 2004) may need TLS 1.2 enabled, especially for bulk enrolment tokens, and WCD misbehaves if the Internet Explorer Security Zones: Use only machine settings policy is on (lines 289 and 290)."
+      },
+      {
+        "text": "Local admin account advice: the page recommends a local admin account while developing and testing the package and a least privileged domain account for the AD join (line 154)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-autopilot-modes-user-driven-pre-provisioning-self-deploying"
+  ],
+  "sources": [
+    {
+      "pin": "live-provisioning-packages-2026-12-09",
+      "path": "live-provisioning-packages-2026-12-09.md",
+      "lines": "6-141",
+      "url": "https://learn.microsoft.com/windows/configuration/provisioning-packages/provisioning-packages",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-provisioning-packages-2026-12-09",
+      "path": "live-provisioning-packages-2026-12-09.md",
+      "lines": "143-222",
+      "url": "https://learn.microsoft.com/windows/configuration/provisioning-packages/provisioning-create-package",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-provisioning-packages-2026-12-09",
+      "path": "live-provisioning-packages-2026-12-09.md",
+      "lines": "224-264",
+      "url": "https://learn.microsoft.com/windows/configuration/provisioning-packages/provisioning-apply-package",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-provisioning-packages-2026-12-09",
+      "path": "live-provisioning-packages-2026-12-09.md",
+      "lines": "266-312",
+      "url": "https://learn.microsoft.com/windows/configuration/provisioning-packages/provisioning-install-icd",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-provisioning-packages-2026-12-09",
+      "path": "live-provisioning-packages-2026-12-09.md",
+      "lines": "315-362",
+      "url": "https://learn.microsoft.com/windows/configuration/provisioning-packages/provisioning-command-line",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Cover Windows 365, USMT and other unsourced topics thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

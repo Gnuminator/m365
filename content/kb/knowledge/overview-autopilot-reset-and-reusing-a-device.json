@@ -1,0 +1,195 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-autopilot-reset-and-reusing-a-device",
+  "kind": "overview",
+  "title": "Autopilot Reset and reusing a device: reset, Fresh Start, wipe",
+  "services": [
+    "intune"
+  ],
+  "claim": "Windows Autopilot Reset takes an enrolled Windows device back to a business-ready state for the next user: it removes personal files, apps and settings, reapplies the original settings, and keeps the Microsoft Entra and Intune connections, Wi-Fi details and SCEP certificates. It supports Entra joined devices only, not hybrid joined devices or Surface Hub (those need a full wipe). A local reset (Ctrl+Win+R on the lock screen, needs a policy and a local admin sign-in) and a remote reset (Intune device action) both need Windows Recovery Environment (WinRE) enabled. Fresh Start is different: it removes apps, mainly preinstalled OEM apps. Self-deploying and pre-provisioned devices are a separate case: they cannot re-enrol on their own and need their Intune record deleted first.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; the Intune action pages are dated 10/27/2025), not tested in a tenant. The required role for a remote reset is named differently in two places (see docsDisagree). The wipe action is covered in the device actions record; this record only compares it. Not yet known: whether the Intune Service Administrator wording on the Autopilot pages has been updated live.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 18 of 32 frozen sentences with no close live match, not read in plain text and not confirmed (they may be rewording or moved text); treat the record as unconfirmed against the live page until that is read. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Role needed for a remote reset: the Autopilot pages say the admin must be a member of the Intune Service Administrator role (windows-autopilot-reset.md line 120; tutorial/reset/autopilot-reset-overview.md line 48). The Intune action page says to use Help Desk Operator, School Administrator, or a custom role with Remote tasks/Wipe plus read access to managed devices (device-management/actions/autopilot-reset.md lines 43 to 49). The Intune action page is newer (10/27/2025). Which is current is Not yet known.",
+      "Fresh Start: the actions overview table says it reinstalls Windows, while its own page says it removes apps (see the device actions record; actions/index.md line 45 says Reinstalls the latest version of Windows). Treat the Fresh Start page as the detailed one."
+    ],
+    "whatItIs": "Autopilot Reset is a reuse path for a device that stays enrolled. It uses the Windows push-button reset: a new OS of the same version is rebuilt from the WinSxS store, the items to keep are migrated, all user profiles and data are deleted and non-Microsoft apps are uninstalled (tutorial/reset/autopilot-reset-overview.md lines 59 to 64). The user is held away from the desktop until the kept information is restored, provisioning packages are reapplied and, for MDM devices, an MDM sync is complete (windows-autopilot-reset.md line 32).",
+    "whenToUse": [
+      "A device is reassigned or repurposed and should return to the IT-approved state without a reimage (autopilot-reset.md lines 11 to 15).",
+      "You want to avoid visiting each machine: the remote action starts it from Intune (windows-autopilot-reset.md lines 118 to 120).",
+      "Not for: Entra hybrid joined devices or Surface Hub. A full device wipe is required, and a hybrid device may need up to 24 hours before it can be deployed again; re-registering can speed that up (windows-autopilot-reset.md line 35).",
+      "Not for: a device that permanently leaves the organisation. Deregister it instead (see the registration record)."
+    ],
+    "alternatives": [
+      {
+        "name": "Fresh Start",
+        "useWhen": "You only need to remove preinstalled apps from a managed Windows device. It can keep user data (device-management/actions/fresh-start.md lines 10 and 50 to 58)."
+      },
+      {
+        "name": "Wipe",
+        "useWhen": "The device is hybrid joined, or you want a full reset. See the device actions record."
+      },
+      {
+        "name": "Delete the Intune device record, then redeploy",
+        "useWhen": "A device that was deployed with self-deploying or pre-provisioning mode must run Autopilot again (see pitfalls)."
+      }
+    ],
+    "steps": [
+      "Check the requirements: Entra joined (not hybrid), enrolled in Intune, WinRE correctly configured and enabled, and for a local reset the person triggering it is a local administrator (tutorial/reset/autopilot-reset-overview.md lines 44 to 48).",
+      "Remote reset: in the Intune admin center select Devices, All devices, pick the device, select Autopilot reset in the action row (or select devices, then More, then Autopilot Reset) and confirm with Yes (device-management/actions/autopilot-reset.md lines 54 to 59; windows-autopilot-reset.md lines 124 to 128).",
+      "Local reset, one time: deploy a Device restrictions profile (Windows 10 and later, category General) with Autopilot Reset set to Allow to the devices where a local reset is permitted. This sets the DisableAutomaticReDeploymentCredentials policy; it is off by default so that a reset is not triggered by accident (windows-autopilot-reset.md lines 63 to 74).",
+      "Local reset, each time: if you use a provisioning package, plug in the USB drive; at the lock screen press Ctrl+Win+R; sign in with an account with local administrator credentials (windows-autopilot-reset.md lines 95 to 110).",
+      "After the reset the device keeps its Entra and Intune connection and comes back ready for the next user. Set the primary user by hand if needed (see pitfalls).",
+      "If the reset fails immediately with ERROR_NOT_SUPPORTED (0x80070032), run reagentc.exe /enable and try again; if it still fails or WinRE cannot be enabled, contact Microsoft Support (windows-autopilot-reset.md lines 138 to 146)."
+    ],
+    "prerequisites": [
+      "Windows device that is Entra joined and enrolled in Intune with WinRE enabled (tutorial/reset/autopilot-reset-overview.md lines 44 to 46).",
+      "For the remote action, a role with the Remote tasks/Wipe permission (Help Desk Operator, School Administrator or a custom role) per the Intune action page, and read access to managed devices; the Autopilot pages name the Intune Service Administrator role (see docsDisagree).",
+      "For a local reset, the Autopilot Reset device restriction (or the policy by another method) and a local administrator on the device (windows-autopilot-reset.md lines 63 to 80)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Fresh Start without keeping user data returns the device to the OOBE completed state, keeping the built-in administrator account. BYOD devices are removed from Microsoft Entra ID and MDM (fresh-start.md lines 57 to 58)."
+      },
+      {
+        "text": "Local reset is disabled by default and needs the policy. Other ways to set it are Windows Configuration Designer (a provisioning package) and the Set up School PCs app (windows-autopilot-reset.md lines 63 to 84).",
+        "record": "knowledge/autopilot-local-reset-disabled-by-default-needs-policy"
+      },
+      {
+        "text": "Not supported on hybrid joined devices or Surface Hub (windows-autopilot-reset.md line 35).",
+        "record": "knowledge/autopilot-reset-not-for-hybrid-joined-or-surface-hub"
+      },
+      {
+        "text": "WinRE must be enabled or the reset fails immediately with 0x80070032 (windows-autopilot-reset.md line 138).",
+        "record": "knowledge/autopilot-reset-needs-winre-enabled-error-0x80070032"
+      },
+      {
+        "text": "What is kept and what blocks the desktop: the Entra and Intune connections, Wi-Fi details, provisioning packages, SCEP certificates. The user cannot reach the desktop until these are restored and an MDM sync is done (windows-autopilot-reset.md lines 16 to 32).",
+        "record": "knowledge/autopilot-reset-keeps-identity-wifi-and-blocks-until-mdm-sync"
+      },
+      {
+        "text": "A local reset leaves the primary user and Entra device owner unchanged. A remote reset removes both, and the next user who signs in becomes the primary user and owner (windows-autopilot-reset.md lines 112 to 114 and 132 to 134).",
+        "record": "knowledge/autopilot-reset-primary-user-differs-local-versus-remote"
+      },
+      {
+        "text": "Edits to an Autopilot profile are not applied to a device that is already enrolled until it is reset and enrolled again (profiles.md lines 163 to 165).",
+        "record": "knowledge/autopilot-profile-edits-apply-after-reset-for-enrolled-devices"
+      },
+      {
+        "text": "A Deny access to this computer from the network policy for the local account stops the local administrator from starting a local reset; remove it or exclude the devices (known-issues.md lines 70 to 78). After a reset the required apps are not shown on the ESP, but install when the user reaches the desktop (known-issues.md lines 223 to 227).",
+        "record": "knowledge/autopilot-ki-local-reset-blocked-by-deny-network-access-policy"
+      },
+      {
+        "text": "A device first deployed with self-deploying or pre-provisioning mode cannot re-enrol automatically. Delete the device record in Intune and redeploy (known-issues.md lines 395 to 404).",
+        "record": "knowledge/autopilot-no-automatic-reenroll-after-self-deploying-or-pre-provisioning"
+      },
+      {
+        "text": "The message 'Autopilot reset ran into trouble. Could not find the recovery environment' can appear; if there is no actual problem with the recovery environment, enter administrator credentials to continue (known-issues.md lines 310 to 318)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/autopilot-local-reset-disabled-by-default-needs-policy",
+    "knowledge/autopilot-reset-not-for-hybrid-joined-or-surface-hub",
+    "knowledge/autopilot-reset-needs-winre-enabled-error-0x80070032",
+    "knowledge/autopilot-reset-keeps-identity-wifi-and-blocks-until-mdm-sync",
+    "knowledge/autopilot-reset-primary-user-differs-local-versus-remote",
+    "knowledge/autopilot-profile-edits-apply-after-reset-for-enrolled-devices",
+    "knowledge/autopilot-ki-local-reset-blocked-by-deny-network-access-policy",
+    "knowledge/autopilot-no-automatic-reenroll-after-self-deploying-or-pre-provisioning",
+    "knowledge/autopilot-remote-reset-needs-mdm-entra-join-and-service-admin-role"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/windows-autopilot-reset.md",
+      "lines": "16-146",
+      "url": "https://learn.microsoft.com/autopilot/windows-autopilot-reset",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/tutorial/reset/autopilot-reset-overview.md",
+      "lines": "13-64",
+      "url": "https://learn.microsoft.com/autopilot/tutorial/reset/autopilot-reset-overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/actions/autopilot-reset.md",
+      "lines": "11-59",
+      "url": "https://learn.microsoft.com/intune/device-management/actions/autopilot-reset",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/actions/index.md",
+      "lines": "45-45",
+      "url": "https://learn.microsoft.com/intune/device-management/actions/",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/actions/fresh-start.md",
+      "lines": "10-60",
+      "url": "https://learn.microsoft.com/intune/device-management/actions/fresh-start",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/known-issues.md",
+      "lines": "70-78",
+      "url": "https://learn.microsoft.com/autopilot/known-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/known-issues.md",
+      "lines": "223-227",
+      "url": "https://learn.microsoft.com/autopilot/known-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/known-issues.md",
+      "lines": "310-318",
+      "url": "https://learn.microsoft.com/autopilot/known-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/known-issues.md",
+      "lines": "395-404",
+      "url": "https://learn.microsoft.com/autopilot/known-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/profiles.md",
+      "lines": "163-165",
+      "url": "https://learn.microsoft.com/autopilot/profiles",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Overview batch 4 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

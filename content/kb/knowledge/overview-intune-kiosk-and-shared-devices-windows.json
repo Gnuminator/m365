@@ -1,0 +1,157 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-kiosk-and-shared-devices-windows",
+  "kind": "overview",
+  "title": "Intune kiosk and shared PC profiles for Windows: single-app, multi-app and shared devices",
+  "services": [
+    "intune"
+  ],
+  "claim": "Two Intune templates cover Windows devices that are not one person's laptop. The Kiosk template (Devices > Manage devices > Configuration > Create > New policy > Windows 10 and later > Templates > Kiosk) locks a device to one app (single app, full-screen kiosk) or to a set of apps (multi app kiosk). The Shared multi-user device template turns on shared PC mode, where one user signs in at a time, guest or Entra accounts can be deleted automatically, and power, sleep and local storage can be controlled. Intune supports one kiosk profile per device. The docs say Intune can configure a multi-app kiosk on Windows 10 only, and send Windows 11 multi-app kiosk to a separate Windows page.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; page dates in the copy: 02/10/2026 kiosk, 02/20/2025 kiosk reference, 04/22/2024 shared device). Not tested in a tenant. The multi-app kiosk statement for Windows 11 is a docs limit that may have changed. Android dedicated devices and iOS shared devices are different features and are not covered here. Not yet known: whether the Microsoft Store for Business wording in the kiosk reference is still current (that service is retired; this record does not rely on it).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 8 of 21 frozen sentences with no close live match, not read in plain text and not confirmed (they may be rewording or moved text); treat the record as unconfirmed against the live page until that is read. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Browser mode names differ inside one reference page: the single-app section lists Public Browsing (InPrivate) and Digital/Interactive Signage (InPrivate) for Microsoft Edge, while the multi-app section lists Normal mode and Public browsing (InPrivate) for Edge Legacy (ref-kiosk-settings-windows.md lines 61-63 and 77-80 vs lines 157-158). They describe different browser generations, so this is a wording gap, not a conflict.",
+      "The kiosk reference page refers to Microsoft Store for Business apps (lines 111, 187 and 191) although other pages treat that service as retired. Left as Not yet known."
+    ],
+    "whatItIs": "Windows kiosk and shared PC configuration through two device configuration templates. A kiosk device runs one app or a fixed set of apps for frontline or public use. A shared device lets many people sign in one after another with controlled account clean-up, sleep and storage rules.",
+    "whenToUse": [
+      "A device has a single purpose, such as a check-in screen, signage or a point-of-sale app (single app, full-screen kiosk).",
+      "Many people use the same Windows PC in turn, such as a school or shared office PC (shared multi-user device with shared PC mode).",
+      "You want only named apps to be reachable on the start menu (multi app kiosk on Windows 10, per the docs).",
+      "Not for: Android dedicated devices or iOS/iPadOS shared devices. The kiosk page links to other pages for those platforms."
+    ],
+    "alternatives": [
+      {
+        "name": "Custom OMA-URI profile",
+        "useWhen": "You need more than one kiosk profile on one device. The kiosk page says to use a custom OMA-URI profile for that case."
+      },
+      {
+        "name": "Windows 11 multi-app kiosk through the Windows configuration guidance",
+        "useWhen": "You need a multi-app kiosk on Windows 11. The kiosk page points to a Windows page instead of the Intune template."
+      },
+      {
+        "name": "Android Enterprise dedicated devices or iOS shared device solutions",
+        "useWhen": "The kiosk or shared device is not Windows."
+      }
+    ],
+    "steps": [
+      "Kiosk: in the Intune admin center select Devices > Manage devices > Configuration > Create > New policy. Choose Platform Windows 10 and later, Profile type Templates > Kiosk, then Create.",
+      "In Basics, name the profile. In Configuration settings choose the kiosk mode: Not Configured (default, kiosk mode is not enabled), Single app, full-screen kiosk, or Multi app kiosk.",
+      "Single app: choose the user logon type (Auto logon for public-facing kiosks, Local user account, or a Microsoft Entra user or group), then the app type (Microsoft Edge with a kiosk URL and a kiosk mode type, the Kiosk browser app, or a Store app). Optionally set a maintenance window for app restarts.",
+      "Multi app: choose the logon type, add browsers and apps (Store apps, Win32 apps by local path and AUMID, or inbox apps by AUMID), and note the S mode switch: Yes allows Store and AUMID apps but not Win32; No allows Win32 but the profile is not deployed to S mode devices.",
+      "Shared device: select Platform Windows 10 and later, Profile type Templates > Shared multi-user device. Settings include Shared PC mode, Guest account (Guest, Domain, or Guest and domain), Account management and Account Deletion, Local Storage, Power Policies, Sleep time out, Sign-in when PC wakes, Maintenance start time and Education policies.",
+      "Assign the profile: the kiosk page names users or user groups (configure-kiosk.md line 75), the shared device page names device groups (configure-shared-device.md line 72). Then review and create. The policy applies at the device's next check-in."
+    ],
+    "prerequisites": [
+      "Policy and Profile Manager Intune role at minimum for the shared device profile (shared device page); the kiosk page names no role.",
+      "Apps for a kiosk must already be in Intune as client apps, for example the Kiosk browser app from the Store or a Win32 app, and files, scripts and shortcuts must be on the local system (kiosk reference).",
+      "The kiosk profile loads for standard user accounts. It does not load for members of the local admin group (kiosk reference line 36).",
+      "Windows 10 reached end of support on 14 October 2025. The docs still list it as an allowed version in Intune, but functionality is not guaranteed [labelled history, source: windows-10-support.md]."
+    ],
+    "pitfalls": [
+      {
+        "text": "Intune supports one kiosk profile per device. More than one needs a Custom OMA-URI profile (configure-kiosk.md line 26)."
+      },
+      {
+        "text": "A Windows 11 multi-app kiosk is not built with the Intune template according to the docs; the page sends you to a Windows guide (configure-kiosk.md lines 59-60)."
+      },
+      {
+        "text": "A kiosk that signs in automatically during Autopilot can lose its autologon registry entries during OOBE reboots. The record gives the fixed build and workarounds.",
+        "record": "knowledge/autopilot-ki-kiosk-autologon-fixed-in-kb5058411-workarounds"
+      },
+      {
+        "text": "With self-deploying mode and a kiosk, an Exchange ActiveSync policy makes autologon fail.",
+        "record": "knowledge/autopilot-self-deploying-kiosk-eas-policy-breaks-autologon"
+      },
+      {
+        "text": "[Advice, based on ref-kiosk-settings-windows.md lines 29-39 and 58] The kiosk profile is tied to a device restrictions profile for Edge Legacy settings; assign both to the same devices. For current Edge settings the page points to the settings catalog."
+      },
+      {
+        "text": "Shared PC mode lets only one user be signed in at a time, and with account deletion on, guest and domain accounts are removed at sign-out or at the thresholds you set, so cached user data goes with them (shared device reference lines 29-51)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/autopilot-ki-kiosk-autologon-fixed-in-kb5058411-workarounds",
+    "knowledge/autopilot-self-deploying-kiosk-eas-policy-breaks-autologon"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/configure-kiosk.md",
+      "lines": "9-81",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/configure-kiosk",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/ref-kiosk-settings-windows.md",
+      "lines": "14-200",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-kiosk-settings-windows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/configure-shared-device.md",
+      "lines": "8-81",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/configure-shared-device",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/ref-shared-device-settings-windows.md",
+      "lines": "13-83",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-shared-device-settings-windows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/includes/windows-10-support.md",
+      "lines": "6-6",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/configure-kiosk",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/known-issues.md",
+      "lines": "188-215",
+      "url": "https://learn.microsoft.com/autopilot/known-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/self-deploying.md",
+      "lines": "40-46",
+      "url": "https://learn.microsoft.com/autopilot/self-deploying",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/self-deploying.md",
+      "lines": "108-117",
+      "url": "https://learn.microsoft.com/autopilot/self-deploying",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune overview batch 9 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

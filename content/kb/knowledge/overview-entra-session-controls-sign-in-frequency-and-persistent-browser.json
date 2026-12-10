@@ -1,0 +1,136 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-session-controls-sign-in-frequency-and-persistent-browser",
+  "kind": "overview",
+  "title": "Session controls: sign-in frequency and persistent browser session",
+  "services": [
+    "entra"
+  ],
+  "claim": "Conditional Access has two session controls that decide how often users sign in again. Sign-in frequency sets how long a user can access a resource before being asked to sign in again. The Entra default is a rolling window of 90 days, and Microsoft says not to ask for credentials more often than needed because users who type credentials without thinking may give them to malicious prompts. You can set hours or days (periodic reauthentication) or Every time. Persistent browser session decides whether a user stays signed in after closing the browser; it needs All resources as the target and overrides the Stay signed in? setting in company branding. Microsoft's recipe for unmanaged devices sets sign-in frequency to 1 hour and Never persistent, with a device filter. Use Every time sparingly: Microsoft warns it can cause sign-in looping without MFA and MFA fatigue.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-09; the concept page is dated 11/01/2026, the how-to 04/02/2026, the recipe 03/24/2026), not tested in a tenant. Every time strict is marked preview on the page. Not yet known: how the 90 day window behaves on each sign-in (the page says rolling and gives no detail), and what happens if a persistent browser policy is scoped to fewer than all apps (the page says only that All resources is required).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict unchanged; not a read of the whole page): no cited sentence differed from the live page. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "The concept page lists Securing sensitive user actions such as Intune enrollment, and PIM role elevation, as scenarios for Every time (concept-session-lifetime.md lines 99-106), but then recommends time-based sign-in frequency for Microsoft 365 apps (line 115) and time-based frequency or PIM authentication context for the Azure portal and Entra admin center (line 116). The page does not reconcile these. [Inference] Read the list as cases where fresh authentication can be wanted and the recommendations as the preferred way for those specific apps."
+    ],
+    "whatItIs": "Two session controls under Access controls > Session in a Conditional Access policy. Sign-in frequency: how long a user can access a resource before they are asked to sign in again; default rolling 90 days (concept-session-lifetime.md lines 30 and 35). Persistent browser session: lets users stay signed in after closing and reopening the browser (line 141). Microsoft's default lets users on personal devices decide through a Stay signed in? prompt after a successful sign-in (line 143). Sessions are still revoked when security posture changes, such as a password change, a noncompliant device or a disabled account (line 37). Sign-in frequency works with apps that follow OAuth2 or OIDC properly, and with SAML apps that do not drop their own cookies (lines 39 and 51).",
+    "whenToUse": [
+      "Shorter sign-in frequency for unmanaged or shared devices, access from an external network, high impact users or critical apps (concept-session-lifetime.md lines 17-24).",
+      "Never persistent plus 1 hour sign-in frequency for unmanaged devices, using Microsoft's recipe with a device filter (policy-all-users-persistent-browser.md lines 12 and 29-36).",
+      "Every time for sensitive apps, VPN or Network as a Service, PIM role elevation, Azure Virtual Desktop sign-in, risky users and sensitive actions such as Intune enrollment (concept-session-lifetime.md lines 99-106). Sign-in frequency Every time with a high user risk is the how-to's Policy 3 (howto-conditional-access-session-lifetime.md lines 70-93).",
+      "Not for: Microsoft 365 apps with Every time. The page recommends time-based sign-in frequency there for a better user experience (concept-session-lifetime.md line 115).",
+      "Not for: Every time strict on Office 365 applications. The page says not to apply it to them (concept-session-lifetime.md line 131)."
+    ],
+    "alternatives": [
+      {
+        "name": "Authentication context on PIM activation",
+        "useWhen": "You want fresh authentication when a role is activated. The page recommends this or time-based frequency for the Azure portal and Entra admin center, instead of Every time (concept-session-lifetime.md line 116)."
+      },
+      {
+        "name": "Every time strict (preview)",
+        "useWhen": "A specific app, for example e-prescribing or banking, needs fresh authentication for sensitive actions and can request a new token for the action. The validity window is 10 seconds. Target only specific apps and work with the app owner (concept-session-lifetime.md lines 120-128)."
+      },
+      {
+        "name": "Revoke sessions with Microsoft Graph PowerShell",
+        "useWhen": "You need to end a particular user's sessions now rather than set a policy. The page links the Revoke-MgUserSignInSession command (concept-session-lifetime.md line 37)."
+      }
+    ],
+    "steps": [
+      "Create the policy as at least a Conditional Access Administrator: Entra ID > Conditional Access > Policies > New policy, choose users, target apps and conditions (howto-conditional-access-session-lifetime.md lines 30-34).",
+      "Under Access controls > Session select Sign-in frequency, then Periodic reauthentication with hours or days, or Every time (howto-conditional-access-session-lifetime.md lines 39-41).",
+      "For a persistent browser policy: target All resources, then under Session select Persistent browser session and choose a value from the dropdown (howto-conditional-access-session-lifetime.md lines 53-64).",
+      "Before enabling sign-in frequency, turn off Remember MFA on trusted devices if it is on (howto-conditional-access-session-lifetime.md lines 20-22).",
+      "Set Enable policy to Report-only first, then use the What If tool to check that the session controls show up in the result (policy-all-users-persistent-browser.md line 38; howto-conditional-access-session-lifetime.md line 99).",
+      "Test in a test tenant before production (howto-conditional-access-session-lifetime.md line 26)."
+    ],
+    "prerequisites": [
+      "Licence: Conditional Access is a Microsoft Entra ID P1 or P2 capability that needs a premium licence (concept-session-lifetime.md line 149).",
+      "Role: at least Conditional Access Administrator (howto-conditional-access-session-lifetime.md line 30).",
+      "For the recipe: users and break-glass exclusions as on the other recipes. The recipe excludes emergency access accounts (policy-all-users-persistent-browser.md line 27)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Sign-in frequency on a Microsoft Entra joined or hybrid joined device is checked against the Primary Refresh Token, which is refreshed on unlock or interactive sign-in every four hours. Prompts can therefore appear later than the policy value. Worked example: a one hour policy, a lock at 00:30 and an unlock at 04:45 gives a prompt at 05:45. On Entra registered devices, unlocking does not satisfy the policy (concept-session-lifetime.md lines 61-64 and 90-95). Where the client is a browser, background events are deferred until the next user interaction (line 79).",
+        "record": "knowledge/ca-sign-in-frequency-prt-four-hour-cycle"
+      },
+      {
+        "text": "Every time means full reauthentication when the session is evaluated, not on every click. If the user closes and reopens the browser they might not be prompted. Without multifactor authentication, Every time might result in sign-in looping. The policy factors in five minutes of clock skew, so no more than one prompt every five minutes. Limit the number of apps, because too many prompts cause MFA fatigue (concept-session-lifetime.md lines 108-113).",
+        "record": "knowledge/ca-sign-in-frequency-every-time-friction"
+      },
+      {
+        "text": "Do not create two policies for the same user or app combination, one with sign-in frequency and one with the configurable token lifetime feature. The page says Microsoft retired configurable token lifetime for refresh and session token lifetimes on 30 January 2021. If Remember MFA on trusted devices is on, disable it first, because using both might prompt users unexpectedly (concept-session-lifetime.md lines 151-154).",
+        "record": "knowledge/ca-sign-in-frequency-disable-remember-mfa-and-no-ctl-overlap"
+      },
+      {
+        "text": "The persistent browser control requires All resources as the target, because browser session persistence is controlled by the authentication session token and all tabs share it. It overrides the Stay signed in? setting in company branding for the same user (howto-conditional-access-session-lifetime.md lines 55-56 and 61-62).",
+        "record": "knowledge/ca-persistent-browser-session-needs-all-resources-and-overrides-branding"
+      },
+      {
+        "text": "The recipe's device filter rule is device.trustType -ne \"ServerAD\" -or device.isCompliant -ne True with Include filtered devices. The page does not explain it. [Inference] Because it uses OR, it matches a device that is hybrid joined but not compliant, and one that is compliant but not hybrid joined, so unmanaged is broader than it sounds (policy-all-users-persistent-browser.md lines 29-33).",
+        "record": "knowledge/ca-persistent-browser-policy-filter-targets-non-compliant-or-non-hybrid"
+      },
+      {
+        "text": "Known issues: with sign-in frequency on mobile devices, authentication after each interval can be slow, about 30 seconds on average. On iOS, an app that uses certificates as its first factor and has both sign-in frequency and Intune mobile application management policies applied blocks users from signing in when the policy triggers. The page lists no workaround (howto-conditional-access-session-lifetime.md lines 105-108).",
+        "record": "knowledge/ca-sign-in-frequency-known-issues-mobile-delay-and-ios-certificates"
+      },
+      {
+        "text": "Persistent browsers keep cookies on the device after the browser closes. The page says these cookies might access Entra artifacts that remain usable until token expiration regardless of the Conditional Access policies on the resource, and calls token caching a possible conflict with desired security policy (concept-session-lifetime.md line 145)."
+      },
+      {
+        "text": "Every time strict (preview) is only effective if the app requests a new token for the sensitive action. Applying the control alone is not enough if the app keeps using its existing session. Global Secure Access uses a five-minute reauthentication window (concept-session-lifetime.md lines 122 and 135)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/ca-sign-in-frequency-default-90-days",
+    "knowledge/ca-sign-in-frequency-prt-four-hour-cycle",
+    "knowledge/ca-sign-in-frequency-every-time-friction",
+    "knowledge/ca-sign-in-frequency-disable-remember-mfa-and-no-ctl-overlap",
+    "knowledge/ca-persistent-browser-session-needs-all-resources-and-overrides-branding",
+    "knowledge/ca-persistent-browser-policy-filter-targets-non-compliant-or-non-hybrid",
+    "knowledge/ca-sign-in-frequency-known-issues-mobile-delay-and-ios-certificates"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/concept-session-lifetime.md",
+      "lines": "17-154",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-session-lifetime",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/howto-conditional-access-session-lifetime.md",
+      "lines": "19-108",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/howto-conditional-access-session-lifetime",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/policy-all-users-persistent-browser.md",
+      "lines": "12-39",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-all-users-persistent-browser",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Write Entra overview records, batch 3)"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

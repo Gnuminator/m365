@@ -1,0 +1,50 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "xdr-hunting-process-ids-are-reused-so-use-processuniqueid-on-windows",
+  "kind": "gotcha",
+  "title": "Windows process IDs are reused, so hunting queries should key on ProcessUniqueId rather than process ID alone",
+  "services": [
+    "defender"
+  ],
+  "claim": "Process IDs are recycled on Windows, so a PID alone does not identify a process. The older approach combines the device, the process ID and the process creation time. Microsoft now recommends using ProcessUniqueId and InitiatingProcessUniqueId where available, which on Windows equal the Process Start Key, to link a parent to its child processes. The older combination is still valid, especially for non-Windows systems. For command lines the page advises matching on file names instead of the command line text, case-insensitive matches, and parsing with parse_command_line, because attackers vary quoting, order and spacing.",
+  "caveat": "Stated in the docs, not tested. Our reading: the docs sample filters with isnotempty on the unique ID columns (lines 221, 226), which suggests the columns can be empty for some events; the page does not say why or which data the empty ones are, and our inference that older or non-Windows rows need the fallback method is not stated.",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/advanced-hunting-best-practices.md",
+      "lines": "195-227",
+      "url": "https://learn.microsoft.com/defender-xdr/advanced-hunting-best-practices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/advanced-hunting-best-practices.md",
+      "lines": "245-254",
+      "url": "https://learn.microsoft.com/defender-xdr/advanced-hunting-best-practices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/advanced-hunting-deviceprocessevents-table.md",
+      "lines": "108-109",
+      "url": "https://learn.microsoft.com/defender-xdr/advanced-hunting-deviceprocessevents-table",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "related": [],
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "offline Defender drafting thread (XDR and EDR), session cse_01SuueLNUJmvWWWmQdYYmdtv"
+    }
+  ],
+  "created": "2026-12-06",
+  "updated": "2026-12-07"
+}

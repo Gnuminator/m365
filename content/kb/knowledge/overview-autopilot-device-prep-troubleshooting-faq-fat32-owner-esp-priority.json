@@ -1,0 +1,91 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-autopilot-device-prep-troubleshooting-faq-fat32-owner-esp-priority",
+  "kind": "overview",
+  "title": "Autopilot device preparation troubleshooting FAQ: FAT32 export timeout, group owner and AppID, no ESP, grayed priority, Skipped apps, wrong policy",
+  "services": [
+    "intune",
+    "entra"
+  ],
+  "claim": "The device preparation troubleshooting FAQ lists these fixes. Export of device link information timed out during OOBE: the USB drive is FAT32 or has FAT32 and NTFS partitions, use one NTFS partition (lines 22 to 28). Device not added to the device group: the Intune Provisioning Client must own the group, the right group must be in the policy, 'Microsoft Entra roles can be assigned to the group' must be No, and the admin needs the Enrollment time device membership assignment RBAC permission (lines 33 to 39). Priority column grayed out: policies in automatic mode do not honour priority because they are assigned in the Cloud PC provisioning policy (line 44). Experience never starts in OOBE: check the minimum Windows version and update, that no Windows Autopilot profile or registration exists because profiles take precedence over device preparation policies, that the user is in the policy's user group, that a device group is selected, that a corporate identifier exists if used, that automatic Intune enrollment is configured and that users may join devices to Entra ID (lines 49 to 72). Device preparation does not use the Enrollment Status Page, so an ESP showing means it is not a device preparation deployment (lines 55 to 58). Apps or scripts not installed: if the deployment report shows Skipped, assign them to the policy's device group, and set them to install in the System context because nobody is signed in during OOBE (lines 77 to 79). Device group will not save: the owner must be the service principal with AppID f1346770-5b25-470b-88bd-d5744ab7952c, called Intune Provisioning Client or in some tenants Intune Autopilot ConfidentialClient, and if it is missing it must be added with PowerShell; the error messages begin 'There was a problem with the device security group' and the policy shows 0 groups assigned (lines 84 to 99). Wrong policy: the policy with the highest priority wins, which is the one with the smallest number in the Priority column, and priority is changed by dragging (line 104).",
+  "caveat": "Source is the frozen memdocs copy of the Autopilot device preparation troubleshooting FAQ, ms.date 2026-08-28; the device preparation setup record in this series already holds the AppID and group owner facts, this record adds the full FAQ list. Not live-checked, not tested in a tenant. Not yet known: the minimum Windows version and update, the FAQ refers to the software requirements page, which this record does not read.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "Frozen memdocs copy (commit 4b5429df, taken 2026-09-02): autopilot/device-preparation/troubleshooting-faq.yml, ms.date 2026-08-28.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. Learn is not reachable from the cloud session, a live check on the owner's PC is needed before publishing."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read."
+    ],
+    "whatItIs": "The Windows Autopilot device preparation FAQ is the quick list of causes for the common failures of that newer deployment method (Windows 11 only), which has no Enrollment Status Page and uses device and user groups instead of hardware hashes.",
+    "whenToUse": [
+      "Device association export fails at OOBE with the timed out message: check the USB format (lines 22 to 28).",
+      "A device does not join the device group: check owner, role-assignable setting and RBAC (lines 33 to 39).",
+      "The preparation experience does not start: check for a leftover Autopilot registration or profile first (lines 55 to 62).",
+      "Apps show Skipped: assignment to the device group and System context (lines 77 to 79)."
+    ],
+    "alternatives": [
+      {
+        "name": "Autopilot failures where to look record",
+        "useWhen": "The device is deployed with classic Autopilot and an ESP, not device preparation."
+      },
+      {
+        "name": "Device preparation setup record",
+        "useWhen": "You are setting up groups, apps and scripts for the first time."
+      }
+    ],
+    "steps": [
+      "Match the symptom to the question above (lines 21 to 104).",
+      "Check the device group first, because most failures involve it: owner, setting and permission (lines 33 to 39 and 84 to 92).",
+      "If the Intune Provisioning Client cannot be found, check for the alternate name by AppID, and add it with PowerShell if it does not exist (lines 97 to 99).",
+      "Deregister the device if it is an old Autopilot device (line 62)."
+    ],
+    "prerequisites": [
+      "Windows 11 with the minimum update, and the setup from the device preparation setup record: user group, device group owned by the Intune Provisioning Client, and a policy (lines 13 and 49 to 53)."
+    ],
+    "pitfalls": [
+      {
+        "text": "An Autopilot profile or registration beats a device preparation policy, which is why an ESP appearing means the wrong deployment type (lines 55 to 60)."
+      },
+      {
+        "text": "A device group with role assignment enabled will not work, the setting must be No (line 37)."
+      },
+      {
+        "text": "A priority column that is grayed out is not a bug: automatic mode policies are assigned in the Cloud PC provisioning policy (line 44)."
+      },
+      {
+        "text": "Smaller priority number means higher priority, and the top of the list wins (line 104)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-autopilot-device-preparation-setup-groups-apps-and-scripts",
+    "knowledge/overview-autopilot-failures-where-to-look"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/device-preparation/troubleshooting-faq.yml",
+      "lines": "9-104",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/troubleshooting-faq",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 30,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Exam limits and error-code records thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-10",
+  "updated": "2026-12-10"
+}

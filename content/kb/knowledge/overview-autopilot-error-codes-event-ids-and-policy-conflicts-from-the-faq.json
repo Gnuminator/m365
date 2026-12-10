@@ -1,0 +1,111 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-autopilot-error-codes-event-ids-and-policy-conflicts-from-the-faq",
+  "kind": "overview",
+  "title": "Autopilot troubleshooting FAQ: error codes, event IDs, registry values, hash import errors and policies that break Autopilot",
+  "services": [
+    "intune",
+    "entra"
+  ],
+  "claim": "The live Autopilot troubleshooting FAQ names the specific errors an admin meets. Error 0x80180014 on re-enrollment has two causes: self-deploying or pre-provisioning devices that must be unblocked in Intune (Devices, Windows, Enrollment, Windows Autopilot, Devices, Unblock device), or Windows (MDM) enrollment set to Block in an enrollment restriction (page text lines 5092 to 5123). Error 80180018 on the Something went wrong page can include a missing licence or too many devices for the user (lines 5172 to 5175). Error 0x80070774 in a hybrid deployment during ESP is a domain mismatch between where the Intune Connector for Active Directory is installed and where devices are configured (lines 5179 to 5180). Autopilot logs to Event Viewer under Application and Services Logs, Microsoft, Windows, ModernDeployment-Diagnostics-Provider, Autopilot, with event IDs 100 to 908 that name the state (lines 4997 to 5068), and stores profile settings in HKLM\\SOFTWARE\\Microsoft\\Provisioning\\Diagnostics\\Autopilot (lines 5069 to 5086).",
+  "caveat": "Based on one live Learn page, Windows Autopilot troubleshooting FAQ (ms.date 2026-11-12), read from the PC capture on 2026-12-09 in plain-live-text-exam-gaps-part1-2026-12-09.md (line numbers refer to that file). The older Autopilot failures record in this series cites a frozen copy of the same FAQ and is not replaced. Not tested in a tenant. Not yet known: the Intune Autopilot deployment report column list, which this page does not give. Deployment profile setting detail is on the separate profiles page, see the profile settings record.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "Live Learn page https://learn.microsoft.com/en-us/autopilot/troubleshooting-faq, ms.date 2026-11-12, fetched 2026-12-09 from the owner's PC. A frozen copy (troubleshooting-faq.yml) exists, cited by the older failures record.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "done from the capture: the cited text is the live page itself, read 2026-12-09. Linked pages (known issues, collect diagnostics, deregister a device, motherboard replacement) were not read."
+      }
+    },
+    "docsDisagree": [
+      "Error 0x80070774 is explained differently on two pages. This FAQ says it is a domain mismatch between where the Intune Connector for Active Directory is installed and where devices are configured (lines 5179 to 5180). The Intune enrollment errors page (see the Windows enrollment error codes record in this series) says the most common cause is the Assign user feature in a hybrid Autopilot profile, or a deleted Autopilot Entra device object. [Inference] Both can be true, check the Assign user setting too.",
+      "The 0x80180014 question also appears in the Windows HoloLens 2 Autopilot page with a different fix (remove the device from Intune and reset, see the HoloLens 2 enrollment record). [Inference] Different devices and eras, the FAQ here is the current Windows PC fix."
+    ],
+    "whatItIs": "The troubleshooting FAQ is the reference for Autopilot problems. The flow it describes: network connection, profile download from the Autopilot deployment service (as soon as possible and again after each restart), user authentication, Microsoft Entra join, automatic MDM enrollment, then settings applied, mostly during the ESP if one is configured (lines 4959 to 4967). Key activities are to review configuration, check network access, check OOBE behavior, Entra join, MDM enrollment, and read the logs collected on failure (lines 4977 to 4983).",
+    "whenToUse": [
+      "A reused device fails with 0x80180014: Unblock device in the Autopilot devices list, then redeploy the profile (lines 5092 to 5105). Also check the Windows (MDM) setting in every enrollment restriction that targets the device (lines 5106 to 5123).",
+      "A hardware hash CSV import does nothing: look for a 400 error in a network trace with Cannot convert the literal to Edm.Binary. The hash is unpadded Base64 and Autopilot expects padded Base64. Test with the PowerShell FromBase64String line. If decoding fails, add = at the end (up to two); if the hash already ends in ==, replace both with a single A, then test again (lines 5126 to 5151).",
+      "The profile is not applied after a hardware change and the device was reimaged to a Windows version older than 11 21H2 with KB5017383 or Windows 10 22H2: expected behavior. Deregister and re-register the device (lines 5152 to 5164).",
+      "A device shows Microsoft Entra registered instead of joined: it was registered before. Delete the Intune, Entra ID and Autopilot objects, then re-register and re-enroll (lines 5165 to 5171).",
+      "Hybrid deployment fails at ESP with 0x80070774: install the connector in the matching domain (lines 5179 to 5180).",
+      "Can't connect to the URL of your organization's MDM terms of use: usually a licensing problem. Check the user has an Intune, EMS or Microsoft 365 licence (lines 5184 to 5188)."
+    ],
+    "alternatives": [
+      {
+        "name": "Windows Autopilot known issues page",
+        "useWhen": "[Advice, not in source] Your error is not in this FAQ. See the older failures record in this series for how to use it."
+      }
+    ],
+    "steps": [
+      "On Windows 11 user-driven deployments with a work or school account, enable the diagnostics page: in the ESP profile set Show app and profile configuration progress to Yes and Turn on log collection and diagnostics page for end users to Yes. Then press Ctrl+Shift+D or select View Diagnostics (lines 4985 to 4992). Allow lgmsapeweu.blob.core.windows.net so diagnostics can upload (line 4995).",
+      "To get a fresh profile during OOBE: press Shift+F10 and run shutdown.exe /r /t 0 to restart. The profile downloads as soon as possible and after each restart, and a profile must exist in the tenant so a blank one is not cached (lines 4967 to 4975).",
+      "Read Event Viewer: for example event 100 means the policy is not found yet, 160 and 161 mean the profile is being and has been downloaded, 163 means a profile is already on the device and it must be cleaned or reset, 171 and 172 mean TPM attestation failed in self-deploying mode (lines 4997 to 5051).",
+      "Read the registry: AadTenantId, CloudAssignedTenantDomain, CloudAssignedTenantId, IsAutopilotDisabled (1 means not registered or the profile could not download), TenantMatched (0 forces the user to start over) and CloudAssignedOobeConfig (lines 5069 to 5086)."
+    ],
+    "prerequisites": [
+      "An assigned Autopilot profile. If you register a device and assign nothing it gets the default profile (see the deployment profile settings record). Event 815 means no profile and no default profile was found (lines 5060 to 5063).",
+      "For the Intune Connector for Active Directory: version 6.2501.2000.5 or later, since enrollments can fail on the legacy version (lines 5275 to 5276)."
+    ],
+    "pitfalls": [
+      {
+        "text": "ESP does not support mixing line-of-business and Win32 apps. Both use TrustedInstaller, so installing both at once causes Another installation is in progress. Autopilot device preparation does not use ESP and supports mixing them (lines 5241 to 5245)."
+      },
+      {
+        "text": "Microsoft 365 Apps Click-to-Run installs a Teams Machine-Wide Installer MSI that ESP does not track, which can collide with other MSI installs. Workarounds named: do not install Teams with Office, do not install Office during ESP, use an IME script that waits for TrustedInstaller, use Autopilot device preparation on Windows 11, or set Continue on error (lines 5246 to 5254)."
+      },
+      {
+        "text": "Policies that conflict with Autopilot: disallowing language, region and keyboard changes, AppLocker CSP in ESP (it triggers a reboot), DeviceLock password policies, three Security Baseline settings that need a reboot, disabling the Microsoft Account sign-in assistant (wlidsvc), AutoAdminLogon set to 0, MDM wins over Group Policy, four interactive logon and UAC GPOs for pre-provisioning, and PreferredAadTenantDomainName (lines 5204 to 5239)."
+      },
+      {
+        "text": "Device password policies in the Security Baseline can remove the web sign-in option after pre-provisioning. Set them to Not Configured or assign the baseline to users (lines 5197 to 5198)."
+      },
+      {
+        "text": "Do not delete the Microsoft Entra device object created at import. It is Autopilot's anchor for group membership and targeting, and deleting it can cause join errors. Delete and reimport the device to fix (lines 5194 to 5195)."
+      },
+      {
+        "text": "Default device join limit per user is 50 and can be configured in Entra ID (lines 5192 to 5193)."
+      },
+      {
+        "text": "Event 908 SerialNumberMismatch or ProductKeyIdMismatch: the registered values do not match the hardware. Re-register the device (lines 5064 to 5068). Event 809 means the assigned profile was deleted without cleanup. Assign a different profile (lines 5056 to 5059)."
+      },
+      {
+        "text": "Intune Connector for Active Directory logs now go to Applications and Services Logs, Microsoft, Intune, ODJConnectorService, not the older ODJ Connector Service log (lines 5089 to 5090). Uninstall needs both Settings and ODJConnectorBoostrapper.exe (lines 5258 to 5259)."
+      }
+    ],
+    "troubleshooting": [
+      "Windows Autopilot Reset fails right away with the Ran into trouble message: the FAQ points to the Autopilot Reset troubleshooting page, which was not read (lines 5176 to 5178). Not yet known: that page's steps.",
+      "The OOBE does not run as expected: check the device received a profile, then verify the profile settings (lines 5182 to 5183)."
+    ]
+  },
+  "related": [
+    "knowledge/overview-autopilot-failures-where-to-look",
+    "knowledge/overview-autopilot-deployment-report-what-it-shows-and-where-it-misleads",
+    "knowledge/overview-autopilot-deployment-profile-settings",
+    "knowledge/overview-intune-hololens-2-enrollment-methods-and-autopilot-self-deploying",
+    "knowledge/overview-intune-enrollment-status-page-esp",
+    "knowledge/overview-autopilot-hybrid-join-and-intune-connector-for-active-directory"
+  ],
+  "sources": [
+    {
+      "pin": "live-plain-exam-gaps-part1-2026-12-09",
+      "path": "plain-live-text-exam-gaps-part1-2026-12-09.md",
+      "lines": "4936-5295",
+      "url": "https://learn.microsoft.com/en-us/autopilot/troubleshooting-faq",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "MD-102 from PC captures thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

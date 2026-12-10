@@ -1,0 +1,143 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-defender-custom-detection-rules-from-hunting-queries",
+  "kind": "overview",
+  "title": "Custom detection rules: turning an advanced hunting query into alerts and automatic actions",
+  "services": [
+    "defender"
+  ],
+  "claim": "A custom detection rule is an advanced hunting query that the Defender portal runs on a schedule (every 24 hours, 12 hours, 3 hours, hourly, or continuously in near real time) and turns matches into alerts, with optional automatic actions on devices, files, users and emails. You build it from the Advanced hunting page (Create detection rule) or from the Custom detection rules list. Defender XDR data has a fixed lookback per frequency, each run is capped at 150 alerts, and the page recommends the query return certain columns (Timestamp, ReportId, DeviceId and an impacted asset), and says that without them the alert scope, the process tree and the actions may not work. Your role must cover the data the rule queries and the devices in its scope.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. The custom detection rules page was dated 09/02/2026 in its front matter, and parts are marked preview (managing as code, SaaS governance actions; on the live page also alert grouping in Incident settings, up to four identifier and column pairs per entity, the same entity type more than once, and newly supported identifiers). The second source, custom-detections-overview, was not re-read live. Not yet known: current limits per tenant (the page lists none), and how the Initiate investigation action behaves after automated investigation stopped as a separate experience (see the AIR record). The manage page (custom-detection-manage.md) was not read for this record. Our reading: the practical advice marked [Advice, not in source] is ours.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-08 (frozen defender-docs fork commit 3d56088, pin defender-docs-3d560885; copy read 2026-12-09)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (the custom-detection-rules page was read in full, but the second source custom-detections-overview was not re-read; sentence comparison, script verdict changed, then the whole live text read verbatim from the top to the page footer, last updated 2026-11-22; the diff file showed 2026-11-15, the page header and footer say 11-22 and the record uses that): permissions, the 150 alert cap, required columns, the frequency options and Custom frequency 5 minutes to 14 days, lookback per frequency, NRT rules and tables, dynamic title with up to three columns, the 20 custom details with 4 KB limit and entity mapping match the record. New on the live page: an Incident settings (preview) wizard step, up to four identifier and column pairs per entity, the same entity type more than once, and newly supported identifiers (all preview), and alert grouping in the Incident settings step (preview); added below. The automated actions (isolate, collect package, antivirus scan, initiate investigation, restrict app execution, allow or block and quarantine file, user actions, SaaS governance actions in preview, email actions), scope and review sections match the record. Only the custom-detection-rules page was read in full; custom-detections-overview (the second source) was not re-read live. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Run frequency: custom-detection-rules.md line 148 says the least frequent run is every 24 hours, while lines 229-231 allow a Custom frequency from 5 minutes to 14 days for rules that use only Microsoft Sentinel data. The tip applies to Defender data, but the page does not say so.",
+      "Lookback wording for Sentinel-only rules: lines 249-251 say frequencies 'higher than one day' allow a lookback up to 14 days and frequencies 'of one day or less' allow up to 30 days, while line 249 says frequencies 'higher (more frequent) than one hour' limit lookback to under 48 hours. Higher is used for more frequent in one line and for less frequent in another. This record does not decide the exact table.",
+      "Automated investigation action: custom-detection-rules.md line 357 lists Initiate investigation as an action that starts an automated investigation on the device. The Defender for Endpoint AIR pages say AIR no longer runs as a separate experience or manual trigger as of 1 September 2026. The custom detection page does not mention this. See the AIR record. This record does not decide what the action does today.",
+      "Who can manage: line 50 says Security Operator is enough only if Defender for Endpoint RBAC is off, and line 57 says Security Operators need the Manage Security Settings permission if RBAC is on. The two lines are compatible but worded differently; read both."
+    ],
+    "whatItIs": "Custom detections are rules you write on top of advanced hunting. On the live page (2026-12-09) the wizard steps are General, Alert settings, Incident settings (preview), Automated actions, Scope, and Review and create; our frozen copy did not list the Incident settings step. Its content is alert grouping (preview): off by default; when on, related alerts from the same rule are combined into one incident within a required time window (default 5 hours) by one of three options (all entities match, the recommended default; all alerts from the rule; or selected entity types and details match). Up to 150 alerts go into one incident, then a new incident with the same details is created (separate from the 150 alerts per run cap). Closed incidents are not reopened, and Defender correlation can still link alerts or merge incidents. The rule wizard asks for the query, alert details (name, frequency, title, severity, category, MITRE tactic and techniques, description, recommended actions), alert enrichment (dynamic title and description with up to three columns in double curly brackets, up to 20 custom details, entity mapping of impacted assets and related evidence), actions (isolate, collect package, run antivirus scan, initiate investigation, restrict app execution, allow or block file, quarantine file, mark user compromised, disable user, reset authentication, move or delete email) and scope (all devices or specific device groups). A new rule runs at once over the past 30 days, then on its schedule.",
+    "whenToUse": [
+      "You found a pattern in advanced hunting that you want checked all the time, not once: save it as a rule (custom-detection-rules.md lines 34 and 81).",
+      "You want a response to happen automatically when a pattern matches, for example isolate a device or disable a user (lines 344-402). [Advice, not in source] Start with alert only and add actions after the rule has been quiet and accurate for a while.",
+      "Microsoft's built-in detections do not cover a case that is specific to your environment, for example a misconfiguration or an internal tool being used oddly.",
+      "You use Microsoft Sentinel in the Defender portal and want a detection on ingested data with its own frequency (lines 223-231)."
+    ],
+    "alternatives": [
+      {
+        "name": "Alert policies and built-in alert tuning",
+        "useWhen": "You want to tune, suppress or change existing alerts, not create new detections. See the alert tuning topic (not part of this record)."
+      },
+      {
+        "name": "Microsoft Sentinel analytics rules",
+        "useWhen": "Your data is in Sentinel and you want scheduled or near real-time rules there. The custom detection page notes Sentinel data can be used in Defender custom detections with its own scoping rules (lines 150-154, 223-231)."
+      },
+      {
+        "name": "One-off advanced hunting",
+        "useWhen": "You only need to look once. See the advanced hunting and KQL basics record."
+      }
+    ],
+    "steps": [
+      "Prepare the query in Advanced hunting and run it to check for errors and results. Return Timestamp or TimeGenerated, and for Defender for Endpoint tables DeviceId and ReportId, or for other Defender tables Timestamp and ReportId from the same event (lines 93-129).",
+      "Tune the query so the rule does not alert on everyday activity. Each run can create at most 150 alerts (line 98).",
+      "Select Create detection rule, give a unique name, choose frequency, set severity, category, MITRE technique and a description (lines 156-171).",
+      "Choose the frequency: every 24 hours, 12 hours, 3 hours, hourly or Continuous (NRT). The lookback is fixed by frequency for Defender XDR data: 30 days, 48 hours, 12 hours, four hours (lines 174-183 and 238-247). Match the query time filter to the lookback.",
+      "For Continuous (NRT), the query must reference one table, use only supported operators, no joins or unions and no comment lines (lines 201-209).",
+      "Enrich the alert: dynamic title and description, custom details and entity mapping (lines 259-340). Live page (2026-12-09), all marked preview: you can map up to four identifier and column pairs to one entity, add the same entity type more than once, and use newly supported identifiers; only assets can be mapped as impacted entities.",
+      "Optional, preview: in Incident settings turn on Alert grouping to put related alerts from this rule into one incident instead of one incident per alert. Set the time window (required, default 5 hours) and the match option (all entities match is the default and recommended). Incidents hold up to 150 alerts, closed incidents are not reopened.",
+      "Pick actions the query can support: the result columns must contain what the action needs, such as DeviceId for device actions, a SHA1 or SHA256 for file actions, AccountObjectId and SID columns for user actions, NetworkMessageId and RecipientEmailAddress for email actions (lines 344-402).",
+      "Set the scope to all devices or specific device groups (lines 404-416).",
+      "Review and create. The rule runs immediately and then on schedule. Review the rules regularly for efficiency (lines 418-430)."
+    ],
+    "prerequisites": [
+      "A role for the data the rule queries: Security settings (manage), Security Administrator, or Security Operator (with the condition above) for Defender data; Microsoft Sentinel Contributor or higher for Sentinel data (lines 38-62).",
+      "Permissions for the devices in the rule scope. A user cannot edit a rule scoped to all devices without permissions for all devices (lines 74-75 and 412-414).",
+      "File blocking needs Remediate permission for files and a file ID such as a SHA-1 in the results (line 362).",
+      "[Inference] Defender for Endpoint Plan 2 or the Defender XDR or Sentinel licences that give the tables you query. The page front matter (lines 21-23) only lists the products it applies to and is not a licence statement."
+    ],
+    "pitfalls": [
+      {
+        "text": "The 150 alert cap per run and the recommended columns: the page recommends DeviceId and ReportId so alerts get the right device group scope and the process tree can be built; without them these may not work.",
+        "record": "knowledge/xdr-custom-detection-150-alert-cap-and-required-query-columns"
+      },
+      {
+        "text": "Lookback is fixed for Defender XDR data and uses ingestion time, so events with older timestamps can still be included, and a lookback longer than the frequency can produce duplicates (which are grouped automatically).",
+        "record": "knowledge/xdr-custom-detection-lookback-is-fixed-per-frequency-and-uses-ingestion-time"
+      },
+      {
+        "text": "Continuous (NRT) needs one table, no joins, unions or comments, and only generally available columns.",
+        "record": "knowledge/xdr-custom-detection-continuous-nrt-needs-single-table-no-joins-no-comments"
+      },
+      {
+        "text": "Alert titles and descriptions are plain text only, up to three columns per dynamic field and 20 custom details with a 4 KB limit. If the limit is exceeded, the whole custom details array is dropped.",
+        "record": "knowledge/xdr-custom-detection-alert-text-limits-three-columns-and-20-custom-details"
+      },
+      {
+        "text": "Actions work only if the query returns the needed columns, and a blocked file is blocked on all devices (you can only choose which device group the block applies to).",
+        "record": "knowledge/xdr-custom-detection-actions-need-query-columns-and-file-blocks-hit-all-devices"
+      },
+      {
+        "text": "Permissions are split by workload and by device scope. A user with manage rights only for Defender for Office 365 can use Email tables but not Identity tables, and the IdentityLogonEvents table needs rights for both Cloud Apps and Identity.",
+        "record": "knowledge/xdr-custom-detection-permissions-split-by-workload-and-device-scope"
+      },
+      {
+        "text": "If you use Sentinel scoping, project the SentinelScope_CF column or the alerts are unscoped and hidden from scoped analysts (lines 150-154)."
+      },
+      {
+        "text": "Entities decide how alerts group into incidents. Check the mapped entities so that incident quality stays high (line 311). With alert grouping (preview) on, the default option groups only when all entities match."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/xdr-custom-detection-150-alert-cap-and-required-query-columns",
+    "knowledge/xdr-custom-detection-lookback-is-fixed-per-frequency-and-uses-ingestion-time",
+    "knowledge/xdr-custom-detection-continuous-nrt-needs-single-table-no-joins-no-comments",
+    "knowledge/xdr-custom-detection-alert-text-limits-three-columns-and-20-custom-details",
+    "knowledge/xdr-custom-detection-actions-need-query-columns-and-file-blocks-hit-all-devices",
+    "knowledge/xdr-custom-detection-permissions-split-by-workload-and-device-scope",
+    "knowledge/overview-defender-advanced-hunting-and-kql-basics"
+  ],
+  "sources": [
+    {
+      "pin": "live-plain-batch2-2026-12-09",
+      "path": "plain-live-text-batch2-2026-12-09.md",
+      "lines": "537-900",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/custom-detections-overview.md",
+      "lines": "28-41",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detections-overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/custom-detection-rules.md",
+      "lines": "21-440",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Defender overview batch 2 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

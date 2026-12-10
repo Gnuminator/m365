@@ -1,0 +1,137 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-defender-cloud-apps-access-policies-vs-session-policies",
+  "kind": "overview",
+  "title": "Defender for Cloud Apps access policies vs session policies: which to use and what they do",
+  "services": [
+    "defender-cloud-apps"
+  ],
+  "claim": "Both policy types are created in the Defender portal under Cloud Apps > Policies > Policy management > Conditional Access and both need Conditional Access app control. An access policy allows or blocks access completely, based on user, location, device and app, and works for any device; its actions are Audit and Block. A session policy allows access but monitors the session and can limit specific activities; its session control types are Monitor only (which monitors only the login activity), Block activities, Control file download (with inspection) and Control file upload (with inspection), with actions Audit, Block and Protect. Session policies can block downloads, require step-up authentication, apply a Purview sensitivity label on download, block unlabeled sensitive uploads and block malware. When two session policies conflict, the more restrictive wins.",
+  "caveat": "Based on a frozen defender-docs copy (Sep 2026), not tested in a tenant. Page dates in the copy: access policy page 07/03/2026, session policy page 06/16/2026 (an earlier version of this record said both were 07/03/2026). Both mark the inspection method option as Preview (session-policy-aad.md line 98). Live page not read (liveCheck not done). Not yet known: which sensitivity-label and DLP options need extra Purview licences (the pages name the integration but not the licence).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-08 (frozen defender-docs fork commit 3d56088, pin defender-docs-3d560885; copy read 2026-12-09)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. The live Learn pages were not read; everything here comes from the frozen copy."
+      }
+    },
+    "docsDisagree": [
+      "The access policy page says access policies are supported for any device and control access (access-policy-aad.md line 13), but an access policy only covers browser sessions unless the Client app filter is set to Mobile and desktop (session-policy-aad.md lines 293-295). Both are on the pages; the second narrows the first.",
+      "The session policy page says Monitor only monitors only the Login activity (session-policy-aad.md line 189), while the Block activities and file control types monitor all activities from the selected apps (session-policy-aad.md lines 62 and 214). To monitor other activities, use Block activities or a file control type with the Audit action (session-policy-aad.md line 191)."
+    ],
+    "whatItIs": "Access policies use Conditional Access app control to give real-time monitoring and control over access to cloud apps, based on user, location, device and app, and they are supported for any device (access-policy-aad.md line 13). Session policies give granular visibility into cloud apps with real-time, session-level monitoring. In contrast to access policies, which allow or block access completely, session policies allow access while monitoring the session and limit specific session activities (session-policy-aad.md lines 13-15). Access policy actions are Audit (allow access, explicitly) and Block (access-policy-aad.md lines 81-85). A session policy has a session control type: Monitor only, Block activities, Control file download (with inspection) or Control file upload (with inspection) (session-policy-aad.md line 62). Its actions are Audit, Block, Protect (which applies a sensitivity label to the download and is available only for Control file download) and Require step-up authentication, which is available for Block activities and both file control types (session-policy-aad.md lines 103-109 and 201-205). To monitor activities other than downloads and uploads you also need at least one block-per-activity policy in the monitor policy (session-policy-aad.md line 193). Policies created for a host app do not apply to related resource apps (access-policy-aad.md line 15; session-policy-aad.md line 19). There is no limit on the number of policies (session-policy-aad.md line 21).",
+    "whenToUse": [
+      "You want to block an app outright for certain users, devices, locations or client apps, for example block Salesforce for users of unmanaged devices or block Dropbox for native clients: access policy (proxy-intro-aad.md lines 14-17; access-policy-aad.md line 13).",
+      "You want to allow access but limit what people can do, for example block downloads of sensitive files from OneDrive to unmanaged devices: session policy (proxy-intro-aad.md lines 19-22; session-policy-aad.md lines 15-17).",
+      "You want to require a fresh multifactor or device compliance check when a sensitive action happens: session policy with Require step-up authentication, based on the authentication context configured in Entra (session-policy-aad.md lines 201-207).",
+      "You want to stop uploads of sensitive unlabeled files or any files containing malware: session policy with Control file upload and a content or malware inspection method (session-policy-aad.md lines 257-263 and 271-275)."
+    ],
+    "alternatives": [
+      {
+        "name": "Entra Conditional Access block or grant controls",
+        "useWhen": "[Advice, not in source] You only need an allow or block decision at sign-in; the Defender policies add session-level control on top of it (conditional-access-app-control-how-to-overview.md lines 50-52)."
+      },
+      {
+        "name": "Application enforced restrictions",
+        "useWhen": "You only need SharePoint or Exchange to limit unmanaged devices (concept-conditional-access-session.md lines 28-34)."
+      }
+    ],
+    "steps": [
+      "Make sure the app is onboarded and an Entra Conditional Access policy using Use Conditional Access App Control exists (session-policy-aad.md lines 33-42).",
+      "In the Defender portal go to Cloud Apps > Policies > Policy management > Conditional Access, select Create policy, then Access policy or Session policy (access-policy-aad.md lines 46-48; session-policy-aad.md lines 48-49).",
+      "Name the policy and set severity. For a session policy either pick a template or enter details, and choose the Session control type (session-policy-aad.md lines 53-62).",
+      "Set the activity filters: app, client app, device, IP address, location, registered ISP, user, user agent string and tag (access policy), plus Activity type for session policies (access-policy-aad.md lines 61-73; session-policy-aad.md lines 64-76). Use Edit and preview results to see matching activities (access-policy-aad.md line 79).",
+      "For file control, add file filters (sensitivity label, file name, extension, file size) and choose the inspection method (session-policy-aad.md lines 87-101).",
+      "Choose the action (Audit, Block, or Protect for downloads) and configure alerts (alert per matching event, email, daily limit, Power Automate), then Create (access-policy-aad.md lines 81-94; session-policy-aad.md lines 103-120).",
+      "Test with a dedicated user after signing out of sessions, then check the policy report and the Activity log (access-policy-aad.md lines 96-120; session-policy-aad.md lines 122-150)."
+    ],
+    "prerequisites": [
+      "A Defender for Cloud Apps licence and a Microsoft Entra ID P1 licence, stand-alone or part of another licence; a non-Microsoft IdP's own licence if you use one (access-policy-aad.md lines 24-28; session-policy-aad.md lines 27-31).",
+      "A Microsoft Entra Conditional Access policy with Use Conditional Access App Control, and the apps onboarded (access-policy-aad.md lines 30-32; session-policy-aad.md lines 33-40).",
+      "For the Protect action, sensitivity labels configured in Microsoft Purview with encryption applied (session-policy-aad.md lines 238-240)."
+    ],
+    "pitfalls": [
+      {
+        "text": "An access policy applies only to browser sessions unless the Client app filter is set to Mobile and desktop, which is intended to avoid proxying sessions by accident. Mobile and desktop apps with built-in browsers may not support the client certificate check (session-policy-aad.md lines 291-296)."
+      },
+      {
+        "text": "Monitor only watches the login activity. To monitor other activities, use Block activities or a file control type with the Audit action (session-policy-aad.md lines 189-193)."
+      },
+      {
+        "text": "A blocked download shows a Download restricted message and the downloaded file is replaced with a text file (session-policy-aad.md lines 197-199)."
+      },
+      {
+        "text": "The Protect action works for Word, Excel, PowerPoint and PDF files, PDFs must carry unified labels, and Protect cannot overwrite a file that already has a label (session-policy-aad.md lines 244-254)."
+      },
+      {
+        "text": "When two session policies conflict, the more restrictive wins, for example block beats protect or audit for downloads (session-policy-aad.md lines 298-306)."
+      },
+      {
+        "text": "By default users are notified that their session is monitored. Change this under Settings > Cloud apps > Conditional Access App Control > User monitoring (session-policy-aad.md lines 154-161)."
+      },
+      {
+        "text": "Policies for a host app such as Teams, Exchange or Gmail do not cover SharePoint, OneDrive or Google Drive; create a separate policy for the resource app (access-policy-aad.md line 15)."
+      },
+      {
+        "text": "If you leave the App filter empty in a session policy, the policy applies to every app marked Enabled on Settings > Cloud Apps > Connected apps > Conditional Access App Control apps. The filter offers Automated Azure AD onboarding (Entra apps) and Manual onboarding (non-Microsoft IdP apps), and when an app appears in both, the manually onboarded one takes precedence. There is no limit to the number of policies that can be applied (session-policy-aad.md lines 21 and 69)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-defender-cloud-apps-ca-app-control-how-it-works-and-limits",
+    "knowledge/overview-defender-cloud-apps-app-enforced-restrictions-and-session-controls",
+    "knowledge/overview-entra-conditional-access-building-blocks"
+  ],
+  "sources": [
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-for-cloud-apps/access-policy-aad.md",
+      "lines": "13-120",
+      "url": "https://learn.microsoft.com/defender-cloud-apps/access-policy-aad",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-for-cloud-apps/session-policy-aad.md",
+      "lines": "13-306",
+      "url": "https://learn.microsoft.com/defender-cloud-apps/session-policy-aad",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-for-cloud-apps/proxy-intro-aad.md",
+      "lines": "14-22",
+      "url": "https://learn.microsoft.com/defender-cloud-apps/proxy-intro-aad",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-for-cloud-apps/conditional-access-app-control-how-to-overview.md",
+      "lines": "50-52",
+      "url": "https://learn.microsoft.com/defender-cloud-apps/conditional-access-app-control-how-to-overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/concept-conditional-access-session.md",
+      "lines": "28-34",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-conditional-access-session",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "SC-300 checklist batch 1 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

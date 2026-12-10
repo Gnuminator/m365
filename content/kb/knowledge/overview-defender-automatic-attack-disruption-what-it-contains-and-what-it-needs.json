@@ -1,0 +1,143 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-defender-automatic-attack-disruption-what-it-contains-and-what-it-needs",
+  "kind": "overview",
+  "title": "Automatic attack disruption: what it contains automatically, what it needs, and how to exclude assets",
+  "services": [
+    "defender-xdr"
+  ],
+  "claim": "Automatic attack disruption is a built-in Defender XDR feature that, when it sees a high confidence attack such as ransomware or business email compromise, automatically contains the assets the attacker controls: it can contain or isolate a device, contain or disable a user, revoke sessions and suspend an Entra account. It acts at the incident level, shows an Attack Disruption tag and a yellow banner, and every action can be undone by your team. It needs a qualifying licence, deployed Defender products, and per product settings such as domain controller auditing and mailbox audit events. Exclusions exist but are discouraged. Okta and AWS support is preview.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; automatic-attack-disruption.md is dated 11 June 2026, the configure and exclusions pages 7 Aug 2026), not tested in a tenant. The results and details page (autoad-results.md), the Okta and AWS pages, the exclusion procedures beyond the intro and the full role list for configuring were not read. Not yet known: which actions have left preview since Sep 2026. Our reading: tags and inferences are marked in the text.",
+  "overview": {
+    "docsDisagree": [
+      "Semi automation levels. configure-attack-disruption.md line 80 says the Semi automation level lets attack disruption trigger without manual approval, while automatic-attack-disruption-exclusions.md lines 116-121 describe three Semi levels (core folders, non-temp folders, all folders) where remediation actions need approval, and says Full is the level that contains devices automatically. The pages do not reconcile this. [Inference] containment and file remediation are different action types, but the pages do not say so. Not yet known.",
+      "Isolation wording. automatic-attack-disruption.md line 85 lists Isolate device as an action without a preview label, while configure-attack-disruption.md lines 32 and 48 say automatic device isolation is currently in preview. Treat isolation as preview.",
+      "The disable user explanation appears twice in automatic-attack-disruption.md (lines 104-109 and 113-117) with the same three cases. No conflict, only duplication in the page."
+    ],
+    "whatItIs": "Automatic attack disruption is a built-in Defender XDR capability that correlates signals from endpoints, identities, email and cloud apps into a high confidence incident and then automatically contains the assets the attacker is using, for example by containing a device, containing or disabling a user account, or revoking sessions (automatic-attack-disruption.md lines 26-28 and 43-47 and 77-95). It works on the whole incident, unlike blocking based protection (line 39). Microsoft says containment actions keep a confidence of 99% or higher (line 55) and that every automatic action can be undone by your security team (line 61). You see it as an Attack Disruption tag and a yellow banner on the incident, and an action in the Action center (lines 134-152).",
+    "whenToUse": [
+      "You want to understand why a user was disabled or a device was contained during an incident: look for the Attack Disruption tag on the incident (automatic-attack-disruption.md lines 143-152).",
+      "You run Defender for Endpoint, Identity, Cloud Apps and Office 365 together and want automatic containment of ransomware or business email compromise style attacks: check the prerequisites and device group automation level (configure-attack-disruption.md lines 34-83).",
+      "You have emergency access or service accounts that must never be disabled automatically: exclude them (automatic-attack-disruption-exclusions.md lines 65-75). This is discouraged by the page (line 32)."
+    ],
+    "alternatives": [
+      {
+        "name": "Custom detection rules with automated actions",
+        "useWhen": "You want your own query to trigger a response (see the linked custom detection record). Attack disruption is Microsoft's own detectors and is not something you write."
+      },
+      {
+        "name": "Manual response actions",
+        "useWhen": "You want a human to decide each containment (see the linked response actions record)."
+      }
+    ],
+    "steps": [
+      "Check the subscription: the page lists Microsoft 365 E5 or A5, Microsoft 365 E3 with the Defender Suite or EMS E5 add-on, Windows 10 or 11 Enterprise E5 or A5, EMS E5, Office 365 E5, and several standalone Defender products (configure-attack-disruption.md line 40).",
+      "Deploy the Defender products whose signals you want used. Wider deployment means more protection coverage (configure-attack-disruption.md line 41).",
+      "Defender for Endpoint: check the Sense client is v10.8470 or later for Contain user, and that device groups have a suitable remediation level. Full remediate threats automatically is recommended; One page says Semi automation also lets disruption run without approval, but the exclusions page says the Semi levels need approval for remediation (see docsDisagree, not settled) (configure-attack-disruption.md lines 54-80).",
+      "Defender for Identity: configure domain controller auditing and validate the action accounts (configure-attack-disruption.md lines 87-99).",
+      "Defender for Cloud Apps: connect the Microsoft 365 connector with all checkboxes selected, including Entra ID apps (configure-attack-disruption.md lines 106-117).",
+      "Defender for Office 365: mailboxes in Exchange Online and mailbox audit events at least MailItemsAccessed, UpdateInboxRules, MoveToDeletedItems, SoftDelete and HardDelete (configure-attack-disruption.md lines 121-129).",
+      "Review exclusions if any critical assets must not be contained (automatic-attack-disruption-exclusions.md lines 61-75)."
+    ],
+    "prerequisites": [
+      "A listed subscription (configure-attack-disruption.md line 40) and one of the listed admin roles to configure it (line 42, the full role list was not read).",
+      "To manage exclusions: with Unified RBAC off, Security Administrator or Global Administrator. With Unified RBAC on, Security Operator or higher, or the Core security settings (manage) permission. Security Reader can only view (automatic-attack-disruption-exclusions.md lines 40-59). The live page adds that identity exclusions affect both Defender for Identity and Defender for Endpoint, so with Unified RBAC on, the permission is needed for the data sources of the deployed products only (if one is not deployed, its permission is not required).",
+      "Contain user needs Sense client v10.8470 or later (configure-attack-disruption.md line 56).",
+      "The Contain device action needs Defender for Endpoint device discovery set to Standard discovery (configure-attack-disruption.md line 41)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Contain actions are applied through all Defender for Endpoint onboarded devices (isolation is described separately at line 85), so coverage depends on how widely the sensor is deployed (automatic-attack-disruption.md line 79).",
+        "record": "knowledge/xdr-attack-disruption-actions-contain-isolate-disable-and-all-can-be-undone"
+      },
+      {
+        "text": "Contain user needs Sense 10.8470 and a suitable automation level on the device group. No automated response on a device group stops automated containment but is not highly recommended (configure-attack-disruption.md lines 54-80).",
+        "record": "knowledge/xdr-attack-disruption-contain-user-needs-sense-10-8470-and-automation-level"
+      },
+      {
+        "text": "Identity actions need domain controller auditing and working Defender for Identity action accounts, and the sensor must be on the domain controller that holds the account (configure-attack-disruption.md lines 87-99).",
+        "record": "knowledge/xdr-attack-disruption-identity-needs-dc-auditing-and-action-accounts"
+      },
+      {
+        "text": "Exclusions need roles and are discouraged because they reduce protection (automatic-attack-disruption-exclusions.md lines 31-32).",
+        "record": "knowledge/xdr-attack-disruption-exclusions-need-roles-and-are-discouraged"
+      },
+      {
+        "text": "Your own automation that re-enables accounts can undo a disabled user while an attack is still on, for example a script that enforces all employees enabled (configure-attack-disruption.md lines 101-102)."
+      },
+      {
+        "text": "Automatic isolation is selective when isolation exclusion rules exist; attack disruption exclusions are a separate feature that prevent isolation entirely (configure-attack-disruption.md lines 50-52). Detail in the linked record.",
+        "record": "knowledge/edr-attack-disruption-isolation-is-selective-when-exclusion-rules-exist"
+      },
+      {
+        "text": "Okta and AWS support is in preview and goes through Microsoft Sentinel connectors (automatic-attack-disruption.md lines 128-132). Preview features may change."
+      },
+      {
+        "text": "Attack disruption works regardless of whether Defender Antivirus is active, passive or in EDR block mode (configure-attack-disruption.md lines 82-83)."
+      }
+    ],
+    "asOf": {
+      "sourceSnapshot": "2026-09-08 (frozen defender-docs fork commit 3d56088, pin defender-docs-3d560885; copy read 2026-12-09)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (the live exclusions page, ms.date 2026-10-04, read in the batch 4 capture; the other two cited pages had no changed sentences; not a read of the whole of every page): the exclusions page is reworded, with the same permissions and the same three Semi levels; one nuance added to prerequisites. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    }
+  },
+  "related": [
+    "knowledge/xdr-attack-disruption-actions-contain-isolate-disable-and-all-can-be-undone",
+    "knowledge/xdr-attack-disruption-contain-user-needs-sense-10-8470-and-automation-level",
+    "knowledge/xdr-attack-disruption-identity-needs-dc-auditing-and-action-accounts",
+    "knowledge/xdr-attack-disruption-exclusions-need-roles-and-are-discouraged",
+    "knowledge/edr-attack-disruption-isolation-is-selective-when-exclusion-rules-exist",
+    "knowledge/xdr-attack-disruption-needs-defender-products-deployed-and-listed-licences",
+    "knowledge/overview-defender-custom-detection-rules-from-hunting-queries",
+    "knowledge/overview-defender-endpoint-device-response-actions",
+    "knowledge/overview-defender-incidents-and-alerts-triage-flow",
+    "knowledge/overview-defender-xdr-portal-and-how-the-products-fit-together"
+  ],
+  "sources": [
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/automatic-attack-disruption.md",
+      "lines": "26-168",
+      "url": "https://learn.microsoft.com/defender-xdr/automatic-attack-disruption",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/configure-attack-disruption.md",
+      "lines": "28-144",
+      "url": "https://learn.microsoft.com/defender-xdr/configure-attack-disruption",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/automatic-attack-disruption-exclusions.md",
+      "lines": "27-125",
+      "url": "https://learn.microsoft.com/defender-xdr/automatic-attack-disruption-exclusions",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-batch4-part1-2026-12-09",
+      "path": "plain-live-text-batch4-part1-2026-12-09.md",
+      "lines": "11-130",
+      "url": "https://learn.microsoft.com/defender-xdr/automatic-attack-disruption-exclusions",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Defender overview batch 4 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

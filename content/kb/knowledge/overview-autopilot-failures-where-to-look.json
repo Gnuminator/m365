@@ -1,0 +1,156 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-autopilot-failures-where-to-look",
+  "kind": "overview",
+  "title": "Autopilot failures: where to look first (flow, logs, event IDs, known issues)",
+  "services": [
+    "intune"
+  ],
+  "claim": "When an Autopilot deployment fails, work through the same short list in order: the Autopilot profile exists and is assigned, the network reaches the required URLs, the OOBE screens look as expected, the device can join Microsoft Entra ID and enrol in Intune, and then the logs. Windows 11 has a diagnostics page (Ctrl+Shift+D) and automatic diagnostics collection on failure; every Windows version logs Autopilot events in Event Viewer under ModernDeployment-Diagnostics-Provider and keeps the downloaded profile settings in the registry. The Windows Autopilot known issues page is a dated list of specific problems with fixes; [Advice, not in source] check it for your error code before anything else, and treat entries marked resolved as history.",
+  "caveat": "Based on a frozen docs copy (Sep 2026). The known issues page changes often (its newest entry in our copy is dated September 1, 2026) and the troubleshooting FAQ in our copy is dated 04/21/2025, so anything that has been fixed or added since is not here. Always read the live known issues page for the error code you have. Not yet known: current live entries. The list of issues in this record is a sample of the kinds of problems, not the full page.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 11 of 26 frozen sentences with no close live match, not read in plain text and not confirmed (they may be rewording or moved text); treat the record as unconfirmed against the live page until that is read. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read. Small note: some known issues entries are marked fixed or resolved while older entries about the same topic still describe the problem (for example the kiosk autologon entry, known-issues.md lines 188 to 199 and 255 to 272). Read the newest dated entry for a topic first."
+    ],
+    "whatItIs": "A map of where Autopilot failures show up and what each source tells you. It is not a fix list. The Autopilot flow is: network connection, profile download from the Autopilot service, user sign-in (user-driven), Entra join, automatic MDM enrolment, then settings applied, mostly while the ESP is shown (troubleshooting-faq.yml lines 33 to 45).",
+    "whenToUse": [
+      "A device stops in OOBE, shows an error screen, or times out in the ESP.",
+      "A device does not get an Autopilot profile, or gets the wrong behaviour.",
+      "Import or registration of hashes fails (see the registration record for the import error names).",
+      "Not for: Autopilot device preparation problems. That method has its own known issues page (device-preparation/known-issues.md) and is not covered here."
+    ],
+    "alternatives": [
+      {
+        "name": "Autopilot support contacts",
+        "useWhen": "Self-help does not solve it. Intune admins use Help and support in the Intune admin center; enterprise customers contact their TAM, ATS or CSS representative; OEMs using the OEM Direct API use the msoemops alias (autopilot-support.md lines 19 to 28)."
+      }
+    ],
+    "steps": [
+      "Check the basics from the FAQ's list: configuration (Entra ID and Intune set up as the requirements page says), network connectivity to the required services, whether the expected OOBE screens appear and the Entra sign-in page shows your branding, whether the device can join Entra ID, whether it can enrol in Intune, and the logs collected on failure (troubleshooting-faq.yml lines 71 to 83).",
+      "A device downloads its profile as soon as it is online and again after each reboot. A profile must exist in the tenant, so a blank profile is not cached. To fetch a new profile during OOBE press Shift+F10 and restart or shut down with shutdown.exe /r /t 0 or /s /t 0 (troubleshooting-faq.yml lines 50 to 66).",
+      "Turn on the diagnostics page: in the ESP profile set Show app and profile configuration progress to Yes and Turn on log collection and diagnostics page for end users to Yes. Open it with View Diagnostics or Ctrl+Shift+D. It works on Windows 11, in user-driven mode, with a work or school account (troubleshooting-faq.yml lines 88 to 100).",
+      "For diagnostics to upload from the device, lgmsapeweu.blob.core.windows.net must not be blocked on the network (troubleshooting-faq.yml line 106).",
+      "Read the event log: Event Viewer, Application and Services Logs, Microsoft, Windows, ModernDeployment-Diagnostics-Provider. Event IDs worth knowing: 807 ZtdDeviceIsNotRegistered (hash not uploaded or no profile assigned), 809 and 815 no profile assigned or default found, 908 serial number or product key mismatch (re-register), 171 and 172 TPM attestation failed (troubleshooting-faq.yml lines 111 to 135).",
+      "Check the registry key HKLM\\SOFTWARE\\Microsoft\\Provisioning\\Diagnostics\\Autopilot: CloudAssignedTenantDomain blank means the device is not registered; IsAutopilotDisabled set to 1 means not registered or the profile could not be downloaded (network, firewall, time-out); TenantMatched 0 means the user signed in to a different tenant than the device is registered to (troubleshooting-faq.yml lines 140 to 153).",
+      "Look the error up on the known issues page, then in the troubleshooting FAQ sections (Entra join, device import and enrolment, OOBE) (known-issues.md lines 33 to 503; troubleshooting-faq.yml lines 19 to 525).",
+      "[Advice, not in source] Use the Autopilot deployment report in Intune for a first view of which devices failed, but remember its known quirks (see pitfalls)."
+    ],
+    "prerequisites": [
+      "[Advice, not in source] Access to the Intune admin center with a role that can see Autopilot devices and the deployment report, and physical or remote access to the device for Shift+F10, the diagnostics page and Event Viewer.",
+      "A device that was ever able to reach the network: a device that never gets online cannot download its profile (troubleshooting-faq.yml line 50)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Self-deploying and pre-provisioning redeploys fail with error 0x80180014. Delete the device record in Intune first, or remove the Windows (MDM) personally owned device restriction (known-issues.md lines 395 to 404).",
+        "record": "knowledge/autopilot-ki-redeploy-self-deploying-pre-provisioning-error-0x80180014"
+      },
+      {
+        "text": "Provisioning can fail through TPM attestation errors or ESP time-outs when the clock is off by minutes or more. Fix: at the start of OOBE connect to a network and run w32tm /resync /force (known-issues.md lines 438 to 446).",
+        "record": "knowledge/autopilot-ki-clock-skew-breaks-attestation-and-esp"
+      },
+      {
+        "text": "TPM attestation has vendor and error code specific problems (for example 0x81039001, 0x81039023, 0x81039024, AMD ASP fTPM, some ST Micro, Nuvoton and Infineon TPMs). Check the exact entry, because several are fixed by Windows updates or OEM firmware (known-issues.md lines 102 to 109, 249 to 253, 274 to 284 and 377 to 393).",
+        "record": "knowledge/autopilot-ki-tpm-attestation-vendor-and-error-code-issues"
+      },
+      {
+        "text": "Conditional Access can block enrolment: exclude the Microsoft Intune Enrollment and Microsoft Intune cloud apps where restrictive policies exist, and the Intune Enrollment app must be excluded from policies that require Terms of Use. Hybrid devices show N/A compliance until a user signs in (known-issues.md lines 320 to 339).",
+        "record": "knowledge/autopilot-ki-conditional-access-exclusions-for-enrollment"
+      },
+      {
+        "text": "Intune Connector for AD errors such as 'MSA account is not valid', 'Cannot start service ODJConnectorSvc' and the 0x8007202F constraint violation have separate causes and fixes (known-issues.md lines 47 to 59 and 111 to 132).",
+        "record": "knowledge/autopilot-ki-odj-connector-error-messages-and-fixes"
+      },
+      {
+        "text": "Blocking apps in a user-targeted ESP profile are ignored during the device phase; target the ESP profile to device groups or put the list in the default profile (known-issues.md lines 422 to 424).",
+        "record": "knowledge/autopilot-ki-user-targeted-esp-blocking-apps-ignored-in-device-phase"
+      },
+      {
+        "text": "The Autopilot deployment report and the AutopilotEvents Graph API return 50 records at a time, the report does not support sorting, and it can show Failed for a successful deployment or an incomplete status after more than one hour (known-issues.md lines 90 to 94, 141 to 163, 180 to 184 and 286 to 296).",
+        "record": "knowledge/autopilot-ki-reporting-quirks-50-records-no-sorting-enrolled-date"
+      },
+      {
+        "text": "Entra hybrid join deployments can time out with error 0x80004005; the page says it is resolved in the KB5065789 (25H2), KB5065426 (24H2) or KB5070312 (23H2) updates or later (known-issues.md lines 61 to 68, added February 9, 2026)."
+      },
+      {
+        "text": "Pre-provisioning for hybrid join can fail in the technician flow when an assigned policy needs a domain controller (event 0x800706FD). Avoid such policies or pre-provision on a network with line of sight to a domain controller (known-issues.md lines 35 to 45, added September 1, 2026).",
+        "record": "knowledge/autopilot-ki-hybrid-pre-provisioning-fails-when-policy-needs-domain-controller"
+      },
+      {
+        "text": "A LAPS policy is not applied during the pre-provisioning technician flow; it applies in the user phase (known-issues.md lines 150 to 154)."
+      },
+      {
+        "text": "A device with no assigned profile still goes through Autopilot with the default profile, by design. To keep it out of Autopilot, remove its registration (known-issues.md lines 341 to 345)."
+      },
+      {
+        "text": "Using a provisioning package together with Autopilot is not recommended, especially if the package holds join, enrolment or device name information (known-issues.md lines 501 to 503).",
+        "record": "knowledge/autopilot-ki-provisioning-package-with-autopilot-not-recommended"
+      },
+      {
+        "text": "Autopilot for existing devices: Sysprep with /generalize deletes AutopilotConfigurationFile.json, so disabled screens still show. Replace the Prepare Windows for Capture step as the page describes (known-issues.md lines 448 to 463).",
+        "record": "knowledge/autopilot-ki-existing-devices-sysprep-generalize-deletes-profile-file"
+      }
+    ],
+    "troubleshooting": [
+      "Self-deploying error codes on the known issues page: 0x800705B4 is a time-out, commonly because the device is not TPM 2.0 capable (for example a virtual machine); 0x801c03ea means TPM attestation failed so Entra join with a device token failed; 0xc1036501 means automatic MDM enrolment cannot happen because Entra ID has several MDM configurations (known-issues.md lines 465 to 473).",
+      "Pre-provisioning error screen with event 0x801C03F3 in Microsoft-Windows-User Device Registration/Admin usually means the Entra device object was deleted by hand. Remove the device from Entra ID, Intune and Autopilot and register it again; collect logs with Mdmdiagnosticstool.exe -area Autopilot;TPM -cab c:\\autopilot.cab (known-issues.md lines 475 to 483).",
+      "'Something went wrong' during OOBE: the client probably cannot reach all required Entra ID or MSA URLs (known-issues.md lines 497 to 499).",
+      "'That username looks like it belongs to another organization': check the registry key under HKLM\\SOFTWARE\\Microsoft\\Provisioning\\Diagnostics\\Autopilot (known-issues.md lines 426 to 432)."
+    ]
+  },
+  "related": [
+    "knowledge/autopilot-ki-redeploy-self-deploying-pre-provisioning-error-0x80180014",
+    "knowledge/autopilot-ki-clock-skew-breaks-attestation-and-esp",
+    "knowledge/autopilot-ki-tpm-attestation-vendor-and-error-code-issues",
+    "knowledge/autopilot-ki-conditional-access-exclusions-for-enrollment",
+    "knowledge/autopilot-ki-odj-connector-error-messages-and-fixes",
+    "knowledge/autopilot-ki-user-targeted-esp-blocking-apps-ignored-in-device-phase",
+    "knowledge/autopilot-ki-reporting-quirks-50-records-no-sorting-enrolled-date",
+    "knowledge/autopilot-ki-hybrid-pre-provisioning-fails-when-policy-needs-domain-controller",
+    "knowledge/autopilot-ki-provisioning-package-with-autopilot-not-recommended",
+    "knowledge/autopilot-ki-existing-devices-sysprep-generalize-deletes-profile-file"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/troubleshooting-faq.yml",
+      "lines": "19-525",
+      "url": "https://learn.microsoft.com/autopilot/troubleshooting-faq",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/known-issues.md",
+      "lines": "33-503",
+      "url": "https://learn.microsoft.com/autopilot/known-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/autopilot-support.md",
+      "lines": "19-28",
+      "url": "https://learn.microsoft.com/autopilot/autopilot-support",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 30,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Overview batch 4 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

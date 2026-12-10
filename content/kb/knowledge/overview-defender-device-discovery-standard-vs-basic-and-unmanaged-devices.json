@@ -1,0 +1,118 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-defender-device-discovery-standard-vs-basic-and-unmanaged-devices",
+  "kind": "overview",
+  "title": "Device discovery: standard vs basic mode, monitored networks and finding unmanaged devices",
+  "services": [
+    "defender-endpoint"
+  ],
+  "claim": "Device discovery lets Defender for Endpoint find devices that are not onboarded, such as unmanaged PCs, servers, printers, cameras, routers and switches, and list them in the device inventory. Onboarded devices watch network traffic (basic mode) and in the default standard mode also probe nearby devices, typically no more than once every three weeks per device, at up to 50 KB per attempt. Only corporate networks are watched by default; you can add or ignore networks, and exclude IPs from active scans. Authenticated SNMP scans add network infrastructure devices and their vulnerabilities. It needs no extra appliance.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. The troubleshooting page, the authenticated network scan setup page, the FAQ and the review and assess page were not read. Portal menu paths change often. Not yet known: whether Defender for Endpoint Plan 1 includes device discovery, and the current Enterprise IoT licence details.",
+  "overview": {
+    "docsDisagree": [
+      "Where to find the setting. device-discovery.md line 64 and line 175 say System > Settings > Device discovery, while configure-device-discovery.md line 32 says Settings > Device discovery. [Inference] same page, shorter menu path in the second; the Defender portal menu labels change often.",
+      "Where to turn discovery off: configure-device-discovery.md line 110 (frozen) says Advanced features, while the live page says to set Device discovery to Off on the Other options page (the page at securitysettings/endpoints/integration), and the live advanced features page still lists Enable device discovery. [Inference] the same switch under an older and a newer page name; Not yet known which name the portal shows today. The live page also says the Monitored networks tab shows up to 50 networks, sorted by devices seen in the previous seven days.",
+      "Who runs active scans. device-discovery.md line 33 says onboarded endpoints do the work, and configure-device-discovery.md lines 47-48 says you can limit scanning to devices with chosen tags, and then all other devices run basic discovery only. Not a conflict, but easy to miss that scanning devices are chosen, not the unmanaged targets."
+    ],
+    "whatItIs": "Device discovery finds devices that are not onboarded to Defender for Endpoint (workstations, servers, phones, routers and switches, printers, cameras and other IoT) and lists them in the device inventory, so you can onboard them or assess them. It works with no extra appliance: onboarded devices passively watch network traffic and, in the default standard mode, also actively probe devices they see (device-discovery.md lines 25-40 and 46-54). Basic mode is passive only (lines 66-69). Only corporate networks are monitored by default; Defender decides a network is corporate when most devices in the tenant report the same network name, default gateway and DHCP server (lines 98-106). Discovered devices show up in the inventory, where you can assess vulnerabilities and use advanced hunting (lines 177-183).",
+    "whenToUse": [
+      "You want to find unmanaged laptops, servers and network gear and onboard them: keep standard discovery on, which is the default and the recommended mode (device-discovery.md lines 68 and 176; configure-device-discovery.md lines 34-39).",
+      "A sensitive or legacy network must not be probed: use basic mode, or exclude the IP addresses or subnets from standard scans (device-discovery.md lines 69 and 81; configure-device-discovery.md lines 50-63).",
+      "You need vulnerability data on switches, routers and firewalls: set up authenticated network scans over SNMP (device-discovery.md lines 83-96)."
+    ],
+    "alternatives": [
+      {
+        "name": "Defender for IoT",
+        "useWhen": "You need OT and enterprise IoT discovery. The Enterprise IoT option is in the same settings page and links to Defender for IoT (device-discovery.md lines 58 and 181). Not covered in this record."
+      },
+      {
+        "name": "Intune or Entra device lists",
+        "useWhen": "[Advice, not in source] You only care about managed devices. Device discovery is for devices that are not onboarded."
+      }
+    ],
+    "steps": [
+      "In the Defender portal open the device discovery settings: System > Settings > Device discovery (device-discovery.md line 64).",
+      "Pick the discovery mode: Standard (default, recommended) or Basic (device-discovery.md lines 64-69; configure-device-discovery.md lines 30-41).",
+      "For Standard, choose which onboarded devices do the active scanning: all devices (recommended) or devices with selected tags, for example to cover one subnet (configure-device-discovery.md lines 34-36 and 43-48).",
+      "Add exclusions for IP addresses or subnets you do not want actively scanned, such as honeypots, and add a description (configure-device-discovery.md lines 52-63).",
+      "Review Monitored networks. Use Monitor this network for a new office or remote site, or Ignore this network to stop discovery there (configure-device-discovery.md lines 70-94).",
+      "Review non-onboarded devices in the device inventory (Assets > Devices) and onboard them (device-discovery.md lines 38-39 and 177).",
+      "Optional: set up authenticated network scans for network devices (device-discovery.md lines 83-96). The setup page for these scans was not read."
+    ],
+    "prerequisites": [
+      "Onboarded devices that support device discovery: Windows 10 version 1809 or later, Windows 11, Windows Server 2019 and later, Azure Stack HCI OS 23H2 and later (device-discovery.md lines 112-117).",
+      "The page header (device-discovery.md lines 17-18) lists only Defender for Endpoint Plan 2 under applies to. Not yet known: whether Plan 1 includes device discovery.",
+      "Vulnerability assessment of discovered IoT devices needs the Enterprise IoT Security licence (Microsoft 365 E5 or standalone) (device-discovery.md lines 189-191)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Exclusions stop active scanning only. Excluded devices, and any device that talks to an onboarded device, can still be discovered passively and listed in the inventory (configure-device-discovery.md lines 54 and 67-68)."
+      },
+      {
+        "text": "Choosing to monitor a non-corporate network can pull in home or other private devices. Get permission first (configure-device-discovery.md lines 86 and 92-94)."
+      },
+      {
+        "text": "Ignoring a network stops updates but does not remove devices already discovered; their details stay until the data retention period ends (configure-device-discovery.md line 87 and 93)."
+      },
+      {
+        "text": "Standard discovery runs signed PowerShell scripts from C:\\ProgramData\\Microsoft\\Windows Defender Advanced Threat Protection\\Downloads, so security tools may show them. Each unmanaged device is typically scanned no more than once every three weeks (a maximum, not a schedule), at up to 50 KB per attempt (device-discovery.md lines 68 and 75)."
+      },
+      {
+        "text": "Turning discovery off in Advanced features stops discovery, but SenseNDR.exe still runs on onboarded devices (configure-device-discovery.md line 110)."
+      },
+      {
+        "text": "HISTORY: the Windows authenticated scan was deprecated from 18 December 2025 (device-discovery.md lines 93-94). The SNMP based network device scan is the current method described on the page (line 89)."
+      }
+    ],
+    "asOf": {
+      "sourceSnapshot": "2026-09-08 (frozen defender-docs fork commit 3d56088, pin defender-docs-3d560885; copy read 2026-12-09)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (the live configure device discovery page, ms.date 2026-09-22, read in the batch 4 capture; the device discovery overview page had no changed sentence; not a read of the whole of every page): the changed sentences are a page restructure with the same meaning. One naming difference noted (see docsDisagree). See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    }
+  },
+  "related": [
+    "knowledge/overview-defender-mde-onboarding-options-which-method-to-use",
+    "knowledge/overview-defender-inactive-or-misconfigured-device-sensor-health-fix",
+    "knowledge/overview-defender-vulnerability-management-exposure-score-and-recommendations",
+    "knowledge/overview-defender-advanced-hunting-and-kql-basics"
+  ],
+  "sources": [
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/device-discovery.md",
+      "lines": "17-198",
+      "url": "https://learn.microsoft.com/defender-endpoint/device-discovery",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/configure-device-discovery.md",
+      "lines": "20-145",
+      "url": "https://learn.microsoft.com/defender-endpoint/configure-device-discovery",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-batch4-part1-2026-12-09",
+      "path": "plain-live-text-batch4-part1-2026-12-09.md",
+      "lines": "1256-1355",
+      "url": "https://learn.microsoft.com/defender-endpoint/configure-device-discovery",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Defender overview batch 4 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

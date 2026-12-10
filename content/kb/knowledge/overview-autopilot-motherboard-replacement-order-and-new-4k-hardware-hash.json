@@ -1,0 +1,100 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-autopilot-motherboard-replacement-order-and-new-4k-hardware-hash",
+  "kind": "overview",
+  "title": "Replacing the motherboard of an Autopilot device: the recommended order and the new 4K hardware hash",
+  "services": [
+    "intune"
+  ],
+  "claim": "When the motherboard of a Windows Autopilot registered device is replaced, Microsoft recommends this order: 1) deregister the device from the Autopilot program, 2) replace the motherboard, 3) capture a new Autopilot device ID (the 4K hardware hash) from the device, 4) reregister the device with that new hash, 5) reset the device back to a pre-OOBE state, 6) return it to the customer. The page says Autopilot needs strict uniqueness at the hardware hash level for each device (line 17) and treats the repaired device as essentially new (line 173). [Inference] The reason for the order is that a new motherboard changes the hash, so the old registration no longer matches. The party that registered the device must deregister it (the IT admin through Intune or the Microsoft 365 admin center, or the OEM or CSP partner through Microsoft Partner Center). To capture the hash the technician needs to sign in to the repaired device, so without the customer's credentials the device has to be reimaged first.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; the page is dated 08/13/2025), not tested in a tenant. The page says the repair scenarios were tested with Intune only, no other MDM. The live page (ms.date 2026-10-28) was read in plain text on 2026-12-10 and the order of steps, the reregister steps, the pre-OOBE reset and the scenario table match this record. This record is about the repair order and the hash; hardware hash capture methods in general and group tags are in the device registration record.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-10)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Done 2026-12-10 on the owner's PC (plain text read of the whole page, plain-live-text-livecheck-fixes-2026-12-10-20261210T134915-7190.md lines 1907 to 2318; live ms.date 2026-10-28, frozen 2025-08-13). Everything below is confirmed against that read: the deregister advice and the reason that Intune registered devices do not show in Partner Center, capture of the 4K hash, the Intune reregister steps, the PKID and tuple columns can be blank, the ZtdDeviceNotFound text, the reset to pre-OOBE, auto enrollment on first boot, the fix pending status and the scenario table. History, superseded by the full read above: the earlier sentence comparison had found 24 frozen sentences with no close live match, and all of them were read in plain text. The differences are wording (OEM is now often manufacturer), and the live page still recommends deregistering the device from the Autopilot program first when a motherboard is replaced. A sentence that OEMs or CSPs cannot deregister devices the customer registered is not used in this record."
+      }
+    },
+    "docsDisagree": [
+      "No disagreement between pages is known: this record rests on one page (autopilot-motherboard-replacement.md, frozen copy and live read). Within that page there is one tension. Line 37 says the entity that registered the device must deregister it before it reaches the repair facility, and line 273 lists 'Reimage damaged Windows Autopilot device that wasn't deregistered before repair' as Yes, with the device still tied to its previous tenant ID and only to be returned to the same customer. [Inference] Both can hold: line 37 is the recommended process and line 273 is the fallback when it was skipped. The page does not say this itself."
+    ],
+    "whatItIs": "A repair process for Autopilot registered devices whose motherboard (which holds the hardware identity that goes into the hardware hash) is replaced. The page is written for Microsoft partners and repair facilities but the page also gives the IT admin a role in deregistering and reregistering (lines 37 to 39, 149 and 155). [Inference] An IT admin can follow the same order. The hardware hash is also called the hardware ID or device ID (autopilot-motherboard-replacement.md lines 15 to 17).",
+    "whenToUse": [
+      "A device that is registered for Autopilot gets a new motherboard from a repair or from an OEM service (autopilot-motherboard-replacement.md lines 15 and 19).",
+      "Not for: a plain disk replacement from a non-Autopilot device. The scenario table lists that as supported without deregistering the damaged device first (line 274)."
+    ],
+    "alternatives": [
+      {
+        "name": "Wait for Autopilot to retry the registration",
+        "useWhen": "The device shows Fix pending. The page says that status means Autopilot is attempting to register the device. If it stays on Fix pending for a long time, or turns to Attention required, deregister and reregister manually (autopilot-motherboard-replacement.md lines 232 to 239)."
+      }
+    ],
+    "steps": [
+      "Deregister the device from Autopilot before it goes to the repair facility. If the IT admin registered it (Intune, Microsoft 365 admin center or a legacy portal such as Microsoft Store for Business), deregister it there, because devices registered in Intune do not show in Microsoft Partner Center (confirmed on the live page in plain text, 2026-12-10). If the OEM or CSP registered it in Partner Center, they deregister it there, which also removes it from the customer's Intune (lines 37 to 41). When an OEM deregisters a device through the API with the customer's consent, that only removes the device from the Autopilot program; it does not unenroll it from Intune or disjoin it from Entra ID, and only the customer can do that (line 47). [Inference] The same likely holds for any deregistration, but the page states it for the OEM case.",
+      "Tell the repair facility what to expect: the customer copies important data off the device, and tells the facility which Windows version (and Office version if applicable) to reinstall, because without the user's sign-in credentials the facility has to reimage (lines 53 to 57).",
+      "Replace the motherboard. A replacement Digital Product Key is injected. Check that the new post-repair BIOS can gather and fill at least these values: DiskSerialNumber, SmbiosSystemSerialNumber, SmbiosSystemManufacturer, SmbiosSystemProductName, SmbiosUuid, TPM EKPub, MacAddress, ProductKeyID and OSType (lines 61 to 73).",
+      "Capture a new Autopilot device ID (4K hardware hash) from the repaired device. The technician must be signed in to Windows (Full OS or Audit Mode). If there are no credentials, build a WinPE USB drive, boot to WinPE, apply a new Windows image (ideally the same version as before), and boot into it. Capture the hash with the OA3 Tool from the ADK or with the Get-WindowsAutopilotInfo PowerShell script, and always use the -OutputFile parameter, not a manual redirect of the output, so the CSV format is correct (lines 84 to 138).",
+      "Reregister the device with the new hash. In Intune: Devices, Device onboarding, Enrollment, Windows Autopilot, Devices, Import the CSV (lines 153 to 161). In Partner Center the OEM or CSP uses Customer, Devices, Add devices (lines 163 to 171).",
+      "Reset the device back to a pre-OOBE state before it is returned. This is needed because the device had to be in Full OS or Audit Mode to capture the hash. Use the Reset this PC option with Remove everything, or reimage with DISM if there is no sign-in (lines 179 to 220).",
+      "Return the device. It is enrolled into Autopilot on first boot during OOBE (lines 222 to 224)."
+    ],
+    "prerequisites": [
+      "A way to capture a 4K hardware hash after the repair: the OA3 Tool or the Get-WindowsAutopilotInfo script. If the repair facility cannot run either, the OEM or CSP partner must do it for them, because without a captured new hash there is no way to reregister the device (lines 98 to 100 and 140 to 142).",
+      "Someone who can reregister: if the OEM cannot, the repair facility or CSP uses Partner Center, or the customer IT admin imports the CSV in Intune (or Microsoft Store for Business) (lines 144 to 149).",
+      "Recent Get-WindowsAutopilotInfo version: the script was updated in July 2023 to use Microsoft Graph PowerShell modules, which may ask for extra permission approval in Entra ID the first time (line 136)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Reregistering through Partner Center needs the full 4K hardware hash in the CSV, not just the PKID or the tuple (serial number, OEM name, model name). With only the PKID or tuple the Autopilot service finds no match, because no 4K hash was ever submitted for what is effectively a new device, and the upload fails, likely with a ZtdDeviceNotFound error. The PKID and tuple columns can be left blank when the hash is included (autopilot-motherboard-replacement.md lines 173 to 175)."
+      },
+      {
+        "text": "Skipping the reset is not safe. A device can be registered before it is powered on, but it is only deployed to Autopilot when it goes through OOBE, so it must be back at pre-OOBE. If the facility did not reimage the device it can come back broken, for example with no way to sign in because it is dissociated from its only known user (lines 226 to 230)."
+      },
+      {
+        "text": "Some scenarios cannot be re-enabled for Autopilot: a motherboard with an enabled TPM and a second network interface that is not replaced (the device ID is unstable until TPM attestation finishes and the MAC address is ambiguous), a repair where the BIOS device info cannot be written, and a repair with no Repair Product Key injected (which the page says violates Microsoft policy) (lines 262, 268 and 272). Replacing only the motherboard when the new board is from a device that was already Autopilot enabled works, but both devices must be deregistered first (line 267)."
+      },
+      {
+        "text": "A device reimaged without being deregistered first stays associated with its previous tenant ID, so the page says it should only go back to the same customer (line 273)."
+      },
+      {
+        "text": "The repair scenarios were tested with Intune only, and in most of them the repaired and reregistered device had to go through OOBE again before Autopilot worked (lines 245 to 248). Motherboard replacement often loses data, so remind the customer to back up first (line 249)."
+      }
+    ],
+    "troubleshooting": [
+      "Profile status Fix pending that does not change to Assigned, or Attention required: manually deregister the device and reregister it (autopilot-motherboard-replacement.md lines 232 to 239). The Autopilot FAQ has a matching entry for a profile not applied after a hardware change.",
+      "Upload to Partner Center fails with ZtdDeviceNotFound: the CSV probably has only the PKID or tuple, so upload the 4K hash instead (lines 173 to 175). [Inference] The page says 'likely' for this error, so treat it as the first thing to check, not a certain cause."
+    ]
+  },
+  "related": [],
+  "sources": [
+    {
+      "pin": "live-plain-livecheck-fixes-2026-12-10",
+      "path": "plain-live-text-livecheck-fixes-2026-12-10-20261210T134915-7190.md",
+      "lines": "1907-2318",
+      "url": "https://learn.microsoft.com/autopilot/autopilot-motherboard-replacement",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/autopilot-motherboard-replacement.md",
+      "lines": "15-274",
+      "url": "https://learn.microsoft.com/autopilot/autopilot-motherboard-replacement",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Thread 'Fix MD-102 and SC-300 test misses' (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-10",
+  "updated": "2026-12-10"
+}

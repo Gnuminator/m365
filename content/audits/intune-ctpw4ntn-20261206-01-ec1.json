@@ -1,0 +1,66 @@
+{
+  "schema": "audit/1",
+  "type": "audit",
+  "id": "intune-ctpw4ntn-20261206-01-ec1",
+  "batch": "Converted offline intune audit ledger entries, auditor 01suuelmr5vq, dated 2026-12-06, part 1. Only current ok entries (record hash matches). Source files are listed in converter-manifest.json.",
+  "auditor": {
+    "kind": "agent",
+    "ref": "independent audit subagent of thread Audit Intune and Defender drafts, cse_01SuueLMr5vqJW3fCTpW4NTn"
+  },
+  "date": "2026-12-06",
+  "commit": "df767ab0f82a61563f9dcad4b7a883021c6ca3d7",
+  "sampleRule": "Every record in this file was audited one by one in the offline drafting process (procedure section 4). Entries were converted from the offline ledger, reasoning kept as written.",
+  "batchSize": 7,
+  "records": [
+    {
+      "record": "knowledge/autopilot-hybrid-domain-join-profile-ou-and-naming-rules",
+      "judgment": "ok",
+      "reasoning": "windows-autopilot-hybrid.md 282-320 read, intro lines 20-22 read for the not-recommended caveat. DN format, valid and invalid examples (304-310), no quotation marks (312), blank goes to default container (300), same group as in Create a device group step and different groups for different domains or OUs (316), prefix only not %SERIAL% (320), Microsoft recommends against new hybrid joined devices (22) match. Fix 1 (must narrowed): the claim says 'The OU must have control delegated to the device that is running the Intune Connector for Active Directory.' Lines 298-299 offer two options: control delegated to the Windows device running the Intune Connector, or control delegated to the root computers in the on-premises AD. Replace with: 'The OU needs control delegated either to the device running the Intune Connector for Active Directory or to the root computers in the on-premises Active Directory.' Fix 2 (wording): blank value goes to 'the Active Directory default container', which is 'normally the CN=Computers container' (line 300); the claim says 'the domain's default computers container'. Replace with 'the Active Directory default container, normally CN=Computers'. Fix 3 (wording): 'same device group as the Autopilot profile' should be 'the same group used in the Create a device group step (different groups can be used for different domains or OUs)'. Status words re-read: must (OU DN), invalid, do not wrap, only prefix, must be assigned, must have control delegated, not recommended: match except the narrowed must and the two wordings. Caveat check: 5 limitation signals (DN format, container invalid, quotes, no variables, delegation options), all kept apart from the delegation alternative. Earlier sweep defect (delegation missing) is added but with the alternative dropped. Not high impact. Re-read after the author fix on 2026-12-06: fix accepted, judgment ok.",
+      "recordSha256": "9801e7db50828c2efecfde64e4990ca60b536075863c1670f8d13e6aa311f5c3",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/autopilot-ki-reporting-quirks-50-records-no-sorting-enrolled-date",
+      "judgment": "ok",
+      "reasoning": "known-issues.md 90-94, 141-149, 156-163, 180-184, 229-247, 286-296 read in full. Numbers and names match: 2411, 50 records, skipToken, export API AutopilotV1DeploymentStatus, 4 hours, resolved/updated March 20, 2025 (lines 143-146), ZTDID query, one hour (296). Status words re-read: 2411, 50, 4 hours, March 20 2025, resolved, did not support, might, preview, one hour; mismatch on 'did not support': line 184 says the report 'doesn't currently support column sorting. The issue will be addressed in the future', present tense, the claim's past tense implies it was fixed. Also line 94 limits the lock-screen time to when ESP is configured to show Account setup and a reboot happens during OOBE; the claim states it unconditionally. Caveat check: signals in the sections (resolved flag, might not work, preview, failed status not updated, new row on reset) all kept; the filtering and retry quirks are now in the caveat (245-247, 288-290). Prior defect (retry failed status and filter issue) is resolved. Fix 1: change 'The report did not support column sorting.' to 'The report does not currently support column sorting (added August 29, 2024; the page says it will be addressed in the future).' Fix 2: change 'Deployment duration includes the time a user takes to sign in at the lock screen after a reboot.' to 'Deployment duration includes the time a user takes to sign in at the lock screen when the ESP is set to show the Account setup phase and a reboot occurred during OOBE.' Not high impact. Re-read after the author fix on 2026-12-06: fix accepted, judgment ok.",
+      "recordSha256": "b010d493d22e2bf2820e4af42c660bdf866bda0c43b9dda1f2c4ec565026164e",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/autopilot-ki-tpm-attestation-vendor-and-error-code-issues",
+      "judgment": "ok",
+      "reasoning": "known-issues.md 102-109, 249-253, 274-284, 371-393, 418-420, 469-473 read in full. Status words re-read: 0x81039001 intermittent, 0x81039023 KB5013943 May 2022, 0x81039024 update TPM firmware, 0x80070490 later AMD firmware, SLB9672 15.22 OEM update, Tiger Lake Windows 10 21H2 KB5007253 or later, older versions not supported (420), ST Micro and Nuvoton RSA 3072 might fail, resolved vs investigated (107, 109), 0x801c03ea (472), Reset button might fail retry (375), dates 2021 to 2025, all match. Line 472 is inside 469-473 and 420 inside 418-420. Caveat check: signals (might fail, contradiction 107/109, older Windows not supported, contact OEM, intermittent) all kept. The KB5013943 fix is for Windows 11 version 21H2 (line 381); the claim says Windows 11 only, acceptable. Prior defect (Tiger Lake older Windows not supported) is resolved. Not high impact.",
+      "recordSha256": "8240787ab0876c7c776b3b04f4a10ae1921f278a4ff114b42ed1e91e0b16b8a6",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/autopilot-local-reset-disabled-by-default-needs-policy",
+      "judgment": "ok",
+      "reasoning": "windows-autopilot-reset.md 61-110 read in full plus 12-60 and 112-125. Policy name, default disabled (63), Intune profile Device restrictions General Autopilot Reset Allow (71-74), Configuration Designer value 0 (80), Set up School PCs (84), CTRL+WIN+R and local admin sign-in (101, 108) match. Status words re-read: disabled by default, enable, Allow, 0, Windows 10 and later, local admin credentials, all match. The primary user and Entra owner sentence (112-114) is correctly paraphrased but lines 112-114 are outside sources[] (61-110). Caveat check: 5 signals, one missing: line 35 'Windows Autopilot Reset doesn't support Microsoft Entra hybrid joined devices or Surface Hub devices ... a full device wipe is required'. A reader enabling the policy on hybrid joined devices would find it unsupported. Sweep defect (primary user and Entra owner not updated) is now resolved. Fixes: add to the claim 'The page says Autopilot Reset does not support Entra hybrid joined or Surface Hub devices; a full wipe is required (line 35).' and add sources[] lines 35-35 and 112-114. Not high impact. Re-read after the author fix on 2026-12-06: fix accepted, judgment ok.",
+      "recordSha256": "cfd338a98536717525812a7a772a0930af49028015fd0377de4646bcc441d6b2",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/autopilot-manual-registration-csv-rules",
+      "judgment": "ok",
+      "reasoning": "add-devices.md 24-26 and 249-288 read in full, plus 28 for context. 500 rows, header line, no extra columns, no quotation marks, ANSI only, case-sensitive headers, Notepad not Excel, valid UPN, domain-only validation, Windows Product ID required for partners and optional for admins, primarily testing and evaluation: all match. Source says 'might be inaccessible'; claim says 'can leave the device inaccessible', same strength. Status words re-read: up to 500, should confirm previous batch, not allowed, only ANSI, case-sensitive, required (partners), optional (admins), mainly testing, can leave inaccessible, all match. Caveat check: 6 limitation signals in source section (500 cap, previous batch check, ANSI only, Excel unusable, invalid UPN inaccessible, domain-only validation) plus testing-only scope and partner/admin product ID difference, all kept. Earlier sweep defect (invalid UPN warning missing) is now resolved. Not high impact.",
+      "recordSha256": "5957df75bd6de6e724121620f883ba726ddac6d2f3cdf30fb7613bc873ed8b8a",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/autopilot-registration-errors-meaning",
+      "judgment": "ok",
+      "reasoning": "add-devices.md 364-378 read in full, plus line 26 and surroundings. StorageError (366), AssignedToAnotherTenant (368), AlreadyAssigned (370), Duplicated (372), InvalidZtdHardwareHash and Get-CimInstance (374-377) match. Status words re-read: generic, retry later, already registered, only one processed, invalid or empty, must both be present (source 'need to be included'), only re-import if not there (370), all match. Caveat check: 3 signals (not-yet-known tenant release, Tech Community link, search and do not re-import) kept. Citation minor: the caveat cites line 26 (transfer tip) which is not in sources[]. Fix: add a source entry path autopilot/add-devices.md lines 26. Prior defect (AssignedToAnotherTenant action step) is resolved in the caveat. Not high impact. Re-read after the author fix on 2026-12-06: fix accepted, judgment ok.",
+      "recordSha256": "8556fed107e3dc430dfe3ceb1d886c71e2ed79482f0f247ac7c7e741276a6aa3",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-esp-quality-updates-in-oobe-defaults-time-and-restarts",
+      "judgment": "ok",
+      "reasoning": "Status words re-read: default Yes new, No existing, 20 to 40 minutes, might restart, not installed on metered network, only monthly security updates, only supported Windows 11, must be edited, 2025-06 D, 2025-11 D, 2026-01 B. Match setup-status-page 60-68, 122-152. Two softer points: 'so use No there' is the page's recommendation (150), and line 124 says quality updates are not installed by default during OOBE.\nCaveat check: Section 'Supported configurations' lines 161-175 holds real conditions that are not in claim or caveat: device must run supported Windows 11; user-targeted ESP profiles are not supported (170); devices must be Autopilot registered or assigned via All Devices (167-169); ESP page disabled means no quality updates (170); Autopilot device preparation not supported (174); Technician Flow of pre-provisioning not honoured, only User Flow (175). The 154-159 sentence is cited in the claim but outside the sources ranges. Earlier defect (154-159) is resolved in content.\nFix: 1) Add source ranges 154-159 and 161-175. 2) Add to the caveat: 'The setting is honoured only on supported Windows 11 with a device-targeted ESP profile for Autopilot registered devices or All Devices; user-targeted profiles, a disabled ESP page, Autopilot device preparation and the pre-provisioning Technician Flow do not install quality updates (setup-status-page.md lines 163-175).' 3) Change 'so use No there' to 'the page recommends No there'. Not high impact. Re-read after the author fix on 2026-12-06: fix accepted, judgment ok.",
+      "recordSha256": "6af7153fbdc16a2d72e86bcd866551ed9e80f2ae7ddc0d24e8c5ebc63072fc29",
+      "recommendedLabel": "checked-against-docs"
+    }
+  ],
+  "note": "Converted from the offline audit ledger by convert_audits.py. recordSha256 is record_hash of the draft at conversion time. Original file and entry index per record: converter-manifest.json. Filtered for an overview record PR: only entries for records in that PR, hash-matched, judgment ok."
+}

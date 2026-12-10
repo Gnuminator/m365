@@ -1,0 +1,57 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "xdr-custom-detection-150-alert-cap-and-required-query-columns",
+  "kind": "limit",
+  "title": "A custom detection creates at most 150 alerts per run, and the page recommends the query returns Timestamp or TimeGenerated, ReportId and an asset column",
+  "services": [
+    "defender-endpoint"
+  ],
+  "claim": "The page says each custom detection rule can generate only 150 alerts each time it runs, so queries should be tuned to avoid normal day-to-day activity. It recommends the query return Timestamp or TimeGenerated, and for Defender for Endpoint tables DeviceId and ReportId (so alerts get the right device group scope and the process tree is built); for other Defender tables Timestamp and ReportId from the same event. To map an impacted asset automatically, project a strong identifier such as DeviceId, AccountObjectId, AccountUpn or RecipientEmailAddress. Queries with summarize can keep the columns using arg_max, as the page's example shows. With Microsoft Sentinel scoping, the SentinelScope_CF column must be projected or alerts are unscoped and hidden from scoped analysts.",
+  "caveat": "Stated in the docs, not tested. The page says 'we recommend' for the columns, and the page says that if Timestamp or TimeGenerated is not projected, the first and last event time of the alert follow the detection's lookback window. Our reading: rules may still work without the other columns, with reduced scope tagging and timelines. The page also warns (lines 133-134) to avoid filtering by Timestamp or TimeGenerated in the query because the service prefilters by the detection lookback; what happens past 150 matches (dropped or deferred) is Not yet known. The page says 'we recommend' for these columns; the asset column is needed to map an impacted asset automatically in the wizard. The only stated must is projecting SentinelScope_CF when Sentinel scoping is configured.",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/custom-detection-rules.md",
+      "lines": "97-98",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/custom-detection-rules.md",
+      "lines": "100-131",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/custom-detection-rules.md",
+      "lines": "133-145",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/custom-detection-rules.md",
+      "lines": "152-154",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "related": [],
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "offline Defender drafting thread, session cse_01SuueLNwKUJguKKtJ542t5N"
+    }
+  ],
+  "created": "2026-12-06",
+  "updated": "2026-12-07"
+}
