@@ -1,0 +1,124 @@
+"""Tests for scripts/kb/livecheck.py (the live Learn page check). No network: pages come from fixture folders.
+Noise cases must not be flagged, real changes must be. One end-to-end run uses fixtures for the frozen file and the live page.
+Run: python3 -m unittest discover -s content/tests
+"""
+import hashlib
+import json
+import os
+import sys
+import tempfile
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(ROOT, "scripts", "kb"))
+import livecheck as L  # noqa: E402
+
+NOISE = [
+    ("space before full stop",
+     "Autopilot profiles control how a device behaves during the out of box experience.",
+     "Autopilot profiles control how a device behaves during the out of box experience ."),
+    ("short lead-in only",
+     "Do the following:\n\nSelect the profile you want to edit and save your changes before closing.",
+     "Select the profile you want to edit and save your changes before closing."),
+    ("menu path with pipes",
+     "In the admin center, select **Devices** > **Overview** and then open the enrollment page for your tenant.",
+     "In the admin center, select Devices | Overview and then open the enrollment page for your tenant."),
+    ("markdown bold, code, link vs rendered",
+     "Use the [Settings catalog](https://learn.microsoft.com/x) with the `Defender` policy to configure **tamper protection** for the whole tenant.",
+     "Use the Settings catalog with the Defender policy to configure tamper protection for the whole tenant."),
+    ("curly quotes and dashes",
+     "Don't use the old policy " + chr(0x2013) + " it won't apply to devices that are enrolled through the new method.",
+     "Don" + chr(0x2019) + "t use the old policy - it won" + chr(0x2019) + "t apply to devices that are enrolled through the new method."),
+    ("note label added by rendering",
+     "> [!NOTE]\n> The device must be connected to the internet during the first sign in to the tenant.",
+     "Note The device must be connected to the internet during the first sign in to the tenant."),
+]
+REAL = [
+    ("number changed",
+     "You can assign up to 10 profiles to a single group of users in the tenant at one time.",
+     "You can assign up to 11 profiles to a single group of users in the tenant at one time."),
+    ("word swapped",
+     "Devices are removed from the group when the rule evaluates to false for the device.",
+     "Devices are removed from the group when the rule evaluates to true for the device."),
+    ("short sentence changed number",
+     "Maximum 10 devices per user allowed.",
+     "Maximum 15 devices per user allowed."),
+]
+
+
+def fname(url):
+    return hashlib.sha1(L.norm_url(url).encode()).hexdigest()[:12]
+
+
+class Compare(unittest.TestCase):
+    def test_noise_not_flagged(self):
+        for name, md, live in NOISE:
+            with self.subTest(name):
+                cov, miss = L.compare_passage(L.md_to_text(md), live)
+                self.assertTrue(cov is None or not miss, miss)
+
+    def test_real_changes_flagged(self):
+        for name, md, live in REAL:
+            with self.subTest(name):
+                _, miss = L.compare_passage(L.md_to_text(md), live)
+                self.assertTrue(miss)
+
+    def test_line_ranges_with_commas(self):
+        text = "\n".join("line %d" % i for i in range(1, 21))
+        got, _ = L.read_lines(text, "2-3, 10")
+        self.assertEqual(got, "line 2\nline 3\nline 10")
+        self.assertIsNone(L.read_lines(text, "5-99")[0])
+        self.assertIsNone(L.read_lines(text, "abc")[0])
+
+
+class Escaping(unittest.TestCase):
+    def test_annotation_cannot_start_a_new_command(self):
+        rep = {"records": [{"id": "x", "file": "a,b::c.json", "scriptVerdict": "changed"}],
+               "sources": [{"record": "x", "n": 1, "path": "p\n::error::boom", "lines": "1", "verdict": "changed", "why": "w"}]}
+        lines = L.annotations(rep)
+        for line in lines:
+            self.assertNotIn("\n", line)
+            self.assertTrue(line.startswith("::notice ") or line.startswith("::warning "))
+        # a command only counts at the start of a line, and data can never start a new line
+        self.assertEqual(len(lines), 2)
+
+
+class EndToEnd(unittest.TestCase):
+    def test_unchanged_changed_gone_capture(self):
+        frozen = ("---\nms.date: 05/29/2025\n---\n# Title\n\n"
+                  "You can assign up to 10 profiles to a single group of users in the tenant at one time.\n")
+        url_ok = "https://learn.microsoft.com/intune/a"
+        url_changed = "https://learn.microsoft.com/intune/b"
+        url_gone = "https://learn.microsoft.com/intune/c"
+        live_ok = ('<html><head><meta name="ms.date" content="05/29/2025"></head><body>'
+                   "<p>You can assign up to 10 profiles to a single group of users in the tenant at one time.</p></body></html>")
+        live_changed = live_ok.replace("10 profiles", "11 profiles").replace("05/29/2025", "06/01/2025")
+        with tempfile.TemporaryDirectory() as t:
+            fx = os.path.join(t, "fx")
+            os.makedirs(os.path.join(fx, "raw"))
+            os.makedirs(os.path.join(fx, "live"))
+            pins = {"memdocs-1": {"id": "memdocs-1", "repo": "o/r", "commit": "c" * 40},
+                    "live-plain-x": {"id": "live-plain-x", "pinKind": "live-capture"}}
+            for path in ("intune/a.md", "intune/b.md", "intune/c.md"):
+                raw = "%s/o/r/%s/%s" % (L.RAW, "c" * 40, path)
+                open(os.path.join(fx, "raw", fname(raw)), "w").write(frozen)
+            open(os.path.join(fx, "live", fname(url_ok)), "w").write(live_ok)
+            open(os.path.join(fx, "live", fname(url_changed)), "w").write(live_changed)
+            open(os.path.join(fx, "live", fname(url_gone) + ".gone"), "w").write("")
+            rec = {"type": "knowledge", "id": "rec-1", "sources": [
+                {"pin": "memdocs-1", "path": "intune/a.md", "lines": "6", "url": url_ok},
+                {"pin": "memdocs-1", "path": "intune/b.md", "lines": "6", "url": url_changed},
+                {"pin": "memdocs-1", "path": "intune/c.md", "lines": "6", "url": url_gone},
+                {"pin": "live-plain-x", "path": "x.md", "lines": "1", "url": "https://learn.microsoft.com/x"}]}
+            rf = os.path.join(t, "rec-1.json")
+            json.dump(rec, open(rf, "w"))
+            rep, md = L.run([rf], pins, os.path.join(t, "out"), fixtures=fx)
+            self.assertEqual([s["verdict"] for s in rep["sources"]],
+                             ["unchanged", "changed", "page-gone", "skipped-capture"])
+            self.assertEqual(rep["records"][0]["scriptVerdict"], "page-gone")
+            self.assertTrue(os.path.exists(os.path.join(t, "out", "diffs", "rec-1__2.txt")))
+            self.assertIn("rec-1", md)
+
+
+if __name__ == "__main__":
+    unittest.main()

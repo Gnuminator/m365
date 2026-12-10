@@ -1,0 +1,98 @@
+name: Live check
+# Compares what knowledge records cite with the live learn.microsoft.com pages.
+# Read only: plain GET requests, no secret, token permission contents: read. It runs on pull requests
+# (including fork pull requests, which get a read-only token anyway) and by hand.
+# It never uses pull_request_target and never writes to the repository.
+# The result is in the job summary and in one annotation named livecheck-summary, which cloud
+# sessions can read through the Checks API. Not a required check: the independent reviewer reads it.
+on:
+  pull_request:
+    paths:
+      - content/kb/knowledge/**
+      - content/kb/pins/**
+      - scripts/kb/livecheck.py
+      - .github/workflows/live-check.yml
+  workflow_dispatch:
+    inputs:
+      records:
+        description: 'Record files to check, space separated (content/kb/knowledge/x.json), or the word all'
+        required: true
+        default: all
+permissions:
+  contents: read
+concurrency:
+  group: live-check-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+jobs:
+  live-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+      RECORDS_INPUT: ${{ github.event.inputs.records }}
+    steps:
+      - name: Get the code (no checkout action, plain git)
+        run: |
+          set -eu
+          git init -q .
+          git remote add origin "https://github.com/${REPO}.git"
+          if [ -n "${PR:-}" ]; then
+            git fetch -q --depth=1 origin "refs/pull/${PR}/head:pr"
+            git checkout -q pr
+          else
+            git fetch -q --depth=1 origin "${GITHUB_SHA}"
+            git checkout -q FETCH_HEAD
+          fi
+          # The checker itself comes from main when main has it, so a pull request cannot
+          # change the tool that judges it. Before the first merge it comes from the branch.
+          if git fetch -q --depth=1 origin main && git show FETCH_HEAD:scripts/kb/livecheck.py > "$RUNNER_TEMP/livecheck.py" 2>/dev/null; then
+            echo "checker: main"
+          else
+            cp scripts/kb/livecheck.py "$RUNNER_TEMP/livecheck.py"
+            echo "checker: this branch (not on main yet)"
+          fi
+      - name: Work out which records to check
+        run: |
+          set -eu
+          : > "$RUNNER_TEMP/records.txt"
+          if [ -n "${PR:-}" ]; then
+            gh api --paginate "repos/${REPO}/pulls/${PR}/files?per_page=100" \
+              --jq '.[] | select(.status != "removed") | .filename' > "$RUNNER_TEMP/changed.txt"
+          elif [ "${RECORDS_INPUT}" = "all" ]; then
+            find content/kb/knowledge -name '*.json' | sort > "$RUNNER_TEMP/changed.txt"
+          else
+            printf '%s\n' ${RECORDS_INPUT} > "$RUNNER_TEMP/changed.txt"
+          fi
+          grep -E '^content/kb/knowledge/[A-Za-z0-9._-]+\.json$' "$RUNNER_TEMP/changed.txt" | while read -r f; do
+            [ -f "$f" ] && echo "$f"
+          done > "$RUNNER_TEMP/records.txt" || true
+          # A pull request that changes only the checker or this workflow has no records of its own,
+          # so it gets three fixed canary records (one Entra, two Intune, one with a private capture pin)
+          # to show the checker works from a runner.
+          if [ ! -s "$RUNNER_TEMP/records.txt" ] && [ -n "${PR:-}" ] \
+             && grep -qE '^(scripts/kb/livecheck\.py|\.github/workflows/live-check\.yml)$' "$RUNNER_TEMP/changed.txt"; then
+            for n in overview-entra-administrative-units overview-intune-delivery-optimization overview-intune-co-management-and-tenant-attach; do
+              echo "content/kb/knowledge/$n.json"
+            done > "$RUNNER_TEMP/records.txt"
+            echo "checker or workflow changed: using the canary records"
+          fi
+          echo "records to check: $(wc -l < "$RUNNER_TEMP/records.txt")"
+      - name: Live check
+        run: |
+          set -u
+          if [ ! -s "$RUNNER_TEMP/records.txt" ]; then
+            echo "No knowledge records changed, nothing to check." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          python3 -I "$RUNNER_TEMP/livecheck.py" --list "$RUNNER_TEMP/records.txt" --pins content/kb/pins \
+            --out "$RUNNER_TEMP/out" --delay 1.0 --github
+      - name: Print the diffs in the job log
+        if: always()
+        run: |
+          # No upload action is used (a third-party action would need its own pin). The report is in the
+          # job summary and the livecheck-summary annotation; the full diff texts are printed here.
+          if [ -d "$RUNNER_TEMP/out/diffs" ]; then
+            for f in "$RUNNER_TEMP"/out/diffs/*.txt; do echo "=== $f"; cat "$f"; done
+          fi
