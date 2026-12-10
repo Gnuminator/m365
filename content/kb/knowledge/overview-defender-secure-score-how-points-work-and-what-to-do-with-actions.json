@@ -1,0 +1,118 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-defender-secure-score-how-points-work-and-what-to-do-with-actions",
+  "kind": "overview",
+  "title": "Microsoft Secure Score: how points work, action statuses, permissions and what the number means",
+  "services": [
+    "defender-xdr"
+  ],
+  "claim": "Microsoft Secure Score is a percentage that measures how many of Microsoft's recommended security actions you have taken across identity, devices, apps and data. You find it at security.microsoft.com/securescore. Each recommended action is worth 10 points or less. Most are all or nothing, some give a share of the points (protecting 50 of 100 users with MFA on a 10 point action gives 5 points). You can mark an action as planned, risk accepted (no points), or resolved through a third party or alternate mitigation (full points, taken on trust). Device actions are handled in Defender Vulnerability Management instead. The page itself says the score is not a measure of how likely you are to be breached.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. The history, metrics and trends page and the what's new pages were not read for this record. Not yet known: whether the list of included products and the score views have changed since Sep 2026. This record covers the Defender portal Microsoft Secure Score, not the Defender for Cloud Secure Score. Our reading: advice marked [Advice, not in source] is ours.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-08 (frozen defender-docs fork commit 3d56088, pin defender-docs-3d560885; copy read 2026-12-09)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict unchanged; not a read of the whole page): no cited sentence differed from the live page. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "How fast the score updates: microsoft-secure-score.md line 56 says the score is updated in real time and syncs daily, while microsoft-secure-score-improvement-actions.md line 74 says changes can take 24 to 48 hours to show and line 84 says points generally take about 24 hours. This record gives the longer range and does not decide which applies to a given action. A third rule: microsoft-secure-score.md lines 58-59 say Teams and Entra recommendation states update when configuration changes and are also refreshed once a month (Teams) or once a week (Entra), by order in the sentence, an Assumption.",
+      "Accepting risk on every action: microsoft-secure-score.md line 52 says you can choose to accept the risk if you can't or don't want to enact an action, but microsoft-secure-score-improvement-actions.md line 101 says you can't choose a status for actions in the Device category and are sent to the Vulnerability Management recommendation instead. [Inference] Both can be true: device actions use exceptions there."
+    ],
+    "whatItIs": "Secure Score is a measurement of an organization's security posture, where a higher number means more recommended actions taken (microsoft-secure-score.md line 27). Recommended actions are grouped into Identity (Microsoft Entra accounts and roles), Device (Defender for Endpoint), Apps (email and cloud apps) and Data (Information Protection) (improvement-actions page lines 37-42). You get points for configuring recommended features, doing security tasks, or addressing the action with a non-Microsoft product or an alternate mitigation (lines 46-50 of the overview page). The score tile shows a percentage and points out of the total, and the Include button adds views: Planned score, Current license score and Achievable score (improvement-actions lines 48-56). Recommendations are shown for supported products even if you are not licensed for them, so you can see best practice, and the page says the score itself reflects your posture regardless of licences (overview lines 54-56). Products with recommendations include Entra ID, Defender for Endpoint, Identity, Office and Cloud Apps, Exchange Online, SharePoint Online, Teams, and several non-Microsoft apps (lines 76-94).",
+    "whenToUse": [
+      "You want a first, ranked list of what to fix: the Recommended actions tab ranks by points left, difficulty, user impact and complexity, with the best ones having many points and low effort (improvement-actions lines 68-74).",
+      "A manager or auditor asks for a security posture number and a trend: the page lists reporting, improvement and comparison with similar organizations as its goals (overview lines 31-35).",
+      "You turned on security defaults in Entra and want to know what the score does: it awards full points for three actions (overview lines 98-106).",
+      "You are setting up who may see or change Secure Score: Defender Unified RBAC permissions or Entra roles (overview lines 111-153)."
+    ],
+    "alternatives": [
+      {
+        "name": "Defender Vulnerability Management recommendations and exposure score",
+        "useWhen": "You need device level security recommendations and exceptions. Device actions in Secure Score send you there (improvement-actions line 101). See the linked Vulnerability Management record."
+      },
+      {
+        "name": "Defender for Cloud Secure Score",
+        "useWhen": "You need cloud workload and multicloud posture. It is a different score with its own model (see linked records)."
+      },
+      {
+        "name": "Compliance or audit tooling",
+        "useWhen": "[Advice, not in source] You need proof of compliance with a standard. The page says Secure Score is not an absolute measure of breach likelihood and not a guarantee (overview line 157)."
+      }
+    ],
+    "steps": [
+      "Sign in to the Defender portal and open security.microsoft.com/securescore (improvement-actions lines 32-33).",
+      "Read the Your secure score tile: percentage and points. Use Include to show Planned, Current license or Achievable score (lines 48-56).",
+      "Open the Recommended actions tab. Search, filter and group the list (lines 68-72).",
+      "Open an action: read At a glance, User impact, Users affected and the Implementation section with prerequisites and steps (lines 112-122).",
+      "Make the change with Manage in Microsoft Defender XDR, or with your own process, then set the status: To address, Planned, Risk accepted, or Resolved through third party or alternate mitigation (lines 84 and 94-97).",
+      "Wait for the points to appear. The pages say about 24 hours up to 24 to 48 hours (lines 74 and 84).",
+      "[Advice, not in source] Add a note and tag to each action you accept or hand to a third party, so the reason survives staff changes (the page offers notes and tags at line 88)."
+    ],
+    "prerequisites": [
+      "Access: Unified RBAC with the Exposure Management (read) or (manage) permission and the Microsoft Security Exposure Management data source, or an Entra role. Security Administrator or higher, Exchange Administrator and SharePoint Administrator can write; Helpdesk, User, Service Support administrators, Security Reader, Security Operator and Global Reader are read-only (overview lines 120-150).",
+      "Licences are not needed to see the recommendations, but an action may need licences or seats before you can complete it (improvement-actions lines 122 and overview line 54)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Points are not always binary. Most actions are, some give partial points by percentage of the configuration, and the maximum for one action is 10 points (overview lines 63-65).",
+        "record": "knowledge/xdr-secure-score-points-are-binary-or-partial-max-10-and-syncs-daily"
+      },
+      {
+        "text": "Resolved through third party and Resolved through alternate mitigation give full points, but Microsoft has no visibility into whether the control is really in place (improvement-actions line 97). Risk accepted gives no points (line 96). [Advice, not in source] A high score built on these statuses is only as good as the evidence behind them."
+      },
+      {
+        "text": "Security defaults earn full points for three actions (all users can complete MFA, MFA for administrative roles, block legacy authentication). The page recommends marking the risk based policy actions as Resolved through alternative mitigation instead of building those policies on top (overview lines 102-109).",
+        "record": "knowledge/xdr-secure-score-security-defaults-earn-three-actions-risk-policies-alt"
+      },
+      {
+        "text": "Unified RBAC is automatically active for Secure Score and only works in the Defender portal. Graph API and the Defender for Identity Secure Score still use Entra roles. To make a custom role take effect, remove elevated Entra roles from those people (overview lines 126-129 and 153).",
+        "record": "knowledge/xdr-secure-score-permissions-unified-rbac-automatic-graph-api-uses-entra"
+      },
+      {
+        "text": "For device actions you cannot set a status. Use the Vulnerability Management recommendation. A global exception there updates Secure Score with the justification (up to 2 hours), but an exception per device group does not update Secure Score and the action stays To address (improvement-actions lines 101-106)."
+      },
+      {
+        "text": "The score says how many controls you use, not whether you will be breached (overview line 157). A Completed action is confirmed through Microsoft data and its status cannot be changed (improvement-actions line 110)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/xdr-secure-score-points-are-binary-or-partial-max-10-and-syncs-daily",
+    "knowledge/xdr-secure-score-security-defaults-earn-three-actions-risk-policies-alt",
+    "knowledge/xdr-secure-score-permissions-unified-rbac-automatic-graph-api-uses-entra",
+    "knowledge/dfc-microsoft-exposure-and-cloud-secure-score-are-three-different-scores",
+    "knowledge/overview-defender-vulnerability-management-exposure-score-and-recommendations"
+  ],
+  "sources": [
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/microsoft-secure-score.md",
+      "lines": "27-157",
+      "url": "https://learn.microsoft.com/defender-xdr/microsoft-secure-score",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-xdr/microsoft-secure-score-improvement-actions.md",
+      "lines": "28-122",
+      "url": "https://learn.microsoft.com/defender-xdr/microsoft-secure-score-improvement-actions",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Defender overview batch 3 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

@@ -1,0 +1,163 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-defender-inactive-or-misconfigured-device-sensor-health-fix",
+  "kind": "overview",
+  "title": "Inactive, impaired communications or no sensor data: fixing a Defender for Endpoint device that stopped reporting",
+  "services": [
+    "defender-endpoint"
+  ],
+  "claim": "In Defender for Endpoint a device's sensor health is Active, Inactive, or Misconfigured (which covers Impaired communications and No sensor data). Inactive means the device stopped reporting for more than seven days, and it is often not a fault: the device is switched off, was reinstalled or renamed (the old entity stays inactive and a new one appears), or was offboarded. Misconfigured states need a look. For Impaired communications the page lists two checks: internet access through WinHTTP (not the browser proxy) and service URL connectivity. For No sensor data it lists those two plus the Windows diagnostic data service and that Microsoft Defender Antivirus is not disabled by policy. A new onboarding that shows nothing after an hour needs the SENSE event log checked. The Device health report and the Device inventory page can disagree slightly because they refresh at different times.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. Not yet known: the exact current thresholds in the portal (the pages say seven days, some pages say 30 days for exposure level), and whether the page text for the status filters has changed. This record is Windows focused; macOS, Linux, iOS and Android have their own troubleshooting pages that were not read. Our reading: the practical advice marked [Advice, not in source] is ours.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-08 (frozen defender-docs fork commit 3d56088, pin defender-docs-3d560885; copy read 2026-12-09)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): the device health sensor page has an unchanged ms.date (2026-07-03) and the only unmatched lines are image markup. No meaning change found, but the page was not read in full. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "What No sensor data means: check-sensor-status.md line 35 says the device has stopped sending sensor data and limited alerts can come from it, fix-unhealthy-sensors.md line 72 says it can communicate with the service but only reports partial sensor data, and device-inventory-field-reference.md lines 215-216 says it has not sent any sensor data, for example because it was newly onboarded. The three descriptions differ. This record does not decide.",
+      "Impaired communications: check-sensor-status.md line 36 says actions that need communication with the device (deep analysis, blocking files, isolation) may not work, while device-inventory-field-reference.md says the device communicates with degraded or intermittent connectivity and sends partial telemetry. Compatible, but not identical.",
+      "Diagnostic data service: fix-unhealthy-sensors.md line 80 says to verify the Windows diagnostic data service starts automatically and is running, while troubleshoot-onboarding.md lines 186-188 note says from Windows 10 build 1809 the EDR service no longer depends directly on DiagTrack and EDR cyber evidence can still be uploaded if it is not running. The first is still a listed fix, the second says it is not needed on newer builds.",
+      "Inactive timing: check-sensor-status.md line 27 says inactive means no reporting for more than seven days in the past month. device-inventory-field-reference.md line 173 and 202 use 30 days for exposure level ('No data available' when inactive). These may be separate rules; the pages do not say."
+    ],
+    "whatItIs": "Sensor health is the portal's view of whether the Defender for Endpoint sensor (SENSE) on a device is reporting. The Device health tile shows Misconfigured and Inactive counts, the Device inventory page can be filtered by Active, Misconfigured (with Impaired communications and No sensor data as sub-values) and Inactive, and the Reports section has a Device health and compliance report with a Sensor health and OS tab. Misconfigured devices partly report. Inactive ones have stopped. The pages give causes and a fixed list of checks, and point to the Client Analyzer for deeper diagnosis.",
+    "whenToUse": [
+      "A device you expected to be protected shows Inactive: first decide if it is simply off, retired, renamed or offboarded (fix-unhealthy-sensors.md lines 27-49).",
+      "A device shows Impaired communications: check internet access and service URL connectivity (lines 58-68). A device shows No sensor data: do those two and also the diagnostic data service and antivirus checks (lines 70-86).",
+      "A freshly onboarded device does not appear after an hour: check the SENSE Operational event log and the onboarding script result (troubleshoot-onboarding.md lines 131-182).",
+      "You want a trend report of sensor health across the estate: use the Device health and compliance report, Sensor health and OS tab (device-health-sensor-health-os.md lines 29-35)."
+    ],
+    "alternatives": [
+      {
+        "name": "Offboard and clean up",
+        "useWhen": "The device is gone. An offboarded device still stays in the list and changes to Inactive after seven days (fix-unhealthy-sensors.md line 45). [Inference] Inactive entries for reinstalled or renamed devices need no fix because a new entity is created."
+      },
+      {
+        "name": "Client Analyzer",
+        "useWhen": "The simple checks do not explain it. The Microsoft Defender for Endpoint Client Analyzer is the tool the pages point to for sensor health and reliability issues (check-sensor-status.md lines 47-53)."
+      },
+      {
+        "name": "Support ticket",
+        "useWhen": "You did the listed corrective actions and the state is still Misconfigured. The pages say to open a support ticket (fix-unhealthy-sensors.md lines 68 and 86)."
+      }
+    ],
+    "steps": [
+      "Open the Device health tile or Device inventory and filter the sensor health state: Active, Misconfigured, Inactive (check-sensor-status.md lines 22-39).",
+      "For Inactive: check whether the device is in use, was reinstalled or renamed (search the new name), was offboarded, or is not sending signals for more than seven days (fix-unhealthy-sensors.md lines 27-49).",
+      "For Impaired communications and No sensor data, first ensure the device has internet access. The sensor uses WinHTTP, which is independent of browser proxy settings and must find the proxy itself (troubleshoot-onboarding.md lines 242-250).",
+      "For both sub states, verify client connectivity to the service URLs and fix the proxy configuration if the test fails (fix-unhealthy-sensors.md lines 64-66; troubleshoot-onboarding.md lines 245-250).",
+      "On Windows, check the SENSE Operational log in Event Viewer for warnings and errors and use the event ID table (troubleshoot-onboarding.md lines 141-182).",
+      "For No sensor data only (the page lists it only there), check the diagnostic data service is set to automatic and running (fix-unhealthy-sensors.md line 80; troubleshoot-onboarding.md lines 184-200).",
+      "For No sensor data only, check Microsoft Defender Antivirus is not disabled by policy. If a third-party antimalware is the primary product, the ELAM driver must be enabled (fix-unhealthy-sensors.md line 82). The troubleshooting page's own antivirus-disabled-by-policy section applies only to devices without the August 2020 update (4.18.2007.8) (troubleshoot-onboarding.md lines 252-258).",
+      "For No sensor data on macOS, a device that sleeps for about 48 hours (a weekend) keeps sending command channel data but no cyber channel data. It shows active again when used (fix-unhealthy-sensors.md line 84).",
+      "If the state is still Misconfigured after these checks, open a support ticket (fix-unhealthy-sensors.md line 86)."
+    ],
+    "prerequisites": [
+      "Permission to view the Device health and antivirus compliance report: the View Data permission for Threat and vulnerability management (device-health-sensor-health-os.md lines 38-63).",
+      "Windows Server 2012 R2 and 2016 must be onboarded with the modern unified solution to appear in the device health reports (device-health-sensor-health-os.md line 27).",
+      "For onboarding troubleshooting on the device, access to the device event log and an elevated command prompt (troubleshoot-onboarding.md lines 131-200)."
+    ],
+    "pitfalls": [
+      {
+        "text": "The sensor uses WinHTTP, not the browser proxy. A working browser does not prove the sensor can reach the service.",
+        "record": "knowledge/troubleshoot-onboarding-sensor-uses-winhttp-not-browser-proxy-settings"
+      },
+      {
+        "text": "Newly built devices: before Windows 10 1809 and Server 2019 the SENSE service did not start until the first user logon after OOBE. From those versions a logon is no longer needed.",
+        "record": "knowledge/troubleshoot-onboarding-new-devices-need-first-logon-only-before-1809"
+      },
+      {
+        "text": "The event table on the troubleshooting page lists IDs with a first resolution for each. Several resolutions are 'contact support'.",
+        "record": "knowledge/troubleshoot-onboarding-sense-operational-log-17-event-ids-and-first-resolutions"
+      },
+      {
+        "text": "No device after an hour in the list: check the onboarding script output and the event log, not just the deployment tool's success status.",
+        "record": "knowledge/troubleshoot-onboarding-no-device-after-an-hour-check-the-script-event-log"
+      },
+      {
+        "text": "The DiagTrack service is not required from build 1809, but the pages still advise it be set to automatic.",
+        "record": "knowledge/troubleshoot-onboarding-diagtrack-not-needed-from-1809-but-set-it-to-auto"
+      },
+      {
+        "text": "The two reports can be out of step: the Sensor health bar graph and the Device inventory page have different refresh cadences, so counts can differ in a small percentage of cases (device-health-sensor-health-os.md line 117)."
+      },
+      {
+        "text": "A reinstalled or renamed device creates a new device entity while the old one stays Inactive. Do not count the old entry as a failure (fix-unhealthy-sensors.md line 41)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/troubleshoot-onboarding-sensor-uses-winhttp-not-browser-proxy-settings",
+    "knowledge/troubleshoot-onboarding-new-devices-need-first-logon-only-before-1809",
+    "knowledge/troubleshoot-onboarding-sense-operational-log-17-event-ids-and-first-resolutions",
+    "knowledge/troubleshoot-onboarding-no-device-after-an-hour-check-the-script-event-log",
+    "knowledge/troubleshoot-onboarding-diagtrack-not-needed-from-1809-but-set-it-to-auto"
+  ],
+  "sources": [
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/check-sensor-status.md",
+      "lines": "22-53",
+      "url": "https://learn.microsoft.com/defender-endpoint/check-sensor-status",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/fix-unhealthy-sensors.md",
+      "lines": "23-86",
+      "url": "https://learn.microsoft.com/defender-endpoint/fix-unhealthy-sensors",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/device-health-sensor-health-os.md",
+      "lines": "22-117",
+      "url": "https://learn.microsoft.com/defender-endpoint/device-health-sensor-health-os",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/troubleshoot-onboarding.md",
+      "lines": "131-258",
+      "url": "https://learn.microsoft.com/defender-endpoint/troubleshoot-onboarding",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/troubleshoot-onboarding.md",
+      "lines": "318-336",
+      "url": "https://learn.microsoft.com/defender-endpoint/troubleshoot-onboarding",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/device-inventory-field-reference.md",
+      "lines": "173-173",
+      "url": "https://learn.microsoft.com/defender-endpoint/device-inventory-field-reference",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/device-inventory-field-reference.md",
+      "lines": "202-216",
+      "url": "https://learn.microsoft.com/defender-endpoint/device-inventory-field-reference",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Defender overview batch 2 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

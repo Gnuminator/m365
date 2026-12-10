@@ -1,0 +1,172 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-defender-cloud-delivered-protection-and-block-at-first-sight",
+  "kind": "overview",
+  "title": "Cloud-delivered protection and block at first sight: what depends on them and how to set them",
+  "services": [
+    "defender-endpoint"
+  ],
+  "claim": "Cloud-delivered protection (also called MAPS, or cloud protection) lets Microsoft Defender Antivirus on Windows ask Microsoft's cloud about files it has not seen before, so new threats are caught faster than with normal signature updates. It is meant to be on by default and the docs recommend keeping it on, because other features rely on it: sample submission, tamper protection, block at first sight, emergency signature updates, EDR in block mode and some ASR rules. Block at first sight is the feature that blocks a new unknown executable or script from the internet within seconds while the cloud analyses it. It is on when cloud protection is on, sample submission sends samples automatically and the antivirus is up to date. The cloud block level sets how aggressive the cloud verdicts are (Group Policy lists five levels: default, moderate, high, high plus, zero tolerance; the Intune list in the docs has four and no Moderate).",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. Setting names and levels differ by tool and change over time. Not yet known: how long the default block timeout is (that page, configure-cloud-block-timeout, was not read for this record) and whether the Basic and Advanced MAPS options behave the same in every Windows version. This record is Windows only. Our reading: the practical advice marked [Advice, not in source] is ours.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-08 (frozen defender-docs fork commit 3d56088, pin defender-docs-3d560885; copy read 2026-12-09)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict moved, then the full live text of the merged cloud-protection-configure page, ms.date 2026-09-11): the enable and specify-level pages were merged into cloud-protection-configure (sources updated). On by default, the dependency table (sample submission, tamper protection, block at first sight, emergency updates, EDR in block mode, ASR, indicators and their plans), the Intune and Defender portal settings, the Group Policy levels (default, moderate, high, high plus, zero tolerance), the Intune levels without Moderate, the Basic and Advanced MAPS statements and the Never send note all match the record. The ASR reference passage cited (lines 158-159, ms.date 2026-07-02 to 2026-09-09) matched by sentence comparison. The block at first sight page, the cloud protection overview page and the ASR reference were not read in full. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Basic versus Advanced MAPS: enable-cloud-protection-microsoft-defender-antivirus.md line 79 says there is no difference between Basic and Advanced reporting on Windows 10 and 11 (it is legacy and both give the same cloud protection). Lines 141-142 in the Group Policy section describe Basic and Advanced MAPS as different amounts of information sent. The two statements cannot both be taken at face value; this record does not decide, so check what your policy actually sends.",
+      "Which plan tamper protection and indicators need: enable-cloud-protection-microsoft-defender-antivirus.md line 53 lists tamper protection under Defender for Endpoint Plan 2 and line 58 lists indicators of compromise under Plan 2. prevent-changes-to-security-settings-with-tamper-protection.md lines 21-24 list Plan 1, Plan 2 and Defender for Business as applies to, and defender-endpoint-plan-1.md line 69 says Plan 1 includes allow and block indicators for files. So the subscription column in the cloud protection table disagrees with the other pages.",
+      "Cloud block levels: specify-cloud-protection-level-microsoft-defender-antivirus.md lines 43-47 (Intune) list Not configured, High, High Plus and Zero Tolerance, while lines 77-86 (Group Policy) list five levels: Default, Moderate, High, High +, Zero tolerance. Intune has no Moderate option in the page. Resolved on the live page (2026-12-09): the live cloud-protection-configure page says Intune 'Not configured: Uses the default blocking level' and, for Configuration Manager, 'Normal: Uses the default Microsoft Defender Antivirus blocking level', so Not configured means the default level. History: before the live check this was not clear from the frozen copy."
+    ],
+    "whatItIs": "Cloud protection is the part of Microsoft Defender Antivirus that works with Microsoft's cloud services (the Microsoft Advanced Protection Service, MAPS) to identify new threats. It adds checks of file metadata against machine learning models, sample submission for detonation and analysis, and emergency signature updates. Block at first sight uses it: when the antivirus meets an unseen executable or script from the internet zone, it checks the file hash with the cloud, and if the cloud cannot decide it locks the file, uploads a copy and then allows or blocks it in all future encounters. The cloud block level and the cloud block timeout tune how strict and how patient this is.",
+    "whenToUse": [
+      "You are deploying Defender Antivirus and want the protection to react to new threats within minutes: confirm cloud protection is on (cloud-protection page line 66).",
+      "A security feature does not work: check cloud protection first, since tamper protection, block at first sight, EDR in block mode, some ASR rules and emergency updates all need it (enable-cloud-protection page lines 41-58).",
+      "You want stricter blocking of unknown files and accept more false positives: raise the cloud block level (specify-cloud-protection-level page lines 43-47 and 77-86).",
+      "You are asked 'what is block at first sight and what does it need': cloud protection on, samples sent automatically and an up to date antivirus (block-at-first-sight page lines 31-35)."
+    ],
+    "alternatives": [
+      {
+        "name": "Normal security intelligence updates only",
+        "useWhen": "Not recommended by the docs. Cloud protection delivers fixes in minutes instead of waiting for the next update (cloud-protection page line 68). Emergency dynamic intelligence updates are mentioned for Windows 10 E5 subscriptions."
+      },
+      {
+        "name": "Higher cloud block level (High, High plus, Zero tolerance)",
+        "useWhen": "You want unknown executables blocked more aggressively. High can raise false positives, High plus can affect client performance, and Zero tolerance blocks all unknown executables (specify-cloud-protection-level lines 83-86)."
+      },
+      {
+        "name": "Passive mode or EDR in block mode with another antivirus",
+        "useWhen": "A non-Microsoft antivirus is primary. Cloud protection is then a requirement for EDR in block mode on devices running Defender Antivirus in passive mode (see linked records)."
+      }
+    ],
+    "steps": [
+      "Check the prerequisites: Windows only for cloud protection, block at first sight and the level setting (the three pages each say so).",
+      "In Intune create an Antivirus policy for Windows with the Microsoft Defender Antivirus profile. Set Allow Cloud Protection to Allowed and Submit Samples Consent to Send safe samples automatically or Send all samples automatically (enable-cloud-protection page lines 83-99; block-at-first-sight page lines 79-88).",
+      "In the Defender portal the same settings live in an endpoint security policy of type Microsoft Defender Antivirus (block-at-first-sight page lines 94-116).",
+      "With Group Policy use Computer configuration, Administrative templates, Windows components, Microsoft Defender Antivirus, MAPS: Join Microsoft MAPS and Send file samples when further analysis is required, plus Configure the Block at First Sight feature (enable-cloud-protection page lines 104-150; block-at-first-sight page lines 137-157).",
+      "With PowerShell: Set-MpPreference -MAPSReporting Advanced -SubmitSamplesConsent SendAllSamples. The safe samples value is the default and recommended (enable-cloud-protection page lines 167-177).",
+      "To raise the cloud block level, edit the antivirus policy and choose Cloud Block Level (Intune) or Select cloud protection level under MpEngine (Group Policy) (specify-cloud-protection-level page lines 38-88).",
+      "Check connectivity: endpoints must reach the cloud protection service (enable-cloud-protection page line 76).",
+      "[Advice, not in source] Test a higher cloud block level on a pilot group first, because the docs warn of more false positives and possible performance impact."
+    ],
+    "prerequisites": [
+      "Windows devices (all three pages say Windows only).",
+      "For block at first sight: cloud protection on, sample submission set to send samples automatically, Defender Antivirus up to date (block-at-first-sight page lines 31-35). Block at first sight works on executables and nonportable executables (JS, VBS, macros) from the internet on Windows or Windows Server devices with a recent antimalware platform (lines 45-46).",
+      "Permission to manage the antivirus policy in Intune, the Defender portal, Configuration Manager or Group Policy. Intune is the recommended tool but is a separate product that is not included in all subscriptions (defender-endpoint/includes/intune-recommended-separate-product.md line 9, used at block-at-first-sight page line 69); if you have no Intune you can use the other methods.",
+      "Network access from devices to the cloud protection service (enable-cloud-protection page line 76)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Never send as the sample consent setting lowers protection and disables block at first sight. Always prompt also lowers the protection state (enable-cloud-protection page lines 160-161 and 176-177). Turning off block at first sight permanently is not recommended (block-at-first-sight page line 57)."
+      },
+      {
+        "text": "Tamper protection locks cloud protection. Changes made to tamper-protected settings are ignored while tamper protection is on (enable-cloud-protection page line 31)."
+      },
+      {
+        "text": "In passive mode the docs table says cloud-delivered protection, network protection, ASR rules, controlled folder access and PUA protection are not active. Another antivirus as primary means you lose these.",
+        "record": "knowledge/edr-passive-mode-feature-table-no-cloud-protection-netprot-asr-cfa-or-pua"
+      },
+      {
+        "text": "EDR in block mode needs Plan 2, Windows, cloud-delivered protection on and recent antivirus versions.",
+        "record": "knowledge/mde-edr-block-mode-needs-plan-2-windows-cloud-protection-and-recent-av-versions"
+      },
+      {
+        "text": "Three ASR rules in block or warn mode only create EDR alerts or user pop-ups at certain cloud protection levels (High plus or Zero tolerance for alerts; High, High plus or Zero tolerance for pop-ups) (attack-surface-reduction-rules-reference.md lines 158-159).",
+        "record": "knowledge/asr-three-rules-need-high-cloud-protection-level-for-edr-alerts-and-popups"
+      },
+      {
+        "text": "Configuration Manager has no setting named Block at First Sight. You set the cloud protection and sample submission settings it needs (block-at-first-sight page lines 122-132)."
+      },
+      {
+        "text": "Group Policy can grey out the Windows Security toggles for cloud-based protection and automatic sample submission on the device, and a Disabled local override setting greys out the cloud protection toggle (enable-cloud-protection page lines 197-208; block-at-first-sight page lines 230-232)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/edr-passive-mode-feature-table-no-cloud-protection-netprot-asr-cfa-or-pua",
+    "knowledge/mde-edr-block-mode-needs-plan-2-windows-cloud-protection-and-recent-av-versions",
+    "knowledge/asr-three-rules-need-high-cloud-protection-level-for-edr-alerts-and-popups"
+  ],
+  "sources": [
+    {
+      "pin": "live-plain-batch2-2026-12-09",
+      "path": "plain-live-text-batch2-2026-12-09.md",
+      "lines": "323-536",
+      "url": "https://learn.microsoft.com/defender-endpoint/cloud-protection-configure",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/cloud-protection-microsoft-defender-antivirus.md",
+      "lines": "24-68",
+      "url": "https://learn.microsoft.com/defender-endpoint/cloud-protection-microsoft-defender-antivirus",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/enable-cloud-protection-microsoft-defender-antivirus.md",
+      "lines": "25-208",
+      "url": "https://learn.microsoft.com/defender-endpoint/cloud-protection-configure",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/configure-block-at-first-sight-microsoft-defender-antivirus.md",
+      "lines": "27-232",
+      "url": "https://learn.microsoft.com/defender-endpoint/configure-block-at-first-sight-microsoft-defender-antivirus",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/specify-cloud-protection-level-microsoft-defender-antivirus.md",
+      "lines": "26-93",
+      "url": "https://learn.microsoft.com/defender-endpoint/cloud-protection-configure#specify-the-cloud-protection-level",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/prevent-changes-to-security-settings-with-tamper-protection.md",
+      "lines": "20-24",
+      "url": "https://learn.microsoft.com/defender-endpoint/tamper-protection-overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/attack-surface-reduction-rules-reference.md",
+      "lines": "158-159",
+      "url": "https://learn.microsoft.com/defender-endpoint/attack-surface-reduction-rules-reference",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/defender-endpoint-plan-1.md",
+      "lines": "65-69",
+      "url": "https://learn.microsoft.com/defender-endpoint/defender-endpoint-plan-1",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/includes/intune-recommended-separate-product.md",
+      "lines": "9-9",
+      "url": "https://learn.microsoft.com/defender-endpoint/includes/intune-recommended-separate-product",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Defender overview batch 2 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

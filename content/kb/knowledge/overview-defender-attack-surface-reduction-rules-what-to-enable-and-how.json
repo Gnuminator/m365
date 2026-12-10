@@ -1,0 +1,225 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-defender-attack-surface-reduction-rules-what-to-enable-and-how",
+  "kind": "overview",
+  "title": "Attack surface reduction (ASR) rules: what they are and how to roll them out",
+  "services": [
+    "defender-endpoint"
+  ],
+  "claim": "Attack surface reduction (ASR) rules are a Microsoft Defender Antivirus feature for Windows. Each rule blocks one risky behaviour that malware commonly uses, for example Office apps starting child processes, running obfuscated scripts, or stealing credentials from LSASS. The overview table lists 19 rules (3 standard protection rules and 16 other rules, counted by us). Microsoft recommends the 3 standard rules in Block mode without extensive testing, and testing all the other rules in Audit mode first. Defender for Endpoint does not push the rules itself: you deploy them with another tool, and Intune endpoint security policies are the recommended method. A rule can be Off, Block, Audit, Not configured or Warn.",
+  "caveat": "Based on a frozen docs copy (Sep 2026, merge commit dated 2026-09-08), not tested in a tenant. The rule list, GUIDs, modes and the exclusion table change over time; check the live reference before you deploy. Not yet known: which rules were added or changed after Sep 2026.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-08 (frozen defender-docs fork commit 3d56088, pin defender-docs-3d560885; the overview page shows ms.date 08/04/2026 and the deployment guide page 05/04/2026; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): the ASR rules reference has a newer ms.date (2026-07-02 to 2026-09-09) but every cited sentence matched the live page closely enough that no meaning change was found. The page was not read in full, so a changed rule list or default is not ruled out. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Audit event IDs: the overview (line 170) says audit detections show as event IDs 1122, 1125, 1132 and 1134 in Event Viewer. The events page (attack-surface-reduction-windows-events.md lines 69 to 72) lists the ASR events as 1121, 1122, 1129 and 5007, and lists 1125 as a network protection audit event (line 139). The deployment test page (line 89) names only 1122 for audit mode.",
+      "Group Policy on Home editions: the reference (line 56) says you can configure ASR rules locally with PowerShell or Group Policy on any edition, while the overview (line 143) says Group Policy is for Pro and Enterprise editions.",
+      "Per-rule exclusions: the overview (lines 218 to 221) lists three methods (Group Policy, Intune endpoint security policies, and endpoint security policies in the Defender portal), while the FAQ (attack-surface-reduction-faq.yml line 89) names only Group Policy and Intune endpoint security policies.",
+      "Standard rules and Warn: the overview (line 62) says enable standard rules in Block mode, and the deployment guide (line 40) says Block or Warn. Warn is not available for the LSASS rule (overview line 172)."
+    ],
+    "whatItIs": "A set of named rules, each with a GUID, that Microsoft Defender Antivirus enforces on Windows devices. Each rule targets one behaviour attackers commonly use. They are not a separate product: they run inside Defender Antivirus, so they need it active. Rules are grouped as standard protection rules and other ASR rules.",
+    "whenToUse": [
+      "You want to shut down common attack paths (Office macros and child processes, script abuse, credential theft, USB execution, ransomware behaviour) on Windows endpoints and servers.",
+      "You want controlled change: Audit mode records what would be blocked without affecting users.",
+      "Not for: macOS, Linux or mobile. ASR rules are a Windows feature (overview line 152)."
+    ],
+    "alternatives": [
+      {
+        "name": "Controlled folder access, network protection, exploit protection",
+        "useWhen": "[Inference] These look like related features: the same events page (lines 61 and 137 to 140) lists events for them. This record does not describe them."
+      }
+    ],
+    "steps": [
+      "Check the requirements on a pilot ring: Defender Antivirus is the primary antivirus in Active mode (not Passive, not Passive with EDR in block mode, not limited periodic scanning, not Off), real-time protection is on, cloud-delivered protection is on, and Defender Antivirus platform, engine and security intelligence are no more than two versions behind.",
+      "Plan: pick business units and champions, and define roles. Use the deployment guide's four phases: plan, test, enable, maintain. The test page says to disable any related ASR rule that is currently in Block or Warn before you start testing.",
+      "Pick a deployment method. Intune endpoint security policy (Attack surface reduction) is recommended. Other methods: the same policies in the Defender portal, Intune custom OMA-URI profiles, any MDM through the Policy CSP, Configuration Manager, Group Policy, or PowerShell (local).",
+      "Test: enable all ASR rules in Audit mode at the same time on ring 1, with the champions. Audit mode does not affect users but writes events. Review the events for a while. The FAQ (see linked record) describes about 30 days in Audit as a good baseline.",
+      "Add exclusions for the line-of-business apps that triggered. The docs say exclusions are better than turning rules off or switching them back to Audit. Exclusions apply when the app or service starts, so restart the process.",
+      "Move to Block or Warn: start with the rules that have the fewest triggered events, review the activity and the champions' feedback, then refine exclusions. The standard protection rules can usually go straight to Block.",
+      "Repeat for the next ring: Audit, review, exclusions, Block, review. If a rule keeps causing problems, disable it or switch it back to Audit."
+    ],
+    "prerequisites": [
+      "Windows with Microsoft Defender Antivirus. ASR rules work on any edition that has it, for local PowerShell configuration; centralized management, reporting and alerting are for Pro and Enterprise of Windows 10 or later, Windows Server 2012 R2 or later, and Azure Local 23H2 or later.",
+      "Defender Antivirus in Active mode with real-time and cloud-delivered protection on, and recent platform, engine and security intelligence versions.",
+      "No Microsoft 365 E5 is needed for the rules themselves. E5 or equivalent is recommended for the portal monitoring and reporting. Intune Plan 1 is needed for the recommended Intune deployment method.",
+      "A way to deploy: Defender for Endpoint has no built-in method to distribute ASR settings."
+    ],
+    "pitfalls": [
+      {
+        "text": "Rules need Defender Antivirus in Active mode with real-time protection; a device in passive mode or running another antivirus does not enforce them.",
+        "record": "knowledge/asr-rules-need-defender-av-active-mode-real-time-and-current-versions"
+      },
+      {
+        "text": "You do not need E5 to use the rules, but the portal report, advanced hunting and device timeline need Plan 2 (or Defender for Business for the report and timeline). Windows Event Viewer works with any plan.",
+        "record": "knowledge/asr-reporting-tools-by-licence-event-viewer-works-on-any-plan"
+      },
+      {
+        "text": "Roll out in rings: Audit everything first, then Block, starting with the rule with the fewest events. Standard protection rules can usually go straight to Block, but read the Configuration Manager (WMI) caution below first.",
+        "record": "knowledge/asr-rollout-audit-all-rules-first-then-block-starting-with-fewest-events"
+      },
+      {
+        "text": "Configuration Manager clients rely on WMI. If you use Configuration Manager, test the WMI persistence rule in Audit mode before Block, and do not enable the PSExec and WMI rule by another method on managed devices.",
+        "record": "knowledge/asr-psexec-and-wmi-rules-vs-configmgr-wmi-dependency"
+      },
+      {
+        "text": "If you have LSA protection on, the credential stealing rule (LSASS) is redundant, and it produces very many audit events.",
+        "record": "knowledge/asr-lsass-rule-redundant-with-lsa-protection-and-very-noisy"
+      },
+      {
+        "text": "Disabled and Not configured are not the same: Disabled is an explicit setting that can cause conflicts when two policies set the same rule differently. Not configured behaves like Disabled without that conflict risk. Warn mode is not available in Configuration Manager.",
+        "record": "knowledge/asr-mode-disabled-vs-not-configured-conflict-risk"
+      },
+      {
+        "text": "Only Group Policy, Intune endpoint security policies and the same policies in the Defender portal support per-rule exclusions. Other methods only support global exclusions.",
+        "record": "knowledge/asr-per-rule-exclusions-only-in-three-deploy-methods"
+      },
+      {
+        "text": "If Group Policy and MDM set the same rules differently, Group Policy wins by default.",
+        "record": "knowledge/asr-group-policy-beats-mdm-by-default-for-asr-rules"
+      },
+      {
+        "text": "A rule that seems not to block may be sitting in Audit mode (someone left it there, or a script changed it).",
+        "record": "knowledge/asr-rule-silently-left-in-audit-mode-explains-a-false-negative"
+      },
+      {
+        "text": "Audit event IDs differ between the overview and the events page (see docsDisagree).",
+        "record": "knowledge/asr-audit-event-ids-overview-vs-events-page-disagree"
+      },
+      {
+        "text": "Excluded files are allowed to run, and no reports or events about them are recorded (overview line 206 to 208). [Advice, not in source] Keep exclusions as narrow as you can and review them."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/asr-rules-need-defender-av-active-mode-real-time-and-current-versions",
+    "knowledge/asr-reporting-tools-by-licence-event-viewer-works-on-any-plan",
+    "knowledge/asr-rollout-audit-all-rules-first-then-block-starting-with-fewest-events",
+    "knowledge/asr-psexec-and-wmi-rules-vs-configmgr-wmi-dependency",
+    "knowledge/asr-lsass-rule-redundant-with-lsa-protection-and-very-noisy",
+    "knowledge/asr-mode-disabled-vs-not-configured-conflict-risk",
+    "knowledge/asr-per-rule-exclusions-only-in-three-deploy-methods",
+    "knowledge/asr-group-policy-beats-mdm-by-default-for-asr-rules",
+    "knowledge/asr-rule-silently-left-in-audit-mode-explains-a-false-negative",
+    "knowledge/asr-audit-event-ids-overview-vs-events-page-disagree",
+    "knowledge/asr-faq-three-standard-rules-can-go-straight-to-block-all-others-audit-30-days"
+  ],
+  "sources": [
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/attack-surface-reduction-rules-overview.md",
+      "lines": "24-37",
+      "url": "https://learn.microsoft.com/defender-endpoint/attack-surface-reduction-rules-overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/attack-surface-reduction-rules-overview.md",
+      "lines": "58-107",
+      "url": "https://learn.microsoft.com/defender-endpoint/attack-surface-reduction-rules-overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/attack-surface-reduction-rules-overview.md",
+      "lines": "109-201",
+      "url": "https://learn.microsoft.com/defender-endpoint/attack-surface-reduction-rules-overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/attack-surface-reduction-rules-overview.md",
+      "lines": "203-280",
+      "url": "https://learn.microsoft.com/defender-endpoint/attack-surface-reduction-rules-overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/attack-surface-reduction-rules-deployment.md",
+      "lines": "27-56",
+      "url": "https://learn.microsoft.com/defender-endpoint/attack-surface-reduction-rules-deployment",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/attack-surface-reduction-rules-deployment-test.md",
+      "lines": "28-109",
+      "url": "https://learn.microsoft.com/defender-endpoint/attack-surface-reduction-rules-deployment-test",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/attack-surface-reduction-rules-deployment-implement.md",
+      "lines": "29-70",
+      "url": "https://learn.microsoft.com/defender-endpoint/attack-surface-reduction-rules-deployment-implement",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/attack-surface-reduction-faq.yml",
+      "lines": "56-59",
+      "url": "https://learn.microsoft.com/defender-endpoint/attack-surface-reduction-faq",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/attack-surface-reduction-faq.yml",
+      "lines": "89-117",
+      "url": "https://learn.microsoft.com/defender-endpoint/attack-surface-reduction-faq",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/attack-surface-reduction-windows-events.md",
+      "lines": "61-72",
+      "url": "https://learn.microsoft.com/defender-endpoint/attack-surface-reduction-windows-events",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/attack-surface-reduction-rules-reference.md",
+      "lines": "250-252",
+      "url": "https://learn.microsoft.com/defender-endpoint/attack-surface-reduction-rules-reference",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/attack-surface-reduction-rules-reference.md",
+      "lines": "442-443",
+      "url": "https://learn.microsoft.com/defender-endpoint/attack-surface-reduction-rules-reference",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/attack-surface-reduction-windows-events.md",
+      "lines": "137-140",
+      "url": "https://learn.microsoft.com/defender-endpoint/attack-surface-reduction-windows-events",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/attack-surface-reduction-rules-reference.md",
+      "lines": "54-58",
+      "url": "https://learn.microsoft.com/defender-endpoint/attack-surface-reduction-rules-reference",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Defender overview batch 1 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

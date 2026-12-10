@@ -1,0 +1,107 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-defender-endpoint-on-android-deploy-with-intune-app-vpn-and-onboarding",
+  "kind": "overview",
+  "title": "Deploy Defender for Endpoint on Android with Intune: app, permissions, always-on VPN and onboarding check",
+  "services": [
+    "defender-endpoint",
+    "intune"
+  ],
+  "claim": "To get Defender for Endpoint onto Android devices with Intune, you add the app Defender: Antivirus from Managed Google Play, sync it, and assign it as Required so it installs in the work profile. Then you create two policies: a Managed devices app configuration policy that grants permissions (location and notifications, auto grant recommended) and can switch on low-touch onboarding with the keys Low touch onboarding = 1 and User UPN, and a Device restrictions profile that turns on Always-on VPN with a Custom client and package ID com.microsoft.scmx, which carries web protection. On Android a device counts as onboarded only when the user opens the app and finishes setup, so fully silent onboarding does not exist. You check status under Endpoint security, Endpoint detection and response, EDR Onboarding Status, and in the Defender portal device inventory.",
+  "caveat": "Live-only source: the page was read on the PC on 2026-12-09 (live ms.date 2026-04-15) and no frozen copy exists. Line numbers refer to the capture file plain-live-text-md102-gaps2-2026-12-09.md, not a docs repo. Not tested in a tenant. The page says supported enrollment is Android Enterprise only (device administrator is deprecated). Linked pages (licensing, system requirements, troubleshooting, MAM risk signals) were not read. The capture strips images, so numbered screenshot callouts in the page are not visible.",
+  "related": [
+    "knowledge/overview-defender-endpoint-on-android-settings-through-intune-app-configuration",
+    "knowledge/overview-defender-endpoint-on-ios-deployment-with-intune-supervised-unsupervised"
+  ],
+  "sources": [
+    {
+      "pin": "live-plain-md102-gaps2-2026-12-09",
+      "path": "plain-live-text-md102-gaps2-2026-12-09.md",
+      "lines": "13-134",
+      "url": "https://learn.microsoft.com/intune/device-security/microsoft-defender/deploy-android",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Write MD-102 gap topics batch 2 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "Live Learn page https://learn.microsoft.com/intune/device-security/microsoft-defender/deploy-android (redirected from defender-endpoint/android-intune), live ms.date 2026-04-15, read 2026-12-09. Live-only source, no frozen copy.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "The cited text is the live page itself, read 2026-12-09 on the owner's PC (live capture, lines 13 to 134 of the capture file). Pages it links to were not read."
+      }
+    },
+    "docsDisagree": [
+      "Dedicated devices: the prerequisites list only three supported enrollment types (personally-owned work profile, corporate-owned work profile, corporate-owned fully managed; capture lines 20 to 23), but the app configuration policy step offers the Profile type 'Fully Managed, Dedicated, and Corporate-owned work profile only' (line 60), and the Android 12 note mentions dedicated devices (line 78). So the page does not say clearly whether dedicated devices are supported. Not yet known.",
+      "The page says Android has no fully silent onboarding, unlike supervised iOS and Windows (capture line 83), while the iOS record in this series says zero touch is possible there. That is a platform difference, not a contradiction.",
+      "The older Defender side page for settings (android-configure) says the app is 'Defender: Antivirus' in Managed Google Play and appears as 'Microsoft Defender: Antivirus' in Intune; this page uses both names too (lines 34 to 37). Same app."
+    ],
+    "whatItIs": "A four part deployment. 1. App: Apps, Android, Create, Store app, Managed Google Play app, search Microsoft Defender, select Defender: Antivirus, Select, then Sync; it shows as Microsoft Defender: Antivirus after a refresh (lines 31 to 38). 2. Assign: open the app, Properties, Assignments, Edit, add groups under Required, Review + Save (lines 39 to 44); check Device install status (lines 45 to 49). 3. Configure: an app configuration policy (Apps, Managed apps, Configuration, Create, Managed devices; Platform Android Enterprise; Profile type Personally-owned Work Profile only, or Fully Managed, Dedicated and Corporate-owned work profile only; target Microsoft Defender: Antivirus) with permissions Location access (fine) and POST_NOTIFICATIONS, both recommended as Auto grant (lines 52 to 78); optional low-touch onboarding with keys Low touch onboarding (Integer 1) and User UPN (Variable) (lines 80 to 96). Plus a Device restrictions profile (Android Enterprise, Templates), Connectivity, Enable Always-on VPN, VPN client Custom, Package ID com.microsoft.scmx, Lockdown mode Not configured (lines 97 to 112). 4. Verify: users open the app and accept permissions (lines 114 to 118); admins check EDR Onboarding Status in Intune and Device inventory in the Defender portal (lines 119 to 126).",
+    "whenToUse": [
+      "You manage Android Enterprise devices (personal work profile, corporate work profile or fully managed) with Intune and want Defender for Endpoint on them.",
+      "You want to cut first launch steps for users on corporate-owned fully managed devices: add low-touch onboarding (the page says it suits those more than personal work profile devices, lines 80 to 82).",
+      "You want web protection without users setting up a VPN by hand: deploy the always-on VPN profile with the Defender app as the custom client.",
+      "Not for: devices that are not enrolled. The page's tip says Intune can also deploy Defender to unenrolled or other MDM devices through MAM, which is covered on a different page (line 17)."
+    ],
+    "alternatives": [
+      {
+        "name": "MAM without enrollment (risk signals in app protection policy)",
+        "useWhen": "The devices are not enrolled in Intune, including devices managed by another MDM (live capture line 17, linked page not read)."
+      },
+      {
+        "name": "Settings after deployment",
+        "useWhen": "You need network protection, privacy and tag keys. See overview-defender-endpoint-on-android-settings-through-intune-app-configuration."
+      }
+    ],
+    "steps": [
+      "Before you start: assign each user an Intune licence and a Defender for Endpoint licence, connect Intune to Managed Google Play, and enable the Intune service-to-service connection with Defender for Endpoint (lines 19 to 29).",
+      "Add and sync the Defender: Antivirus app from Managed Google Play (lines 31 to 38).",
+      "Assign it as Required to the user groups, then check Device install status (lines 39 to 49).",
+      "Create the Managed devices app configuration policy with permissions (Auto grant for location and notifications is recommended) and assign it to the same groups (lines 52 to 96).",
+      "Create the Device restrictions profile with Always-on VPN, Custom client, package ID com.microsoft.scmx, and assign it to the same groups (lines 97 to 112).",
+      "Tell users to open Defender, accept permissions, and choose Allow all the time for location (lines 114 to 118).",
+      "Verify in Endpoint security, Endpoint detection and response, EDR Onboarding Status, and in the Defender portal Device inventory (lines 119 to 126)."
+    ],
+    "prerequisites": [
+      "An Intune licence and a Defender for Endpoint licence for each user (line 19).",
+      "Android Enterprise enrollment: personally-owned work profile, corporate-owned work profile, or corporate-owned fully managed. Android device administrator is deprecated and no longer available for GMS devices (lines 20 to 27).",
+      "A supported Android OS version, Managed Google Play connected to Intune, and the Intune to Defender connection enabled. Without the connection, onboarding status, risk signals and EDR visibility are not available in Intune (lines 27 to 29)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Low-touch onboarding is off by default and only saves typing: with the keys Low touch onboarding = 1 and User UPN the policy pre-populates the user's identity, so the user does not type their work account on first launch, but they still open the app, step through setup and accept permissions. If you skip the optional step the policy is permissions-only and users use the standard flow (capture lines 80 to 83). The page suits low-touch onboarding to corporate-owned fully managed devices more than personally owned work profile devices (line 81). Android never supports fully silent or zero-touch onboarding, unlike supervised iOS and Windows (line 83), and the device does not appear in the Defender portal until the user opens the app and completes setup (line 129)."
+      },
+      {
+        "text": "Only one always-on VPN client can be set per device, so do not deploy more than one always-on VPN policy to the same devices (capture line 105)."
+      },
+      {
+        "text": "A device appears in the Defender portal only after the user opens the app and finishes setup. Without that, nothing shows, even if the policies deployed fine (lines 127 to 130)."
+      },
+      {
+        "text": "Location must be Allow all the time for full Wi-Fi threat detection. With While using the app or deny, Defender still catches rogue certificates but not open or suspicious Wi-Fi. The page says no admin setting enforces the user's choice (line 118). [Inference] Auto granting the location permission does not by itself make the user choose Allow all the time; the page does not say whether location is one of the permissions affected by the Android 12 note below."
+      },
+      {
+        "text": "On Android 12 and later, Auto grant is not supported for some permissions on corporate-owned work profile and dedicated devices (line 78)."
+      },
+      {
+        "text": "The VPN profile needs the Defender app installed for the automatic VPN setup to work (a note at line 108). The page says the group to select is typically the same group you assigned the app to (lines 111 to 112)."
+      },
+      {
+        "text": "If devices are missing, check in this order: app not installed, user did not finish onboarding, Intune to Defender connector inactive, sign in or permission errors (lines 127 to 131)."
+      }
+    ]
+  }
+}

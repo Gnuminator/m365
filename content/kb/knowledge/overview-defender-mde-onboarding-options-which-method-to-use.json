@@ -1,0 +1,210 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-defender-mde-onboarding-options-which-method-to-use",
+  "kind": "overview",
+  "title": "Defender for Endpoint onboarding: which method for which device",
+  "services": [
+    "defender-endpoint"
+  ],
+  "claim": "Onboarding means connecting a device to the Defender for Endpoint service so it shows up in the device inventory and sends signals. You download an onboarding package from the Defender portal (System, Settings, Endpoints, Device management, Onboarding) and deliver it with a tool that fits your environment. The docs name four architectures (cloud-native with Intune, co-management with Configuration Manager and Intune, on-premises, and evaluation with local onboarding) and a list of tools per operating system. A local script is meant for 10 devices or fewer, Windows servers and Linux servers need a server licence, and the docs suggest rolling out in rings (about 50 devices, then 50 to 100, then everything).",
+  "caveat": "Based on a frozen docs copy (Sep 2026, merge commit dated 2026-09-08), not tested in a tenant. The Defender deployment tool is newer than most of the pages and some pages mention it as preview; the copy may be behind. Not yet known: the current tool list for each platform after Sep 2026, and Intune steps beyond the pointer in the docs (that page is in the Intune docs, not read here).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-08 (frozen defender-docs fork commit 3d56088, pin defender-docs-3d560885; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed, then verbatim live text read for the streamlined connectivity page): streamlined connectivity still uses *.endpoint.security.microsoft.com for commercial and the .us domain for US Government (marked Preview on the live page), standard URLs stay supported, and static IP ranges are still an option. The onboarding script and group policy pages changed in wording and the portal download steps, and were not read in full. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Windows 7 SP1: onboard-client.md line 43 lists Windows 7 SP1 with Windows 8.1 under the Microsoft Monitoring Agent method, while minimum-requirements.md lines 61 and 63 say Windows 7 SP1 needs the Defender deployment tool and only Windows 8.1 uses the Microsoft Monitoring Agent. The deployment-strategy.md line 47 list mixes both. [Inference] Windows 7 and Windows 8.1 are old operating systems; the page does not say whether Microsoft still supports them."
+    ],
+    "whatItIs": "Onboarding is the step that registers a device (or server, phone or VM) with your tenant's Defender for Endpoint service. The onboarding package holds a tenant-specific configuration; the tool you choose (Intune, Configuration Manager, Group Policy, a script, Jamf and so on) is only the delivery vehicle. After onboarding the device appears in the device inventory and the sensor reports to the service.",
+    "whenToUse": [
+      "Cloud-native, no on-premises management: use Intune (the docs recommend it for this architecture).",
+      "Both on-premises and cloud workloads: use Configuration Manager together with Intune (co-management).",
+      "Maximising an existing Configuration Manager or Active Directory investment: the on-premises architecture (Configuration Manager or Group Policy).",
+      "A pilot or evaluation, or a few unmanaged devices such as a DMZ: local onboarding with a script, 10 devices or fewer.",
+      "Servers: the server licence routes in the prerequisites below. For Azure VMs and Azure Arc machines the docs describe Defender for Cloud (Defender for Servers) as the route that onboards them automatically."
+    ],
+    "alternatives": [
+      {
+        "name": "Defender deployment tool (Windows and Linux)",
+        "useWhen": "The docs list it as an option for Windows client devices, Windows Server 2008 R2 SP1, Windows 7 SP1 and Linux servers. The docs mark the Linux version as preview."
+      },
+      {
+        "name": "Microsoft Monitoring Agent",
+        "useWhen": "Only Windows 8.1 per minimum-requirements.md (line 63); an old operating system. The page also says to stay up to date with the agent (line 75)."
+      },
+      {
+        "name": "Defender for Business",
+        "useWhen": "Small and medium-sized businesses; the docs point there for a product made for them."
+      }
+    ],
+    "steps": [
+      "Read the minimum requirements (operating system, licence, browser) and pick your architecture and deployment method from the docs tables.",
+      "In the Defender portal go to System, Settings, Endpoints, and under Device management select Onboarding.",
+      "Select the operating system.",
+      "Choose a Connectivity type: Streamlined (a reduced URL set, *.endpoint.security.microsoft.com) or Standard (the full URL set). Streamlined has its own device prerequisites (minimum sensor and antivirus versions on Windows).",
+      "Choose the Deployment method and download the onboarding package (and the installation package if the method has one).",
+      "Deliver the package with the tool you chose. For Intune the Windows docs send you to the Intune article on connecting Intune to Defender for Endpoint, and mention an Endpoint Security Manager role (or equivalent) for creating EDR policies. For Group Policy extract the package to a shared read-only location and apply the script through a policy. For a local script run the .cmd file from an elevated command prompt.",
+      "Verify. The docs suggest exit criteria: the device appears in the device inventory, alerts appear, and a detection test and a simulated attack run.",
+      "Roll out in rings: Evaluate (about 50 devices), Pilot (next 50 to 100) and then the rest in larger steps, moving on only when your exit criteria are met."
+    ],
+    "prerequisites": [
+      "A Defender for Endpoint licence. Servers need a server licence: Defender for Servers Plan 1 or 2 (Defender for Cloud), Defender for Endpoint for servers, or Defender for Business servers (small and medium-sized businesses only).",
+      "A supported operating system: Windows 10 and 11 (several editions), Windows Enterprise LTSC 2016 and later, Windows multi-session, Windows Server 2012 R2 and later (including Core; minimum-requirements.md line 66 lists it as supported with no end-of-support label, although the Defender for Identity prerequisites page, line 67, says Windows Server 2012 and 2012 R2 reached extended end of support on 10 October 2023),Windows 365 and Azure Virtual Desktop, macOS, Linux, Android and iOS. Windows 7 SP1, Windows 8.1 and Windows Server 2008 R2 SP1 are old systems [Inference] with special onboarding rules (see alternatives).",
+      "Network access from the device to the service. Per the streamlined connectivity page (line 53), service connections use certificate pinning and TLS, traffic inspection is not supported, and enforcing proxy (user) authentication breaks connectivity.",
+      "A role that can see the Endpoints settings: the docs tip says at least Security Administrator and the right licence.",
+      "For Intune: devices enrolled in Intune and an account with the Endpoint Security Manager role or equivalent, plus an Intune licence (not included with every Defender for Endpoint subscription)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Do not repackage the onboarding or installation package. Microsoft says it is unsupported and can trigger tampering alerts and make updates fail."
+      },
+      {
+        "text": "The local script is only for about 10 devices or fewer; it is not for production rollouts (configure-endpoints-script.md line 26)."
+      },
+      {
+        "text": "Rings: about 50, then 50 to 100, then the rest. On macOS and Linux switching the update channel later means reinstalling the product.",
+        "record": "knowledge/mde-onboarding-rings-50-then-50-100-and-channel-switch-needs-reinstall"
+      },
+      {
+        "text": "Servers need a server licence, and the docs push Defender for Servers Plan 2 for most organisations.",
+        "record": "knowledge/mde-server-onboarding-needs-a-server-licence-and-docs-push-servers-plan-2"
+      },
+      {
+        "text": "Windows 7 SP1 and Windows Server 2008 R2 SP1 use the Defender deployment tool, and only Windows 8.1 uses the Microsoft Monitoring Agent (see docsDisagree).",
+        "record": "knowledge/mde-downlevel-win7-2008r2-use-deployment-tool-mma-only-for-win-8-1"
+      },
+      {
+        "text": "For Azure Virtual Desktop the docs recommend one device entry per desktop, using a startup script in the golden image, and not onboarding the golden image itself.",
+        "record": "knowledge/mde-avd-single-entry-per-desktop-via-startup-script-not-the-golden-image"
+      },
+      {
+        "text": "The device does not show up after an hour: check the onboarding script result in Event Viewer (WDATPOnboarding events) on the device, because Group Policy does not report success.",
+        "record": "knowledge/troubleshoot-onboarding-no-device-after-an-hour-check-the-script-event-log"
+      },
+      {
+        "text": "The sensor uses WinHTTP, which is independent of the browser's proxy settings, so a device that browses fine can still fail to connect.",
+        "record": "knowledge/troubleshoot-onboarding-sensor-uses-winhttp-not-browser-proxy-settings"
+      },
+      {
+        "text": "Offboarding packages for Intune expire 7 days after download, and expired packages sent to a device are rejected (configure-endpoints-mdm.md line 55)."
+      },
+      {
+        "text": "To prove it works, run a detection test on a newly onboarded device. On Windows the test needs a local listener on TCP port 80.",
+        "record": "knowledge/edr-detection-test-windows-needs-local-port-80-listener-linux-mac-use-diy"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/mde-onboarding-rings-50-then-50-100-and-channel-switch-needs-reinstall",
+    "knowledge/mde-server-onboarding-needs-a-server-licence-and-docs-push-servers-plan-2",
+    "knowledge/mde-downlevel-win7-2008r2-use-deployment-tool-mma-only-for-win-8-1",
+    "knowledge/mde-avd-single-entry-per-desktop-via-startup-script-not-the-golden-image",
+    "knowledge/troubleshoot-onboarding-no-device-after-an-hour-check-the-script-event-log",
+    "knowledge/troubleshoot-onboarding-sensor-uses-winhttp-not-browser-proxy-settings",
+    "knowledge/edr-detection-test-windows-needs-local-port-80-listener-linux-mac-use-diy"
+  ],
+  "sources": [
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/onboarding.md",
+      "lines": "29-104",
+      "url": "https://learn.microsoft.com/defender-endpoint/onboarding",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/deployment-strategy.md",
+      "lines": "30-60",
+      "url": "https://learn.microsoft.com/defender-endpoint/deployment-strategy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/onboard-client.md",
+      "lines": "26-49",
+      "url": "https://learn.microsoft.com/defender-endpoint/onboard-client",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/minimum-requirements.md",
+      "lines": "30-90",
+      "url": "https://learn.microsoft.com/defender-endpoint/minimum-requirements",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/configure-device-connectivity.md",
+      "lines": "30-67",
+      "url": "https://learn.microsoft.com/defender-endpoint/configure-device-connectivity",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/configure-endpoints-script.md",
+      "lines": "23-70",
+      "url": "https://learn.microsoft.com/defender-endpoint/configure-endpoints-script",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/configure-endpoints-mdm.md",
+      "lines": "26-58",
+      "url": "https://learn.microsoft.com/defender-endpoint/configure-endpoints-mdm",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/configure-endpoints-gp.md",
+      "lines": "25-44",
+      "url": "https://learn.microsoft.com/defender-endpoint/configure-endpoints-gp",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/onboard-server.md",
+      "lines": "36-70",
+      "url": "https://learn.microsoft.com/defender-endpoint/onboard-server",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/includes/defender-deployment-tool-preview.md",
+      "lines": "9-10",
+      "url": "https://learn.microsoft.com/defender-endpoint/configure-endpoints-script",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-for-identity/deploy/prerequisites-sensor-version-2.md",
+      "lines": "67-67",
+      "url": "https://learn.microsoft.com/defender-for-identity/deploy/prerequisites-sensor-version-2",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "includes/repackaging-warning.md",
+      "lines": "12-13",
+      "url": "https://learn.microsoft.com/defender-endpoint/onboard-client",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Defender overview batch 1 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}
