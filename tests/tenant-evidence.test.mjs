@@ -6,7 +6,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { readFileSync, existsSync, mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
+import { readFileSync, existsSync, mkdtempSync, mkdirSync, writeFileSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -49,14 +49,25 @@ function listFiles(root) {
   }
 }
 
+const ALLOW_DIR = "docs/design/tenant-evidence-allow.d";
+
+// The old single file plus every fragment in the .d folder. A PR adds a NEW fragment file instead of
+// editing a shared file, so two PRs never conflict.
 function readAllow(root) {
-  const file = join(root, "docs/design/tenant-evidence-allow.txt");
-  if (!existsSync(file)) return new Set();
+  const files = [];
+  const old = join(root, "docs/design/tenant-evidence-allow.txt");
+  if (existsSync(old)) files.push(old);
+  const dir = join(root, ALLOW_DIR);
+  if (existsSync(dir)) {
+    for (const name of readdirSync(dir).sort()) if (name.endsWith(".txt")) files.push(join(dir, name));
+  }
   const pairs = new Set();
-  for (const raw of readFileSync(file, "utf8").split("\n")) {
-    const line = raw.trim();
-    if (!line || line.startsWith("#")) continue;
-    pairs.add(line.replace(/\s+/g, " "));
+  for (const file of files) {
+    for (const raw of readFileSync(file, "utf8").split("\n")) {
+      const line = raw.trim();
+      if (!line || line.startsWith("#")) continue;
+      pairs.add(line.replace(/\s+/g, " "));
+    }
   }
   return pairs;
 }
@@ -66,7 +77,7 @@ export function scan(root, files = listFiles(root)) {
   const found = [];
   for (const file of files) {
     // This test file and the allow list hold fixtures and examples by design.
-    if (file === "docs/design/tenant-evidence-allow.txt" || file === "tests/tenant-evidence.test.mjs") continue;
+    if (file === "docs/design/tenant-evidence-allow.txt" || file.startsWith(ALLOW_DIR + "/") || file === "tests/tenant-evidence.test.mjs") continue;
     let text;
     try {
       const buf = readFileSync(join(root, file));
@@ -141,6 +152,18 @@ test("allow list silences one reviewed file and rule, not others", () => {
   });
   const found = scan(root, ["docs/example.md", "docs/other.md"]);
   assert.deepEqual(found, [{ file: "docs/other.md", line: 1, rule: "email-address" }]);
+});
+
+test("allow list fragments in the .d folder work and add up", () => {
+  const root = makeRepo({
+    "docs/a.md": fixtures["email-address"] + "\n",
+    "docs/b.md": fixtures["email-address"] + "\n",
+    "docs/c.md": fixtures["email-address"] + "\n",
+    "docs/design/tenant-evidence-allow.txt": "docs/a.md email-address\n",
+    "docs/design/tenant-evidence-allow.d/pr-one.txt": "# reviewed\ndocs/b.md email-address\n",
+  });
+  const found = scan(root, ["docs/a.md", "docs/b.md", "docs/c.md"]);
+  assert.deepEqual(found, [{ file: "docs/c.md", line: 1, rule: "email-address" }]);
 });
 
 test("the repo has no tenant evidence", () => {
