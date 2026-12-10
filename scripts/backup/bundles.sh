@@ -16,7 +16,7 @@
 # Needs git, sh, mktemp and sha256sum (or shasum). No network except the clones.
 set -eu
 
-DEFAULT_REPOS="Gnuminator/m365 Gnuminator/claude-workspace Gnuminator/m365-docs"
+DEFAULT_REPOS="Gnuminator/m365 Gnuminator/m365-board Gnuminator/claude-workspace Gnuminator/claude-workspace-archive Gnuminator/m365-docs"
 
 # Two checks, in an empty scratch repository (a bundle of full history has no prerequisites):
 #   1. git bundle verify, which checks the header and the prerequisites.
