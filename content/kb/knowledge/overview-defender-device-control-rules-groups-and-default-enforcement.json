@@ -1,0 +1,167 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-defender-device-control-rules-groups-and-default-enforcement",
+  "kind": "overview",
+  "title": "Defender device control on Windows: groups, rules, entries and default enforcement",
+  "services": [
+    "defender-endpoint"
+  ],
+  "claim": "Defender for Endpoint device control controls access to removable media, Windows portable devices, CD or DVD drives and printers on Windows 10 and 11 (not servers). It is off by default. You build groups of devices, then rules with included and excluded groups and entries (Allow, Deny, AuditAllow, AuditDeny), and set a default enforcement for everything no rule matches. In Intune it is an Attack surface reduction policy with the profile Device Control and reusable setting groups. It is different from Windows device installation restrictions, which block any device by ID or class, and from Endpoint DLP, which works on file content.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. The Group Policy page, the report and FAQ pages, the walkthroughs, the advanced conditions (network, VPN, print job) and the macOS pages were not read for this record; those details come only from linked records. Not yet known: current plan and licence wording, since other copies of the pages word Plan 1 differently. Our reading: pilot advice marked [Advice, not in source] is ours.",
+  "overview": {
+    "docsDisagree": [
+      "Intune screen versus rule order. device-control-policies.md line 194 says enforcement entries for a rule are evaluated in order, while device-control-deploy-manage-intune.md line 70 says the order of policies listed in the Intune interface is not preserved for enforcement. [Inference] these describe different things (entries inside one rule, against the list of rules in the Intune UI); the pages do not say so. Make Allow and Deny rules non-overlapping with explicit excludes rather than relying on order.",
+      "Server support. device-control-overview.md lines 223 and 233 and device-control-deploy-manage-intune.md line 31 say servers are not supported, and the Intune page adds that the policy screen still shows a server platform. Nothing in the pages read says this changed."
+    ],
+    "whatItIs": "Device control in Defender for Endpoint decides whether users can use removable media, Windows portable devices, CD or DVD drives and printers on Windows 10 and 11 (device-control-overview.md lines 117-120 and 223). It is separate from Windows device installation restrictions, which block a device from being installed at all by device ID or setup class (lines 78-80), and from Endpoint DLP, which looks at file content (lines 63 and 151-153). The model has four parts. A group is a list of devices that match properties. A rule has included and excluded groups and applies only when the device is in all included groups and none of the excluded groups. Entries inside a rule set the action (Allow, Deny, AuditAllow, AuditDeny), the access type and the notification. Default enforcement, Allow or Deny, applies when no rule or entry matches (device-control-policies.md lines 26 and 85-87 and 184-194). Device control is off by default, so everything is allowed until you turn it on (lines 28 and 34-38).",
+    "whenToUse": [
+      "You need USB drives blocked or read-only for most users but writable for a named list: use Defender device control rules with groups (device-control-policies.md lines 89-99).",
+      "You want to audit first and see who uses removable media before blocking: use audit entries (device-control-policies.md lines 196-203).",
+      "You need to stop any device from installing, such as a rogue peripheral: that is Windows device installation restrictions, not Defender device control (device-control-overview.md lines 76-80)."
+    ],
+    "alternatives": [
+      {
+        "name": "Windows device installation restrictions",
+        "useWhen": "You want to block or allow whole devices by hardware ID or setup class, including devices that are not removable media (device-control-overview.md lines 78-80). The linked Intune record covers the settings catalog profile."
+      },
+      {
+        "name": "BitLocker to deny write unless encrypted",
+        "useWhen": "You only need to require encryption on removable drives (device-control-overview.md lines 159-161)."
+      },
+      {
+        "name": "Endpoint DLP",
+        "useWhen": "You want to block copying by file sensitivity, or capture file evidence of a copy to USB or a print job (device-control-overview.md lines 151-153 and 184-190). Purview features are not covered here."
+      }
+    ],
+    "steps": [
+      "Check the device meets the requirement: Windows 10 or 11 with anti-malware client 4.18.2103.3 or later, not a server (device-control-overview.md lines 221-233).",
+      "In Intune go to Endpoint security > Attack surface reduction, create a policy for platform Windows, profile Device Control (device-control-deploy-manage-intune.md lines 30-32). The live configure page also says the same policy can be created in the Defender portal (Endpoint security policies, Windows policies, template Device control); such policies apply only to Intune-enrolled devices, not to devices managed only through Defender for Endpoint security settings management.",
+      "Under Device Control add one row per policy. Each row takes Included ID and Excluded ID (reusable settings groups), plus Type, Options and Access mask, and a Name (device-control-deploy-manage-intune.md lines 51-59 for the frozen page; the live device-control-configure page uses these labels). History: before the live check on 2026-12-09 this step said Included Devices, Excluded Devices and Access.",
+      "Create the groups first as reusable settings: Endpoint security > Attack surface reduction > Reusable settings tab (device-control-deploy-manage-intune.md lines 133-141).",
+      "Add audit policies together with an Allow or Deny policy; an audit-only policy inherits access from the default enforcement (device-control-deploy-manage-intune.md lines 65-70).",
+      "To change default enforcement or device types, use OMA-URI: ./Vendor/MSFT/Defender/Configuration/DefaultEnforcement (1 Allow, 2 Deny) and DeviceControlEnabled (0 or 1). The page says you cannot change the default enforcement in the Intune graphical interface (device-control-deploy-manage-intune.md lines 70 and 79-83).",
+      "Assign to a pilot group, check the user notification and advanced hunting, then widen (the pilot step is [Advice, not in source])."
+    ],
+    "prerequisites": [
+      "Windows 10 or 11, anti-malware client 4.18.2103.3 or later, no servers (device-control-overview.md lines 221-233).",
+      "Plans: the Intune deployment page lists Defender for Endpoint Plan 1, Plan 2 and Defender for Business (device-control-deploy-manage-intune.md lines 17-20). Reporting in the portal needs Microsoft 365 E5 reporting per the linked record; that page was not read for this record.",
+      "For Intune with a co-managed device, OMA-URI needs the Device Configuration workload on Intune (device-control-deploy-manage-intune.md lines 74-75)."
+    ],
+    "pitfalls": [
+      {
+        "text": "On Windows, removable media means a device that creates a disk such as E:. Not every USB device is in scope, and a device can show several entries in Device Manager, so grant access for all of them (device-control-overview.md lines 117-123).",
+        "record": "knowledge/edr-device-control-defender-scope-is-removable-media-wpd-cd-printer-not-any-usb"
+      },
+      {
+        "text": "Device control is off by default. The default enforcement is the fallback when no rule matches (device-control-policies.md lines 28-41).",
+        "record": "knowledge/edr-device-control-off-by-default-and-default-enforcement-is-the-fallback"
+      },
+      {
+        "text": "Intune does not keep the order of rules, so exclude devices explicitly to keep Allow and Deny non-overlapping (device-control-deploy-manage-intune.md line 70).",
+        "record": "knowledge/edr-device-control-intune-ignores-rule-order-so-exclude-explicitly"
+      },
+      {
+        "text": "Audit-only policies inherit the default enforcement, so pair them with an Allow or Deny policy (device-control-deploy-manage-intune.md lines 65-68).",
+        "record": "knowledge/edr-device-control-intune-audit-only-inherits-default-ui-cannot-set-it"
+      },
+      {
+        "text": "Do not use both user conditions in rules and user group targeting in Intune (device-control-policies.md lines 79-80).",
+        "record": "knowledge/edr-device-control-user-conditions-and-intune-user-targeting-do-not-mix"
+      },
+      {
+        "text": "Audit events: 300 per device per day, and the user toast appears once an hour after a denial (device-control-policies.md lines 198-203).",
+        "record": "knowledge/edr-device-control-audit-events-300-per-device-per-day-toast-hourly"
+      },
+      {
+        "text": "Servers are not supported, even though the Intune policy screen can show a server platform (device-control-deploy-manage-intune.md line 31). The live configure page words this more narrowly: the Device Control profile is not supported for Windows Server devices managed through Defender for Endpoint security settings management, even though This policy applies to shows Windows Server. Other server cases are not stated there (live page, Configure device control in Intune using endpoint security policies).",
+        "record": "knowledge/edr-device-control-intune-policy-lives-in-asr-windows-only-not-servers"
+      },
+      {
+        "text": "Group Policy and Intune on the same machine: only the Group Policy setting applies. Not read in the pages for this record; the detail comes from the linked record.",
+        "record": "knowledge/edr-device-control-gpo-wins-when-machine-also-gets-intune-policy"
+      },
+      {
+        "text": "Default Deny also blocks printers once printers are a default device type (anti-malware client 4.18.2205 or later), so allow printers explicitly if you only want to manage storage (device-control-overview.md line 228).",
+        "record": "knowledge/edr-device-control-gpo-default-deny-blocks-printers-and-needs-admx-download"
+      }
+    ],
+    "asOf": {
+      "sourceSnapshot": "2026-09-08 (frozen defender-docs fork commit 3d56088, pin defender-docs-3d560885; copy read 2026-12-09)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (the live device control policies page, ms.date 2026-09-15, and the live configure page, ms.date 2026-09-11, read in the batch 4 capture; the overview page had no changed sentence; not a read of every line): meaning is the same except two additions (Defender portal route, narrower server wording). The Intune deployment page moved: History: before the live check on 2026-12-09 this record cited defender-endpoint/device-control-deploy-manage-intune, which now redirects to defender-endpoint/device-control-configure (title Configure device control in Microsoft Defender for Endpoint). See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    }
+  },
+  "related": [
+    "knowledge/edr-device-control-defender-scope-is-removable-media-wpd-cd-printer-not-any-usb",
+    "knowledge/edr-device-control-off-by-default-and-default-enforcement-is-the-fallback",
+    "knowledge/edr-device-control-intune-ignores-rule-order-so-exclude-explicitly",
+    "knowledge/edr-device-control-intune-audit-only-inherits-default-ui-cannot-set-it",
+    "knowledge/edr-device-control-user-conditions-and-intune-user-targeting-do-not-mix",
+    "knowledge/edr-device-control-audit-events-300-per-device-per-day-toast-hourly",
+    "knowledge/edr-device-control-intune-policy-lives-in-asr-windows-only-not-servers",
+    "knowledge/edr-device-control-gpo-wins-when-machine-also-gets-intune-policy",
+    "knowledge/edr-device-control-gpo-default-deny-blocks-printers-and-needs-admx-download",
+    "knowledge/edr-device-control-windows-needs-av-client-4-18-2103-and-no-servers",
+    "knowledge/overview-intune-restrict-usb-and-device-control"
+  ],
+  "sources": [
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/device-control-overview.md",
+      "lines": "24-240",
+      "url": "https://learn.microsoft.com/defender-endpoint/device-control-overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/device-control-policies.md",
+      "lines": "26-104",
+      "url": "https://learn.microsoft.com/defender-endpoint/device-control-policies",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/device-control-policies.md",
+      "lines": "180-229",
+      "url": "https://learn.microsoft.com/defender-endpoint/device-control-policies",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/device-control-deploy-manage-intune.md",
+      "lines": "17-147",
+      "url": "https://learn.microsoft.com/defender-endpoint/device-control-deploy-manage-intune",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-batch4-part1-2026-12-09",
+      "path": "plain-live-text-batch4-part1-2026-12-09.md",
+      "lines": "131-1046",
+      "url": "https://learn.microsoft.com/defender-endpoint/device-control-policies",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-batch4-part1-2026-12-09",
+      "path": "plain-live-text-batch4-part1-2026-12-09.md",
+      "lines": "1047-1255",
+      "url": "https://learn.microsoft.com/defender-endpoint/device-control-configure",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Defender overview batch 4 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

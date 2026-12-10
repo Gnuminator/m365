@@ -1,0 +1,150 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-external-idps-saml-ws-fed-google-and-facebook",
+  "kind": "overview",
+  "title": "Entra external identity providers: SAML/WS-Fed federation, Google and Facebook for guests",
+  "services": [
+    "entra"
+  ],
+  "claim": "Besides Microsoft Entra accounts, Microsoft accounts and email one-time passcode, a workforce tenant can let guests sign in with Google (Gmail accounts only), Facebook (self-service sign-up only, not invitation redemption) or any SAML 2.0 or WS-Fed identity provider (federation with a partner that has its own IdP and no Entra tenant). You need at least the External Identity Provider Administrator role. For SAML/WS-Fed you set up both the partner's IdP (claims, relying party trust, maybe a DNS TXT record) and the federation in Entra (Entra ID > External Identities > All identity providers > Custom > Add new > SAML/WS-Fed), ideally with a metadata URL so the signing certificate renews itself. Federation does not replace the B2B guest account. For Entra-verified partner domains Entra stays the primary provider for invitation redemption unless you change the redemption order.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0), not tested in a tenant. The live page was not read (liveCheck not done); the Google section is largely about 2021 deprecations and may have changed. Facebook setup steps are now in the linked record overview-entra-facebook-federation-for-self-service-sign-up-app-setup, from a live capture of 2026-12-09 (the live page also says Facebook is for self-service sign-up only, the same as this record).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "frozen entra-docs copy (pin entra-docs-670712f0), copy read 2026-12-09",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Update 2026-12-10 (sentence comparison of direct-federation.md, live ms.date 2026-11-05, same as the frozen copy, not a full read): the tenanted audience statement matches live (audience https://login.microsoftonline.com/ with the tenant ID, recommended; the live text shows the tenant ID placeholder that the comparison had stripped); the other flagged differences are an inline icon image. 6 frozen sentences had no close live match and were not read, so the other federation pitfalls stay frozen copy only. Earlier stamp: Partly done. Only the Facebook federation part was read live (PC capture plain-live-text-exam-gaps-part1-2026-12-09.md lines 3587-3679). Everything else, including the SAML/WS-Fed federation pitfalls added on 2026-12-09 (5 to 10 minutes, HTTPS only, DirectFedAuthUrl TXT record, tenanted audience), comes from the frozen copy and was not checked live."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read. Note that identity-providers.md describes Google web-view deprecation as a 2021 event and google-federation.md repeats it with more detail; both agree."
+    ],
+    "whatItIs": "An identity provider authenticates users for your apps; Microsoft Entra ID is the default for sharing, and guests with an Entra or Microsoft account sign in without extra setup (identity-providers.md line 18). The options are Entra accounts, Microsoft accounts, email one-time passcode, Google, Facebook and SAML/WS-Fed IdP federation (identity-providers.md lines 22-37). Google federation lets invited users sign in with Gmail accounts; it is for Gmail only, and Google Workspace domains need SAML/WS-Fed federation instead (google-federation.md lines 19 and 24). Facebook can only be used for self-service sign-up user flows, not for redeeming invitations (identity-providers.md line 35). SAML/WS-Fed federation lets users of a partner organization sign in with their own IdP-managed accounts without new Entra credentials; the user is redirected to their IdP and then back to Entra (direct-federation-overview.md line 15). One federation can have several partner domains, verified in Entra or not (direct-federation-overview.md line 17). To configure federation with Google, Facebook or a SAML/WS-Fed IdP you need at least External Identity Provider Administrator (identity-providers.md line 39).",
+    "whenToUse": [
+      "A partner has its own SAML 2.0 or WS-Fed IdP (for example AD FS or Okta) and no Entra tenant: use SAML/WS-Fed IdP federation (direct-federation-overview.md lines 15 and 81).",
+      "Guests use Gmail addresses and you do not want Microsoft accounts or passcodes: add Google federation (google-federation.md line 19).",
+      "A partner is on Google Workspace: use SAML/WS-Fed federation, not Google federation (google-federation.md line 24).",
+      "You want users to sign up to your own app with a social account: add Google or Facebook to a self-service sign-up user flow (identity-providers.md lines 28 and 35).",
+      "Partner users sign in with an email domain that differs from the IdP's domain (for example Gmail or Yahoo addresses behind one SAML IdP): configure a domainless SAML IdP, which routes by issuer instead of email domain (direct-federation.md lines 436-459)."
+    ],
+    "alternatives": [
+      {
+        "name": "Email one-time passcode",
+        "useWhen": "The partner has no IdP and no Entra tenant and you accept passcodes; it is the fallback for guests who cannot be authenticated another way (identity-providers.md line 26).",
+        "record": "knowledge/overview-entra-b2b-email-one-time-passcode-default-guest-sign-in"
+      },
+      {
+        "name": "Native Entra-to-Entra B2B collaboration",
+        "useWhen": "The partner has an Entra tenant: SAML between two Entra tenants is not a supported or recommended configuration and Entra still uses its native B2B model (direct-federation-overview.md line 20)."
+      }
+    ],
+    "steps": [
+      "Check whether the partner must add a DNS TXT record: if the partner IdP's passive authentication URL is not on the federating domain or a host in it (for example sts.fabrikam.com is fine, fabrikam.co.uk is not for fabrikam.com), they must add a TXT record (direct-federation.md lines 33-38).",
+      "Configure the partner's IdP: for SAML 2.0 the AssertionConsumerService is https://login.microsoftonline.com/login.srf, the Audience is https://login.microsoftonline.com/<tenant ID>/ (recommended), the Issuer is the IdP's issuer URI, the NameID format is persistent and an emailaddress claim carries the user's email (direct-federation.md lines 63-75).",
+      "In the Entra admin center go to Entra ID > External Identities > All identity providers > Custom tab > Add new > SAML/WS-Fed, enter a display name, protocol (SAML or WS-Fed) and one partner domain (domain-based) (direct-federation.md lines 125-134).",
+      "Parse a metadata file or enter manually the Issuer URI (or WS-Fed Entity ID), the passive authentication or requestor endpoint, the Base64 signing certificate and optionally the Metadata URL, then Save; add more domains later if needed (direct-federation.md lines 138-160).",
+      "For an Entra-verified partner domain in a workforce tenant, move SAML/WS-Fed identity providers to the top of the primary providers in the redemption order of the cross-tenant access settings (direct-federation.md line 427).",
+      "Test by inviting a new guest user (direct-federation.md line 429).",
+      "For Google: create a Google developer project, then enter the Google client ID and client secret in Entra under the Google identity provider, and test by inviting a Gmail address (google-federation.md lines 136-191)."
+    ],
+    "prerequisites": [
+      "At least External Identity Provider Administrator in your tenant (identity-providers.md line 39; direct-federation.md line 123).",
+      "The partner IdP's Issuer must be a valid URI (RFC 3986), for example https://testdev.example.com; single-word values are rejected by the portal (direct-federation.md lines 24-25).",
+      "A workforce tenant or an external tenant (direct-federation.md line 21)."
+    ],
+    "pitfalls": [
+      {
+        "text": "If you provide a metadata URL, Entra renews the partner's signing certificate automatically; without it, or if the certificate is rotated before it expires, you must update the certificate manually (direct-federation-overview.md line 73; direct-federation.md line 148)."
+      },
+      {
+        "text": "A new federation policy can take 5 to 10 minutes to take effect. During that time do not try self-service sign-up or redeem an invitation for the federated domain. The passive authentication endpoint of the partner's IdP must be HTTPS; only HTTPS is supported (direct-federation.md line 115 and line 118)."
+      },
+      {
+        "text": "The partner may need a DNS TXT record. Check the partner IdP's passive authentication URL: if it is on the federated domain or a host within it (for fabrikam.com, https://fabrikam.com or https://sts.fabrikam.com/adfs), no DNS change is needed. If it is on a different domain (https://fabrikamconglomerate.com/adfs or https://fabrikam.co.uk/adfs), the partner adds a TXT record on the federated domain in the form fabrikam.com. IN TXT DirectFedAuthUrl=https://fabrikamconglomerate.com/adfs (direct-federation.md lines 33-40; direct-federation-overview.md line 67)."
+      },
+      {
+        "text": "Audience for new federations: Entra ID now sends a tenanted endpoint as the Issuer URL in the SAML request (https://login.microsoftonline.com/<tenant ID>/, recommended as the audience), where it used to send a global endpoint. Existing federations configured with the global endpoint (for example urn:federation:MicrosoftOnline) continue to work, but new federations stop working if the external IdP expects the global issuer URL in the SAML request (direct-federation.md line 66; direct-federation-overview.md line 69)."
+      },
+      {
+        "text": "Existing guests keep their original sign-in method after you set up federation; reset their redemption status to make them redeem again and switch (direct-federation-overview.md lines 47-49)."
+      },
+      {
+        "text": "For an Entra-verified domain, Entra stays the primary provider for invitation redemption until you change the redemption order (direct-federation-overview.md line 40).",
+        "record": "knowledge/overview-entra-cross-tenant-access-settings-trust-and-redemption"
+      },
+      {
+        "text": "Federation does not replace the guest account: a B2B guest object is still created in your directory so you can assign access, roles and group membership (direct-federation-overview.md line 85)."
+      },
+      {
+        "text": "Federation does not fix a partially synced partner tenancy; those users should use email one-time passcode (direct-federation-overview.md line 81)."
+      },
+      {
+        "text": "Entra does not support sending a signed authentication token to the SAML identity provider (direct-federation-overview.md line 89)."
+      },
+      {
+        "text": "Domain-based federation fails with AADSTS5000819 when the IdP sends no email claim or an email domain that does not match the configured domain; only one wildcard (domainless) IdP is allowed per tenant (direct-federation.md lines 438-447 and 461-462)."
+      },
+      {
+        "text": "Google federation: since 30 September 2021 Google blocks embedded web-view sign-in, so apps using embedded web views must move to the system browser; the page says Microsoft will globally roll out a device sign-in flow as a workaround (future tense; the page does not confirm it happened), or Gmail users can use email one-time passcode instead (google-federation.md lines 54-56, 74-78 and 112-116)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-facebook-federation-for-self-service-sign-up-app-setup",
+    "knowledge/overview-entra-b2b-email-one-time-passcode-default-guest-sign-in",
+    "knowledge/overview-entra-cross-tenant-access-settings-trust-and-redemption",
+    "knowledge/overview-entra-b2b-invitation-guest-properties-bulk-invite-and-guest-cleanup",
+    "knowledge/overview-entra-hybrid-sign-in-phs-vs-pta-vs-federation"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/external-id/identity-providers.md",
+      "lines": "18-52",
+      "url": "https://learn.microsoft.com/entra/external-id/identity-providers",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/external-id/direct-federation-overview.md",
+      "lines": "15-89",
+      "url": "https://learn.microsoft.com/entra/external-id/direct-federation-overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/external-id/direct-federation.md",
+      "lines": "21-462",
+      "url": "https://learn.microsoft.com/entra/external-id/direct-federation",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/external-id/google-federation.md",
+      "lines": "19-191",
+      "url": "https://learn.microsoft.com/entra/external-id/google-federation",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-exam-gaps-part1-2026-12-09",
+      "path": "plain-live-text-exam-gaps-part1-2026-12-09.md",
+      "lines": "3587-3679",
+      "url": "https://learn.microsoft.com/en-us/entra/external-id/facebook-federation",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "SC-300 checklist batch 2 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

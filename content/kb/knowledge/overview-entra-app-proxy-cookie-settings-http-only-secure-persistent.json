@@ -1,0 +1,76 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-app-proxy-cookie-settings-http-only-secure-persistent",
+  "kind": "overview",
+  "title": "Application Proxy cookie settings: HTTP-Only No, Secure Yes, Persistent No by default",
+  "services": [
+    "entra"
+  ],
+  "claim": "Application Proxy has three cookie settings with these defaults: Use HTTP-Only Cookie is No, Use Secure Cookie is Yes, and Use Persistent Cookie is No. The page recommends Yes for HTTP-Only and Secure, and No for Persistent. Use No for HTTP-Only with clients that need the session cookie, such as RDP or MSTSC through a Remote Desktop Gateway, and Yes for Persistent only for old apps that cannot share cookies between processes.",
+  "caveat": "Based on a frozen docs copy (entra-docs, retrieved 2026-12-03; the page date in the copy is 03/25/2026), not tested in a tenant. Not yet known: whether the live defaults are the same.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03; copy read 2026-12-10)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. The frozen page was not compared with the live Learn page. Not yet known: defaults and wording on the live page."
+      }
+    },
+    "docsDisagree": [
+      "None found. A keyword search of the frozen copy found three other pages that fit the record but are not cited here: application-proxy-integrate-with-remote-desktop-services.md says Use HTTP-Only Cookie: No for Remote Desktop Services, and application-proxy-add-on-premises-application.md and conceptual-deployment-plan.md describe the HTTP-Only setting in the same way. This is a search, not a full read of those pages."
+    ],
+    "whatItIs": "Application Proxy uses access and session cookies to reach on-premises apps. These settings control the flags it sets on them (application-proxy-configure-cookie-settings.md lines 17-27).",
+    "whenToUse": [
+      "An on-premises app misbehaves after publishing and you suspect cookie handling, for example RDP through a gateway or Office documents opened in explorer view from SharePoint.",
+      "You are hardening a published app and want to know which flags are already on."
+    ],
+    "alternatives": [],
+    "steps": [
+      "Use HTTP-Only Cookie, default No: Yes adds the HttpOnly flag to response headers so client-side scripting cannot copy or change the cookie. Recommended Yes, but use No for clients that need the session cookie, for example RDP or MSTSC to a Remote Desktop Gateway through Application Proxy (line 25).",
+      "Use Secure Cookie, default Yes: Yes adds the Secure flag so cookies travel only over a TLS channel such as HTTPS. Recommended Yes (line 26).",
+      "Use Persistent Cookie, default No: Yes makes access cookies survive closing the browser until the access token expires or the user deletes them. Recommended No because of the risk of keeping users signed in; use Yes only for older apps that cannot share cookies between processes, for example opening Office documents from SharePoint in explorer view (line 27).",
+      "To change them: sign in as at least Application Administrator, go to Entra ID > Enterprise apps > Application proxy, set the cookie setting under Additional Settings to Yes or No and Save (lines 42-45)."
+    ],
+    "prerequisites": [
+      "Role: at least Application Administrator (line 42)."
+    ],
+    "pitfalls": [
+      {
+        "text": "SameSite: cookies with no SameSite attribute are treated as SameSite=Lax, but Application Proxy needs its session cookies in the third-party context, so it sets SameSite=None and made Use Secure Cookie default to Yes, because Chrome rejects cookies without the Secure flag. The Secure default applies to existing published apps and only to the session cookies (lines 29-33)."
+      },
+      {
+        "text": "If your back-end app has cookies that need the third-party context, you must change the app to use SameSite=None yourself. Application Proxy translates the Set-Cookie header to its URLs and respects the settings (line 35)."
+      },
+      {
+        "text": "Only the Secure setting defaults to Yes. HTTP-Only and Persistent both default to No (lines 25-27)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-app-proxy-kcd-sso-spnego-delegated-identity-timeouts-websockets",
+    "knowledge/overview-entra-app-proxy-high-availability-connector-groups-and-load-balancing"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/app-proxy/application-proxy-configure-cookie-settings.md",
+      "lines": "17-45",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-configure-cookie-settings",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Thread 'Close MD-102 r5 and SC-300 r4 gaps' (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-10",
+  "updated": "2026-12-10"
+}

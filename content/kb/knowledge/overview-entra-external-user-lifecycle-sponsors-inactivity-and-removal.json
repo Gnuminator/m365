@@ -1,0 +1,162 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-external-user-lifecycle-sponsors-inactivity-and-removal",
+  "kind": "overview",
+  "title": "Manage the lifecycle of external users: access package expiry, guest lifecycle policies, inactive guest reviews and leaving",
+  "services": [
+    "entra"
+  ],
+  "claim": "An external (guest) account needs an end date or it stays forever. Entra has four tools for that. (1) Entitlement management: guests who request an access package are 'governed'; when their last assignment ends, by default they are blocked from sign-in and the account is removed after 30 days (set per tenant: remove or not, block or not, days before removal, 0 means immediately, no notice of removal). Guests invited some other way are ungoverned and stay indefinitely unless you convert them with Mark guest as governed. (2) Guest lifecycle policies in Lifecycle Workflows (Entra ID Governance licence plus a connected Azure subscription for the guest meter): rules for sponsor attestation (default 90 days), activity (default 90 days), loss of the last access package, minimum sponsors (default 1) and unredeemed invitations (default 30 days), with actions delete, disable, or disable then delete after 7 to 90 days (default 30), up to 20 policies, evaluated daily, and no action on a guest who holds any Entra role. (3) Access reviews, for example a multi-stage review where guests attest and inactive guests are removed. (4) The inactive guest report on the ID Governance dashboard (90 day default threshold). Guests can also leave an organisation themselves from My Account, unless you turn External user leave settings off.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0), not tested in a tenant. The live pages were not read (liveCheck not done). entitlement-management-external-users.md is dated 09/09/2025. guest-lifecycle-policies.md is dated 11/13/2026 and the unsponsored guest workflow is marked Preview, so both can change. Licence wording differs by page (see docsDisagree). Not yet known: the Entra ID Governance guest billing rates and which actions are billable (that page was not read).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "frozen entra-docs copy (pin entra-docs-670712f0), copy read 2026-12-09. Pages: guest-lifecycle-policies.md (ms.date 11/13/2026), how-to-lifecycle-workflow-unsponsored-guest-removal.md (ms.date 07/31/2026, Preview), entitlement-management-access-package-manage-lifecycle.md (ms.date 06/25/2025), entitlement-management-external-users.md, clean-up-stale-guest-accounts.md, leave-the-organization.md (ms.date 04/24/2026).",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. The live Learn pages were not read; everything here comes from the frozen copy."
+      }
+    },
+    "docsDisagree": [
+      "Which guests the entitlement management removal applies to: it says it acts only on guests invited through entitlement management or converted to governed (entitlement-management-external-users.md lines 146 and 151), while the guest lifecycle policy rule for access package expiration applies to all guest users, not only those marked governed (guest-lifecycle-policies.md line 101). [Inference] The tenant-wide entitlement settings are narrower; the Lifecycle Workflows policy rule is broader.",
+      "Licence: guest lifecycle policies need an Entra ID Governance licence and a connected Azure subscription for the guest add-on meter (guest-lifecycle-policies.md lines 32-33), the stale guest page points to the governance licence include for access reviews (clean-up-stale-guest-accounts.md line 30), and the entitlement external user settings are described with no licence line in the parts read. The exact licence for the entitlement settings is Not yet known from these pages."
+    ],
+    "whatItIs": "Entitlement management lets you give an external user access with an expiry, for example 180 days; if access is not extended, all access from that package is removed, and by default a guest invited through entitlement management with no other assignment is blocked from signing in for 30 days and later removed (entitlement-management-external-users.md line 29). You choose what happens when the last assignment ends: remove the guest, block sign-in, and the number of days before removal; 0 days removes immediately, the guest is notified of expiry but not of removal, and changes apply only to users who later lose their last assignment (entitlement-management-external-users.md lines 131-134 and 140-154). The settings act only on guests invited through entitlement management or converted to governed (entitlement-management-external-users.md lines 146 and 151). Lifecycle states are Governed, Ungoverned and Blank; guests who already existed by invitation are ungoverned and remain indefinitely after losing a package; use Mark guest as governed on an assignment (only users who requested access themselves can be changed) or the Mark Guests as Governed option, as Identity Governance Administrator or Catalog owner, Access package manager or Access package assignment manager (entitlement-management-access-package-manage-lifecycle.md lines 15-22 and 32-41). Guest lifecycle policies in Lifecycle Workflows scale this: you define which guests are covered, rules, notifications and automatic disable or delete (guest-lifecycle-policies.md line 13). Rules: Sponsor attestation (default 90 days, range 30 to 365, sponsors confirm in My Access under Sponsored guests), Activity requirement (default 90, range 30 to 730), Access package assignment expiration, Minimum sponsor count (default 1, 1 to 5, a group counts as one), Guest redemption (default 30 days, 1 to 30, for PendingAcceptance invitations) (guest-lifecycle-policies.md lines 97-103). Actions: Delete, Disable, or Disable then delete after a grace period of 7 to 90 days (default 30), with a separate grace period per rule (guest-lifecycle-policies.md lines 111-114). Up to three notifications go to guests and sponsors, a guest matching several policies gets only the highest-precedence one, a tenant can have up to 20 policies, they are evaluated once per day, and any Entra role assignment or restricted administrative unit membership blocks automatic disable or delete (guest-lifecycle-policies.md lines 118-122, 130-135, 154 and 172). Roles: Lifecycle Workflows Administrator or Global Administrator, with Global Reader read-only (guest-lifecycle-policies.md lines 42-44). Applies to userType Guest regardless of how invited, with group scope on direct members only (guest-lifecycle-policies.md lines 48-51). A workflow template, Unsponsored guest cleanup (Preview), targets guests with 0 sponsors and uses the Delete User Account task (how-to-lifecycle-workflow-unsponsored-guest-removal.md lines 15, 45-50 and 58). Access reviews and the inactive guest report: the inactive guest report (ID Governance > Dashboard > Guest access governance > View inactive guests) uses a 90 day threshold you can edit, based on last sign-in or creation date for users who never signed in, and updates once a day (clean-up-stale-guest-accounts.md lines 34-40 and 48); recommended patterns include a multi-stage review in which guests self-attest and a second reviewer decides, and a review that removes inactive guests (clean-up-stale-guest-accounts.md lines 19-25). Leaving: guests can leave an organisation from My Account > Organizations unless the organisation disallows it, and a guest cannot leave their home organisation; admins control this with External user leave settings, available only after privacy information is added (leave-the-organization.md lines 22, 60-64, 71-76 and 83-86).",
+    "whenToUse": [
+      "Guests were invited for a project: give them an access package with an expiry and keep the default block then remove behaviour (entitlement-management-external-users.md lines 29 and 131).",
+      "You have hundreds of old guests with no owner: guest lifecycle policy with sponsor attestation and an inactivity rule, or the unsponsored guest cleanup workflow (guest-lifecycle-policies.md lines 97-100; how-to-lifecycle-workflow-unsponsored-guest-removal.md lines 15 and 50).",
+      "You want guests to confirm they still need access: a multi-stage access review with guest self-attestation (clean-up-stale-guest-accounts.md lines 23 and 82-87).",
+      "You need a quick view of dormant guests: the inactive guest report (clean-up-stale-guest-accounts.md lines 39-40)."
+    ],
+    "alternatives": [
+      {
+        "name": "Access reviews only",
+        "useWhen": "You want periodic human decisions and have the licence, rather than rules that act on their own (clean-up-stale-guest-accounts.md lines 19-25).",
+        "record": "knowledge/overview-entra-access-reviews"
+      },
+      {
+        "name": "Entitlement management settings only",
+        "useWhen": "All guests arrive through access packages; the tenant-wide settings handle expiry (entitlement-management-external-users.md lines 29 and 131).",
+        "record": "knowledge/overview-entra-entitlement-management-access-packages"
+      },
+      {
+        "name": "Lifecycle Workflows for employees",
+        "useWhen": "The people are internal joiners, movers and leavers.",
+        "record": "knowledge/overview-entra-lifecycle-workflows-joiner-mover-leaver-automation"
+      }
+    ],
+    "steps": [
+      "Entitlement management: ID Governance > Entitlement management > Settings (the page's steps start with Identity Governance Administrator), edit external user lifecycle: tick Remove external user and or Block external user from signing in, and set Number of days before removing external user (entitlement-management-external-users.md lines 133-156). The exact Settings navigation is Not yet known beyond those lines.",
+      "Convert an ungoverned guest: access package > Assignments > select the user > Mark guest as governed > Save (entitlement-management-access-package-manage-lifecycle.md lines 35-43).",
+      "Guest lifecycle policy: ID Governance > Lifecycle Workflows > Lifecycle Policies > Guest Lifecycle Policies > Create policy; name it, set scope, rules, action and grace period, notifications and priority, review and enable (guest-lifecycle-policies.md lines 68-75). Validate on a limited population first (guest-lifecycle-policies.md line 64).",
+      "Unsponsored guests: ID Governance > Lifecycle workflows > Workflows > Create new workflow > Unsponsored guest cleanup (Preview) template, name it, review the fixed trigger and tasks, Review + Create (how-to-lifecycle-workflow-unsponsored-guest-removal.md lines 32-54).",
+      "Inactive guests: ID Governance > Dashboard > Guest access governance > View inactive guests, Edit inactivity threshold if needed (clean-up-stale-guest-accounts.md lines 38-40). For a review, create a dynamic group for guests then a multi-stage access review with guest self-review (clean-up-stale-guest-accounts.md lines 55-87).",
+      "Let guests leave or not: External collaboration settings > External user leave settings (needs privacy information added first) (leave-the-organization.md lines 83-86)."
+    ],
+    "prerequisites": [
+      "Entra ID Governance licence and a connected Azure subscription for the guest billing meter, for guest lifecycle policies and the unsponsored guest workflow (guest-lifecycle-policies.md lines 32-36; how-to-lifecycle-workflow-unsponsored-guest-removal.md lines 21-24).",
+      "Identity Governance Administrator for entitlement management settings; Lifecycle Workflows Administrator or Global Administrator for lifecycle policies (entitlement-management-external-users.md line 133; guest-lifecycle-policies.md lines 42-44).",
+      "Sponsors set on guests for sponsor attestation and minimum sponsor rules (guest-lifecycle-policies.md lines 99 and 102)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Guests who already existed (invited before entitlement management) are ungoverned and are never removed by the entitlement settings; convert them or use a lifecycle policy (entitlement-management-access-package-manage-lifecycle.md line 22; entitlement-management-external-users.md lines 146 and 151)."
+      },
+      {
+        "text": "Blocking sign-in has a side effect: a blocked guest cannot re-request the access package or ask for more access in your directory, so do not configure blocking if the guest may need to request again later. By default a guest who loses the last assignment is blocked and the account is removed after 30 days, and you can instead choose no block and no delete, or block without deleting; the block and the remove options are separate checkboxes (entitlement-management-external-users.md lines 131 and 143-151)."
+      },
+      {
+        "text": "A policy for All users (all connected organizations plus new external users) creates a proposed connected organization on request for people from unknown organizations, but a B2B allow list or block list still takes precedence: remove the allow list, or exclude authorized domains from the block list, so All users can request (entitlement-management-external-users.md line 83)."
+      },
+      {
+        "text": "There is no notification when an account is removed, only when access expires; setting the removal days to 0 removes at once, and changing the value does not reschedule users already pending deletion (entitlement-management-external-users.md line 154)."
+      },
+      {
+        "text": "A guest with any Entra role assignment, or in a restricted administrative unit, is not disabled or deleted by guest lifecycle policies; check the report of blocked actions (guest-lifecycle-policies.md line 154).",
+        "record": "knowledge/overview-entra-administrative-units"
+      },
+      {
+        "text": "A guest matching several policies gets only the highest-precedence one, and lower policies are not evaluated; an exclusion in one policy may still leave them matched by another (guest-lifecycle-policies.md lines 90-91 and 130-131)."
+      },
+      {
+        "text": "Group scoping uses direct members only; nested groups are not evaluated (guest-lifecycle-policies.md line 51)."
+      },
+      {
+        "text": "Allowing guests to invite other guests lets invitations bypass entitlement management; the page recommends Guests can invite = No for governed invitations (entitlement-management-external-users.md line 81).",
+        "record": "knowledge/overview-entra-b2b-invitation-guest-properties-bulk-invite-and-guest-cleanup"
+      },
+      {
+        "text": "The inactive guest report refreshes once a day, so its totals can differ from the Users page or the dashboard (clean-up-stale-guest-accounts.md line 35)."
+      },
+      {
+        "text": "A guest cannot leave their home organisation, and in some cases cannot leave an organisation that disallows it or when the account is disabled; they must ask the admin or privacy contact (leave-the-organization.md lines 71-78)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-b2b-invitation-guest-properties-bulk-invite-and-guest-cleanup",
+    "knowledge/overview-entra-entitlement-management-access-packages",
+    "knowledge/overview-entra-access-reviews",
+    "knowledge/overview-entra-lifecycle-workflows-joiner-mover-leaver-automation",
+    "knowledge/overview-entra-entitlement-approval-connected-orgs-and-terms-of-use",
+    "knowledge/overview-entra-tenant-user-and-group-settings-what-each-switch-controls",
+    "knowledge/overview-entra-administrative-units"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/guest-lifecycle-policies.md",
+      "lines": "13-172",
+      "url": "https://learn.microsoft.com/entra/id-governance/guest-lifecycle-policies",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/how-to-lifecycle-workflow-unsponsored-guest-removal.md",
+      "lines": "15-62",
+      "url": "https://learn.microsoft.com/entra/id-governance/how-to-lifecycle-workflow-unsponsored-guest-removal",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/entitlement-management-access-package-manage-lifecycle.md",
+      "lines": "13-47",
+      "url": "https://learn.microsoft.com/entra/id-governance/entitlement-management-access-package-manage-lifecycle",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/entitlement-management-external-users.md",
+      "lines": "29-158",
+      "url": "https://learn.microsoft.com/entra/id-governance/entitlement-management-external-users",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/users/clean-up-stale-guest-accounts.md",
+      "lines": "15-95",
+      "url": "https://learn.microsoft.com/entra/identity/users/clean-up-stale-guest-accounts",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/external-id/leave-the-organization.md",
+      "lines": "18-86",
+      "url": "https://learn.microsoft.com/entra/external-id/leave-the-organization",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "SC-300 last checklist gaps thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

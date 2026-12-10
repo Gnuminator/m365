@@ -1,0 +1,36 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "entra-auth-methods-legacy-policies-any-enabled-wins-and-phone-overlap",
+  "kind": "gotcha",
+  "title": "Legacy MFA and SSPR policies still count: a method enabled in any one policy works, so disabling it in one place does not stop it",
+  "services": [
+    "entra"
+  ],
+  "claim": "The page says settings are not synchronized between the Authentication methods policy and the legacy MFA and SSPR policies, and Entra respects all of them: a user enabled for a method in any policy can register and use it, and to stop use the method must be disabled in all of them. Registration checks the Authentication methods policy first, then the legacy MFA policy (Authenticator is allowed there if Notification through mobile app or Verification code is enabled), then the legacy SSPR policy (Mobile app notification or Mobile app code). In legacy SSPR, Mobile phone enables both text and voice, so those users can use voice calls for password reset even if other policies do not allow voice. The same cause is the page's likely explanation when users outside a group can sign in with voice after Voice calls is enabled for the group: they are probably enabled for Mobile phone in legacy SSPR or Call to phone in legacy MFA.",
+  "caveat": "Stated by the docs, not tested in a tenant. Deprecation: the page says that beginning September 30, 2025, authentication methods can no longer be managed in the legacy MFA and SSPR policies, and recommends migrating to the Authentication methods policy by that date (source line 119). Our reading: a lingering method in a legacy policy may therefore no longer be editable, and the page does not say how to turn it off then; Not yet known. The Manage migration table says that Pre-migration and Migration in Progress respect legacy policy settings, while Migration Complete uses only the Authentication methods policy for authentication and SSPR and ignores legacy policy settings (source lines 170-172), and that a tenant can move to Migration Complete (line 174), so that setting may be the route; the page does not tie it to turning off one lingering method. After migration the legacy policies are disabled (line 157), the Number of methods required to reset control and the SSPR administrator policy stay active (lines 179-181), and security questions can still be managed only in the legacy SSPR policy (line 160). The explanation for non-members using voice is stated as likely, not certain. Not yet known whether the order of checks matters for sign-in as well as registration.",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/concept-authentication-methods-manage.md",
+      "lines": "118-181",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/concept-authentication-methods-manage",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 60,
+  "related": [],
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "offline drafting thread, session cse_01SuueLLdHTiw9KLhrCLDprN"
+    }
+  ],
+  "created": "2026-12-06",
+  "updated": "2026-12-08"
+}

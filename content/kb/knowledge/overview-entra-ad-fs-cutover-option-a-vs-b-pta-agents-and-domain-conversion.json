@@ -1,0 +1,127 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-ad-fs-cutover-option-a-vs-b-pta-agents-and-domain-conversion",
+  "kind": "overview",
+  "title": "Cut over from AD FS to cloud authentication: Option A or B, pass-through agents, converting the domain, rollback",
+  "services": [
+    "entra"
+  ],
+  "claim": "Moving from AD FS to cloud authentication means switching the sign-in method to password hash synchronization (the page recommends PHS, line 4139) or pass-through authentication, and then converting each domain from federated to managed. Without staged rollout there are two routes. Option A, switch using Microsoft Entra Connect, is for an AD FS or Ping federated environment that you first configured with Entra Connect (lines 4228 and 4229). Option B, Entra Connect plus PowerShell, is for domains not set up through Entra Connect or for third-party federation (lines 4230 and 4231). You find out which applies in Entra Connect under Additional Tasks, Manage Federation, View federation configuration: if AD FS shows there, Entra Connect configured it (lines 4238 to 4241). Option A changes all your federated domains to managed authentication at once (lines 4259 and 4260). Option B leaves federation enabled until you convert each domain yourself with Update-MgDomain -AuthenticationType Managed, one domain at a time if you like (lines 4283, 4292 to 4299). With pass-through authentication the tenant can have a maximum of 12 agents registered, two or three are usually enough, and the first agent is on the Entra Connect server (line 4270). Verify the PTA agents are Active before you convert the domain, or you risk an authentication outage (line 4289). For rollback, convert managed domains back to federated with New-MgDomainFederationConfiguration (line 4172).",
+  "caveat": "Based on the live Learn page 'Migrate from federation to cloud authentication' (ms.date 2025-04-09) and 'User sign-in with Microsoft Entra pass-through authentication' (ms.date 2026-05-26), read 2026-12-09 on the owner's PC and kept verbatim in plain-live-text-exam-gaps-part1-2026-12-09.md (line numbers in this record). The migration page is also in the frozen entra-docs copy with the same ms.date 04/09/2025; the linked record overview-entra-seamless-sso-and-migrating-from-ad-fs-to-cloud-authentication covers the planning and staged rollout from that copy and said the Option A and B and PTA agent detail was Not yet known. This record adds it. The live and frozen migration pages were not compared line by line, only by date (Assumption: unchanged). Not tested in a tenant. The 2025 date means some portal paths may have moved.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "Live Learn pages migrate-from-federation-to-cloud-authentication (ms.date 2025-04-09) and how-to-connect-pta (2026-05-26), both under https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/, read 2026-12-09.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "The cited text is the live pages read 2026-12-09 on the owner's PC. The frozen entra-docs copy of the migration page has the same ms.date; the two were not compared line by line. Exception: the 12 hour wait before shutting down AD FS (how-to-connect-pta-quick-start.md line 92) comes from the frozen entra-docs copy only and was not compared with the live page."
+      }
+    },
+    "docsDisagree": [
+      "The migration page names the seamless SSO computer account AZUREADSSO (lines 4253 and 4320), while the seamless SSO pages in the frozen copy call it AZUREADSSOACC (see the linked record). [Inference] It is one account written two ways. The live portal path on line 4235 says Entra ID > Entra Connect > Cloud sync for verifying the user sign-in settings, while the step after it (line 4261) says Microsoft Entra Connect. [Inference] The first is probably a doc slip, because the settings it verifies belong to Entra Connect sync.",
+      "Staged rollout needs Hybrid Identity Administrator (line 4147) but Option A asks for Global Administrator credentials and Domain Administrator credentials for seamless SSO (lines 4246 and 4251), and the domain conversion example signs in as Global Administrator (line 4296)."
+    ],
+    "whatItIs": "A planned cutover where users stop being redirected to AD FS and sign in directly on the Microsoft Entra sign-in page (lines 4307 and 4308). The page covers prerequisites, planning, choosing between staged rollout and a direct switch, converting domains and decommissioning AD FS (lines 4144 to 4341). The PTA page describes the lightweight agent that validates passwords against on-premises Active Directory so passwords are never stored in the cloud (lines 4365 and 4378).",
+    "whenToUse": [
+      "You want to retire AD FS: switch to PHS (recommended, line 4139) or PTA, test with staged rollout first, then convert domains (lines 4141 to 4142 and 4222 to 4225).",
+      "You configured AD FS or Ping with Entra Connect and are not using staged rollout: use Option A, then verify that Federation is Disabled and Seamless SSO and Password Hash Sync are Enabled (lines 4228, 4262 to 4265).",
+      "Your federation was not configured by Entra Connect, or it is third-party: use Option B. On the User sign-in page 'Do not configure' is preselected, then convert domains with PowerShell (lines 4230 to 4231, 4280 to 4285 and 4295 to 4302).",
+      "You need on-premises password policy enforced at sign-in rather than hash sync: the PTA page says organisations wanting to enforce on-premises Active Directory security and password policies can choose PTA (line 4366)."
+    ],
+    "alternatives": [
+      {
+        "name": "Staged rollout",
+        "useWhen": "You want to test cloud authentication on groups of users first. Members of a cloud-only group are enabled automatically, and nested and dynamic membership groups are not supported (lines 4141, 4211 and 4212). Needs Hybrid Identity Administrator (line 4147)."
+      },
+      {
+        "name": "Stay federated for some apps",
+        "useWhen": "You keep AD FS for on-premises or SAML, WS-Fed or OAuth apps. After conversion you use both AD FS and Microsoft Entra ID (line 4334)."
+      }
+    ],
+    "steps": [
+      "Prepare: install or upgrade Microsoft Entra Connect (this cuts the migration time from hours to minutes, line 4149), run Get-MgDomainFederationConfiguration and note PreferredAuthenticationProtocol, federatedIdpMfaBehavior, SupportsMfa and PromptLoginBehavior (lines 4151 to 4153), and back up the Microsoft 365 Identity Platform relying party trust with Export-CliXML (lines 4157 and 4158).",
+      "Plan: communications to users, a maintenance window (modern authentication clients use refresh tokens, so they are not prompted for a password during conversion, line 4165) and a rollback plan (lines 4161 to 4172). Domain conversion can take up to 60 minutes (line 4167).",
+      "Decide MFA behaviour with federatedIdpMfaBehavior: acceptIfMfaDoneByFederatedIdp, enforceMfaByFederatedIdp or rejectMfaByFederatedIdp (lines 4192 to 4197). If it is never set, Microsoft Entra ID keeps honouring SupportsMfa, and with neither set it defaults to acceptIfMfaDoneByFederatedIdp (lines 4202 and 4203).",
+      "Option A: in Entra Connect select Configure, Change user sign-in, enter Global Administrator credentials, pick Password hash synchronization or Pass-through authentication, tick Enable single sign-on if Windows 7 or 8.1 devices need it, give Domain Administrator credentials, and select Configure with the sync start box ticked (lines 4244 to 4258).",
+      "Option A, after the change: all federated domains are now managed. Verify Federation is Disabled, Seamless single sign-on is Enabled and Password Hash Sync is Enabled (lines 4260 to 4265). For PTA install more authentication agents on domain-joined servers close to the domain controllers, entering a Global Administrator account during install (lines 4266 to 4276).",
+      "Option B: run steps 1 to 5 of Option A. Then verify Federation Enabled, Seamless SSO Disabled and Password Hash Sync Enabled, check PTA status is Active, and convert each domain: Connect-MgGraph with Domain.ReadWrite.All and Directory.AccessAsUser.All, then Update-MgDomain -DomainId <name> -AuthenticationType Managed, then Get-MgDomain to confirm (lines 4280 to 4302).",
+      "Finish: test sign-in with PHS or PTA and seamless SSO, turn staged rollout off, enable syncing of UserPrincipalName updates, roll the seamless SSO Kerberos key at least every 30 days (lines 4306 to 4321), monitor the agent servers and the Windows event logs (lines 4322 to 4325).",
+      "Decommission: move SaaS apps to Entra ID, use Connect Health usage to confirm there are no new requests, then remove the Microsoft 365 relying party trust and AD FS if nothing else uses it (lines 4332 to 4341)."
+    ],
+    "prerequisites": [
+      "Hybrid Identity Administrator for staged rollout (line 4147). Global Administrator and Domain Administrator credentials for Option A and for installing PTA agents (lines 4246, 4251 and 4275).",
+      "A current Microsoft Entra Connect server (line 4149).",
+      "For PTA: lightweight agents on domain-joined Windows servers. Agents only make outbound connections and do not belong in a perimeter network (line 4380)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Option A converts all federated domains at once (lines 4259 and 4260). If you want one domain at a time, use staged rollout or Option B (lines 4293 and 4294)."
+      },
+      {
+        "text": "Convert only after the PTA agents show Active. The page warns that converting before the agents are installed and validated risks an authentication outage (line 4289). Plan more than one agent for high availability, up to 12 per tenant (line 4270)."
+      },
+      {
+        "text": "With PHS in Option A you must tick Do not convert user accounts. The page says the option is deprecated (line 4249). [Inference] Treat the box as legacy: follow the page text, not older guides."
+      },
+      {
+        "text": "Domain conversion takes up to 60 minutes. During that time users may not be prompted for credentials on new browser sign-ins, so pick off-business hours and plan for rollback by converting back with New-MgDomainFederationConfiguration (lines 4167 to 4172)."
+      },
+      {
+        "text": "After conversion the Entra sign-in page cannot be customised beyond organisation branding, users need a UPN or email to sign in, and the onload.js customisation of AD FS cannot be duplicated (lines 4176 to 4182). Branding is not available in free Entra licences unless the tenant has a Microsoft 365 licence (line 4182)."
+      },
+      {
+        "text": "Historically, updates to the UserPrincipalName sync from on-premises are blocked unless the user is in a managed (non federated) domain and has no licence assigned, so check the Sync userPrincipalName updates setting (lines 4313 to 4317)."
+      },
+      {
+        "text": "Existing federated-MFA behaviour: do not switch between federatedIdpMfaBehavior and SupportsMfa. Once federatedIdpMfaBehavior is set, SupportsMfa is ignored (lines 4200 and 4201)."
+      },
+      {
+        "text": "Windows 7 and 8.1 need seamless SSO with domain-joined registration and PowerShell prework, while Windows 10 and later should use the primary refresh token and macOS and iOS the Enterprise SSO plug-in (lines 4215 to 4217)."
+      },
+      {
+        "text": "When you switch from AD FS to Pass-through Authentication, wait at least 12 hours before shutting down the AD FS infrastructure, so users can keep signing in to Exchange ActiveSync during the transition (how-to-connect-pta-quick-start.md line 92). Turning on PTA is a tenant-level setting that affects sign-in for users in all the managed domains of the tenant (same line)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-seamless-sso-and-migrating-from-ad-fs-to-cloud-authentication",
+    "knowledge/overview-entra-hybrid-sign-in-phs-vs-pta-vs-federation",
+    "knowledge/overview-entra-connect-health-alert-catalog-sync-ad-fs-and-ad-ds-alerts"
+  ],
+  "sources": [
+    {
+      "pin": "live-plain-exam-gaps-part1-2026-12-09",
+      "path": "plain-live-text-exam-gaps-part1-2026-12-09.md",
+      "lines": "4134-4348",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/migrate-from-federation-to-cloud-authentication",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-exam-gaps-part1-2026-12-09",
+      "path": "plain-live-text-exam-gaps-part1-2026-12-09.md",
+      "lines": "4360-4412",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/how-to-connect-pta",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/how-to-connect-pta-quick-start.md",
+      "lines": "90-94",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-pta-quick-start",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Write SC-300 records from PC captures thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-10"
+}

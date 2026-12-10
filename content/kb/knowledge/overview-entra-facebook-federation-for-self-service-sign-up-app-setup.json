@@ -1,0 +1,103 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-facebook-federation-for-self-service-sign-up-app-setup",
+  "kind": "overview",
+  "title": "Facebook federation for guests: create the Facebook app, add the identity provider, and what it cannot do",
+  "services": [
+    "entra"
+  ],
+  "claim": "Facebook can be added as an identity provider in a workforce tenant, but only for self-service sign-up through apps that use user flows. Users cannot be invited and redeem their invitation with a Facebook account (line 3596). You first create an app in the Facebook developers console, copy its App ID and App Secret (line 3610), add the Valid OAuth Redirect URIs for your tenant (lines 3620 to 3626), add the email permission (line 3629) and, for anyone but the app owners to sign in, take the Facebook app live (line 3631). Then in the Microsoft Entra admin center you open Entra ID, External Identities, All identity providers, choose Configure on the Facebook line and enter the App ID as Client ID and the App Secret as Client secret (lines 3635 to 3639). The role needed is at least External Identity Provider Administrator (line 3635). The same can be done in Microsoft Graph PowerShell with New-MgIdentityProvider and the scope IdentityProvider.ReadWrite.All (lines 3643 to 3653). Deleting the Facebook setup stops every user who signed up with Facebook from signing in (line 3658).",
+  "caveat": "Live-only source: no frozen copy of this page exists in the entra-docs pin. Based on the live Learn page 'Add Facebook as an identity provider for External ID' (ms.date 2026-04-17) read 2026-12-09 on the owner's PC and kept verbatim in the project file plain-live-text-exam-gaps-part1-2026-12-09.md (line numbers in this record). The page itself says the Facebook console steps were written from the state of the provider's developer page at the time and can change (line 3600), so the Facebook side of the steps may be out of date even when the Microsoft side is right. Not tested in a tenant. The page covers workforce tenants and points to a separate article for external tenants (line 3592).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "Live Learn page https://learn.microsoft.com/en-us/entra/external-id/facebook-federation, ms.date 2026-04-17, read 2026-12-09. Live-only, no frozen copy.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "The cited text is the live page itself, read 2026-12-09 on the owner's PC. The Facebook (Meta) developer console itself was not opened and the pages the live text links to were not read."
+      }
+    },
+    "docsDisagree": [
+      "None found on the page read. The frozen identity-providers record says Facebook is limited to self-service sign-up user flows and not invitation redemption, and this live page says the same (line 3596). The frozen page set had no Facebook setup steps, so the earlier record said Not yet known for them; this record now holds them."
+    ],
+    "whatItIs": "A social identity provider that lets people sign up for your application with their own Facebook account, using self-service sign-up and a user flow (lines 3593 to 3594). After you add it, the user enters the email they use for Facebook or selects Sign-in options and then Sign in with Facebook, and is redirected to Facebook to authenticate (line 3594). Facebook is a separate sign-in route from B2B guest invitations. The page says you can only use it to sign up through apps with self-service sign-up and user flows (line 3596).",
+    "whenToUse": [
+      "You want customers or partners without a Microsoft or work account to sign up to your own application using Facebook: enable self-service sign-up for the tenant, add Facebook, then add Facebook as a sign-in option in the user flow (line 3593).",
+      "Not for: inviting a guest by email and having them redeem with Facebook. That is not supported (line 3596). Use the email one-time passcode, a Microsoft account or another provider for invitations.",
+      "Not for: external tenants (customer tenants). The page sends you to a separate article for those (line 3592)."
+    ],
+    "alternatives": [
+      {
+        "name": "Google federation, or SAML/WS-Fed identity provider federation",
+        "useWhen": "You want another route for guests. The page lists both under Related content (lines 3674 and 3675). See the linked external identity provider record for the detail."
+      },
+      {
+        "name": "Email one-time passcode",
+        "useWhen": "[Advice, not in source] You only need a simple way for invited guests to sign in without an account. The Facebook page does not mention it."
+      }
+    ],
+    "steps": [
+      "Enable self-service sign-up for the tenant, and make sure a user flow exists that the application will use (lines 3593 and 3633).",
+      "Sign in to Facebook for developers, register as a developer if needed, select Create App, choose Authenticate and request data from users with Facebook Login, answer that you are not building a game, give an app name and a valid contact email, then select Create app (lines 3601 to 3607).",
+      "In the app go to the Dashboard, App settings, Basic. Copy the App ID, then select Show and copy the App Secret. The page calls the secret an important security credential (lines 3608 to 3610).",
+      "Enter a Privacy Policy URL, a Terms of Service URL and a User Data Deletion URL, choose a Category (Facebook requires it, Microsoft Entra ID does not use it), add the Website platform with your site URL and save (lines 3611 to 3617).",
+      "Under Use cases, Customize next to Authentication and account creation, go to settings under Facebook Login and enter the Valid OAuth Redirect URIs. The six listed use your tenant ID, tenant subdomain or tenant name, on login.microsoftonline.com and ciamlogin.com (lines 3618 to 3626). Save changes.",
+      "Open the app again, Use cases, Customize, and add the email permission under Permissions (lines 3627 to 3630).",
+      "Select Go live and complete the requirements. Until then only Facebook application owners can sign in. The page says you will likely need data handling answers and business verification (line 3631).",
+      "In the Microsoft Entra admin center, as at least External Identity Provider Administrator, go to Entra ID, External Identities, All identity providers, select Configure on the Facebook line, enter the Client ID (App ID) and Client secret (App secret), and select Save (lines 3635 to 3639).",
+      "Test by signing up through a user flow on an app that has self-service sign-up enabled (line 3633)."
+    ],
+    "prerequisites": [
+      "A Facebook developer account and a Facebook app (lines 3598 to 3602).",
+      "Self-service sign-up enabled for the tenant, and a user flow for the application (lines 3593 and 3654).",
+      "At least the External Identity Provider Administrator role in Microsoft Entra ID (lines 3635 and 3644).",
+      "For PowerShell: the Microsoft Graph PowerShell module and the scope IdentityProvider.ReadWrite.All (lines 3641 to 3643)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Facebook cannot be used to redeem a B2B invitation. Only self-service sign-up through user flows works (line 3596). A guest invited by email who tries to use Facebook will not be served by this setup."
+      },
+      {
+        "text": "Until you select Go live in the Facebook app, only Facebook application owners can sign in (line 3631). Expect to complete data handling questions and business verification before real users can use it."
+      },
+      {
+        "text": "The redirect URI list must contain your own tenant ID, subdomain and name in the six patterns on lines 3621 to 3626. A wrong value is the usual cause of a redirect failure. [Inference] The page does not list error messages, so the cause of a failure is an assumption."
+      },
+      {
+        "text": "The page notes that the Facebook console steps reflect the developer page at the time of writing and may change (line 3600). Treat the Facebook menu names as a guide."
+      },
+      {
+        "text": "Deleting the Facebook federation setup means users who signed up with Facebook can no longer sign in (line 3658). To delete in the portal, open All identity providers, select the Facebook line, then Configured, then Delete (lines 3661 to 3663). In PowerShell use Remove-MgIdentityProvider with the base id Facebook-OAUTH (line 3670)."
+      },
+      {
+        "text": "The page covers workforce tenants. For customer (external) tenants use the separate article it links (line 3592)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-external-idps-saml-ws-fed-google-and-facebook",
+    "knowledge/overview-entra-b2b-email-one-time-passcode-default-guest-sign-in"
+  ],
+  "sources": [
+    {
+      "pin": "live-plain-exam-gaps-part1-2026-12-09",
+      "path": "plain-live-text-exam-gaps-part1-2026-12-09.md",
+      "lines": "3587-3679",
+      "url": "https://learn.microsoft.com/en-us/entra/external-id/facebook-federation",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Write SC-300 records from PC captures thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

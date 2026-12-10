@@ -1,0 +1,163 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-attack-surface-reduction-policy-profiles-merge-and-exclusions",
+  "kind": "overview",
+  "title": "Attack surface reduction policy in Intune: profiles, how rules merge, and exclusions",
+  "services": [
+    "intune",
+    "defender-endpoint"
+  ],
+  "claim": "In Intune, Endpoint security > Attack surface reduction is where you deliver ASR rules and related Defender protections to Windows devices. The node holds several profiles (Attack Surface Reduction Rules, Device Control, App and browser isolation, Application control, Exploit protection, and Web protection for Edge Legacy). It needs Defender Antivirus as the primary antivirus. Rule settings from several policies are merged into one superset per device and only conflicting settings are held back. Exclusions come in two kinds: one global setting that applies to every ASR rule on the device, and a per-rule setting that appears once a rule is set to anything other than Not configured. Which rules to turn on and in which mode is covered by the Defender record on ASR rules.",
+  "caveat": "Based on frozen docs copies (memdocs Sep 2026, defender-docs copy read 2026-12-08). Not tested in a tenant. The full rule list and per-rule behaviour are in the Defender ASR record and the ASR reference, not repeated here. Not read in detail: the ASR settings reference page (657 lines) beyond its profile list. Not yet known: whether the ConfigMgr tenant attach preview for ASR is still in preview (the Intune page says preview and Configuration Manager 2006 or later).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (memdocs fork commit 4b5429d); defender-docs pin defender-docs-3d560885 (copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict moved): 3 frozen sentences differed, 1 with no close live match; the differences read were wording changes, no changed claim found, the unmatched sentences were not read in plain text. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "The ASR page lists the Application control profile as one of its profiles, while the App Control for Business page says the older Application control policies under Attack surface reduction will be deprecated in a future release (attack-surface-reduction.md lines 105-110 vs manage-app-control.md lines 444-446).",
+      "The Intune page calls Device Control profile reusable settings groups 'public preview' while the Defender page treats them as the recommended way to author policies (attack-surface-reduction.md line 144 vs device-control-deploy-manage-intune.md line 106). Left as written.",
+      "The Intune page says the Web protection profile is for Microsoft Edge Legacy yet describes network protection for Edge, Chrome and Firefox (attack-surface-reduction.md lines 114-121). Wording gap; Not yet known which is current."
+    ],
+    "whatItIs": "The Intune delivery channel for Defender attack surface reduction. It is a node with several profiles. Most use the settings catalog format; the Application control profile still uses the older template format.",
+    "whenToUse": [
+      "You want to turn ASR rules on, and set Audit, Block, Warn or Not configured modes, for Intune-managed Windows devices.",
+      "You need the same ASR rules to reach devices that are not enrolled in Intune but managed through Defender for Endpoint security settings management (only the Attack surface reduction rules profile is supported there).",
+      "You want to add exclusions to ASR rules, per rule or for all rules."
+    ],
+    "alternatives": [
+      {
+        "name": "Security baseline (Microsoft Defender for Endpoint baseline)",
+        "useWhen": "You want the recommended set in one profile. Baseline ASR settings merge with ASR policy settings, so avoid setting the same rule differently in both."
+      },
+      {
+        "name": "Device configuration Endpoint protection profile (Microsoft Defender Exploit Guard)",
+        "useWhen": "You already use it. It is one of the three sources that merge."
+      },
+      {
+        "name": "Custom OMA-URI profile",
+        "useWhen": "You must use the Policy CSP directly. The Defender docs note per-rule exclusions are only listed for Group Policy and the two endpoint security policy routes [Inference from the Defender ASR record]."
+      }
+    ],
+    "steps": [
+      "Check the prerequisites: Windows devices, and Defender Antivirus is the primary antivirus. A Defender for Endpoint account is not named on the Intune page; for Defender-managed devices see the security settings management record.",
+      "In the Intune admin center go to Endpoint security > Attack surface reduction > Create policy, platform Windows, profile Attack Surface Reduction Rules.",
+      "Set each rule to a mode. The Defender docs say the standard protection rules can usually go to Block or Warn without testing and other rules should be tested in Audit first.",
+      "After a rule is set to Audit, Block or Warn, an ASR only per rule exclusions section appears for that rule. Use Attack surface reduction only exclusions only for paths that should apply to every rule.",
+      "Assign to Microsoft Entra device groups (Defender for Endpoint management supports device objects only), then Create."
+    ],
+    "prerequisites": [
+      "Devices run Windows; Defender Antivirus must be the primary antivirus on the device.",
+      "Role: see Role-based access control for endpoint security in the endpoint security page; the ASR page itself names none, so the exact role is Not yet known here (Endpoint Security Manager is the role named on the EDR page for endpoint security policy).",
+      "Windows Server is supported only through Defender for Endpoint security settings management, not through Intune enrolment, for this node (attack-surface-reduction.md lines 27, 34-36).",
+      "Windows 10 reached end of support on 14 October 2025; Intune still lists it as allowed but functionality is not guaranteed [labelled history, source: windows-10-support.md]."
+    ],
+    "pitfalls": [
+      {
+        "text": "ASR profiles need Defender Antivirus as the primary antivirus. For devices managed by security settings management and not enrolled in Intune, only the Attack surface reduction rules profile is supported; device control, app and browser isolation, application control, exploit protection and web protection are not (attack-surface-reduction.md lines 29-36, 123-136).",
+        "record": "knowledge/intune-asr-needs-defender-av-primary-and-non-enrolled-get-rules-profile-only"
+      },
+      {
+        "text": "ASR rules merge from three sources: the Endpoint protection device configuration profile, the Attack surface reduction rules endpoint security profile and the Defender for Endpoint baseline. Non-conflicting settings go into a superset; only conflicting settings are held back. Before, both conflicting policies were flagged and nothing from either was deployed (attack-surface-reduction.md lines 76-88).",
+        "record": "knowledge/intune-asr-rules-merge-across-three-policy-types-only-conflicts-held-back"
+      },
+      {
+        "text": "The global Attack Surface Reduction Only Exclusions setting applies to every ASR rule on the device, because the device receives a superset of all assigned policies. The docs advise not using it where you do not want that, and to use ASR Only Per Rule Exclusions (attack-surface-reduction.md lines 176-194).",
+        "record": "knowledge/intune-asr-global-exclusions-apply-to-every-rule-use-per-rule-exclusions-instead"
+      },
+      {
+        "text": "Off (Disabled) is an explicit setting and can cause conflicts when different policies give the same rule different modes; Not configured is functionally the same without the conflict risk (defender-docs attack-surface-reduction-rules-overview.md lines 166-172).",
+        "record": "knowledge/asr-mode-disabled-vs-not-configured-conflict-risk"
+      },
+      {
+        "text": "Target device groups, not user groups, because Defender for Endpoint management supports device objects only. Exclusions can be typed or imported from a CSV whose header is AttackSurfaceReductionOnlyExclusions, with no single quotes (defender-docs attack-surface-reduction-rules-configure.md lines 75-116).",
+        "record": "knowledge/asr-intune-policy-targets-device-groups-and-exclusions-import-csv"
+      },
+      {
+        "text": "The Application control profile is still in the older template format, and its AppLocker CSP behaviour prompts the user to reboot when a policy is deployed (attack-surface-reduction.md lines 56-57, 107-108)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-asr-needs-defender-av-primary-and-non-enrolled-get-rules-profile-only",
+    "knowledge/intune-asr-rules-merge-across-three-policy-types-only-conflicts-held-back",
+    "knowledge/intune-asr-global-exclusions-apply-to-every-rule-use-per-rule-exclusions-instead",
+    "knowledge/asr-mode-disabled-vs-not-configured-conflict-risk",
+    "knowledge/asr-intune-policy-targets-device-groups-and-exclusions-import-csv"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/endpoint-security/attack-surface-reduction.md",
+      "lines": "12-136",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/attack-surface-reduction",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/endpoint-security/attack-surface-reduction.md",
+      "lines": "142-194",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/attack-surface-reduction",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/endpoint-security/ref-attack-surface-reduction-settings.md",
+      "lines": "13-38",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/ref-attack-surface-reduction-settings",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/attack-surface-reduction-rules-configure.md",
+      "lines": "75-116",
+      "url": "https://learn.microsoft.com/defender-endpoint/attack-surface-reduction-rules-configure",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/attack-surface-reduction-rules-overview.md",
+      "lines": "162-172",
+      "url": "https://learn.microsoft.com/defender-endpoint/attack-surface-reduction-rules-overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/endpoint-security/manage-app-control.md",
+      "lines": "444-446",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/manage-app-control",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/device-control-deploy-manage-intune.md",
+      "lines": "106-106",
+      "url": "https://learn.microsoft.com/defender-endpoint/device-control-configure",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/includes/windows-10-support.md",
+      "lines": "6-6",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/attack-surface-reduction",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune overview batch 9 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

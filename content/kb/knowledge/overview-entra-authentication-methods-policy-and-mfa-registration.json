@@ -1,0 +1,273 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-authentication-methods-policy-and-mfa-registration",
+  "kind": "overview",
+  "title": "Entra authentication methods policy, MFA registration and authentication strengths",
+  "services": [
+    "entra"
+  ],
+  "claim": "The Authentication methods policy is the one place where you turn sign-in and password reset methods on or off (passkeys, Microsoft Authenticator, Temporary Access Pass, SMS, voice and more) for all users or for chosen groups. Users register the methods they are allowed in the combined 'Security info' experience. A registration campaign can nudge users to register a passkey or Authenticator. Conditional Access then decides which methods are good enough for a given app through 'Require authentication strength' (three built-in strengths, or your own). The older MFA and SSPR settings pages are the legacy way. History: Microsoft announced the deprecation of managing methods in them in March 2023 and said that from 30 September 2025 methods can no longer be managed there (that date has passed; the page still describes legacy settings being respected during migration, see docsDisagree). Microsoft-provided SMS and voice delivery is being retired: the rollout starts on 1 February 2027 for most users (not a single moment for every tenant) and on 1 July 2027 for Global Administrators and external users.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-03; page dates up to 09/23/2026), not tested in a tenant. Dates for the SMS and voice retirement are Microsoft's plan as written in the copy and may have moved. Not yet known: the current portal layout; whether SMS and voice telephony providers have left private preview.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03); newest cited page date 09/23/2026",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed, then verbatim live text read for the SMS and voice retirement pages and the registration campaign page): the live dates match the record (passkeys by default from September 1, 2026; Microsoft-provided SMS and voice retired from February 1, 2027 for all except Global Administrators and external users, July 1, 2027 for those; February 1 is the start of a rollout; the temporary opt-out covers only the passkey rollout), and Soprano and Telesign are still private preview providers. The campaign page keeps the Microsoft managed, Enabled and Disabled states. The snooze 0 to 14 days range was not in the text we read, so it is unconfirmed live. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "SMS and voice dates: concept-sms-voice-retirement.md lines 17 and 26 read like fixed retirement dates (February 1, 2027; July 1, 2027), while concept-sms-voice-retirement-experience.md lines 13, 38 and 47 say February 1 is the start of a rollout, not a single moment, and that Microsoft cannot give a tenant-specific date. Treat the dates as rollout starts. The retirement page says there is no opt-out from the February 1 and July 1 behaviour (lines 27 and 29). The experience page line 49 says a temporary opt-out exists only for the passkeys-by-default rollout that began September 1, 2026, and does not exempt a tenant from the SMS and voice retirement. These are two different opt-outs.",
+      "Legacy method management: concept-authentication-methods-manage.md lines 118-119 says that from September 30, 2025 methods can no longer be managed in the legacy MFA and SSPR policies, but the same page lines 129-131 and 170-172 still describes legacy settings being respected during Pre-migration and Migration in Progress. howto-mfa-getstarted.md lines 54-60 still lists OATH tokens and SMS verification as managed from MFA settings. Not resolved here.",
+      "How much MFA helps: concept-mandatory-multifactor-authentication.md line 12 says MFA can block more than 99.2 percent of account compromise attacks; the Conditional Access recipe policy-all-users-mfa-strength.md line 14 says an account using MFA is more than 99.9 percent less likely to be compromised. Different claims by Microsoft; not used as a fact here."
+    ],
+    "whatItIs": "Four things that work together. (1) The Authentication methods policy: which methods exist for whom (Entra ID > Authentication methods > Policies). (2) Combined registration: users register methods once at Security info for both MFA and password reset. (3) Registration campaign: a nudge at sign-in to set up a passkey or Authenticator. (4) Authentication strength: a Conditional Access grant that says which method combinations are acceptable for a resource.",
+    "whenToUse": [
+      "You want to switch on passkeys, Authenticator or Temporary Access Pass for a pilot group first, then widen (methods can be scoped to groups).",
+      "You want users to move from SMS, voice or password-plus-code to a stronger method: run a registration campaign.",
+      "You want a sensitive app to accept only phishing-resistant sign-in: use Conditional Access with the Phishing-resistant MFA strength.",
+      "You still have settings in the old MFA 'additional cloud-based settings' or the old SSPR authentication methods page: migrate them into the Authentication methods policy.",
+      "Not for: deciding who must do MFA. The policy only says which methods are allowed. Who must use MFA is a Conditional Access (or security defaults) decision."
+    ],
+    "alternatives": [
+      {
+        "name": "Security defaults",
+        "useWhen": "Free tenants without Conditional Access: users are prompted for MFA as needed but you cannot define your own rules (howto-mfa-userstates.md lines 13-15). [Advice, not in source] Fine for a small tenant that wants a baseline."
+      },
+      {
+        "name": "Per-user MFA (legacy)",
+        "useWhen": "[Advice, not in source] Only when the licence has no Conditional Access and security defaults are not wanted. The docs say not to enable or enforce per-user MFA if you use Conditional Access (see the linked record)."
+      },
+      {
+        "name": "Mandatory MFA enforced by Microsoft",
+        "useWhen": "Not something you choose. Microsoft's plan as written in the copy, not verified live: phase 1 started in October 2024 for the Azure portal, Entra admin center and Intune admin center (the table says second half of 2024) and gradually from February 2025 for the Microsoft 365 admin center; phase 2 started on October 1, 2025 for Azure CLI, PowerShell, mobile app, IaC and control-plane REST (create, update and delete only). All of these dates have passed on 2026-12-08, so treat enforcement as already rolling out (concept-mandatory-multifactor-authentication.md lines 29-35 and 46-53). See the linked record for the dates that differ between pages."
+      }
+    ],
+    "steps": [
+      "Sign in to the Microsoft Entra admin center as at least Authentication Policy Administrator and go to Entra ID > Authentication methods > Policies (concept-authentication-methods-manage.md lines 23 and 31).",
+      "For each method: enable it and target All users or one or more groups. Individual user targeting was removed; users targeted earlier remain but should be moved to a group. Use one group per method where you can, because too many groups can make registration fail or stop the policy from saving above 20 KB (lines 37-42).",
+      "Set the method options, for example passkey settings and, for Authenticator, the display of location and app name (lines 27-29). [Advice, not in source] Start with a pilot group before targeting everyone.",
+      "If the tenant still has settings in the legacy MFA and SSPR policies, run the migration guide from the same page (Manage migration or the wizard). States: Pre-migration, Migration in Progress, Migration Complete. Security questions can only be enabled in the legacy SSPR policy (concept-authentication-methods-manage.md lines 149-175; how-to-authentication-methods-manage.md lines 24-47).",
+      "Make sure users register in the combined Security info experience. Only that experience knows about the Authentication methods policy (concept-authentication-methods-manage.md line 35; concept-registration-mfa-sspr-combined.md lines 12 and 27-43).",
+      "Optionally configure a registration campaign (Entra ID > Authentication methods > Registration campaign > Edit, lines 190-194 of the campaign page). State options: Microsoft managed, Enabled, Disabled. It nudges after a successful MFA sign-in, for one method at a time: passkey (FIDO2) or Authenticator (how-to-mfa-registration-campaign.md lines 14-21, 36-60). Prerequisites: for Authenticator the mode must be Any or Push; for passkey enable Allow self-service setup (lines 27-28).",
+      "In Conditional Access, use Require authentication strength where you need a specific method set: built-in MFA strength, Passwordless MFA strength or Phishing-resistant MFA strength, or a custom strength (concept-authentication-strengths.md lines 33-53; defined at Entra ID > Authentication methods > Authentication strengths, concept-conditional-access-grant.md line 72)."
+    ],
+    "prerequisites": [
+      "Roles: Authentication Policy Administrator edits the policy (concept-authentication-methods-manage.md lines 23 and 31).",
+      "Licences: Conditional Access (and so authentication strength) needs Entra ID P1; risk-based Conditional Access needs P2 (concept-authentication-strengths.md line 19; concept-mfa-licensing.md lines 27-28). Security defaults are free. Each user enabled in the SMS sign-in method must be licensed even if they never use it (howto-authentication-sms-signin.md lines 54-59; see the related record).",
+      "Users register in the combined Security info experience, which is rolled out to all customers (concept-registration-mfa-sspr-combined.md line 19)."
+    ],
+    "pitfalls": [
+      {
+        "text": "The new policy and the legacy MFA and SSPR policies are not synchronised, and a user who is enabled for a method in any of them can register and use it. To stop a method, disable it in all of them. History: from September 30, 2025 the page says methods can no longer be managed in the legacy policies (date has passed), yet it still describes legacy settings being respected during migration (concept-authentication-methods-manage.md lines 118-119). Registration checks the Authentication methods policy first, then legacy MFA, then legacy SSPR (concept-authentication-methods-manage.md lines 129-147).",
+        "record": "knowledge/entra-auth-methods-legacy-policies-any-enabled-wins-and-phone-overlap"
+      },
+      {
+        "text": "You do not have to copy the old settings exactly, but disabling a method that users already use may force them to register a new method and stops the old one working (how-to-authentication-methods-manage.md lines 119-135, 160-165).",
+        "record": "knowledge/entra-auth-methods-migration-disabling-methods-forces-reregistration"
+      },
+      {
+        "text": "Moving back is limited: from Migration in Progress you cannot return to Pre-migration, and rolling back from Migration Complete asks for a reason (concept-authentication-methods-manage.md lines 174-176). The wizard says it only migrates tenant settings, not individual user settings (how-to-authentication-methods-manage.md line 21).",
+        "record": "knowledge/entra-auth-methods-migration-states-and-rollback-limits"
+      },
+      {
+        "text": "Too many groups in the policy or in a campaign can break registration, and the policy may fail to save above 20 KB. Consolidate groups, adding the new group and removing old ones in the same operation (concept-authentication-methods-manage.md lines 38-42).",
+        "record": "knowledge/entra-auth-methods-policy-20kb-size-and-many-groups-limit"
+      },
+      {
+        "text": "Combined registration has caps: 5 each of Authenticator and other authenticator apps, 2 phones, 10 passkeys; hardware tokens can only be deleted there; app passwords only work for users enforced for per-user MFA (concept-registration-mfa-sspr-combined.md lines 31-52).",
+        "record": "knowledge/entra-auth-combined-registration-method-limits"
+      },
+      {
+        "text": "Registration campaign: in Microsoft managed state Microsoft picks the method (passkey if the users are enabled for passkeys, else Authenticator) and the snooze settings; in Enabled state you choose them and can snooze 0 to 14 days (how-to-mfa-registration-campaign.md lines 56-81 and 106-118). Conditional Access policies for security info registration apply before the nudge (line 48).",
+        "record": "knowledge/entra-auth-reg-campaign-microsoft-managed-vs-enabled-state"
+      },
+      {
+        "text": "Registering for MFA can be hijacked if you do not secure registration: without ID Protection, users register the next time MFA is required, and a compromised password could be used to register. Microsoft recommends a Conditional Access policy for security info registration that requires trusted devices and locations, and optionally a Temporary Access Pass (howto-mfa-getstarted.md lines 129-138).",
+        "record": "knowledge/entra-auth-mfa-registration-without-id-protection-can-be-hijacked"
+      },
+      {
+        "text": "Do not combine per-user MFA with Conditional Access: the docs say not to enable or enforce per-user MFA if you use Conditional Access (howto-mfa-userstates.md lines 23-25; howto-mfa-getstarted.md lines 104-106).",
+        "record": "knowledge/entra-auth-per-user-mfa-do-not-combine-with-conditional-access"
+      },
+      {
+        "text": "Built-in authentication strengths cannot be edited. SMS sign-in, password alone, QR code and federated single-factor are not in any built-in strength (concept-authentication-strengths.md lines 37-70).",
+        "record": "knowledge/entra-auth-strength-builtin-combinations-and-methods-in-none"
+      },
+      {
+        "text": "ALREADY STARTED, Microsoft's plan as written in the copy (not verified live): from September 1, 2026 passkeys became the default and are auto-enabled for users enabled for SMS or voice (that date has passed on 2026-12-08). UPCOMING: the retirement of Microsoft-provided SMS and voice delivery starts rolling out on February 1, 2027 for all users except Global Administrators and external users, and on July 1, 2027 for those (concept-sms-voice-retirement.md lines 17 and 26-28). Those dates are rollout starts, not a single moment, and Microsoft cannot give a tenant-specific date (concept-sms-voice-retirement-experience.md lines 13, 38 and 47). After the start, users whose only MFA method is SMS or voice must register a passkey at sign-in, with no opt-out from that behaviour (retirement page lines 27 and 29). A separate temporary opt-out exists only for the September 2026 passkeys-by-default rollout (experience page line 49). Customers who still need SMS or voice are told to configure a telephony provider through Microsoft Security Store (private preview in the copy) (retirement page line 17).",
+        "record": "knowledge/entra-auth-sms-voice-retirement-timeline-2026-2027"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/entra-auth-methods-legacy-policies-any-enabled-wins-and-phone-overlap",
+    "knowledge/entra-auth-methods-migration-disabling-methods-forces-reregistration",
+    "knowledge/entra-auth-methods-migration-states-and-rollback-limits",
+    "knowledge/entra-auth-methods-policy-20kb-size-and-many-groups-limit",
+    "knowledge/entra-auth-combined-registration-method-limits",
+    "knowledge/entra-auth-reg-campaign-microsoft-managed-vs-enabled-state",
+    "knowledge/entra-auth-mfa-registration-without-id-protection-can-be-hijacked",
+    "knowledge/entra-auth-per-user-mfa-do-not-combine-with-conditional-access",
+    "knowledge/entra-auth-strength-builtin-combinations-and-methods-in-none",
+    "knowledge/entra-auth-sms-voice-retirement-timeline-2026-2027",
+    "knowledge/entra-auth-mandatory-mfa-phases-apps-and-dates-docs-differ",
+    "knowledge/entra-auth-sms-signin-every-enabled-user-needs-a-license"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/concept-authentication-methods-manage.md",
+      "lines": "17-42",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/concept-authentication-methods-manage",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/concept-authentication-methods-manage.md",
+      "lines": "110-183",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/concept-authentication-methods-manage",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/how-to-authentication-methods-manage.md",
+      "lines": "12-47",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/how-to-authentication-methods-manage",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/how-to-authentication-methods-manage.md",
+      "lines": "119-165",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/how-to-authentication-methods-manage",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/concept-registration-mfa-sspr-combined.md",
+      "lines": "12-52",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/concept-registration-mfa-sspr-combined",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/how-to-mfa-registration-campaign.md",
+      "lines": "14-81",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/how-to-mfa-registration-campaign",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/how-to-mfa-registration-campaign.md",
+      "lines": "106-118",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/how-to-mfa-registration-campaign",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/how-to-mfa-registration-campaign.md",
+      "lines": "190-194",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/how-to-mfa-registration-campaign",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/howto-mfa-userstates.md",
+      "lines": "11-25",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-mfa-userstates",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/howto-authentication-sms-signin.md",
+      "lines": "54-59",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-authentication-sms-signin",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/concept-authentication-strengths.md",
+      "lines": "13-70",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/concept-authentication-strengths",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/concept-conditional-access-grant.md",
+      "lines": "70-72",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/concept-conditional-access-grant",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/concept-sms-voice-retirement.md",
+      "lines": "15-29",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/concept-sms-voice-retirement",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/concept-sms-voice-retirement-experience.md",
+      "lines": "13-49",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/concept-sms-voice-retirement-experience",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/concept-mandatory-multifactor-authentication.md",
+      "lines": "12-54",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/concept-mandatory-multifactor-authentication",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/howto-mfa-getstarted.md",
+      "lines": "54-60",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-mfa-getstarted",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/howto-mfa-getstarted.md",
+      "lines": "104-106",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-mfa-getstarted",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/howto-mfa-getstarted.md",
+      "lines": "129-138",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-mfa-getstarted",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/concept-mfa-licensing.md",
+      "lines": "27-28",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/concept-mfa-licensing",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/policy-all-users-mfa-strength.md",
+      "lines": "14",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-all-users-mfa-strength",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Entra overview records thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

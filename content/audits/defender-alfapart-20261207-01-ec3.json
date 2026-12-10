@@ -1,0 +1,94 @@
+{
+  "schema": "audit/1",
+  "type": "audit",
+  "id": "defender-alfapart-20261207-01-ec3",
+  "batch": "Converted offline defender audit ledger entries, auditor defenderreau, dated 2026-12-07, part 1. Only current ok entries (record hash matches). Source files are listed in converter-manifest.json.",
+  "auditor": {
+    "kind": "agent",
+    "ref": "Defender re-audit half A, part 5"
+  },
+  "date": "2026-12-07",
+  "commit": "3d5608854e760090e1120514cb5774664690f7ec",
+  "sampleRule": "Every record in this file was audited one by one in the offline drafting process (procedure section 4). Entries were converted from the offline ledger, reasoning kept as written.",
+  "batchSize": 11,
+  "records": [
+    {
+      "record": "knowledge/edr-device-control-audit-events-300-per-device-per-day-toast-hourly",
+      "judgment": "ok",
+      "reasoning": "Source: device-control-policies.md 184-203, 256-263, 315-319. Line 198 says the audit notification names the policy and device and appears once every hour after initial access is denied, line 200 says an advanced hunting event can be created, line 203 gives the 300 events per device per day limit and that audit entries are processed after the enforcement decision, lines 260-261 give Option 4 for Allow and Deny in XML, and line 317 gives disable_audit_deny covering notifications or events, so the XML versus JSON difference in the claim is real.\nStatus words re-read: 300, once every hour, None (default), Option 4, AuditAllowed, AuditDenied, AuditAllow, AuditDeny, doesn't show, all match.\nCaveat check: 2 limitation signals in section (line 203 limit, line 198 hourly), both in the claim; the Not yet known item on events over 300 is labelled and kept.\nNot yet known items preserved: yes (1 seen in the caveat, none removed).",
+      "recordSha256": "5b187bc50c16d4099d19833947b16024f9b4bd40191e186f9e30834897b2a95b",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/mdi-dsa-entries-are-v2-only-and-needed-for-adfs-sam-r-and-deleted-objects",
+      "judgment": "ok",
+      "reasoning": "Source: directory-service-accounts.md 11-41, 43-54, 122-136. Source: defender-for-identity/deploy/directory-service-accounts.md 11-136: line 14 says DSAs apply to sensor v2.x only and v3.x uses LocalSystem exclusively; line 17 says the sensor service operates under LocalSystem regardless of the DSAs configured; line 20 says a DSA is optional in some scenarios but recommended for full coverage; lines 24-34 list when a DSA is required (AD FS, AD CS or Entra Connect sensors; SAM-R local administrator group calls; DeletedObjects container; domain and trust mapping at startup and every 10 minutes; querying another domain over LDAP); line 36 says a single DSA needs Read permissions to all the domains in the forests and an untrusted multi-forest environment needs a DSA per forest; line 41 says by default up to 30 credentials; line 49 gives gMSA as recommended; line 50 gives the regular account being simpler across trusted forests but needing password management and risking downtime on expiry; line 51 gives the local service account without SAM-R queries for lateral movement paths and with LDAP queries only within the sensor's own domain; line 127 gives Test-MDIDSA to check for too many permissions.\nStatus words re-read: v2.x only, optional in some scenarios, required, by default, recommended: all match.\nCaveat check: 2 limitation signals (our reading on a silent lateral movement path gap, the exact permission list lives in an include that was not read, Not yet known), kept and confirmed.\nNot yet known items preserved: yes (1 seen in the caveat, none removed).\nNot yet known items preserved: yes (1 seen in the caveat, none removed).",
+      "recordSha256": "b0c299566a7fafde30c087abfe53f350e4766566b6b3dfe61fcd3aae92624c02",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/mdi-dsa-selection-order-and-sensor-stops-starting-if-ldap-sign-in-fails",
+      "judgment": "ok",
+      "reasoning": "Source: directory-service-accounts.md 59-116. Source: directory-service-accounts.md 59-116: lines 68-74 give the order (exact domain match; parent domain entry if no exact match or authentication failed; sibling domain entry; then review the list again and try each entry until one succeeds, with gMSA entries higher priority than regular entries at line 74); lines 83-97 show the sample logic with gMSA before regular at each step (exact, parent root name, sibling, round robin); lines 103-113 give DSA1.emea.contoso.com and DSA2.fabrikam.com with DC04.contoso.local using Round robin and DC02.contoso.com using DSA1.emea.contoso.com; line 116 Important says if the sensor can't authenticate via LDAP at startup it won't enter a running state and a health issue is generated.\nStatus words re-read: exact match, parent, sibling, until it succeeds, higher priority, won't enter a running state: all match; the claim's \"gMSA entries ahead of regular accounts at each step\" is supported by the sample steps at lines 83-97, while line 74 states the priority only for the last step.\nCaveat check: 1 limitation signal (the Important startup note) kept; the caveat's remark that DC02.contoso.com using DSA1.emea.contoso.com is not what the stated order produces (a parent-domain entry for contoso.com does not exist in the two-entry list; DSA1.emea.contoso.com would be a child, not a parent or sibling) is verified as a docs oddity and labelled \"Our reading\".\nNot yet known items preserved: yes (how many failed attempts can trip account lockout; the lines do not say).\nNot yet known items preserved: yes (1 seen in the caveat, none removed).",
+      "recordSha256": "6019101da4868a544e2ff064f5b481087a139d8471911c4ecb7916874767ca69",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/mdi-sensor-licence-needs-an-e5-class-licence-and-f5-needs-a-base",
+      "judgment": "ok",
+      "reasoning": "Source: deploy-sensor-v3.md 49-67; prerequisites-sensor-version-2.md 22-34; licenses.md 8-14. deploy-sensor-v3.md lines 54-57 list EMS E5/A5, Microsoft 365 E5/A5/G5, Microsoft 365 E5/A5/G5/F5 Security and Microsoft 365 F5 Security + Compliance, line 59 says both F5 licences need Microsoft 365 F1/F3 or Office 365 F3 plus EMS E3 and licences come from the Microsoft 365 portal or CSP, lines 63-67 give the Entra tenant, Security Administrator and the Unified RBAC System settings (Read and manage) and Security settings (All permissions), licenses.md line 12 adds \"A standalone Defender for Identity license\" which the v3 list lacks, and the v2 prerequisites page line 26 pulls in that include.\nStatus words re-read: requires one of, both F5, F1/F3, O365 F3, EMS E3, must either be, standalone: all match.\nCaveat check: 2 limitation signals in section (v3 preview NOTE 44-45 and the domain controller IMPORTANT 47-48 about non-DC sensors, both about sensor deployment and out of scope for a licence record), the v2 versus v3 licence difference is kept as Not yet known.\nNot yet known items preserved: yes (1 seen in the caveat, none removed).",
+      "recordSha256": "857299155e7f0399ce45937ed2ed89f640e5e20e3e078381b4c8e5f1a309042e",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/mdi-sensor-v3-resource-caps-cpu-30-percent-memory-1-5-gb",
+      "judgment": "ok",
+      "reasoning": "Source: deploy-sensor-v3.md 77-92; prerequisites-sensor-version-2.md 50-53. Line 90 of deploy-sensor-v3.md says the v3.x sensor limits CPU to 30% and memory to 1.5 GB, that substantial use by another service can still strain the server, that the CPU limit throttles some event processing and the memory limit might restart the service, lines 83-84 give Hyper-V Dynamic Memory not enabled and VMware configured equals reserved or Reserve all guest memory (All locked), line 88 says always allocate all memory to a VM, and line 52 of prerequisites-sensor-version-2.md gives two cores, 6 GB RAM, 6 GB disk (10 GB recommended) and read-only domain controllers supported.\nStatus words re-read: 30%, 1.5 GB, throttles some, might restart, isn't enabled, same, always, two cores, 6 GB, 10 GB recommended, supports RODC, all match.\nCaveat check: 3 limitation signals in section (lines 83, 90, 88), all kept; the Not yet known item on the health alert is labelled and kept.\nNot yet known items preserved: yes (1 seen in the caveat, none removed).",
+      "recordSha256": "ba854bc5ffcb95da2f3c117b03fcc17bc24825baf1e5557b85f8c4bf34d2c1d1",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/mdi-v3-rpc-auditing-is-automatic-from-sensor-3-0-8",
+      "judgment": "ok",
+      "reasoning": "Source: deploy-sensor-v3.md 125-141. Source: defender-for-identity/deploy/deploy-sensor-v3.md 125-141: line 132 says for v3.x sensors enable automatic auditing, which handles all auditing settings without manual configuration; line 134 says if automatic auditing isn't available or you opted out, configure auditing manually or with PowerShell; line 138 says starting with the July 2026 sensor release (sensor version 3.0.8) RPC auditing is automatically enabled on domain controllers when you upgrade the sensor, no manual tag is needed, and the related health alert clears shortly after the upgrade; line 141 says if you're on 3.0.8 and already applied the Unified Sensor RPC Audit or Sensor Extended RPC Audit tag no additional action is needed and you can leave the tag in place.\nStatus words re-read: automatically enabled, no longer need, shortly after, no additional action, can leave the tag in place: all match.\nCaveat check: 1 limitation signal (which detections need RPC auditing and DC logging volume not on this page, Not yet known), kept and confirmed.\nNot yet known items preserved: yes (1 seen in the caveat, none removed).\nNot yet known items preserved: yes (1 seen in the caveat, none removed).",
+      "recordSha256": "2761c2d9b9bfef07a11e4ab9e039ba58209c2e46313b89650e81df042a038598",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/mdo-air-results-email-counts-are-historical-and-differ-from-explorer",
+      "judgment": "ok",
+      "reasoning": "Source: air-view-investigation-results.md 31-50. Line 31 says counts are calculated at investigation time and some are recalculated when flyouts are opened, lines 35-36 list the fixed counts (clusters on the Email tab, quantity on the clusters flyout), lines 40-41 list the counts that include later mail (bottom of Email tab flyout, Explorer), line 43 gives the 10 becomes 15 example and the 7 days after a trial and 30 days later for paid expiry for Plan 2 data, line 50 gives the volume anomaly text and that bulk email, spam and legitimate campaigns share the properties.\nStatus words re-read: calculated at the time, might show higher, expires seven days after the end of a trial, 30 days later, typically indicates, commonly share, Plan 2: all match.\nCaveat check: 1 limitation signal in section (licensing pointer at line 29, out of scope), the ambiguity of \"30 days later\" and the open item on item retention are kept as Our reading and Not yet known.\nNot yet known items preserved: yes (1 seen in the caveat, none removed).",
+      "recordSha256": "2062bcbdd516f7a2155be00af9a655e64c44c6f7a8ecffa72c9bae0a64eefaf6",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/mdo-ast-predicted-compromise-rate-is-an-estimate-from-microsoft-365-history",
+      "judgment": "ok",
+      "reasoning": "Source: attack-simulation-training-get-started.md 211-226. Line 213 says a too perfect phishing message fools almost everyone and a too suspicious one fools no one, line 215 says PCR indicates potential effectiveness and uses intelligent historical data across Microsoft 365 to predict the percentage compromised with examples at lines 217-219 (payload content, aggregated anonymized compromise rates, payload metadata), line 221 says compare predicted versus actual click through rates, lines 223-226 say PCR is shown wherever payloads are viewed and selected and in the Behavior impact card and the Training efficacy tab.\nStatus words re-read: indicates, potential, uses, For example (the claim says \"gives as examples\"), predicted vs actual, wherever, too perfect, too suspicious: all match.\nCaveat check: 0 limitation signals in cited section; the caveat's GCC High and DoD statement comes from line 84 of the same page (outside the cited range) and the record points to a separate record for it, so the claim itself stays accurate.\nNot yet known items preserved: yes (1 seen in the caveat, none removed).",
+      "recordSha256": "8e1a0f868f24a0e7824743ba82a40f72fbcd821a39b28e70dd0b78e14f20d7ed",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/mdo-org-allows-cannot-override-malware-or-hphish-except-advanced-delivery",
+      "judgment": "ok",
+      "reasoning": "Source: how-policies-and-protections-are-combined.md 100-104, 133-200, 102-102. Source: defender-office-365/how-policies-and-protections-are-combined.md 100-104 and 133-200: lines 137-138 show advanced delivery policy allows deliver malware and high confidence phishing; lines 149-150 show mail flow rule allows leave malware quarantined and high confidence phishing quarantined except in complex routing; lines 163-169 show the IP Allow List leaves malware and high confidence phishing quarantined and the IP Block List silently drops all other verdicts; lines 179-180 show anti-spam allow lists leave malware and high confidence phishing quarantined; lines 188-189 say message level email and domain allow entries override bulk, spam and ML high confidence phishing while entity level entries (URL, spoofed sender, file) are needed for malware and high confidence phishing and are created by submission only; lines 193-196 (read directly, past the 60-line show limit) show the email and domain allow entry table quarantining malware and high confidence phishing; line 102 gives block entry precedence over allow; line 103 says allow entries for malware and high confidence phishing come only through Submissions; line 104 covers the Common attachments filter.\nStatus words re-read: Organization wins, Filter wins, quarantined, silently dropped, cannot create directly: all match.\nCaveat check: 1 limitation signal (DOCS DISAGREE between the table and line 188 on high confidence phishing and message level entries), kept and labelled.\nNot yet known items preserved: none in record.\nNot yet known items preserved: none in record.",
+      "recordSha256": "029e359a3adc19f9cc3d151e99a7666c0c6fa9546ed6866a2713448dd178af12",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/mdo-submissions-admin-submission-raises-alert-and-explorer-links-vary-by-tab",
+      "judgment": "ok",
+      "reasoning": "Source: submissions-admin.md 917-930. Source: submissions-admin.md 917-930: line 919 gives the Defender for Office 365 scope (add-on licences or included in subscriptions such as Microsoft 365 E5 or Business Premium) for the details flyout actions; lines 921 and 923 say Open email entity and Take actions are available on the Emails tab only; line 925 says View alert is there because an alert is triggered when an admin submission is created or updated; lines 927-930 give the Result details Explorer links (View this message in Explorer and Search for similar messages in Explorer on the Emails tab only, Search for URL or file on the Email attachments or URL tabs only) depending on status and result.\nStatus words re-read: Emails tab only, An alert is triggered, might also be available, depending on the status and result, Email attachments or URL tabs only: all match.\nCaveat check: 1 limitation signal (which alert policy raises the alert and whether it can be turned off is not stated), kept as Not yet known; lines 917-930 name no alert policy.\nNot yet known items preserved: yes (1 seen in the caveat, none removed).\nNot yet known items preserved: yes (1 seen in the caveat, none removed).",
+      "recordSha256": "3e6a5151721ac199dc5ea19b009643584f841b0509020f1095f055f69c4e260b",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/mdvm-exceptions-suppress-threat-analytics-and-alerts-for-that-item",
+      "judgment": "ok",
+      "reasoning": "Source: tvm-exception.md 113-118, 146-155, 103-111. Source: defender-vulnerability-management/tvm-exception.md 103-118 and 146-155: line 115 says CVE exceptions remove the CVE from inventory lists for the scope and recommendation exceptions leave the recommendation inactive until the exception ends; line 116 says threat analytics and alerts related to the excluded recommendation or CVE are suppressed; line 118 says exposure score and secure score may be updated; line 111 says it can take up to one hour to take effect on the exposed assets count and exposure score; lines 103 and 121 say durations can't be extended and a new exception is needed; lines 148-152 give the after-exceptions columns; line 155 says the Exposed devices column may still show data from before exceptions, including device group exceptions.\nStatus words re-read: suppressed, may be updated, can't be extended, up to one hour, may also display: all match.\nCaveat check: 2 limitation signals (our reading that the page does not say which alerts, not yet known on lapse of suppression), kept and labelled.\nNot yet known items preserved: yes.\nNot yet known items preserved: yes (1 seen in the caveat, none removed).",
+      "recordSha256": "e5e18dd93e9be5180fd0caa9b22bbbe15b37c7b3a35c167a10188899cd3fc3c5",
+      "recommendedLabel": "checked-against-docs"
+    }
+  ],
+  "note": "Converted from the offline audit ledger by convert_audits.py. recordSha256 is record_hash of the draft at conversion time. Original file and entry index per record: converter-manifest.json. Filtered for an overview record PR: only entries for records in that PR, hash-matched, judgment ok."
+}

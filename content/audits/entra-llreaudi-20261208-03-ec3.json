@@ -1,0 +1,52 @@
+{
+  "schema": "audit/1",
+  "type": "audit",
+  "id": "entra-llreaudi-20261208-03-ec3",
+  "batch": "Converted offline entra audit ledger entries, auditor helpersubage, dated 2026-12-08, part 3. Only current ok entries (record hash matches). Source files are listed in converter-manifest.json.",
+  "auditor": {
+    "kind": "agent",
+    "ref": "helper subagent full-reaudit-F33 spawned by thread Sample re-audit of old-format audits (no own session id)"
+  },
+  "date": "2026-12-08",
+  "commit": "df767ab0f82a61563f9dcad4b7a883021c6ca3d7",
+  "sampleRule": "Every record in this file was audited one by one in the offline drafting process (procedure section 4). Entries were converted from the offline ledger, reasoning kept as written.",
+  "batchSize": 5,
+  "records": [
+    {
+      "record": "knowledge/entra-auth-combined-registration-method-limits",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/concept-registration-mfa-sspr-combined.md 31-52, 63-66, 5: the methods table caps Microsoft Authenticator at 5, other authenticator app at 5, Phone at 2 and Passkey (FIDO2) at 10 and lets hardware tokens only be deleted (33-43), Alternate phone only in manage mode and needs voice calls enabled (48), Office phone in interrupt mode only when Business phone is set (50), app passwords only for per-user MFA enforced users not CA-enabled (52), virtual phone numbers unsupported (64), third-party authenticator apps give no push (66), page dated 09/11/2026 (5).\nStatus words re-read: maximum of 5, maximum of 2, maximum of 10, Register No/Change No/Delete Yes for hardware token, can only be registered in manage mode, requires, only if Business phone is set, available only, aren't available, aren't supported, don't provide, 09/11/2026, all match\nCaveat check: 6 limitation signals in section (33-43 limits, 48, 50, 52, 64, 66), all kept; 54 notes passkeys can also be provisioned through Graph (limit unstated) which is covered by the caveat's unknown on per-user limits\nNot yet known items preserved: yes (whether limits apply per user or per method type beyond the table)",
+      "recordSha256": "bc197ab37b14d781a7715564ec939cba61c60392e1ea2a6e4c8e069c6f5f9907",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-methods-migration-disabling-methods-forces-reregistration",
+      "judgment": "ok",
+      "reasoning": "Source: how-to-authentication-methods-manage.md 119-135 says you need not match the old policy but disabling methods in use may force re-registration and block previously registered ones (line 135), with the enabled-in-both/off-in-both/one-only decision rules (lines 123-125) and the recommendation to enable Microsoft Authenticator (129); lines 160-165 give the Mobile phone/Office phone mapping and the default-enabled Use for sign-in SMS note. Status words re-read: need not match, may require, default enabled, skipped from cross-tenant sync, recommend, both, all users, all match lines 135, 165, 129, 123-124. Caveat check: 4 limitation signals in source section (line 135 may require, line 162 SSPR condition missing, line 165 SMS sign-in note kept, line 175 security questions stay in SSPR not in claim but outside this record's focus), 1 minor gap. Not yet known items preserved: yes (effect on users beyond the page's 'may require'). Non-blocking nit: Source line 162 conditions the Mobile phone and Office phone mappings on the tenant using SSPR ('If your tenant is using SSPR and Mobile phone is enabled, you'll want to enable both SMS and Voice calls'); the claim states the mapping unconditionally. Wording nit, a reader is unlikely to act wrongly.",
+      "recordSha256": "4d4f78d2b87bfa4b36ce2c006f328fe68c8a5d80a16bcc586228525204f27e89",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-methods-migration-states-and-rollback-limits",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/concept-authentication-methods-manage.md 5, 114-119, 149-157, 159-160, 162-176, 178-183: table lines 170-172 gives Pre-migration (authentication only, legacy respected), Migration in Progress (authentication and SSPR, legacy respected), Migration Complete (only the policy, legacy ignored); line 174 says tenants start in Pre-migration or Migration in Progress, from Pre-migration any state, from Migration in Progress only between that and Complete, and a rollback from Complete asks why; line 119 says beginning September 30, 2025 methods can't be managed in the legacy policies; line 160 says security questions can only be enabled in the legacy SSPR policy until a migration control exists; lines 179-183 keep the Number of methods required and SSPR administrator policy active; line 5 date 11/10/2026.\nStatus words re-read: respected, ignored, any state at any time, won't be allowed, can't be managed, Beginning September 30, 2025, can only be enabled, remain active, 11/10/2026, all match.\nCaveat check: 4 limitation signals in source section (one-way restriction, security questions legacy-only, two SSPR controls stay active, deprecation date), all kept; the date tension is labelled as the author's reading.\nNot yet known items preserved: yes (current state of legacy policy management).",
+      "recordSha256": "c6ce287d83ceb58467de49638008ce807e3149d7a34c5a6fc892eefa35b5d1c8",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-methods-policy-20kb-size-and-many-groups-limit",
+      "judgment": "ok",
+      "reasoning": "Source: concept-authentication-methods-manage.md 37-42 says individual user targeting was removed with earlier targets remaining and moving them to a group recommended (38), registration can fail if many groups are in the policy or a registration campaign with advice to consolidate to one group per method and add the new group while removing old ones in the same operation (39), and a NOTE that saving may fail when the policy targets many groups and exceeds 20 KB (42). Status words re-read: removed, remain, recommend, can fail, may not save, 20 KB, same operation, single group per method, all match. Caveat check: 3 limitation signals in section (line 38 removal, line 39 registration failure, line 42 20 KB), all kept; line 35 converged-registration-only awareness sits above the section and is out of scope. Not yet known items preserved: yes (how many groups cause failure; error shown at the 20 KB limit). Non-blocking nit: Title reads 'many targeted groups can break registration or block saving once the policy passes 20 KB', which ties both effects to the 20 KB size. Source line 39 gives the registration failure with many groups and no size, and only the saving problem is tied to 20 KB (line 42: 'might not be able to save ... if it targets many groups and the policy size exceeds 20 KB'). The claim body itself keeps them separate, so wording nit.",
+      "recordSha256": "578f8976864f7cfa8e0caf334a1ea4526e38257143b9f4a285c4675f085677ff",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-mfa-registration-without-id-protection-can-be-hijacked",
+      "judgment": "ok",
+      "reasoning": "Source: howto-mfa-getstarted.md 131 and 135-138; line 135 says without licenses that enable ID Protection users are prompted to register the next time MFA is required at sign-in, line 137 says a compromised password could be used to register for MFA and recommends Conditional Access requiring trusted devices and locations, line 138 says to further require a Temporary Access Pass.\nStatus words re-read: without licenses that enable ID Protection, next time MFA is required, next interactive sign-in (with ID Protection, line 131), could be used, recommend, further secure, time-limited, all match\nCaveat check: 3 limitation signals in section (line 135 licence condition, line 137 compromise warning, line 138 TAP optional), all kept\nNot yet known items preserved: yes (exact CA policy; TAP lifetime)",
+      "recordSha256": "092a14e35bd5acc413755090ca965e8b1d49c7e492b05d5110f155e02a7e05df",
+      "recommendedLabel": "checked-against-docs"
+    }
+  ],
+  "note": "Converted from the offline audit ledger by convert_audits.py. recordSha256 is record_hash of the draft at conversion time. Original file and entry index per record: converter-manifest.json. Filtered for an overview record PR: only entries for records in that PR, hash-matched, judgment ok."
+}

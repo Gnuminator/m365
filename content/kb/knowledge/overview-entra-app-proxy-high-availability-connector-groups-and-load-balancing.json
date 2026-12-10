@@ -1,0 +1,107 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-app-proxy-high-availability-connector-groups-and-load-balancing",
+  "kind": "overview",
+  "title": "Application Proxy high availability: at least two connectors per group, three preferred, and load balancing the back end",
+  "services": [
+    "entra"
+  ],
+  "claim": "For high availability in Microsoft Entra application proxy, always keep at least two connectors in each connector group, and the docs say three connectors are preferred to give extra buffer. Requests land randomly on different application proxy service instances, so connections tend to reach different connectors and the load is typically almost even, but it is not guaranteed and there is no session affinity. Place connectors on different outbound connections, avoid forcing connector restarts while they serve production apps, avoid inline inspection of the connectors' outbound TLS, and keep the Connector Updater service running so connectors update themselves. Each connector is limited to 200 concurrent outbound connections by default. When the back-end app runs on several servers behind the connectors, use a layer 4 load balancer with no affinity if the app needs no session persistence; if it does need it, prefer a layer 7 load balancer with a session cookie, because source IP affinity cannot work (each connector uses its own IP address).",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0; the page is dated 03/11/2026), not tested in a tenant. Not yet known: the live page was not read, so the connector count advice and the 200 connection default may have changed. How many connectors you really need depends on capacity planning, which this record does not cover. The Global Secure Access connector group guidance (at least two connectors in each group) is a separate page and is covered in the Global Secure Access records.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03; copy read 2026-12-10)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. The frozen page was not compared with the live Learn page. Not yet known: whether the connector count advice or the 200 connection default changed."
+      }
+    },
+    "docsDisagree": [
+      "None found. The 200 concurrent outbound connections default appears only on the cited page (line 29) in the frozen copy, so there is no second page to compare it with."
+    ],
+    "whatItIs": "The planning rules for keeping published on-premises apps reachable when a connector server fails or is restarted. A request from a user goes through an Azure Load Balancer to one of tens of application proxy service instances in the region, then through Service Bus to an available connector in the app's connector group, then to the back-end server; the connector sends the response back by opening an outbound connection to the service instance that took the request (application-proxy-high-availability-load-balancing.md lines 19 to 31). Because different requests land on different service instances, different connections tend to land on different connectors, so a group uses its connectors almost evenly (line 27).",
+    "whenToUse": [
+      "You are deciding how many connectors a connector group needs: at least two, three preferred (application-proxy-high-availability-load-balancing.md line 38).",
+      "You are planning where to place connector servers and how to patch them (lines 40 to 46).",
+      "The back-end application runs on several servers and you must decide what load balancer to put between the connectors and the farm (lines 61 to 79)."
+    ],
+    "alternatives": [
+      {
+        "name": "Layer 4 load balancer with no affinity, or round-robin DNS",
+        "useWhen": "The back-end app does not need session stickiness. Microsoft Network Load Balancing and Azure Load Balancer are given as examples (application-proxy-high-availability-load-balancing.md line 65)."
+      },
+      {
+        "name": "Layer 7 load balancer with a session cookie (recommended for stateful apps)",
+        "useWhen": "The app needs session persistence. This is the recommended option because it spreads load more evenly. It must handle HTTP traffic and terminate TLS. Azure Application Gateway (Session Affinity) is the example (line 73)."
+      },
+      {
+        "name": "Layer 7 load balancer that persists on the X-Forwarded-For header",
+        "useWhen": "[Inference] The app needs session persistence and the cookie option does not fit; the page lists this as option 2 and recommends only the cookie option. It also needs a layer 7 device that terminates TLS (line 75)."
+      },
+      {
+        "name": "Change the app so it does not need session persistence",
+        "useWhen": "You can modify the back-end app (line 77)."
+      }
+    ],
+    "steps": [
+      "Install at least two connectors in the connector group that serves the app, and plan for three where you can (application-proxy-high-availability-load-balancing.md line 38). Use the capacity planning documentation to decide the real number.",
+      "Put the connector servers on different outbound connections, so a network problem on one connection does not take all connectors down (line 40).",
+      "Keep the Connector Updater service running so connectors update automatically. If you do not see the Connector Updater service on a server, reinstall the connector to get updates (line 46).",
+      "If the back-end app runs on several servers, choose a load balancer from the alternatives above based on whether the app needs session persistence (lines 61 to 79)."
+    ],
+    "prerequisites": [
+      "A connector group with more than one connector for the load balancing advice to matter: the page says load balancing matters when the group has two or more connectors and the back-end app runs on multiple servers (line 62).",
+      "Check what your software vendor says about the load-balancing requirements and session persistence of the back-end app; the page says to refer to the vendor documentation (line 79)."
+    ],
+    "pitfalls": [
+      {
+        "text": "[Inference] One connector is a single point of failure, and two is the minimum, not the target. The page says to always keep at least two connectors in a connector group and that three are preferred to provide extra buffer (application-proxy-high-availability-load-balancing.md line 38)."
+      },
+      {
+        "text": "Do not force connectors to restart while they serve production apps. Restarting makes more connectors unavailable and pushes connections onto the remaining ones, so use of the connectors is uneven at first (line 42)."
+      },
+      {
+        "text": "Do not use inline inspection on the connectors' outbound TLS traffic to Azure. The page says it degrades the communication flow (line 44)."
+      },
+      {
+        "text": "There is no session affinity and no guarantee of an even spread. The page says traffic is typically distributed almost evenly (lines 19 and 27). Each connector is limited to 200 concurrent outbound connections by default (line 29)."
+      },
+      {
+        "text": "Source IP affinity does not work for the back-end load balancer, because the connector uses its own IP address for the connection and the client usually opens several connections that reach different connectors (line 70). Use cookie based affinity on a layer 7 load balancer instead."
+      },
+      {
+        "text": "The connector adds the X-Forwarded-For header with the originating public client IP address to the HTTP request. A load balancer, firewall, web server or the back-end application can read it, for example for auditing or load balancing (line 59). The connector connects to the target application with its own IP address (line 54), so [Inference] without the header the back end sees only the connector's address."
+      }
+    ],
+    "troubleshooting": [
+      "If some connectors are busy and others idle right after a restart, that is the documented effect of restarting: use of the connectors is uneven initially (line 42). The page does not say how long it lasts, so that is Not yet known."
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-app-proxy-connector-outbound-ports-urls-and-server-requirements",
+    "knowledge/overview-entra-app-proxy-wildcard-apps-custom-domain-cname-and-connector-regions"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/app-proxy/application-proxy-high-availability-load-balancing.md",
+      "lines": "13-79",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-high-availability-load-balancing",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Thread 'Fix MD-102 and SC-300 test misses' (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-10",
+  "updated": "2026-12-10"
+}

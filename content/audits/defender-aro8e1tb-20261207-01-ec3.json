@@ -1,0 +1,52 @@
+{
+  "schema": "audit/1",
+  "type": "audit",
+  "id": "defender-aro8e1tb-20261207-01-ec3",
+  "batch": "Converted offline defender audit ledger entries, auditor 01suuellwiad, dated 2026-12-07, part 1. Only current ok entries (record hash matches). Source files are listed in converter-manifest.json.",
+  "auditor": {
+    "kind": "agent",
+    "ref": "Re-audit Defender records half B thread, cse_01SuueLLWiaDmWgfAro8E1TB"
+  },
+  "date": "2026-12-07",
+  "commit": "3d5608854e760090e1120514cb5774664690f7ec",
+  "sampleRule": "Every record in this file was audited one by one in the offline drafting process (procedure section 4). Entries were converted from the offline ledger, reasoning kept as written.",
+  "batchSize": 5,
+  "records": [
+    {
+      "record": "knowledge/cfa-needs-defender-av-active-mode-and-is-windows-only",
+      "judgment": "ok",
+      "reasoning": "Source: controlled-folder-access-overview.md 52-60, 72-81: CFA needs Defender Antivirus enabled in Active mode and \"doesn't work\" in Passive, Passive with EDR block mode, LPS or Off; real-time protection must be on; CFA is available on any Windows edition with Defender AV (e.g. Windows 11 Home) but centralized management is for Pro/Enterprise 10+, Server 2012 R2+, Azure Local 23H2+; line 81 says not on Linux or macOS even if onboarded.\nStatus words re-read: must be enabled, Active mode, doesn't work, must be on, doesn't require E5, recommends, aren't available, Pro and Enterprise, 2012 R2 or later, 23H2 or later, isn't available on Linux or macOS, all match.\nCaveat check: 5 limitation signals in source section (52, 60, 66, 72-74, 81), all kept in claim or caveat (Home edition point is in the caveat).\nNot yet known items preserved: yes (how a Home device is configured).",
+      "recordSha256": "ed4c9b9e88885e2beb3b0db21d3c963ba8e381e164ea4511ce0f84a50f4c570b",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/mdi-dsa-entries-are-v2-only-and-needed-for-adfs-sam-r-and-deleted-objects",
+      "judgment": "ok",
+      "reasoning": "Source: directory-service-accounts.md 14, 17, 20, 26-36, 41, 49-51, 124: DSAs apply to sensor v2.x only and v3.x uses LocalSystem exclusively (14), sensor service runs as LocalSystem regardless (17), a DSA is optional in some scenarios but recommended (20), required for AD FS/AD CS/Entra Connect sensors, SAM-R local admin lists, DeletedObjects, domain and trust mapping at startup and every 10 minutes, and LDAP queries to other domains (26-34), single DSA needs Read on all domains in the forests and untrusted multi-forest needs one per forest (36), 30 credentials by default (41), gMSA recommended and regular account needs password overhead and can cause downtime on expiry (49-50), the local service account cannot do SAM-R lateral movement queries and queries only its own domain (51), Test-MDIDSA checks for too many permissions (124).\nStatus words re-read: v2.x only, optional in some scenarios, recommended, required, every 10 minutes, Read, one per forest, up to 30, Recommended, can lead to downtime, not supported, fail, all match the claim.\nCaveat check: 9 limitation signals in cited sections, all kept; the only extra detail is that going beyond 30 credentials needs Defender for Identity support (line 41), harmless omission.\nNot yet known items preserved: yes (exact DSA permission list lives in an include not read).",
+      "recordSha256": "b0c299566a7fafde30c087abfe53f350e4766566b6b3dfe61fcd3aae92624c02",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/mdo-air-results-terminated-by-system-pending-actions-expire-after-one-week",
+      "judgment": "ok",
+      "reasoning": "Source: air-view-investigation-results.md 128-152: Pending Action means a threat was found and an action awaits approval and the list can grow while the investigation runs (128-130); Queued By Throttling holds an investigation until others complete and pending actions can limit new investigations so approve or reject them (132-134); Terminated By System means pending actions expired (available for a maximum of one week) or too many actions such as too many users clicking malicious URLs exceed the analyzers, and Threat Explorer is suggested if it halts before actions were taken (144-148); Terminated By Throttling is the garbled sentence at 150 and can be restarted from Threat Explorer (152).\nStatus words re-read: maximum of one week, for example, too many, can increase, can limit, automatically stops, queued for too long, all match; \"for example\" at 144 supports the claim's \"for example\".\nCaveat check: 5 limitation signals in section (130, 134, 145, 146, 150), all kept; the caveat openly flags the garbled line 150 as our reading and keeps the queue-time limit as not yet known.\nNot yet known items preserved: yes (queue time limit, throttling limits).",
+      "recordSha256": "08a93f235f6466435bf6dafe16af4f805dfd98c3215a3471889fc3fde0401cbc",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/mdo-ast-roles-attack-sim-admin-creates-payload-author-and-readers-are-limited",
+      "judgment": "ok",
+      "reasoning": "Source: attack-simulation-training-get-started.md 49-75: the Entra roles Global Administrator, Security Administrator, Attack Simulation Administrator (create and manage all aspects), Attack Payload Author (create payloads an admin can initiate later), Security Operator and Security Reader (view all aspects) at 50-54; the Global Administrator least-privilege note (57); adding users to the role group in Email & collaboration permissions is currently unsupported (59); Payload Author limits at 63-66 and Security Operator/Reader limits at 70-73; Unified RBAC isn't supported currently (75).\nStatus words re-read: can't create or edit, can't change, can change payloads, can't view tenant simulation reports, read APIs with user scope, can't use write APIs, currently unsupported, isn't supported, all match line by line.\nCaveat check: 9 limitation signals in cited section, all kept in the claim; \"currently\" is carried into the caveat as a Not yet known.\nNot yet known items preserved: yes (when Unified RBAC or the role group route will be supported).",
+      "recordSha256": "dd04f7d89ab417878166e34b3c7658732a646f24f347aa6ad8cf64b9016ed56f",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/mdvm-exceptions-suppress-threat-analytics-and-alerts-for-that-item",
+      "judgment": "ok",
+      "reasoning": "Source: tvm-exception.md 103, 111, 115-118, 148, 152, 155: a CVE exception removes the CVE from inventory lists for the scope, a recommendation exception makes the recommendation inactive until the exception ends with state Full or Partial exception (115); threat analytics and alerts related to the excluded recommendation or CVE are suppressed (116); exposure and secure score may be updated (118); the Recommendations page columns Exposed devices (after exceptions) and Impact (after exceptions) (148, 152) and the plain Exposed devices column may still include devices in a device-group exception (155); exception durations can't be extended and a new exception is needed (103); up to one hour for the change to take effect on exposed assets and exposure score (111).\nStatus words re-read: suppressed, no longer appears, isn't active until the end, may be updated, may also display, can't be extended, up to one hour, all match.\nCaveat check: 6 limitation signals in cited sections, all kept; line 111 also says the item may still appear in reports during the one-hour processing, a small detail the claim covers by \"up to one hour\" and does not need to repeat.\nNot yet known items preserved: yes (whether suppression lapses when the exception ends).",
+      "recordSha256": "e5e18dd93e9be5180fd0caa9b22bbbe15b37c7b3a35c167a10188899cd3fc3c5",
+      "recommendedLabel": "checked-against-docs"
+    }
+  ],
+  "note": "Converted from the offline audit ledger by convert_audits.py. recordSha256 is record_hash of the draft at conversion time. Original file and entry index per record: converter-manifest.json. Filtered for an overview record PR: only entries for records in that PR, hash-matched, judgment ok."
+}

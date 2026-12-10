@@ -1,0 +1,98 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-service-limits-tenants-domains-and-directory-object-quota",
+  "kind": "overview",
+  "title": "Entra service limits: tenants per user, domains, the 50,000 and 300,000 object quota and the 250 object cap for non-admins",
+  "services": [
+    "entra"
+  ],
+  "claim": "The Entra service limits page has a table of fixed numbers that exam questions and tenant planning both lean on. For tenants: a single user can belong to at most 500 Entra tenants as a member or guest, an organisation can create at most 200 tenants, and a tenant can hold at most 300 licence-based subscriptions (include file line 17). For domains: at most 5,000 managed domain names, and if every domain is federated with on-premises Active Directory the page strongly recommends 300 or fewer per tenant for performance, with 2,500 as the maximum supported (line 18). For directory objects: the default quota is 50,000 objects for a tenant with no verified domain (Entra ID Free), and 300,000 once the tenant has at least one verified domain; a brand-new tenant has a temporary quota of 600 objects for its first two days, after which it falls back to 50,000 or 300,000 depending on whether a verified domain exists (line 19). Going beyond the default quota needs a request to Microsoft Support (line 19). A non-admin user can create at most 250 Entra resources, and soft-deleted objects that can still be restored (deleted less than 30 days ago) count fully toward that 250, while deleted objects past the restore window count at one quarter for 30 days (line 19). The 250 cap does not apply to admins who can manage the object type, and a custom role can lift it for developers (line 19).",
+  "caveat": "Source is the frozen Entra docs copy, page 'Service limits and restrictions' (ms.date 2026-11-13), which pulls its table from an include file. Not live-checked: the numbers and the new-tenant 600-object rule are recent additions and may have moved. [Inference] The 250 cap applies to objects a user creates themselves, so an admin or a custom role with the create permission is how teams avoid it, see the app registrations limits record. Not yet known: whether the 600-object rule counts soft-deleted objects, the page does not say. The pricing page figure of 500,000 resources is a different limit and is not the service quota, the page says so.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "Frozen entra-docs copy (commit 670712f0, taken 2026-12-03): docs/includes/entra-service-limits-include.md and the page docs/identity/users/directory-service-limits-restrictions.md, both ms.date 2026-11-13.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. Learn is not reachable from the cloud session, a live check on the owner's PC is needed before publishing."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read. The page itself separates the service quota (50,000 or 300,000) from the 500,000 figure on the Entra pricing page and says they are unrelated (include file line 19)."
+    ],
+    "whatItIs": "The Entra service limits table lists the default maximums for a tenant. This record covers the first three rows: tenants, domains and the directory object quota. The numbers are defaults, and for the object quota the page says Microsoft Support can raise it (include file line 19).",
+    "whenToUse": [
+      "A question asks how many tenants a user can belong to (500), how many tenants an organisation can create (200) or how many licence-based subscriptions a tenant can hold (300) (include file line 17).",
+      "A question asks how many domains a tenant can have: 5,000 managed domains; for federated domains, 300 recommended and 2,500 as the supported maximum (include file line 18).",
+      "Planning a bulk user or group import and checking whether the tenant has room: 50,000 objects without a verified domain, 300,000 with one (include file line 19).",
+      "A developer or helpdesk person who creates many objects hits an error: the 250 object cap for non-admins is the first thing to check (include file line 19)."
+    ],
+    "alternatives": [
+      {
+        "name": "Entra ID Governance service limits",
+        "useWhen": "The number is about access packages, catalogs or Lifecycle Workflows, see the entitlement limits record."
+      },
+      {
+        "name": "App registration and group limits records",
+        "useWhen": "The number is about app owners, app roles or group membership rather than tenant-wide quota."
+      }
+    ],
+    "steps": [
+      "Find the tenant row you need in the table: tenants, domains or resources (include file lines 17 to 19).",
+      "For the object quota, check whether the tenant has a verified domain: that decides 50,000 versus 300,000 (line 19).",
+      "For a tenant created in the last two days, expect the temporary 600 object quota, which restores itself; adding a verified domain in that period does not raise the quota at once, it only decides which level applies afterwards (line 19).",
+      "To go past the default quota, open a support request with Microsoft (line 19)."
+    ],
+    "prerequisites": [
+      "No licence is needed to read the limits. Which limit applies depends on the tenant, for example whether it has a verified domain.",
+      "To lift the 250 cap for a user, a role with permission to create the object type is needed, see the app registrations limits record."
+    ],
+    "pitfalls": [
+      {
+        "text": "The 300,000 quota needs a verified domain. A tenant created through self-service sign-up stays at 50,000 even after an internal admin takeover turns it into a managed tenant with a verified domain (include file line 19)."
+      },
+      {
+        "text": "Soft-deleted objects still count toward the quota while they can be restored. Only objects deleted fewer than 30 days ago can be restored, and older deleted objects count at one quarter for 30 days (include file line 19)."
+      },
+      {
+        "text": "The 300 domain figure is a recommendation for fully federated tenants, the supported maximum is 2,500, and the hard limit for managed domains is 5,000. Do not mix the three numbers up (include file line 18)."
+      },
+      {
+        "text": "[Advice, not in source] Check the number against the live page before quoting it, the table is edited often."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-custom-domains-add-verify-and-remove",
+    "knowledge/overview-entra-tenant-user-and-group-settings-what-each-switch-controls"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/includes/entra-service-limits-include.md",
+      "lines": "13-19",
+      "url": "https://learn.microsoft.com/entra/identity/users/directory-service-limits-restrictions",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/users/directory-service-limits-restrictions.md",
+      "lines": "13-20",
+      "url": "https://learn.microsoft.com/entra/identity/users/directory-service-limits-restrictions",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 30,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Exam limits and error-code records thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-10",
+  "updated": "2026-12-10"
+}

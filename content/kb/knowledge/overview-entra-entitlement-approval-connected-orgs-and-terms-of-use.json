@@ -1,0 +1,142 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-entitlement-approval-connected-orgs-and-terms-of-use",
+  "kind": "overview",
+  "title": "Entitlement management: request approval, connected organizations, and Entra terms of use",
+  "services": [
+    "entra"
+  ],
+  "claim": "In entitlement management, an access package assignment policy decides who can request, whether approval is needed (single or multi-stage; only one approver per stage must approve; approvers cannot approve their own request), how many days approvers have (an unapproved request is automatically denied, which other pages call Expired), and whether justification is required. Requests and their history are under the access package > Requests; failed or partially delivered requests can be reprocessed. A connected organization is an external organization (another Entra directory, a SAML/WS-Fed federated directory, an email domain or Microsoft accounts) you list so its users can request access; only configured connected organizations (not proposed ones) are covered by policies that target all configured connected organizations. Separately, Entra terms of use (Entra ID > Conditional Access > Terms of use) show a PDF that users must accept, enforced with a Conditional Access policy; it needs Entra ID P1 and allows at most 40 terms per tenant.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0), not tested in a tenant. Page dates in the copy: approval policy 06/26/2025, connected organizations 07/15/2024. The live page was not read (liveCheck not done). Entitlement management needs Entra ID Governance (or P2 where the licence page says so); the licence text was not re-read here. Not yet known: the default number of days for the approval decision, and the rest of the terms of use page beyond line 100 (per-device constraints, reports).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "frozen entra-docs copy (pin entra-docs-670712f0), copy read 2026-12-09",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-10 on the owner's PC (sentence comparison of the access package approval policy page, not a full read): live ms.date 2025-06-26, same as the frozen copy, and every frozen sentence was found on the live page except 2 embedded video links. The connected organizations and terms of use pages were not compared, and the live text was not read in plain text."
+      }
+    },
+    "docsDisagree": [
+      "What happens to a request nobody decides: this page's source says it is automatically denied after the decision days (entitlement-management-access-package-approval-policy.md line 86), but other entitlement management pages call the outcome Expired (a separate state from Denied) and say the user is told it expired. The other pages, and an [Inference] that they describe the same outcome, are in knowledge/overview-entra-entitlement-request-states-alt-approvers-reprocess-visibility; either way the user must submit a new request."
+    ],
+    "whatItIs": "Approval settings of an access package policy: only one of the selected approvers (or fallback approvers) must approve for single-stage; for multi-stage, one approver from each stage lets the request move on; if an approver denies before another approves, or no one approves, the request ends and the requestor gets no access (entitlement-management-access-package-approval-policy.md lines 21-23). Approvers can be a named user or group member, the requestor's manager, an internal sponsor or an external sponsor, depending on who the policy governs (entitlement-management-access-package-approval-policy.md line 24). Approvers cannot approve their own requests (entitlement-management-access-package-approval-policy.md line 35). Policy steps: choose who can request (Self, Admin or Manager), set Require requestor justification, choose the number of approval stages, set approvers, optionally a fallback approver (used if the manager is not found by the Manager attribute), the decision deadline in days (after which the request is automatically denied) and Require approver justification (entitlement-management-access-package-approval-policy.md lines 55-90). Requests: open the access package, Requests, then Request History details to see who approved, their justifications and when access was delivered; remove only deletes the request data, not the assignment (entitlement-management-access-package-requests.md lines 21-29 and 54-55). A connected organization is another organization you have a relationship with; it can be specified as users of another Entra directory (any cloud), a SAML/WS-Fed federated directory, an email domain (one-time passcode), or Microsoft accounts (entitlement-management-organization.md lines 18 and 27-30). A configured connected organization is fully functional and the default when an admin creates one; a proposed one is created automatically when someone outside a configured organization signs up, and is not in scope of the all configured connected organizations setting (entitlement-management-organization.md lines 179-187). Entra terms of use present a PDF document that users must accept before access, enforced through a Conditional Access policy (terms-of-use.md lines 18 and 29).",
+    "whenToUse": [
+      "Access to a package must be approved by the requestor's manager, a sponsor or a specific group, optionally in more than one stage (entitlement-management-access-package-approval-policy.md lines 24 and 59).",
+      "Anyone from a named partner organization should be able to request access without you inviting each person: create a connected organization and use the Specific connected organizations option in the policy for users not in your directory (entitlement-management-organization.md lines 22 and 43).",
+      "You want any external user from any configured organization to request: use All configured connected organizations; remember proposed organizations are excluded (entitlement-management-organization.md lines 20 and 185).",
+      "You must prove who approved access and when it was delivered: use the request history details (entitlement-management-access-package-requests.md line 29).",
+      "Users must accept legal or privacy terms before they use an app: use Entra terms of use with a Conditional Access policy (terms-of-use.md lines 18 and 78-88)."
+    ],
+    "alternatives": [
+      {
+        "name": "Access reviews",
+        "useWhen": "You need periodic re-attestation of existing access instead of approval at request time.",
+        "record": "knowledge/overview-entra-access-reviews"
+      },
+      {
+        "name": "Intune terms and conditions",
+        "useWhen": "The acceptance is for device enrollment rather than for access to cloud apps through Conditional Access.",
+        "record": "knowledge/overview-intune-terms-and-conditions-policy-and-entra-terms-of-use"
+      }
+    ],
+    "steps": [
+      "Open ID Governance > Entitlement management > Access packages, open the package, select a policy (or Add policy) and go to the Request tab (entitlement-management-access-package-approval-policy.md lines 45-53).",
+      "Choose who can request, require requestor justification if needed, and set the number of approval stages (entitlement-management-access-package-approval-policy.md lines 55-59).",
+      "Add approvers: for users in your directory choose Manager as approver (with a fallback) or specific approvers; for users not in your directory choose External sponsor, Internal sponsor or specific approvers (entitlement-management-access-package-approval-policy.md lines 70-82).",
+      "Set Decision must be made in how many days, and Require approver justification (entitlement-management-access-package-approval-policy.md lines 84-90).",
+      "Connected organization: ID Governance > Entitlement management > Connected organizations > Add connected organization, enter name, add directory and domain (the full domain name), optionally sponsors, then Review + create (entitlement-management-organization.md lines 66-117).",
+      "Terms of use: Entra ID > Conditional Access > Terms of use > New terms, upload the PDF, set expansion, per-device consent and expiry, pick a Conditional Access template, Create (terms-of-use.md lines 39-90)."
+    ],
+    "prerequisites": [
+      "Identity Governance Administrator, or a scoped role such as Catalog owner or Access package assignment manager, to manage policies and requests (entitlement-management-access-package-approval-policy.md lines 42-44; entitlement-management-access-package-requests.md lines 16-18).",
+      "Identity Governance Administrator to manage connected organizations (entitlement-management-organization.md line 64).",
+      "For email-domain connected organizations, email one-time passcode authentication must be on (entitlement-management-organization.md line 39).",
+      "Terms of use: Entra ID P1; Conditional Access Administrator to create or change terms; a PDF document (terms-of-use.md lines 26-29)."
+    ],
+    "pitfalls": [
+      {
+        "text": "A request not approved within the decision window is 'automatically denied' on this page, and the user must submit a new one; other pages call the same outcome Expired, see docsDisagree (entitlement-management-access-package-approval-policy.md line 86)."
+      },
+      {
+        "text": "If you chose Manager as first approver and the user has no Manager attribute, the request goes to the fallback approver; set one (entitlement-management-access-package-approval-policy.md lines 78-80)."
+      },
+      {
+        "text": "Removing a completed request does not remove the assignment or the access; remove the assignment separately (entitlement-management-access-package-requests.md line 55)."
+      },
+      {
+        "text": "Search for a connected organization works by name, not by domain; and users with the same email domain who do not authenticate to the organization's Entra directory are not recognized as part of it (entitlement-management-organization.md lines 68 and 99)."
+      },
+      {
+        "text": "Connected organizations created before 9 September 2020 were all treated as configured; review them, especially social identity providers (entitlement-management-organization.md line 190)."
+      },
+      {
+        "text": "Sponsors of a connected organization are users already in your directory who are the contact for that relationship. Internal sponsors are member users; external sponsors are guest users from that organization who were invited earlier. Either kind can be used as approvers when people from that organization request a package (entitlement-management-organization.md line 111)."
+      },
+      {
+        "text": "Users from a proposed connected organization see no connected organization for their domain: they can see and request only packages scoped to their own specific organization or to any user. If policies allow all configured connected organizations, do not convert proposed organizations for social identity providers to configured (entitlement-management-organization.md line 187)."
+      },
+      {
+        "text": "Terms of use consent expiry only prompts users again when their session has expired (terms-of-use.md line 76)."
+      },
+      {
+        "text": "Conditional Access cannot enforce terms of use on service accounts, so exclude them; the Microsoft Intune Enrollment app (d4ebce55-015a-49b5-a083-c84d1797ae8c) is not supported with per-device terms of use and must be excluded (terms-of-use.md lines 86 and 100).",
+        "record": "knowledge/overview-entra-conditional-access-exclusions-service-accounts-guests-break-glass"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-entitlement-management-access-packages",
+    "knowledge/overview-entra-entitlement-separation-of-duties-incompatible-access-packages",
+    "knowledge/overview-entra-lifecycle-workflows-joiner-mover-leaver-automation",
+    "knowledge/overview-entra-access-reviews",
+    "knowledge/overview-entra-external-idps-saml-ws-fed-google-and-facebook",
+    "knowledge/overview-intune-terms-and-conditions-policy-and-entra-terms-of-use",
+    "knowledge/overview-entra-entitlement-request-states-alt-approvers-reprocess-visibility",
+    "knowledge/overview-entra-entitlement-limits-roles-catalog-creation-and-adding-resources",
+    "knowledge/overview-entra-conditional-access-exclusions-service-accounts-guests-break-glass"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/entitlement-management-access-package-approval-policy.md",
+      "lines": "21-90",
+      "url": "https://learn.microsoft.com/entra/id-governance/entitlement-management-access-package-approval-policy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/entitlement-management-access-package-requests.md",
+      "lines": "16-55",
+      "url": "https://learn.microsoft.com/entra/id-governance/entitlement-management-access-package-requests",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/entitlement-management-organization.md",
+      "lines": "18-190",
+      "url": "https://learn.microsoft.com/entra/id-governance/entitlement-management-organization",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/terms-of-use.md",
+      "lines": "18-100",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/terms-of-use",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "SC-300 checklist batch 2 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

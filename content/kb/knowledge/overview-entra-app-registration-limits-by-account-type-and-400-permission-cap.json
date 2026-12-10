@@ -1,0 +1,96 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-app-registration-limits-by-account-type-and-400-permission-cap",
+  "kind": "overview",
+  "title": "App registration limits by supported account type: 50 APIs, 400 or 200 permissions, two secrets for personal accounts, name lengths, and the exceeded permissions error",
+  "services": [
+    "entra"
+  ],
+  "claim": "The limits on an app registration depend on its supported account type (signInAudience). Single tenant (AzureADMyOrg) and multitenant (AzureADMultipleOrgs) apps share most rules; apps that allow personal Microsoft accounts (AzureADandPersonalMicrosoftAccount or PersonalMicrosoftAccount) get stricter ones (validation page lines 34 to 46). Application ID URI: unique in the tenant for single tenant and globally unique for the others; urn:// schemes, query strings and fragments are allowed for work-only apps but not for apps with personal accounts; wildcards are never allowed; maximum length 255 characters, or 120 with personal accounts; no limit on the number of URIs, or a maximum of 50 with personal accounts (line 36). API permissions (requiredResourceAccess): no more than 50 total APIs, no more than 10 APIs from other tenants and no more than 400 permissions in total, but 200 in total with at most 30 per resource for apps with personal accounts (line 41). Client secrets: no limit for work-only apps, a maximum of two for personal account apps (line 39). Scope name length: 120 characters, or 40 with personal accounts, and a default limit of 700 permission definitions shared with app roles (line 42). Display name: 120 characters, or 90 with personal accounts (line 46). Pre-authorised client apps: no set limit, or 500 in total, 100 client apps and 30 scopes per client with personal accounts (line 43). App roles are supported, but not for PersonalMicrosoftAccount only apps (line 44). National clouds are not supported with personal accounts (line 37). All collection properties share an aggregate limit of 1,200 entries in the manifest (line 48). The permission limits were updated in May 2022, so older apps may be over them: an app over the 400 cap cannot add permissions and the portal shows 'This configuration exceeds the global application object limit', and the cap cannot be raised for one app or organisation (troubleshooting page lines 18 to 24 and 59). It limits the permissions listed on the registration, not the permissions that can be granted (lines 51 to 55).",
+  "caveat": "Sources are the frozen Entra docs copy: the validation differences page (ms.date 2026-09-25) and the required resource access troubleshooting page (ms.date 2024-04-10, older). Not live-checked. Not yet known: the redirect URI limits, which sit on a separate page that was not read; see the redirect URI record. [Inference] The 120 and 90 character display name limits apply to the app registration name, the page does not say where else.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "Frozen entra-docs copy (commit 670712f0, taken 2026-12-03): docs/identity-platform/supported-accounts-validation.md (ms.date 2026-09-25) and docs/identity-platform/troubleshoot-required-resource-access-limits.md (ms.date 2024-04-10).",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. Learn is not reachable from the cloud session, a live check on the owner's PC is needed before publishing."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read. The 400 permission cap text on the troubleshooting page says apps with more than 400 permissions have exceeded the limit, and the validation page gives the same 400 for work accounts and 200 for personal accounts, so they agree."
+    ],
+    "whatItIs": "A single table on Learn lists how validation of an app registration changes with its supported account type, and a second page explains what to do when an app is over the permission cap. Together they are the number facts for app registrations.",
+    "whenToUse": [
+      "A question gives an account type and asks a limit: secrets, permissions, scope name length, ID URI length (validation page lines 34 to 46).",
+      "An admin cannot add API permissions and sees the global application object limit error: the 400 cap, apply the removal steps (troubleshooting page lines 24 to 36).",
+      "Changing an app from multitenant to personal-account support and it will not save: the stricter limits may already be exceeded (validation page line 28 and troubleshooting page line 18)."
+    ],
+    "alternatives": [
+      {
+        "name": "Entra service limits for apps record",
+        "useWhen": "The number is tenant-wide (owners, 1,500 app role assignments, 48 password SSO apps)."
+      },
+      {
+        "name": "App registration redirect URIs and account types record",
+        "useWhen": "The question is about redirect URIs or choosing the account type."
+      }
+    ],
+    "steps": [
+      "Check the app's signInAudience in the manifest, then read the matching column (validation page lines 19 to 26 and 34 to 46).",
+      "If permissions exceed the cap, first consider deleting an unneeded app, which can be restored soon after (troubleshooting page line 30).",
+      "Otherwise remove duplicate permissions, then unused ones, then redundant ones, for example User.Read.All is not needed with User.ReadWrite.All (troubleshooting page lines 34 to 36).",
+      "Remember dynamic consent: a delegated permission not listed on the registration can still be requested at run time (troubleshooting page line 55)."
+    ],
+    "prerequisites": [
+      "Application Administrator or a similar role to change the registration, and Microsoft Graph PowerShell with Application.ReadWrite.All if using the duplicate-removal script on the troubleshooting page."
+    ],
+    "pitfalls": [
+      {
+        "text": "The permission cap is on the list of requested permissions on the registration, it does not change what can be granted (troubleshooting page lines 51 to 53)."
+      },
+      {
+        "text": "The cap cannot be raised for one app or organisation (troubleshooting page line 59)."
+      },
+      {
+        "text": "Personal account support lowers many limits at once: 200 permissions, two secrets, 40 character scope names, 90 character display names (validation page lines 39 to 46)."
+      },
+      {
+        "text": "Switching an app between account types can fail if existing values break the new column's limits (validation page line 28)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-app-reg-redirect-uris-account-types-publisher-verification",
+    "knowledge/overview-entra-service-limits-apps-app-roles-schema-extensions-and-manifest"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity-platform/supported-accounts-validation.md",
+      "lines": "15-48",
+      "url": "https://learn.microsoft.com/entra/identity-platform/supported-accounts-validation",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity-platform/troubleshoot-required-resource-access-limits.md",
+      "lines": "14-63",
+      "url": "https://learn.microsoft.com/entra/identity-platform/troubleshoot-required-resource-access-limits",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 30,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Exam limits and error-code records thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-10",
+  "updated": "2026-12-10"
+}

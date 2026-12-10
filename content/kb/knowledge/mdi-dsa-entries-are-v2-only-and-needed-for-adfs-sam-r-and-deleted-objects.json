@@ -1,0 +1,52 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "mdi-dsa-entries-are-v2-only-and-needed-for-adfs-sam-r-and-deleted-objects",
+  "kind": "limit",
+  "title": "A Directory Service Account is v2 only, optional for plain DCs but required for AD FS, AD CS, SAM-R, deleted objects and domain mapping",
+  "services": [
+    "defender"
+  ],
+  "claim": "Directory Service Accounts (DSAs) apply to v2.x sensors only. The sensor runs as LocalSystem either way. A DSA is called optional in some cases but recommended for full coverage, and is required for: sensors on AD FS, AD CS or Entra Connect servers; SAM-R calls that fetch local administrator group members (lateral movement paths); reading the DeletedObjects container; domain and trust mapping at startup and every 10 minutes; and querying other domains over LDAP. Without a DSA the local service account is used, which cannot do SAM-R queries for lateral movement paths and queries LDAP only in the sensor's own domain. A single DSA needs read access to all domains in the forest; untrusted multi-forest setups need one DSA per forest. A gMSA is the recommended type, a regular account is easier across trusts but needs password care and can cause downtime when it expires. By default 30 credentials are supported. Test-MDIDSA checks for excessive permissions.",
+  "caveat": "Stated in the docs, not tested. Our reading: running without a DSA silently removes lateral movement path data, so a 'working' v2 install can have a detection gap. Not yet known: the exact permission list (it lives in an include that was not read).",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-for-identity/deploy/directory-service-accounts.md",
+      "lines": "11-41",
+      "url": "https://learn.microsoft.com/defender-for-identity/deploy/directory-service-accounts",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-for-identity/deploy/directory-service-accounts.md",
+      "lines": "43-54",
+      "url": "https://learn.microsoft.com/defender-for-identity/deploy/directory-service-accounts",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-for-identity/deploy/directory-service-accounts.md",
+      "lines": "122-136",
+      "url": "https://learn.microsoft.com/defender-for-identity/deploy/directory-service-accounts",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "related": [
+    "knowledge/mdi-dsa-selection-order-and-sensor-stops-starting-if-ldap-sign-in-fails"
+  ],
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Defender for Office 365, Identity and Cloud Apps drafting thread, session cse_01SuueLMS2a4P6Gt31zhs1ix"
+    }
+  ],
+  "created": "2026-12-06",
+  "updated": "2026-12-07"
+}
