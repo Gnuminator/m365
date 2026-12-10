@@ -59,4 +59,4 @@ The bot uses `pull_request_target` and `issue_comment`. It trusts only OWNER, ME
 
 ## Done when
 
-Both repos are public, CI and the bot run green on a trivial PR, a full-history secret scan and the tenant test pass on the public copies, and the decision file is merged.
+Both repos are public (flipped 10 Dec 2026, on fresh repos), CI and the bot run green on a trivial PR, a full-history secret scan and the tenant test pass on the public copies, and the decision file is merged.
