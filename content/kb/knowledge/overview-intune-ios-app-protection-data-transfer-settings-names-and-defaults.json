@@ -1,0 +1,110 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-ios-app-protection-data-transfer-settings-names-and-defaults",
+  "kind": "overview",
+  "title": "iOS/iPadOS app protection policy: the data transfer settings, their exact names, options and defaults",
+  "services": [
+    "intune"
+  ],
+  "claim": "In an iOS/iPadOS app protection policy the Data protection page controls how work data moves in and out of an app. The settings that decide transfer are: 'Send Org data to other apps' (All Apps, None, Policy managed apps, Policy managed apps with OS sharing, Policy managed apps with Open-In/Share filtering; default All Apps), 'Receive data from other apps' (All Apps, None, Policy managed apps, All apps with incoming Org data, default All Apps) and 'Restrict cut, copy and paste between other apps' (Blocked, Policy managed apps, Policy managed with paste in, Any app, default Any app) (ref-settings-ios.md lines 20, 30 and 33). Related settings are 'Save copies of org data', 'Open data into Org documents', 'Cut and copy character limit for any app' (default 0), 'Third party keyboards', 'Printing Org data' and 'Restrict web content transfer with other apps' (lines 24, 31, 34, 35, 50 and 51). None of these control Apple's managed open-in feature on the device (line 58).",
+  "caveat": "Based on a frozen docs copy (Sep 2026). ref-settings-ios.md is dated 11/18/2025 and Microsoft adds iOS settings often, so check the live page for new ones (the page already lists Genmoji, Screen capture and Writing Tools that need a recent Intune SDK). Not tested in a tenant. The Android page uses similar names but was not read for this record. Not yet known: which cut and copy value the Microsoft level 2 and level 3 guidance picks on the live page, see the levels record in this series.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-09). Page date: ref-settings-ios 11/18/2025. The page manage-data-transfer-ios.md was not read for this record.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict unchanged: no cited sentence differed; page text not captured, so not a read of the whole pages). See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Inside ref-settings-ios.md the cut and copy character limit row says it applies regardless of 'Restrict cut, copy, and paste with other apps' (line 34), while the setting itself is named 'Restrict cut, copy and paste between other apps' (line 33). Same setting, two wordings on one page. Use the name on line 33 as the setting name."
+    ],
+    "whatItIs": "The Data Transfer section under Data protection in an iOS/iPadOS app protection policy (ref-settings-ios.md lines 14 to 19). Each setting has a name, options and a default. Send Org data to other apps decides which apps can receive data from the protected app. All Apps lets the receiving app read and edit the data. None blocks transfer even to other managed apps, and the data is encrypted and unreadable if a managed open-in is done anyway. Policy managed apps allows only other policy managed apps, and Policy managed apps with OS sharing also allows file transfers to other MDM managed apps on enrolled devices. The fifth value, Policy managed apps with Open-In/Share filtering, allows transfer only to other policy managed apps and filters the OS Open-in/Share dialogs to show only policy managed apps. It needs both the source app and the receiving app to have the Intune SDK for iOS version 8.1.1 or above (line 20). Receive data from other apps decides what can send data in (line 30). Restrict cut, copy and paste between other apps has four options: Blocked, Policy managed apps, Policy managed with paste in (cut or copy only between managed apps, but paste from any app is allowed) and Any app (line 33). The value 'Policy managed apps with OS sharing' and 'All apps with incoming Org data' apply to MDM enrolled devices only. On an unenrolled device the behaviour of Policy managed apps and All Apps applies instead (lines 20 and 30).",
+    "whenToUse": [
+      "[Advice, not in source] You need to stop work data leaving an app on a BYOD iPhone without enrolling it: set Send Org data to Policy managed apps and Restrict cut, copy and paste to Policy managed apps (ref-settings-ios.md lines 20 and 33).",
+      "You want users to bring data in but not push it out: set Restrict cut, copy and paste to Policy managed with paste in (line 33). [Inference] The option description says cut or copy stay inside managed apps and paste from any app is allowed.",
+      "You want to allow small snippets anywhere: set the Cut and copy character limit for any app to a number of characters. The default is 0 and it needs Intune SDK 9.0.14 or later (line 34).",
+      "You need to find where a setting sits in the policy, for example to compare with the Microsoft data protection framework levels (see the levels record in this series)."
+    ],
+    "alternatives": [
+      {
+        "name": "Data transfer exemptions",
+        "useWhen": "A specific unmanaged app must still receive data. Add it to Select apps to exempt, which only appears when Send Org data is Policy managed apps (ref-settings-ios.md lines 21 and 64)."
+      },
+      {
+        "name": "Apple managed open-in through device configuration",
+        "useWhen": "You control open-in from managed to unmanaged apps on enrolled devices. The app protection settings do not control the Apple managed open-in feature (line 58, manage-data-transfer-ios.md)."
+      }
+    ],
+    "steps": [
+      "In the Intune admin center create an iOS/iPadOS app protection policy and open the Data protection page (ref-settings-ios.md lines 14 to 16).",
+      "Set Send Org data to other apps. If you pick Policy managed apps, you can use Select apps to exempt (line 21).",
+      "Set Receive data from other apps. If you pick Policy managed apps, you can then set Open data into Org documents and the services users can open from (lines 30 to 32).",
+      "Set Restrict cut, copy and paste between other apps and, if needed, the Cut and copy character limit (lines 33 to 34).",
+      "Set Save copies of org data. It is only configurable when Send Org data is one of the Policy managed apps values. It is Allow when Send Org data is All Apps and Block when it is None (line 24).",
+      "Decide on Third party keyboards, Printing Org data and Restrict web content transfer with other apps (lines 35, 50 and 51)."
+    ],
+    "prerequisites": [
+      "An app protection policy that targets the apps and users. The page notes an app protection policy with IntuneMAMUPN is required for managed devices, and for any setting that requires enrolled devices (line 38).",
+      "For some settings a minimum Intune SDK version in the app: Cut and copy character limit 9.0.14, Third party keyboards 12.0.16, Transfer telecommunication data 12.7.0, Transfer messaging data 19.0.0 (lines 26, 28, 34 and 35). Microsoft apps that support the policy usually meet these. [Inference] Line of business apps built on the SDK need a check."
+    ],
+    "pitfalls": [
+      {
+        "text": "Defaults are permissive. Send Org data to other apps defaults to All Apps (line 20), Receive data from other apps defaults to All Apps, Restrict cut, copy and paste defaults to Any app, Backup defaults to Allow, Save copies defaults to Allow, Printing defaults to Allow and Third party keyboards defaults to Allow (ref-settings-ios.md lines 19, 24, 30, 33, 35 and 50). A new policy that you do not change blocks very little."
+      },
+      {
+        "text": "Policy managed apps with OS sharing and All apps with incoming Org data work only on MDM enrolled devices. On unenrolled devices the behaviour falls back to Policy managed apps and All Apps (lines 20 and 30)."
+      },
+      {
+        "text": "Even when Send Org data is Policy managed apps, users might still transfer content through Open-in or Share extensions to unmanaged apps on unenrolled devices, or on enrolled devices that allow sharing to unmanaged apps, but Intune encrypts the data so the unmanaged apps cannot read it (line 20)."
+      },
+      {
+        "text": "Third party keyboards: the block hits both the org and personal accounts of multi-identity apps, and apps on SDK 8.0.14 to 12.0.15 do not apply it correctly for multi-identity apps (line 35)."
+      },
+      {
+        "text": "The Block value for Save copies and Open data into Org documents is only available when the parent setting is one of the Policy managed apps values. If the parent is All Apps the child is Allow, and if it is None the child is Block with no allowed locations (lines 24 and 31)."
+      },
+      {
+        "text": "The data protection settings do not control the Apple managed open-in feature. Use the iOS data transfer page for that (line 58)."
+      }
+    ],
+    "troubleshooting": [
+      "If a user can still paste work text into a personal app, check Restrict cut, copy and paste between other apps and the Cut and copy character limit. A non-zero character limit allows that many characters to any app regardless of the restriction (ref-settings-ios.md line 34).",
+      "If a setting seems to be ignored, check that the app has the Intune SDK version the setting requires (lines 34 to 35, 54 to 56)."
+    ]
+  },
+  "related": [
+    "knowledge/overview-intune-app-protection-data-protection-framework-levels-1-to-3",
+    "knowledge/overview-intune-mam-for-windows-app-protection-edge-and-conditional-access"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/protection/ref-settings-ios.md",
+      "lines": "14-58",
+      "url": "https://learn.microsoft.com/intune/app-management/protection/ref-settings-ios",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/protection/ref-settings-ios.md",
+      "lines": "64-64",
+      "url": "https://learn.microsoft.com/intune/app-management/protection/ref-settings-ios",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "MD-102 split-roles gap thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

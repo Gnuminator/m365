@@ -1,0 +1,119 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-noncompliance-actions-and-notifications",
+  "kind": "overview",
+  "title": "Intune actions for noncompliance: grace periods, email, push, lock and retire list",
+  "services": [
+    "intune"
+  ],
+  "claim": "Every Intune compliance policy has actions for noncompliance that run on a schedule counted in days after a device is marked noncompliant. The built-in action Mark device noncompliant is in every policy, cannot be removed and runs at 0 days; changing its schedule is how you give users a grace period before Conditional Access can block them. You can add more actions: send an email (from a notification message template you create first), send a push notification, remotely lock the device, or add the device to a retire list. Not every action works on every platform, and none of the optional ones work for devices managed by a device compliance partner. An action can be added several times at different days.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; the actions page is dated 1/23/2024, the older of the pages; the notification quickstart is dated 01/20/2026; the live actions page read on 2026-12-09 carries ms.date 2026-11-11), not tested in a tenant. The Intune admin center menu paths differ between the two pages read (see docsDisagree). Remote lock and the retire list lists are platform specific, check the lists in the page. Not yet known: whether menu names are the same in the live admin center today.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 7 frozen sentences differed, 1 with no close live match; the differences read were wording changes, no changed claim found, the unmatched sentences were not read in plain text. See LIVECHECK-FIXES-2026-12-09.md. Added later on 2026-12-09: the live noncompliance actions page (live ms.date 2026-11-11) was read in plain text on the PC (capture plain-live-text-md102-gaps2-2026-12-09.md, lines 142 to 323). The live page lists both Send email to end user (lines 167 to 174, all platforms) and Send push notification to end user (lines 203 to 216, Android device administrator, Android Enterprise modes and iOS/iPadOS, not AOSP, macOS or Windows). The live page matches the frozen page on the email and push actions and their platform lists. The live page also gives the schedule range as 0 to 365 days (capture line 311). The quickstart page was not read in plain text."
+      }
+    },
+    "docsDisagree": [
+      "Where the notification templates live: the actions page says Endpoint security, Device compliance, Notifications, Create notification (configure-noncompliance-actions.md line 160; live capture line 262) and also Compliance policies, Notifications (frozen line 204; live capture line 289), while the quickstart says Devices, Compliance, Notifications tab, Create notification (quickstart-noncompliance-notification.md lines 54 to 55). Both describe the same Notifications area; the menu paths differ in wording. Weak conflict, navigation only."
+    ],
+    "whatItIs": "Actions for noncompliance are the second half of a compliance policy: the policy says what compliant means, the actions say what happens, and when, if a device is not. The schedule is counted in days after the device is marked noncompliant, and the same action can repeat at each scheduled time while the device stays noncompliant (configure-noncompliance-actions.md lines 22 to 26).",
+    "whenToUse": [
+      "You want a grace period before devices are blocked: leave the other actions alone and set the Mark device noncompliant schedule to the number of days (configure-noncompliance-actions.md lines 37 to 39).",
+      "You want users to be told what is wrong: email with a template, or a push notification (lines 43 to 55 and 93 to 118).",
+      "You want to lock a lost or risky mobile device, or collect devices that stay noncompliant on a retire list for an admin to decide (lines 57 to 91).",
+      "Not for: urgent messages by push (delivery is not guaranteed), and not for devices managed by a device compliance partner (lines 107 to 109 and 120 to 125)."
+    ],
+    "alternatives": [
+      {
+        "name": "Conditional Access",
+        "useWhen": "You want to block access to resources. Actions for noncompliance do not block anything by themselves; Conditional Access reads the compliance state (configure-noncompliance-actions.md lines 22 and 131). See the compliance and Conditional Access record."
+      }
+    ],
+    "steps": [
+      "Create a notification message template if you will send email: Notifications, Create notification. Set a name, header and footer options (logo, company name, contact information, Company Portal link), then add one or more messages per locale with a subject (up to 78 characters) and message (up to 2,000 characters), mark one message as default, and choose scope tags (configure-noncompliance-actions.md lines 157 to 200).",
+      "Optional: use Send preview email on the template. The preview does not contain device variables and needs Intune Administrator or Policy and Profile Manager permissions (lines 204 to 212).",
+      "Open a compliance policy: Devices, Compliance, pick the policy, Properties, Actions for noncompliance, Edit (lines 218 to 228).",
+      "Choose the action: Send email to end users (pick the template and optionally extra recipient groups), Remotely lock the noncompliant device, Add device to retire list, or Send push notification to end user (lines 230 to 240).",
+      "Set the Schedule in days after noncompliance, 0 to 365 per the live page (0 means immediately). Example: email at 2 days, a second instance at 5 days for a follow-up. Then Add and OK to save (lines 242 to 250).",
+      "To retire devices that landed on the list: Devices, Compliance, Retire noncompliant devices, select devices, Retire selected devices and confirm. Other options are Retire all devices and clearing the retire state (lines 70 to 91).",
+      "[Advice, not in source] Test with one device and a short schedule first, then check the Intune compliance reports for what happened (the page points to the monitor policy article)."
+    ],
+    "prerequisites": [
+      "A compliance policy to attach the actions to; each policy includes the default action automatically (configure-noncompliance-actions.md lines 129 to 131).",
+      "Quickstart role: the built-in Policy and Profile Manager role (quickstart-noncompliance-notification.md lines 45 to 46).",
+      "Email goes to the address in the user's profile, not the UPN. If no address is on file, nothing is sent (configure-noncompliance-actions.md line 48).",
+      "To block access after the grace period, Microsoft Entra Conditional Access must be set up (configure-noncompliance-actions.md line 131)."
+    ],
+    "pitfalls": [
+      {
+        "text": "The default action is always there and cannot be removed; its schedule is the grace period. The schedule field takes whole numbers and quarter-day steps, so 0.25 is 6 hours; other values such as 0.33 need Microsoft Graph (configure-noncompliance-actions.md lines 31 and 216).",
+        "record": "knowledge/intune-compliance-default-action-marks-noncompliant-at-zero-days-grace-lever"
+      },
+      {
+        "text": "Email uses the profile email, not the UPN. It comes from microsoft-noreply@microsoft.com, so mailbox policies can block it, and it is expected within 6 hours of being marked noncompliant. Only supported HTML tags work; otherwise Intune sends plain text (configure-noncompliance-actions.md lines 48 to 55 and 180 to 191).",
+        "record": "knowledge/intune-noncompliance-email-uses-profile-email-not-upn-and-can-take-6-hours"
+      },
+      {
+        "text": "Push notifications may arrive hours late or never, and the text is generated by Intune. One policy sends one push per day even if several are scheduled that day, but several policies with the same conditions and schedule each send one (lines 104 to 118).",
+        "record": "knowledge/intune-noncompliance-push-notification-not-guaranteed-and-one-per-day-per-policy"
+      },
+      {
+        "text": "Add device to retire list only lists the device. Nothing is removed until an admin retires it, and the list shows only devices the action reached, not every noncompliant device (lines 70 to 91).",
+        "record": "knowledge/intune-noncompliance-retire-action-only-lists-the-device-admin-must-retire"
+      },
+      {
+        "text": "Platform support differs. Remote lock: Android device administrator, AOSP, Android Enterprise modes, iOS/iPadOS and macOS. Retire list: the same plus Windows. Push: Android device administrator, Android Enterprise modes, iOS/iPadOS. Android device administrator is deprecated (lines 57 to 102)."
+      },
+      {
+        "text": "Devices managed by a device compliance management partner cannot receive these actions (email, lock, retire list, push) (lines 120 to 126 and 225 to 226)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-compliance-default-action-marks-noncompliant-at-zero-days-grace-lever",
+    "knowledge/intune-noncompliance-email-uses-profile-email-not-upn-and-can-take-6-hours",
+    "knowledge/intune-noncompliance-push-notification-not-guaranteed-and-one-per-day-per-policy",
+    "knowledge/intune-noncompliance-retire-action-only-lists-the-device-admin-must-retire",
+    "knowledge/overview-intune-compliance-policies-and-conditional-access"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/compliance/configure-noncompliance-actions.md",
+      "lines": "16-250",
+      "url": "https://learn.microsoft.com/intune/device-security/compliance/configure-noncompliance-actions",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/compliance/quickstart-noncompliance-notification.md",
+      "lines": "16-130",
+      "url": "https://learn.microsoft.com/intune/device-security/compliance/quickstart-noncompliance-notification",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-md102-gaps2-2026-12-09",
+      "path": "plain-live-text-md102-gaps2-2026-12-09.md",
+      "lines": "142-323",
+      "url": "https://learn.microsoft.com/intune/device-security/compliance/configure-noncompliance-actions",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Overview batch 4 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

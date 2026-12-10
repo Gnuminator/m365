@@ -1,0 +1,150 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-app-deployment-types-and-assignment-intent",
+  "kind": "overview",
+  "title": "Deploying apps with Intune: Win32, line of business, store and catalog apps, and Required or Available",
+  "services": [
+    "intune"
+  ],
+  "claim": "Intune can deploy apps in several forms. A Win32 app is a packaged installer (.intunewin made with the Content Prep Tool) with your own install, detection and requirement rules. A line-of-business (LOB) app is an installer file you add as is, typically written in-house. Microsoft Store apps are browsed and added from inside Intune and kept up to date automatically. Enterprise App Catalog apps are prepackaged Win32 apps from Microsoft with ready-made install and detection settings, but they need the paid Intune Suite (Enterprise App Management). When you assign an app you choose its intent: Required (install it) or Available (the user installs it from Company Portal). Available assignments are normally only valid for user groups, with two exceptions: Win32 apps can be Available to user or device groups, and so can apps for Android Enterprise fully managed (COBO) and corporate-owned personally enabled (COPE) devices.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. This record covers Windows in detail and only names the other platforms. Store app and catalog features change often; Win32 store apps were marked preview in our copy. Not yet known: which Windows versions of the Intune Management Extension are needed (we did not read that page).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-08 on the owner's PC (sentence comparison of the cited pages, script verdict changed): the cited pages only had a newer ms.date, no changed sentence was found. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read."
+    ],
+    "whatItIs": "App types differ in who builds the package and who maintains install logic. Win32: you write and test the install, detection and requirement rules. LOB: you supply the installer. Store: Microsoft Store apps (UWP, .msix, and Win32 in .exe or .msi in preview). Catalog: Microsoft prepares the Win32 package and defaults.",
+    "whenToUse": [
+      "Win32 app: you need custom install commands, dependencies, detection rules or requirements for desktop software.",
+      "LOB app: a simple in-house installer. The docs advise that for .msi packaged in .intunewin you use the Intune Management Extension (Win32) route, and not to mix Win32 and LOB apps in Autopilot, because both use the Trusted Installer service at the same time and the install may fail (Autopilot device preparation does support mixing).",
+      "Microsoft Store app: you want the new Store experience, with install and uninstall on required deployments, progress monitoring and automatic updates.",
+      "Enterprise App Catalog app: you want Microsoft-prepared packages for common apps and own the Intune Suite licence (the linked gotcha record says Enterprise App Management can also be bought as a standalone licence).",
+      "Required intent: the app must be on the device. Available intent: the user chooses to install from Company Portal."
+    ],
+    "alternatives": [
+      {
+        "name": "Microsoft 365 Apps built-in deployment",
+        "useWhen": "[Advice, not in the cited source] Office apps have their own deployment type in Intune; check the Microsoft 365 Apps deployment pages, which were not read for this record."
+      },
+      {
+        "name": "Web link",
+        "useWhen": "A shortcut to a web app is enough; the overview table lists web links as supported on all four platforms."
+      }
+    ],
+    "steps": [
+      "Win32: prepare the package with the Content Prep Tool, then add it as a Win32 app and set install command, detection rules and requirements.",
+      "[Advice, generic, not step-by-step from the source] LOB: Apps, add, choose the line-of-business app type and upload the installer file.",
+      "[Advice, generic, not step-by-step from the source] Store: add a Microsoft Store app and pick it from within Intune.",
+      "Catalog: add an Enterprise App Catalog app, using the default install, requirement and detection settings unless you must change them.",
+      "Assign: choose groups and the intent (Required, Available for enrolled devices, Uninstall where supported), then monitor the install."
+    ],
+    "prerequisites": [
+      "Win32 apps: a supported Windows version (Enterprise, Pro, Education); devices joined or registered to Microsoft Entra ID and auto-enrolled; app size capped at 30 GB.",
+      "Enterprise App Catalog: Enterprise App Management, part of the Intune Suite (or a standalone licence per the linked gotcha record), available for trial and purchase.",
+      "Required installs apply to devices managed by Intune only."
+    ],
+    "pitfalls": [
+      {
+        "text": "Win32 detection rules must all match; a missing app is offered again within 24 hours.",
+        "record": "knowledge/intune-win32-detection-rules-all-must-match-missing-app-reoffered-in-24-hours"
+      },
+      {
+        "text": "Win32 dependencies are Win32 only and have limits.",
+        "record": "knowledge/intune-win32-dependencies-win32-only-100-graph-limit-no-order-block-deletes"
+      },
+      {
+        "text": "A dependency without auto install makes the parent fail.",
+        "record": "knowledge/intune-win32-dependency-without-auto-install-fails-parent-hides-uninstall"
+      },
+      {
+        "text": "When a user or device is in several groups with different intents, a conflict table decides, and filters may misbehave.",
+        "record": "knowledge/intune-apps-conflicting-intents-across-groups-follow-table-filters-may-misbehave"
+      },
+      {
+        "text": "Excluding a device group from a user assignment is ignored for apps.",
+        "record": "knowledge/intune-apps-excluding-a-device-group-from-a-user-assignment-is-ignored"
+      },
+      {
+        "text": "Mixing Win32 and LOB apps in Autopilot pre-provisioning is not supported.",
+        "record": "knowledge/autopilot-pre-provisioning-do-not-mix-win32-and-lob-apps"
+      },
+      {
+        "text": "The Enterprise App Catalog is a paid add-on and Windows 64-bit only.",
+        "record": "knowledge/intune-eam-catalog-needs-intune-suite-or-standalone-licence-windows-64-bit-only"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-win32-detection-rules-all-must-match-missing-app-reoffered-in-24-hours",
+    "knowledge/intune-win32-dependencies-win32-only-100-graph-limit-no-order-block-deletes",
+    "knowledge/intune-win32-dependency-without-auto-install-fails-parent-hides-uninstall",
+    "knowledge/intune-apps-conflicting-intents-across-groups-follow-table-filters-may-misbehave",
+    "knowledge/intune-apps-excluding-a-device-group-from-a-user-assignment-is-ignored",
+    "knowledge/autopilot-pre-provisioning-do-not-mix-win32-and-lob-apps",
+    "knowledge/intune-eam-catalog-needs-intune-suite-or-standalone-licence-windows-64-bit-only"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/overview.md",
+      "lines": "49-66",
+      "url": "https://learn.microsoft.com/intune/app-management/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "12-27",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/add-lob-windows.md",
+      "lines": "14-23",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-lob-windows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/add-microsoft-store.md",
+      "lines": "9-25",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-microsoft-store",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/add-enterprise-catalog-app.md",
+      "lines": "14-24",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-enterprise-catalog-app",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/assign-groups.md",
+      "lines": "16-60",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/assign-groups",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Trial overview records thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

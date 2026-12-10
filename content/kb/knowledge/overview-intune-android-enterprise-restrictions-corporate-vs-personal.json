@@ -1,0 +1,134 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-android-enterprise-restrictions-corporate-vs-personal",
+  "kind": "overview",
+  "title": "Android Enterprise device restrictions in Intune: corporate-owned settings versus personally owned work profile settings (data sharing, accounts, password, personal profile)",
+  "services": [
+    "intune"
+  ],
+  "claim": "The Android Enterprise device restrictions template has two tabs of settings. The corporate-owned tab applies to fully managed, dedicated and corporate-owned work profile devices where Intune controls the whole device, and not every setting applies to every enrollment type (ref-device-restrictions-android-enterprise.md lines 50 to 58). For corporate-owned work profile devices some settings apply only inside the work profile and carry (work profile-level) in their name, while on fully managed and dedicated devices those settings apply device-wide (line 62). The personally owned tab configures only the work profile that is created on a BYOD device, which keeps work apps and data separate from personal ones (lines 875 to 881). Key personally owned settings: Copy and paste between profiles, Data sharing between profiles (Device default, personal to work only, or no restrictions), Add and remove accounts, Screen capture, Camera, and a work profile password (lines 885 to 990). For Android 12 and later, Google has deprecated Required password type and Minimum password length for personally owned work profile devices and the page says to use Password complexity instead; the old settings are still available (lines 992 to 1022).",
+  "caveat": "Based on a frozen docs copy (Sep 2026). The template reference is long (1,225 lines); this record covers the two tab introductions, the personally owned work profile general and password settings, and the corporate-owned work profile password and personal profile sections that were read. Other sections (device experience, applications, connectivity and so on) are covered by other records or Not yet known here. The page date was not read. Not tested in a tenant. Portal labels may have changed since the snapshot, and this record has not been checked on the live page.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-09). Page date not read.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not yet done. Cloud threads cannot reach learn.microsoft.com."
+      }
+    },
+    "docsDisagree": [
+      "The Data sharing setting on the personally owned tab says Device default blocks sharing from the work profile to the personal profile and allows personal to work (ref-device-restrictions-android-enterprise.md lines 888 to 891), while the second option, Apps in work profile can handle sharing request from personal profile, is described as enabling the built-in Android feature that allows sharing from personal to work. The page does not explain how those two differ in practice. Not yet known."
+    ],
+    "whatItIs": "A device restrictions configuration profile for Android Enterprise, with separate setting lists for corporate-owned devices and for personally owned devices with a work profile (BYOD) (ref-device-restrictions-android-enterprise.md lines 46 to 52 and 875 to 881). The portal shows which enrollment types each setting applies to (line 58).",
+    "whenToUse": [
+      "BYOD with a work profile: use the personally owned settings to control what crosses the work and personal boundary and to protect the work profile, for example block copy and paste between profiles (line 887) or screenshots in the work profile (line 938).",
+      "Corporate-owned work profile (COPE) devices: use the corporate-owned settings, and the Personal profile section to restrict the personal side (camera, screen capture, unknown sources, app lists) (lines 777 to 788).",
+      "Fully managed and dedicated devices: use the corporate-owned settings, which apply device-wide (line 62).",
+      "A stronger work profile passcode: use Work profile password (corporate-owned, lines 735 to 775) or Work Profile Password (personally owned, lines 960 to 1022)."
+    ],
+    "alternatives": [
+      {
+        "name": "App protection policies (MAM)",
+        "useWhen": "Devices are not enrolled, or you want data protection per app rather than per device. See the app protection records."
+      },
+      {
+        "name": "App configuration and permission policies",
+        "useWhen": "You need app permissions per app. Default app permissions sets a policy for all apps in the work profile, and an app configuration policy can grant permissions for individual apps (lines 894 to 900)."
+      },
+      {
+        "name": "Compliance policy",
+        "useWhen": "You want to flag or block devices that do not meet a standard rather than restrict the feature."
+      }
+    ],
+    "steps": [
+      "Devices, Manage devices, Configuration, Create, New policy, Platform Android Enterprise, Profile type Templates, Device restrictions (see the Android updates record for the same path, manage-fota.md lines 74 to 78).",
+      "Choose the tab that matches the enrollment type: corporate-owned or personally owned (ref-device-restrictions-android-enterprise.md lines 50 and 875).",
+      "Set the settings you need. Settings left at Not configured are not changed by Intune and the OS default applies (for example line 887).",
+      "Assign to groups and monitor the profile status."
+    ],
+    "prerequisites": [
+      "An Android Enterprise enrollment of the matching type (lines 50 to 58 and 875 to 877).",
+      "For the Add and remove accounts Google domain allow-list: Google Play app version 80970100 or higher (line 923)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Personally owned work profile settings only affect the work profile. For example Camera: Block affects the work profile camera and not the camera on the personal side (line 954). Use the corporate-owned Personal profile section for COPE devices instead."
+      },
+      {
+        "text": "Data sharing: No restrictions on sharing lets apps in the work profile share with unbadged apps in the personal profile, which is the unmanaged side of the device. The page says to use it carefully (lines 888 to 891). Copy and paste is a separate setting and Data sharing does not control it."
+      },
+      {
+        "text": "Add and remove accounts: the default is Allow all account types except Google accounts. Allow all account types lets Google accounts in, but those accounts are blocked from installing apps from Managed Google Play. On BYOD and COPE devices Google accounts cannot be added under Settings, Accounts, Work (lines 902 to 928)."
+      },
+      {
+        "text": "Corporate-owned work profile password: fully managed, dedicated and corporate-owned work profile devices are not prompted to set a password. The settings are required but users may not be notified, so the policy reports as failed until the user sets a compliant password (line 766)."
+      },
+      {
+        "text": "Number of sign-in failures before wiping: 4 to 11 on the corporate-owned page, where 0 might disable the wipe (line 763). On personally owned devices the work profile is wiped, not the device (line 976)."
+      },
+      {
+        "text": "Required unlock frequency: with 24 hours since last pin, password or pattern unlock, non-strong methods such as fingerprint or face are disabled after 24 hours until the user unlocks with a strong method (lines 768 to 775)."
+      },
+      {
+        "text": "Android 12 and later personally owned work profile: Google deprecated the old password type and length settings, which are still available, and the page says to use Password complexity (None, Low, Medium, High). If the old Required password type and Minimum password length are changed from defaults, newly enrolled Android 12+ devices automatically use High complexity, and changing them on an existing policy also moves 12+ devices to High. Create a separate policy for Android 12+ if you do not want High (lines 994 to 1022)."
+      },
+      {
+        "text": "Two passwords can be affected on personally owned devices: the device password and the work profile password. If the device password complexity is too low it is automatically changed to require High (lines 1001 to 1006)."
+      },
+      {
+        "text": "Users can set a work profile idle timeout lower than your configured value but not higher (line 974)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-intune-device-restrictions-profiles",
+    "knowledge/overview-intune-android-enterprise-enrollment-modes",
+    "knowledge/overview-intune-android-dedicated-devices-and-managed-home-screen",
+    "knowledge/overview-intune-android-updates-fota-vs-system-update-profile-and-freeze-periods",
+    "knowledge/overview-intune-android-compliance-play-integrity-verdict-and-rooted-devices"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/ref-device-restrictions-android-enterprise.md",
+      "lines": "46-66",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-device-restrictions-android-enterprise",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/ref-device-restrictions-android-enterprise.md",
+      "lines": "735-788",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-device-restrictions-android-enterprise",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/ref-device-restrictions-android-enterprise.md",
+      "lines": "875-1022",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-device-restrictions-android-enterprise",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/android/manage-fota.md",
+      "lines": "74-78",
+      "url": "https://learn.microsoft.com/intune/device-updates/android/manage-fota",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "MD-102 checklist gaps thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

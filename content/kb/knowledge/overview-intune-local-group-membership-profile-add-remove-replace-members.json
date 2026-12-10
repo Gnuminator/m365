@@ -1,0 +1,108 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-local-group-membership-profile-add-remove-replace-members",
+  "kind": "overview",
+  "title": "Intune Local user group membership profile: add, remove or replace members of built-in local groups such as Administrators",
+  "services": [
+    "intune"
+  ],
+  "claim": "The Local user group membership profile, in the endpoint security Account protection policy, adds, removes or replaces members of the built-in local groups on Windows 10 20H2 and later and Windows 11 devices, for example to lock the Administrators group down to a defined set of members (account-protection.md lines 28, 60 and 66). Each rule picks local groups, a Group and user action (Add (Update), Remove (Update) or Add (Replace)) and how to select users (account-protection.md lines 84 to 105). Add and Remove leave unspecified members unchanged, Replace works like a Restricted Group and removes members that are not specified (lines 90 to 92). If the same group has a Replace and an Update action, Replace wins and this is not treated as a conflict (line 95). The Users selection type works only on Microsoft Entra joined devices, and the Manual type works on Entra joined and Entra hybrid joined devices (lines 99 to 100).",
+  "caveat": "Based on a frozen docs copy (Sep 2026). The Account protection page date was not read. Not tested in a tenant. The page links to the Policy CSP LocalUsersAndGroups documentation for more detail, which is not in the frozen copy, and to Entra documentation on managing the local administrators group. Not yet known: the exact six built-in groups in the drop-down (the page says the list is limited to six built-in groups that are guaranteed to be evaluated at logon but does not list them). This record has not been checked on the live page.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-09). Page date of account-protection.md not read.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not yet done. Cloud threads cannot reach learn.microsoft.com."
+      }
+    },
+    "docsDisagree": [
+      "None found. The earlier overview of account protection already mentions Replace wins over Update and the remote desktop note; this record is the full description of the profile."
+    ],
+    "whatItIs": "One of the Windows profiles in the Account protection policy under Endpoint security (account-protection.md lines 60 to 62). It manages local group membership through the Windows Policy CSP LocalUsersAndGroups (line 76). A profile can hold several rules, and each rule says which built-in local groups to change, the action, and which users or groups to use (lines 78 to 84).",
+    "whenToUse": [
+      "You want to stop local admin sprawl: use Add (Replace) on the Administrators group so only the members you list stay in it (lines 60 and 92).",
+      "You want to add a helpdesk Entra group to local Administrators on Entra joined devices: use Add (Update) with User selection type Users (lines 90 and 99).",
+      "You want to remove one account from a group without touching other members: use Remove (Update) (line 91).",
+      "You have hybrid joined devices and want to add on-premises AD users or groups: use the Manual selection type with a SID, Domain\\username or username from Active Directory (lines 100 and 109).",
+      "Not for remote desktop permissions with Entra groups: Entra groups deployed this way do not apply to remote desktop connections. Add the individual user's SID to the appropriate group instead (line 72)."
+    ],
+    "alternatives": [
+      {
+        "name": "Entra device role settings (Microsoft Entra Joined Device Local Administrator role and additional local administrators)",
+        "useWhen": "You manage who is a local administrator on Entra joined devices from Microsoft Entra, which the page points to in its tip (line 69)."
+      },
+      {
+        "name": "Endpoint Privilege Management",
+        "useWhen": "You want users to run specific tasks elevated without making them local administrators. See the EPM record."
+      }
+    ],
+    "steps": [
+      "In the Intune admin center create an Account protection policy under Endpoint security and choose the Local user group membership profile for Windows (account-protection.md lines 60 and 74).",
+      "On Configuration settings add a rule: pick one or more local groups, then the Group and user action (lines 84 to 92).",
+      "Choose User selection type Users (select Entra users and groups) or Manual (add by SID, Domain\\username or username) (lines 97 to 105).",
+      "Add more rules if different groups need different actions or users (line 84), then assign the profile.",
+      "Check status in the admin center. If several policies conflict on a group, the conflicting settings are not sent to the device and the conflict is shown for those policies (line 113)."
+    ],
+    "prerequisites": [
+      "Windows 10 20H2 or later, or Windows 11 (account-protection.md lines 28 and 66).",
+      "Entra joined devices for the Users selection type, Entra joined or hybrid joined for Manual (lines 99 to 100)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Add (Replace) removes any member of the group that the policy does not list, like a Restricted Group. Check what is in the group before you replace it (line 92)."
+      },
+      {
+        "text": "If the same group is configured with both Replace and Update, Replace wins and it is not a conflict. This can happen with several policies on the same device, or when the CSP is also set through Microsoft Graph (lines 94 to 95)."
+      },
+      {
+        "text": "The group list is limited to six built-in local groups that are guaranteed to be evaluated at logon (line 87)."
+      },
+      {
+        "text": "Manual selection: in order of preference identify the user by SID, then Domain\\username, then username. Values from Active Directory must be used for hybrid joined devices and values from Microsoft Entra ID for Entra joined devices. Entra group SIDs can be read through the Graph API for groups (line 109)."
+      },
+      {
+        "text": "Reporting treats a profile with several rules as one setting in the per-setting view. A rule that errors is skipped and not sent to the device, while successful rules are sent (lines 119 to 123)."
+      },
+      {
+        "text": "Remote desktop access for Entra joined devices needs the individual user's SID in the group, not an Entra group (line 72)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-intune-account-protection-and-windows-hello-for-business",
+    "knowledge/overview-intune-endpoint-security-policies-vs-configuration-profiles",
+    "knowledge/overview-intune-rbac-roles-and-scope-tags",
+    "knowledge/intune-local-group-membership-replace-wins-over-update-entra-groups-skip-rdp"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/endpoint-security/account-protection.md",
+      "lines": "28-28",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/account-protection",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/endpoint-security/account-protection.md",
+      "lines": "60-123",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/account-protection",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "MD-102 checklist gaps thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

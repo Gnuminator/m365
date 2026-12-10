@@ -1,0 +1,167 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-macos-enrollment-and-management-agent",
+  "kind": "overview",
+  "title": "macOS in Intune: enrollment choices and the Intune management agent",
+  "services": [
+    "intune"
+  ],
+  "claim": "A Mac gets into Intune in one of three ways: device enrollment through the Company Portal (for personal or BYOD Macs), automated device enrollment (ADE, for company Macs bought through Apple Business or Apple School Manager), or direct enrollment with Apple Configurator (kiosk-style Macs with no user). Company Macs should use ADE, where you choose whether the Mac has a user and how the user signs in; the docs recommend Setup Assistant with modern authentication. Separately, a small background program called the Intune management agent installs itself silently on any managed Mac that is assigned at least one shell script, and it is what runs those scripts on its own schedule.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. A sentence comparison with the live pages on 2026-12-08 (normalised sentence pairs, not verbatim page text, so no live capture is cited) found a line on the macOS guide (ms.date 2026-10-28) reading that existing profiles that use legacy authentication are automatically updated to Setup Assistant with modern authentication, pointing to 'Retirement of Setup Assistant (legacy)', and the ADE policy page compared with the frozen copy shows the legacy options as unmatched lines, with only modern authentication matched. So Setup Assistant (legacy) is probably retired for macOS ADE with user affinity (the compared line about automatic updating of legacy profiles is the evidence; the missing lines are only suggestive; unconfirmed), and it is kept below only as history. The exact retirement release for macOS was not read; the iOS/iPadOS guide names the October 2026 (2610) release. Not yet known: how the agent behaves on the newest macOS versions after the snapshot, and the exact current agent check-in interval (the page says usually every 8 hours).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 30 of 44 frozen sentences with no close live match, not read in plain text and not confirmed (they may be rewording or moved text); treat the record as unconfirmed against the live page until that is read. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "History, default sign-in method: the earlier docs copy said that for all organization-owned macOS devices Setup Assistant (legacy) is always and automatically used (guide-macos.md line 111), while the same guide and the ADE policy page recommended Setup Assistant with modern authentication (guide-macos.md line 109; setup-automated-macos.md lines 96-110). In the sentence comparison with the newer version of the guide (dated 2026-10-28; not verbatim text, unconfirmed) that line has no match and a line reads existing profiles that use legacy authentication are automatically updated to Setup Assistant with modern authentication, so this conflict probably no longer applies. Not yet known whether the always-legacy sentence moved or was removed.",
+      "Where the ADE policy is made: the guide says to go to Apple Configurator enrollment in the admin center to create an enrollment policy for ADE (guide-macos.md line 140), while the ADE policy page says Enrollment program tokens > Enrollment policies > Create policy > macOS (setup-automated-macos.md lines 66-69). [Inference] The guide line may be a leftover from the Apple Configurator section; the page does not say. Not yet known.",
+      "History, number of sign-in methods: the earlier docs copy listed three choices in the guide (Setup Assistant with modern authentication, the Company Portal app, and Setup Assistant (legacy); guide-macos.md line 109) but two on the ADE policy page (modern authentication and legacy; setup-automated-macos.md lines 96-112). The sentence comparison with the newer version of the ADE policy page (dated 2026-10-28; not verbatim text, unconfirmed) now matches only 'select Setup Assistant with modern authentication', so the legacy choice is probably gone (inferred from unmatched frozen lines). Not yet known whether the live guide still lists the Company Portal app as a choice."
+    ],
+    "whatItIs": "Three enrollment routes for macOS plus the agent that supports scripts. Device enrollment (also called user approved enrollment) is for personal Macs: the user downloads the Company Portal installer, signs in and approves the enrollment in System Settings (guide-macos.md lines 38 and 70-71). ADE, previously called DEP, enrolls company Macs straight out of the box through Apple's Setup Assistant (lines 82). Direct enrollment uses Apple Configurator for organization-owned, kiosk-style Macs with no user (lines 179-183). The management agent is installed in /Library/Intune/Microsoft Intune Agent.app and runs as IntuneMdmAgent; it authenticates to Intune and runs the assigned shell scripts (management-agent-macos.md lines 20-25).",
+    "whenToUse": [
+      "Personal or BYOD Macs: device enrollment with the Company Portal (guide-macos.md lines 38-49).",
+      "Company Macs for staff, new or existing, one user each: ADE with user affinity (guide-macos.md lines 87-97).",
+      "Shared Macs, kiosks, dedicated Macs: ADE without user affinity, or direct enrollment with Apple Configurator (guide-macos.md lines 94 and 179-183). On enrollments without user affinity the Company Portal app is not used and not supported (lines 144 and 175).",
+      "You want to run shell scripts on Macs: assign the scripts; the agent installs by itself (management-agent-macos.md line 20)."
+    ],
+    "alternatives": [
+      {
+        "name": "Device enrollment (BYOD)",
+        "useWhen": "The Mac is personal. The page says it is not recommended for organization-owned Macs, and organization-owned devices should use ADE or Apple Configurator (guide-macos.md line 49)."
+      },
+      {
+        "name": "Direct enrollment (Apple Configurator)",
+        "useWhen": "Kiosk-style company Macs with no user and no ADE (guide-macos.md lines 181-185)."
+      }
+    ],
+    "steps": [
+      "Common to all: make sure the Apple MDM push certificate is in Intune and active; it is required to enroll macOS devices (guide-macos.md lines 59 and 108).",
+      "Device enrollment: tell users there is no Company Portal in the App Store for macOS. They download and run the installer package, sign in with their work account, and approve the enrollment in System Settings. The Company Portal then registers the device unless the user closes it; the user must reopen it to finish registration, which matters for dynamic groups (lines 60-73).",
+      "ADE: create the macOS enrollment program token (see the Apple token record for the same pattern), then in Devices > Enrollment > macOS tab > Enrollment program tokens select the token and choose Enrollment policies > Create policy > macOS (setup-automated-macos.md lines 64-69). Set a default policy early and assign a policy to every device before it is turned on (lines 71-72).",
+      "In the policy choose user affinity. With user affinity pick the sign-in method: Setup Assistant with modern authentication (recommended; the user must also sign in to the Company Portal app to register the device in Entra ID), (History: the earlier docs copy also offered Setup Assistant (legacy), not recommended. A sentence comparison with the newer version of the page (dated 2026-10-28; not verbatim text, unconfirmed) found a line saying existing legacy profiles are automatically updated to modern authentication, so the legacy option probably no longer exists; setup-automated-macos.md lines 89-112 in the frozen copy.) Deploy the Company Portal for macOS to Macs that use modern authentication (line 51).",
+      "Choose Await final configuration (default Yes for new policies), Locked enrollment, optional local account settings and the Setup Assistant screens to hide or show (setup-automated-macos.md lines 114-171).",
+      "Scripts: assign at least one shell script to the Mac; the agent installs silently. To force a check-in on a Mac, open Company Portal > select the device > Check status, or run sudo killall IntuneMdmAgent in Terminal. The Sync action in the admin center starts an MDM check-in only, not an agent check-in (management-agent-macos.md lines 30-35)."
+    ],
+    "prerequisites": [
+      "Supported macOS versions per the supported platforms page (guide-macos.md line 58).",
+      "Apple MDM push certificate in Intune (guide-macos.md line 59).",
+      "ADE: Apple Business or Apple School Manager access, an active macOS ADE token (.p7m), and new or wiped Macs purchased through Apple (setup-automated-macos.md lines 29 and 41-43).",
+      "Modern authentication: macOS 10.15 or later; history: the earlier docs copy said older Macs fall back to legacy Setup Assistant (setup-automated-macos.md line 107); legacy authentication is probably retired (inferred from a sentence comparison with the live page, 2026-10-28, not verbatim text), so Not yet known what happens to older Macs now.",
+      "ADE ACME certificate for the management profile: macOS 13.1 or later and only for new enrollments (overview-automated-enrollment-macos.md lines 53-63, as recorded in the linked record)."
+    ],
+    "pitfalls": [
+      {
+        "text": "With ADE, user affinity and modern authentication, the user must sign in to the Company Portal app to finish Entra registration, or they are redirected to the Company Portal every time they open a Conditional Access protected app (setup-automated-macos.md lines 98-105).",
+        "record": "knowledge/intune-macos-ade-modern-auth-needs-company-portal-sign-in-or-ca-redirects"
+      },
+      {
+        "text": "Locked enrollment cannot be changed after enrollment without wiping the Mac (setup-automated-macos.md line 128).",
+        "record": "knowledge/intune-macos-ade-locked-enrollment-cannot-change-after-enrollment-without-wipe"
+      },
+      {
+        "text": "Local account settings need user affinity, an authentication method of Setup Assistant with modern authentication (the legacy option is probably retired per a sentence comparison with the live page, 2026-10-28, not verbatim text; inferred from unmatched lines and the line that legacy profiles are updated automatically), and Await final configuration, which is switched on in the background (setup-automated-macos.md lines 158-163).",
+        "record": "knowledge/intune-macos-ade-local-account-needs-user-affinity-and-await-final-config"
+      },
+      {
+        "text": "Do not target Platform SSO profiles that register during Setup Assistant to userless ADE Macs (setup-automated-macos.md lines 92-93).",
+        "record": "knowledge/intune-macos-ade-psso-profiles-must-not-target-userless-ade-devices"
+      },
+      {
+        "text": "On macOS 15.4 and later the Restore screen cannot be hidden (setup-automated-macos.md line 186).",
+        "record": "knowledge/intune-macos-ade-restore-screen-cannot-be-hidden-from-macos-15-4"
+      },
+      {
+        "text": "ACME certificates need macOS 13.1 or later, and already enrolled Macs only get one if they re-enroll (overview-automated-enrollment-macos.md lines 53-63).",
+        "record": "knowledge/intune-macos-ade-acme-needs-macos-13-1-and-only-new-enrollments-get-it"
+      },
+      {
+        "text": "The agent checks for scripts usually every 8 hours, independent of the MDM check-in. If a Mac is no longer managed, scripts scheduled more often than the next check-in can still run, and the agent removes itself after trying for up to 24 hours of awake time (management-agent-macos.md lines 26 and 41-47).",
+        "record": "knowledge/intune-macos-agent-installs-with-first-shell-script-checks-in-every-8-hours"
+      },
+      {
+        "text": "Devices managed by another MDM cannot just enroll: for full Intune management they must unenroll from the other MDM first (guide-macos.md lines 48 and 96)."
+      },
+      {
+        "text": "[Advice, not in source] If you only use dynamic device groups to target Intune policies and apps, consider assignment filters instead, because the guide notes filters evaluate at check-in without depending on registration (guide-macos.md line 76)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-macos-ade-modern-auth-needs-company-portal-sign-in-or-ca-redirects",
+    "knowledge/intune-macos-ade-locked-enrollment-cannot-change-after-enrollment-without-wipe",
+    "knowledge/intune-macos-ade-local-account-needs-user-affinity-and-await-final-config",
+    "knowledge/intune-macos-ade-psso-profiles-must-not-target-userless-ade-devices",
+    "knowledge/intune-macos-ade-restore-screen-cannot-be-hidden-from-macos-15-4",
+    "knowledge/intune-macos-ade-acme-needs-macos-13-1-and-only-new-enrollments-get-it",
+    "knowledge/intune-macos-agent-installs-with-first-shell-script-checks-in-every-8-hours"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/apple/guide-macos.md",
+      "lines": "9-76",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/apple/guide-macos",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/apple/guide-macos.md",
+      "lines": "80-185",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/apple/guide-macos",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/apple/setup-automated-macos.md",
+      "lines": "14-175",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/apple/setup-automated-macos",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/apple/setup-automated-macos.md",
+      "lines": "130-175",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/apple/setup-automated-macos",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/apple/setup-automated-macos.md",
+      "lines": "186-186",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/apple/setup-automated-macos",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/apple/overview-automated-enrollment-macos.md",
+      "lines": "40-64",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/apple/overview-automated-enrollment-macos",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/management-agent-macos.md",
+      "lines": "12-51",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/management-agent-macos",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune overview batch 7 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

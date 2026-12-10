@@ -1,0 +1,132 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-windows-compliance-settings-what-to-require",
+  "kind": "overview",
+  "title": "Windows compliance policy settings: what you can require and what catches people",
+  "services": [
+    "intune"
+  ],
+  "claim": "A Windows compliance policy in Intune is built on the platform Windows 10 and later and groups its settings into device health (BitLocker, Secure Boot, code integrity, via Device Health Attestation), device properties (minimum and maximum OS version, valid OS build ranges), Configuration Manager compliance, system security (password, encryption, firewall, TPM, antivirus, antispyware), Defender, Microsoft Defender for Endpoint machine risk score, and Windows Subsystem for Linux distributions. Most settings default to Not configured, which means they are not evaluated (a few have other defaults, for example Password type is Device default and Password complexity starts at digits and lowercase letters). Several settings only report correctly after a reboot, or are overridden by Group Policy, so a device can look noncompliant when it is not the setting you expect.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; the settings page is dated 11/19/2024, so settings added since may be missing), not tested in a tenant. The page does not say which settings to require or in what order; the order in the steps below is advice, not from the source. Windows 8.1 has its own page and is legacy. Not yet known: current defaults in the admin center, and which settings are new since late 2024.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 0 frozen sentences differed, 0 with no close live match; the differences read were wording changes, no changed claim found, the unmatched sentences were not read in plain text. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Custom compliance platforms: create-policy.md lines 72 to 77 list only Linux and Windows for custom compliance settings, while the tip at lines 123 to 131 lists Linux, macOS and Windows, and the setup steps at lines 140 to 145 include macOS. The page contradicts itself on macOS. Not yet known which is current."
+    ],
+    "whatItIs": "The compliance policy is the rulebook that decides whether a Windows device counts as compliant. The result feeds Conditional Access. Settings are organised by the sections in the admin center (ref-windows-settings.md line 19). The page covers Windows, Windows Holographic for Business and Surface Hub devices (lines 13 to 17).",
+    "whenToUse": [
+      "You need to require basic device hygiene before devices can open company resources: BitLocker or encryption, firewall, antivirus, a minimum OS version, a password.",
+      "You want Defender for Endpoint's risk score to count in compliance (see the MDE integration settings).",
+      "Not for: Windows 8.1 devices. They use a separate policy platform and page (create-policy.md lines 98 and 118; ref-windows-settings.md line 295). Windows 8.1 is long out of support. [Inference]"
+    ],
+    "alternatives": [
+      {
+        "name": "Custom compliance policy (script and JSON)",
+        "useWhen": "A check you need is not in the built-in list. You upload a discovery script and a JSON rules file before creating the policy (create-policy.md lines 79 to 81 and 135 to 138)."
+      },
+      {
+        "name": "Endpoint security and configuration profiles",
+        "useWhen": "You want to configure a setting rather than only check it. Compliance only checks."
+      }
+    ],
+    "steps": [
+      "Create the policy: Intune admin center, Devices, Manage devices, Compliance, Create policy, platform Windows 10 and later (create-policy.md lines 85 to 98; ref-windows-settings.md line 23).",
+      "Basics: use a descriptive name (create-policy.md line 107).",
+      "Device health: decide on Require BitLocker, Require Secure Boot and Require code integrity. These use Device Health Attestation (ref-windows-settings.md lines 25 to 55).",
+      "Device properties: set minimum OS version (and maximum if you really need it), in major.minor.build.revision format; use the ver command to find the format. Use Valid operating system builds for several build ranges (lines 64 to 106).",
+      "System security: set password rules, encryption of data storage, firewall, TPM, antivirus and antispyware as needed (lines 116 to 209).",
+      "Defender and Microsoft Defender for Endpoint: require the Microsoft Defender antimalware service, a minimum version, up-to-date security intelligence and real-time protection; add a machine risk score level if Defender for Endpoint is connected (lines 211 to 253).",
+      "Actions for noncompliance: keep the default action, and add a grace period or notifications if wanted (create-policy.md lines 149 to 155). See the noncompliance actions record.",
+      "Assign to groups and Review + create. Intune checks devices for compliance when they check in (create-policy.md lines 161 to 169).",
+      "[Advice, not in source] Start with a few low-risk settings in report-only fashion (for example with a grace period and no blocking Conditional Access policy), look at the compliance reports, and tighten later. The page gives no recommended order."
+    ],
+    "prerequisites": [
+      "An Intune subscription. Microsoft Entra ID P1 or P2 is needed only if you use Conditional Access; compliance itself does not need Entra ID P1 or P2 (create-policy.md line 35).",
+      "Devices enrolled in Intune, to one user or without a primary user. A single device cannot be enrolled to multiple users (create-policy.md lines 66 to 67).",
+      "For the machine risk score setting, Microsoft Defender for Endpoint must be set up as the threat defence service (ref-windows-settings.md lines 245 to 253)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Require BitLocker is measured only at boot. Even after encryption completes, a reboot is needed before the device is seen as compliant (ref-windows-settings.md lines 34 to 43). The Encryption of data storage setting only checks for the presence of encryption at the OS drive level and only BitLocker is supported (lines 168 to 176)."
+      },
+      {
+        "text": "Secure Boot is supported on some TPM 1.2 and 2.0 devices. Devices without TPM 2.0 or later show as Not Compliant for it (ref-windows-settings.md lines 45 to 50)."
+      },
+      {
+        "text": "Firewall set to Require returns Not compliant if Group Policy turns the firewall off or allows all inbound traffic, even when an Intune profile turns it on, because the GPO wins. Remove the conflicting GPO or migrate it. Syncing right after a reboot can also show Error (ref-windows-settings.md lines 186 to 189)."
+      },
+      {
+        "text": "Minimum OS version flags earlier versions as noncompliant and shows a link on how to upgrade; Maximum OS version blocks access to company resources until the rule changes. With several build ranges, the compliance message to the user shows only the first range (ref-windows-settings.md lines 68 to 106).",
+        "record": "knowledge/intune-osversion-compliance-policy-min-max-grace-period-and-conditional-access"
+      },
+      {
+        "text": "The Microsoft Defender for Endpoint risk score setting: High allows all threat levels and so blocks nothing (the page says it can be used for reporting only) (ref-windows-settings.md lines 245 to 251).",
+        "record": "knowledge/intune-mde-risk-level-compliance-high-allows-all-levels-blocks-nothing"
+      },
+      {
+        "text": "When a device has several compliance policies, the highest severity wins: Unknown 1, NotApplicable 2, Compliant 3, InGracePeriod 4, NonCompliant 5, Error 6 (create-policy.md lines 205 to 218).",
+        "record": "knowledge/intune-compliance-severity-order-error-beats-noncompliant-beats-in-grace-period"
+      },
+      {
+        "text": "Custom compliance discovery script output is limited to 2048 characters; longer output can be cut and give invalid JSON and error 65009 (create-policy.md lines 220 to 221).",
+        "record": "knowledge/intune-compliance-custom-discovery-script-output-limit-2048-error-65009"
+      },
+      {
+        "text": "Require device compliance from Configuration Manager applies only to co-managed Windows devices; Intune-only devices return a not available status (ref-windows-settings.md lines 108 to 114)."
+      },
+      {
+        "text": "Newer than the settings page: create-policy.md (dated 07/02/2026) describes client-driven compliance evaluation (preview) for supported Windows devices, where the device asks for a re-evaluation after local state changes (create-policy.md lines 177 to 181). The settings page itself is dated 11/19/2024."
+      },
+      {
+        "text": "Surface Hub devices running Windows Team OS do not support the Defender for Endpoint and Password compliance settings, so leave those two at Not configured for them (ref-windows-settings.md lines 284 to 289)."
+      },
+      {
+        "text": "Windows Holographic for Business supports only the Encryption of data storage setting (ref-windows-settings.md lines 272 to 274)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-osversion-compliance-policy-min-max-grace-period-and-conditional-access",
+    "knowledge/intune-mde-risk-level-compliance-high-allows-all-levels-blocks-nothing",
+    "knowledge/intune-compliance-severity-order-error-beats-noncompliant-beats-in-grace-period",
+    "knowledge/intune-compliance-custom-discovery-script-output-limit-2048-error-65009",
+    "knowledge/overview-intune-compliance-policies-and-conditional-access",
+    "knowledge/overview-intune-noncompliance-actions-and-notifications"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/compliance/ref-windows-settings.md",
+      "lines": "11-295",
+      "url": "https://learn.microsoft.com/intune/device-security/compliance/ref-windows-settings",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/compliance/create-policy.md",
+      "lines": "23-221",
+      "url": "https://learn.microsoft.com/intune/device-security/compliance/create-policy",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Overview batch 4 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

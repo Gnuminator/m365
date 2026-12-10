@@ -1,0 +1,171 @@
+{
+  "schema": "audit/1",
+  "type": "audit",
+  "id": "intune-llreaudi-20261208-02-ec5",
+  "batch": "Converted offline intune audit ledger entries, auditor helpersubage, dated 2026-12-08, part 2. Only current ok entries (record hash matches). Source files are listed in converter-manifest.json.",
+  "auditor": {
+    "kind": "agent",
+    "ref": "helper subagent full-reaudit-F12 spawned by thread Sample re-audit of old-format audits (no own session id)"
+  },
+  "date": "2026-12-08",
+  "commit": "df767ab0f82a61563f9dcad4b7a883021c6ca3d7",
+  "sampleRule": "Every record in this file was audited one by one in the offline drafting process (procedure section 4). Entries were converted from the offline ledger, reasoning kept as written.",
+  "batchSize": 22,
+  "records": [
+    {
+      "record": "knowledge/intune-compliance-entra-p1-needed-only-for-conditional-access-not-compliance",
+      "judgment": "ok",
+      "reasoning": "Source: intune/device-security/compliance/create-policy.md 34-35 list an Intune subscription and say Entra ID P1 or P2 is needed if you use Conditional Access while compliance itself does not require Entra ID; 66-67 say devices must be enrolled to see compliance status and enrolled to one user or no primary user, single devices can't be enrolled to multiple users.; Status words re-read: if you use Conditional Access, P1 or P2, doesn't require Entra ID, required to see compliance status, can't be enrolled to multiple users, all match; Caveat check: 3 limitation signals (CA licence condition, enrolment needed, single-user rule) all kept, and the platform list at 46-52 and Android device administrator include at 57 are platform scope outside this licence-focused claim; Not yet known items preserved: none in record",
+      "recordSha256": "9e86f8d445ee7c2b581b07e1620dd19de0cb1bea2e967b15929f3e297b430442",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-compliance-severity-order-error-beats-noncompliant-beats-in-grace-period",
+      "judgment": "ok",
+      "reasoning": "Source: intune/device-security/compliance/create-policy.md 183-218 say a NonCompliant status is shown as InGracePeriod only when the grace period date is in the future (187-199) and that with several policies Intune assigns the highest of the conceptual severities Unknown 1, NotApplicable 2, Compliant 3, InGracePeriod 4, NonCompliant 5, Error 6 (205-216).\nStatus words re-read: highest severity wins, Unknown 1 through Error 6, conceptual, only while grace period is in the future, expired or none means NonCompliant, all match.\nCaveat check: 2 limitation signals in source section (conceptual severity at 205, 2048-character discovery script limit at 221 which is a different topic and out of scope), both kept or out of scope.\nNot yet known items preserved: none in record",
+      "recordSha256": "fdaa2a34f86c5c68333aa36f8ba46794aa0a5c48c9204447dc2818856ae061a6",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-eam-auto-update-conflicts-with-other-app-types-for-the-same-app",
+      "judgment": "ok",
+      "reasoning": "Source: intune/app-management/deployment/enterprise-app-management.md 151-153 says auto-update apps can conflict with other app types targeting the same app, this scenario isn't supported, LOB v2 example causes a race condition, manage each app through a single deployment type. Status words re-read: not supported, conflict, single deployment type, version 2, all match. Caveat check: 4 limitation signals in section 98-153 (Required assignment only, Windows only, conflict unsupported, no rollout rings), all relevant ones kept or out of scope for the conflict claim. Not yet known items preserved: none in record.",
+      "recordSha256": "9afbcb3b96a63081ebc697883932065c3f06322c6a0ca0f6da4b0a6b88eff92c",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-eam-auto-update-no-rollback-no-rings-and-hour-long-catalog-cache",
+      "judgment": "ok",
+      "reasoning": "Source: intune/app-management/deployment/enterprise-app-management.md 119-145 says auto-update has no rollback or automatic uninstall remediation (125), Microsoft removes a malicious version and notifies but the customer must remediate (129), the catalog cache is up to one hour leaving devices exposed up to an hour (133), no rollout rings or deployment plans so all targeted devices get the version at once (137), and reporting keeps only the latest state per device (141). Status words re-read: no rollback, not supported, up to one hour, all targeted devices at the same time, only the latest state, all match. Caveat check: 8 limitation signals in source section (125, 129, 133, 137, 141, 145, 149, 153), 5 kept; missing 145, 149, 153. Not yet known items preserved: none in record. Non-blocking nit: The same Limitations section lists further limits the record leaves out and the caveat does not flag: 145 (status can show devices at different points when the version changes mid-processing; inside the cited range), 149 (an auto-update app cannot be a blocking app in ESP or Autopilot device preparation) and 153 (conflicts with other app types are unsupported); scope lines 111-112 (Required assignment only, Windows 10 and 11) are also not stated. The claim's 'these limits' wording keeps it from being wrong.",
+      "recordSha256": "6666f95b536a31e8111719b72a5a3942daef58ec2cbd7f09cafa17ab30c5d469",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-eam-catalog-needs-intune-suite-or-standalone-licence-windows-64-bit-only",
+      "judgment": "ok",
+      "reasoning": "Source: intune/app-management/deployment/enterprise-app-management.md 15, 26-29, 52, 186, 238-240 and add-enterprise-catalog-app.md 18-19, 142-146: the catalog is Win32 exe and msi packages hosted by Microsoft, part of Intune Suite for trial and purchase, can be bought standalone (240), covers public cloud plus GCC High and DoD, and EAM only supports managed 64-bit Windows (143) with prefilled info to change for 32-bit (146).\nStatus words re-read: part of Intune Suite, trial and purchase, standalone SKU, Windows apps only, public cloud, GCC High, DoD, exe and msi, only managed Windows 64-bit, 32-bit modify prefilled, all match (19, 26-29, 52, 143-146, 186, 240)\nCaveat check: 4 limitation signals (add-on licence, 64-bit only, Windows only, Windows 10 not guaranteed at include line 6); Windows 10 note and the in-addition-to-Plan-1-or-2 wording are not kept, the include text was available and the 'not shown' remark is stale\nNot yet known items preserved: yes (exact licence names), though the include is actually present and gives no names beyond pointing to pricing pages Non-blocking nit: enterprise-app-management.md 54 pulls in includes/windows-10-support.md (line 6: Windows 10 reached end of support, is an allowed version, functionality 'won't be guaranteed and can vary'), and line 41 pulls in additional-licensing.md line 6 ('requires a subscription in addition to Microsoft Intune Plan 1 or Plan 2'). The caveat says the include is not shown, but both includes exist in the frozen copy; neither the Windows 10 note nor the 'in addition to Plan 1 or 2' wording is in the claim. Also line 28 lists GCC High and DoD only, claim phrasing is fine.",
+      "recordSha256": "db3094315e99ccfb3c49ed1496aedaa2fb487aef06ae00b2f370bb948c8a9d08",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-eam-detection-offers-app-again-in-24-hours-and-all-rules-must-match",
+      "judgment": "ok",
+      "reasoning": "Source: intune/app-management/deployment/add-enterprise-catalog-app.md 116-134, 187-196 and 224-233 say at least one detection rule is needed (189), all rules must be met, a missing Required app is offered again in about 24 hours and only for Required intent, up to 25 rules (194-196), a custom script detects only with exit code 0 plus STDOUT data (224, 230), retry codes try three times five minutes apart (134), install time defaults to 60 minutes with a 1440 maximum and failure is reported without stopping the install (116); enterprise-app-management.md 75-80 lists the prefilled detection rules.; Status words re-read: all rules must match, up to 25, within approximately 24 hours, only Required intent, exit zero and STDOUT, three attempts five minutes apart, 60 default, 1440 max, all match; Caveat check: 3 limitation signals (line 194 24-hour offer 'occurs only for Required' kept as Required in claim, 143 EAM only supports managed 64-bit Windows, 233 STDOUT string content not checked), none changes the stated claim; Not yet known items preserved: none in record",
+      "recordSha256": "e165e8f8a1ab6bb889352fde44a3ffe1d0ccee38dc0bedecf6f1845becf54492",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-eam-guided-supersedence-new-app-does-not-copy-scope-tags-or-assignments",
+      "judgment": "ok",
+      "reasoning": "Source: intune/app-management/deployment/update-enterprise-supersedence.md 36-38 say superseding creates a new app with the latest package and the supersedence relationship, some settings such as scope tags and assignments won't be copied, and to consider downloading and exporting the app properties first; 27-28 list Provisioned and Latest available version; 45-47 say select Supersede app then set Assignments.; Status words re-read: won't be copied, some settings, should consider (record says advises), Provisioned version, Latest available version, all match; Caveat check: 2 limitation signals (settings not copied, export advice) kept, and the Windows Win32 catalog scope at line 15 is background for an EAM-named record; Not yet known items preserved: yes (other settings not copied)",
+      "recordSha256": "bc89b661fc15e3ce4ad4f903732d1a60d7ce46bd082a0654fe2c04f6a52cb6a7",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-eam-powershell-script-installer-50kb-no-upload-under-multi-admin-approval",
+      "judgment": "ok",
+      "reasoning": "Source: intune/app-management/deployment/add-enterprise-catalog-app.md 78-86, 98-101 and 272-308 say catalog apps can replace install and uninstall commands with PowerShell scripts up to 50 KB, with context fallback and per-user runs (279-281), no script upload at creation under Multi-Admin Approval (86, 302), enforceSignatureCheck and runAs32Bit editable without MAA approval for now (304), Graph edits may break scripts (306), no script carry-over to superseding apps (308), and no secrets in scripts (287).; Status words re-read: 50 KB maximum, cannot upload during creation when MAA on, can currently change without approval, not automatically carried over, might be logged, must test, all match; Caveat check: 8 limitation signals (81, 86, 101, 287, 296, 302, 304, 306, 308) all kept in the claim; Not yet known items preserved: none in record, the 'upcoming update' fix is kept as said to be coming",
+      "recordSha256": "c17ed1cb7dd1e8d09572f58ea7ae1eb7e118c19f54c5a0d9ec71ca45e21aee78",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-eam-removed-catalog-app-keeps-existing-deployments-but-blocks-new-ones",
+      "judgment": "ok",
+      "reasoning": "Source: intune/app-management/deployment/enterprise-app-management.md 246-252, 262-264, 277-278; lines 250-252 say that when a vendor requests removal existing deployments continue normally, new instances cannot be deployed from the catalog, and future deployments should use the vendor or traditional Win32 methods, line 264 says if content isn't synced after several hours delete the app and try again, line 278 says think-cell apps were removed at their request without affecting existing installations. Status words re-read: occasionally, existing, can't deploy new, several hours, delete and retry, removed at vendor request, all match. Caveat check: 3 limitation signals in section (vendor-initiated removal only line 248, no new deployments line 251, content-sync retry advice line 264), all kept; licensing for EAM (line 240) is outside this record. Not yet known items preserved: none in record.",
+      "recordSha256": "ea718f5832af3a05bb4d7a91bceb4f47a86885fd3dbc7c52c68ef98f560d4163",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-eam-slo-24-hours-most-updates-7-days-manual-48-hour-goal-not-an-sla",
+      "judgment": "ok",
+      "reasoning": "Source: intune/app-management/deployment/enterprise-app-management.md 192-218 says SLOs are guidelines not guarantees measured from ingestion, target 80-90% of updates within 24 hours (209), manual validation updates completed within seven days (213), high-usage or critical apps get a 48-hour goal (217), apps failing both validations are flagged unsupported (218); 171-174 says no SLA or timeline for adding a requested app.\nStatus words re-read: 80-90%, 24 hours, seven days, goal of 48 hours, guidelines not guarantees, no SLA, unsupported, typically (add-enterprise-catalog-app.md 33), all match.\nCaveat check: 4 limitation signals in source section (194 not guarantees, 209 target only 80-90%, 174 no guarantee or timeline for new app requests, 169 paywalled apps not added), 3 kept; paywalled-app exclusion is out of scope for an SLO record.\nNot yet known items preserved: none in record.",
+      "recordSha256": "f89f3ed2af6c1d41003fd2ce81a01e18e94e03b9a9e0a9c9caa0f5b7ab1241c2",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-epm-admins-are-unmanaged-and-licence-is-extra-and-wdac-is-separate",
+      "judgment": "ok",
+      "reasoning": "Source: intune/epm/frequently-asked-questions.md 25-27 says EPM does not manage elevation for users with admin permissions and an admin's launch runs normally reported as an unmanaged elevation; 33-51 covers the Start menu curated right-click gap (35), one file at a time (39), Administrator protection vs EPM (43), the additional licensing answer (47) and the WDAC contrast (51).\nStatus words re-read: doesn't manage, unmanaged elevation, requires specific licensing, only one file at a time, certain items, allow standard users, all match.\nCaveat check: 4 limitation signals in source section (admin rule matches at 27, licensing at 47, one file only at 39, Start menu limitation with planned fix at 35), all kept; the 'future release' fix promise at 35 is not repeated but is not a limitation for the reader.\nNot yet known items preserved: none in record",
+      "recordSha256": "cee6c322c99d9cd4d902bc9c55901ce909e300d21e0f3c42c8b6319f6d72200d",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-epm-child-process-allow-all-skips-deny-rules",
+      "judgment": "ok",
+      "reasoning": "Source: intune/epm/create-elevation-rules.md 58-66 and 257-259 and 280-282 say Allow child processes to run elevated skips rule evaluation for the child including deny rules (64), deny rules do not use child process options (258), Require rule to elevate is the default (280), avoid broad rules for shells and script engines (66), and 143-145 warn of compatibility problems; Status words re-read: default, Require rule to elevate, Deny all, Allow child processes, skipped, ignore, can, all match; Caveat check: 4 limitation signals in source section (64 may run elevated even with deny rule, 66 best practice, 145 compatibility, 281 use with caution), all kept; the source words Deny all differently at 62 (launch without elevated context) and 282 (prevents any child process from being created), which the record sidesteps by not describing Deny all; Not yet known items preserved: none in record",
+      "recordSha256": "4a362fa3a74b5f9e45c6df587a7f11aa41d75c588186844e7116b9da6d3b3e31",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-epm-default-elevation-response-user-confirmation-allows-every-file",
+      "judgment": "ok",
+      "reasoning": "Source: intune/epm/manage-elevation-settings.md 26-45, 78-88 and deployment-planning.md 206-209 say the default elevation response applies only when no rule exists and the user explicitly uses Run with elevated access (26), Not configured falls back to deny all requests (26, 80), Require user confirmation allows all files to be elevated by default (45, 88), with no validation selected the user only selects continue (42), Deny all requests or Require support approval are recommended (29, 208), and Deny does not prevent admins using Run as administrator (81). Status words re-read: Not Configured, Deny all requests, Require user confirmation, only continue, recommended, doesn't prevent, all files, all match. Caveat check: 5 limitation signals in source section (explicit-request-only scope, Not Configured equals deny, caution on confirmation, no-validation case, admin Run as administrator), all kept. Not yet known items preserved: none in record.",
+      "recordSha256": "404b01bc798e646430110d5c26d0e91bfc3362da399a1db5f2a888f14de8eb99",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-epm-elevate-as-current-user-trades-isolation-for-compatibility",
+      "judgment": "ok",
+      "reasoning": "Source: intune/epm/deployment-planning.md 109-131 and create-elevation-rules.md 39-56 say all types except Elevate as current user use a virtual account, and Elevate as current user (119-126) runs as signed-in user, needs credentials, broader attack surface, use only when virtual account breaks apps, scope tightly; troubleshoot-known-issues.md 54-58 says EPM apps run isolated and cannot reach network shares, OneDrive, SharePoint, Azure. Status words re-read: except, virtual account, only when, scope tightly, broader attack surface, cannot access, all match. Caveat check: 4 limitation signals (use only when compat need, scope tightly, isolation can't reach resources, tip prefer virtual account), all kept. Not yet known items preserved: yes, whether the isolation limit applies to Elevate as current user.",
+      "recordSha256": "fdafbab857ccbc55d7c2e843a28952d74fd65afbeded11aa6e6f9601d20c205f",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-epm-requires-entra-joined-and-intune-or-comanaged-64-bit-windows",
+      "judgment": "ok",
+      "reasoning": "Source: intune/epm/deployment-planning.md 46-66 lists supported builds (24H2 without a minimum build, 23H2 22631.2506 KB5031455, 22H2 22621.2215 KB5029351, 21H2 22000.2713 KB5034121, Win10 22H2 and 21H2 with KB5030211), AVD single-session and Windows 365, 'not applicable' reporting and 64-bit including Arm64 only; 78-83 require Entra joined or hybrid joined plus Intune or co-managed with no SSL inspection; 93-97 list public cloud, GCC High and DoD. Status words re-read: only, 64-bit, Arm64, Entra joined or hybrid joined, no workload requirements, not applicable, allowed, not guaranteed, 14 October 2025, subscription in addition to Plan 1 or 2, all match including the includes files. Caveat check: 7 limitation signals (builds/KBs, single-session AVD only, 64-bit, SSL inspection, workplace-joined unsupported at known-issues 60-62, network files and SSL at 66-70, extra licence), all kept. Not yet known items preserved: none in record.",
+      "recordSha256": "954b871446e546eac519c0c501889e7a994fb5c84d1d87b2a206075e7557947e",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-epm-rule-conflict-order-deny-user-hash-specific-then-type-order",
+      "judgment": "ok",
+      "reasoning": "Source: intune/epm/deployment-planning.md 166-187 says two elevation settings policies in conflict revert the EPM client to default behaviour (170) except a conflict on Enable Endpoint Privilege Management defaults to Enable (174), and for rules both rules are consumed (178) with Deny first (180), user over device (181), hash most specific (182), most defined attributes next (183), then User confirmed, Elevate as current user, Support approved, Automatic (184).\nStatus words re-read: always take precedence, take precedence, most specific, wins, default behavior, Enable, all match.\nCaveat check: 3 limitation signals in source section (exception for settings policy conflict at 170-174, no-rule case uses Default Elevation Behavior at 187, other conflicts follow general handling at 166), the first is kept; 187 is a minor adjacent note about right-click elevations and does not change the claim.\nNot yet known items preserved: none in record",
+      "recordSha256": "06da8f22911fc45399b4c4984871af2b13ccf08f8dc3dc310f4c2f1acb5f916b",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-ios-shared-ipad-os-version-13-3-vs-13-4-docs-disagree",
+      "judgment": "ok",
+      "reasoning": "Source: intune/device-enrollment/apple/shared-ipad.md 9, 11 and 21-37 say Applies to iPadOS 13.4 and later (9) while the important note says supported on supervised iPads running iPadOS 13.3 and later, a wipe is required if a policy with Shared iPad is sent to an unsupported device, and not supported on iPhones or 13.3 and earlier (22), with enrollment settings without user affinity, Supervised Yes, Shared iPad Yes (33-35), and shared-device-solutions-ios.md 26 gives iPadOS 13.4 or later with at least 32 GB; Status words re-read: 13.4 and later, 13.3 and later, 13.3 and earlier, not supported, wipe required, supervised, Yes, at least 32 GB, all match; Caveat check: 4 limitation signals in section (22 not supported on iPhones and 13.3 and earlier, 22 wipe, 133 Company Portal not supported, 136 CA and compliance not supported), the version conflict and wipe kept, the known limitations list at 131-139 is out of scope for a version record; Not yet known items preserved: yes, minimum version left open because pages disagree",
+      "recordSha256": "c669be35844fc9d06f27ac5ece1c1e6c73a9bb867a350a6b317c187d75f99ee6",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-ios-shared-ipad-setting-applicability-device-vs-user-table",
+      "judgment": "ok",
+      "reasoning": "Source: intune/device-enrollment/apple/shared-ipad.md 51-77, 82-84, 125, 137, 139 says device-applicable settings apply to any active user and user-applicable ones to the active user (55-56), the table marks Home screen layout, App notifications and SSO extension as Device or User, AirPrint, Lock screen message and Web content filter as device only, seven restrictions as device only and all others Device or User (62-75), VPN, Wi-Fi and Certificate as device only (77), temporary sessions treat all settings as device (83), configure a setting once with first-assigned applied on detected conflict (125), federation needed for user group assignment (82) yet not enforced (139), and email profiles are not supported (137) although the table lists Email as Device or User (76).\nStatus words re-read: only, device only, device or user, cannot be pre-determined, first setting assigned, must be federated, not enforced, not supported, all match\nCaveat check: 6 limitation signals in section (federation vs not enforced kept, email table versus unsupported kept, setting once kept, reports gap line 138 missing, supervised iPadOS 13.3 line 22 missing, compliance and APP unsupported line 136 not mentioned), 2 relevant omissions\nNot yet known items preserved: none in record (conflicts stated, not labelled Not yet known) Non-blocking nit: Line 138 says Intune does not report device or user status for Shared iPad apps and profiles assigned to Entra user groups, which matters to anyone using the user-applicable assignments the claim describes, and line 22 limits Shared iPad to supervised iPads on iPadOS 13.3 or later; neither appears in the claim or caveat. Wording-level omission, the table claims themselves match lines 60-77.",
+      "recordSha256": "eb9a22c6266efc6efa2b65c0975e48374ca08bac7ed5f687adee99b2fa77a986",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-ios-shared-ipad-vs-shared-device-mode-comparison-and-recommendation",
+      "judgment": "ok",
+      "reasoning": "Source: intune/device-enrollment/apple/shared-device-solutions-ios.md 23-43 compares Shared iPad (iPadOS 13.4+, 32 GB, federation Required at line 27, manual Managed Apple ID fallback at line 28, unsupported list at line 33, CA footnote 35-37) with Shared Device Mode and gives the recommendation at lines 41-42.\nStatus words re-read: Required, Not required, unsupported, recommended, without user affinity, iPadOS 13.4 or later, 32 GB, iOS 13, all match.\nCaveat check: 3 limitation signals in source section (GCC High IMPORTANT at 10-11, CA footnote 35-37, unsupported rows at 33), all kept; record also keeps the line 27 vs 28 federation ambiguity.\nNot yet known items preserved: yes, federation Required vs manual Managed Apple ID route",
+      "recordSha256": "b44e4b09f2ac7994bebd834e44ae166e06cfe2f949b1bd52991f0c4e1f2353f1",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-macos-ade-acme-needs-macos-13-1-and-only-new-enrollments-get-it",
+      "judgment": "ok",
+      "reasoning": "Source: intune/device-enrollment/apple/overview-automated-enrollment-macos.md 53-63 says ADE supports ACME giving better protection than SCEP, devices already enrolled get no ACME certificate unless they re-enroll, ACME is supported on macOS 13.1 or later (55), and the prerequisites are Apple Business or School Manager, MDM authority set to Intune and an Apple MDM push certificate; Status words re-read: supported, macOS 13.1 or later, do not get unless re-enroll, new devices, set to Intune, all match; Caveat check: 3 limitation signals in source section (53 new devices only, 55 already enrolled and 13.1 minimum, 37-39 unsupported scenarios outside this claim), all kept or out of scope; Not yet known items preserved: none in record",
+      "recordSha256": "a38a925cd6e5d21aca2005c78934ccea597a07f6c9abf2183d61ffb5fa57f0f4",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-macos-ade-locked-enrollment-cannot-change-after-enrollment-without-wipe",
+      "judgment": "ok",
+      "reasoning": "Source: intune/device-enrollment/apple/setup-automated-macos.md 128 says Locked enrollment Yes disables the System Preferences and Terminal settings that let users remove the management policy and cannot be changed after enrollment without wiping the device. Status words re-read: Locked enrollment Yes, prevent users from unenrolling, can't change without wiping, all match (line 128). Caveat check: 1 limitation signal in the cited bullet (wipe needed), kept; neighbouring lines 114-126 on Await final configuration are a different setting, out of scope. Not yet known items preserved: yes (whether re-assign and re-enroll without wipe is possible).",
+      "recordSha256": "dfef2e72841583245f4fe08a56c8c1abe454bd1df07e8249386e29f21e22febc",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-macos-ade-restore-screen-cannot-be-hidden-from-macos-15-4",
+      "judgment": "ok",
+      "reasoning": "Source: intune/device-enrollment/apple/setup-automated-macos.md 186 says the Restore screen applies to macOS 10.9-15.3 and from 15.4 can't be hidden with a post-enrolment alert that data cannot be transferred because MDM controls the setting, 201 gives the Accessibility VoiceOver conditions (macOS 11, Ethernet, serial in Apple School Manager or Apple Business), and 170 says Hide leaves setup available in device settings later.; Status words re-read: cannot be hidden, 10.9 to 15.3, 15.4 and later, can't use VoiceOver if hidden, macOS 11, Ethernet, Hide, all match; Caveat check: 2 limitation signals (line 186 15.4 behaviour, line 201 VoiceOver conditions), both in the claim; Not yet known items preserved: yes (other screens' newer-version limits not read in detail)",
+      "recordSha256": "8063d38bd25f7d4903c4d995bcfb3b5bb791afa1697b4eaad34d245c007bb418",
+      "recommendedLabel": "checked-against-docs"
+    }
+  ],
+  "note": "Converted from the offline audit ledger by convert_audits.py. recordSha256 is record_hash of the draft at conversion time. Original file and entry index per record: converter-manifest.json. Filtered for an overview record PR: only entries for records in that PR, hash-matched, judgment ok."
+}

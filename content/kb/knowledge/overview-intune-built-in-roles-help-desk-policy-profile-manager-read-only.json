@@ -1,0 +1,123 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-built-in-roles-help-desk-policy-profile-manager-read-only",
+  "kind": "overview",
+  "title": "Intune built-in roles compared: what Help Desk Operator, Policy and Profile Manager and Read Only Operator can and cannot do",
+  "services": [
+    "intune"
+  ],
+  "claim": "The Intune built-in roles reference lists every permission per role. For the three roles people mix up: Help Desk Operator has remote tasks (including Wipe, Retire, Remote lock and Reset passcode) but only Read and View Reports on Device configurations and on Device compliance policies, so it can see profiles and policies and cannot create, change, delete or assign them (ref-built-in-roles.md lines 246 to 249, 293 to 309). Policy and Profile Manager is the reverse: it has Assign, Create, Delete, Read, Update and View reports on Device configurations and on Device compliance policies, and no Remote tasks rows anywhere in its table (lines 363 to 374 for the policy rows, 330 to 418 for the whole table). The page describes Read Only Operator as unable to make changes to Intune (line 421), but its permission table still includes one action, Remote tasks Get FileVault key (line 473). The page's own one-line description of Help Desk Operator says it can assign applications or policies, but its permission table gives Assign only on Mobile apps and Managed apps (lines 220, 258 and 267).",
+  "caveat": "Based on a frozen docs copy (Sep 2026). The built-in roles page is dated 02/04/2026 and the roles overview 03/24/2026. Not tested in a tenant. The permission tables are long and change when Intune adds features, so a live role view in the admin center (Tenant administration, Roles, All roles) is more reliable than this record for one exact permission. Not yet known: whether the March 2026 Scoped permissions preview changes how these roles combine (see the linked roles record).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-09). Page dates: ref-built-in-roles 02/04/2026, role-based-access-control overview 03/24/2026.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not yet done. The permission tables were read from the frozen copy only."
+      }
+    },
+    "docsDisagree": [
+      "The roles overview and the built-in roles page both say Help Desk Operator can assign applications or policies to users or devices (overview.md line 41, ref-built-in-roles.md line 220). Its permission table gives Assign on Mobile apps and Managed apps, and only Read and View Reports on Device configurations and Device compliance policies (lines 246 to 249 and 267). It does have a Remote tasks 'Change assignments' permission (line 278), which the page does not explain. Not yet known whether 'policies' in the description means app policies only. Treat the table as the detailed source."
+    ],
+    "whatItIs": "A comparison of three built-in Intune roles from the permissions reference. Help Desk Operator is the role for remote actions on users and devices (overview.md line 41). Policy and Profile Manager manages compliance policy, configuration profiles, Apple enrollment, Android Enterprise enrollment profiles and corporate device identifiers (ref-built-in-roles.md line 332). Read Only Operator views user, device, enrollment, configuration and application information and cannot make changes to Intune (line 421).",
+    "whenToUse": [
+      "You are choosing a role for first-line support staff who must lock, locate, restart, sync, retire or wipe devices but must not edit profiles or compliance policies: Help Desk Operator.",
+      "You are choosing a role for the people who build and assign configuration profiles and compliance policies and do not need to act on single devices: Policy and Profile Manager.",
+      "You need someone to look at devices, profiles and reports and change nothing: Read Only Operator.",
+      "A support person says they can see a profile but not edit it, or cannot see the Wipe button: check which of these roles they hold."
+    ],
+    "alternatives": [
+      {
+        "name": "Custom role",
+        "useWhen": "No built-in role fits, for example help desk plus the right to edit one kind of profile. Built-in roles cannot be edited (see the linked record), so copy the permissions into a custom role."
+      },
+      {
+        "name": "Application Manager or Endpoint Security Manager",
+        "useWhen": "The person manages apps (Application Manager: mobile apps Create, Update, Assign, Delete, with Read on devices and device configurations) or security features such as baselines and compliance (Endpoint Security Manager), not general profiles or remote tasks."
+      }
+    ],
+    "steps": [
+      "In the Intune admin center open Tenant administration, Roles, All roles and select the built-in role to read its permission list.",
+      "Compare the Device configurations and Device compliance policies rows: Read and View Reports means view only, and Assign, Create, Delete, Update mean the role can change them.",
+      "Compare the Remote tasks rows for actions on single devices. Help Desk Operator has them. Policy and Profile Manager has none. Read Only Operator has one (see the pitfall).",
+      "Assign the role to an admin group with the right scope groups and scope tags (see the linked roles record). [Advice, not in source] Test with a real account from that group before relying on it."
+    ],
+    "prerequisites": [
+      "An Intune role assignment: an admin group, the role, scope groups and scope tags (see the linked roles record)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Help Desk Operator is not read only. Its Remote tasks include Wipe, Retire, Reset passcode, Remote lock, Enable lost mode, Reboot now, Shut down and Get FileVault key (ref-built-in-roles.md lines 278 to 309), and it also has Managed apps Wipe (line 260). It is limited on profiles, not on devices.",
+        "record": "knowledge/intune-rbac-help-desk-operator-can-wipe-retire-and-read-recovery-keys"
+      },
+      {
+        "text": "Read Only Operator is not fully read only in the sense of secrets: its permission table includes a Remote tasks Get FileVault key permission (line 473), and the linked record covers it.",
+        "record": "knowledge/intune-rbac-read-only-operator-includes-get-filevault-key"
+      },
+      {
+        "text": "Policy and Profile Manager has no Remote tasks, so it cannot lock, wipe or retire a device. It also has no Managed devices permission in the table read (lines 330 to 418). [Inference] It sees devices only as targets of its policies, but the page does not say what a Policy and Profile Manager sees in the device list."
+      },
+      {
+        "text": "Scope groups and scope tags limit every role. A role that looks right on paper can still show nothing if the assignment scope does not cover the devices (see the linked roles record)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-intune-rbac-roles-and-scope-tags",
+    "knowledge/overview-intune-device-actions-wipe-retire-delete",
+    "knowledge/intune-rbac-help-desk-operator-can-wipe-retire-and-read-recovery-keys",
+    "knowledge/intune-rbac-read-only-operator-includes-get-filevault-key",
+    "knowledge/intune-rbac-built-in-roles-not-editable-role-admin-sole-assigner"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/role-based-access-control/ref-built-in-roles.md",
+      "lines": "21-76",
+      "url": "https://learn.microsoft.com/intune/fundamentals/role-based-access-control/ref-built-in-roles",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/role-based-access-control/ref-built-in-roles.md",
+      "lines": "218-316",
+      "url": "https://learn.microsoft.com/intune/fundamentals/role-based-access-control/ref-built-in-roles",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/role-based-access-control/ref-built-in-roles.md",
+      "lines": "330-418",
+      "url": "https://learn.microsoft.com/intune/fundamentals/role-based-access-control/ref-built-in-roles",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/role-based-access-control/ref-built-in-roles.md",
+      "lines": "419-480",
+      "url": "https://learn.microsoft.com/intune/fundamentals/role-based-access-control/ref-built-in-roles",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/role-based-access-control/overview.md",
+      "lines": "36-46",
+      "url": "https://learn.microsoft.com/intune/fundamentals/role-based-access-control/overview",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "MD-102 round 2 gaps thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

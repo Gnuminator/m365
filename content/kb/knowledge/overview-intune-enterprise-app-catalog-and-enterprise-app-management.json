@@ -1,0 +1,190 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-enterprise-app-catalog-and-enterprise-app-management",
+  "kind": "overview",
+  "title": "Enterprise App Catalog and Enterprise App Management: ready-made Win32 apps in Intune",
+  "services": [
+    "intune"
+  ],
+  "claim": "The Enterprise App Catalog is a list of Win32 apps (exe and msi) that Microsoft has already packaged and hosts, so you pick an app in the Intune admin center and Intune prefills the install and uninstall commands, detection rules and requirements for you. It is part of Enterprise App Management (EAM), which is an Intune Suite feature that can also be bought on its own. It covers Windows apps only, on managed 64-bit Windows devices. Use it when you want common third-party or Microsoft apps without packaging them yourself and you want help keeping them current, either by guided supersedence (a new app that replaces the old one) or by auto-update for Required assignments.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. The catalog app list, the SLO numbers, the licence wording and the auto-update behaviour change often, and the catalog list in the source page is a long table that was not read line by line. Check the live page and your own tenant before relying on an app being in the catalog.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC: enterprise-app-management live ms.date 2026-11-03 (frozen 2026-06-03); the Autopilot blocking app lines and the auto-update conflict note were read in plain text; rest compared by sentence (one unmatched line, the blocking restriction)."
+      }
+    },
+    "docsDisagree": [
+      "App update timing: enterprise-app-management.md line 196 says the 24 hour target starts at ingestion (when Microsoft receives the update), but update-enterprise-supersedence.md line 22 says most updates are available within 24 hours of vendor release. The two starting points are not the same. Not yet known which one reflects reality.",
+      "History, blocking app in ESP and device preparation: the earlier docs copy said in line 64 that you can select blocking apps from the Enterprise App Catalog in ESP and device preparation profiles, while lines 147 to 149 said an auto-update catalog app cannot be a blocking app. The live page (ms.date 2026-11-03) keeps the first statement and no longer has the second sentence, so the conflict is gone. Not yet known whether the auto-update restriction was removed or moved; the live page instead warns that auto-update apps can conflict with other app types targeting the same app (a race condition).",
+      "Platform and bitness: enterprise-app-management.md line 52 says the catalog is for Windows apps, and add-enterprise-catalog-app.md lines 142 to 146 say EAM supports only managed 64-bit Windows devices while also saying you can change some prefilled values for a 32-bit OS. The page does not explain how far that edit goes. Not yet known.",
+      "Install behaviour: enterprise-app-management.md line 73 says Intune prefills whether to install for system or user, while add-enterprise-catalog-app.md line 120 says the install behaviour is chosen by EAM, cannot be modified and is determined by the installer. Both lines are about the same setting; the second is the stricter one."
+    ],
+    "whatItIs": "A catalog of Win32 apps that Microsoft prepared and hosts (intune/app-management/deployment/enterprise-app-management.md lines 15 to 17). The apps are exe and msi installers (line 186). When you add one, Intune prefills the install and uninstall commands, install time, restart behaviour and return codes (lines 66 to 73), the detection rules (file size, file version, registry; lines 75 to 79) and the requirements (architecture and minimum OS; lines 81 to 85). Microsoft recommends keeping the prefilled values (lines 86 to 87). The app is installed by the Intune management extension, not Winget (lines 254 to 256), and content is downloaded from Microsoft storage under manage.microsoft.com (lines 176 to 178). Two update routes exist: guided update supersedence, where you create a new app that supersedes the old one (update-enterprise-supersedence.md lines 15 to 47), and auto-update for Required assignments (enterprise-app-management.md lines 98 to 117).",
+    "whenToUse": [
+      "You need a common third-party Windows app (the catalog has hundreds, for example 7-Zip, Docker Desktop and Dell Command Update appear in the source table at enterprise-app-management.md lines 282 to 490) and do not want to package it as a Win32 app yourself.",
+      "You want a simple way to see when a newer version exists: the Enterprise App Catalog apps with updates report (enterprise-app-management.md lines 63 and 228 to 232).",
+      "You use Autopilot and want blocking apps in the Enrollment Status Page or device preparation that do not need a profile edit for each new version (line 64; the live page, 2026-11-03, still describes this, and the earlier restriction on auto-update apps in lines 147 to 149 is unconfirmed).",
+      "Not for: macOS, iOS or Android apps (the catalog is Windows only), apps behind a paywall or sign-in (not supported in the catalog, line 169), or apps that are not in the catalog (use a normal Win32 app instead; line 252)."
+    ],
+    "alternatives": [
+      {
+        "name": "Win32 app you package yourself",
+        "useWhen": "The app is not in the catalog, it was removed from the catalog, or you need a fully custom package. See the Win32 packaging overview (overview-intune-win32-apps-packaging-detection-requirements)."
+      },
+      {
+        "name": "Microsoft Store app (new) or line-of-business app",
+        "useWhen": "The app comes from the Store or you build it in house. The page warns against mixing deployment types for the same app (lines 151 to 153)."
+      },
+      {
+        "name": "Microsoft 365 Apps deployment",
+        "useWhen": "[Advice, not in source] The suite is Microsoft 365 Apps. Intune has its own deployment type for it (see overview-intune-microsoft-365-apps-deployment-windows-and-macos)."
+      }
+    ],
+    "steps": [
+      "Check that the tenant has Enterprise App Management, either as part of the Intune Suite or as the standalone add-on (add-enterprise-catalog-app.md lines 18 to 19; enterprise-app-management.md lines 238 to 240).",
+      "In the Intune admin center go to Apps, All apps, Create, choose Windows, then Enterprise App Catalog app (add-enterprise-catalog-app.md lines 39 to 42).",
+      "Step 1: search the catalog, pick the app, then pick the package by name, language, architecture and version. Name, description and publisher are filled in for you (lines 45 to 72).",
+      "Step 2 Program: keep the default install and uninstall commands. You can replace them with a PowerShell script (maximum 50 KB), but Microsoft says use this only if you must and test it (lines 76 to 114).",
+      "Step 3 Requirements: architecture and minimum OS are prefilled, and you can add extra rules for disk, memory, processors and file, registry or script checks (lines 140 to 179).",
+      "Step 4 Detection rules: prefilled; all rules must be met for the app to count as detected, up to 25 rules (lines 183 to 233).",
+      "Steps 5 to 7: optional scope tags, then assignments (Required, Available for enrolled devices or Uninstall) and review and create. Auto-update is turned on in the Assignments step for a Required assignment (lines 239 to 270 and 252).",
+      "To update later: either turn on auto-update (enterprise-app-management.md lines 98 to 117), or open the app, select Update, then Supersede app, then set Assignments again and create the new app (update-enterprise-supersedence.md lines 32 to 47)."
+    ],
+    "prerequisites": [
+      "Enterprise App Management licence: the page says it is part of the Intune Suite and also available as a standalone SKU. The licensing include says it needs a subscription in addition to Intune Plan 1 or Plan 2 (enterprise-app-management.md lines 36 to 43 and 238 to 240; includes/licensing/additional-licensing.md). Not yet known whether the standalone SKU still needs a Plan 1 or 2 underneath.",
+      "Cloud: public cloud, GCC High and DoD (enterprise-app-management.md lines 26 to 29).",
+      "Managed Windows devices running 64-bit Windows (add-enterprise-catalog-app.md lines 142 to 143). Windows 10 reached end of support on 14 October 2025 and is only an allowed version in Intune, so features are not guaranteed there (includes/windows-10-support.md, pulled in at enterprise-app-management.md line 54).",
+      "An Intune role that can create apps. [Advice, not in source] The page read for this record does not list the exact role."
+    ],
+    "pitfalls": [
+      {
+        "text": "The licence is not just Intune Plan 1. EAM is an Intune Suite feature or a standalone add-on, and Windows only, 64-bit only (enterprise-app-management.md lines 15 to 54 and 238 to 240; add-enterprise-catalog-app.md lines 18 to 19 and 142 to 146).",
+        "record": "knowledge/intune-eam-catalog-needs-intune-suite-or-standalone-licence-windows-64-bit-only"
+      },
+      {
+        "text": "The catalog apps are installed by the Intune management extension and not Winget. Intune does not check app licences and does not detect whether an app is running; paid apps still need a licence from the vendor (enterprise-app-management.md lines 176 to 190, 234 to 236 and 254 to 256).",
+        "record": "knowledge/intune-eam-catalog-apps-use-ime-not-winget-and-have-no-licence-check"
+      },
+      {
+        "text": "If the detection rules do not find a Required app, Intune offers the app again within about 24 hours, and all detection rules must be met (add-enterprise-catalog-app.md lines 189 to 196).",
+        "record": "knowledge/intune-eam-detection-offers-app-again-in-24-hours-and-all-rules-must-match"
+      },
+      {
+        "text": "A PowerShell script installer is limited to 50 KB, and with Multi-Admin Approval you cannot upload a script while creating the app; add it afterwards. A superseding app needs a new script (add-enterprise-catalog-app.md lines 83 to 86 and 298 to 308).",
+        "record": "knowledge/intune-eam-powershell-script-installer-50kb-no-upload-under-multi-admin-approval"
+      },
+      {
+        "text": "Guided supersedence creates a new app, and scope tags and assignments are not copied; set them again (update-enterprise-supersedence.md lines 36 to 38 and 45 to 47).",
+        "record": "knowledge/intune-eam-guided-supersedence-new-app-does-not-copy-scope-tags-or-assignments"
+      },
+      {
+        "text": "Auto-update only works for catalog apps with a Required assignment (not Available), on Windows 10 and 11, and the earlier docs copy said an auto-update app cannot be a blocking app in ESP or device preparation (enterprise-app-management.md lines 108 to 117 and 147 to 149). That sentence is no longer on the live page (2026-11-03), so it is unconfirmed whether the restriction still applies; the live page does warn that auto-update apps can conflict with other app types targeting the same app.",
+        "record": "knowledge/intune-eam-auto-update-needs-required-assignment-and-catalog-apps-only"
+      },
+      {
+        "text": "Auto-update has no rollback, no rollout rings or phased deployment, and the catalog is cached for up to one hour, so a revoked version can stay exposed for that time. You must find and fix affected devices yourself (enterprise-app-management.md lines 123 to 145).",
+        "record": "knowledge/intune-eam-auto-update-no-rollback-no-rings-and-hour-long-catalog-cache"
+      },
+      {
+        "text": "Do not manage the same app through auto-update and another deployment type (for example a line-of-business assignment): devices can flip between versions (enterprise-app-management.md lines 151 to 153).",
+        "record": "knowledge/intune-eam-auto-update-conflicts-with-other-app-types-for-the-same-app"
+      },
+      {
+        "text": "If a vendor removes an app from the catalog, existing deployments keep working but you cannot deploy new ones from the catalog. If an app stays not ready for several hours, the page says delete it and add it again (enterprise-app-management.md lines 246 to 252 and 262 to 264).",
+        "record": "knowledge/intune-eam-removed-catalog-app-keeps-existing-deployments-but-blocks-new-ones"
+      },
+      {
+        "text": "The 24 hour and 7 day update times are objectives, not an SLA. Microsoft gives no timeline or guarantee for adding a requested app (enterprise-app-management.md lines 171 to 174 and 192 to 218).",
+        "record": "knowledge/intune-eam-slo-24-hours-most-updates-7-days-manual-48-hour-goal-not-an-sla"
+      },
+      {
+        "text": "Microsoft does not assert compliance, authorisation, authenticity or integrity for apps distributed through Intune, so you are responsible for checking that each app meets your requirements (enterprise-app-management.md lines 180 to 182; add-enterprise-catalog-app.md lines 23 to 24)."
+      }
+    ],
+    "troubleshooting": [
+      "App stuck as not ready with content still being prepared after several hours: delete the app and add it again (enterprise-app-management.md lines 262 to 264).",
+      "To see what is installed on one device and with which version and resolved intent, use the Managed Apps report (enterprise-app-management.md lines 266 to 268).",
+      "For install failures, the page points to the Win32 troubleshooting article and the monitor-assignments article (add-enterprise-catalog-app.md lines 310 to 314); see overview-intune-troubleshooting-app-installs-win32-and-ime-logs."
+    ]
+  },
+  "related": [
+    "knowledge/intune-eam-catalog-needs-intune-suite-or-standalone-licence-windows-64-bit-only",
+    "knowledge/intune-eam-catalog-apps-use-ime-not-winget-and-have-no-licence-check",
+    "knowledge/intune-eam-detection-offers-app-again-in-24-hours-and-all-rules-must-match",
+    "knowledge/intune-eam-powershell-script-installer-50kb-no-upload-under-multi-admin-approval",
+    "knowledge/intune-eam-guided-supersedence-new-app-does-not-copy-scope-tags-or-assignments",
+    "knowledge/intune-eam-auto-update-needs-required-assignment-and-catalog-apps-only",
+    "knowledge/intune-eam-auto-update-no-rollback-no-rings-and-hour-long-catalog-cache",
+    "knowledge/intune-eam-auto-update-conflicts-with-other-app-types-for-the-same-app",
+    "knowledge/intune-eam-removed-catalog-app-keeps-existing-deployments-but-blocks-new-ones",
+    "knowledge/intune-eam-slo-24-hours-most-updates-7-days-manual-48-hour-goal-not-an-sla"
+  ],
+  "sources": [
+    {
+      "pin": "live-plain-2026-12-09",
+      "path": "plain-live-text-2026-12-09.md",
+      "lines": "288-299",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/enterprise-app-management",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/enterprise-app-management.md",
+      "lines": "15-270",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/enterprise-app-management",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/enterprise-app-management.md",
+      "lines": "282-490",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/enterprise-app-management",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/add-enterprise-catalog-app.md",
+      "lines": "14-314",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-enterprise-catalog-app",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/update-enterprise-supersedence.md",
+      "lines": "15-54",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/update-enterprise-supersedence",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/includes/licensing/additional-licensing.md",
+      "lines": "6-6",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/enterprise-app-management",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/includes/windows-10-support.md",
+      "lines": "6-6",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/enterprise-app-management",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Overview batch 10 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

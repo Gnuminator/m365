@@ -1,0 +1,130 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-endpoint-protection-template-platforms-and-deprecation",
+  "kind": "overview",
+  "title": "Intune Endpoint protection template: which platforms it covers and what replaces it",
+  "services": [
+    "intune"
+  ],
+  "claim": "The Endpoint protection template is a device configuration profile template (Devices, Configuration, Create, Templates, Endpoint protection). It supports two platforms: Windows 10 and later, and macOS. On Windows it groups Defender Application Guard, Windows Firewall (including custom firewall rules), Defender SmartScreen, Windows Encryption (BitLocker), Defender Exploit Guard (attack surface reduction, controlled folder access, network filtering, exploit protection), Defender Application Control, Credential Guard, the Defender Security Center app, local device security options and Xbox services. On macOS it covers FileVault, Firewall and Gatekeeper. The docs say the macOS template was deprecated in the August 2024 service release (2408): existing policies keep working but you cannot create new macOS ones, and the replacement named is the settings catalog (FileVault, Firewall and System Policy Control payloads) or endpoint security policies. Whether the Windows template is deprecated too is Not yet known: one banner in the device configuration overview covers the whole section but names only macOS replacements, and the Windows reference and create steps carry no deprecation notice. [Advice, not in source] For new Windows work, consider endpoint security policies (disk encryption, firewall, antivirus, attack surface reduction, account protection) or the settings catalog.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. The docs are unclear on Windows: the deprecation banner is on the macOS reference page and the device configuration overview, and the overview only names macOS replacements, but the Windows reference page (dated 2026) and the create steps still describe the template for Windows. Treat Windows as Not yet known: whether you can still create a new Windows Endpoint protection profile today. Check the portal before relying on either answer.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-09)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison, script verdict changed, then verbatim live text of the configure-endpoint-protection page and the Endpoint protection section of the device configuration overview): confirmed that the macOS template is deprecated since the August 2024 release (2408) with no new macOS policies, that the live create steps still offer Windows 10 and later and macOS, and the 150 rules per profile limit. The overview banner (2408, existing policies work, no new policies) still sits on the whole Endpoint protection section, which lists both macOS and Windows, so whether the Windows template is deprecated stays Not yet known. The two reference pages were not read live. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Is the template deprecated for Windows too? device-configuration/overview.md lines 160 to 164 puts one deprecation banner (2408) on the Endpoint protection section, which covers both Windows and macOS, and names only macOS replacements (lines 163 to 165). The create steps still offer both platforms (configure-endpoint-protection.md lines 36 to 44), the macOS reference carries its own deprecation banner (ref-endpoint-protection-macos.md lines 14 to 18) and the Windows reference page has no deprecation banner and is dated later (ref-endpoint-protection-settings-windows.md, ms.date 05/13/2026). The configure page also has a macOS only banner at lines 31 to 33. Not yet known which is current for Windows.",
+      "Antivirus location: the Windows reference page says to configure Microsoft Defender Antivirus through Windows device restrictions or through endpoint security Antivirus policy (ref-endpoint-protection-settings-windows.md line 24), so antivirus itself is not set in the Endpoint protection template, although the overview lists Microsoft Defender among its areas (overview.md line 168)."
+    ],
+    "whatItIs": "A template under device configuration profiles that bundles several endpoint security features. Windows settings groups: Microsoft Defender Application Guard (64 bit Windows only, installs a Win32 component), Windows Firewall (global, network and custom firewall rules), Microsoft Defender SmartScreen, Windows Encryption (BitLocker base, OS drive, fixed and removable drive settings), Microsoft Defender Exploit Guard (attack surface reduction, controlled folder access, network filtering, exploit protection), Microsoft Defender Application Control, Credential Guard, the Defender Security Center app and notifications, IT contact information, local device security options (accounts, devices, interactive logon, network access, recovery console, user account control, Microsoft Network client and server) and Xbox services. macOS settings groups: FileVault, Firewall and Gatekeeper. The Windows page says not all settings are documented.",
+    "whenToUse": [
+      "You have an existing Endpoint protection profile and need to know what it does or where its settings are: use the platform reference pages.",
+      "You are asked which platforms the template supports: Windows 10 and later, and macOS only. It does not cover iOS or Android.",
+      "You are planning new work on Windows: whether the Windows template is deprecated is Not yet known. [Advice, not in source] Consider endpoint security policies or the settings catalog.",
+      "You are planning new work on macOS: use the settings catalog for FileVault, Firewall and System Policy Control (Gatekeeper) payloads, or endpoint security disk encryption and firewall policies. The macOS template can no longer be used to create new policies."
+    ],
+    "alternatives": [
+      {
+        "name": "Endpoint security policies",
+        "useWhen": "You want Intune to manage disk encryption, firewall, antivirus, attack surface reduction, endpoint detection and response or account protection. The macOS page names disk encryption (FileVault) and Firewall policy as replacements (ref-endpoint-protection-macos.md lines 14 to 18)."
+      },
+      {
+        "name": "Settings catalog",
+        "useWhen": "You want one policy type with many settings. The docs name it for macOS FileVault, Firewall and Gatekeeper payloads and for System Extensions (overview.md lines 163 to 165)."
+      },
+      {
+        "name": "Device restrictions profile",
+        "useWhen": "You need Microsoft Defender Antivirus settings on Windows through a device configuration profile (ref-endpoint-protection-settings-windows.md line 24)."
+      }
+    ],
+    "steps": [
+      "To view or edit an existing profile: Devices, Manage devices, Configuration, open the profile (create steps for reference: configure-endpoint-protection.md lines 34 to 52).",
+      "To create one, if the portal still allows it: Devices, Manage devices, Configuration, Create, choose Windows 10 and later (or macOS if still offered), Profile Templates, Endpoint protection (lines 36 to 44).",
+      "Set the configuration, then Assignments and Applicability Rules, then Review and create (lines 52 to 71).",
+      "For custom firewall rules on Windows: expand Windows Firewall and add rules. Each profile supports up to 150 rules (lines 79 to 83 and 108 to 112)."
+    ],
+    "prerequisites": [
+      "Windows 10 and later or macOS devices enrolled in Intune.",
+      "For Application Guard: 64 bit Windows (ref-endpoint-protection-settings-windows.md lines 28 to 32).",
+      "A role with permission to create device configuration profiles. [Inference] Not stated on these pages."
+    ],
+    "pitfalls": [
+      {
+        "text": "Do not assume the whole template is gone. The docs say existing policies keep working, and only creating new macOS policies is blocked in the macOS pages (overview.md line 163; ref-endpoint-protection-macos.md lines 14 to 18).",
+        "record": "knowledge/intune-endpoint-protection-and-extensions-templates-deprecated-in-2408"
+      },
+      {
+        "text": "Custom firewall rules: each profile supports up to 150 rules. If one rule fails to apply, all rules in that profile fail and none are applied, and Intune cannot tell which rule failed. Split rules across several profiles (configure-endpoint-protection.md lines 79 to 83)."
+      },
+      {
+        "text": "The Windows reference says not every setting is documented, so the settings page is not a complete list (ref-endpoint-protection-settings-windows.md lines 16 to 17)."
+      },
+      {
+        "text": "Application Control in this template: once enforced on a device it can only be turned off by changing the mode from Enforce to Audit only. Setting it to Not configured leaves the earlier enforcement in place on assigned devices (lines 1002 to 1014)."
+      },
+      {
+        "text": "For co-managed devices the Endpoint Protection workload slider decides whether Intune or Configuration Manager policies apply (see the linked record).",
+        "record": "knowledge/intune-antivirus-profile-co-managed-needs-endpoint-protection-slider-on-intune"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-endpoint-protection-and-extensions-templates-deprecated-in-2408",
+    "knowledge/intune-antivirus-profile-co-managed-needs-endpoint-protection-slider-on-intune"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/endpoint-security/configure-endpoint-protection.md",
+      "lines": "13-118",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/configure-endpoint-protection",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/overview.md",
+      "lines": "158-178",
+      "url": "https://learn.microsoft.com/intune/device-configuration/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/endpoint-security/ref-endpoint-protection-macos.md",
+      "lines": "12-26",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/ref-endpoint-protection-macos",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/endpoint-security/ref-endpoint-protection-settings-windows.md",
+      "lines": "12-34",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/ref-endpoint-protection-settings-windows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/endpoint-security/ref-endpoint-protection-settings-windows.md",
+      "lines": "1002-1020",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/ref-endpoint-protection-settings-windows",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Write MD-102 gap topics batch 2 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

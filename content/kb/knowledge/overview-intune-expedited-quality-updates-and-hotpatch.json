@@ -1,0 +1,214 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-expedited-quality-updates-and-hotpatch",
+  "kind": "overview",
+  "title": "Expedited quality updates and hotpatch in Intune",
+  "services": [
+    "intune"
+  ],
+  "claim": "An expedite policy pushes one chosen Windows security update to devices right away, past the deferral settings in your update rings, for example when a critical vulnerability cannot wait for the normal monthly schedule. Hotpatch is different: it is a way to install the monthly security update without restarting the device, available in eight months of the year, with a restart-needed baseline update in January, April, July and October. Both use Windows quality update features in Intune. Use an expedite policy for a one-off emergency, a Windows quality update policy with hotpatch turned on for fewer restarts, and ordinary update rings for everything else.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. Hotpatch eligibility rules, the release calendar and the licence wording change often, and the expedite page still lists Update Health Tools steps that depend on the Windows version. The pages also disagree with themselves in four places (see docsDisagree). Check the live pages and the hotpatch release notes before relying on dates.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 3 frozen sentences differed, 3 with no close live match; the differences read were wording changes, no changed claim found, the unmatched sentences were not read in plain text. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Update Health Tools check: configure-expedite-policy.md lines 47 to 54 give a script that exits 0 when the Microsoft Update Health Service is present and 1 when it is missing, but line 57 says that a result of 1 means the device has the UHS client and 0 means it does not. These are opposite. Not yet known which reading is intended; the script text itself is the clearer one. [Inference]",
+      "What can be expedited: configure-expedite-policy.md line 11 says expedite policies cover Windows security and non-security updates, line 15 says only supported Windows security updates can be expedited, while lines 99 to 107 describe non-security expedited updates (D releases) for Windows 11 that can also be expedited. Both are on the same page.",
+      "Hotpatch default: configure-hotpatch.md lines 13 to 15 say hotpatch security updates are enabled by default for all eligible devices, while lines 103 to 137 describe the Allow or Block tenant setting and a policy setting you must set to Allow to enrol devices. Not yet known what the true default is for your tenant; check the tenant setting.",
+      "Docs slip: manage-quality-updates.md line 56 says Learn how expedite policies work with quality update policies but the link points back to manage-quality-updates.md itself, not to the expedite page."
+    ],
+    "whatItIs": "Expedited quality update: a policy under Devices, Windows updates, Quality updates, Create, Expedite policy in which you pick one update by release date; Windows Update delivers the correct version for each device's architecture and Windows version, and devices that already have it or a newer update are skipped (configure-expedite-policy.md lines 61 to 68 and 83 to 97). It overrides deferrals for the named update only (line 138), does not change how future updates deploy (lines 13 and 79), and installs after the device's next scan (line 73). Hotpatch updates are Monthly B security updates that take effect without a restart; they follow a quarterly cycle with one baseline restart month and two hotpatch months (configure-hotpatch.md lines 11 and 72 to 84). You turn hotpatch on with a tenant-level setting or a Windows quality update policy; devices that do not meet the prerequisites get the normal cumulative update (LCU) instead (lines 63 to 70 and 105 to 134).",
+    "whenToUse": [
+      "A critical vulnerability needs a patch faster than your update ring deferral allows (expedite; configure-expedite-policy.md line 13).",
+      "You want fewer restarts for security updates on eligible devices (hotpatch; configure-hotpatch.md lines 11 and 19 to 20). The hotpatch section at lines 89 to 101 is titled Windows 11 Enterprise or Windows Server 2025, while the edition include lists Pro, Pro Education, Enterprise and Education; Not yet known whether Pro is eligible.",
+      "Not for: regular monthly servicing, which you handle with update rings or Windows quality update policies (configure-expedite-policy.md lines 15 and 79; manage-quality-updates.md lines 39 to 41).",
+      "Not for: Windows Enterprise LTSC devices, which the quality update policy features do not support (use update rings; includes/prerequisites-platform.md line 19)."
+    ],
+    "alternatives": [
+      {
+        "name": "Update rings with a short deferral and a deadline",
+        "useWhen": "[Advice, not in source] The fix can wait a few days and you prefer to stay on one policy type. See overview-windows-update-rings-vs-feature-quality-driver-policies."
+      },
+      {
+        "name": "Windows quality update policy without hotpatch",
+        "useWhen": "You want cloud-based orchestration, Autopatch-managed deployments or policy-based reporting, but not hotpatch (manage-quality-updates.md lines 43 to 47)."
+      }
+    ],
+    "steps": [
+      "Expedite, before you start: set Enable pre-release builds to Not configured, Automatic update behavior to Reset to default, and Change notification update level to anything except turning off all notifications including restart warnings (configure-expedite-policy.md lines 23 to 27).",
+      "Clear group policy settings that interfere: CorpWuURL, AutoUpdateCfg, DeferFeatureUpdates and Disable Dual Scan, restoring them to Not configured (lines 31 to 35).",
+      "On Windows versions earlier than 24H2 make sure the Update Health Tools are installed; on 24H2 and later do not install them (lines 39 to 41).",
+      "Create the policy: Devices, Windows updates, Quality updates, Create, Expedite policy; pick one update from the dropdown, set the restart deadline (0 to 2 days), assign groups and create (lines 83 to 119).",
+      "Monitor in Reports, Windows updates (summary and Windows Expedited Update Report) and Devices, Monitor, Expedited quality update policies with alerts (lines 176 to 195).",
+      "Hotpatch: check each device has virtualization-based security running, and on Arm 64 devices disable CHPE with the HotPatchRestrictions registry value (configure-hotpatch.md lines 35 to 59).",
+      "Hotpatch: either set the tenant default (Tenant administration, Windows Autopatch, Tenant management, Tenant settings) or create a Windows quality update policy with the hotpatch setting set to Allow and assign it to devices. The tenant setting applies only to devices that are not in a quality update policy; if a device is in a policy, the policy's hotpatch setting wins (lines 105, 109, 111 and 121). Turning on hotpatch does not change deferral and active hours (line 137).",
+      "Monitor hotpatch in Reports, Windows Autopatch, Windows quality updates, Hotpatch quality updates report (lines 149 to 153)."
+    ],
+    "prerequisites": [
+      "Quality update prerequisites apply to both features: the same network, cloud, tenant, licensing, platform, device configuration and RBAC requirements (configure-hotpatch.md line 27; configure-expedite-policy.md line 20).",
+      "Licences: Microsoft Intune Plan 1 and a Windows licence that includes the Autopatch entitlement (device-updates/windows/includes/prerequisites-licensing.md lines 12 to 14).",
+      "Windows editions: Pro, Pro Education, Enterprise and Education; LTSC is not supported (includes/prerequisites-platform.md lines 12 to 19).",
+      "Devices managed by Intune and Microsoft Entra joined or hybrid joined, with telemetry at Required or higher and the Microsoft Account Sign-In Assistant service (wlidsvc) enabled and running (includes/prerequisites-device-configuration.md lines 12 to 20).",
+      "Cloud: public cloud and GCC (includes/prerequisites-cloud.md lines 12 to 14). Role: Policy and Profile manager, or a custom role with the Device configurations permissions (includes/prerequisites-rbac.md lines 12 to 17). To view the reports use Endpoint Security Manager, Read Only Operator, Help Desk Operator or a custom role with Managed devices View Reports (includes/prerequisites-rbac.md lines 19 to 24).",
+      "Network: devices must reach the Intune, Windows Update and Windows Autopatch endpoints (includes/prerequisites-network.md lines 12 to 16). Tenant: allow Intune to use Windows diagnostic data from enrolled devices so reporting works (includes/prerequisites-tenant.md lines 12 to 14).",
+      "For hotpatch: VBS turned on, and Arm 64 devices with CHPE disabled (configure-hotpatch.md lines 35 to 59). Devices must also be on the latest baseline release, or they may be temporarily ineligible (lines 40 to 41)."
+    ],
+    "pitfalls": [
+      {
+        "text": "An expedite policy bypasses deferrals for the named update, and can cover only one update per policy. Line 15 says only security updates can be expedited, while lines 99 to 107 describe non-security (D) updates for Windows 11, and the dropdown shows non-security updates only when no newer security update exists (line 102); see docsDisagree (configure-expedite-policy.md lines 11, 15, 94, 99 to 107 and 138).",
+        "record": "knowledge/intune-wufb-expedite-bypasses-deferrals-security-updates-one-update-per-policy"
+      },
+      {
+        "text": "Recommended update ring settings and group policy conflicts can block expedite: pre-release builds, automatic update behaviour and notification level (configure-expedite-policy.md lines 21 to 35).",
+        "record": "knowledge/intune-wufb-expedite-recommended-ring-settings-and-gpo-conflicts"
+      },
+      {
+        "text": "Update Health Tools are needed on Windows versions earlier than 24H2 (so Windows 10 too) and must not be installed on Windows 11 24H2 and later. If the tools are found on 24H2 or later, uninstall the MSI with a PowerShell script (configure-expedite-policy.md lines 37 to 57).",
+        "record": "knowledge/intune-wufb-expedite-update-health-tools-needed-before-24h2-not-after"
+      },
+      {
+        "text": "The restart deadline is 0 to 2 days, and a newer update can be installed instead of the one named, when a scan finds it and no deferral blocks it (configure-expedite-policy.md lines 109 to 162).",
+        "record": "knowledge/intune-wufb-expedite-restart-deadline-0-to-2-days-and-newer-update-may-install"
+      },
+      {
+        "text": "Deleting an expedite policy does not uninstall the update, and cancelling an install in progress is not guaranteed (configure-expedite-policy.md lines 171 to 172).",
+        "record": "knowledge/intune-wufb-expedite-delete-does-not-uninstall-and-cancel-not-guaranteed"
+      },
+      {
+        "text": "Hotpatch needs VBS, and Arm 64 devices must disable CHPE. Ineligible devices get the normal restart-requiring update (configure-hotpatch.md lines 35 to 70).",
+        "record": "knowledge/intune-wufb-hotpatch-requires-vbs-and-arm64-devices-must-disable-chpe"
+      },
+      {
+        "text": "Baseline months (January, April, July, October) need a restart. A device that has hotpatch on but is not on the latest baseline in a hotpatch month gets both the baseline (restart needed) and the hotpatch (line 86). Upgrading the Windows version in a hotpatch month switches the device to standard updates until the next baseline (configure-hotpatch.md lines 76 to 89).",
+        "record": "knowledge/intune-wufb-hotpatch-baseline-months-need-restart-and-upgrade-timing-matters"
+      },
+      {
+        "text": "The page says hotpatch is on by default for eligible devices yet also describes Allow and Block settings; check the tenant setting rather than assuming (configure-hotpatch.md lines 13 to 15 and 103 to 137).",
+        "record": "knowledge/intune-wufb-hotpatch-default-on-claim-vs-allow-block-settings-docs-disagree"
+      },
+      {
+        "text": "There is no automatic rollback of a hotpatch update. Uninstall it, install the latest cumulative update and restart (configure-hotpatch.md lines 139 to 141).",
+        "record": "knowledge/intune-wufb-hotpatch-rollback-needs-uninstall-and-restart-no-automatic-rollback"
+      },
+      {
+        "text": "You do not need a quality update policy to keep getting monthly updates. Create one only for cloud-based orchestration, Autopatch-managed deployments, hotpatch or policy-based reports (manage-quality-updates.md lines 39 to 51).",
+        "record": "knowledge/intune-wufb-quality-update-policy-not-needed-for-monthly-updates"
+      },
+      {
+        "text": "Pre-release builds (Beta and Dev channel) are not supported with expedited updates (configure-expedite-policy.md line 25).",
+        "record": "knowledge/intune-wufb-ring-pre-release-builds-need-a-named-channel-and-block-expedite"
+      }
+    ],
+    "troubleshooting": [
+      "Expedite not installing: check the Update Health Tools state for the Windows version, the three update ring settings, and the four group policy settings (configure-expedite-policy.md lines 21 to 57).",
+      "Expedite status: the update state table runs Pending (Validating, Scheduled), Offering (OfferReady), Installing (OfferReceived, DownloadStart, DownloadComplete, InstallStart, InstallComplete, RestartRequired, RestartInitiated, RestartComplete) and Installed (UpdateInstalled) (configure-expedite-policy.md lines 199 to 212).",
+      "If Windows 10 devices are still in the group (Windows 10 reached end of support on 14 October 2025, history), an expedite policy for a non-security D release does not expedite them and they show an alert (configure-expedite-policy.md line 107).",
+      "Hotpatch error handling: an inbox monitor service logs an event in the Windows Application log, and on a critical error the device installs the standard (LCU) update instead (configure-hotpatch.md lines 186 to 189).",
+      "Hotpatch not applying: verify the release cycle, VBS state in System information, the Enable hotpatching when available setting on the device, CHPE on Arm 64, the AllowRebootlessUpdates event, and hotpatch errors in Event viewer (configure-hotpatch.md lines 157 to 191)."
+    ]
+  },
+  "related": [
+    "knowledge/intune-wufb-expedite-bypasses-deferrals-security-updates-one-update-per-policy",
+    "knowledge/intune-wufb-expedite-recommended-ring-settings-and-gpo-conflicts",
+    "knowledge/intune-wufb-expedite-update-health-tools-needed-before-24h2-not-after",
+    "knowledge/intune-wufb-expedite-restart-deadline-0-to-2-days-and-newer-update-may-install",
+    "knowledge/intune-wufb-expedite-delete-does-not-uninstall-and-cancel-not-guaranteed",
+    "knowledge/intune-wufb-hotpatch-requires-vbs-and-arm64-devices-must-disable-chpe",
+    "knowledge/intune-wufb-hotpatch-baseline-months-need-restart-and-upgrade-timing-matters",
+    "knowledge/intune-wufb-hotpatch-default-on-claim-vs-allow-block-settings-docs-disagree",
+    "knowledge/intune-wufb-hotpatch-rollback-needs-uninstall-and-restart-no-automatic-rollback",
+    "knowledge/intune-wufb-quality-update-policy-not-needed-for-monthly-updates",
+    "knowledge/intune-wufb-ring-pre-release-builds-need-a-named-channel-and-block-expedite"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/windows/configure-expedite-policy.md",
+      "lines": "11-212",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/configure-expedite-policy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/windows/configure-hotpatch.md",
+      "lines": "11-191",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/configure-hotpatch",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/windows/manage-quality-updates.md",
+      "lines": "13-56",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/manage-quality-updates",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/windows/includes/prerequisites-licensing.md",
+      "lines": "6-16",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/manage-quality-updates",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/windows/includes/prerequisites-device-configuration.md",
+      "lines": "6-23",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/manage-quality-updates",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/windows/includes/prerequisites-network.md",
+      "lines": "6-19",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/manage-quality-updates",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/windows/includes/prerequisites-tenant.md",
+      "lines": "6-16",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/manage-quality-updates",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/windows/includes/prerequisites-cloud.md",
+      "lines": "6-15",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/manage-quality-updates",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/windows/includes/prerequisites-rbac.md",
+      "lines": "6-26",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/manage-quality-updates",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/windows/includes/prerequisites-platform.md",
+      "lines": "6-21",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/manage-quality-updates",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Overview batch 10 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

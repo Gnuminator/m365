@@ -1,0 +1,121 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-app-protection-send-and-receive-data-options-ios-android-windows",
+  "kind": "overview",
+  "title": "App protection policy: what the send and receive data options mean on iOS/iPadOS, Android and Windows",
+  "services": [
+    "intune"
+  ],
+  "claim": "In an Intune app protection policy, the setting that controls where work data can go is called Send org data to other apps on iOS/iPadOS and Android and Send org data to on Windows. Its options differ by platform. On Android there are three: Policy managed apps (transfer only to other policy managed apps), All Apps (any app) and None (no app at all, not even other managed ones); the default is All Apps. On iOS/iPadOS there are five: All Apps, None, Policy managed apps, Policy managed apps with OS sharing (also allows file transfers to other MDM managed apps, enrolled devices only) and Policy managed apps with Open-In/Share filtering (filters the OS share dialogs so only policy managed apps show). On Windows there are only two: All destinations and No destinations. The matching receive setting has the same shape, and iOS adds All apps with incoming Org data.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; ref-settings-ios.md is dated 11/18/2025, ref-settings-android.md 03/02/2026 and ref-settings-windows.md 11/06/2025), not tested in a tenant. The live check has not been done for this record. The definition of the iOS option Policy managed apps with Open-In/Share filtering and its SDK version requirement are covered in the iOS data transfer record, not repeated here, and the iOS lines read for this record were not re-read in full for every option. The live data protection framework page (ms.date 2026-11-16, PC capture) repeats the iOS definitions of Policy managed apps with OS sharing and Open-In/Share filtering, which is the only live evidence used; the Android and Windows pages were not read live. Not yet known: the full list of data transfer exemptions (this record only names the exemption section).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-09). Page dates: iOS 11/18/2025, Android 03/02/2026, Windows 11/06/2025.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Update 2026-12-10 (sentence comparison, not a full read): the Windows reference page ref-settings-windows.md (cited lines 29 to 34) now has live ms.date 2026-11-13 (frozen 2025-11-06), and every frozen sentence of those lines was found live (0 without a close live match), so the Windows send and receive statements are not shown to have changed; the Android page was not compared. Earlier stamp: Partly done: the iOS option definitions were read in the live data protection framework page (live ms.date 2026-11-16, PC capture lines 289 to 295) and match the frozen iOS page. The Android and Windows reference pages were not read live. Cloud threads cannot reach learn.microsoft.com."
+      }
+    },
+    "docsDisagree": [
+      "Windows setting names differ from the mobile ones: the Windows page uses Receive data from, Send org data to and Allow cut, copy, and paste for, with different option names (ref-settings-windows.md lines 32-34), while Android and iOS use Receive data from other apps, Send org data to other apps and Restrict cut, copy and paste between other apps (ref-settings-android.md lines 23, 33 and 36). This is a naming difference between platforms, not a conflict."
+    ],
+    "whatItIs": "The Data Transfer part of an app protection policy. Send org data decides which apps or destinations can receive data from the protected app, and Receive data decides which sources can send data into it. A third setting controls cut, copy and paste. Each platform has its own page and its own option names.",
+    "whenToUse": [
+      "You are building an app protection policy and need to pick the right value on each platform.",
+      "You need to explain the difference between Policy managed apps and None. Policy managed apps still lets managed apps talk to each other. None blocks transfer even to other managed apps (ref-settings-android.md line 23).",
+      "Not for: the Microsoft level 1, 2 and 3 recommendations. See the data protection framework record."
+    ],
+    "alternatives": [
+      {
+        "name": "Data transfer exceptions and exemptions",
+        "useWhen": "A specific app that does not support app protection must still receive data. Choose Policy managed apps and add it under Select apps to exempt, which only appears for that value (ref-settings-android.md lines 23-24)."
+      }
+    ],
+    "steps": [
+      "Android: open the Data protection, Data Transfer page of an Android app protection policy. Set Send org data to other apps to Policy managed apps, All Apps or None (default All Apps). Set Receive data from other apps with the same three values (ref-settings-android.md lines 23 and 33).",
+      "iOS/iPadOS: set Send Org data to other apps to All Apps, None, Policy managed apps, Policy managed apps with OS sharing, or Policy managed apps with Open-In/Share filtering. Set Receive data from other apps to All Apps, None, Policy managed apps, or All apps with incoming Org data (ref-settings-ios.md lines 20 and 30).",
+      "Windows: set Send org data to to All destinations or No destinations, and Receive data from to All sources or No sources (ref-settings-windows.md lines 32-33).",
+      "Set the cut, copy and paste setting. Android and iOS have four values: Blocked, Policy managed apps, Policy managed with paste in, Any app (ref-settings-android.md line 36; ref-settings-ios.md line 33). Windows has four different values: Any destination and any source, No destination or source, Org data destinations and any source, Org data destinations and org data sources (ref-settings-windows.md line 34)."
+    ],
+    "prerequisites": [
+      "On Android the Intune Company Portal must be on the device to receive app protection policies (ref-settings-android.md lines 15-16).",
+      "Two iOS values, Policy managed apps with OS sharing and All apps with incoming Org data, work only on MDM enrolled devices. On unenrolled devices the behavior of Policy managed apps and Any app applies instead (ref-settings-ios.md lines 20 and 30)."
+    ],
+    "pitfalls": [
+      {
+        "text": "The defaults are permissive: All Apps for send and receive on Android, All Apps on iOS, and All destinations and All sources on Windows (ref-settings-android.md lines 23 and 33; ref-settings-windows.md lines 32-33). A new policy that you do not change blocks very little. The iOS default is covered in the iOS data transfer record."
+      },
+      {
+        "text": "On Android, if Send org data to other apps is set to All Apps, text data can still be transferred through OS sharing to the clipboard (ref-settings-android.md line 23)."
+      },
+      {
+        "text": "Android Instant Apps are not supported: Intune blocks any data connection to or from the app (ref-settings-android.md line 23)."
+      },
+      {
+        "text": "On Android, Save copies of org data can be set only when Send org data is Policy managed apps. It is Allow when Send is All Apps and Block with no allowed locations when Send is None. Open data into Org documents follows the same pattern for Receive data (ref-settings-android.md lines 25 and 34)."
+      },
+      {
+        "text": "On Windows, for Microsoft Edge the options mean more than their names: No sources controls file upload by drag and drop or the file open dialog, and No destinations blocks file download (ref-settings-windows.md lines 32-33)."
+      },
+      {
+        "text": "Android has data transfer exemptions: some apps and platform services are allowed to send and receive even when a policy blocks transfer, for example Google text-to-speech (ref-settings-android.md lines 59-61). Not yet known: the full list; see the page."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-intune-ios-app-protection-data-transfer-settings-names-and-defaults",
+    "knowledge/overview-intune-app-protection-data-protection-framework-levels-1-to-3",
+    "knowledge/overview-intune-mam-for-windows-app-protection-edge-and-conditional-access"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/protection/ref-settings-android.md",
+      "lines": "14-37",
+      "url": "https://learn.microsoft.com/intune/app-management/protection/ref-settings-android",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/protection/ref-settings-android.md",
+      "lines": "59-61",
+      "url": "https://learn.microsoft.com/intune/app-management/protection/ref-settings-android",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/protection/ref-settings-ios.md",
+      "lines": "20-33",
+      "url": "https://learn.microsoft.com/intune/app-management/protection/ref-settings-ios",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/protection/ref-settings-windows.md",
+      "lines": "29-34",
+      "url": "https://learn.microsoft.com/intune/app-management/protection/ref-settings-windows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-md102-gaps-2026-12-09",
+      "path": "plain-live-text-md102-gaps-2026-12-09.md",
+      "lines": "289-295",
+      "url": "https://learn.microsoft.com/intune/app-management/protection/data-protection-framework",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "MD-102 round 3 gaps thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

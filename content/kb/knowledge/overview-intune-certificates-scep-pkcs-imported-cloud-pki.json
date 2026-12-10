@@ -1,0 +1,130 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-certificates-scep-pkcs-imported-cloud-pki",
+  "kind": "overview",
+  "title": "Intune certificates: which method (SCEP, PKCS, imported PKCS, Cloud PKI) and the trusted root profile",
+  "services": [
+    "intune"
+  ],
+  "claim": "Intune can deliver certificates to devices for Wi-Fi, VPN, email sign-in and S/MIME. There are three ways to provision them: SCEP (a unique certificate per request, also for devices without a user), PKCS (a certificate per user or device, with the private key made on a connector server) and imported PKCS (one existing certificate sent to many devices, used for S/MIME). All of them need a trusted certificate profile for the issuing CA first. SCEP and PKCS normally need on-premises infrastructure (NDES and the Certificate Connector, or just the connector for PKCS). Microsoft Cloud PKI is the cloud-only option for SCEP and is a paid add-on (licence details are in the Cloud PKI record); it has its own overview record (overview-intune-cloud-pki). This record is the hub for choosing the method.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. Platform support tables change over time. Cloud PKI details (licence, limits, setup) live in the Cloud PKI record.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-08 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 13 of 13 frozen sentences had no close live match; mostly icon and table text or unmatched lines not read in plain text, so they are unconfirmed. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "PKCS wording: the introduction says PKCS provisions each device with a unique certificate (overview.md line 28), while the profile table says user-type PKCS gives each of the user's devices a unique certificate and device-type PKCS provisions the device (overview.md line 58). The table is the more detailed statement and is used here."
+    ],
+    "whatItIs": "Certificate profiles let Intune hand out certificates so users do not type passwords for Wi-Fi, VPN or mail. The trusted certificate profile deploys the public root (or intermediate) CA certificate. SCEP profile: the device creates its own key and asks the CA for a certificate. PKCS profile: the connector asks the CA and delivers a certificate with a key created on the connector server. Imported PKCS profile: you import an existing certificate and key (for example one used for S/MIME encryption) and Intune deploys the same one to many devices. Cloud PKI: Microsoft hosts the private CAs and a SCEP registration authority for you (see the Cloud PKI record).",
+    "whenToUse": [
+      "Wi-Fi 802.1x or VPN authentication with certificates: SCEP (also works on kiosks without a user) or PKCS.",
+      "Email signing and encryption where every device must decrypt mail encrypted with one certificate: imported PKCS (SCEP and PKCS give each user or request a different certificate, so they do not fit).",
+      "You have no on-premises CA or NDES and want a cloud-only PKI: Cloud PKI (SCEP only for end-entity certificates). Read the Cloud PKI record (overview-intune-cloud-pki).",
+      "You already run a private CA like Active Directory Certificate Services and want to keep its root: Cloud PKI bring your own CA (BYOCA), covered in the Cloud PKI record."
+    ],
+    "alternatives": [
+      {
+        "name": "Microsoft Cloud PKI",
+        "useWhen": "You want to avoid NDES, the connector and an on-premises CA, and accept an additional licence. See overview-intune-cloud-pki."
+      },
+      {
+        "name": "Third-party CA with SCEP",
+        "useWhen": "Your CA vendor is a supported partner. SCEP then does not need the Intune Certificate Connector; PKCS with a third-party CA is only supported with the DigiCert PKI Platform."
+      },
+      {
+        "name": "Derived credentials",
+        "useWhen": "Your environment requires smartcards (the overview tip points to derived credentials)."
+      }
+    ],
+    "steps": [
+      "Pick the method from the overview table, and the CA: a Microsoft CA (AD CS), a third-party CA or Cloud PKI.",
+      "Set up the infrastructure: SCEP with a Microsoft CA needs an NDES server plus the Certificate Connector; PKCS and imported PKCS need the Certificate Connector; third-party SCEP needs the partner integration and an Entra app; Cloud PKI needs its licence or trial and a CA created in the admin center (see the Cloud PKI record).",
+      "Create a trusted certificate profile for each platform with the root (and issuing) CA certificate, and assign it to the same users and devices that will get the certificate profile.",
+      "Create one certificate profile per platform (SCEP, PKCS or imported PKCS) and assign it. Each profile covers one platform.",
+      "Check that devices received and use the certificate; the docs describe monitoring in the admin center. [Advice, not in source] Test on one device per platform before assigning widely."
+    ],
+    "prerequisites": [
+      "A certification authority (Microsoft or third-party) as the source of trust, and the matching on-premises components as described in the steps.",
+      "A trusted root certificate profile deployed first; the docs say other certificate profiles require it.",
+      "Android device administrator is deprecated, and since Android 11 trusted certificate profiles can no longer install the root certificate on it (Samsung Knox excluded). Windows 8.1 and later appears as a legacy platform label in the support table."
+    ],
+    "pitfalls": [
+      {
+        "text": "Without the trusted certificate profile on the device, SCEP and PKCS profiles fail. Each platform needs its own trusted profile.",
+        "record": "knowledge/intune-certs-trusted-profile-first-without-trust-scep-pkcs-fail"
+      },
+      {
+        "text": "SCEP, PKCS and imported PKCS differ in who gets which certificate: SCEP is unique per request and works without a user, PKCS of type User needs user affinity, imported PKCS gives one certificate to many (S/MIME).",
+        "record": "knowledge/intune-certs-scep-pkcs-imported-differences-and-pkcs-user-affinity-rules"
+      },
+      {
+        "text": "What each CA type needs: Microsoft CA SCEP needs NDES plus the connector; PKCS needs only the connector; third-party SCEP needs an integration instead of the connector.",
+        "record": "knowledge/intune-certs-what-each-ca-type-needs-connector-ndes-or-third-party-integration"
+      },
+      {
+        "text": "PKCS needs an Enterprise CA (not Standalone) and a template with an exportable key, because the key is generated on the connector server.",
+        "record": "knowledge/intune-certs-pkcs-needs-enterprise-ca-and-template-with-exportable-key"
+      },
+      {
+        "text": "Imported PKCS certificates are not renewed. Import a new certificate before the old one expires and keep old ones on devices so older mail can still be decrypted.",
+        "record": "knowledge/intune-certs-pkcs-imported-expiry-not-renewed-keep-old-certs-for-decryption"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-certs-trusted-profile-first-without-trust-scep-pkcs-fail",
+    "knowledge/intune-certs-scep-pkcs-imported-differences-and-pkcs-user-affinity-rules",
+    "knowledge/intune-certs-what-each-ca-type-needs-connector-ndes-or-third-party-integration",
+    "knowledge/intune-certs-pkcs-needs-enterprise-ca-and-template-with-exportable-key",
+    "knowledge/intune-certs-pkcs-imported-expiry-not-renewed-keep-old-certs-for-decryption",
+    "knowledge/overview-intune-cloud-pki"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/certificates/overview.md",
+      "lines": "10-132",
+      "url": "https://learn.microsoft.com/intune/fundamentals/certificates/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/certificates/pkcs-profiles.md",
+      "lines": "36-45",
+      "url": "https://learn.microsoft.com/intune/device-configuration/certificates/pkcs-profiles",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/certificates/pkcs-profiles.md",
+      "lines": "141-147",
+      "url": "https://learn.microsoft.com/intune/device-configuration/certificates/pkcs-profiles",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/certificates/imported-pfx-profiles.md",
+      "lines": "12-18",
+      "url": "https://learn.microsoft.com/intune/device-configuration/certificates/imported-pfx-profiles",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Overview batch 3 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

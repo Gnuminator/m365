@@ -1,0 +1,109 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-shared-ipad-setup-assignment-rules-and-limits",
+  "kind": "overview",
+  "title": "Shared iPad in Intune: how to set it up, which settings follow the device or the user, and what it does not support",
+  "services": [
+    "intune"
+  ],
+  "claim": "Shared iPad lets several people use one supervised iPad, each in a separate user partition. It needs automated device enrollment, no user affinity, Supervised set to Yes and Shared iPad set to Yes in the enrollment profile (shared-ipad.md lines 11 to 13 and 31 to 35). Sign-in with Microsoft Entra credentials needs the Entra instance federated in Apple Business or School Manager, which creates a Managed Apple ID that matches the Entra user name (lines 15 and 24). Settings are device-applicable (apply to any active user and to temporary sessions) or user-applicable (apply when that user is active on any Shared iPad), per the table in lines 60 to 77. Known limits: apps must be assigned as required to device groups, the Company Portal and available apps are not supported, passcode complexity cannot be managed (eight alphanumeric characters), and compliance, app protection and Conditional Access policies and email profiles are not supported (lines 131 to 139).",
+  "caveat": "Based on a frozen docs copy (Sep 2026). The page is dated 01/23/2024, so it is old. Not tested in a tenant. The page gives two minimum versions: iPadOS 13.4 and later at the top (line 9) and 13.3 and later in the warning (line 22). The older gotcha record on this is the place for detail. Not yet known: whether newer iPadOS versions changed any limit, and how Shared iPad works with newer Intune settings (declarative device management, settings catalog) that the page does not mention. This record has not been checked on the live page.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-09). Page date: shared-ipad.md 01/23/2024.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not yet done. Cloud threads cannot reach learn.microsoft.com."
+      }
+    },
+    "docsDisagree": [
+      "The page header says Applies to iPadOS 13.4 and later (line 9) and temporary sessions need iPadOS 13.4 or later (line 90), but the warning says Shared iPad is supported on supervised iPads running iPadOS 13.3 and later and not on iOS/iPadOS 13.3 and earlier (line 22). The warning contradicts itself (13.3 and later, then 13.3 and earlier not supported). Not yet known which minimum is right."
+    ],
+    "whatItIs": "Provisioning an iPad as a Shared iPad so more than one employee or student can use it. It creates a pre-defined number of user partitions that keep each user's apps, data and preferences separate, and the partitions can be backed up to iCloud if you allow it (shared-ipad.md lines 11 to 13). It works only on iPads enrolled with automated device enrollment without user affinity (line 11), not on iPhones (line 22).",
+    "whenToUse": [
+      "A set of iPads is shared by shift workers, students or a team and each person should keep their own apps and data separate.",
+      "You want guests to use the device without a Managed Apple ID: temporary sessions are allowed by default and delete all user data when the user signs out (line 90).",
+      "Not for: a device with one main user, devices that need compliance or Conditional Access (line 136), the Company Portal (line 133), or iPhones (line 22). A comparison with Entra shared device mode is in the older gotcha records."
+    ],
+    "alternatives": [
+      {
+        "name": "Microsoft Entra shared device mode for iOS/iPadOS",
+        "useWhen": "Shared devices where users sign in to Microsoft apps with single sign-on and sign out of all apps, rather than separate OS partitions. See the setup page for automated device enrollment with shared device mode (setup-automated-shared-device-mode.md) and the older comparison gotcha."
+      }
+    ],
+    "steps": [
+      "Federate your Microsoft Entra instance with Apple Business or Apple School Manager (shared-ipad.md line 24).",
+      "In the Intune admin center go to Devices, By platform, iOS/iPadOS, Device onboarding, Enrollment, Enrollment program tokens, pick a token, Profiles, Create profile, iOS/iPadOS (lines 26 to 30).",
+      "In the profile set Shared iPad on, User affinity to Enroll without user affinity, Supervised to Yes and Shared iPad to Yes, then save (lines 31 to 36).",
+      "Assign the devices synced from Apple Business to the profile (lines 37 to 39).",
+      "Create a dynamic device group with the property enrollmentProfileName equal to the profile name, and assign all required apps and configuration profiles to it (lines 40 to 46).",
+      "Turn on new devices, or reset existing ones, and follow the prompts to set up Shared iPad (lines 47 to 49)."
+    ],
+    "prerequisites": [
+      "Supervised iPads enrolled with automated device enrollment, without user affinity (lines 11 and 22).",
+      "Federated Microsoft Entra instance in Apple Business or School Manager for user group assignments to work (line 82).",
+      "Apps assigned as required to device groups (line 134)."
+    ],
+    "pitfalls": [
+      {
+        "text": "A device wipe is required if an enrollment policy with Shared iPad is sent to a device that does not support it (line 22)."
+      },
+      {
+        "text": "Device-assigned policies apply when you sync from the admin center or when the device checks in. User-assigned policies apply only when the user signs in with their federated Entra credentials (lines 84 to 85)."
+      },
+      {
+        "text": "All device configuration settings are device-applicable for temporary sessions, (line 83). [Inference] So user-targeted policies are not expected to reach guests."
+      },
+      {
+        "text": "Table of what follows the device or the user: Device features: Home screen layout, App notifications and Single sign-on app extension are Device for device groups and User for user groups; AirPrint, Lock screen message and Web content filter apply to device groups only. Several device restrictions, such as Block Shared iPad temporary sessions, Defer software updates, Force automatic date and time, Block auto lock and Block Siri for dictation, are device only. Email: device or user. VPN, Wi-Fi and Certificate: device only (lines 60 to 77)."
+      },
+      {
+        "text": "App assignment: line-of-business apps and device-licensed VPP apps go to device groups. User-licensed VPP apps and App Store apps are not applicable. Web apps (web clips) are not supported on device groups and are assigned to user groups (lines 98 to 110)."
+      },
+      {
+        "text": "Configure a setting only once for Shared iPad. If several values of the same setting are assigned, which one applies cannot be predicted. If Intune detects the conflict it applies the first setting assigned to the device (line 125)."
+      },
+      {
+        "text": "The App Store is available but installing apps from it is disabled. The page recommends disabling the App Store in an Intune profile to avoid confusion (line 132)."
+      },
+      {
+        "text": "Shared iPad passcodes must be eight alphanumeric characters and cannot be changed in Apple Business. Intune passcode complexity and length settings do not apply. An admin can set the grace period for unlocking without a passcode (line 135)."
+      },
+      {
+        "text": "Intune does not report device or user status for apps and profiles assigned to Entra user groups on Shared iPad (line 138). The federation requirement is not enforced: if the Managed Apple ID matches the Entra UPN, a user-applicable profile applies at sign-in (line 139)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-intune-apple-enrollment-methods-ade-configurator-byod",
+    "knowledge/overview-intune-apple-device-features-home-screen-and-login-window",
+    "knowledge/overview-intune-device-restrictions-profiles",
+    "knowledge/overview-intune-ios-and-android-store-apps-and-lob-apps",
+    "knowledge/intune-ios-shared-ipad-vs-shared-device-mode-comparison-and-recommendation",
+    "knowledge/intune-ios-shared-ipad-os-version-13-3-vs-13-4-docs-disagree",
+    "knowledge/intune-ios-shared-ipad-setting-applicability-device-vs-user-table"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/apple/shared-ipad.md",
+      "lines": "8-139",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/apple/shared-ipad",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "MD-102 checklist gaps thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

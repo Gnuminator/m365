@@ -1,0 +1,202 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-endpoint-privilege-management",
+  "kind": "overview",
+  "title": "Endpoint Privilege Management (EPM): let standard users elevate approved apps on Windows",
+  "services": [
+    "intune"
+  ],
+  "claim": "Endpoint Privilege Management (EPM) lets Windows users work as standard users (no local admin rights) and still run approved installers, scripts and tools with administrator rights. Three policy types exist (the earlier docs copy listed two): an elevation settings policy turns EPM on, sets the default answer for unlisted files and sets reporting; elevation rules policies say which files may elevate and how (automatic, user confirmed, elevate as current user, support approved or deny); an elevation system settings policy lets standard users change selected Windows system settings that normally need admin rights (network settings: IPv4, IPv6 and DNS server configuration). [Inference] The first two do the file elevation work, the third is about system settings, not files. It is a paid Intune advanced capability, not part of the base Intune licence. It does not control people who already are local admins.",
+  "caveat": "Based on a frozen docs copy (Sep 2026) with a partial live check on 2026-12-08 (third policy type added), not tested in a tenant. The linked gotcha record about settings and rules policies notes that a third policy type exists. Supported Windows builds, the cloud list and the licence bundles change over time. Windows 10 reached end of support on October 14, 2025 and is only an allowed version in Intune, so EPM on Windows 10 is not guaranteed. Not yet known: exact licence bundles that include EPM beyond the general statement in the advanced capabilities page.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Done in part 2026-12-08 on the owner's PC (sentence comparison, then plain text of epm/overview). Live ms.date: epm/overview 2026-06-23 (frozen 2025-10-20), manage-elevation-settings 2026-10-16 (frozen 2025-09-10, only wording changed), deployment-planning 2026-10-16 (frozen 2026-01-26) and create-elevation-rules 2026-10-16 (frozen 2025-10-20) with no changed sentences found. Not yet known: whether the system settings policy needs extra licence or build rules; other pages not read live. See LIVECHECK-FIXES-2026-12-08.md."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read."
+    ],
+    "whatItIs": "A just-in-time elevation service for Windows. The EPM client is installed automatically when an Elevation settings policy that enables EPM is assigned to devices or users (frozen copy, overview.md line 46; the EPM overview page was not read in plain text live). When a user right-clicks a file and chooses Run with elevated access (or an automatic rule matches), EPM checks the rules and, if allowed, runs the file in an administrator context. For most types it uses a virtual account that is isolated from the user's profile and not added to the local administrators group. Elevate as current user is the exception and runs as the signed-in user. Supported files are .exe, .msi and .ps1.",
+    "whenToUse": [
+      "You want to remove local admin rights from information workers but still let them install a few approved tools.",
+      "Developers or support staff must elevate specific tools without getting permanent local admin rights.",
+      "You want an audit of what users elevate today before you tighten anything: the docs recommend auditing first.",
+      "Not for: controlling users who already have admin rights (EPM does not manage them; their launches count as unmanaged elevations), choosing which apps may run at all (that is App Control or WDAC, which EPM complements), or protecting admin accounts from token theft (that is Windows Administrator protection)."
+    ],
+    "alternatives": [
+      {
+        "name": "Windows LAPS",
+        "useWhen": "[Inference] You need a managed local administrator account on a device instead of per-file elevation. The deployment page names LAPS only in passing, as something developers who elevate with EPM can avoid (deploy.md line 38)."
+      },
+      {
+        "name": "App Control for Business (WDAC)",
+        "useWhen": "You want to decide which apps may run at all, elevated or not. The FAQ says EPM and WDAC complement each other."
+      }
+    ],
+    "steps": [
+      "Check licensing and prerequisites: EPM licence for the users or devices, Windows 11 (24H2 or the listed 23H2, 22H2, 21H2 builds) or Windows 10 22H2 or 21H2 builds with the listed KB (Windows 10 reached end of support on October 14, 2025, so treat it as legacy), 64-bit including Arm64, Microsoft Entra joined or hybrid joined, enrolled in Intune or co-managed, and a clear route to the EPM endpoints without SSL inspection.",
+      "Phase 1, audit: Endpoint security, Endpoint Privilege Management, Policies, Create Policy, platform Windows, profile Windows elevation settings policy. Set Endpoint Privilege Management to Enabled, leave reporting on, and assign to a pilot group.",
+      "Phase 2 and 3: identify user groups with similar needs, then use the EPM reports to build Windows elevation rules policies per group (up to 100 rules per policy). A file hash is required for automatic rules; for user confirmed rules a certificate or a hash can be used (create-elevation-rules.md line 35). [Advice, not in source] Start with the most-requested files from the reports.",
+      "Choose the default elevation response in the settings policy: the docs recommend Deny all requests or Require support approval.",
+      "Phase 4 and 5: monitor, refine rules, and optionally move users from administrator to standard with Local Users and Groups in account protection. Consider support approved elevation for apps not yet covered."
+    ],
+    "prerequisites": [
+      "An EPM licence: the docs say EPM requires specific licensing and point to Intune advanced capabilities, which says these come through Intune Plan 2, the Intune Suite and select Microsoft 365 bundles (advanced-capabilities.md line 84).",
+      "Supported Windows versions and 64-bit only (see steps). Elevation settings policies report 'not applicable' on unsupported builds.",
+      "Azure Virtual Desktop single-session VMs and Windows 365 are supported virtual platforms. The listed clouds are public cloud, GCC High and DoD (deployment-planning.md lines 93-97).",
+      "RBAC: the Endpoint Privilege Management permissions (policy authoring and elevation requests), for example the built-in Endpoint Privilege Manager role."
+    ],
+    "pitfalls": [
+      {
+        "text": "Rules do nothing unless an elevation settings policy that enables EPM also reaches the device. Disabling stops the client at next sync but components are removed only after seven days.",
+        "record": "knowledge/intune-epm-two-policies-settings-enable-and-rules-define-what-elevates"
+      },
+      {
+        "text": "The default elevation response applies to every file with no rule, but only when a user uses Run with elevated access. Require user confirmation therefore lets every file elevate, with at most a justification or sign-in. The docs recommend Deny all requests or Require support approval.",
+        "record": "knowledge/intune-epm-default-elevation-response-user-confirmation-allows-every-file"
+      },
+      {
+        "text": "File name alone is a weak match. A file hash is required for automatic rules; pair names with hashes or signed properties, and take care with certificate rules for vendors who sign everything with one certificate.",
+        "record": "knowledge/intune-epm-rule-needs-hash-for-automatic-and-file-name-alone-is-weak"
+      },
+      {
+        "text": "Child process option Allow child processes to run elevated skips rule evaluation for the child, including deny rules. Avoid broad rules for shells and script engines.",
+        "record": "knowledge/intune-epm-child-process-allow-all-skips-deny-rules"
+      },
+      {
+        "text": "When two rules match, Deny wins, then user-targeted over device-targeted, then hash, then most attributes, then User confirmed, Elevate as current user, Support approved, Automatic.",
+        "record": "knowledge/intune-epm-rule-conflict-order-deny-user-hash-specific-then-type-order"
+      },
+      {
+        "text": "Elevate as current user trades isolation for compatibility; use it only when the virtual account breaks an app, and scope it tightly.",
+        "record": "knowledge/intune-epm-elevate-as-current-user-trades-isolation-for-compatibility"
+      },
+      {
+        "text": "An approved support request lets the user run the file elevated for 24 hours; Intune does not alert admins to new requests, and denials send no notice to the user.",
+        "record": "knowledge/intune-epm-support-approved-24-hour-window-no-admin-alert-no-denial-notice"
+      },
+      {
+        "text": "EPM does not manage users who already have admin rights; their launches show as unmanaged elevations, and a Deny default does not stop Run as administrator for them.",
+        "record": "knowledge/intune-epm-admins-are-unmanaged-and-licence-is-extra-and-wdac-is-separate"
+      },
+      {
+        "text": "Requires Entra joined or hybrid joined, Intune enrolled or co-managed, 64-bit Windows on listed builds.",
+        "record": "knowledge/intune-epm-requires-entra-joined-and-intune-or-comanaged-64-bit-windows"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-epm-two-policies-settings-enable-and-rules-define-what-elevates",
+    "knowledge/intune-epm-default-elevation-response-user-confirmation-allows-every-file",
+    "knowledge/intune-epm-rule-needs-hash-for-automatic-and-file-name-alone-is-weak",
+    "knowledge/intune-epm-child-process-allow-all-skips-deny-rules",
+    "knowledge/intune-epm-rule-conflict-order-deny-user-hash-specific-then-type-order",
+    "knowledge/intune-epm-elevate-as-current-user-trades-isolation-for-compatibility",
+    "knowledge/intune-epm-support-approved-24-hour-window-no-admin-alert-no-denial-notice",
+    "knowledge/intune-epm-admins-are-unmanaged-and-licence-is-extra-and-wdac-is-separate",
+    "knowledge/intune-epm-requires-entra-joined-and-intune-or-comanaged-64-bit-windows"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/epm/overview.md",
+      "lines": "10-133",
+      "url": "https://learn.microsoft.com/intune/epm/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/epm/deployment-planning.md",
+      "lines": "46-101",
+      "url": "https://learn.microsoft.com/intune/epm/deployment-planning",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/epm/deployment-planning.md",
+      "lines": "233-266",
+      "url": "https://learn.microsoft.com/intune/epm/deployment-planning",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/epm/deployment-planning.md",
+      "lines": "162-187",
+      "url": "https://learn.microsoft.com/intune/epm/deployment-planning",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/includes/windows-10-support.md",
+      "lines": "6-6",
+      "url": "https://learn.microsoft.com/intune/epm/deployment-planning",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/epm/deploy.md",
+      "lines": "10-38",
+      "url": "https://learn.microsoft.com/intune/epm/deploy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/epm/manage-elevation-settings.md",
+      "lines": "10-97",
+      "url": "https://learn.microsoft.com/intune/epm/manage-elevation-settings",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/epm/create-elevation-rules.md",
+      "lines": "10-66",
+      "url": "https://learn.microsoft.com/intune/epm/create-elevation-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/epm/manage-support-approvals.md",
+      "lines": "16-16",
+      "url": "https://learn.microsoft.com/intune/epm/manage-support-approvals",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/epm/manage-support-approvals.md",
+      "lines": "46-54",
+      "url": "https://learn.microsoft.com/intune/epm/manage-support-approvals",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/epm/frequently-asked-questions.md",
+      "lines": "14-51",
+      "url": "https://learn.microsoft.com/intune/epm/frequently-asked-questions",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/advanced-capabilities.md",
+      "lines": "84-84",
+      "url": "https://learn.microsoft.com/intune/fundamentals/advanced-capabilities",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Overview batch 3 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

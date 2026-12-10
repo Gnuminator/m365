@@ -1,0 +1,148 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-custom-compliance-policies-scripts-and-json",
+  "kind": "overview",
+  "title": "Intune custom compliance: a discovery script plus a JSON rules file",
+  "services": [
+    "intune"
+  ],
+  "claim": "Custom compliance lets you check device settings that the built-in compliance policy does not cover. You upload a discovery script (PowerShell on Windows, a shell script on macOS, any interpreter that is installed on Linux) and write a JSON file that lists the rules and the values you accept as compliant. You add both when you create a compliance policy. The script runs on the device, returns the discovered values, and Intune compares them with the JSON. Each policy takes one script, and each script can report many settings. The results count in the device compliance state like built-in settings, so Conditional Access can use them.",
+  "caveat": "Based on a frozen docs copy (Sep 2026). Not tested in a tenant. Supported platform lists (Linux distributions, macOS) and limits changed between pages inside the same copy, see docsDisagree, so check the live pages before relying on a limit. Not yet known: whether the script output limit is 1 MB or 2048 characters in practice.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-10 on the owner's PC (sentence comparison, not a full read; the diff lines were read this time): most differences are wording only (custom-settings.md live ms.date 2026-11-02, create-custom-script.md 2026-11-11). The diff showed the frozen Linux user context sentence without a close live match (the closest live sentence says the script runs in the system context by default, which is the Windows default), but the verbatim live capture of 2026-12-09 still has the Linux user context sentence, so that claim stands. Earlier stamp 2026-12-09: 17 frozen sentences differed, 4 with no close live match. See LIVECHECK-FIXES-2026-12-10.md."
+      }
+    },
+    "docsDisagree": [
+      "Output size limit: the discovery script page says script output can be no larger than 1 MB (create-custom-script.md lines 40 to 41), while the create-policy page says discovery script output is limited to 2048 characters and longer output may be truncated, giving invalid JSON and error 65009 (create-policy.md lines 220 to 221). The pages do not explain the difference. Not yet known which one applies; the stricter one is safer. [Inference]",
+      "Which platforms support custom compliance: the create-policy page opening says Linux and Windows (create-policy.md lines 72 to 77) but its own tip lower down adds macOS (lines 124 to 130), and the custom settings and JSON pages list Windows, macOS and Linux (custom-settings.md lines 32 to 37). The most complete reading is Windows, macOS and Linux.",
+      "Script type on macOS and Linux: custom-settings.md line 17 says Linux and macOS use a POSIX-compliant shell script, while the script page says macOS uses a Bash script that needs a valid shebang line, and Linux can use any language if the interpreter is installed (create-custom-script.md lines 13 to 15, 72 to 87)."
+    ],
+    "whatItIs": "A way to add your own rules to Intune compliance. The JSON file lists rules with a setting name (case-sensitive), an operator (IsEquals, NotEquals, GreaterThan, GreaterEquals, LessThan, LessEquals), a data type (Boolean, Int64, Double, String, DateTime, Version), the compliant value, a MoreInfoUrl and remediation strings shown to the user in Company Portal (at least en_US). A policy can be up to 100 KB and 100 rules (create-custom-json.md lines 33 to 62). The discovery script returns the actual values; on Windows it must output a single compressed JSON line, ending with return $hash | ConvertTo-Json -Compress (create-custom-script.md lines 27 to 34). Results show per setting in the Noncompliant devices and settings report (custom-settings.md lines 74 to 78).",
+    "whenToUse": [
+      "You need compliance to check something Intune does not have a built-in setting for, for example BIOS version, manufacturer or a TPM value (create-custom-json.md lines 89 to 153 use these as examples).",
+      "You want Conditional Access to block devices based on that custom check (custom-settings.md line 21).",
+      "Not for: Windows Home editions, which are excluded (custom-settings.md line 32).",
+      "Not for: checking more than the policy limits allow, or output that needs system-level access on Linux, because Linux scripts run in the user context and cannot read settings that need elevation (create-custom-script.md lines 68 to 70). Live check 2026-12-10: the live page (plain text capture plain-live-text-2026-12-09.md line 268) still says that on Linux, discovery scripts run in your user context and cannot check system-level settings that need elevation, for example the state or hash of /etc/sudoers."
+    ],
+    "alternatives": [
+      {
+        "name": "Built-in compliance settings",
+        "useWhen": "The setting you need already exists in the platform compliance settings, for example Windows health attestation or BitLocker. Custom compliance exists for what the built-in options miss (custom-settings.md line 11)."
+      },
+      {
+        "name": "Remediation scripts (proactive remediations)",
+        "useWhen": "[Advice, not in source] You want to detect and also fix a setting. Compliance only reports and can start noncompliance actions."
+      }
+    ],
+    "steps": [
+      "Write the discovery script for the platform and test it in an isolated environment first; Intune does not validate the script syntax (create-custom-script.md lines 105 to 112).",
+      "Upload it: Endpoint security, Device compliance, Scripts, Add, choose the platform, name it, add the script. Windows options: run with logged-on credentials (default is System), enforce signature check, run in 64-bit PowerShell (default is 32-bit). macOS options: run with logged-on credentials, enforce signature check, hide notifications (lines 110 to 128).",
+      "Write the JSON file with the rules (create-custom-json.md lines 33 to 42, 89 to 153).",
+      "Create the compliance policy (Devices, Compliance, Create policy). Under Custom Compliance set it to Require, pick the uploaded script and upload the JSON. Intune validates the JSON and shows problems on screen (create-policy.md lines 121 to 147).",
+      "Set actions for noncompliance and assign the policy as usual (create-policy.md line 149; [Advice, not in source] the assignment step is not read from the cited lines).",
+      "Monitor results under Reports, Device compliance, Reports, Noncompliant devices and settings; pick a platform and Generate report (custom-settings.md lines 74 to 78)."
+    ],
+    "prerequisites": [
+      "Windows (not Home), macOS, or Linux (Ubuntu Desktop 24.04 LTS or 26.04 LTS, Red Hat Enterprise Linux 9 or 10) as listed (custom-settings.md lines 32 to 37).",
+      "The script uploaded to Intune before you start the policy, and the JSON file ready (custom-settings.md lines 46 to 56).",
+      "Windows devices need the Intune Management Extension. If it is missing, the device installs it when it gets a policy with custom settings (custom-settings.md lines 62 to 66).",
+      "You need the default scope tag to create, edit or view custom compliance scripts, because the upload does not support scope tags (create-custom-script.md lines 121 to 122)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Script and output limits: scripts and output are limited to 1 MB each, with run time limits of 5 minutes on Linux and 10 minutes on macOS and Windows; the create-policy page separately warns that output over 2048 characters may be cut, which gives invalid JSON and error 65009. Keep output short and split large rule sets over several policies (create-custom-script.md lines 38 to 45; create-policy.md lines 220 to 221).",
+        "record": "knowledge/intune-compliance-custom-discovery-script-output-limit-2048-error-65009"
+      },
+      {
+        "text": "Each policy can have one script, and a script can be used in only one policy. A script assigned to a policy cannot be deleted until you unassign it (create-custom-script.md lines 21 to 23; custom-settings.md lines 127 to 129)."
+      },
+      {
+        "text": "The Windows script must return one compressed JSON line. Without return $hash | ConvertTo-Json -Compress as the last line you can get evaluation errors. Error codes: 65007 script failure, 65008 setting missing in the script result, 65009 invalid JSON, 65010 invalid data type (custom-settings.md lines 92 to 105)."
+      },
+      {
+        "text": "Windows scripts and checks run every 8 hours, and push notifications cannot make custom compliance run on demand. Users can trigger a check from Company Portal, which does not fetch new scripts. A fixed device can take up to 8 hours to show as compliant (custom-settings.md lines 62 to 68, 111 to 121)."
+      },
+      {
+        "text": "The Windows script runs in the System context in the 32-bit host by default, which can change what it sees. Set the options on the script if you need the user context or 64-bit (create-custom-script.md lines 124 to 126). If you choose Run this script using the logged on credentials but no user is signed in, the script falls back to the System context (line 124)."
+      },
+      {
+        "text": "Setting names in the JSON are case-sensitive and must match what the script returns, otherwise the setting is reported as missing (create-custom-json.md line 35; custom-settings.md line 97). The match with the error 65008 meaning is an [Inference]."
+      },
+      {
+        "text": "Few operators exist; the docs say to ask your account manager if you need others (custom-settings.md lines 123 to 125)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-compliance-custom-discovery-script-output-limit-2048-error-65009"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/compliance/custom-settings.md",
+      "lines": "11-129",
+      "url": "https://learn.microsoft.com/intune/device-security/compliance/custom-settings",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/compliance/create-custom-script.md",
+      "lines": "11-128",
+      "url": "https://learn.microsoft.com/intune/device-security/compliance/create-custom-script",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/compliance/create-custom-json.md",
+      "lines": "11-153",
+      "url": "https://learn.microsoft.com/intune/device-security/compliance/create-custom-json",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/compliance/create-policy.md",
+      "lines": "72-81",
+      "url": "https://learn.microsoft.com/intune/device-security/compliance/create-policy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/compliance/create-policy.md",
+      "lines": "121-149",
+      "url": "https://learn.microsoft.com/intune/device-security/compliance/create-policy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/compliance/create-policy.md",
+      "lines": "220-221",
+      "url": "https://learn.microsoft.com/intune/device-security/compliance/create-policy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-2026-12-09",
+      "path": "plain-live-text-2026-12-09.md",
+      "lines": "264-269",
+      "url": "https://learn.microsoft.com/intune/device-security/compliance/create-custom-script",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune overview batch 8 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

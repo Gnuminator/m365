@@ -1,0 +1,169 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-configuration-profile-types",
+  "kind": "overview",
+  "title": "Intune configuration profiles: templates, settings catalog, custom and ADMX, and which to use",
+  "services": [
+    "intune"
+  ],
+  "claim": "A configuration profile is a named bundle of device or user settings that you assign to groups. For most platforms you pick between two policy types: Templates, which group settings by feature (for example VPN, Wi-Fi, kiosk, email, device restrictions), and the Settings catalog, which lists every available setting in one place and works like an on-premises Group Policy object but cloud native. Use the settings catalog when you want a full list of settings or the newest ones; use a template when its grouping fits the job. Custom profiles (OMA-URI on Windows, and on Android device administrator which is deprecated; configuration files on Apple) are the fallback for settings that are not built in.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. Microsoft is moving settings from templates into the settings catalog and has deprecated some templates (the endpoint protection template for macOS is one); our pages may be out of date on which templates still exist. The advice on which type to use is the docs' own wording plus our summary.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-08 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 2 frozen sentences differed, 0 with no close live match; the ones read were wording changes, no changed claim found. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read. Note: assign-device-profile.md line 174 says excluded groups can be users or devices, while its matrix says mixing is not supported (see the assignments record)."
+    ],
+    "whatItIs": "Profiles apply features and settings (Wi-Fi, VPN, restrictions, certificates, update policies and more) to devices on Android, iOS/iPadOS, macOS and Windows. Which types exist depends on the platform.",
+    "whenToUse": [
+      "Settings catalog: you want to pick individual settings, you want the full list for a platform (Windows has thousands), or you are moving from Group Policy and want to configure at a granular level. It also holds the built-in Administrative Templates (ADMX) for Windows, so no OMA-URI is needed for those.",
+      "Template: the feature you need is grouped in a template (certificates, Wi-Fi, VPN, kiosk, email, device features, Delivery Optimization, update policies and so on).",
+      "Custom profile: the setting is not built in. On Windows you give OMA-URI values (configure-custom-settings.md line 22; that file is not in our cited ranges, so recheck). On Android device administrator you can also give OMA-URI values, but that Android mode is deprecated. On iOS/iPadOS you import a configuration file (overview.md line 63); macOS is in the supported list at lines 65-70.",
+      "Group Policy analytics: before you move, to see which of your existing GPOs have cloud (MDM) equivalents."
+    ],
+    "alternatives": [
+      {
+        "name": "Endpoint security policies",
+        "useWhen": "Security settings such as antivirus, firewall, disk encryption and attack surface reduction have dedicated policy types under Endpoint security."
+      },
+      {
+        "name": "Compliance policy",
+        "useWhen": "You want to judge a device's state and act on non-compliance, not push settings."
+      }
+    ],
+    "steps": [
+      "In the Intune admin center go to Devices, Manage devices, Configuration, then Create, New policy.",
+      "Pick the platform and the profile type (Templates or Settings catalog).",
+      "Name the profile and set the settings you want. For the settings catalog you add only the settings you want to control.",
+      "Optionally add scope tags and, on Windows, applicability rules (create-device-profile.md lines 126-157).",
+      "Assign the profile to groups (include and exclude), optionally with an assignment filter (assign-device-profile.md lines 59-88), then review and create.",
+      "[Advice, not in the cited ranges] Check the result in the profile's device and user status, and in the per-setting status report (see the linked status report record)."
+    ],
+    "prerequisites": [
+      "An Intune role that can create and assign profiles.",
+      "Devices enrolled in Intune on a platform that supports the profile type.",
+      "Some profile types need extra services, for example certificate infrastructure for certificate profiles."
+    ],
+    "pitfalls": [
+      {
+        "text": "A removed setting in the settings catalog can unlock the device (the minus sign removes the setting).",
+        "record": "knowledge/intune-settings-catalog-minus-removes-the-setting-and-unlocks-the-device"
+      },
+      {
+        "text": "Settings catalog device or user scope changes how assignment behaves.",
+        "record": "knowledge/intune-settings-catalog-device-and-user-scope-assignment-behaviour"
+      },
+      {
+        "text": "Custom ADMX import is a public preview feature and has file and size limits and dependency rules.",
+        "record": "knowledge/intune-custom-admx-import-limits-20-files-1-mb-en-us-no-combo-box"
+      },
+      {
+        "text": "When a compliance policy and a configuration profile conflict, compliance wins and some conflicts need a manual fix.",
+        "record": "knowledge/intune-policy-conflicts-compliance-wins-configuration-conflicts-need-manual-fix"
+      },
+      {
+        "text": "Old endpoint protection templates were deprecated; use newer policy types.",
+        "record": "knowledge/intune-endpoint-protection-and-extensions-templates-deprecated-in-2408"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-settings-catalog-minus-removes-the-setting-and-unlocks-the-device",
+    "knowledge/intune-settings-catalog-device-and-user-scope-assignment-behaviour",
+    "knowledge/intune-custom-admx-import-limits-20-files-1-mb-en-us-no-combo-box",
+    "knowledge/intune-policy-conflicts-compliance-wins-configuration-conflicts-need-manual-fix",
+    "knowledge/intune-endpoint-protection-and-extensions-templates-deprecated-in-2408",
+    "knowledge/intune-settings-catalog-per-setting-status-and-assignment-failures-report"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/overview.md",
+      "lines": "11-44",
+      "url": "https://learn.microsoft.com/intune/device-configuration/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/overview.md",
+      "lines": "61-70",
+      "url": "https://learn.microsoft.com/intune/device-configuration/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/overview.md",
+      "lines": "254-275",
+      "url": "https://learn.microsoft.com/intune/device-configuration/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/configure-custom-settings.md",
+      "lines": "22-22",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/configure-custom-settings",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/assign-device-profile.md",
+      "lines": "59-88",
+      "url": "https://learn.microsoft.com/intune/device-configuration/assign-device-profile",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/assign-device-profile.md",
+      "lines": "174-174",
+      "url": "https://learn.microsoft.com/intune/device-configuration/assign-device-profile",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/create-device-profile.md",
+      "lines": "126-157",
+      "url": "https://learn.microsoft.com/intune/device-configuration/create-device-profile",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/create-device-profile.md",
+      "lines": "62-62",
+      "url": "https://learn.microsoft.com/intune/device-configuration/create-device-profile",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/settings-catalog/index.md",
+      "lines": "13-26",
+      "url": "https://learn.microsoft.com/intune/device-configuration/settings-catalog/index",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/settings-catalog/configure-admx-templates-windows.md",
+      "lines": "15-23",
+      "url": "https://learn.microsoft.com/intune/device-configuration/settings-catalog/configure-admx-templates-windows",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Trial overview records thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

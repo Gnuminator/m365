@@ -1,0 +1,220 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-apple-software-updates-with-ddm-settings-catalog",
+  "kind": "overview",
+  "title": "Intune Apple software updates: DDM policies, latest vs targeted version, reports",
+  "services": [
+    "intune"
+  ],
+  "claim": "For iPhone, iPad and Mac, Intune now manages OS updates with Apple's declarative device management (DDM) through the settings catalog: the device itself downloads, prepares and installs the update. You pick one of two models: latest version (a delay in days plus an install time) or targeted version (a specific OS version and a deadline). DDM needs iOS/iPadOS 17.0 or later or macOS 14.0 or later, and works for Device Enrollment and Automated Device Enrollment. The older MDM update policies are deprecated. Live check 2026-12-09: the live planning guide (ms.date 2026-10-29) says Apple has deprecated MDM-based software update workloads and removed the related commands with OS 27, and Microsoft recommends DDM.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; index page dated 02/24/2026). Apple and Intune have been changing this area, so the supported OS versions, setting names and the end date for MDM update policies may have moved. Not yet known: whether and when Intune stops supporting the MDM update policies (the earlier copy said 'soon'; the live page only says Apple removed the commands with OS 27), and whether User Enrollment (BYOD) is supported for DDM updates (the page lists only two enrollment methods). Not tested in a tenant.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC: planning-guide-ios-ipados live 2026-10-29 and monitor-reports live 2026-04-09 read in plain text (report paths unchanged); DDM requirement iOS/iPadOS 17.0 still stated; the deprecation include page returns 404 (an include, expected). The DDM index and macOS pages were not read in plain text."
+      }
+    },
+    "docsDisagree": [
+      "History: the earlier docs copy said the MDM-based update policies 'are now deprecated' and that Intune 'will soon end support' for them, with no end date (index.md line 19 against includes/apple-mdm-updates-deprecation.md line 8). The live planning guide (2026-10-29) now says Apple has deprecated MDM-based software update workloads and removed the related commands with OS 27. The deprecation include has no page of its own (404 is expected). Not yet known: the exact Intune end-of-support date for MDM update policies.",
+      "The DDM page says that once an enforcement is assigned the device ignores software update settings, including automatic update actions (index.md line 93). The planning guide tells you to keep automatic updates enabled (planning-guide-ios-ipados.md lines 44 to 60). Different timing of advice; the docs do not reconcile them."
+    ],
+    "whatItIs": "The way Intune keeps Apple devices on a wanted OS version. You create a settings catalog policy under Declarative Device Management and assign it. After that the device handles the update on its own, shows the user a prompt, and reports its update status back to Intune. Policy names, in plain words: a settings catalog policy is one kind of device configuration profile, and it is the policy that enforces the version, through Declarative Device Management > Software Update or Software Update Enforce Latest. A separate optional policy called Software Update Settings only controls what users can do before the deadline (hide updates, delay notifications, allow major or minor updates) and does not enforce any version. [Reading from our records, not confirmed against the live DDM pages.]",
+    "whenToUse": [
+      "You want iPhones, iPads or Macs on the latest OS after a fixed number of days (use Software Update Enforce Latest).",
+      "You must pin devices to one tested OS version with a deadline, for example because of app compatibility (use Software Update with target version).",
+      "You need to hide updates from users for a time, or control whether they can take major or minor updates (use Software Update Settings policies, see steps).",
+      "Not for: devices below iOS/iPadOS 17 or macOS 14. The planning guides still describe older MDM policies for those, and those policies are deprecated."
+    ],
+    "alternatives": [
+      {
+        "name": "Enforce latest (DDM)",
+        "useWhen": "You want minimal admin work: devices install the latest eligible OS after your delay in days."
+      },
+      {
+        "name": "Targeted version (DDM)",
+        "useWhen": "You need a specific OS version or build and a hard deadline."
+      },
+      {
+        "name": "Old MDM update and deferral policies",
+        "useWhen": "Only for older OS versions the DDM policies do not cover. They are deprecated: the live planning guide (2026-10-29) says Apple removed the related MDM commands with OS 27. Not yet known: whether or when Intune ends support for them."
+      },
+      {
+        "name": "Compliance policy or Conditional Access",
+        "useWhen": "You want to block devices that are out of date rather than update them. The planning guide lists enrollment restrictions, compliance policies and Conditional Access as ways to force users to update."
+      }
+    ],
+    "steps": [
+      "Check the device: iOS/iPadOS 17.0 or later, or macOS 14.0 or later, enrolled by Device Enrollment or Automated Device Enrollment.",
+      "Create a settings catalog policy for iOS/iPadOS or macOS.",
+      "For the latest-version model, add Declarative Device Management > Software Update Enforce Latest: set Delay in Days (days before the deadline is enforced, counted from Apple's release date or from when the policy is configured) and Install Time (24 hour format with a leading zero, for example 02:00).",
+      "For the targeted-version model, add Declarative Device Management > Software Update: set Target OS Version (for example 26.0) or Target Build Version (for example 25A354), a Target Date Time and a Details URL for user help. If the build and the OS version disagree, the OS version value wins.",
+      "Optionally add a Software Update Settings policy to control what users can do before the deadline (hide updates for a period, suppress notifications up to one hour before the deadline, allow major or minor updates).",
+      "Assign the policy to a group of users or devices.",
+      "Monitor: a policy that reports Success only means the policy reached the device. Check the OS version of the devices, or use the Apple update reports (Reports > Device management > Apple updates, plus Devices > Monitor > Apple software update failures)."
+    ],
+    "prerequisites": [
+      "iOS/iPadOS 17.0 or later, or macOS 14.0 or later (index.md lines 28 to 31).",
+      "Device Enrollment or Automated Device Enrollment (index.md lines 40 to 43).",
+      "Permission to create settings catalog policies. [Advice, not in source] The exact built-in role is not stated on these pages; check the RBAC record for the right role."
+    ],
+    "pitfalls": [
+      {
+        "text": "At the target date the user gets a one minute countdown, then the device force installs and restarts. If the device was off at the deadline it gets a one hour grace period after power on, then installs and restarts (index.md line 85). Plan deadlines for shared or kiosk devices accordingly."
+      },
+      {
+        "text": "After a device moves past the OS version in a policy, the policy reports an error because the device sees it as a downgrade. The docs recommend removing the older OS version policy from devices in that state (index.md line 114). [Advice, not in source] Retire old targeted-version policies as part of each update cycle."
+      },
+      {
+        "text": "The MDM update policies are deprecated for iOS/iPadOS and macOS. Use DDM on iOS 17 and later and macOS 14 and later.",
+        "record": "knowledge/intune-ios-updates-mdm-update-policies-deprecated-use-ddm-on-ios-17"
+      },
+      {
+        "text": "Supervision and enrollment type: the older iOS/iPadOS MDM update policies are for devices enrolled as supervised, and the page defines a supervised device as one enrolled through Apple Automated Device Enrollment (deprecated-mdm-policies-ios.md lines 14 to 16; planning-guide-ios-ipados.md lines 9 and 19). Apple User Enrollment cannot be supervised (user-enrollment-methods-ios.md lines 10 and 34), so [Inference] those older policies do not apply to User Enrollment devices. For personal devices the BYOD planning guide says admins typically have no control of software updates, and users update their own devices (byod-planning-guide.md lines 11 and 86). The DDM page lists only Device Enrollment and Automated Device Enrollment as supported (index.md lines 40 to 43), so User Enrollment is not listed for DDM updates either. Whether DDM updates need supervision is Not yet known: the page does not say. [Inference] For a User Enrollment device, plan on the user updating the device and use compliance or Conditional Access to require a minimum OS version."
+      },
+      {
+        "text": "On macOS 14 and newer do not use the MDM update policies; on macOS 13 and older the MDM policies are the only option.",
+        "record": "knowledge/intune-macos-updates-ddm-on-macos-14-mdm-policies-only-for-macos-13-and-older"
+      },
+      {
+        "text": "The update reports need the declarative reporting model, so iOS/iPadOS 17.0 or later and macOS 14.0 or later; Intune checks with Apple once per day for new updates (monitor-reports.md lines 20 to 32).",
+        "record": "knowledge/intune-apple-update-reports-need-ios-17-and-macos-14-declarative-reporting"
+      },
+      {
+        "text": "There are four report views with different admin center paths (Summary, Apple software update report, Apple software update failures, per-device). The organizational report needs Generate before it shows data.",
+        "record": "knowledge/intune-apple-update-reports-four-views-and-paths-with-csv-export"
+      },
+      {
+        "text": "[Inference] DDM version policies and the older UTC based MDM schedules use different time rules; do not copy a schedule from the older planning guide into a DDM policy without checking."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-ios-updates-mdm-update-policies-deprecated-use-ddm-on-ios-17",
+    "knowledge/intune-macos-updates-ddm-on-macos-14-mdm-policies-only-for-macos-13-and-older",
+    "knowledge/intune-apple-update-reports-need-ios-17-and-macos-14-declarative-reporting",
+    "knowledge/intune-apple-update-reports-four-views-and-paths-with-csv-export"
+  ],
+  "sources": [
+    {
+      "pin": "live-plain-2026-12-09",
+      "path": "plain-live-text-2026-12-09.md",
+      "lines": "565-606",
+      "url": "https://learn.microsoft.com/intune/device-updates/apple/planning-guide-ios-ipados",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-2026-12-09",
+      "path": "plain-live-text-2026-12-09.md",
+      "lines": "607-659",
+      "url": "https://learn.microsoft.com/intune/device-updates/apple/monitor-reports",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/apple/index.md",
+      "lines": "11-64",
+      "url": "https://learn.microsoft.com/intune/device-updates/apple",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/apple/index.md",
+      "lines": "66-95",
+      "url": "https://learn.microsoft.com/intune/device-updates/apple",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/apple/index.md",
+      "lines": "97-116",
+      "url": "https://learn.microsoft.com/intune/device-updates/apple",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/apple/monitor-reports.md",
+      "lines": "11-37",
+      "url": "https://learn.microsoft.com/intune/device-updates/apple/monitor-reports",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/apple/monitor-reports.md",
+      "lines": "39-111",
+      "url": "https://learn.microsoft.com/intune/device-updates/apple/monitor-reports",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/apple/planning-guide-ios-ipados.md",
+      "lines": "44-60",
+      "url": "https://learn.microsoft.com/intune/device-updates/apple/planning-guide-ios-ipados",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/apple/planning-guide-ios-ipados.md",
+      "lines": "62-101",
+      "url": "https://learn.microsoft.com/intune/device-updates/apple/planning-guide-ios-ipados",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/apple/includes/apple-mdm-updates-deprecation.md",
+      "lines": "8-9",
+      "url": "https://learn.microsoft.com/intune/device-updates/apple/includes/apple-mdm-updates-deprecation",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/apple/planning-guide-ios-ipados.md",
+      "lines": "9-19",
+      "url": "https://learn.microsoft.com/intune/device-updates/apple/planning-guide-ios-ipados",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/apple/deprecated-mdm-policies-ios.md",
+      "lines": "14-21",
+      "url": "https://learn.microsoft.com/intune/device-updates/apple/deprecated-mdm-policies-ios",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/apple/user-enrollment-methods-ios.md",
+      "lines": "10-36",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/apple/user-enrollment-methods-ios",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/byod-planning-guide.md",
+      "lines": "9-12",
+      "url": "https://learn.microsoft.com/intune/device-updates/byod-planning-guide",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/byod-planning-guide.md",
+      "lines": "86-86",
+      "url": "https://learn.microsoft.com/intune/device-updates/byod-planning-guide",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune overview batch 11 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-09"
+}
