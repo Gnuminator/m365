@@ -1,0 +1,37 @@
+name: Learn fetch probe
+# One-off probe: can a GitHub-hosted runner read learn.microsoft.com pages?
+# Read-only GET requests, nothing is stored. Remove after the answer is known.
+on:
+  pull_request:
+    paths:
+      - .github/workflows/learn-fetch-probe.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch a few Learn pages
+        run: |
+          set -u
+          urls="
+          https://learn.microsoft.com/en-us/intune/intune-service/fundamentals/what-is-intune
+          https://learn.microsoft.com/en-us/entra/identity/conditional-access/overview
+          https://learn.microsoft.com/en-us/defender-xdr/microsoft-365-defender
+          https://raw.githubusercontent.com/MicrosoftDocs/entra-docs/main/docs/identity/conditional-access/overview.md
+          "
+          for u in $urls; do
+            code=$(curl -sS -L -o /tmp/page.html -w '%{http_code}' --max-time 30 \
+              -A 'Mozilla/5.0 (compatible; m365-kb-check)' "$u" || echo curlfail)
+            size=$(wc -c < /tmp/page.html 2>/dev/null || echo 0)
+            line="$code $size bytes $u"
+            echo "$line"
+            echo "$line" >> "$GITHUB_STEP_SUMMARY"
+            echo "::notice title=learn-probe::$line"
+          done
+          echo "--- same, default curl user agent (first URL only)" | tee -a "$GITHUB_STEP_SUMMARY"
+          first=$(echo $urls | cut -d' ' -f1)
+          code=$(curl -sS -L -o /dev/null -w '%{http_code}' --max-time 30 "$first" || echo curlfail)
+          echo "::notice title=learn-probe-default-agent::$code $first"
