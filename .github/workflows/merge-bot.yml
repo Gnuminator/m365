@@ -34,7 +34,7 @@ jobs:
       (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'pull_request') ||
       (github.event_name == 'issue_comment' && github.event.issue.pull_request && contains(github.event.comment.body, 'Review by ') && contains(github.event.comment.body, ': pass at ') && contains(github.event.issue.labels.*.name, 'ready-to-merge')) ||
       (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main')
-    uses: Gnuminator/claude-workspace/.github/workflows/merge-bot.yml@52937f3256fe0a91194e2c6f1ce0c58a54c6d27b  # claude-workspace initial public history as of 2026-12-10 (reviewer name check, protected-delete-paths); bump deliberately, in its own PR
+    uses: Gnuminator/claude-workspace/.github/workflows/merge-bot.yml@825d01fcbd1e5f338b90ce0e213c1d3a81d550e5  # claude-workspace PR 3 as of 2026-12-10 (pin rule, rv_ reviewer token, decision 0009); bump deliberately, in its own PR
     with:
       # The repo allows squash merges only (merge commits and rebase are off), so the bot must squash.
       merge-method: squash
@@ -44,6 +44,8 @@ jobs:
       # The workflow_run line above wakes the bot on every green CI run, main included, so a pause lifts by itself.
       allow-behind-without-overlap: true
       freeze-when-main-red: true
+      # Decision 0009 (claude-workspace): pin files are merged by the bot only for path additions to an existing pin and live-capture pins. Never also list this folder in protected-paths.
+      pin-dir: content/kb/pins/
       protected-paths: |
         .github/workflows/
         .github/actions/
@@ -59,6 +61,7 @@ jobs:
         tests/guardrail-list.test.mjs
         content/validate.py
         content/validate_kb.py
+        content/schema/
         scripts/check-decisions.mjs
         scripts/check-test-floor.mjs
         scripts/test-floor.json
