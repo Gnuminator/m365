@@ -34,7 +34,7 @@ Why a test and not a preflight rule: `scripts/preflight.sh` is a guardrail path 
 
 ## Reviewed false positives
 
-`docs/design/tenant-evidence-allow.txt` lists `<path> <rule>` pairs. Graph docs contain placeholder GUIDs near the word tenant, for example. Add a pair only after a human or an independent reviewer looked at the match. A pair silences one rule in one file, nothing wider.
+`docs/design/tenant-evidence-allow.txt` (frozen) and every file in `docs/design/tenant-evidence-allow.d/` list `<path> <rule>` pairs. New pairs go in a new file in that folder, see `docs/design/record-pr-fragments.md`. Graph docs contain placeholder GUIDs near the word tenant, for example. Add a pair only after a human or an independent reviewer looked at the match. A pair silences one rule in one file, nothing wider.
 
 ## Limits
 

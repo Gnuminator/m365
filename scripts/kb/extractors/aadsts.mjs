@@ -22,6 +22,7 @@ import { createHash } from "node:crypto";
 import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { defaultScopeDir, effectiveScope } from "../pin-scope.mjs";
 
 export const VERSION = "aadsts.mjs v1";
 const CAPS = { subject: 120, statement: 300, meaning: 300, file: 20 * 1024 };
@@ -164,6 +165,7 @@ export function main(argv) {
   const pinFile = join(args.pins || "content/kb/pins", `${args.pin}.json`);
   if (!existsSync(pinFile)) { console.error(`unknown pin ${args.pin}`); return 2; }
   const pin = JSON.parse(readFileSync(pinFile, "utf8"));
+  pin.pathScope = effectiveScope(pin, defaultScopeDir(args.pins || "content/kb/pins"));
   if (pin.licenceCheck === "not-yet-known") { console.error("pin licence is not-yet-known"); return 2; }
   const files = matchFiles(args.mirror, args.glob);
   const outside = files.filter((p) => !inScope(p, pin.pathScope || []));

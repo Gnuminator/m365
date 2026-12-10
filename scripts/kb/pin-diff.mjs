@@ -12,6 +12,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { defaultScopeDir, effectiveScope } from './pin-scope.mjs';
 
 const HEX = /^[0-9a-f]{7,40}$/;
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -82,6 +83,7 @@ export function pinDiff({ pin, from, to, paths = [], repoDir, pinsDir }) {
   const pinFile = join(pinsDir, `${pin}.json`);
   if (!existsSync(pinFile)) throw new Error(`no pin record ${pinFile}`);
   const rec = JSON.parse(readFileSync(pinFile, 'utf8'));
+  rec.pathScope = effectiveScope(rec, defaultScopeDir(pinsDir));
   if (rec.type !== 'source-pin' || !Array.isArray(rec.pathScope) || rec.pathScope.length === 0) throw new Error(`${pinFile} is not a usable source pin`);
   for (const p of paths) {
     if (!cleanPath(p)) throw new Error(`path ${JSON.stringify(p)} must be a plain relative path with no .. or . parts`);

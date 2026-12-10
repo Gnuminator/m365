@@ -199,8 +199,56 @@ def source_is_microsoft(src, by_key):
     return True
 
 
-def relations(records, schemas):
+def load_scope_fragments(content_dir, records):
+    """Path scope fragments: content/kb-pin-scope/<pin id>/<name>.txt, one repo path per line, # comments.
+
+    Each source pin has its own base pathScope in its pin file. A record PR that needs more paths adds a NEW
+    fragment file instead of editing the pin file, so two PRs never touch the same file. The effective scope
+    of a pin is its pathScope plus every fragment. Returns (extra, errors) with extra = {pin id: [paths]}."""
+    extra, errs = {}, []
+    root = os.path.join(content_dir, "kb-pin-scope")
+    if not os.path.isdir(root):
+        return extra, errs
+    pins = {r["rec"].get("id"): r["rec"] for r in records if r["folder"] == "pins"}
+    for pin_id in sorted(os.listdir(root)):
+        pdir = os.path.join(root, pin_id)
+        if not os.path.isdir(pdir):
+            errs.append(f"kb-pin-scope/{pin_id}: only folders named after a pin id belong here")
+            continue
+        pin = pins.get(pin_id)
+        if pin is None:
+            errs.append(f"kb-pin-scope/{pin_id}: no source pin with this id")
+            continue
+        if pin.get("pinKind") == "live-capture":
+            errs.append(f"kb-pin-scope/{pin_id}: a live capture pins one file and takes no scope fragments")
+            continue
+        for name in sorted(os.listdir(pdir)):
+            rel = f"kb-pin-scope/{pin_id}/{name}"
+            if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*\.txt", name):
+                errs.append(f"{rel}: fragment files are plain names ending in .txt")
+                continue
+            try:
+                with open(os.path.join(pdir, name), encoding="utf-8") as f:
+                    raw = f.read()
+            except (OSError, ValueError) as ex:
+                errs.append(f"{rel}: cannot read: {ex}")
+                continue
+            if EM in raw or EN in raw:
+                errs.append(f"{rel}: contains an em or en dash")
+            paths = [ln.strip() for ln in raw.splitlines() if ln.strip() and not ln.strip().startswith("#")]
+            if not paths:
+                errs.append(f"{rel}: holds no paths")
+            for p in paths:
+                if not clean_path(p):
+                    errs.append(f"{rel}: path {p!r} must be a plain relative path with no .. or . parts")
+                else:
+                    extra.setdefault(pin_id, []).append(p)
+    return extra, errs
+
+
+def relations(records, schemas, extra_scope=None):
     """Rules between records. Returns a list of error strings."""
+    extra_scope = extra_scope or {}
     errs = []
     by_key = {}
     for r in records:
@@ -230,7 +278,7 @@ def relations(records, schemas):
             return
         if not clean_path(path):
             errs.append(f"{from_r['rel']}: {label} path {path!r} must be a plain relative path with no .. or . parts")
-        elif not any(path == p.rstrip("/") or path.startswith(p.rstrip("/") + "/") for p in pin.get("pathScope", [])):
+        elif not any(path == p.rstrip("/") or path.startswith(p.rstrip("/") + "/") for p in list(pin.get("pathScope", [])) + extra_scope.get(pin.get("id"), [])):
             errs.append(f"{from_r['rel']}: {label} path {path} is outside the pin's pathScope")
 
     def check_source(from_r, src, label, allow_external):
@@ -785,7 +833,9 @@ def validate_tree(content_dir, notes=None):
         shape = check(r["rec"], schemas.load(schema_file), schemas, schema_file)
         r["ok"] = not shape
         errs += [f"{r['rel']}: {e}" for e in shape]
-    errs += relations(records, schemas)
+    extra_scope, scope_errs = load_scope_fragments(content_dir, records)
+    errs += scope_errs
+    errs += relations(records, schemas, extra_scope)
     errs += validate_registry(content_dir, schemas)
     service_ids, vocab_errs = validate_services_vocab(content_dir)
     errs += vocab_errs
