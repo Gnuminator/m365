@@ -127,6 +127,15 @@ class Hostile(unittest.TestCase):
         self.assertFalse(outside)
         self.assertEqual(rep["sources"][0]["verdict"], "baseline-error")
 
+    def test_non_string_url_is_reported_and_the_run_continues(self):
+        for bad in (None, 5, ["x"]):
+            rec = {"type": "knowledge", "id": "ok-1", "sources": [
+                {"pin": "none", "path": "a.md", "lines": "1", "url": bad},
+                {"pin": "none", "path": "b.md", "lines": "1", "url": "https://learn.microsoft.com/intune/b"}]}
+            rep, md, ann, _ = self.run_hostile(rec)
+            self.assertEqual(len(rep["sources"]), 2)
+            self.assertEqual(rep["sources"][0]["verdict"], "baseline-error")
+
     def test_pin_repo_must_be_on_the_allow_list(self):
         rec = {"type": "knowledge", "id": "ok-1", "sources": [
             {"pin": "mine", "path": "a.md", "lines": "1", "url": "https://learn.microsoft.com/intune/a"}]}

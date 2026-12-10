@@ -1,0 +1,134 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-health-scenarios-mfa-device-ca-block-saml-and-agent-id",
+  "kind": "overview",
+  "title": "Entra Health scenario monitoring (preview): which scenarios exist, what each signal counts, what spikes and dips mean, SAML alert status unclear",
+  "services": [
+    "entra"
+  ],
+  "claim": "Microsoft Entra Health scenario monitoring (preview) turns tenant sign-in data into signals, feeds them to anomaly detection, and emails admins when a pattern changes. Scenario pages show 30 days of data aggregated every 15 minutes, and the date range can be changed to 24 hours, seven days or the previous month. Scenarios: sign-ins requiring MFA (interactive Microsoft Entra cloud MFA sign-ins, successes and failures, excluding session refreshes and passwordless), sign-ins requiring a compliant device, sign-ins requiring a managed device, Conditional Access block policy (users blocked by a policy; a spike means a new or broadened policy, a dip a disabled or narrowed policy), and sign-ins to applications using SAML authentication (SAML 2.0 only, excluding WS-Fed and SAML 1.1 apps; the page says alerts are not available for it but also tells you to open an active alert, see docsDisagree). There are also two Agent ID scenarios, autonomous and interactive sign-ins. Each alert lists the top 10 affected users or applications, and you can dismiss an alert (status resolved in Graph) after investigating. Common causes: an MFA spike from a policy change or rollout, brute force, or a regional outage; a device spike from devices falling out of compliance, or an unknown device which suggests stolen credentials; a SAML dip from a missing signing certificate, a wrong reply URL or misconfigured app access.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-10; the concept page is dated 02/09/2026, the alert investigation page 04/02/2026, the MFA, device and CA block pages 06/06/2025, the SAML page 07/31/2025, the Agent ID pages 10/08/2026). The feature is preview, so details can change. Not tested in a tenant. Licences, roles and alert prerequisites are already in overview-entra-activity-log-download-limits-and-entra-health-alert-prerequisites and not repeated except where the pages differ.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. Learn is not reachable from the cloud session, a live check on the owner's PC is needed before publishing."
+      }
+    },
+    "docsDisagree": [
+      "The concept page lists four monitored scenarios (MFA, managed device, compliant device, SAML) in one list and four alert scenarios (compliant device, managed device, MFA, Conditional Access block policy) in another, so the Conditional Access block scenario is only in the alert list and SAML only in the signal list (concept-microsoft-entra-health.md lines 48-51 and 67-70). The two Agent ID scenarios appear on their own pages but in neither list. Whether the lists are just out of date is Not yet known.",
+      "The SAML scenario page says Alerts are not available for this scenario (scenario-health-sign-ins-saml-auth.md line 18), but its own steps tell you to select an active alert (line 43) and its mitigation section says this alert fires if a new application was rolled out without SAML configured (line 55). The concept page lists SAML only as a monitored signal, not as an alert scenario. Whether SAML alerts exist is Not yet known."
+    ],
+    "whatItIs": "What each Entra Health scenario monitors and how to troubleshoot an alert. Useful when a question names a scenario and asks what causes a spike or dip, or which role or licence is needed.",
+    "whenToUse": [
+      "A question asks which scenarios send alerts: the concept page lists compliant device, managed device, MFA and Conditional Access block policy for alerts; whether SAML has alerts is contradicted on its own page (concept-microsoft-entra-health.md lines 65-70; scenario-health-sign-ins-saml-auth.md lines 18, 43 and 55).",
+      "A question asks what a drop in Conditional Access blocked users means: a policy was disabled or narrowed (scenario-health-conditional-access-block-policy.md lines 64-67).",
+      "A question asks what a SAML sign-in dip suggests: missing signing certificate, wrong reply URL or misconfigured access (scenario-health-sign-ins-saml-auth.md lines 55-95)."
+    ],
+    "steps": [
+      "Entra ID, Monitoring and health, Health; the page opens on SLA Attainment, select the Health Monitoring tab, choose a scenario, and select an active alert (howto-investigate-health-scenario-alerts.md lines 56-63).",
+      "Investigate: look at the metrics, affected entities (top 10), activity logs and scenario specific resources, optionally Run Diagnostics (the sign-in diagnostic), then Mark alert as Dismissed (howto-investigate-health-scenario-alerts.md lines 41-46 and 82-96).",
+      "Optional: Investigate with Copilot, which needs Security Copilot onboarding and the Microsoft Entra plugin enabled (howto-investigate-health-scenario-alerts.md lines 100-112)."
+    ],
+    "prerequisites": [
+      "Viewing signals: P1 or P2 and Reports Reader. Alerts and notifications: a non-trial P1 or P2 tenant with at least 100 monthly active users. Updating alerts: Helpdesk Administrator. Graph: HealthMonitoringAlert.Read.All or ReadWrite.All (howto-investigate-health-scenario-alerts.md lines 26-31).",
+      "The Conditional Access block policy page adds the Conditional Access Administrator role to view and modify policies (scenario-health-conditional-access-block-policy.md line 32). The SAML page lists only P1 or P2, Reports Reader and the read permission, with no alert requirements (scenario-health-sign-ins-saml-auth.md lines 28-31)."
+    ],
+    "pitfalls": [
+      {
+        "text": "The anomaly service builds a pattern per tenant and needs at least four weeks of data. Newly onboarded tenants might not get alerts for about 30 days. It looks back 25 to 30 minutes on the timeline (concept-microsoft-entra-health.md line 63; howto-investigate-health-scenario-alerts.md line 35)."
+      },
+      {
+        "text": "Scenario pages show trends and totals for the last 30 days, aggregated every 15 minutes (concept-microsoft-entra-health.md line 57). The graph range options are 24 hours, seven days or previous month (howto-investigate-health-scenario-alerts.md line 66)."
+      },
+      {
+        "text": "MFA scenario: counts interactive sign-ins that used Entra cloud MFA, successes and failures, and excludes session refreshes without interactive MFA and passwordless sign-ins (scenario-health-sign-ins-mfa.md lines 18-19). Causes to check: application configuration or rollout, brute force (filter Status Failure and Authentication requirement Multifactor authentication, same IP or user), and network outages (scenario-health-sign-ins-mfa.md lines 67-110)."
+      },
+      {
+        "text": "Compliant and managed device scenarios: many users blocked on known devices suggests devices fell out of compliance (check Intune compliance policies); blocked sign-ins from an unknown device can mean stolen credentials, so review sign-in logs and ID Protection, which needs P2 (scenario-health-sign-ins-compliant-managed-device.md lines 54-57, 74-76 and 90-104)."
+      },
+      {
+        "text": "Conditional Access block policy: a spike or dip in users blocked; look for sign-ins with Conditional Access status failure and the audit events Add, Update and Delete Conditional Access policy in category Policy. The message You can't get there from here points at device or client app requirements, a spike for many users suggests a mobile device management policy change (scenario-health-conditional-access-block-policy.md lines 57-72 and 78-92)."
+      },
+      {
+        "text": "SAML scenario: SAML 2.0 only, WS-Fed and SAML 1.1 apps are excluded; line 18 says alerts are not available, yet lines 43 and 55 tell you to open an active alert. In the sign-in logs add the Authentication protocol column and filter SAML 2.0. Fixes: signing certificate under Single sign-on, SAML Certificates tile, then remove old certificates; Reply URL in Basic SAML Configuration (scenario-health-sign-ins-saml-auth.md lines 17-18, 51 and 57-78)."
+      },
+      {
+        "text": "Agent ID scenarios (preview): autonomous sign-ins select callers with agentType agenticAppInstance and exclude agentIDuser subjects, a failed event has a nonzero status.errorCode; interactive sign-ins select agentIDuser subjects, which is a user account for an agent, not a human. Interactive here means user-delegated context, not that a person types a password (scenario-health-agent-id-autonomous-sign-ins.md lines 35-39; scenario-health-agent-id-interactive-sign-ins.md lines 23-35)."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/monitoring-health/concept-microsoft-entra-health.md",
+      "lines": "9-76",
+      "url": "https://learn.microsoft.com/entra/identity/monitoring-health/concept-microsoft-entra-health",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/monitoring-health/howto-investigate-health-scenario-alerts.md",
+      "lines": "24-112",
+      "url": "https://learn.microsoft.com/entra/identity/monitoring-health/howto-investigate-health-scenario-alerts",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/monitoring-health/scenario-health-sign-ins-mfa.md",
+      "lines": "10-119",
+      "url": "https://learn.microsoft.com/entra/identity/monitoring-health/scenario-health-sign-ins-mfa",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/monitoring-health/scenario-health-conditional-access-block-policy.md",
+      "lines": "18-116",
+      "url": "https://learn.microsoft.com/entra/identity/monitoring-health/scenario-health-conditional-access-block-policy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/monitoring-health/scenario-health-sign-ins-compliant-managed-device.md",
+      "lines": "18-123",
+      "url": "https://learn.microsoft.com/entra/identity/monitoring-health/scenario-health-sign-ins-compliant-managed-device",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/monitoring-health/scenario-health-sign-ins-saml-auth.md",
+      "lines": "17-96",
+      "url": "https://learn.microsoft.com/entra/identity/monitoring-health/scenario-health-sign-ins-saml-auth",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/monitoring-health/scenario-health-agent-id-autonomous-sign-ins.md",
+      "lines": "10-42",
+      "url": "https://learn.microsoft.com/entra/identity/monitoring-health/scenario-health-agent-id-autonomous-sign-ins",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/monitoring-health/scenario-health-agent-id-interactive-sign-ins.md",
+      "lines": "10-36",
+      "url": "https://learn.microsoft.com/entra/identity/monitoring-health/scenario-health-agent-id-interactive-sign-ins",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Cover SC-300 governance and monitoring fully)"
+    }
+  ],
+  "created": "2026-12-10",
+  "updated": "2026-12-10"
+}
