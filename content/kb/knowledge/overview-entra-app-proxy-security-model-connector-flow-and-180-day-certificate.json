@@ -1,0 +1,113 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-app-proxy-security-model-connector-flow-and-180-day-certificate",
+  "kind": "overview",
+  "title": "Application Proxy security model: pre-auth benefits, outbound only, robots.txt, connector registration and certificate flow including the 180 day renewal, what happens on each request",
+  "services": [
+    "entra"
+  ],
+  "claim": "Application Proxy security benefits: authenticated access (Entra STS handles all authentication; pre-authentication blocks many anonymous attacks, but not with Passthrough), Conditional Access (restrict by location, authentication strength and user risk; multifactor authentication; route apps to Defender for Cloud Apps for access and session policies), traffic termination in the cloud (a reverse proxy: back ends are not exposed to direct HTTP traffic), all access outbound (no inbound firewall ports, no perimeter network), cloud scale analytics through Entra ID Protection, remote access as a service (Microsoft patches the service) and DDoS protection in all datacenters. Application Proxy answers a web crawler's robots.txt request with User-agent: * Disallow: /. All connector to service communication is over TLS and always starts at the connector. The connector authenticates with a client certificate for nearly all calls, except initial setup. Install flow: the installer asks for Entra admin credentials, the token goes to the service, the service checks the user is at least an Application Administrator, the connector creates a certificate request, the service signs it, and the connector pulls its initial configuration. When the service updates configuration, the connector connects with its certificate, which is validated, receives the configuration (for example its connector group), and generates a new certificate request if the current certificate is more than 180 days old. For each user request the service authenticates the user (Conditional Access check, STS token, encrypted authentication cookie), queues the request for a connector, the connector fetches it, calls the back end and returns the response, and the service streams it to the user and translates headers or URLs.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-10; the security page is dated 03/10/2026). Not tested in a tenant. Added to close SC-300 round 6 question 35 (180 days). Not yet known: the connector concept page says certificates are renewed automatically every couple of months while this page says a new certificate request is made when the certificate is older than 180 days; the two statements may be consistent (see docsDisagree, marked Inference) but neither gives a fixed schedule; a third page, the connector troubleshooting page, says a connector not connected for several months can have outdated certificates.",
+  "overview": {
+    "docsDisagree": [
+      "Certificate renewal timing: the connector concept page says the certificates are renewed automatically every couple of months (concept-connectors.md line 250), while the security page says the connector generates a new certificate request if the current certificate is more than 180 days old (application-proxy-security.md line 117). [Inference] Both can be true if the check runs every few months and renews once the certificate passes 180 days; the pages do not say. A third wording: a connector that is not connected to the service for several months can have outdated certificates and an expired trust certificate (troubleshoot-connectors.md line 107)."
+    ],
+    "whatItIs": "The security explanation for Application Proxy: benefits, the two part architecture (cloud service plus on-premises connector) and the flows for install, configuration update and user access (application-proxy-security.md line 84).",
+    "whenToUse": [
+      "Use it to answer a security review: only authenticated connections reach the network with Entra pre-authentication, traffic terminates in the cloud, and no inbound ports or perimeter network are needed (application-proxy-security.md line 34; application-proxy-security.md line 50; application-proxy-security.md line 58)."
+    ],
+    "steps": [
+      "Install flow: the installer prompts for Entra admin credentials; the service checks the user is at least an Application Administrator, otherwise the process ends; the connector generates a certificate request and the service signs it; the connector then pulls the initial system configuration with its client certificate (application-proxy-security.md line 104; application-proxy-security.md line 105; application-proxy-security.md line 106; application-proxy-security.md line 108).",
+      "Configuration update: the connector connects to the configuration endpoint with its client certificate, the certificate is validated, the service returns configuration data (for example the connector group), and the connector generates a new certificate request if its certificate is more than 180 days old (application-proxy-security.md line 114; application-proxy-security.md line 115; application-proxy-security.md line 117).",
+      "User access: the service authenticates the user (skipped for Passthrough), places the request in the connector queue, a connector processes it, the connector waits for the response and the service streams data to the user (application-proxy-security.md line 123; application-proxy-security.md line 124; application-proxy-security.md line 125).",
+      "Preauthentication detail: Application Proxy checks Conditional Access, Entra STS issues a signed token, the proxy verifies the token was issued for the right app, sets an encrypted authentication cookie (with expiry timestamp and the user name, encrypted with a private key known only to the service) and redirects to the original URL (application-proxy-security.md line 138; application-proxy-security.md line 141)."
+    ],
+    "prerequisites": [
+      "A published app with pre-authentication set to Microsoft Entra ID to get the authenticated access and Conditional Access benefits (application-proxy-security.md line 38)."
+    ],
+    "pitfalls": [
+      {
+        "text": "With Passthrough you lose the benefit of blocking anonymous attacks at the edge (application-proxy-security.md line 38)."
+      },
+      {
+        "text": "The request placed in the connector queue includes headers, data from the encrypted cookie, the user and the request ID, but the authentication cookie itself is not sent (application-proxy-security.md line 151)."
+      },
+      {
+        "text": "A simple request (a GET with no body) makes the connector call the internal resource and wait. A request with a body (a POST) makes the connector open an outbound connection with its client certificate to the service instance to request the data, then forwards it to the internal resource (application-proxy-security.md line 157; application-proxy-security.md line 159)."
+      },
+      {
+        "text": "Application Proxy blocks web crawlers by replying to a robots.txt request with User-agent: * Disallow: / (application-proxy-security.md line 76)."
+      },
+      {
+        "text": "Application Proxy uses Entra ID Protection signals (infected devices, anonymising networks, atypical locations) and many reports and events are available through an API for SIEM integration (application-proxy-security.md line 66; application-proxy-security.md line 68)."
+      },
+      {
+        "text": "Applications published through Application Proxy are protected by Microsoft DDoS protection, enabled automatically in all datacenters (application-proxy-security.md line 80). If any pre-authentication step fails the request is denied and the user sees a message about the source (application-proxy-security.md line 144)."
+      },
+      {
+        "text": "Before the connector is trusted, the installing user must be at least an Application Administrator, otherwise the registration process ends (application-proxy-security.md line 105)."
+      }
+    ],
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. Learn is not reachable from the cloud session, a live check on the owner's PC is needed before publishing."
+      }
+    }
+  },
+  "related": [
+    "knowledge/overview-entra-connector-stateless-logs-services-updates-and-certificates"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/concept-connectors.md",
+      "lines": "250-250",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/concept-connectors",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/app-proxy/application-proxy-security.md",
+      "lines": "34-84",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/app-proxy/application-proxy-security.md",
+      "lines": "104-125",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/app-proxy/application-proxy-security.md",
+      "lines": "138-159",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/troubleshoot-connectors.md",
+      "lines": "107-107",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/troubleshoot-connectors",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Cover App Proxy and private networks fully)"
+    }
+  ],
+  "created": "2026-12-10",
+  "updated": "2026-12-10"
+}

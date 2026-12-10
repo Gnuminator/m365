@@ -1,0 +1,111 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-connector-stateless-logs-services-updates-and-certificates",
+  "kind": "overview",
+  "title": "Private network connector: stateless agent, Admin and Session logs, two services, automatic updates one at a time, client certificate renewal and domain joining",
+  "services": [
+    "entra"
+  ],
+  "claim": "The Microsoft Entra private network connector (used by both Application Proxy and Private Access) is a lightweight agent you install on Windows Server inside your network. It only makes outbound connections to the services and to the published resources, so you open no inbound ports and do not need a perimeter network. It is stateless: it keeps only the settings to reach the service and its authentication certificate, pulls its configuration from the service and refreshes it every few minutes. Watch it in the admin center (Global Secure Access, Connect, Connectors for Private Access; the app's Application proxy page for Application Proxy), in Windows event logs and in performance counters. It has an Admin log (key events and errors, visible by default) and a Session log (every transaction, off by default, shown through View, Show Analytic and Debug Logs). It consists of two Windows services, the connector and the updater, and both must always run. Automatic updates go one connector at a time per group and only for releases marked for automatic update; with a single connector you can have downtime, and a transaction in flight during an update is lost (the browser retries). The connector authenticates to the service with a client certificate and the service authenticates to the connector with a server certificate (two-way, started by the connector) created at registration and renewed automatically every couple of months; the admin password is not stored. A connector offline for several months can end up with an outdated certificate and has to be reinstalled or re-registered. The machine does not have to be domain joined, except for single sign-on with integrated Windows authentication, where it must be joined to a domain that can do Kerberos constrained delegation; partial trust forests and read-only domain controllers are allowed.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-10; the connector concept page is dated 03/12/2026). Not tested in a tenant. Not yet known: whether the live page still has the same wording. Related facts on ports, URLs, groups and the 10 day inactive clean-up are in the other connector records.",
+  "overview": {
+    "whatItIs": "A lightweight agent on Windows Server that creates outbound connections to the Private Access and Application Proxy services so users reach back-end resources; users connect to the cloud service, which routes to the apps through the connectors (concept-connectors.md line 17). Connectors and the service handle high availability, and you can add or remove connectors at any time (concept-connectors.md line 30).",
+    "whenToUse": [
+      "Use this when you must explain to a security team what the connector exposes: it sends only outbound requests to the service and to published resources, no inbound firewall rules or perimeter network are needed (concept-connectors.md line 109; concept-connectors.md line 107).",
+      "Use it when a connector server is down: remove the affected servers from the connector group, add healthy or backup servers, and restart the affected servers to drain existing connections, because existing connections do not drain immediately when you change the group (concept-connectors.md line 84; concept-connectors.md line 86).",
+      "Use it when you plan updates: connectors poll the updater service and update themselves while the updater runs; if the updater service is missing you must reinstall the connector to get updates (concept-connectors.md line 92)."
+    ],
+    "steps": [
+      "Check status in the admin center: Global Secure Access, Connect, Connectors for Private Access; for Application Proxy open Identity, Applications, Enterprise applications, select the app, then Application proxy (concept-connectors.md line 58; concept-connectors.md line 59).",
+      "Read the event logs: Event Viewer, Applications and Services Logs, Microsoft, Microsoft Entra private network, Connector. The Admin log shows by default; to see the Session log choose Show Analytic and Debug Logs on the View menu, enable it to collect events, and disable it when done (concept-connectors.md line 69; concept-connectors.md line 74).",
+      "Confirm both Windows services run: the connector and the updater (concept-connectors.md line 78).",
+      "For a manual update, download from the connector download page on the server that hosts the connector; this starts an update of the local connector (concept-connectors.md line 94).",
+      "If the connector was offline for months and its certificate is outdated, uninstall and reinstall to trigger registration, or run Import-Module MicrosoftEntraPrivateNetworkConnectorPSModule then Register-MicrosoftEntraPrivateNetworkConnector -EnvironmentName AzureCloud (AzureUSGovernment for Azure Government) (concept-connectors.md line 256; concept-connectors.md line 260)."
+    ],
+    "prerequisites": [
+      "Windows Server on a network that lets the connector send requests to the services and also reach your apps and resources; it can sit inside the corporate network or on a cloud VM (concept-connectors.md line 105; concept-connectors.md line 107)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Only releases marked for automatic update are pushed. The page tells you to watch the version history page to see whether a release is automatic or needs a manual download (concept-connectors.md line 94)."
+      },
+      {
+        "text": "Automatic updates update one connector at a time in each group to avoid downtime, but you can still see downtime with a single connector, or when an update starts while a transaction is in flight; that first transaction is lost and the browser retries it, with the resent request going to a backup connector (concept-connectors.md line 96; concept-connectors.md line 99)."
+      },
+      {
+        "text": "Client certificate renewal: the certificates are created at registration and renewed automatically every couple of months. After the first renewal the connector service cannot delete the old certificate from the machine store; if it has expired or is unused you can delete it safely (concept-connectors.md line 250; concept-connectors.md line 252). Keep outbound access to the documented destinations or renewal fails (concept-connectors.md line 254)."
+      },
+      {
+        "text": "Domain joining: a non-domain-joined machine works, but single sign-on to applications that use integrated Windows authentication needs a domain-joined machine in a domain that can do Kerberos constrained delegation for the published apps. You can also join connectors to domains in forests that have a partial trust and to read-only domain controllers (concept-connectors.md line 231; concept-connectors.md line 235)."
+      },
+      {
+        "text": "Hardened environments: outbound ports 80 and 443 must be open, FIPS-compliant machines might need a configuration change so the connector processes can generate and store a certificate, and outbound forward proxies can break the two-way certificate authentication (concept-connectors.md line 243; concept-connectors.md line 244)."
+      },
+      {
+        "text": "The connector keeps no configuration locally except the settings to reach the service and its certificate, so a rebuilt connector pulls its configuration again after registering (concept-connectors.md line 52)."
+      }
+    ],
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. Learn is not reachable from the cloud session, a live check on the owner's PC is needed before publishing."
+      }
+    },
+    "docsDisagree": [
+      "Draining connections: the connector concept page says existing connections do not drain immediately when you change the connector group, so you restart the affected servers (concept-connectors.md line 86), while the maintenance steps say a connector moved to the maintenance group gets no new connections and existing ones finish gracefully, so you wait for sessions to drain (how-to-configure-connectors.md line 248; how-to-configure-connectors.md line 251). The pages do not reconcile them. [Inference] The restart advice is for a server that is down, the maintenance steps are for a healthy connector you move on purpose."
+    ]
+  },
+  "related": [],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/concept-connectors.md",
+      "lines": "17-17",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/concept-connectors",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/concept-connectors.md",
+      "lines": "30-30",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/concept-connectors",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/concept-connectors.md",
+      "lines": "52-109",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/concept-connectors",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/concept-connectors.md",
+      "lines": "231-260",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/concept-connectors",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/how-to-configure-connectors.md",
+      "lines": "248-251",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/how-to-configure-connectors",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Cover App Proxy and private networks fully)"
+    }
+  ],
+  "created": "2026-12-10",
+  "updated": "2026-12-10"
+}

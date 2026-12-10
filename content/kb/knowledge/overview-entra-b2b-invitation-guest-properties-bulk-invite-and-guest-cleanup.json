@@ -1,0 +1,175 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-b2b-invitation-guest-properties-bulk-invite-and-guest-cleanup",
+  "kind": "overview",
+  "title": "Entra B2B guests: external collaboration settings, inviting, bulk invite, guest properties and cleanup",
+  "services": [
+    "entra"
+  ],
+  "claim": "External collaboration settings (Entra ID > External Identities > External collaboration settings) decide who may invite guests, what guests can see in the directory, whether guests can leave on their own, whether self-service sign-up flows are allowed, and which domains are allowed or blocked. By default every user, including guests, can invite, and guests have limited directory access. You invite one guest in Users > New user > Invite external user, or many at once with Users > Bulk operations > Bulk invite (a CSV template) or PowerShell. A guest is a user object with UserType Guest (or Member), an #EXT# UPN and an Identities value showing how they sign in. You can reset a guest's redemption status, set sponsors (up to five) and use access reviews to find and remove guests that are no longer needed.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0), not tested in a tenant. The live page was not read (liveCheck not done). Guest inactivity cleanup beyond access reviews and the sample script is not covered here. Not yet known: whether the CSV template columns changed since the page was written. Added 2026-12-10 (SC-300 round 6 question 10): PowerShell quickstart scopes, from the frozen copy (page dated 04/17/2026), not read live.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "frozen entra-docs copy (pin entra-docs-670712f0), copy read 2026-12-09",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. The live Learn pages were not read; everything here comes from the frozen copy."
+      }
+    },
+    "docsDisagree": [
+      "Roles for the domain allow or block list: the external collaboration settings page says Global Administrator or External Identity Provider Administrator can update external collaboration settings (external-collaboration-settings-configure.md line 35), while the allow and deny list page signs in as Global Administrator only for the same domain list (allow-deny-list.md lines 43 and 66). Not yet known which is right; check the live pages. The least-privilege include on the settings page (line 96) only says to use the fewest permissions and that Global Administrator is highly privileged, so it does not settle this.",
+      "Invite roles are worded differently on three pages (Guest Inviter or User Administrator on b2b-sponsors.md line 40 and the settings page line 65, at least User Administrator for bulk invite on the tutorial line 29). [Inference] These are different scopes, not a conflict."
+    ],
+    "whatItIs": "External collaboration settings let you specify which roles can invite external users, allow or block domains, and restrict what guests can see in your directory (external-collaboration-settings-configure.md line 16). Guest user access has three levels: same access as members (most inclusive), limited access to properties and memberships of directory objects (the default, guests cannot enumerate users and groups but can see membership of all non-hidden groups), and restricted to their own objects (most restrictive) (external-collaboration-settings-configure.md lines 47-51). Guest invite settings have four levels: anyone including guests, members and specific admin roles, only specific admin roles (User Administrator or Guest Inviter), and no one (external-collaboration-settings-configure.md lines 63-66). By default all users in the organization, including guests, can invite (external-collaboration-settings-configure.md line 20). The Guest Inviter role lets a person invite guests without a higher role, even when only admin roles may invite (external-collaboration-settings-configure.md line 117). A B2B user is an external guest, external member, internal guest or internal member, depending on how they authenticate and their relationship to you (user-properties.md lines 22-25). The UPN of a guest is the email with the at sign replaced by an underscore, then #EXT#, then the tenant name, for example john_contoso.com#EXT#@fabrikam.onmicrosoft.com (user-properties.md line 62). Identities shows the sign-in provider: ExternalAzureAD, Microsoft account, the host domain, google.com, facebook.com, mail (email one-time passcode) or the issuer URI of a SAML/WS-Fed IdP (user-properties.md lines 82-90). UserType (Member or Guest) is independent from Identities and from how the user signs in (user-properties.md lines 73 and 80). Sponsors are the people or groups responsible for a guest; the inviter becomes sponsor by default and up to five can be set at invitation (b2b-sponsors.md lines 28 and 40).",
+    "whenToUse": [
+      "You need to restrict who can invite guests, for example to only User Administrators and Guest Inviters: use Guest invite settings (external-collaboration-settings-configure.md lines 63-65).",
+      "You want guests to see less of your directory: use Guest user access, most restrictive for own profile only (external-collaboration-settings-configure.md lines 49-51).",
+      "You must invite many partners at once: use Bulk invite in the Users blade (tutorial-bulk-invite.md lines 29-31).",
+      "A guest changed company or email, or their home account was deleted and re-created: reset redemption status instead of deleting the guest, which keeps object ID, group memberships and app assignments (reset-redemption-status.md lines 16-23).",
+      "You want to find stale guests: run the sample script and review with access reviews (access-reviews-external-users.md lines 25-34 and 45-47).",
+      "You want an accountable owner per guest: use sponsors, also usable as approvers in entitlement management (b2b-sponsors.md lines 21-22 and 36)."
+    ],
+    "alternatives": [
+      {
+        "name": "Cross-tenant synchronization",
+        "useWhen": "The partner tenants belong to your own organization and users should be created and removed automatically."
+      },
+      {
+        "name": "Entitlement management with connected organizations",
+        "useWhen": "Guests should request packages that bring access, with expiry and review, instead of being invited by hand (access-reviews-external-users.md line 23)."
+      }
+    ],
+    "steps": [
+      "Set the policy: Entra ID > External Identities > External collaboration settings; choose Guest user access, Guest invite settings, self-service sign up and External user leave settings, and Collaboration restrictions (external-collaboration-settings-configure.md lines 41-102).",
+      "Invite one guest: Entra ID > Users > New user > Invite external user, fill Basics, optionally sponsors under Job information on the Properties tab, then Review and invite (b2b-sponsors.md lines 42-50).",
+      "Invite many guests: as at least User Administrator go to Users > Bulk operations > Bulk invite, download the CSV template, fill one line per guest (email address and redirection URL required), upload, wait for validation, Submit, then check Bulk operation results (tutorial-bulk-invite.md lines 29-54).",
+      "Verify: filter the Users list by Guest users only, or run Get-MgUser -Filter \"UserType eq 'Guest'\" (tutorial-bulk-invite.md lines 88-103).",
+      "To redo redemption: open the guest profile, optionally update the email, then Reset redemption status in the B2B collaboration tile and Reset (reset-redemption-status.md lines 36-49).",
+      "Find unneeded guests: run the external identities sample script (guests with no group membership, privileged role or app assignment) and create access reviews for external identities (access-reviews-external-users.md lines 28-32 and 45-49)."
+    ],
+    "prerequisites": [
+      "To change external collaboration settings: a role such as Global Administrator or External Identity Provider Administrator (external-collaboration-settings-configure.md line 35).",
+      "To invite: at least User Administrator or Guest Inviter, and the invite settings must allow you; to invite in bulk at least User Administrator (b2b-sponsors.md line 40; tutorial-bulk-invite.md line 29).",
+      "To reset redemption status: Helpdesk Administrator (least privileged) or User Administrator (reset-redemption-status.md lines 31-32).",
+      "Access reviews of guests need Entra ID P2 or Entra ID Governance (access-reviews-external-users.md line 15).",
+      "External user leave settings are available only if you added privacy information to the tenant (external-collaboration-settings-configure.md line 90)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Do not use commas in the customized invitation message of the bulk CSV; they break parsing. The first two rows of the template must not be removed or changed, and added columns are ignored (tutorial-bulk-invite.md lines 47-48 and 76-78)."
+      },
+      {
+        "text": "To send bulk invitees to My Apps after redemption, change the redirection URL to https://myapps.microsoft.com or https://myapplications.microsoft.com (tutorial-bulk-invite.md line 43)."
+      },
+      {
+        "text": "If a guest later changes their email address, the new address does not sync to the guest object; update the mail property with Graph, Exchange admin center or Exchange Online PowerShell (user-properties.md line 132)."
+      },
+      {
+        "text": "Guests are hidden from the Exchange global address list by default; use Graph PowerShell to make them visible (user-properties.md line 128)."
+      },
+      {
+        "text": "Convert UserType only if the person's relationship to the organization changes; it does not change how they sign in (user-properties.md lines 73 and 114)."
+      },
+      {
+        "text": "Guests invited through SharePoint sharing get no sponsor automatically (known issue); add sponsors by hand (b2b-sponsors.md line 55)."
+      },
+      {
+        "text": "Being a sponsor grants no administrative powers over the guest or the group. The Sponsors field is the person or group who manages and monitors the guest's lifecycle; it can be used for approvals in entitlement management and for custom solutions, but offers no other built-in directory powers. If you do not name a sponsor when inviting, the inviter becomes the sponsor automatically; up to five sponsors can be set at invitation; if a sponsor leaves, an administrator can change the field during offboarding (b2b-sponsors.md lines 21-22, 28-29 and 40)."
+      },
+      {
+        "text": "After a redemption reset the guest's user principal name (UPN) does not change, only the sign-in name changes to the new email. The guest can sign in with the new email or with an email you added to the otherMails property of the user object (reset-redemption-status.md line 23)."
+      },
+      {
+        "text": "The sample cleanup script only checks Entra group, role and application assignments; guests can still hold access in SharePoint, Azure RBAC or other places (access-reviews-external-users.md line 37)."
+      },
+      {
+        "text": "B2B guests are not supported in Teams shared channels; use B2B direct connect for that (user-properties.md line 120)."
+      },
+      {
+        "text": "PowerShell invitation: connect with Connect-MgGraph -Scopes 'User.Invite.All','User.Read.All' before running New-MgInvitation. The quickstart uses the modules Microsoft.Graph.Identity.SignIns and Microsoft.Graph.Users, needs a role such as at least Guest Inviter or User Administrator, and the test email must be from outside your organisation (b2b-quickstart-invite-powershell.md line 42; b2b-quickstart-invite-powershell.md line 25; b2b-quickstart-invite-powershell.md line 32). The invited user then shows with a UPN like henry_contoso.com#EXT#@fabrikam.onmicrosoft.com (b2b-quickstart-invite-powershell.md line 71)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-access-reviews"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/external-id/external-collaboration-settings-configure.md",
+      "lines": "16-140",
+      "url": "https://learn.microsoft.com/entra/external-id/external-collaboration-settings-configure",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/external-id/allow-deny-list.md",
+      "lines": "43-66",
+      "url": "https://learn.microsoft.com/entra/external-id/allow-deny-list",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/external-id/user-properties.md",
+      "lines": "22-140",
+      "url": "https://learn.microsoft.com/entra/external-id/user-properties",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/external-id/tutorial-bulk-invite.md",
+      "lines": "29-103",
+      "url": "https://learn.microsoft.com/entra/external-id/tutorial-bulk-invite",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/external-id/b2b-sponsors.md",
+      "lines": "15-55",
+      "url": "https://learn.microsoft.com/entra/external-id/b2b-sponsors",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/external-id/reset-redemption-status.md",
+      "lines": "16-49",
+      "url": "https://learn.microsoft.com/entra/external-id/reset-redemption-status",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/access-reviews-external-users.md",
+      "lines": "15-49",
+      "url": "https://learn.microsoft.com/entra/id-governance/access-reviews-external-users",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/external-id/b2b-quickstart-invite-powershell.md",
+      "lines": "25-42",
+      "url": "https://learn.microsoft.com/entra/external-id/b2b-quickstart-invite-powershell",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/external-id/b2b-quickstart-invite-powershell.md",
+      "lines": "71-71",
+      "url": "https://learn.microsoft.com/entra/external-id/b2b-quickstart-invite-powershell",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "SC-300 checklist batch 2 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-10"
+}
