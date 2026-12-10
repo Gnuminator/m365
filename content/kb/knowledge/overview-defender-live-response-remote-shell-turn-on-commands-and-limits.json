@@ -1,0 +1,155 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-defender-live-response-remote-shell-turn-on-commands-and-limits",
+  "kind": "overview",
+  "title": "Live response: the remote shell on a device, what it needs and where it stops",
+  "services": [
+    "defender-endpoint"
+  ],
+  "claim": "Live response gives an analyst a remote command console to an onboarded device from the Defender portal. You can run investigation commands (processes, connections, registry, files), download files, upload scripts to a tenant library and run them, and take or undo remediation actions. It must be turned on in Advanced features first, the person needs a role that allows basic or advanced commands, and unsigned PowerShell scripts need a separate optional setting. It works on Windows, Windows Server, macOS and Linux, but the command list differs per OS. Sessions have limits: 50 at a time, five per user, one per device, a 30 minute idle timeout, and 10 minutes per command (30 for getfile, findfile and run).",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. Supported OS versions, commands and limits change often; check the live pages. Not yet known: the exact role names that grant basic and advanced live response commands in unified RBAC (the pages point to a separate roles page that was not read), and the full text of the script and command examples sections beyond what is cited. Our reading: the practical advice marked [Advice, not in source] is ours.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-08 (frozen defender-docs fork commit 3d56088, pin defender-docs-3d560885; copy read 2026-12-09)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): the troubleshoot live response page has an unchanged ms.date (2025-03-26) and the only unmatched lines are code sample lines. No meaning change found, but the pages were not read in full. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Size limits: live-response.md line 185 says putfile is limited to 300 MB on Windows, while lines 206 and 350 say the library limit is 250 MB. A file of 260 MB can be put with putfile only if it can be in the library at all; the pages do not say how the two limits combine. This record does not decide.",
+      "Who can upload to the library: live-response.md line 95 says uploading a file to the library via live response needs the Manage Security Settings permission, while the Library management page (configure-libraries-live-response.md lines 48-60) does not mention that permission; live-response.md line 95 says uploading from the Library management page does not need it. Not a conflict, two different places, but the permission differs by where you click.",
+      "Windows Server support: live-response.md lines 59-70 lists Windows Server 2022 or later, Server 2019 by version, and Server 2016 and 2012 R2 with the unified agent. The wording 'Windows Server 2019 version 1903 or later' mixes version names and is unclear. This record does not decide."
+    ],
+    "whatItIs": "Live response is a cloud-based interactive shell. The analyst opens a session from the device page (Initiate live response session), a dashboard shows who started it and how long it has run, and a command console accepts basic commands (read-only information such as processes, services, registry, scheduled tasks, getfile) or advanced commands (analyze, run a script from the library, putfile, remediate and undo; collect and scan on macOS and Linux; isolate and release on macOS only). Each session keeps a command log with the ID, command line, duration and status. The library holds PowerShell and Bash scripts that can be run at tenant level.",
+    "whenToUse": [
+      "You need to look inside a compromised device without logging on to it: processes, connections, persistence, files, then download a sample (live-response.md lines 25-36).",
+      "You want to run a standard collection or fix script on a device from the portal: upload it to the library once and run it with the run command (lines 34 and 175).",
+      "You need to remove a malicious file, process, service, registry entry or scheduled task: use remediate, and undo if you were wrong (lines 178-180).",
+      "Do not use it as a general admin shell. [Inference] It is designed for security investigations and is audited, so use your normal management tool for normal admin work."
+    ],
+    "alternatives": [
+      {
+        "name": "Device response actions (isolate, collect investigation package, antivirus scan)",
+        "useWhen": "You want a one-click action rather than a shell. See the Defender for Endpoint device response actions record."
+      },
+      {
+        "name": "Intune remote actions",
+        "useWhen": "The device is managed by Intune and you want a management action such as sync or wipe, not an investigation."
+      },
+      {
+        "name": "Advanced hunting",
+        "useWhen": "You want to query telemetry across devices without touching one device."
+      }
+    ],
+    "steps": [
+      "Turn the feature on: Settings, Endpoints, Advanced features, enable live response. Also enable live response for servers (recommended), and unsigned script execution only if you must (live-response.md lines 74-90). Only admins or users with Manage Portal Settings can enable them (lines 76-77).",
+      "Give the user a role that can run basic or advanced commands. Basic and advanced are controlled by RBAC custom roles (lines 92-97 and 133).",
+      "Start a session: sign in to the Defender portal, Endpoints, Device inventory, select the device, Initiate live response session, wait for it to connect, run commands, then Disconnect session and Confirm (lines 121-129).",
+      "To get a file use getfile <path>. For a long download use getfile <path> & to run it in the background, move it with Ctrl+Z and bring it back with fg <command ID> (lines 197-224).",
+      "To run a script, upload it to the library first (from the console or from Settings, Endpoints, Library management) and then use run. Unsigned PowerShell needs the unsigned scripts setting (lines 226-262 and 268-271; configure-libraries-live-response.md lines 29-60).",
+      "Use only letters, numbers and the symbols - _ and . in library file names (live-response.md line 239).",
+      "Review the command log tab for the full record of what was run (lines 330-336).",
+      "If sessions are slow or a file cannot be accessed, see the troubleshooting page: check WpnService is not disabled and that notifications network usage is not turned off, or copy the file to TEMP with the provided script (troubleshoot-live-response.md lines 25-62)."
+    ],
+    "prerequisites": [
+      "Defender for Endpoint and an onboarded device on a supported OS: Windows 11, Windows 10 1909 or later, or 1903, 1809, 1803 and 1709 each with a named update, Windows Server 2019 and 2022 or later, Server 2016 and 2012 R2 with the unified agent, macOS 101.43.84 or later, Linux 101.45.13 or later, Azure Stack HCI OS 23H2 or later (live-response.md lines 44-70).",
+      "Live response turned on under Advanced features (and for servers). Unsigned script execution is optional (lines 74-90).",
+      "A role that allows basic or advanced live response commands (lines 92-97). The uploading user needs Manage Security Settings when uploading from the console (line 95).",
+      "A static proxy can cause problems on offline down-level servers onboarded with the streamlined method. The page suggests a system proxy (line 68)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Live response needs three things lined up: the advanced feature on (plus the separate server toggle), the unsigned script setting if you use unsigned scripts, and the role. Missing one looks like a greyed out button or a failed session.",
+        "record": "knowledge/edr-live-response-needs-advanced-feature-on-plus-separate-server-toggle-and-role"
+      },
+      {
+        "text": "Limits: 50 sessions at a time, five per user, one session per device, 30 minutes idle timeout, 10 minutes per command (30 minutes for getfile, findfile and run), getfile 3 GB, fileinfo 30 GB, library 250 MB (live-response.md lines 342-350; the 5 MB default in US Government cloud is at line 207). On a slow link a file within the limit can still fail (live-response.md lines 352-355).",
+        "record": "knowledge/edr-live-response-limits-50-sessions-30-min-idle-and-per-command-timeouts"
+      },
+      {
+        "text": "Cancelling with Ctrl+C only cancels in the portal. The command can continue on the agent, and a remediate may still run (live-response.md lines 258-260).",
+        "record": "knowledge/edr-live-response-ctrl-c-only-cancels-in-portal-and-remediate-may-continue"
+      },
+      {
+        "text": "Commands differ by OS: registry, services, scheduledtasks and others are Windows only, collect and scan are macOS and Linux only, isolate and release are macOS only.",
+        "record": "knowledge/edr-live-response-command-support-differs-by-os-collect-scan-isolate"
+      },
+      {
+        "text": "putfile is limited to 300 MB on Windows and 10 MB elsewhere, and the library to 250 MB.",
+        "record": "knowledge/edr-live-response-putfile-300mb-windows-10mb-others-library-250mb"
+      },
+      {
+        "text": "Scripts must be in the library first, and the upload permission depends on where you upload from.",
+        "record": "knowledge/edr-live-response-scripts-need-library-first-and-library-actions-audited"
+      },
+      {
+        "text": "Remediate does not support the HKEY_USERS hive (known issue; live-response-command-examples.md line 193). Undo is Windows only.",
+        "record": "knowledge/edr-live-response-remediate-and-undo-hkey-users-not-supported"
+      },
+      {
+        "text": "Live response sessions started from the device page do not appear in the MachineActions API (live-response.md line 119).",
+        "record": "knowledge/edr-live-response-from-device-page-not-in-machineactions-api"
+      },
+      {
+        "text": "Slow or failing sessions: check WpnService and the notification policy, or use the copy-to-TEMP script.",
+        "record": "knowledge/edr-live-response-slow-sessions-check-wpnservice-and-copy-file-script"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/edr-live-response-needs-advanced-feature-on-plus-separate-server-toggle-and-role",
+    "knowledge/edr-live-response-limits-50-sessions-30-min-idle-and-per-command-timeouts",
+    "knowledge/edr-live-response-ctrl-c-only-cancels-in-portal-and-remediate-may-continue",
+    "knowledge/edr-live-response-command-support-differs-by-os-collect-scan-isolate",
+    "knowledge/edr-live-response-putfile-300mb-windows-10mb-others-library-250mb",
+    "knowledge/edr-live-response-scripts-need-library-first-and-library-actions-audited",
+    "knowledge/edr-live-response-remediate-and-undo-hkey-users-not-supported",
+    "knowledge/edr-live-response-from-device-page-not-in-machineactions-api",
+    "knowledge/edr-live-response-slow-sessions-check-wpnservice-and-copy-file-script"
+  ],
+  "sources": [
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/live-response.md",
+      "lines": "21-355",
+      "url": "https://learn.microsoft.com/defender-endpoint/live-response",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/configure-libraries-live-response.md",
+      "lines": "21-60",
+      "url": "https://learn.microsoft.com/defender-endpoint/configure-libraries-live-response",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/troubleshoot-live-response.md",
+      "lines": "20-62",
+      "url": "https://learn.microsoft.com/defender-endpoint/troubleshoot-live-response",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/live-response-command-examples.md",
+      "lines": "193-193",
+      "url": "https://learn.microsoft.com/defender-endpoint/live-response-command-examples",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Defender overview batch 2 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

@@ -1,0 +1,188 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-defender-network-protection-and-web-content-filtering-what-to-turn-on",
+  "kind": "overview",
+  "title": "Network protection and web content filtering: what they block, how to turn them on, and where they fail",
+  "services": [
+    "defender-endpoint"
+  ],
+  "claim": "Network protection (Windows, macOS, Linux) stops devices from connecting to malicious or suspicious sites, in any app, not just a browser. It has three modes: block, audit and disabled. Web content filtering (WCF) builds on it: you choose website categories (adult, high bandwidth, legal liability, leisure, uncategorized) and block them for device groups. Custom indicators for IPs and URLs also rely on it. On Windows, Microsoft Edge is covered through SmartScreen, but on Mac and Linux Edge also needs network protection in block mode for indicators and web content filtering; other browsers and non-browser processes are covered only when network protection is in block mode. Always test in audit mode first. Policies can take up to two hours to work.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. The evaluate network protection page, the macOS and Linux network protection pages, the Group Policy and Configuration Manager sections and the web threat protection pages were not read. Linux support is stated differently on different pages (see docsDisagree). Not yet known: current Linux status and the current list of WCF categories. Our reading: advice marked [Advice, not in source] is ours.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-08 (frozen defender-docs fork commit 3d56088, pin defender-docs-3d560885; copy read 2026-12-09)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the web content filtering page, live ms.date 2026-09-22, plus a read of its live text in the batch 3 capture; not a read of the whole page, and the network protection pages were not re-read): most of the page is reworded with the same meaning. Changes made: the toggle is on the Optional features page (History: before the live check on 2026-12-09, this record said Advanced features); added the unified RBAC permissions, the Defender for Business one-policy limit and the remote proxy category. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Linux: network-protection.md line 46 lists Linux as a supported operating system without qualification, while network-protection-linux.md (title line 20, lines 54 and 154) describes Linux network protection as preview, enabled per tenant on request (see the linked record). Treat Linux as preview and not yet known.",
+      "Operating systems for web content filtering: web-content-filtering.md line 51 lists Windows 11, Windows 10 version 1607 or later and Windows Server 2019 or later, while network-protection.md lines 78-83 list Windows 10 and 11, Windows Server 2012 R2, 2016 and 1803 or later. [Inference] WCF is therefore narrower on servers. WCF line 51 also says Windows 10 version 1607 or later, while the network protection table (line 89) says Windows 10 version 1709 or later."
+    ],
+    "whatItIs": "Network protection prevents connections to malicious or suspicious destinations such as phishing, malicious downloads and tech scams. It extends SmartScreen to block outbound HTTP(S) traffic to low reputation sources for all apps, extends web protection to the OS level, and is a core part of web content filtering (network-protection.md lines 29-31). Coverage: web threat protection, custom indicators and WCF work in Edge when SmartScreen is enabled; in non-Microsoft browsers they need network protection in block mode; for non-browser processes web threat protection and custom indicators need block mode and WCF is not supported (lines 52-56). On Windows, network protection does not monitor Edge itself (line 61). On Mac and Linux, Edge integrates only web threat protection, and network protection in block mode is needed for custom indicators and web content filtering in Edge too (lines 61-62). Modes for the setting are block, audit and disabled (not configured leaves it unmanaged) (enable-network-protection.md lines 90-94 and 131-136). Block mode is required for IP and URL indicators and web content filtering (line 133). Web content filtering regulates access to sites by category; blocked categories are blocked for the chosen device groups, and unblocked categories are audited (web-content-filtering.md lines 28-30). Blocking is done by SmartScreen in Edge and by network protection in Chrome, Firefox, Brave and Opera (line 32).",
+    "whenToUse": [
+      "You need to block connections to known bad domains from any app, not only Edge: turn network protection on in block mode after an audit trial (enable-network-protection.md lines 29 and 90-94).",
+      "You want to block categories such as adult content or peer-to-peer for some device groups: use web content filtering (web-content-filtering.md lines 77-89).",
+      "You use custom URL or IP indicators and want them enforced outside Edge: network protection in block mode is required (network-protection.md lines 54-56).",
+      "A site is wrongly blocked by category: add an allow indicator, which supersedes the WCF policy, or dispute the category (web-content-filtering.md lines 138 and 161-167)."
+    ],
+    "alternatives": [
+      {
+        "name": "Defender SmartScreen in Edge only",
+        "useWhen": "You only need Edge protected. WCF and indicators work in Edge when SmartScreen is on (network-protection.md lines 52-58)."
+      },
+      {
+        "name": "Custom indicators for single IPs or URLs",
+        "useWhen": "You need to block or allow one destination, not a category (see the linked indicators record)."
+      },
+      {
+        "name": "Proxy or secure web gateway",
+        "useWhen": "[Advice, not in source] You need full URL filtering and categorisation in third-party browsers. The docs say full URLs are not available in non-Edge browsers (web-content-filtering.md line 210)."
+      }
+    ],
+    "steps": [
+      "Check requirements: supported OS, Defender Antivirus in active mode with real-time protection, behavior monitoring and cloud-delivered protection enabled (network-protection.md lines 78-90).",
+      "On Windows Server, first set AllowNetworkProtectionOnWinServer to true, and for Server 2012 R2 and 2016 with the modern unified solution also AllowNetworkProtectionDownLevel, or the setting is ignored (enable-network-protection.md lines 58-64).",
+      "Create an Antivirus policy in Intune or an endpoint security policy in the Defender portal and set Enable network protection to audit mode first, then block mode (enable-network-protection.md lines 78-94 and 126-136). Policy CSP values are 0, 1 and 2 (lines 160-167).",
+      "Verify with Get-MpPreference: EnableNetworkProtection 1 means block, 2 means audit (enable-network-protection.md lines 292-298).",
+      "For WCF: turn on Web content filtering on the Optional features page (History: before the live check on 2026-12-09 this said Advanced features), then add a policy under Settings > Endpoints > Rules > Web content filtering, choose categories and device groups (web-content-filtering.md lines 73-114).",
+      "Start with an audit-only policy (no categories) to see behavior, then block categories (web-content-filtering.md line 100).",
+      "Wait up to two hours before testing (web-content-filtering.md line 99; network-protection.md line 74).",
+      "[Advice, not in source] Avoid blocking the Uncategorized category; the page warns of unexpected results (line 102) and says it holds only newly registered and parked domains (line 92)."
+    ],
+    "prerequisites": [
+      "Windows 10 version 1709 or later or Windows 11 (Pro or Enterprise), Windows Server 2012 R2, 2016 or 1803 and later, macOS 12 or later, or supported Linux for network protection (network-protection.md lines 78-83).",
+      "Microsoft Defender Antivirus in active mode with real-time protection on (enable-network-protection.md lines 46-48).",
+      "For WCF: an eligible subscription (the page lists Windows 10/11 Enterprise E5, Microsoft 365 E5, Microsoft 365 A5, Microsoft Defender Suite, Microsoft 365 E3, Defender for Endpoint Plan 1 or Plan 2, Defender for Business and Microsoft 365 Business Premium), SmartScreen and network protection enabled, and a supported browser (web-content-filtering.md lines 49-53).",
+      "For the Defender portal method: Security Administrator role (enable-network-protection.md line 122).",
+      "For WCF permissions, the live page lists Defender unified RBAC: Security data basics (read) to view policies and reports, Response (manage) to create, update or delete policies and allow indicators, and Core security settings (manage) to turn WCF on. Without unified RBAC the Defender for Endpoint roles apply: View data, Active remediation actions, Manage security settings in Security Center (live page, Prerequisites). Not in the frozen copy, so not checked against it."
+    ],
+    "pitfalls": [
+      {
+        "text": "Block mode is needed for custom indicators, WCF and any coverage outside Edge. Audit mode only records events (network-protection.md lines 52-56; enable-network-protection.md lines 133-134).",
+        "record": "knowledge/netprot-coverage-edge-needs-smartscreen-others-need-block-mode"
+      },
+      {
+        "text": "Network protection needs Microsoft Defender Antivirus in active mode with real-time protection on (enable-network-protection.md lines 46-48; network-protection.md line 85).",
+        "record": "knowledge/netprot-needs-defender-av-features-and-reachable-smartscreen-urls"
+      },
+      {
+        "text": "Non-Microsoft browsers need QUIC and Encrypted Client Hello turned off, or HTTPS FQDN blocks will not work (network-protection.md lines 69-70).",
+        "record": "knowledge/netprot-non-microsoft-browsers-need-quic-and-ech-off"
+      },
+      {
+        "text": "Custom indicators for IPs support single addresses only (no CIDR), and HTTPS URLs with a full path can be blocked only in Edge. Up to two hours of latency applies (network-protection.md lines 66-74).",
+        "record": "knowledge/netprot-custom-indicator-limits-and-up-to-two-hour-latency"
+      },
+      {
+        "text": "For unknown reputation the user can Unblock for 24 hours until an admin blocks the site (network-protection.md lines 144-153).",
+        "record": "knowledge/netprot-warn-unblock-24-hours-and-convert-warn-to-block"
+      },
+      {
+        "text": "Servers and multi-session hosts need the extra opt-in settings or the policy is ignored (enable-network-protection.md lines 58-64).",
+        "record": "knowledge/netprot-servers-and-multi-session-need-extra-powershell-or-registry-settings"
+      },
+      {
+        "text": "The page says to use audit mode in a test environment before block mode (enable-network-protection.md line 29). The evaluation page was not read; the linked record gives the test steps, the event IDs and the note that a blocked site can still show a successful connection.",
+        "record": "knowledge/netprot-evaluate-audit-mode-test-site-and-events-5007-1125-1126"
+      },
+      {
+        "text": "WCF does not work behind a local proxy app such as Fiddler (the process name is masked) or in isolated browser sessions such as Application Guard (web-content-filtering.md line 208). If multiple WCF policies apply, the more restrictive one wins per category (lines 62-67). The live page also says WCF uses network protection in non-Microsoft browsers and that blocking there requires the browser configuration for content inspection; with Microsoft 365 Business Premium or Defender for Business you can define only one WCF policy; and remote proxy sites are categorized as Illegal software (live page, Known issues and Create a web content filtering policy)."
+      },
+      {
+        "text": "Allow indicators supersede the WCF policy, so an allow indicator for a site always lets it through (web-content-filtering.md line 138)."
+      },
+      {
+        "text": "Linux is listed as supported but described as preview elsewhere.",
+        "record": "knowledge/netprot-linux-listed-as-supported-but-other-pages-say-preview"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/netprot-coverage-edge-needs-smartscreen-others-need-block-mode",
+    "knowledge/netprot-needs-defender-av-features-and-reachable-smartscreen-urls",
+    "knowledge/netprot-non-microsoft-browsers-need-quic-and-ech-off",
+    "knowledge/netprot-custom-indicator-limits-and-up-to-two-hour-latency",
+    "knowledge/netprot-warn-unblock-24-hours-and-convert-warn-to-block",
+    "knowledge/netprot-servers-and-multi-session-need-extra-powershell-or-registry-settings",
+    "knowledge/netprot-evaluate-audit-mode-test-site-and-events-5007-1125-1126",
+    "knowledge/netprot-linux-listed-as-supported-but-other-pages-say-preview",
+    "knowledge/netprot-values-block-audit-disabled-block-needed-for-indicators-csp-0-1-2",
+    "knowledge/overview-defender-indicators-file-ip-url-and-certificate-allow-and-block",
+    "knowledge/overview-defender-antivirus-vs-edr-in-block-mode-and-passive-mode",
+    "knowledge/overview-defender-mde-plan-1-vs-plan-2-vs-defender-for-business-which-licence"
+  ],
+  "sources": [
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/network-protection.md",
+      "lines": "29-153",
+      "url": "https://learn.microsoft.com/defender-endpoint/network-protection",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/enable-network-protection.md",
+      "lines": "25-167",
+      "url": "https://learn.microsoft.com/defender-endpoint/enable-network-protection",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/enable-network-protection.md",
+      "lines": "283-301",
+      "url": "https://learn.microsoft.com/defender-endpoint/enable-network-protection",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/web-content-filtering.md",
+      "lines": "28-214",
+      "url": "https://learn.microsoft.com/defender-endpoint/web-content-filtering",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-batch3-2026-12-09",
+      "path": "plain-live-text-batch3-2026-12-09-20261209T131102-4b0d.md",
+      "lines": "6-171",
+      "url": "https://learn.microsoft.com/defender-endpoint/web-content-filtering",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/network-protection-linux.md",
+      "lines": "20-20",
+      "url": "https://learn.microsoft.com/defender-endpoint/network-protection-linux",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/network-protection-linux.md",
+      "lines": "54-54",
+      "url": "https://learn.microsoft.com/defender-endpoint/network-protection-linux",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/network-protection-linux.md",
+      "lines": "154-154",
+      "url": "https://learn.microsoft.com/defender-endpoint/network-protection-linux",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Defender overview batch 3 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

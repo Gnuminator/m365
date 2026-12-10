@@ -1,0 +1,38 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "asr-policy-conflict-order-local-lowest-group-policy-over-mdm-by-default",
+  "kind": "precedence",
+  "title": "ASR settings precedence: local PowerShell lowest, Group Policy over MDM by default, MDMWinsOverGP only via Policy CSP",
+  "services": [
+    "defender-endpoint"
+  ],
+  "claim": "The docs give this order for the same ASR rule set by several methods. Local settings (Set-MpPreference) have the lowest precedence and any policy method overwrites them at startup. Group Policy overwrites local settings, and when Group Policy and MDM (Intune or another) both set a rule, Group Policy wins by default. The MDMWinsOverGP setting of the ControlPolicyConflict Policy CSP flips this: 0 (default) means Group Policy wins, 1 means MDM applies and the conflicting Group Policy setting is blocked. It can be set only through the Policy CSP, for example an Intune custom profile with OMA-URI ./Device/Vendor/MSFT/Policy/Config/ControlPolicyConflict/MDMWinsOverGP, integer 1; there is no Group Policy setting or PowerShell cmdlet for it. Configuration Manager applies ASR rules through the Policy CSP, in both classic Exploit Guard policy mode and tenant attach mode, so it follows the MDM behaviour. Controlled configuration enforces only Intune or Defender for Endpoint security settings management settings and ignores conflicting Group Policy, Configuration Manager and local settings. Microsoft advises not configuring the same rules in both Group Policy and MDM.",
+  "caveat": "Stated in the docs, not tested. This is the detailed section the earlier record on Group Policy over MDM pointed to. Whether MDMWinsOverGP affects every ASR setting is still not stated. Not yet known.",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/attack-surface-reduction-rules-configure.md",
+      "lines": "26-55",
+      "url": "https://learn.microsoft.com/defender-endpoint/attack-surface-reduction-rules-configure",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "related": [
+    "knowledge/asr-group-policy-beats-mdm-by-default-for-asr-rules"
+  ],
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "offline Defender drafting thread, session cse_01SuueLNAn5bmvRpExL33QFq"
+    }
+  ],
+  "created": "2026-12-06",
+  "updated": "2026-12-06"
+}

@@ -1,0 +1,237 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-defender-safe-links-and-safe-attachments-what-they-cover-and-miss",
+  "kind": "overview",
+  "title": "Safe Links and Safe Attachments: what each one protects and where it does not",
+  "services": [
+    "defender"
+  ],
+  "claim": "Safe Links and Safe Attachments are the two Defender for Office 365 features that check what people click and open. Safe Attachments opens email attachments in a virtual environment (detonation) before delivery, after the normal anti-malware scan. Safe Links checks URLs in email, Teams and supported Office apps, at delivery and at the time of click. Neither has a default policy: the Built-in protection preset covers everyone who is not in a Standard or Strict preset or a custom policy, and the Standard and Strict presets always apply first. Both have known gaps, so they reduce risk but do not cover every client, file location or link type.",
+  "caveat": "Based on a frozen docs copy (Sep 2026, merge commit dated 2026-09-08), not tested in a tenant. Safe Links and Safe Attachments settings, supported clients and delay times change; check the live pages. Not yet known: how the listed gaps look in the newest Outlook and Teams clients. The pages also leave the exact quarantine release behaviour for different quarantine policies to other pages that were not read here. Our reading: the practical advice marked [Advice, not in source] is ours.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-08 (frozen defender-docs fork commit 3d56088, pin defender-docs-3d560885; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed, then verbatim live text read for the Safe Links configure page permissions paragraph): the permission options in the record match the live page. The other flagged sentences are icon images and wording; the safe-links-about page (ms.date 2026-05-22 to 2026-10-14) was compared by sentence only and no meaning change was found, but it was not read in full. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Tenant Allow/Block List and rewriting: safe-links-about.md line 255 (and safe-links-policies-configure.md line 138) says that after you report a URL as clean and allow it, the URL is not scanned or wrapped by Safe Links during mail flow and at time of click. Line 267 of the same about page says URL allow entries in the Tenant Allow/Block List are not excluded from Safe Links rewriting. The two statements are hard to reconcile as written. This record does not decide which is right.",
+      "Real-time URL scanning: safe-links-about.md lines 126-129 describe the setting as real-time scanning of links in email, including links to downloadable content, and the wait setting as holding messages that contain URLs. safe-links-policies-configure.md lines 132-133 describe the same setting as scanning links in messages from external senders. The pages do not say whether internal messages are covered; this record does not decide.",
+      "Safe Attachments default action: safe-attachments-about.md line 84 says the Block action 'is the default'. recommended-settings-for-eop-and-office365.md line 345 says the default in a custom policy is Off (Enable false), and that Built-in protection, Standard and Strict are Block. So Block is the preset value; for a custom policy the two pages do not agree. This record does not decide, so check the setting when you create a custom policy.",
+      "Do not rewrite wildcards: safe-links-about.md line 275 says contoso.com/* 'covers only contoso.com', line 276 says the pair contoso.com/* and *.contoso.com/* also covers contoso.com/vdir1, and line 284 says contoso.com allows no paths. These statements are loose against each other; this record does not decide and the steps only give the pair of entries from line 276.",
+      "Propagation time: safe-links-policies-configure.md line 73 says allow up to 6 hours for a new or updated Safe Links policy, while safe-attachments-about.md line 40 and safe-attachments-policies-configure.md line 76 say about 30 minutes for Safe Attachments. These are different features, so this may not be a conflict, but the pages do not explain why the times differ."
+    ],
+    "whatItIs": "Safe Attachments protects email attachments. The attachment is detonated in a virtual environment and the message is delivered, held or blocked depending on the policy action (Off, Monitor, Block or Dynamic Delivery). Safe Links protects URLs. In email the URL is normally rewritten to a safelinks.protection.outlook.com address and checked when clicked; in Teams and Office apps the URL is not rewritten and is checked at click time only. A separate global switch, Safe Attachments for SharePoint, OneDrive and Teams, checks files in those locations and is on by default.",
+    "whenToUse": [
+      "You have Defender for Office 365 (Plan 1 or Plan 2) and want protection against malicious attachments and links, including links that were clean at delivery but became malicious later (the docs give such a scenario at safe-links-about.md line 73). [Inference] This is the zero-day case.",
+      "You want links checked inside Teams chats and Office documents, not only in email: turn on the Teams and Office apps options in the Safe Links policy.",
+      "You want to avoid delivery delays for attachments: the Dynamic Delivery action delivers the message with a placeholder until scanning ends (Exchange Online mailboxes only).",
+      "You want to see what would be blocked before blocking: Monitor action in Safe Attachments, which delivers the message and tracks what happens."
+    ],
+    "alternatives": [
+      {
+        "name": "Standard or Strict preset security policy",
+        "useWhen": "You want Microsoft's recommended Safe Links and Safe Attachments settings without managing them. The Safe Links page itself says it typically recommends turning on the presets and adding all users instead of custom Safe Links policies."
+      },
+      {
+        "name": "Custom Safe Links or Safe Attachments policy",
+        "useWhen": "You need a setting the presets do not use, for example a Do not rewrite list, a custom notification text, or the Monitor or Dynamic Delivery action for a group. The recommended-settings page (lines 345, 377 and 387) shows the presets using Block, an empty Do not rewrite list and the default notification text. [Inference] So those settings need a custom policy."
+      },
+      {
+        "name": "Built-in protection only",
+        "useWhen": "You have not set up anything else. It gives basic Safe Links and Safe Attachments protection to all recipients not in other policies. Its Safe Links settings differ from the presets (see the preset security policies overview record)."
+      }
+    ],
+    "steps": [
+      "Decide how to apply: preset policies for most users, custom policies only for exceptions. Preset policies always apply first.",
+      "For Safe Attachments, choose the unknown malware response: Block is the value used in the Built-in, Standard and Strict presets (the default for a custom policy is disputed, see docsDisagree), Dynamic Delivery avoids delay, Monitor lets you observe, Off turns scanning off.",
+      "If you want messages with password-protected attachments that could not be scanned to be quarantined, use Block with the option to block messages containing encrypted attachments that could not be scanned. Users self-release by supplying the password from the portal, and the password can be submitted only once per message.",
+      "For Safe Links, turn on email protection and decide on Apply Safe Links to email messages sent within the organization, real-time URL scanning, wait for scanning, and whether to rewrite URLs. Turn on the Teams and Office 365 apps options if you want those covered.",
+      "Leave Track user clicks on, and leave Let users click through to the original URL off, as the pages recommend.",
+      "Build the Do not rewrite list only for URLs that need it, using wildcards as the page's syntax table shows (for example contoso.com/* and *.contoso.com/*).",
+      "Allow up to 6 hours for Safe Links policy changes and about 30 minutes for Safe Attachments policy changes; the Teams setting can take up to 24 hours.",
+      "[Advice, not in source] Test with one pilot group before applying a Block or no-rewrite setting to everyone, and check the UrlClickEvents table in advanced hunting afterwards (click events on wrapped URLs have AppName Mail)."
+    ],
+    "prerequisites": [
+      "Defender for Office 365 Plan 1 or Plan 2 (the pages are written for organizations that include it). Plan 1 and Plan 2 are included in some Microsoft 365 subscriptions or can be bought as an add-on, per the overview page.",
+      "A permission to manage the policies. The Safe Links page lists unified RBAC (Core Security settings manage or read when it is active), Email & collaboration roles plus Exchange Online roles (Organization Management or Security Administrator in Email & collaboration RBAC and Organization Management in Exchange Online RBAC to create or change policies), or Entra roles such as Security Administrator.",
+      "For Safe Links in Office apps: Microsoft 365 Apps or Microsoft 365 Business Premium with supported apps, modern authentication, and users signed in with work or school accounts.",
+      "Exchange Online mailboxes for the Dynamic Delivery action."
+    ],
+    "pitfalls": [
+      {
+        "text": "There is no default Safe Links or Safe Attachments policy. The Built-in protection preset covers recipients who are not in Standard, Strict or a custom policy, and a new policy takes about 30 minutes (Safe Attachments) or up to 6 hours (Safe Links) to apply.",
+        "record": "knowledge/mdo-safe-links-policy-no-default-built-in-covers-all-and-presets-override-custom"
+      },
+      {
+        "text": "Safe Attachments with the Off action means attachments are not detonated, and zero-hour auto purge does not quarantine such a message unless a threat signal is received. Block is the preset value (Built-in, Standard and Strict), but the pages disagree on the default for a custom policy (see docsDisagree), so check it. Scanning is typically done in 15 minutes but can take longer.",
+        "record": "knowledge/mdo-safe-attachments-no-default-policy-new-policy-takes-30-minutes"
+      },
+      {
+        "text": "Dynamic Delivery works only for Exchange Online mailboxes and cannot replace attachments in several situations (public folders, moved or archived messages, S/MIME encrypted messages, on-premises recipients, and others the page lists).",
+        "record": "knowledge/mdo-safe-attachments-dynamic-delivery-exchange-online-only-with-gaps"
+      },
+      {
+        "text": "Password-protected attachments are handled only when one password unlocks the attachments. Several different passwords are not handled by this setting, and the password can be submitted only once per message.",
+        "record": "knowledge/mdo-safe-attachments-password-protected-files-one-password-release"
+      },
+      {
+        "text": "Safe Links does not work on mail-enabled public folders, supports only HTTP, HTTPS and FTP links, does not protect URLs in rich text (TNEF) mail, ignores S/MIME signed messages, and no longer wraps SharePoint or OneDrive URLs. In a no-rewrite setup, clients that do not call the Safe Links API do not check at click time, so a link weaponized after delivery can get through.",
+        "record": "knowledge/mdo-safe-links-supported-link-types-and-blind-spots"
+      },
+      {
+        "text": "If Safe Links cannot read the policy in some apps (classic Outlook is named) or scanning cannot complete in an Office app, Safe Links protection does not trigger. The user is sent to the link, and in Office desktop clients the user is warned first when scanning cannot complete (safe-links-about.md lines 40 and 222)."
+      },
+      {
+        "text": "Teams and Office app protection check at click time only and do not rewrite URLs. The Teams setting can take up to 24 hours. Office app protection needs supported apps, modern authentication and a work or school sign-in, and checks links in documents, not in the email body.",
+        "record": "knowledge/mdo-safe-links-teams-and-office-apps-have-delays-and-client-requirements"
+      },
+      {
+        "text": "The Do not rewrite list is ignored by Teams and Office web apps, only the first matching policy's list applies, and wildcard rules are easy to get wrong (for example *.contoso.com does not cover contoso.com). Entries can still be blocked at click time.",
+        "record": "knowledge/mdo-safe-links-do-not-rewrite-list-wildcard-rules-and-client-gaps"
+      },
+      {
+        "text": "Let users click through to the original URL should stay off if you want users blocked from continuing past the warning page. Custom notification text can be at most 200 characters.",
+        "record": "knowledge/mdo-safe-links-click-through-off-and-notification-text-200-characters"
+      },
+      {
+        "text": "Safe Attachments for SharePoint, OneDrive and Teams is on by default but does not scan every file by design (scanning is asynchronous and driven by sharing and guest activity and threat signals). By default people can still download a file that is blocked as malicious, unless a SharePoint admin prevents it with PowerShell.",
+        "record": "knowledge/mdo-safe-attachments-for-spo-odb-teams-is-on-by-default-and-skips-some-files"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/mdo-safe-links-policy-no-default-built-in-covers-all-and-presets-override-custom",
+    "knowledge/mdo-safe-attachments-no-default-policy-new-policy-takes-30-minutes",
+    "knowledge/mdo-safe-attachments-dynamic-delivery-exchange-online-only-with-gaps",
+    "knowledge/mdo-safe-attachments-password-protected-files-one-password-release",
+    "knowledge/mdo-safe-links-supported-link-types-and-blind-spots",
+    "knowledge/mdo-safe-links-teams-and-office-apps-have-delays-and-client-requirements",
+    "knowledge/mdo-safe-links-do-not-rewrite-list-wildcard-rules-and-client-gaps",
+    "knowledge/mdo-safe-links-click-through-off-and-notification-text-200-characters",
+    "knowledge/mdo-safe-attachments-for-spo-odb-teams-is-on-by-default-and-skips-some-files"
+  ],
+  "sources": [
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-office-365/safe-links-about.md",
+      "lines": "31-73",
+      "url": "https://learn.microsoft.com/defender-office-365/safe-links-about",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-office-365/safe-links-about.md",
+      "lines": "99-134",
+      "url": "https://learn.microsoft.com/defender-office-365/safe-links-about",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-office-365/safe-links-about.md",
+      "lines": "152-287",
+      "url": "https://learn.microsoft.com/defender-office-365/safe-links-about",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-office-365/safe-links-policies-configure.md",
+      "lines": "32-37",
+      "url": "https://learn.microsoft.com/defender-office-365/safe-links-policies-configure",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-office-365/safe-links-policies-configure.md",
+      "lines": "49-56",
+      "url": "https://learn.microsoft.com/defender-office-365/safe-links-policies-configure",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-office-365/safe-links-policies-configure.md",
+      "lines": "65-73",
+      "url": "https://learn.microsoft.com/defender-office-365/safe-links-policies-configure",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-office-365/safe-links-policies-configure.md",
+      "lines": "127-195",
+      "url": "https://learn.microsoft.com/defender-office-365/safe-links-policies-configure",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-office-365/safe-attachments-about.md",
+      "lines": "27-49",
+      "url": "https://learn.microsoft.com/defender-office-365/safe-attachments-about",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-office-365/safe-attachments-about.md",
+      "lines": "78-176",
+      "url": "https://learn.microsoft.com/defender-office-365/safe-attachments-about",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-office-365/recommended-settings-for-eop-and-office365.md",
+      "lines": "345-345",
+      "url": "https://learn.microsoft.com/defender-office-365/recommended-settings-for-eop-and-office365",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-office-365/recommended-settings-for-eop-and-office365.md",
+      "lines": "377-377",
+      "url": "https://learn.microsoft.com/defender-office-365/recommended-settings-for-eop-and-office365",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-office-365/recommended-settings-for-eop-and-office365.md",
+      "lines": "387-387",
+      "url": "https://learn.microsoft.com/defender-office-365/recommended-settings-for-eop-and-office365",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-office-365/safe-attachments-policies-configure.md",
+      "lines": "76-76",
+      "url": "https://learn.microsoft.com/defender-office-365/safe-attachments-policies-configure",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-office-365/safe-attachments-for-spo-odfb-teams-about.md",
+      "lines": "28-67",
+      "url": "https://learn.microsoft.com/defender-office-365/safe-attachments-for-spo-odfb-teams-about",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-office-365/mdo-about.md",
+      "lines": "46-54",
+      "url": "https://learn.microsoft.com/defender-office-365/mdo-about",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Defender overview batch 1 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

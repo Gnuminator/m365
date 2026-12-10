@@ -1,0 +1,178 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-defender-antivirus-vs-edr-in-block-mode-and-passive-mode",
+  "kind": "overview",
+  "title": "Defender Antivirus, passive mode and EDR in block mode: which one protects the device",
+  "services": [
+    "defender-endpoint"
+  ],
+  "claim": "Microsoft Defender Antivirus (MDAV) is the antivirus built into Windows. On a device it runs in Active mode (the primary antivirus), Passive mode (another vendor's antivirus is primary), Hybrid (MDAV primary, not onboarded, Smart App Control on) or Disabled. In general passive mode is possible only on devices onboarded to Defender for Endpoint (compatibility page line 83), with one exception: with a non-Microsoft antivirus and Smart App Control on or in evaluation, the state is Passive whether onboarded or not (line 99). EDR in block mode is a Defender for Endpoint Plan 2 setting, primarily recommended for devices that run a non-Microsoft antivirus with MDAV in passive mode (edr-in-block-mode.md line 75; line 124 says it works with MDAV in active or passive mode): it lets MDAV block and remediate malicious artifacts found by EDR after a breach, which the primary antivirus missed. If MDAV is already the primary antivirus, the docs say you do not need EDR in block mode. In passive mode several protections do not work (cloud-delivered protection, network protection, ASR rules, controlled folder access, PUA protection), and the docs expect the other antivirus to cover them.",
+  "caveat": "Based on a frozen docs copy (Sep 2026, merge commit dated 2026-09-08), not tested in a tenant. The mode tables and platform version numbers change often. Not yet known: whether Microsoft changed the passive mode feature table after Sep 2026.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-08 (frozen defender-docs fork commit 3d56088, pin defender-docs-3d560885; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): both pages have newer ms.date (EDR in block mode 2026-08-12 to 2026-09-15, Defender Antivirus on Windows 2025-10-20 to 2026-10-05). The comparison found only rewording, and the one unmatched line is a video link; no meaning change found, but the pages were not read in full. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "How strongly to avoid EDR in block mode with MDAV as primary: edr-in-block-mode.md line 75 says it is 'primarily recommended' for devices in passive mode, while the FAQ (edr-block-mode-faqs.yml lines 38 to 40) says no, Microsoft recommends disabling it when the primary antivirus is MDAV. The source pages do not define the difference.",
+      "Onboarding and passive mode: microsoft-defender-antivirus-compatibility.md line 83 says that in general passive mode is possible only on onboarded devices, but the table at line 99 shows Passive for a non-Microsoft antivirus with Smart App Control on or in evaluation, onboarded or not, and line 62 says that is not the same as passive mode on onboarded devices. The page does not reconcile the statements; this record does not decide.",
+      "Cloud-delivered protection in passive mode: the feature table (compatibility page line 170) shows cloud-delivered protection as No in passive mode, but EDR in block mode requires cloud-delivered protection to be enabled (edr-in-block-mode.md line 125) and line 165 of the compatibility page says not to turn it off in passive mode or with EDR in block mode. The pages do not explain how both can hold; this record does not decide.",
+      "Value shown by Get-MpComputerStatus: the compatibility page (line 117) says AMRunningMode shows Normal, Passive or EDR Block Mode, while the FAQ (line 74) names the passive value as 'Passive Mode'. Not decided here."
+    ],
+    "whatItIs": "Two different layers. Defender Antivirus is the antivirus engine on the device: scanning, real-time protection, cloud protection, remediation. EDR (endpoint detection and response) is the Defender for Endpoint layer that watches behaviour and raises alerts. EDR in block mode connects them: when MDAV is only a passive observer, EDR in block mode lets it act on EDR detections. EDR response actions (such as isolation) always work in passive mode, even without EDR in block mode (compatibility page line 210).",
+    "whenToUse": [
+      "MDAV is your primary antivirus: leave EDR in block mode off (per the FAQ). MDAV and Defender for Endpoint then work together in active mode with the full feature set.",
+      "You keep a non-Microsoft antivirus as primary and onboard devices to Defender for Endpoint: put MDAV in passive mode and turn on EDR in block mode, so post-breach detections get blocked even though the other product missed them.",
+      "Not for: macOS, Linux or mobile. EDR in block mode lists Windows only.",
+      "Not a replacement for a second antivirus: in passive mode the docs say threats are not remediated by MDAV in real time."
+    ],
+    "alternatives": [
+      {
+        "name": "Run MDAV as the primary antivirus",
+        "useWhen": "You want the full set of Defender for Endpoint protection (real-time and cloud protection, network protection, ASR rules, indicators)."
+      },
+      {
+        "name": "Behavioral blocking and containment",
+        "useWhen": "The docs describe EDR in block mode as one of four parts: ASR rules, client behavioral blocking (on by default), feedback-loop blocking (on by default) and EDR in block mode (not on by default, turned on in the Defender portal)."
+      }
+    ],
+    "steps": [
+      "Decide which product is the primary antivirus per device type. Check the current mode with PowerShell: Get-MpComputerStatus and read AMRunningMode.",
+      "Onboard the device to Defender for Endpoint (required for passive mode). Install the non-Microsoft antivirus and add the Defender and Defender for Endpoint binaries to its exclusion list, as the docs advise.",
+      "On Windows 10 or later, MDAV goes into passive mode automatically when the other antivirus is registered (needs the Windows Security Center service enabled). On Windows Server (2016 and later, 1803 and later, 2012 R2, Azure Local) it does not: set the registry value ForceDefenderPassiveMode = 1 (REG_DWORD under HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Advanced Threat Protection). The docs say to set this before onboarding the server.",
+      "Turn on EDR in block mode. Tenant-wide: Defender portal, Settings, Endpoints, General, Advanced features, Enable EDR in block mode. Per device group: the Defender CSP setting Configuration/PassiveRemediation through Intune (platform 4.18.2202.x or later). Or Group Policy: Computer configuration, Administrative templates, Windows components, Microsoft Defender Antivirus, Features, Enable EDR in block mode.",
+      "Verify: Get-MpComputerStatus | select AMRunningMode should show EDR Block Mode on a passive-mode device (Normal on an active-mode device).",
+      "Keep MDAV up to date (platform 4.18.2001.10 or newer, engine 1.1.16700.2 or newer) and keep cloud-delivered protection on. Do not turn off real-time protection, cloud protection or limited periodic scanning when using passive mode or EDR in block mode."
+    ],
+    "prerequisites": [
+      "Defender for Endpoint Plan 2 licences and onboarded Windows devices.",
+      "Windows 11, Windows 10 (all releases), Windows Server 2019 or later, Windows Server 1803 or later, or Windows Server 2016 and 2012 R2 with the modern unified solution.",
+      "MDAV installed and running in active or passive mode, with cloud-delivered protection on.",
+      "Global Administrator or Security Administrator in Microsoft Entra ID to turn it on (the page recommends the fewest permissions that work).",
+      "For passive mode: a non-Microsoft antivirus installed and used as primary, and the Windows Security Center service enabled."
+    ],
+    "pitfalls": [
+      {
+        "text": "ASR rules, network protection and indicators (file hash, IP, URL, certificate) need MDAV in Active mode. In passive mode, the other antivirus is expected to provide protection of that kind.",
+        "record": "knowledge/mde-edr-block-mode-respects-av-exclusions-not-indicators-and-passive-mode-limits"
+      },
+      {
+        "text": "EDR in block mode respects MDAV exclusions but not Defender for Endpoint indicators.",
+        "record": "knowledge/mde-edr-block-mode-respects-av-exclusions-not-indicators-and-passive-mode-limits"
+      },
+      {
+        "text": "The passive mode feature table: cloud protection, network protection, ASR, controlled folder access and PUA protection are No. Scans are not scheduled in passive mode unless certain catch-up and post-update settings apply.",
+        "record": "knowledge/edr-passive-mode-feature-table-no-cloud-protection-netprot-asr-cfa-or-pua"
+      },
+      {
+        "text": "Passive mode in general needs onboarding (compatibility page line 83; the Smart App Control case in the state table is an exception), a primary non-Microsoft antivirus, and the Windows Security Center service. If that service is disabled on a client, MDAV stays Active and both products try to protect the device, which the docs say is not supported.",
+        "record": "knowledge/edr-passive-mode-needs-onboarding-non-ms-av-and-security-center-service"
+      },
+      {
+        "text": "On servers, passive mode is not automatic. Set ForceDefenderPassiveMode before onboarding. After 4.18.2208.0, tamper protection lets a server move to active mode but not back to passive mode.",
+        "record": "knowledge/edr-passive-mode-clients-automatic-servers-need-forcedefenderpassivemode-first"
+      },
+      {
+        "text": "Read the state table before assuming a mode. With Defender Antivirus as primary and the device not onboarded, the state is Active, or Hybrid if Smart App Control is on. With a non-Microsoft antivirus as primary, the state is Passive when Smart App Control is on or in evaluation (onboarded or not), and Disabled only when the device is not onboarded and Smart App Control is off (compatibility page lines 94-100).",
+        "record": "knowledge/edr-av-states-tables-smart-app-control-hybrid-and-passive-unonboarded"
+      },
+      {
+        "text": "Check mode with Get-MpComputerStatus: Normal means active, EDR Block Mode means EDR in block mode on a passive-mode device.",
+        "record": "knowledge/mde-edr-block-mode-check-with-amrunningmode-edr-block-mode-versus-normal"
+      },
+      {
+        "text": "Plan 2, Windows only, cloud protection on, recent platform and engine, onboarded. Turning it off can take up to 30 minutes.",
+        "record": "knowledge/mde-edr-block-mode-needs-plan-2-windows-cloud-protection-and-recent-av-versions"
+      },
+      {
+        "text": "Of the four behavioral blocking parts, only EDR in block mode is off by default.",
+        "record": "knowledge/mde-behavioral-blocking-four-parts-only-edr-in-block-mode-is-off-by-default"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/mde-edr-block-mode-respects-av-exclusions-not-indicators-and-passive-mode-limits",
+    "knowledge/edr-passive-mode-feature-table-no-cloud-protection-netprot-asr-cfa-or-pua",
+    "knowledge/edr-passive-mode-needs-onboarding-non-ms-av-and-security-center-service",
+    "knowledge/edr-passive-mode-clients-automatic-servers-need-forcedefenderpassivemode-first",
+    "knowledge/edr-av-states-tables-smart-app-control-hybrid-and-passive-unonboarded",
+    "knowledge/mde-edr-block-mode-check-with-amrunningmode-edr-block-mode-versus-normal",
+    "knowledge/mde-edr-block-mode-needs-plan-2-windows-cloud-protection-and-recent-av-versions",
+    "knowledge/mde-behavioral-blocking-four-parts-only-edr-in-block-mode-is-off-by-default"
+  ],
+  "sources": [
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/edr-in-block-mode.md",
+      "lines": "29-132",
+      "url": "https://learn.microsoft.com/defender-endpoint/edr-in-block-mode",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/edr-block-mode-faqs.yml",
+      "lines": "31-111",
+      "url": "https://learn.microsoft.com/defender-endpoint/edr-block-mode-faqs",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/microsoft-defender-antivirus-compatibility.md",
+      "lines": "53-210",
+      "url": "https://learn.microsoft.com/defender-endpoint/microsoft-defender-antivirus-compatibility",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/microsoft-defender-passive-mode.md",
+      "lines": "33-75",
+      "url": "https://learn.microsoft.com/defender-endpoint/microsoft-defender-passive-mode",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/microsoft-defender-antivirus-compatibility.md",
+      "lines": "221-227",
+      "url": "https://learn.microsoft.com/defender-endpoint/microsoft-defender-antivirus-compatibility",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/microsoft-defender-antivirus-windows.md",
+      "lines": "25-51",
+      "url": "https://learn.microsoft.com/defender-endpoint/microsoft-defender-antivirus-windows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/overview-endpoint-detection-response.md",
+      "lines": "26-46",
+      "url": "https://learn.microsoft.com/defender-endpoint/overview-endpoint-detection-response",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/behavioral-blocking-containment.md",
+      "lines": "29-59",
+      "url": "https://learn.microsoft.com/defender-endpoint/behavioral-blocking-containment",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Defender overview batch 1 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

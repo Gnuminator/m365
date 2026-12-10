@@ -1,0 +1,52 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "mdo-zap-spam-and-phish-result-follows-the-verdict-action-in-the-anti-spam-policy",
+  "kind": "behaviour",
+  "title": "What ZAP does for spam and phishing depends on the verdict action: delete, redirect, X-header and prepend mean no ZAP",
+  "services": [
+    "defender"
+  ],
+  "claim": "For phishing (not high confidence) and for spam, ZAP follows the action set on that verdict in the anti-spam policy. Move to Junk Email: ZAP moves it. Quarantine: ZAP quarantines. Add X-header, Prepend subject, Redirect or Delete: ZAP takes no action. For spam and high confidence spam ZAP acts only on unread messages; malware and phishing apply to read or unread. Defaults per the docs: phishing is Junk Email in the default policy and in custom policies made in PowerShell, quarantine in the Standard and Strict presets and in custom policies made in the portal. Spam is Junk Email in the default policy, new custom policies and the Standard preset, quarantine in the Strict preset. High confidence spam is Junk Email by default and quarantine in Standard and Strict. In the Defender for Office 365 Safe Attachments section (line 116) the page says ZAP does not quarantine messages that are in the process of Dynamic Delivery scanning, and reverts to the Move to Junk action if a phishing or spam signal is received during Dynamic Delivery and the anti-spam verdict takes some action on the message (Move to Junk, Redirect, Delete or Quarantine). Malware and high confidence phishing are quarantined by ZAP, and recipients can only request release of those, whatever the quarantine policy says.",
+  "caveat": "Stated in the docs, not tested. Our reading: an anti-spam policy that deletes or redirects spam looks stricter but takes ZAP out of the loop for that verdict, which is worth checking in any hardened policy. DOCS DISAGREE on the Phishing default: zero-hour-auto-purge.md says Move to Junk Email is the default in the default policy and in custom policies made in PowerShell, with quarantine in the presets and portal-made custom policies, while the anti-spam table (anti-spam-protection-about.md line 135) shows quarantine as the default with no split by policy type. Not yet known which page is current. The page also reads differently for Redirect and Delete: lines 61 and 87 say ZAP takes no action for them, while line 121 says ZAP reverts to Move to Junk when a signal arrives during Dynamic Delivery and the verdict is Redirect or Delete; the page does not say which wins. Our reading: the Dynamic Delivery exception means the Quarantine line above does not hold for messages still in Dynamic Delivery. Our reading: the default-action sentences for the Standard preset match the preset comparison table only for spam (Junk Email) and not for phishing; the preset page does not list a phishing action, so the quarantine default for phishing in presets rests on this page alone.",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-office-365/zero-hour-auto-purge.md",
+      "lines": "50-70",
+      "url": "https://learn.microsoft.com/defender-office-365/zero-hour-auto-purge",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-office-365/zero-hour-auto-purge.md",
+      "lines": "74-121",
+      "url": "https://learn.microsoft.com/defender-office-365/zero-hour-auto-purge",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-office-365/anti-spam-protection-about.md",
+      "lines": "135-135",
+      "url": "https://learn.microsoft.com/defender-office-365/anti-spam-protection-about",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "related": [
+    "knowledge/mdo-zap-rescans-for-48-hours-and-campaign-remediation-goes-further"
+  ],
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Defender for Office 365, Identity and Cloud Apps drafting thread, session cse_01SuueLMS2a4P6Gt31zhs1ix"
+    }
+  ],
+  "created": "2026-12-06",
+  "updated": "2026-12-07"
+}

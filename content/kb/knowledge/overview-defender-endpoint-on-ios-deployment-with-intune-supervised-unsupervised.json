@@ -1,0 +1,147 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-defender-endpoint-on-ios-deployment-with-intune-supervised-unsupervised",
+  "kind": "overview",
+  "title": "Deploy Defender for Endpoint on iOS with Intune: supervised, unsupervised and User Enrollment paths",
+  "services": [
+    "defender-endpoint",
+    "intune"
+  ],
+  "claim": "Defender for Endpoint on iOS is the Microsoft Defender app from the App Store, and Intune is how you push and onboard it. Step one is the same for every iPhone and iPad: add it as an iOS store app, require it for the user group, and check Device install status. After that the path depends on the device. Supervised devices get an app configuration policy with the key issupervised and a ControlFilter profile, so web protection works without a local VPN. Unsupervised devices use a VPN profile instead: SilentOnboard for zero touch, or AutoOnboard to set up the VPN for the user. User Enrollment devices need the SSO plug-in, the UserEnrolmentEnabled key (the live page's spelling) and a required VPP app, and cannot do zero touch. Users need a Defender for Endpoint licence.",
+  "caveat": "Based on a frozen defender-docs copy (Sep 2026), not tested on a device. The page is dated 2026-07-28. Menu paths in the Intune admin center and the download links for the profiles can change. Android is not covered here: Android deployment is in overview-defender-endpoint-on-android-deploy-with-intune-app-vpn-and-onboarding (based on a live capture) and Android settings in a separate record. Not yet known: whether Apple or Microsoft changed supervised or VPN behaviour after the page date.",
+  "related": [
+    "knowledge/overview-defender-endpoint-on-android-deploy-with-intune-app-vpn-and-onboarding"
+  ],
+  "sources": [
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/ios-install.md",
+      "lines": "27-52",
+      "url": "https://learn.microsoft.com/defender-endpoint/ios-install",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/ios-install.md",
+      "lines": "60-80",
+      "url": "https://learn.microsoft.com/defender-endpoint/ios-install",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/ios-install.md",
+      "lines": "110-160",
+      "url": "https://learn.microsoft.com/defender-endpoint/ios-install",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/ios-install.md",
+      "lines": "158-229",
+      "url": "https://learn.microsoft.com/defender-endpoint/ios-install",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/ios-install.md",
+      "lines": "226-263",
+      "url": "https://learn.microsoft.com/defender-endpoint/ios-install",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/ios-install.md",
+      "lines": "266-304",
+      "url": "https://learn.microsoft.com/defender-endpoint/ios-install",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-batch4-part1-2026-12-09",
+      "path": "plain-live-text-batch4-part1-2026-12-09.md",
+      "lines": "1567-1765",
+      "url": "https://learn.microsoft.com/defender-endpoint/ios-install",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Write MD-102 gap topics batch 2 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-08 for the frozen defender-docs copy (pin defender-docs-3d560885); the page itself carries ms.date 2026-07-28.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (the whole live ios-install page, ms.date 2026-09-19, read in the batch 4 capture and compared with this record). Changes made: minimum operating system is now iOS 17.0 and the app is listed as Microsoft Defender: Security (History: before the live check on 2026-12-09 this record said iOS 15.0 and Microsoft Defender), the app configuration key for User Enrollment is spelled UserEnrolmentEnabled on the live page, the Intune and Defender portal role prerequisites were added, the Authenticator wording and the on-demand rule wording were corrected. Android deployment is covered by the Android deploy record in this series. Not a check of the pages the live page links to. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "The overview list says the control filter profiles are for supervised devices and the VPN based options for unsupervised ones (ios-install.md lines 40 to 52), and the zero touch VPN steps carry the note that zero touch cannot be set up on devices enrolled without user affinity (line 165). The User Enrollment section then says zero touch and auto onboarding of VPN are not supported with User Enrollment (line 301). The two limits overlap but are not worded the same. Not a contradiction; both apply.",
+      "On demand rule wording: the frozen copy had the AutoOnboard step say 'Establish VPN' (line 255) and the SilentOnboard step say 'Connect VPN' (line 183). The live page says Establish VPN in both steps, so this difference is gone (History: noted before the live check on 2026-12-09). The live page also adds the optional key EnableVPNToggleInApp = True to let users change the VPN toggle in the app, and a Block users from disabling automatic VPN setting."
+    ],
+    "whatItIs": "Intune is the delivery mechanism, and what you configure depends on the device. For every device: add the Microsoft Defender app as an iOS store app (minimum iOS 17.0 on the live page; History: before the live check on 2026-12-09 this said 15.0), assign it as Required to groups of Intune enrolled users, then check the Device install status (lines 60 to 80). Not needed if you deliver it as a VPP app. For supervised devices: create a Managed devices app configuration policy for Microsoft Defender for Endpoint with key issupervised, value type String, value {{issupervised}}, target all managed iOS devices, and deploy a custom ControlFilter profile (one of two downloadable .mobileconfig files, normal or Zero touch). Web protection then works without the local loopback VPN. For unsupervised devices: a custom VPN profile with VPN identifier com.microsoft.scmx and either the key SilentOnboard = True (zero touch) or AutoOnboard = True (sets up the VPN for the user). For User Enrollment devices: set up the enrollment profile, the Enterprise SSO plug-in profile including the Defender bundle ID and the device_registration key, an app configuration policy with UserEnrolmentEnabled = True (the live page's spelling), and push the app as a required VPP app.",
+    "whenToUse": [
+      "You need to get Defender for Endpoint onto company iPhones and iPads that Intune already manages, and you want users to do as little as possible: deploy the app as Required, then add the zero touch profile that fits supervised or unsupervised devices.",
+      "You want web protection without a VPN icon on supervised devices: use the ControlFilter profile (supervised only).",
+      "You manage BYOD devices with Apple User Enrollment: use the User Enrollment path, and expect no zero touch.",
+      "Not for: Android (see overview-defender-endpoint-on-android-deploy-with-intune-app-vpn-and-onboarding), and not for shared or user-less iOS devices if you want zero touch (the page says zero touch cannot be configured on devices enrolled without user affinity, line 165)."
+    ],
+    "alternatives": [
+      {
+        "name": "Let users install and sign in themselves",
+        "useWhen": "[Advice, not in source] The user base is small and you do not want to build VPN or control filter profiles. The page also offers a final onboarding check step for this."
+      },
+      {
+        "name": "Defender for Endpoint on iOS without Intune enrollment (unmanaged)",
+        "useWhen": "The device is not enrolled in Intune. The docs have a separate page for that (ios-install-unmanaged.md), not read for this record."
+      },
+      {
+        "name": "App protection and Conditional Access without the Defender app",
+        "useWhen": "[Advice, not in source] You only need to protect data in apps, not scan the device for threats."
+      }
+    ],
+    "steps": [
+      "Check licences and enrollment: users need a Defender for Endpoint licence, the iOS device must be enrolled, and the Company Portal app must be installed and signed in (for just-in-time registration, the live page wants Microsoft Authenticator deployed as a required app) (ios-install.md lines 31 to 33).",
+      "In the Intune admin center add Apps, iOS/iPadOS, iOS store app, search the App Store for Defender and select Microsoft Defender: Security, set minimum operating system iOS 17.0 (History: before the live check on 2026-12-09 the page said iOS 15.0), assign Required to groups of enrolled users, create the app, then open Monitor, Device install status to confirm (lines 60 to 80, per the page).",
+      "Supervised devices: create a Managed devices app configuration policy for Microsoft Defender for Endpoint with key issupervised (String) and value {{issupervised}}, assign it; the page calls targeting all managed iOS devices the best practice (lines 110 to 125).",
+      "Supervised devices: download the Control Filter or Zero touch Control Filter .mobileconfig, create a custom iOS/iPadOS configuration profile with it, assign it; the page calls all managed iOS devices the best practice (lines 133 to 160).",
+      "Unsupervised devices: create a VPN profile of type Custom VPN, connection name Microsoft Defender for Endpoint, server 127.0.0.1, identifier com.microsoft.scmx, on-demand VPN. For zero touch add the key SilentOnboard = True; to only have the VPN set up, use AutoOnboard = True (lines 170 to 190 and 240 to 263).",
+      "User Enrollment devices: set up the enrollment profile, the SSO plug-in profile with bundle ID com.microsoft.scmx and the device_registration key, the app configuration policy with UserEnrolmentEnabled = True (the live page spells the key this way; History: before the live check on 2026-12-09 this record wrote UserEnrollmentEnabled; Not yet known which spelling the Intune designer needs, copy it from the page), and a required VPP app (lines 266 to 296).",
+      "Finish: on the User Enrollment path the page says users sign in and, once onboarded, the device is visible in the Defender portal under Device Inventory (line 296). Zero touch setup can take up to 5 minutes in the background (lines 226 to 229)."
+    ],
+    "prerequisites": [
+      "A Defender for Endpoint licence assigned to each user (ios-install.md line 31).",
+      "iOS devices enrolled in Intune, with the Company Portal app signed in if the enrollment method requires it; for just-in-time registration where Company Portal is not required, the live page says to deploy the Microsoft Authenticator app as a required app (lines 31 to 33; live page, Prerequisites). History: before the live check on 2026-12-09 this said the device must be registered with Authenticator.",
+      "Access to both the Intune admin center and the Defender portal (line 29). The live page adds the permissions: in Intune the Application Manager and Policy and Profile Manager built-in roles (or an equivalent custom role), and in the Defender portal Unified RBAC Security data basics (read) with access to the device groups of the enrolled devices, or View data > Security operations under Defender for Endpoint RBAC (live page, Prerequisites).",
+      "For supervised features: devices in supervised mode. Not yet known: how supervised mode is achieved beyond what other Intune Apple enrollment pages cover.",
+      "For User Enrollment: the Authenticator app with the SSO extension, per the page (line 276)."
+    ],
+    "pitfalls": [
+      {
+        "text": "The ControlFilter profile does not work with Always-On VPN because of platform restrictions (ios-install.md line 133). [Inference] A device with Always-On VPN therefore cannot rely on the control filter for web protection."
+      },
+      {
+        "text": "The page notes that zero touch cannot be configured on iOS devices enrolled without user affinity (user-less or shared devices). The note sits in the zero touch onboarding steps for unsupervised devices (line 165). Not yet known whether it also applies to the supervised Zero touch Control Filter profile."
+      },
+      {
+        "text": "User Enrollment does not support zero touch or auto onboarding of VPN, because admins cannot push a device level profile there (line 301)."
+      },
+      {
+        "text": "Zero touch can still ask the user to open the Defender app and sign in, for example after a password change or MFA (lines 200 to 226). In those cases the page says the device is onboarded and reports to the Defender portal after the user signs in."
+      },
+      {
+        "text": "If you use zero touch, do not also set up the AutoOnboard VPN step. The page says that step is not needed with zero touch and not recommended in zero touch configurations (lines 50 and 233 to 234)."
+      }
+    ]
+  }
+}

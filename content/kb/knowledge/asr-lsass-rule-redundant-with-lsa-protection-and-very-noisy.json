@@ -1,0 +1,52 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "asr-lsass-rule-redundant-with-lsa-protection-and-very-noisy",
+  "kind": "gotcha",
+  "title": "The ASR LSASS rule is redundant if LSA protection is on, and its audit events are mostly noise",
+  "services": [
+    "defender-endpoint"
+  ],
+  "claim": "Microsoft's docs say that if Local Security Authority (LSA) protection is enabled (recommended together with Credential Guard), the ASR rule 'Block credential stealing from the Windows local security authority subsystem' is not required and gives no extra protection, and the Defender portal marks it not applicable. For organisations that cannot enable Credential Guard (for example because of custom smartcard drivers or other software that loads into LSA), the page offers the rule as equivalent protection against tools such as Mimikatz. The rule blocks access to LSASS process memory, not the running of processes. It produces a large volume of audit events that Microsoft says are almost all safe to ignore, so the page says you may skip audit mode and go to Block, starting with a small set of devices. The rule does not support Warn mode and has a known issue with Quest Dirsync Password Sync. The rule has limited exclusion support (line 232), so excluding noisy processes may not work as expected.",
+  "caveat": "Stated in the docs, not tested. Our reading: the page's view that the rule adds nothing on top of LSA protection, and its advice to skip audit mode, are the page's own and not tested or independently sourced. 'Redundant' is the page's own wording and is untested, and the skip-audit advice is stated for Block mode. The page treats LSA protection and Credential Guard as one pair and says the rule and LSA protection 'work similarly' (line 203), although they are separate Windows features; that is our reading, an Assumption. The Quest issue points to a vendor support article we did not read. Not yet known whether the 'not applicable' marking in the Defender portal appears in the current portal.",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/attack-surface-reduction-rules-reference.md",
+      "lines": "197-214",
+      "url": "https://learn.microsoft.com/defender-endpoint/attack-surface-reduction-rules-reference",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/attack-surface-reduction-rules-reference.md",
+      "lines": "224-232",
+      "url": "https://learn.microsoft.com/defender-endpoint/attack-surface-reduction-rules-reference",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/attack-surface-reduction-rules-overview.md",
+      "lines": "62-65",
+      "url": "https://learn.microsoft.com/defender-endpoint/attack-surface-reduction-rules-overview",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "related": [
+    "knowledge/asr-warn-mode-gaps-two-rules-and-configmgr"
+  ],
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "offline Defender drafting thread, session cse_01SuueLNAn5bmvRpExL33QFq"
+    }
+  ],
+  "created": "2026-12-06",
+  "updated": "2026-12-07"
+}
