@@ -1,0 +1,117 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-sla-attainment-log-schema-fields-sign-up-logs-and-sp-creation",
+  "kind": "overview",
+  "title": "Entra SLA attainment (5,000 MAU), log schema fields (UTC, hidden, status values), External ID sign-up logs, why a service principal was created",
+  "services": [
+    "entra"
+  ],
+  "claim": "Tenant level SLA attainment in Entra Health (Monitoring and health, Health, SLA Attainment tab) is available to organizations with at least 5000 monthly active users, and also through Graph. The public SLA table is measured as unique users who sign in each minute and get a token or an error response, there is no planned downtime for maintenance, and since April 2025 the calculation also counts successes from the backup authentication system. Activity log schemas: dates are UTC, status or result is success, failure, timeout or unknownFutureValue, the value hidden is returned when you lack the licence (for example ID Protection data needs P2), correlationId helps troubleshooting but does not let you join logs across services, and downloading logs programmatically needs a premium licence. Use the Graph v1.0 endpoint for production, not beta. External ID sign-up logs (preview) are for external tenants and show the sign-up success rate, drop-off stage and social versus local account. In audit logs, the Add service principal event (service Core Directory, category ApplicationManagement) has ServicePrincipalProvisioningType, SubscribedSkus and AppOwnerOrganizationId to show why a service principal was created.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-10; SLA page 01/06/2026, schema page 05/27/2025, sign-up logs 06/30/2025, service principal pages 01/26/2026 and 06/05/2026). Not tested in a tenant. The monthly SLA numbers in the table are history and change monthly, so none are recorded here. A typo (Yuo) in the source and the tenant level SLA availability target are not carried.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. Learn is not reachable from the cloud session, a live check on the owner's PC is needed before publishing."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read."
+    ],
+    "whatItIs": "Monitoring reference facts: who gets tenant SLA data, what log fields mean, and how to tell why a service principal appeared.",
+    "whenToUse": [
+      "A question asks the minimum tenant size for SLA attainment: at least 5000 monthly active users (reference-sla-performance.md line 64).",
+      "A question asks how to find out why a service principal was created: audit logs, category ApplicationManagement, activity Add service principal, read Additional details (howto-view-service-principal-creation-with-audit-log-properties.md lines 30-33).",
+      "A question asks what hidden means in a log value: the licence needed for that data is missing (concept-activity-log-schemas.md lines 22 and 54)."
+    ],
+    "steps": [
+      "SLA attainment: Entra ID, Monitoring and health, Health, SLA Attainment tab; hover a month for the percentage, or use Graph (reference-sla-performance.md lines 66-72).",
+      "Service principal creation: Monitoring and health, Audit logs, Category ApplicationManagement, Activity Add service principal, select an event, expand Additional details; or query Graph directoryAudits filtered on activityDisplayName eq 'Add service principal' (howto-view-service-principal-creation-with-audit-log-properties.md lines 29-33 and 53-57)."
+    ],
+    "prerequisites": [
+      "Service principal properties: Security Administrator, Security Reader or Reports Reader, and audit logging enabled (howto-view-service-principal-creation-with-audit-log-properties.md lines 22-23).",
+      "Activity logs: Reports Reader is the least privileged role to view; download is in all editions but programmatic download with Graph needs a premium licence (concept-activity-log-schemas.md lines 18-20)."
+    ],
+    "pitfalls": [
+      {
+        "text": "SLA is measured on the user experience: unique users who sign in successfully each minute and get a token or an error response count as successful user minutes. Microsoft does not plan downtime for Entra system maintenance (reference-sla-performance.md lines 22-31)."
+      },
+      {
+        "text": "From April 2025 the SLA calculation includes successes from the backup authentication system on retry; the April 2025 figure under the old logic would have been 99.998 percent and is 99.999 percent under the new logic. Published figures are truncated to three decimals and not rounded up (reference-sla-performance.md lines 37 and 56)."
+      },
+      {
+        "text": "Schema values: all dates are UTC; status or result is success, failure, timeout or unknownFutureValue; correlationId does not allow joining logs across services (concept-activity-log-schemas.md lines 51-53)."
+      },
+      {
+        "text": "Graph endpoints: v1.0 is the most stable and used for production, beta often has more properties but can change (concept-activity-log-schemas.md line 30)."
+      },
+      {
+        "text": "Sign-in schema: homeTenantId owns the user account, resourceTenantId owns the resource; riskLevelAggregated hidden means the user or sign-in was not enabled for ID Protection; riskDetail none means no action has been performed yet (concept-activity-log-schemas.md lines 66-74)."
+      },
+      {
+        "text": "Audit schema: initiatedBy holds the IP address of the OAuth client, targetResources can be User, Device, Directory, App, Role, Group, Policy or Other (concept-activity-log-schemas.md lines 58-62)."
+      },
+      {
+        "text": "External ID sign-up logs (preview) apply only to external tenants and report sign-up to account creation rate, the stage with the highest drop-off, and social versus local account sign-ups. They are one of four activity logs with sign-ins, audit and provisioning (concept-sign-ups.md lines 12-28)."
+      },
+      {
+        "text": "ServicePrincipalProvisioningType values: defaultMicrosoft, subscription (commerce based just-in-time provisioning, see SubscribedSkus), managerApplications, AzureResourceProvider, ManagedServiceIdentity and Other (delegated or app-only actions in your tenant). Microsoft driven values are defaultMicrosoft, subscription, AzureResourceProvider and managerApplications (understand-service-principal-creation-with-new-audit-log-properties.md lines 63-68 and 70-72)."
+      },
+      {
+        "text": "SubscribedSkus appears only when the type is subscription and lists SkuId, SkuName or SkuPartNumber, ServicePlanId, ServicePlanName, ServicePlanServiceType and Association (for example include). AppOwnerOrganizationId appears only when there is a backing application object and equals your tenant ID for your own apps, f8cdef31-a31e-4b4a-93e4-5f571e91255a for Microsoft-owned apps, or another tenant ID for external apps (understand-service-principal-creation-with-new-audit-log-properties.md lines 77-102; howto-view-service-principal-creation-with-audit-log-properties.md line 47)."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/monitoring-health/reference-sla-performance.md",
+      "lines": "11-81",
+      "url": "https://learn.microsoft.com/entra/identity/monitoring-health/reference-sla-performance",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/monitoring-health/concept-sign-ups.md",
+      "lines": "12-42",
+      "url": "https://learn.microsoft.com/entra/identity/monitoring-health/concept-sign-ups",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/monitoring-health/concept-activity-log-schemas.md",
+      "lines": "15-81",
+      "url": "https://learn.microsoft.com/entra/identity/monitoring-health/concept-activity-log-schemas",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/monitoring-health/howto-view-service-principal-creation-with-audit-log-properties.md",
+      "lines": "15-60",
+      "url": "https://learn.microsoft.com/entra/identity/monitoring-health/howto-view-service-principal-creation-with-audit-log-properties",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/monitoring-health/understand-service-principal-creation-with-new-audit-log-properties.md",
+      "lines": "15-108",
+      "url": "https://learn.microsoft.com/entra/identity/monitoring-health/understand-service-principal-creation-with-new-audit-log-properties",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Cover SC-300 governance and monitoring fully)"
+    }
+  ],
+  "created": "2026-12-10",
+  "updated": "2026-12-10"
+}
