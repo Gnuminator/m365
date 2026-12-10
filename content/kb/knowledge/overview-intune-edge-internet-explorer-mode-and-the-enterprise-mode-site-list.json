@@ -1,0 +1,118 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-edge-internet-explorer-mode-and-the-enterprise-mode-site-list",
+  "kind": "overview",
+  "title": "Microsoft Edge Internet Explorer mode and the Enterprise Mode Site List",
+  "services": [
+    "intune"
+  ],
+  "claim": "Internet Explorer (IE) mode in Microsoft Edge lets one browser open legacy sites that need Internet Explorer 11 and modern sites together. It uses the Chromium engine for modern sites and the Trident MSHTML engine from IE11 for legacy sites (live text lines 1668 to 1670). Only sites you specifically configure by policy open in IE mode (line 1672). You list sites in an Enterprise Mode Site List XML, set by the Edge policy Configure the Enterprise Mode Site List (Edge 78 or later) or the Internet Explorer policy Use the Enterprise Mode IE website list, or you turn on Send all intranet sites to Internet Explorer (lines 1672 to 1678). Edge processes only one site list, and the Edge policy wins over the IE policy (lines 1676 to 1677). Policies to enable IE mode can be set through Intune (line 1829).",
+  "caveat": "Based on live Learn pages read on 2026-12-09 on the owner's PC (kept verbatim in plain-live-text-batch5-2026-12-09.md, line numbers refer to that file): what is IE mode (ms.date 2026-07-08), enterprise site configuration strategy (2024-07-18) and configure IE mode policies (2026-11-02). Some text on these pages is old, for example the IE11 desktop app retirement on June 15, 2022 and Silverlight end of support in 2021, and is labelled history here. The operating system update table on the overview page was only partly read. Not tested in a tenant. Not yet known: current Edge policy names in the Intune settings catalog, which were not read.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "Live Learn pages under https://learn.microsoft.com/en-us/deployedge/ : edge-ie-mode (ms.date 2026-07-08), edge-ie-mode-sitelist (2024-07-18), edge-ie-mode-policies (2026-11-02). All fetched 2026-12-09. Live-only source, no frozen copy.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "done from the capture: the cited text is the live pages themselves, read 2026-12-09 on the owner's PC. Pages they link to were not read."
+      }
+    },
+    "docsDisagree": [
+      "The IE mode overview contradicts itself on developer tools: line 1684 lists F12 developer tools for IE as supported when launched with IEChooser, and line 1689 lists IE11 or Microsoft Edge F12 developer tools as not supported. The page does not reconcile them. Not yet known which applies. Otherwise no conflict found. The frozen Intune Edge baseline lists IE mode setting names such as Allow unconfigured sites to be reloaded in Internet Explorer mode (ref-v2-edge-settings.md lines 66, 72 and 90) but says nothing about what IE mode is, so the live pages add detail, not a conflict."
+    ],
+    "whatItIs": "A feature of Microsoft Edge for organizations that still need Internet Explorer 11 for backward compatibility with existing websites but also need a modern browser (line 1668). When a site loads in IE mode, an IE logo indicator shows on the left of the navigation bar (line 1671). The Enterprise Mode Site List is an XML file that lists the sites. Sites with the element <open-in>IE11</open-in> open in IE mode (lines 1860 and 1873). IE mode supports all document modes and enterprise modes, ActiveX controls, Browser Helper Objects and IE security zone settings. It does not support IE toolbars, IE settings that control the navigation menu, or the IE11 and Edge F12 developer tools (lines 1686 to 1689). The same page also lists F12 developer tools for IE as supported when launched with IEChooser (line 1684), so it contradicts itself on F12 (see docsDisagree). Supported items are on lines 1680 to 1685. Silverlight reached end of support on October 12, 2021 (line 1681), which is history.",
+    "whenToUse": [
+      "A line of business site still needs IE11 behaviour, such as ActiveX or an old document mode, but you want users in Edge (lines 1668 and 1680 to 1681).",
+      "You already have an Enterprise Mode site list for IE11 or Microsoft Edge Legacy and want to reuse it for IE mode (line 1783). If you do not, you can use the Enterprise Site Discovery tool to build one (line 1784)."
+    ],
+    "alternatives": [
+      {
+        "name": "Send all intranet sites to Internet Explorer",
+        "useWhen": "You cannot list sites yet. It sends every site in the Local Intranet zone to IE mode, and you can remove individual sites with the site list. The page warns the zone includes dotless host names and sites that bypass the proxy, so someone controlling DNS or the proxy could force sites into IE mode (lines 1883 to 1886)."
+      }
+    ],
+    "steps": [
+      "Step 1, enable integration: set the policy Configure Internet Explorer integration to Enabled with the option Internet Explorer mode. The option Internet Explorer 11 opens sites in a standalone IE11 window, but the page says it will behave like IE mode after the IE11 desktop app retired on June 15, 2022 (lines 1836 to 1840). None stops users configuring IE mode through edge://flags or the command line (line 1841).",
+      "Step 2, point Edge at your site list: set Configure the Enterprise Mode Site List (Edge 78 or later) to Enabled with the list location, preferably an HTTPS location such as https://iemode/sites.xml, or a network file or local file (lines 1875 to 1882). Or use the IE policy Use the Enterprise Mode IE website list (lines 1861 to 1869).",
+      "Step 3, handle sign-in: configure authentication and single sign-on servers as neutral sites, by setting Open In to None in the Enterprise Mode Site List Manager or <open-in>None</open-in> in the XML. Otherwise IE mode pages try to redirect to Edge and authentication fails (lines 1786 to 1791).",
+      "Optional: redirect sites from IE11 to Edge when they are not on the list, with the IE policy Send all sites not included in the Enterprise Mode Site List to Microsoft Edge (lines 1891 to 1897).",
+      "Optional: use cookie sharing, because Edge and IE processes do not share session cookies by default (line 1796)."
+    ],
+    "prerequisites": [
+      "Latest Windows and Microsoft Edge updates. The page says failing to do this will likely cause IE mode to fail (line 1693).",
+      "The Microsoft Edge administrative template (line 1752).",
+      "Internet Explorer 11 enabled in Windows Features (line 1753).",
+      "A site list in Enterprise Mode schema version 2. Schema v.1 is not supported for IE mode integration (line 1794)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Edge processes only one Enterprise Mode Site List. If both the Edge and IE policies are set, the Edge policy takes precedence (lines 1676 to 1677, and 1853)."
+      },
+      {
+        "text": "Authentication servers must be neutral sites or sign-in can fail by bouncing between Edge and IE mode. To buy time while you find them, a policy can keep all in-page navigations in IE mode, and you should disable it once you have listed them (lines 1786 and 1792)."
+      },
+      {
+        "text": "Schema v.1 site lists are not supported. Upgrade to schema v.2 (line 1794)."
+      },
+      {
+        "text": "A site that is not listed does not open in IE mode, because only sites you specifically configure by policy do (line 1672). Setting the policy Configure Internet Explorer integration to Disabled means IE mode is disabled by policy, but it can still be set through edge://flags or command line options (line 1843)."
+      },
+      {
+        "text": "Edge extensions are supported in IE mode, but extensions that interact with the IE page content directly are not (line 1685)."
+      },
+      {
+        "text": "Separate sessions: signing out of Edge does not sign out the IE mode session unless you use cookie sharing, which matters for critical transactions (line 1796)."
+      }
+    ],
+    "troubleshooting": [
+      "A page keeps leaving IE mode at sign-in: check that the sign-in server is a neutral site (lines 1786 to 1791).",
+      "IE mode does not work at all: check Windows and Edge updates first, then that the Edge administrative template and IE11 in Windows Features are present (lines 1693 and 1752 to 1753)."
+    ]
+  },
+  "related": [
+    "knowledge/overview-intune-edge-policies-settings-catalog-and-edge-for-windows"
+  ],
+  "sources": [
+    {
+      "pin": "live-plain-batch5-2026-12-09",
+      "path": "plain-live-text-batch5-2026-12-09.md",
+      "lines": "1666-1760",
+      "url": "https://learn.microsoft.com/deployedge/edge-ie-mode",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-batch5-2026-12-09",
+      "path": "plain-live-text-batch5-2026-12-09.md",
+      "lines": "1773-1804",
+      "url": "https://learn.microsoft.com/deployedge/edge-ie-mode-sitelist",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-batch5-2026-12-09",
+      "path": "plain-live-text-batch5-2026-12-09.md",
+      "lines": "1817-1914",
+      "url": "https://learn.microsoft.com/deployedge/edge-ie-mode-policies",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/security-baselines/ref-v2-edge-settings.md",
+      "lines": "66-90",
+      "url": "https://learn.microsoft.com/intune/device-security/security-baselines/ref-v2-edge-settings",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "MD-102 split-roles gap thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

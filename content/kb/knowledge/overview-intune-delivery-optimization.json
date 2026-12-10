@@ -1,0 +1,119 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-delivery-optimization",
+  "kind": "overview",
+  "title": "Delivery Optimization in Intune: peer sharing, bandwidth and cache settings for Windows",
+  "services": [
+    "intune"
+  ],
+  "claim": "Delivery Optimization settings let Intune reduce bandwidth when Windows devices download apps and updates, for example by letting devices fetch content from peers on the same network. You set them in a Windows device configuration profile (Templates > Delivery Optimization). Since April 2025 the template uses the settings catalog format, so new profiles show settings taken straight from Windows' own content and you can no longer create the old format; profiles created before April 24, 2025 keep working and have their own reference page.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; page dates in the copy not read for the reference page, 2025 change note read). Not tested in a tenant. The settings list in the new format is not described by Intune docs by name any more, so this record covers the old reference list only as background. Not yet known: how the new template names each setting. Peer selection and Connected Cache are only named here, not explained.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Done 2026-12-09 on the owner's PC (script verdict unchanged): every cited sentence was found on the live page and the ms.date of the cited pages is unchanged. Sentence comparison, not a read of the whole page. That live check covers the text as it was on 2026-12-08. The pitfall added 2026-12-09 on peering across subnets (reference page lines 46 and 48) is frozen copy only and was not live checked. The three pitfalls on Group IDs, Group download mode and peer selection restriction were added later on 2026-12-09 from the live Windows Delivery Optimization reference captured on the PC (plain-live-text-exam-gaps-part2-2026-12-09.md lines 2446 to 2796), so those three are read live."
+      }
+    },
+    "docsDisagree": [
+      "Download mode 1 (LAN): the Intune reference describes HTTP blended with peering behind the same NAT (frozen page line 46), the live Windows Delivery Optimization reference (2026-12-09 capture) calls LAN (1) the default mode that peers devices sharing the same public IP and then connecting by private subnet IP (live capture lines 2607 to 2608), and says on Windows 11 the default for LAN (Download Mode 1) restricts peers to the local subnet (line 2701). Same public IP, same NAT and same local subnet are not the same boundary, and the pages do not reconcile them. Which wording applies to a given device and Windows version is Not yet known; the Windows 11 default restriction is the more specific statement. Also, the Intune template lists Download mode Not configured as its default while the Windows page labels LAN (1) as the default mode; these are different wordings for what a device does when nothing is set."
+    ],
+    "whatItIs": "A Windows-only configuration profile that sets how devices share and cache downloaded content (Windows updates and apps) to save internet bandwidth.",
+    "whenToUse": [
+      "Many Windows devices on the same site download the same updates and apps and your internet link is the bottleneck.",
+      "You want to cap how much bandwidth Delivery Optimization can use, or delay HTTP downloads so devices look for peers first.",
+      "You have, or want to use, an on-premises cache server (the reference mentions cache server host names and a Microsoft Connected Cache note).",
+      "Not for: controlling which updates devices get or when [Inference, not in source]. That is done with update rings and feature, quality and driver policies."
+    ],
+    "alternatives": [
+      {
+        "name": "Update rings and Windows update policies",
+        "useWhen": "You want to control which updates install and when, not how they are downloaded."
+      },
+      {
+        "name": "Settings catalog profile",
+        "useWhen": "You want to set Delivery Optimization settings in the newer format or use settings the old template did not expose. The reference page names two bandwidth settings that now live there."
+      }
+    ],
+    "steps": [
+      "In the Intune admin center select Devices > Manage devices > Configuration > Create > New Policy. Choose Platform Windows 10 and later and Profile type Templates > Delivery Optimization, then Create.",
+      "Name the profile, then in Configuration settings choose how updates and apps download. Select the information icon on a setting and the Learn more link to see its CSP details.",
+      "Optionally add scope tags, assign groups, then Review + create. The policy applies at the device's next check-in.",
+      "[Advice, not in source] Start with the download mode decision (internet only, same NAT, private group or internet peering), because the peer selection settings depend on it."
+    ],
+    "prerequisites": [
+      "A Windows device group to assign to. No role or licence is named on the pages read, so Not yet known."
+    ],
+    "pitfalls": [
+      {
+        "text": "Since April 2025 you cannot create new profiles in the old template format. Existing old profiles remain and the older settings list applies only to profiles created before April 24, 2025 (configure page lines 13-16, reference page lines 15-18)."
+      },
+      {
+        "text": "Restrict Peer Selection requires Download mode HTTP blended with peering behind the same NAT or across a private group. Group ID source requires the private group mode (reference page lines 47-48, old format)."
+      },
+      {
+        "text": "Peering across different subnets or sites: the NAT mode (option 1) peers devices behind the same NAT IP addresses, while private group mode (option 2) peers devices with the same Group ID and, the page says, crosses your NAT IP addresses (reference page line 46). To make branches on different domains, or not on the same LAN, one peer group, set Group ID source to Custom and use one GUID as the Group ID (line 48). [Inference] A site-spanning peer pool therefore needs private group mode plus a shared Group ID. The other Group ID source options are on the Windows Delivery Optimization reference, read live on 2026-12-09 (see the next pitfall)."
+      },
+      {
+        "text": "Group IDs, from the Windows Delivery Optimization reference (live capture of 2026-12-09, ms.date 2026-11-04, plain-live-text-exam-gaps-part2-2026-12-09.md lines 2672 to 2681): DOGroupIDSource values are 0 not set, 1 AD Site, 2 authenticated domain SID, 3 DHCP Option ID (the client queries DHCP option 234 and uses the returned GUID), 4 DNS suffix, and 5 Microsoft Entra tenant ID (from Windows 10 1903). The Group ID is then assigned automatically from that source. The source setting is ignored if DOGroupID is also configured. When neither is configured the default order is AD Site (1), authenticated domain SID (2), then Entra tenant ID (5) (lines 2544 and 2681). DOGroupID is a custom GUID set on each device, optional and not needed for most implementations, and can be made with [guid]::NewGuid() in PowerShell (lines 2668 to 2671)."
+      },
+      {
+        "text": "Download mode Group (2) peers across internal subnets between devices in the same group, including remote offices. Bytes from LAN peers are counted as LAN bytes, not group bytes, whatever mode is set (live capture lines 2609 to 2610 and 2617). The Windows page warns that using Entra tenant, AD Site or AD domain as the group source should not be relied on to authenticate those devices (line 2619)."
+      },
+      {
+        "text": "DORestrictPeerSelectionBy: 1 restricts to the same subnet and 2 is Local Peer Discovery (DNS-SD, mDNS), which does not guarantee peering stays inside one subnet. On Windows 11, LAN mode (1) restricts to the local subnet by default (live capture lines 2682 to 2705). Download mode Bypass (100) is deprecated from Windows 11. To disable peer-to-peer use 0, and for offline devices use Simple (99) (lines 2613 to 2616)."
+      },
+      {
+        "text": "The old-format settings Maximum download bandwidth and Maximum upload bandwidth map to deprecated CSP entries; the docs point to the foreground and background bandwidth settings in the settings catalog instead (reference page lines 52-54, 58)."
+      },
+      {
+        "text": "Download mode Not configured means users decide with the device's own Windows Update settings. Simple mode (99) skips the Delivery Optimization cloud service and bypass mode (100) uses BITS instead of Delivery Optimization (reference page line 46)."
+      },
+      {
+        "text": "If no cache size is set, the cache defaults to 20 percent of free disk space (reference page line 72). Maximum cache size type has three choices: Not configured (default), Absolute (a size in GB, where 0 means the cache size is unlimited, although Delivery Optimization still clears the cache when the device is low on disk space) and Percentage (of the available drive space, which Delivery Optimization keeps checking, clearing the cache to stay under the percentage) (line 72)."
+      },
+      {
+        "text": "Other caching defaults in the old-format reference (frozen page dated 04/22/2025, lines 66 to 73): minimum RAM for peer caching, minimum disk size, minimum content file size and minimum battery level to upload have no value by default, and the page recommends 4 GB, 32 GB, 10 MB and 40 percent. Uploads pause if the battery drops to the set level. Modify cache drive defaults to %SystemDrive%. Maximum cache age has no default value and the page recommends 7 days (Intune takes days and converts to seconds, so 3 days becomes 259200). VPN peer caching is not configured by default; Enabled lets a device on VPN download from or upload to other devices on the domain network. Local server caching adds cache server host names and two fallback delays of 0 to 2592000 seconds (lines 79 to 81)."
+      }
+    ]
+  },
+  "related": [],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/configure-delivery-optimization-windows.md",
+      "lines": "11-63",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/configure-delivery-optimization-windows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/ref-delivery-optimization-settings-windows.md",
+      "lines": "15-85",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-delivery-optimization-settings-windows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-exam-gaps-part2-2026-12-09",
+      "path": "plain-live-text-exam-gaps-part2-2026-12-09.md",
+      "lines": "2446-2796",
+      "url": "https://learn.microsoft.com/en-us/windows/deployment/do/waas-delivery-optimization-reference",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune overview batch 9 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-09"
+}

@@ -1,0 +1,127 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-app-protection-data-protection-framework-levels-1-to-3",
+  "kind": "overview",
+  "title": "App protection data protection framework: what Level 1, 2 and 3 set",
+  "services": [
+    "intune"
+  ],
+  "claim": "The app protection data protection framework is Microsoft's suggested way to pick app protection policy settings in three levels. Level 1 (enterprise basic) is the minimum for any work device: a PIN, encrypted org data, and the ability to wipe org data, with little user impact. Level 2 (enterprise enhanced) is for people who handle sensitive data. It adds restricted data transfer between apps, blocks backup and saving copies, and requires a minimum OS version. Level 3 (enterprise high) is for large security teams or high risk users. It adds a stricter PIN, blocks opening data from outside, requires approved keyboards on Android, blocks printing, and adds a threat level check and a wipe for jailbroken or rooted devices. Each level includes the one below it. Level 2 and Level 3 only list what they add or change.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. The levels are Microsoft's recommendations, not enforced presets: the docs say settings may need to be adjusted to your risk and usability needs. Exact values (for example the minimum Windows build) change often, so read them from the live page. Not yet known: whether the sample JSON templates linked from the page are still maintained.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-09)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Done 2026-12-09 on the owner's PC (sentence comparison, script verdict changed, then the full live page read verbatim, live ms.date 2026-11-16 against frozen 2025-06-12): the ring deployment, Conditional Access and Core Microsoft Apps sections are still on the same URL, and the Level 1, 2 and 3 tables match the record. The flagged sentences were rewording only. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read. Small oddities only: the Level 2 and Level 3 include files carry the Windows Max OS version example as 22631. with a trailing dot, and the Level 1 table headings use a different heading depth than Level 2 and 3 (data-protection-framework.md lines 80 to 84; includes level3 line 48). Neither changes meaning."
+    ],
+    "whatItIs": "Intune app protection policies (MAM) have many settings, so it is not obvious which combination makes a complete setup. The framework groups them into three ready-made scenarios, each a table of settings with a value per platform (iOS/iPadOS, Android and, for some rows, Windows). Level 1 mirrors the default data protection and access settings of a new app protection policy. Level 2 expands Level 1 for sensitive data. Level 3 expands Level 2 for high risk. The page also recommends a ring rollout (quality assurance in a preproduction tenant, then a preview group, then production), the Core Microsoft Apps group as the apps to target, and Conditional Access policies that require an approved app or an app protection policy so only protected apps reach work data. Sample JSON templates for the three levels can be imported with Intune PowerShell scripts. Level 1 settings: Back up org data: Allow. Send org data to other apps: All apps. Receive data from other apps: All apps. Cut, copy and paste: Any app. Encrypt org data: Require. PIN for access: Require, numeric, simple PIN allowed, minimum length 4, biometrics allowed, timeout 1440 minutes, recheck access after 30 minutes. Conditional launch: Max PIN attempts 5 then Reset PIN, offline grace period 10080 minutes then Block access and 90 days then Wipe data, jailbroken or rooted: Block access. Android: device integrity check set to Basic integrity and certified devices (Block), threat scan on apps required, Require device lock Low (Warn). Windows: Max allowed device threat level Low (Block access). Level 2 settings: Adds or changes: Back up org data: Block. Send org data to other apps: Policy managed apps (iOS can also use Policy managed apps with OS sharing, or with Open-In/Share filtering). Save copies of org data: Block, with only OneDrive for Business, SharePoint and Photo Library allowed as save locations. Cut, copy and paste: Policy managed apps with paste in. Screen capture and Google Assistant (Android): Block. Restrict web content transfer: Microsoft Edge. Org data notifications: Block Org Data. Conditional launch: Disabled account: Block access. Offline grace period wipe falls from 90 to 30 days. Minimum OS version (Block access) on iOS, Android and Windows, minimum patch version on Android, hardware-backed key evaluation type on Android, Require device lock Medium (Block access), Samsung Knox attestation: Block access. Windows: no data transfer destinations or sources. Level 3 settings: Adds or changes: Receive data from other apps: Policy managed apps. Open data into Org documents: Block, with only OneDrive for Business, SharePoint, Camera and Photo Library allowed to open data from. Third party keyboards (iOS): Block. Approved keyboards (Android): Require with an approved list. Dialer: a specific or policy managed dialer app. Print org data: Block. PIN: simple PIN blocked, minimum length 6, PIN reset after 365 days, Android Class 3 biometrics required and biometric override with PIN after biometric updates. Conditional launch: Require device lock High (Block access) on Android, Max allowed threat level Secured (Block access) on iOS, Android and Windows, jailbroken or rooted: Wipe data (up from Block access), Max OS version (Block access), Samsung Knox attestation: Wipe data.",
+    "whenToUse": [
+      "You are starting app protection and want a defensible baseline without reading every setting: begin with Level 1 for everyone.",
+      "You have groups who handle sensitive or confidential data: Level 2 for them (the docs say it fits most mobile users who access work data, and some controls can affect user experience).",
+      "You have uniquely high risk users or a large, sophisticated security team: Level 3 for those groups.",
+      "Not for: managing the whole enrolled device. Use compliance and configuration policies for that; the framework only covers data in the managed apps."
+    ],
+    "alternatives": [
+      {
+        "name": "Default app protection policy settings",
+        "useWhen": "The docs say Level 1 mirrors the defaults you get when you create a policy, so a new policy left at defaults is close to Level 1."
+      },
+      {
+        "name": "Device compliance policy",
+        "useWhen": "The docs note that for an enrolled device you can set App PIN when device PIN is set to Not required if a compliance policy enforces a strong device PIN (level 1 table note)."
+      }
+    ],
+    "steps": [
+      "Decide which users fall in Level 1, 2 or 3. Review usage scenarios first; the docs suggest configuring users with the prescriptive guidance for their level (data-protection-framework.md lines 42 to 46).",
+      "Create the Conditional Access policies that require an approved client app or app protection policy, and block legacy authentication, so only apps with app protection reach work or school data (lines 53 to 60).",
+      "Target the Core Microsoft Apps group in each policy: Edge, Excel, Office, OneDrive, OneNote, Outlook, PowerPoint, SharePoint, Teams, To Do and Word. Add other Microsoft apps, third party apps with the Intune SDK and wrapped line of business apps as needed (lines 62 to 78).",
+      "Build the policy for the chosen level from the framework tables (data protection, access requirements and conditional launch). Level 2 starts from Level 1 and applies the listed changes; Level 3 starts from Level 2 and applies its changes (level 2 lines 9 to 10, level 3 lines 9 to 10).",
+      "Roll out in rings: preproduction tenant (0 to 30 days), then a preview group in production such as IT (7 to 14 days), then production (7 days to several weeks). Mind policy delivery timing (data-protection-framework.md lines 24 to 38).",
+      "Check settings on a device with Microsoft Edge and the URL about:Intunehelp, and monitor delivery status per user (lines 38 to 40)."
+    ],
+    "prerequisites": [
+      "Intune app protection policies for the platform (iOS/iPadOS, Android; Windows rows exist for several settings). Apps must support app protection policies, meaning the Intune App SDK or a wrapped app.",
+      "Microsoft Entra Conditional Access to enforce use of protected apps (data-protection-framework.md lines 53 to 60).",
+      "Android settings at Level 1 and above use Google Play integrity checks (the setting is named SafetyNet device attestation in the table) and Level 3 uses Samsung Knox attestation, so those rows need devices that support them (level 1 lines 58 to 59, level 3 line 49)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Level 2 and Level 3 are cumulative. Their tables list only the changes, so you cannot copy a level 3 table alone and get a complete policy. Start from Level 1 and apply each level's changes in order (level 2 lines 9 to 10, level 3 lines 9 to 10).",
+        "record": "knowledge/intune-mam-conditional-launch-model-and-manufacturer-lists-intersect"
+      },
+      {
+        "text": "Jailbroken or rooted devices get Block access at Level 1 and 2 but Wipe data at Level 3. Wipe removes the org data, so test it in the preproduction ring first (level 1 line 58, level 3 line 44).",
+        "record": "knowledge/intune-mam-selective-wipe-needs-app-open-and-takes-up-to-30-minutes"
+      },
+      {
+        "text": "The Level 2 minimum OS version fits only one value per policy. Use a managed app filter if you need different minimums per platform version or device group.",
+        "record": "knowledge/intune-osversion-app-protection-one-minimum-os-per-policy-use-managed-app-filter"
+      },
+      {
+        "text": "Policies only protect the apps listed in the policy, and a policy cannot mix the app groups with custom apps. Make sure the Core Microsoft Apps are in every level's policy.",
+        "record": "knowledge/intune-mam-policy-cannot-mix-app-groups-with-custom-apps"
+      },
+      {
+        "text": "Windows MAM uses its own page of settings, and its conditional launch settings are labelled Health Checks (level 1 line 65; data-protection-framework.md lines 50 to 51)."
+      },
+      {
+        "text": "Min patch version (Android) only works if the devices actually get monthly security patches from their maker or carrier. Check that before turning it on (level 2 line 39)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-mam-conditional-launch-model-and-manufacturer-lists-intersect",
+    "knowledge/intune-mam-selective-wipe-needs-app-open-and-takes-up-to-30-minutes",
+    "knowledge/intune-osversion-app-protection-one-minimum-os-per-policy-use-managed-app-filter",
+    "knowledge/intune-mam-policy-cannot-mix-app-groups-with-custom-apps"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/protection/data-protection-framework.md",
+      "lines": "10-84",
+      "url": "https://learn.microsoft.com/intune/app-management/protection/data-protection-framework",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/includes/app-protection-framework-level1.md",
+      "lines": "5-65",
+      "url": "https://learn.microsoft.com/intune/app-management/protection/data-protection-framework",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/includes/app-protection-framework-level2.md",
+      "lines": "5-45",
+      "url": "https://learn.microsoft.com/intune/app-management/protection/data-protection-framework",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/includes/app-protection-framework-level3.md",
+      "lines": "5-49",
+      "url": "https://learn.microsoft.com/intune/app-management/protection/data-protection-framework",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Write MD-102 gap topics batch 1 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

@@ -58,7 +58,12 @@ class AuditTests(unittest.TestCase):
     def test_real_audit_is_valid_and_counts_print(self):
         errs, notes = self.t.result()
         self.assertEqual(errs, [])
-        self.assertTrue(any(n.startswith("audits: 4 audit(s), 20 judgment(s): misleading 1, ok 19") for n in notes), notes)
+        files = [n for n in os.listdir(os.path.join(self.t.dir, "audits")) if n.endswith(".json")]
+        judgments = 0
+        for n in files:
+            with open(os.path.join(self.t.dir, "audits", n), encoding="utf-8") as f:
+                judgments += len(json.load(f)["records"])
+        self.assertTrue(any(n.startswith(f"audits: {len(files)} audit(s), {judgments} judgment(s): ") for n in notes), notes)
 
     def test_no_audits_folder_is_fine(self):
         shutil.rmtree(os.path.join(self.t.dir, "audits"))

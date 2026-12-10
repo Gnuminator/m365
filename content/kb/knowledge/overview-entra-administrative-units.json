@@ -1,0 +1,199 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-administrative-units",
+  "kind": "overview",
+  "title": "Administrative units: limit an admin role to part of the directory",
+  "services": [
+    "entra"
+  ],
+  "claim": "An administrative unit is a container for users, groups or devices. If you assign a role such as Helpdesk Administrator or User Administrator with the scope of a unit, the role works only on the members of that unit, not on the whole tenant. A role assigned without a unit covers the whole tenant. Units cannot be nested, and members can be added by hand or, for users or devices, by a dynamic rule. A restricted management unit goes further: only admins explicitly assigned to that unit can change its members' properties, and even Global Administrators cannot change them, unless a Global Administrator or Privileged Role Administrator first assigns themselves a role scoped to that unit (which is audited). Units limit management, not reading: members and admins can still browse other objects.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-03), not tested in a tenant. The FAQ page used for the dynamic unit limits (admin-units-faq-troubleshoot.yml) is dated 10/29/2024 in the frozen copy, the oldest page among the sources, so its limits may have changed. Not yet known: how the unit limits behave for every individual role (the docs list the assignable roles but each role page has its own limits), and whether the 'currently not available in ID Governance' statement still holds on live pages.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed, then verbatim live text read for the restricted management page): the ms.date of both cited pages is unchanged. The live permission table, the who-can-modify table and the limitations (set at creation only, 100 units maximum, no PIM, entitlement management, lifecycle workflows or access reviews, role-assignable group membership, Global Administrator password reset, 30 minutes to remove protections) match the record. The remaining differences are table layout. See LIVECHECK-FIXES-2026-12-09.md. The dynamic unit limits pitfall (admin-units-faq-troubleshoot.yml 95-110, added later on 2026-12-09) is frozen copy only and not live checked."
+      }
+    },
+    "docsDisagree": [
+      "None found that change a decision. One wording difference: the dynamic membership page lists 'P1 or P2 for each administrative unit member' as a prerequisite (admin-units-members-dynamic.md line 22), while its note says P1 is needed for each unique user in a dynamic unit and no licence is needed for devices (same page, line 29). The note is more specific and the two are not in conflict."
+    ],
+    "whatItIs": "A directory object that groups users, groups and devices only (administrative-units.md line 12). Role assignments scoped to the unit apply to its members. A user can be a member of several units at once (administrative-units.md line 16). A restricted management administrative unit is a unit created with a protection setting, so tenant-level admins cannot change its members (admin-units-restricted-management.md lines 17 and 76).",
+    "whenToUse": [
+      "You have regional or divisional support teams and each should manage only their own users, for example a regional Helpdesk Administrator (administrative-units.md lines 14 and 20-27).",
+      "You want to protect a few sensitive accounts or groups, for example executives, from broad tenant-level admin roles. Use a restricted management unit (admin-units-restricted-management.md lines 23-33).",
+      "You want local admins in a country to be the only ones who can manage certain objects (restricted-management.md lines 27-29).",
+      "Not for: hiding objects. Units apply only to management permissions and do not stop browsing (administrative-units.md line 92).",
+      "Not for: scoping admin roles to Intune device management. The page says managing devices in Intune is not supported at this time (administrative-units.md line 134).",
+      "Not for: objects that need PIM, entitlement management, lifecycle workflows or access reviews, when they sit in a restricted unit (restricted-management.md line 134)."
+    ],
+    "alternatives": [
+      {
+        "name": "Custom role scoped to one app registration or object",
+        "useWhen": "You want to delegate one object rather than a set of users, groups or devices. Role scope can also be an object id (manage-roles-portal.md lines 305 and 316). See the Entra roles pages for the details."
+      },
+      {
+        "name": "Tenant-wide built-in role",
+        "useWhen": "One central team manages everyone and delegation is not needed. A role assigned to a user not in a unit has tenant scope (administrative-units.md line 14)."
+      },
+      {
+        "name": "Intune scope tags and role-based access control",
+        "useWhen": "[Advice, not in source] You need to scope device management in Intune. The docs say units do not cover that (administrative-units.md line 134)."
+      }
+    ],
+    "steps": [
+      "Plan the units around how you delegate, for example region or division. Expect to add, prune and then stabilise over time (administrative-units.md lines 69-79).",
+      "Create the unit as at least Privileged Role Administrator: Entra ID > Roles & admins > Admin units > Add. Give it a name. Set 'Restricted management administrative unit' to Yes only if you want that protection, because it cannot be changed after creation (admin-units-manage.md lines 33-43; restricted-management.md line 133).",
+      "Add members: users, groups or devices from their lists in the admin center, or create a new group inside the unit. Or set a dynamic rule: Properties > Membership type Dynamic User or Dynamic Device (admin-units-members-add.md lines 36-44; admin-units-members-dynamic.md lines 40-58).",
+      "Assign a role with the unit's scope: open the unit > Roles and administrators > pick the role > Add assignments. Only roles with permissions on users, groups or devices appear (manage-roles-portal.md lines 387-406).",
+      "Check what the scoped admin can really do before you rely on it. Use the tables for what works in the Entra admin center, Graph and the Microsoft 365 admin center (administrative-units.md lines 99-134).",
+      "For restricted units, keep at least one admin explicitly assigned at the unit scope. If that admin leaves, a Global Administrator or Privileged Role Administrator can assign another admin or themselves (restricted-management.md lines 113-115)."
+    ],
+    "prerequisites": [
+      "Licences: Entra ID P1 or P2 for each administrator with a role scoped to a unit, and Entra ID Free for each member. Creating units is available with Free. For dynamic membership units, each unique user in them needs a P1 licence in the tenant. No licence is needed for devices (administrative-units.md line 56; admin-units-members-dynamic.md line 29).",
+      "Roles: Privileged Role Administrator to create units, to add existing users, groups or devices, and to assign scoped roles. Groups Administrator (scoped to the unit or the whole directory) to create new groups inside a unit (admin-units-manage.md line 20; admin-units-members-add.md lines 20-23; manage-roles-portal.md line 332).",
+      "Dynamic units: Global Azure cloud only, not Azure Government or 21Vianet (admin-units-members-dynamic.md line 26).",
+      "Scoped service principals and guests also need directory read permissions at tenant scope, for example Directory Readers (manage-roles-portal.md lines 375-379).",
+      "Roles that can be scoped to a unit are listed in manage-roles-portal.md lines 338-358, plus any custom role that has a permission on users, groups or devices."
+    ],
+    "pitfalls": [
+      {
+        "text": "Adding a group to a unit brings in the group, not its members. A scoped User Administrator can change the group name and membership but not the properties, authentication methods or passwords of its members. For that, add the users to the unit directly (administrative-units.md lines 40-52).",
+        "record": "knowledge/entra-rbac-au-group-member-not-in-scope"
+      },
+      {
+        "text": "Units limit management, not browsing. Members and admins can still browse other objects with their default permissions in the Entra admin center and PowerShell. The Microsoft 365 admin center filters objects outside a scoped admin's units. A role assigned to a user who is not in any unit has tenant scope (administrative-units.md lines 14 and 92-95).",
+        "record": "knowledge/entra-rbac-au-scope-limits-management-not-browsing"
+      },
+      {
+        "text": "A role scoped to a unit applies to its members only, and not to tenant-wide settings such as group expiration or naming policies. For targets who hold admin roles themselves, authentication methods, password resets, sensitive properties and delete or restore actions are restricted. So a scoped Helpdesk Administrator resets passwords only for non-admin users (manage-roles-portal.md lines 322-324 and 360-365).",
+        "record": "knowledge/entra-rbac-au-scoped-roles-skip-admin-targets"
+      },
+      {
+        "text": "Service principals and guest users cannot use a unit-scoped role unless they also hold directory read permissions at tenant scope, and unit-scoped read permissions are not possible (manage-roles-portal.md lines 375-379).",
+        "record": "knowledge/entra-rbac-au-scoped-service-principals-guests-need-directory-readers"
+      },
+      {
+        "text": "Several things do not work in the Microsoft 365 admin center: dynamic rules for users or devices, managing MFA credentials, managing non-Microsoft 365 groups, group licensing, device enable, disable or delete, and BitLocker keys. Dynamic rules for groups are not available anywhere (administrative-units.md lines 99-134).",
+        "record": "knowledge/entra-rbac-au-m365-admin-center-feature-gaps"
+      },
+      {
+        "text": "Dynamic units have their own limits. The total number of dynamic membership groups and dynamic administrative units combined cannot exceed 15,000, and a rule for dynamic membership is limited to 3,072 characters (the FAQ gives that answer under its question about rules for dynamic membership groups in the administrative unit section; [Inference] it applies to unit rules). A dynamic unit holds users or devices, not both, and groups are not supported in a dynamic unit. If a unit is configured for dynamic membership you change its members only by editing the rule (admin-units-faq-troubleshoot.yml lines 95-110; admin-units-members-dynamic.md line 17).",
+        "record": "knowledge/entra-rbac-au-dynamic-one-object-type-no-groups"
+      },
+      {
+        "text": "Units cannot be nested and are currently not available in Entra ID Governance (administrative-units.md lines 35-36).",
+        "record": "knowledge/entra-rbac-au-limits-nesting-and-governance"
+      },
+      {
+        "text": "A restricted management unit blocks tenant-scope Global Administrators and Privileged Role Administrators, resource-scope roles such as Groups Administrator, and group or device owners from changing its members' Entra properties. Only roles assigned at that unit, or at another restricted unit the object belongs to, can. A regular unit's role does not help. The docs warn this can break existing workflows (admin-units-restricted-management.md lines 41-42 and 76-87).",
+        "record": "knowledge/entra-rbac-rmau-tenant-admins-including-global-admin-cannot-modify"
+      },
+      {
+        "text": "The restricted setting can only be set when the unit is created, and a tenant can have at most 100 restricted units (admin-units-restricted-management.md lines 133 and 139; admin-units-manage.md line 43).",
+        "record": "knowledge/entra-rbac-rmau-set-at-creation-and-max-100"
+      },
+      {
+        "text": "Groups and users in a restricted unit cannot be managed with PIM, entitlement management, lifecycle workflows or access reviews. Public groups there allow self-service joining, which the page says is not recommended (admin-units-restricted-management.md lines 134-135).",
+        "record": "knowledge/entra-rbac-rmau-no-id-governance-and-public-group-limits"
+      },
+      {
+        "text": "After you delete a restricted unit, it can take up to 30 minutes to remove all protections from the former members (admin-units-restricted-management.md line 138).",
+        "record": "knowledge/entra-rbac-rmau-delete-takes-up-to-30-minutes"
+      },
+      {
+        "text": "Tenant-scope Global Administrators and Privileged Role Administrators cannot modify objects in a restricted unit, but they can manage the unit itself: create or delete it, add or remove members, and assign roles at its scope, including to themselves. Those actions are written to the audit log (admin-units-restricted-management.md lines 29, 101-115 and 119-127)."
+      },
+      {
+        "text": "Role-assignable groups in a restricted unit cannot have their membership changed by group owners. Only Global Administrators and Privileged Role Administrators can modify their membership (admin-units-restricted-management.md line 136)."
+      },
+      {
+        "text": "Only security groups can be members of a restricted unit. Microsoft 365, mail-enabled security and distribution groups can be members of a regular unit but not a restricted one (admin-units-restricted-management.md lines 48-55)."
+      },
+      {
+        "text": "A Global Administrator inside a restricted unit cannot have their password reset by anyone while they are in it, because no role that can be assigned at unit scope can do it. Remove them from the unit first (admin-units-restricted-management.md line 137)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/entra-rbac-au-group-member-not-in-scope",
+    "knowledge/entra-rbac-au-scope-limits-management-not-browsing",
+    "knowledge/entra-rbac-au-scoped-roles-skip-admin-targets",
+    "knowledge/entra-rbac-au-scoped-service-principals-guests-need-directory-readers",
+    "knowledge/entra-rbac-au-m365-admin-center-feature-gaps",
+    "knowledge/entra-rbac-au-limits-nesting-and-governance",
+    "knowledge/entra-rbac-rmau-tenant-admins-including-global-admin-cannot-modify",
+    "knowledge/entra-rbac-rmau-set-at-creation-and-max-100",
+    "knowledge/entra-rbac-rmau-no-id-governance-and-public-group-limits",
+    "knowledge/entra-rbac-rmau-delete-takes-up-to-30-minutes",
+    "knowledge/entra-rbac-au-license-requirements",
+    "knowledge/entra-rbac-au-add-members-roles-needed",
+    "knowledge/entra-rbac-au-dynamic-one-object-type-no-groups"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/role-based-access-control/administrative-units.md",
+      "lines": "12-134",
+      "url": "https://learn.microsoft.com/entra/identity/role-based-access-control/administrative-units",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/role-based-access-control/admin-units-manage.md",
+      "lines": "12-53",
+      "url": "https://learn.microsoft.com/entra/identity/role-based-access-control/admin-units-manage",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/role-based-access-control/admin-units-members-add.md",
+      "lines": "12-45",
+      "url": "https://learn.microsoft.com/entra/identity/role-based-access-control/admin-units-members-add",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/role-based-access-control/admin-units-members-dynamic.md",
+      "lines": "12-58",
+      "url": "https://learn.microsoft.com/entra/identity/role-based-access-control/admin-units-members-dynamic",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/role-based-access-control/admin-units-faq-troubleshoot.yml",
+      "lines": "95-110",
+      "url": "https://learn.microsoft.com/entra/identity/role-based-access-control/admin-units-faq-troubleshoot",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/role-based-access-control/admin-units-restricted-management.md",
+      "lines": "14-139",
+      "url": "https://learn.microsoft.com/entra/identity/role-based-access-control/admin-units-restricted-management",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/role-based-access-control/manage-roles-portal.md",
+      "lines": "305-406",
+      "url": "https://learn.microsoft.com/entra/identity/role-based-access-control/manage-roles-portal",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Write Entra overview records, batch 1)"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-09"
+}

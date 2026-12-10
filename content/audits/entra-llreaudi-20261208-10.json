@@ -1,0 +1,38 @@
+{
+ "schema": "audit/1",
+ "type": "audit",
+ "id": "entra-llreaudi-20261208-10",
+ "batch": "Converted offline entra audit ledger entries, auditor helpersubage, dated 2026-12-08, part 10. Only current ok entries (record hash matches). Source files are listed in converter-manifest.json.",
+ "auditor": {
+  "kind": "agent",
+  "ref": "helper subagent full-reaudit-F36 spawned by thread Sample re-audit of old-format audits (no own session id)"
+ },
+ "date": "2026-12-08",
+ "commit": "df767ab0f82a61563f9dcad4b7a883021c6ca3d7",
+ "sampleRule": "Every record in this file was audited one by one in the offline drafting process (procedure section 4). Entries were converted from the offline ledger, reasoning kept as written.",
+ "batchSize": 3,
+ "records": [
+  {
+   "record": "knowledge/entra-stale-device-activity-timestamp",
+   "judgment": "ok",
+   "reasoning": "Source: docs/identity/devices/manage-stale-devices.md 18-52 and 82-85 define a stale device by ApproximateLastSignInDateTime, list the three triggers (Conditional Access at L36, Entra or hybrid joined Windows 10+ active on network L37, Intune check-in L38), the replace-if-more-than-14-days (+/-5) rule at L40, the Activity column and Get-MgDevice at L46-50, and the 21-day guidance and vacation example at L84. Status words re-read: stale, only updated, more than 14 days, +/-5 day variance, younger than 21 days, Windows 10 or newer, joined, hybrid joined, vacation, sick leave, all match. Caveat check: 3 limitation signals in source section (14-day replace threshold L40, 21 days includes variance L84, owner on leave L84), all kept; the cleanup cautions at L68-96 (BitLocker, MDM, system-managed devices) belong to the separate cleanup-rules record. Not yet known items preserved: none in record.",
+   "recordSha256": "85db57537fafccdab337d9f6ceda03576354eca6bccd5baf9f2ace9b464d0ca3",
+   "recommendedLabel": "checked-against-docs"
+  },
+  {
+   "record": "knowledge/entra-users-dynamic-all-users-rule-includes-guests-unless-member-added",
+   "judgment": "ok",
+   "reasoning": "Source: docs/identity/users/groups-dynamic-membership.md 409-423 and groups-dynamic-tutorial.md 80-84 say the all-users rule user.objectId -ne null adds both B2B guest and member users (413), and to exclude guests use (user.objectId -ne null) -and (user.userType -eq \"Member\") (419-423), and the tutorial says the All users group can be changed to limit it to your organization's users and used for home-organization apps and licences, with the edit shown as a screenshot only (82-84).\nStatus words re-read: both guest and member users, exclude guest users, -and, userType -eq Member, limit it to include users in your organization, all match\nCaveat check: 1 limitation signal in section (membership adjusts automatically as users come and go line 411, informational), none lost; screenshot-only rule in the tutorial is recorded as unknown\nNot yet known items preserved: yes (exact tutorial rule)",
+   "recordSha256": "233f3cae41bc49d70ac2c4c00f18ea304f7232c4b2dc855b65279881312ee894",
+   "recommendedLabel": "checked-against-docs"
+  },
+  {
+   "record": "knowledge/entra-users-dynamic-device-rule-value-mapping-ownership-trust-type",
+   "judgment": "ok",
+   "reasoning": "Source: docs/identity/users/groups-dynamic-membership.md 66-67 and 526-530 say device groups can only be built in the text box, deviceOwnership must equal Company (Intune shows Corporate), deviceTrustType uses AzureAD/ServerAD/Workplace, extensionAttribute1-15 must be set on the device, and 477-481 give the Windows 10 startsWith 10.0.1 form with Get-MgDevice; Status words re-read: must, only, Company, Corporate, AzureAD, ServerAD, Workplace, 10.0.1, Windows 10, all match; Caveat check: 3 limitation signals in source section (line 470 cannot mix users and devices, line 473 organizationalUnit not recognised, line 475 systemlabels read-only), all out of scope for this claim and the Windows-10-only limit is kept; Not yet known items preserved: yes, Windows 11 deviceOSVersion format",
+   "recordSha256": "abb5fce0fdee9dec6076541c318b59b5c25de48d0e9e4edd871a3400b4b7fff6",
+   "recommendedLabel": "checked-against-docs"
+  }
+ ],
+ "note": "Converted from the offline audit ledger by convert_audits.py. recordSha256 is record_hash of the draft at conversion time. Original file and entry index per record: converter-manifest.json."
+}

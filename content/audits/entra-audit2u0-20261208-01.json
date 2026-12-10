@@ -1,0 +1,45 @@
+{
+ "schema": "audit/1",
+ "type": "audit",
+ "id": "entra-audit2u0-20261208-01",
+ "batch": "Converted offline entra audit ledger entries, auditor helpersubage, dated 2026-12-08, part 1. Only current ok entries (record hash matches). Source files are listed in converter-manifest.json.",
+ "auditor": {
+  "kind": "agent",
+  "ref": "helper subagent reaudit2-U02 spawned by thread Sample re-audit of old-format audits (no own session id)"
+ },
+ "date": "2026-12-08",
+ "commit": "df767ab0f82a61563f9dcad4b7a883021c6ca3d7",
+ "sampleRule": "Every record in this file was audited one by one in the offline drafting process (procedure section 4). Entries were converted from the offline ledger, reasoning kept as written.",
+ "batchSize": 4,
+ "records": [
+  {
+   "record": "knowledge/entra-rbac-au-scoped-roles-skip-admin-targets",
+   "judgment": "ok",
+   "reasoning": "Source: manage-roles-portal.md 322-332, 353 and 360-365 say an administrative-unit-scoped role applies only when managing members of the unit and not tenant-wide settings (322), a scoped Groups Administrator cannot manage other groups or expiration and naming policies (324), the prerequisites are P1 or P2 for unit administrators, Free for members and Privileged Role Administrator (330-332), and four actions are restricted when the target has another role or is an administrator, so a scoped Helpdesk Administrator can reset passwords only for users without administrator roles (360-365); line 353 shows Privileged Authentication Administrator for any user. Status words re-read: only, not tenant-wide, cannot manage, restricted, non-administrator, four actions, P1 or P2, Free, Privileged Role Administrator, further restrictions apply (privileged-roles-permissions.md 461), all match. Caveat check: 6 limitation signals in source section (tenant-wide exclusion 322, licences 330-331, role 332, restricted actions 360, PAA row conflict 353, tenant-scope table caveat 461), all kept; the service principal and guest Directory Readers need at 377 is outside this claim. Not yet known items preserved: yes (what the further restrictions are beyond the list).",
+   "recordSha256": "344daf4c624c39679c1e6171557a658e5c52b27748f52062ca826f2e0ef0653e",
+   "recommendedLabel": "checked-against-docs"
+  },
+  {
+   "record": "knowledge/entra-rbac-rmau-tenant-admins-including-global-admin-cannot-modify",
+   "judgment": "ok",
+   "reasoning": "Source: docs/identity/role-based-access-control/admin-units-restricted-management.md 76-87 and 101-106 say only administrators explicitly assigned at the restricted unit scope can change Entra properties of its objects, with Global Administrator, Privileged Role Administrator, resource-scope roles, tenant-scope built-in or custom roles and group or device owners all blocked, and AU-scope roles allowed at that or another restricted unit but not at a regular unit; lines 29, 136-137 give the CEO example, role-assignable group case and the Global Administrator password reset gap.\nStatus words re-read: only, explicit assignment, blocked, allowed, cannot, even Global Administrators won't be allowed, auditable event, can't be changed once created, Governance features can't manage, Public visibility, not the default, not recommended, temporary limitation, up to 30 minutes, maximum of 100, by default, Entra ID P1 for administrators, Free for members, severely restricts; all match.\nCaveat check: 8 limitation signals in source section (lines 41-42 workflows break, 133 setting fixed, 134 Governance, 135 public membership, 136 role-assignable groups, 137 GA password reset, 138 30 minutes, 139 maximum 100, 143 applications), all kept; line 59 (only Entra properties are blocked, Exchange, Intune and licence operations are not) is covered by the claim's 'Entra properties' wording, and the object-type table at lines 48-55 is out of scope.\nNot yet known items preserved: yes (which specific operations an owner is blocked from beyond the listed ones).",
+   "recordSha256": "03c6ed86eaf8c7a7b2bde8ca04e9d81b5ae1cf663c4455ceb70c72366d691293",
+   "recommendedLabel": "checked-against-docs"
+  },
+  {
+   "record": "knowledge/entra-rbac-role-assignable-group-immutable-and-500-cap",
+   "judgment": "ok",
+   "reasoning": "Source: docs/identity/role-based-access-control/groups-concept.md 15, 29-34, 44-45 and groups-create-eligible.md 15, 49-55: line 31 isAssignableToRole or the portal option can only be set for new groups, line 32 immutable, can't be changed, line 33 can't make an existing group role-assignable, line 34 maximum 500 role-assignable groups per tenant, create-eligible line 15 repeats the 500 maximum, line 51 portal message says the setting cannot be changed later, groups-concept line 44 at least Privileged Role Administrator, line 45 membership type Assigned and not dynamic, line 15 P1 or P2. Status words re-read: only, immutable, can't, cannot, maximum 500, at least, must be Assigned, P1 or P2, all match. Caveat check: 5 limitation signals in source section (P1 or P2 line 15, PRA role line 44, Assigned and not dynamic line 45, no nesting line 49, on-premises groups unsupported line 65), the ones bearing on creation and the cap are kept and nesting and on-premises items are out of scope for this limit record; soft-delete for 30 days line 53 supports the Not yet known item. Not yet known items preserved: yes, whether soft-deleted groups count toward the 500 limit and what happens when the limit is reached.",
+   "recordSha256": "06fcd54adfa428763844faf200c15973bdda9bb697b0c6e63c1bf3e703d98ef0",
+   "recommendedLabel": "checked-against-docs"
+  },
+  {
+   "record": "knowledge/entra-stale-device-cleanup-rules",
+   "judgment": "ok",
+   "reasoning": "Source: docs/identity/devices/manage-stale-devices.md 58-113 says to confirm BitLocker keys are backed up before deleting (68-69), use Cloud Device Administrator or Intune Administrator (75-78), disable before deleting because a deletion cannot be undone (88), retire MDM devices first (92), not delete system-managed devices like Autopilot (96), and for hybrid Windows 10 or newer let Entra Connect sync the on-prem change (106) with the Pending and sync-scope notes at 110-113.; Status words re-read: must/should back up BitLocker, cannot be undone, disable first, retire before disabling, don't delete, can't be reprovisioned, cloud device administrator or intune administrator, Windows 10 or newer, does not remove registration, Pending, ms.date 06/27/2025, all match; Caveat check: 6 limitation signals in source section (no undo at 88, Windows 7/8 split at 107, AD FS-only exception 113, Pending re-registration 111, sync-scope removal 112, registration remains 110), all kept; Not yet known items preserved: none in record (the soft delete conflict is stated as an inference and cross-referenced).",
+   "recordSha256": "1e80e8beb340a105b1ecdfa19d0f40902531cdac950e11d8375aceb54da4603b",
+   "recommendedLabel": "checked-against-docs"
+  }
+ ],
+ "note": "Converted from the offline audit ledger by convert_audits.py. recordSha256 is record_hash of the draft at conversion time. Original file and entry index per record: converter-manifest.json."
+}

@@ -74,7 +74,9 @@ test("manifest lists schema versions and one entry per source pin", () => {
   const { manifest, records } = buildBundle(ROOT);
   const pins = records.filter((r) => r.type === "source-pin");
   assert.equal(manifest.sourcePins.length, pins.length);
-  assert.ok(manifest.sourcePins.every((p) => /^[0-9a-f]{40}$/.test(p.commit)));
+  // Live-capture pins carry no commit; every repo pin must have a full 40 character one.
+  const repoPinIds = new Set(pins.filter((r) => r.pinKind !== "live-capture").map((r) => r.id));
+  assert.ok(manifest.sourcePins.every((p) => (repoPinIds.has(p.id) ? /^[0-9a-f]{40}$/.test(p.commit) : p.commit === undefined)));
   const total = Object.values(manifest.schemaVersions).reduce((x, y) => x + y, 0);
   assert.equal(total, manifest.counts.total);
 });

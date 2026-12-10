@@ -1,0 +1,34 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "entra-stale-device-cleanup-rules",
+  "kind": "gotcha",
+  "title": "Before deleting stale Entra devices: check BitLocker keys, disable first, retire in Intune, and never delete Autopilot objects",
+  "services": ["entra", "intune", "autopilot"],
+  "claim": "Microsoft's cleanup guidance for stale devices: first make sure BitLocker recovery keys are backed up or no longer needed, because deleting the device can lose them. Do not delete at once, disable the device for a grace period first, because, the page says, a deletion cannot be undone if you guessed wrong (the newer soft delete preview is an exception, see the related record). If a device is managed by Intune or another MDM, retire it in that system before disabling or deleting it. Do not delete system-managed devices such as Autopilot devices, which cannot be reprovisioned once deleted; Autopilot and Universal Print devices are cleaned up in their own admin portals. The account doing the cleanup needs Cloud Device Administrator or Intune Administrator. For hybrid joined Windows 10 or newer devices, disable or delete them in on-premises AD and let Entra Connect sync the change. Deleting a device object does not remove the registration on the client, it only stops the device being used as an identity, for example in Conditional Access.",
+  "caveat": "Stated by the docs, not tested. The page says a deletion cannot be undone, but the device soft delete page (preview) says deleted devices can be recovered for 30 days, see the related record. The soft delete page is newer (ms.date 04/05/2026 against 06/27/2025 here), so this page is probably out of date, but neither page says so. Windows 7 and 8 handling is also described on the page and is not covered here. The hybrid statement assumes Entra Connect synchronizes the Windows 10 or newer devices: if you do not use Entra Connect for them (such as only using AD FS for registration), you must manage their lifecycle like Windows 7/8 devices (source line 113). Deleting a Windows 10 or newer device only in Entra re-synchronizes it from on-premises as a new object in Pending state and it needs re-registration (source line 111), and removing the device from sync scope deletes the Entra device, with a new Pending object if it is added back (source line 112).",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/devices/manage-stale-devices.md",
+      "lines": "58-71",
+      "url": "https://learn.microsoft.com/entra/identity/devices/manage-stale-devices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/devices/manage-stale-devices.md",
+      "lines": "73-113",
+      "url": "https://learn.microsoft.com/entra/identity/devices/manage-stale-devices",
+      "changes": "reworded"
+    }
+  ],
+  "trust": { "label": "unverified" },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "related": ["knowledge/entra-stale-device-activity-timestamp", "knowledge/entra-device-soft-delete-behaviour"],
+  "authors": [{ "kind": "agent", "ref": "offline drafting thread, session_01SuueLQfggZ3NJMzVDMe7vG" }],
+  "created": "2026-12-06",
+  "updated": "2026-12-08"
+}

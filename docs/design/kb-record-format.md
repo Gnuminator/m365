@@ -89,6 +89,9 @@ A pin says: "we read this repo at this commit on this day, under this licence, a
 | `attribution.changeNotice` | The sentence saying we changed the material |
 | `storage` | A label for where the raw mirror lives. The raw files are not in this repo |
 | `notes`, `created` | Free note and date |
+| `pinKind` | Optional. `repo-commit` (the default, everything above) or `live-capture`, see below |
+
+Live capture pins (`pinKind: live-capture`): for pages that exist in no repo copy, we keep the verbatim page text in one private file fetched on one day. The pin has no `repo`, `branch`, `commit`, `retrieved` or `lastSeenLive`. It has `pages` (every page in the file with its https address and optional `msDate`; a page outside learn.microsoft.com is allowed but must carry `publisher`, not microsoft-learn, and counts as a third-party source: Microsoft docs stay the source of truth, so any record may cite a third-party page, but a checked-against-docs or tested-in-tenant record needs at least one Microsoft source beside it. A claim that rests only on a third-party page must say so in its own text, for example [Third-party, not official]. That tag is a writing rule for the independent reader, not checked by code), `fetchedAt`, `sha256` of the file, `storage` and exactly one file in `pathScope`. `licence` must be `not-yet-known`, `licenceCheck` must be `assumption`, and the credit must say the text is private and not for republication. A knowledge record may cite a capture only with a source `url` that is one of the listed pages. A fact may not cite a capture. The file is not in this repo, so the hash proves identity only to someone who holds the file.
 
 Why a separate pin and not credit text on every record: ten thousand facts from one repo share one commit. If the commit changes, we write a new pin and the diff between two pins is the change feed for that repo.
 
@@ -159,7 +162,8 @@ Required `data` keys by `entity`:
 
 | Field | Meaning |
 | --- | --- |
-| `kind` | `gotcha`, `portal-path`, `behaviour`, `precedence`, `limit`, `availability` or `connection` |
+| `kind` | `gotcha`, `portal-path`, `behaviour`, `precedence`, `limit`, `availability`, `connection` or `overview` |
+| `overview` | Only for kind `overview`, required there: a plain answer to what it is, when to use it, the main steps, what you need first and where people get caught. Parts: `asOf` (`sourceSnapshot`, and `liveCheck` with `status` not-yet-done or checked; a checked stamp has `date`, `method`, `verdict`, `reportSha`, `checkedBy`, `sourcesChecked`), `docsDisagree` (required, never empty: where the source pages conflict, or "None found in the pages read"), `whatItIs`, `whenToUse`, optional `alternatives` (`name`, `useWhen`), `steps`, `prerequisites` (roles and licences included), `pitfalls` (`text`, optional `record` that must also be in `related`), optional `troubleshooting`. `claim` is the one paragraph summary. Advice or inference that is not in a cited source is tagged in the text, for example [Advice, not in source] or [Inference]. That tag is a writing rule for the independent reader, not checked by code. An overview may not be `in-review` or `published` until `liveCheck.status` is checked, and the checker may not be an author |
 | `title` | Human title |
 | `claim` | The thing we are saying, in our own words, as plainly as possible |
 | `caveat` | Required. When it is wrong or does not apply. If there are no known exceptions, say so. An empty caveat is never allowed |

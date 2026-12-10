@@ -1,0 +1,151 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-force-a-sync-and-why-a-device-shows-noncompliant",
+  "kind": "overview",
+  "title": "Force a sync, and why a device shows noncompliant or not checking in",
+  "services": [
+    "intune"
+  ],
+  "claim": "A device gets new policy when it checks in with Intune. Normal check-ins are triggered by changes (assignments, group membership), by the device itself (about every 8 hours, and never more than one maintenance sync every 6.5 hours), or by a single-device action, such as the admin Sync action or a user syncing in the Company Portal. When a device shows noncompliant, not evaluated, or stale, work through: has it checked in lately, does it have a compliance policy and a licensed user, is a policy still in grace period or in Error, and are the reports only lagging behind the device's last check-in. Forcing a sync fixes lag, not a setting the device really fails.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; the sync page is dated 08/06/2026, the compliance monitoring page 07/02/2026 and the device profile troubleshooting page 05/19/2026). The check-in times are the docs' estimates, not guarantees. The new Device sync status view applies only to Windows and iOS/iPadOS and needs the preview new device view turned on. Not yet known: how long compliance reports really lag in your tenant.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Done 2026-12-09 on the owner's PC (script verdict unchanged): every cited sentence was found on the live page and the ms.date of the cited pages is unchanged. Sentence comparison, not a read of the whole page."
+      }
+    },
+    "docsDisagree": [
+      "How fast compliance data appears: monitor-policy.md line 59 says compliance policy reports are updated when a device checks in, while the Device status chart can take up to 24 hours when the device is online (line 152). The same page says Intune evaluates compliance continuously (line 49). These describe different things (evaluation vs report refresh), but together they mean a device can already be compliant while the report still says otherwise. Weak conflict.",
+      "The default evaluation says a device must be 'active' with a default 'grace period' of 30 days (monitor-policy.md line 264). Elsewhere in the docs this 30 days is the compliance status validity period, and 'grace period' means the action schedule for noncompliance. Same word, two meanings. The compliance overview page (compliance/overview.md lines 41 to 45) calls the 30 days the compliance status validity period, range 1 to 120."
+    ],
+    "whatItIs": "A map of how and when devices check in, how you force one, and which statuses tell you something is really wrong versus only late. A sync makes the device receive pending actions, policies and apps; on Windows and iOS/iPadOS Intune also runs an on-demand sync across several workloads (configuration policy, app detection and deployment state, scripts and remediations) (sync.md lines 12 and 62 to 69).",
+    "whenToUse": [
+      "You changed a policy or assignment and want to test it now instead of waiting for the next check-in (sync.md line 12).",
+      "A device shows Not evaluated, noncompliant, pending, or has not reported for days and you need to know whether it is a real fail or only a lagging report.",
+      "A compliance policy was unassigned but still shows as assigned. That is by design until the device syncs (troubleshoot-device-profiles.md lines 181 to 192).",
+      "Not for: fixing a setting that the device truly fails. Sync does not change the device state."
+    ],
+    "alternatives": [
+      {
+        "name": "User sync in Company Portal",
+        "useWhen": "A user can check status and sync from the Company Portal (Devices, Check Status, or Settings, Sync) (troubleshoot-device-profiles.md lines 77 and 83)."
+      },
+      {
+        "name": "Wait for the normal check-in",
+        "useWhen": "Nothing is urgent. Maintenance syncs are about every 8 hours (troubleshoot-device-profiles.md line 60)."
+      }
+    ],
+    "steps": [
+      "Sync a device: Intune admin center, Devices, All devices, pick the device, select Sync in the action row, confirm Yes (sync.md lines 55 to 58).",
+      "On Windows and iOS/iPadOS follow progress on the Device sync status tab of the device overview, with the Preview new device view toggle on (sync.md lines 71 to 74 and 89 to 92).",
+      "Check Last contacted for the device in the policy report. A device that has not checked in for the validity period (default 30 days) is treated as noncompliant (monitor-policy.md lines 176 and 264).",
+      "Check what the status means: Compliant; In grace period (noncompliant but inside the admin-set grace period); Not evaluated (new device, no policy, not yet checked in since the policy changed, no user such as Apple DEP without affinity, Android dedicated, DEM accounts); Not compliant (monitor-policy.md lines 105 to 117).",
+      "Check that a compliance policy is assigned, the enrolled user exists and has an Intune licence, and the device is active. If any is false the device is evaluated as noncompliant (monitor-policy.md lines 262 to 265).",
+      "Check the tenant setting Mark devices with no compliance policy assigned as. The default is compliant; the docs recommend noncompliant so you can find devices with no policy (monitor-policy.md line 43).",
+      "Look at per-setting status for the policy. If a setting shows Error, the device keeps its previous state for up to seven days and then becomes noncompliant or in grace period (monitor-policy.md lines 209 to 223).",
+      "If a Windows device shows 0x80072f9a when syncing in Settings, Accounts, Access work or school: if the TPM was reset to factory settings the device must re-enrol, because its Entra identity lives in the TPM (troubleshoot-device-profiles.md lines 194 to 198)."
+    ],
+    "prerequisites": [
+      "To run the Sync action: Help Desk Operator, School Administrator or Endpoint Security Manager, or a custom role with Remote tasks/Sync devices plus read access to managed devices (sync.md lines 43 to 50).",
+      "Platforms for the Sync action: Android, iOS/iPadOS, macOS, tvOS, visionOS and Windows (sync.md lines 25 to 32).",
+      "Devices must be enrolled in Intune to receive compliance policies (monitor-policy.md line 41)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Refresh timing: change-based notifications arrive from immediately up to a few hours, maintenance syncs about every 8 hours with at most one per 6.5 hours, and new devices sync every 3 minutes for 15 minutes, then every 15 minutes for 2 hours, then about every 8 hours (Windows; iOS and macOS differ) (troubleshoot-device-profiles.md lines 36 to 71).",
+        "record": "knowledge/intune-policy-refresh-intervals-8-hours-and-new-device-schedule"
+      },
+      {
+        "text": "Compliance reports show the last user on the device, can show a device twice (user and system contexts), may show pending until the next reporting cycle, and summary and detail views update at different times (monitor-policy.md lines 45 and 63 to 71; the Device status chart can take up to 24 hours, line 152).",
+        "record": "knowledge/intune-compliance-report-details-last-user-24h-delay-and-device-reported-values"
+      },
+      {
+        "text": "A device is noncompliant by default evaluation if it has no applicable policy, has been out of contact for the validity period (default 30 days) or its user is missing or unlicensed (monitor-policy.md lines 262 to 265).",
+        "record": "knowledge/intune-compliance-evaluation-defaults-need-user-and-license-and-contact"
+      },
+      {
+        "text": "The validity period for contact is 30 days by default and can be set from 1 to 120 days (monitor-policy.md line 264; the range comes from the linked record).",
+        "record": "knowledge/intune-compliance-validity-period-default-30-days-range-1-to-120"
+      },
+      {
+        "text": "A setting in Error keeps the previous compliance state for up to seven days. So a compliant device with a broken setting keeps its Conditional Access access for up to a week, and a noncompliant device stays blocked until it evaluates compliant (monitor-policy.md lines 209 to 223).",
+        "record": "knowledge/intune-compliance-setting-in-error-keeps-old-state-up-to-7-days"
+      },
+      {
+        "text": "The default for devices with no compliance policy is compliant, so they pass a require-compliant Conditional Access check unless you change the tenant setting (monitor-policy.md line 43).",
+        "record": "knowledge/intune-compliance-no-policy-assigned-default-is-compliant-change-it-for-ca"
+      },
+      {
+        "text": "On a conflict between a compliance policy and a configuration profile, the compliance policy setting wins. Between compliance policies, the most restrictive applies. Conflicts between configuration policies show in Intune and need a manual fix (troubleshoot-device-profiles.md lines 105 to 115; monitor-policy.md lines 242 to 250).",
+        "record": "knowledge/intune-policy-conflicts-compliance-wins-configuration-conflicts-need-manual-fix"
+      },
+      {
+        "text": "After enrolment, apps and policies assigned to dynamic device groups wait until the device is added to the group, and might wait for the next check-in. Alternatives are user groups, assignment filters or enrolment time grouping (troubleshoot-device-profiles.md lines 161 to 173).",
+        "record": "knowledge/intune-dynamic-device-group-targeting-delays-first-policies-at-enrollment"
+      },
+      {
+        "text": "On iOS and Android, apps that fail with a nonretryable error code have to wait seven days before they are available again, even if you sync (sync.md lines 98 to 114)."
+      },
+      {
+        "text": "[Inference, not in source] Sync does not change a setting on the device, so a device that really fails a compliance rule stays noncompliant after a sync; the sync only makes the device receive and report current state."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-policy-refresh-intervals-8-hours-and-new-device-schedule",
+    "knowledge/intune-compliance-report-details-last-user-24h-delay-and-device-reported-values",
+    "knowledge/intune-compliance-evaluation-defaults-need-user-and-license-and-contact",
+    "knowledge/intune-compliance-validity-period-default-30-days-range-1-to-120",
+    "knowledge/intune-compliance-setting-in-error-keeps-old-state-up-to-7-days",
+    "knowledge/intune-compliance-no-policy-assigned-default-is-compliant-change-it-for-ca",
+    "knowledge/intune-policy-conflicts-compliance-wins-configuration-conflicts-need-manual-fix",
+    "knowledge/intune-dynamic-device-group-targeting-delays-first-policies-at-enrollment",
+    "knowledge/intune-windows-profile-not-applicable-and-sync-error-0x80072f9a"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/actions/sync.md",
+      "lines": "12-114",
+      "url": "https://learn.microsoft.com/intune/device-management/actions/sync",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/compliance/monitor-policy.md",
+      "lines": "37-265",
+      "url": "https://learn.microsoft.com/intune/device-security/compliance/monitor-policy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/compliance/overview.md",
+      "lines": "41-45",
+      "url": "https://learn.microsoft.com/intune/device-security/compliance/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/troubleshoot-device-profiles.md",
+      "lines": "28-198",
+      "url": "https://learn.microsoft.com/intune/device-configuration/troubleshoot-device-profiles",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Overview batch 4 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

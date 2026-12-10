@@ -1,0 +1,102 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-device-cleanup-rules",
+  "kind": "overview",
+  "title": "Intune device cleanup rules: hide stale devices automatically",
+  "services": [
+    "intune"
+  ],
+  "claim": "Device cleanup rules hide Intune device records that have not checked in for a number of days you choose (30 to 270). They run on a schedule, hide the devices from the admin center and reports, and do nothing to the device itself (no wipe, no retire). A hidden device can come back if it checks in before its device certificate expires; after that it must enrol again. You can make one rule per platform, or one for All platforms; if both exist, the one with fewer days is used.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; the page date in the copy is 10/08/2025), not tested in a tenant. Not yet known: how often the schedule runs (the page says 'on a schedule' only) and how long a device certificate lasts. Devices are only hidden in Intune, not deleted from Microsoft Entra ID.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Done 2026-12-08 on the owner's PC (script verdict unchanged): every cited sentence was found on the live page and the ms.date of the cited pages is unchanged. Sentence comparison, not a read of the whole page."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read."
+    ],
+    "whatItIs": "A tenant setting that keeps the device list tidy by hiding inactive devices. It is not a security control and not a way to remove devices from Entra ID.",
+    "whenToUse": [
+      "You see many old records of devices that were replaced, reset or never used again.",
+      "You want reports and counts to show only active devices.",
+      "Not for: removing a device from management (use retire or wipe), or removing it from Entra ID (use the Entra stale device process)."
+    ],
+    "alternatives": [
+      {
+        "name": "Retire or wipe (remote action)",
+        "useWhen": "You want the device and its company data removed from management."
+      },
+      {
+        "name": "Entra stale device cleanup",
+        "useWhen": "You want to clean the device objects in Microsoft Entra ID."
+      }
+    ],
+    "steps": [
+      "In the Intune admin center select Devices, then under Organize devices select Device cleanup rules, then Create.",
+      "Basics: name the rule, optionally describe it, and choose the platform (All platforms, Android variants (including Android device administrator, which is deprecated), ChromeOS, iOS/iPadOS, macOS, Windows, Windows Holographic, visionOS or tvOS).",
+      "Rule settings: enter the number of days (30 to 270) without a check-in. Use Preview affected devices to see who would be hidden.",
+      "Review + create. When you select Create the rule is saved and applies.",
+      "Check results in the Intune audit logs: filter by Activity name for 'Device set to be hidden from admin by Device Cleanup Rule'."
+    ],
+    "prerequisites": [
+      "Intune Administrator role, or a custom role with Managed Device Cleanup Rules/Update, Managed Device Cleanup Settings/Update and read access to managed devices (for example Organization/Read, Managed devices/Read).",
+      "Not available for Jamf-managed devices."
+    ],
+    "pitfalls": [
+      {
+        "text": "Devices hidden by a rule are not removed from Microsoft Entra ID (configure-cleanup-rules.md line 79). For the Entra side see the linked record.",
+        "record": "knowledge/entra-stale-device-cleanup-rules"
+      },
+      {
+        "text": "[Advice, based on lines 73 and 62] Use Preview affected devices before saving, because the rule applies to all devices of the chosen platform in your organisation."
+      },
+      {
+        "text": "[Inference, not in source] The 30 day lower bound means short-lived test devices will stay visible for at least a month (inference from the range, not stated by the docs)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/entra-stale-device-cleanup-rules"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/governance/configure-cleanup-rules.md",
+      "lines": "11-19",
+      "url": "https://learn.microsoft.com/intune/governance/configure-cleanup-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/governance/configure-cleanup-rules.md",
+      "lines": "21-35",
+      "url": "https://learn.microsoft.com/intune/governance/configure-cleanup-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/governance/configure-cleanup-rules.md",
+      "lines": "39-85",
+      "url": "https://learn.microsoft.com/intune/governance/configure-cleanup-rules",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Trial overview records thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

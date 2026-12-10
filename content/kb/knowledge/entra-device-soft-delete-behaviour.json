@@ -1,0 +1,55 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "entra-device-soft-delete-behaviour",
+  "kind": "behaviour",
+  "title": "Entra device soft delete (preview): deleted devices are hidden but recoverable for 30 days",
+  "services": ["entra", "intune"],
+  "claim": "In the preview, deleting an Entra joined, hybrid joined or registered device from Entra does not remove it at once. (Devices with no recognised trust type, such as ones created through Graph, and non-persistent VDI instances, secure VMs with managed identities and printers are hard deleted immediately, losing their BitLocker and LAPS data.) The device is de-registered, its refresh tokens are disabled and the object moves to a soft-deleted container for up to 30 days, after which it is hard deleted. While soft deleted the device cannot sign in or reach Entra-protected resources, cannot be changed by management tools, and is hidden from the portal, Intune and Graph (queries return 404). Its DeviceId stays reserved, so no new device can register with that ID, and it still counts toward the directory object quota at one quarter of an active object. BitLocker recovery keys, LAPS passwords and the device's identity and key material are kept and return on restore. In the preview, restores are done with Graph or PowerShell, and soft-deleted devices can be listed with GET /beta/directory/deletedItems/microsoft.graph.device. A portal experience is planned for general availability.",
+  "caveat": "Stated by the docs, a preview feature, not tested. Behaviour may change before general availability. The page itself warns this. Hard deletion (after 30 days, by an admin, or for unsupported device types) loses BitLocker keys and LAPS passwords for good. The docs also list a limit: older Azure AD Graph APIs that do not recognise soft delete might hard delete a device instead of soft deleting it (source line 121), so the soft delete described above may not apply on that path. Only Cloud Device Administrators, Intune Administrators and Global Administrators can restore or permanently delete a soft-deleted device; device owners can soft delete their own device but cannot restore it, and custom roles are not available (source lines 53-56 and 95).",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/devices/concept-soft-delete-devices.md",
+      "lines": "15-34",
+      "url": "https://learn.microsoft.com/entra/identity/devices/concept-soft-delete-devices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/devices/concept-soft-delete-devices.md",
+      "lines": "44-47",
+      "url": "https://learn.microsoft.com/entra/identity/devices/concept-soft-delete-devices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/devices/concept-soft-delete-devices.md",
+      "lines": "49-56",
+      "url": "https://learn.microsoft.com/entra/identity/devices/concept-soft-delete-devices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/devices/concept-soft-delete-devices.md",
+      "lines": "58-66",
+      "url": "https://learn.microsoft.com/entra/identity/devices/concept-soft-delete-devices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/devices/concept-soft-delete-devices.md",
+      "lines": "79-121",
+      "url": "https://learn.microsoft.com/entra/identity/devices/concept-soft-delete-devices",
+      "changes": "reworded"
+    }
+  ],
+  "trust": { "label": "unverified" },
+  "status": "draft",
+  "reviewEveryDays": 60,
+  "related": ["knowledge/entra-device-soft-delete-types-and-roles", "knowledge/entra-device-soft-delete-compliance-reset", "knowledge/entra-stale-device-cleanup-rules"],
+  "authors": [{ "kind": "agent", "ref": "offline drafting thread, session_01SuueLQfggZ3NJMzVDMe7vG" }],
+  "created": "2026-12-06",
+  "updated": "2026-12-08"
+}

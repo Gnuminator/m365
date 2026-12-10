@@ -1,0 +1,112 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-windows-autopatch-groups-deployment-rings-test-ring-1-last",
+  "kind": "overview",
+  "title": "Windows Autopatch groups: deployment rings, the default Test and Last rings and the recommended rollout",
+  "services": [
+    "intune",
+    "windows-update"
+  ],
+  "claim": "An Autopatch group is a logical container that groups several Microsoft Entra groups and software update policies (update rings, feature updates, drivers, Microsoft 365 Apps and Edge updates). By default an Autopatch group has the Test and Last deployment rings, which you cannot remove or rename. Test is the pilot ring and Last is the production ring if you add no other rings (live text lines 948 to 950, 1012 and 1060). You can have up to 15 deployment rings per Autopatch group and up to 300 Autopatch groups per tenant (lines 958 and 1091). The recommended quality update rollout on the page is Test with 0 days deferral, Ring 1 with 1 day and Last with 2 days (lines 1013 to 1033). [Inference] The page names only Test and Last as default rings and shows Ring 1 and Ring3 as examples (lines 1024, 1203 and 1205), so other ring names appear to be the admin's choice. The page does not say so in words.",
+  "caveat": "Based on live Learn pages read on 2026-12-09 on the owner's PC (kept verbatim in plain-live-text-batch5-2026-12-09.md, line numbers refer to that file): Autopatch groups overview (ms.date 2026-10-28), Manage Autopatch groups (2026-10-20). The Windows quality updates page was captured too but is not used in this record. The path guessed earlier, windows-autopatch/operate/windows-autopatch-groups-update-settings, returned 404. These pages describe the Autopatch groups model. Not yet known: how the service named its rings before Autopatch groups, because the pages read do not say, so do not use older ring names from memory. Not tested in a tenant.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "Live Learn pages under https://learn.microsoft.com/en-us/windows/deployment/windows-autopatch/ : deploy/windows-autopatch-groups-overview (ms.date 2026-10-28), manage/windows-autopatch-manage-autopatch-groups (2026-10-20). All fetched 2026-12-09. Live-only source, no frozen copy.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "done from the capture: the cited text is the live pages themselves, read 2026-12-09 on the owner's PC. Pages they link to were not read."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read. Note a wording point: the overview calls Test and Last the default rings (line 1011), and the rollout tables show a Ring 1 between them (lines 1024 and 1047). Ring 1 is the recommended middle ring in the tables, not a default ring (line 1011 says the defaults are Test and Last)."
+    ],
+    "whatItIs": "Autopatch groups let the Windows Autopatch service roll out updates in rings that match your organization instead of fixed rings. An Autopatch group is a function of the device registration micro service in the Windows Autopatch service, and it registers devices when you create or edit the group (lines 980 and 982). A deployment ring lets the group deliver updates in a gradual sequence (line 998). Rings are filled with device-based Microsoft Entra groups in one of three ways: Dynamic distribution (devices split across rings by percentage), Assigned (a single Entra group in the ring), or a combination (lines 1000 to 1008). User-based Entra groups are not supported (line 976). Test and Last only support Assigned distribution, never Dynamic or a combination (lines 1009 and 1137). The workloads covered are Windows feature updates, Windows quality updates, driver and firmware updates, Microsoft 365 Apps for enterprise and Microsoft Edge (lines 1084 to 1089).",
+    "whenToUse": [
+      "You want a gradual, ring-based rollout of Windows updates that follows your departments or locations. The page's examples are a group per business unit, or per branch location (lines 1068 to 1069 and 1076 to 1077).",
+      "You want the Autopatch service to create the Entra groups and update policies for you. It uses Microsoft Graph to create Entra groups and policy assignments, and Intune then assigns the update policies (lines 987 to 996).",
+      "You want to choose the cadence: faster quality updates keep devices safer, slower ones give a less disruptive restart experience (line 962)."
+    ],
+    "alternatives": [
+      {
+        "name": "Intune update rings and feature update policies without Autopatch",
+        "useWhen": "You do not use the Autopatch service. See the Windows update rings versus feature, quality and driver policies record in this series."
+      },
+      {
+        "name": "Manage a single-ring scenario outside Autopatch groups",
+        "useWhen": "You need only one ring and no gradual rollout, because Autopatch groups need at least two rings (line 1060)."
+      }
+    ],
+    "steps": [
+      "Prerequisites: turn on app-only auth in the Autopatch tenant and create all device-based Entra groups first (lines 969 to 973).",
+      "In the Intune admin center go to Tenant administration, Windows Autopatch, Autopatch groups, then Create (lines 1126 to 1128).",
+      "On Basics enter a name (up to 255 characters) and a description (up to 150 characters). The name is added to the update ring and DSS policy names (lines 1129 to 1130).",
+      "On Deployment rings add rings and give each a device-based Entra group, or use Dynamic group distribution with percentages that total 100% or the default distribution (lines 1131 to 1137).",
+      "Choose update types, deployment settings (target feature update version, driver approval method, Edge channel) and a release schedule preset: Information worker, Shared device, Kiosks and billboards, or Reboot-sensitive devices (lines 1138 to 1152).",
+      "Add scope tags if needed, then Review and Create (lines 1155 to 1157)."
+    ],
+    "prerequisites": [
+      "App-only auth turned on in your Windows Autopatch tenant, otherwise Autopatch groups do not work properly (lines 969 to 972).",
+      "Device-based Entra groups created before use, with no membership overlaps between groups used with Autopatch groups (lines 973 to 976).",
+      "Devices must meet the registration prerequisite checks, because Autopatch groups register devices on your behalf (lines 977 to 978)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Test and Last cannot be removed or renamed, and a group needs at least two rings (line 1060). Both only accept one Entra group each. To use more groups, nest them under that group, one level of nesting only (line 1062)."
+      },
+      {
+        "text": "A device-based Entra group can be used with only one deployment ring at a time, within a group and across groups. Using an in-use group causes an error (lines 1162 and 1197)."
+      },
+      {
+        "text": "Do not change the membership type (Assigned or Dynamic) of the Entra groups Autopatch created, or the service cannot read membership. Configuration Manager collections synced directly to those groups are not supported (lines 1159 to 1160)."
+      },
+      {
+        "text": "If you remove a device from the Entra group a ring uses, the device is removed and deregistered from Autopatch and loses the policies the service created (line 1180)."
+      },
+      {
+        "text": "You cannot edit a group while a Windows feature update release targets it, cannot rename it through the edit page (rename is a separate action), and cannot change its release schedule preset after creation (you must create a new group) (lines 1165, 1169 and 1173)."
+      },
+      {
+        "text": "You cannot delete a group that is part of an active or paused feature update release. You can delete one whose quality or feature release is only Scheduled or Paused (line 1192). [Inference] The page wording lists Paused as deletable for the quality or feature release case and as blocking for an active or paused feature release, so check the live status before deleting."
+      },
+      {
+        "text": "Device conflicts: inside one group, Assigned distribution beats Dynamic, and among rings with the same type the later ring wins. Across groups the device shows Not ready until you choose which group it belongs to (lines 1203, 1205 and 1213 to 1215)."
+      }
+    ],
+    "troubleshooting": [
+      "A device shows Not ready after you use it in more than one group: open the Autopatch groups membership report, select Not ready and pick the one group it should belong to (line 1215).",
+      "A device shows Not registered at group creation: the Entra groups used probably overlap, so remove the overlap (line 1222).",
+      "The Create button is greyed out: the tenant is at the 300 group maximum (lines 1091 to 1093)."
+    ]
+  },
+  "related": [],
+  "sources": [
+    {
+      "pin": "live-plain-batch5-2026-12-09",
+      "path": "plain-live-text-batch5-2026-12-09.md",
+      "lines": "944-1098",
+      "url": "https://learn.microsoft.com/windows/deployment/windows-autopatch/deploy/windows-autopatch-groups-overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-batch5-2026-12-09",
+      "path": "plain-live-text-batch5-2026-12-09.md",
+      "lines": "1112-1226",
+      "url": "https://learn.microsoft.com/windows/deployment/windows-autopatch/manage/windows-autopatch-manage-autopatch-groups",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "MD-102 split-roles gap thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

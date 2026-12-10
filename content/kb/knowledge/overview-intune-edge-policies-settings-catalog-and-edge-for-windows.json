@@ -1,0 +1,145 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-edge-policies-settings-catalog-and-edge-for-windows",
+  "kind": "overview",
+  "title": "Microsoft Edge policies through Intune on Windows and macOS: settings catalog, app deployment and managed app configuration",
+  "services": [
+    "intune"
+  ],
+  "claim": "Edge on Windows and macOS (version 77 and newer) is configured in Intune with a settings catalog profile: Create > Platform Windows 10 and later or macOS > Profile type Settings catalog > Add settings > category Microsoft Edge. These are ADMX-backed policy settings, similar to Group Policy. Settings with (User) in the name apply to all users signed in to the device, the others apply to the device even with no one signed in. Installing Edge is a separate step: Apps > Create > Microsoft Edge, version 77 and later > Windows 10. There is also a Managed apps app configuration policy for Edge for Windows that uses the settings catalog, and the docs say Edge for Windows is the only app supported there.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; page dates in the copy not all read). Not tested in a tenant. The lists of Edge policies are on a separate Edge docs site and are not part of this record. Edge on iOS and Android is a different configuration path (app configuration key/value pairs) and is not covered here; several gotcha records exist for it. Not yet known: how the managed apps Edge for Windows policy differs in effect from a settings catalog profile (the pages do not compare them).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Done 2026-12-09 on the owner's PC (script verdict unchanged): every cited sentence was found on the live page and the ms.date of the cited pages is unchanged. Sentence comparison, not a read of the whole page."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read. Note: the Edge for Windows managed app page says it applies to Windows 11 22H2 (configure-edge-windows.md line 17), while add-edge-windows.md only points to the general supported platforms page. Not a conflict."
+    ],
+    "whatItIs": "Three separate things people mix up: (1) a settings catalog profile that sets Edge policies, (2) an app deployment that installs Edge, and (3) a managed apps configuration policy for Edge for Windows.",
+    "whenToUse": [
+      "You want to set Edge behaviour by policy, such as the home page, allowed extensions, download restrictions, autofill or the favorites bar (settings catalog profile).",
+      "You want to install Edge or choose a channel (Stable, Beta, Dev) through Intune (Edge app type for Windows).",
+      "You want to configure Edge for Windows as a managed app, with multi-identity separation between work and personal accounts (managed apps configuration).",
+      "Not for: Edge version 45 and earlier. The docs send those to the Windows device restrictions profile."
+    ],
+    "alternatives": [
+      {
+        "name": "Windows device restrictions profile (Edge legacy)",
+        "useWhen": "Edge version 45 and earlier."
+      },
+      {
+        "name": "App configuration for Edge on iOS and Android",
+        "useWhen": "The device is a phone or tablet. Separate path with key/value settings."
+      }
+    ],
+    "steps": [
+      "Install: Apps > All Apps > Create, App type Microsoft Edge, version 77 and later > Windows 10. Choose a channel (Stable is recommended for broad enterprise use, Beta for a full pilot, Dev updates weekly), then assign it.",
+      "Policy: Devices > Manage devices > Configuration > Create > New policy. Platform Windows 10 and later or macOS, Profile type Settings catalog.",
+      "In Configuration settings select Add settings, search for Edge and select the Microsoft Edge category. Pick a setting, close the picker and set it, for example Configure the home page URL set to Enabled with a URL.",
+      "Add scope tags if you use them, assign a Microsoft Entra group of users or devices, then Review + create. If you pick no group the policy is created but not deployed.",
+      "Managed apps (Windows only): Apps > Configuration > Create > Managed apps, choose Microsoft Edge for Windows, then pick settings from the settings catalog and add assignments."
+    ],
+    "prerequisites": [
+      "At minimum the Policy and Profile Manager Intune role for the settings catalog policy.",
+      "The Edge app type needs the Intune management extension, which exists only for Microsoft Entra joined devices. It cannot be used for workplace join computers, which can get Edge as an .msi uploaded as a line-of-business app.",
+      "Windows 10 reached end of support on 14 October 2025; the docs still list it as an allowed Intune version but functionality is not guaranteed [labelled history, source: windows-10-support.md]."
+    ],
+    "pitfalls": [
+      {
+        "text": "Settings with (User) in the name apply to every user who signs in; the other settings apply to the device even if nobody is signed in (configure-edge.md line 73)."
+      },
+      {
+        "text": "The Edge app type installs in system context, in English only, and overwrites a preinstalled Edge in user context for all channels (add-edge-windows.md lines 19-27).",
+        "record": "knowledge/intune-edge-windows-app-type-system-context-needs-entra-join-and-english-only"
+      },
+      {
+        "text": "Unassigning the Edge deployment leaves Edge on the device. To remove it you need an Uninstall assignment, and it only works where Intune installed Edge with the same deployment. A group assigned to both install and uninstall keeps the app (add-edge-windows.md lines 81-82, 92-93, 103-104).",
+        "record": "knowledge/intune-edge-windows-unassign-leaves-edge-and-install-plus-uninstall-keeps-app"
+      },
+      {
+        "text": "In the managed apps procedure the docs say the only supported app is Microsoft Edge for Windows; no other public or custom apps are supported (configure-managed-apps.md line 74).",
+        "record": "knowledge/intune-appconfig-managed-apps-settings-catalog-only-edge-for-windows"
+      },
+      {
+        "text": "Edge for Windows does not use settings that users set in the native browser (configure-edge-windows.md line 20)."
+      },
+      {
+        "text": "[Advice, not in source] Check Edge release notes for new policies before you plan, because the settings catalog list follows Edge releases (configure-edge.md line 37 links to them)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-edge-windows-app-type-system-context-needs-entra-join-and-english-only",
+    "knowledge/intune-edge-windows-unassign-leaves-edge-and-install-plus-uninstall-keeps-app",
+    "knowledge/intune-appconfig-managed-apps-settings-catalog-only-edge-for-windows"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/settings-catalog/configure-edge.md",
+      "lines": "11-102",
+      "url": "https://learn.microsoft.com/intune/device-configuration/settings-catalog/configure-edge",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/configuration/configure-edge-windows.md",
+      "lines": "14-29",
+      "url": "https://learn.microsoft.com/intune/app-management/configuration/configure-edge-windows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/configuration/configure-managed-apps.md",
+      "lines": "61-99",
+      "url": "https://learn.microsoft.com/intune/app-management/configuration/configure-managed-apps",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/add-edge-windows.md",
+      "lines": "15-35",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-edge-windows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/add-edge-windows.md",
+      "lines": "59-62",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-edge-windows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/add-edge-windows.md",
+      "lines": "81-104",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-edge-windows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/includes/windows-10-support.md",
+      "lines": "6-6",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-edge-windows",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune overview batch 9 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

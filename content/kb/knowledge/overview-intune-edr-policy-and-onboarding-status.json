@@ -1,0 +1,136 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-edr-policy-and-onboarding-status",
+  "kind": "overview",
+  "title": "EDR policy in Intune: onboard devices to Defender for Endpoint and check onboarding status",
+  "services": [
+    "intune",
+    "defender-endpoint"
+  ],
+  "claim": "An Intune endpoint detection and response (EDR) policy is how Intune onboards devices to Microsoft Defender for Endpoint (and offboards them). The policy carries an onboarding package (tenant configuration, service endpoints and authentication material) plus a few settings such as sample sharing. With the Intune to Defender service connection in place you choose Auto from connector (recommended); without it you download an Onboard package from the Defender portal and paste it in. Onboarding only starts telemetry: it does not configure attack surface reduction, firewall or antivirus policies. The EDR Onboarding Status tab (Endpoint security > Endpoint detection and response) shows each device's management route, sensor state and onboarding status.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; deploy-edr.md page date in the copy 05/18/2026, ref-edr-settings.md older). Not tested in a tenant. The connector itself and device risk in compliance are covered by the separate record on the Defender for Endpoint connector. Windows Server and macOS and Linux profiles are only named here. Not yet known: whether newer Defender plans change the licence list.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Done 2026-12-09 on the owner's PC (script verdict unchanged): every cited sentence was found on the live page and the ms.date of the cited pages is unchanged. Sentence comparison, not a read of the whole page."
+      }
+    },
+    "docsDisagree": [
+      "The EDR settings reference page describes the old Windows 10 and later profile, which it says was replaced by the Windows platform on April 5, 2022 and can no longer be created (ref-edr-settings.md lines 16-18), yet the same page's platform list names the current Windows (MDM) profile and the settings it lists (onboarding blob, sample sharing, expedite telemetry) differ from the deploy page, which names Auto from connector and manual Onboard or Offboard package types (deploy-edr.md lines 87-91). The reference page is therefore partly out of date; this record follows the deploy page.",
+      "Weak: the role for the service connection is the Security Administrator Entra role (deploy-edr.md line 78), while the troubleshooting tip says Security Administrator permissions in both Intune and Defender for Endpoint (line 142). Likely wording only."
+    ],
+    "whatItIs": "Endpoint security policy for EDR. It is the Intune delivery of the Defender for Endpoint onboarding package, per platform (Windows, macOS, Linux, and Windows Server 2012 R2 and later through Configuration Manager tenant attach or Defender security settings management).",
+    "whenToUse": [
+      "You want Intune-managed Windows, macOS or Linux devices to appear in the Defender portal and send security telemetry.",
+      "You need to offboard a device (for example a test device or one leaving the organisation) using an offboarding package.",
+      "You need to see which devices are onboarded, pending or have an impaired sensor (EDR Onboarding Status tab)."
+    ],
+    "alternatives": [
+      {
+        "name": "Device configuration profile for onboarding",
+        "useWhen": "You prefer a configuration profile. The docs say it does not support tenant attached devices, and using both policy types for the same onboarding setting can cause conflicts."
+      },
+      {
+        "name": "Defender for Endpoint security settings management",
+        "useWhen": "The device is not enrolled in Intune but you still want to manage it from Intune. See the separate record on security settings management."
+      }
+    ],
+    "steps": [
+      "Make the connection: Tenant administration > Connectors and tokens > Microsoft Defender for Endpoint > Connect Microsoft Defender for Endpoint to Intune, enable it and confirm it shows Connected (it can take up to 15 minutes).",
+      "Quick route for Windows: Endpoint security > Endpoint detection and response > EDR Onboarding Status tab > Deploy preconfigured policy. Choose Windows + Endpoint detection and response (Intune-managed) or the Configuration Manager variant, name the policy and Create. It uses the latest onboarding package and deploys to all applicable devices with recommended settings.",
+      "Targeted route: Summary tab > Create Policy. Choose the platform and profile. For package type pick Auto from connector when it is available, or Onboard or Offboard for manual packages. macOS and Linux profiles use device tags (a name and value pair). Assign to groups and Create.",
+      "Manual route (no connection, several Defender tenants, air-gapped or strict change control): in the Defender portal go to Settings > Endpoints > Device management > Onboarding, choose Mobile Device Management / Microsoft Intune, download the package, then paste its contents in the EDR policy with package type Onboard.",
+      "Check results on the EDR Onboarding Status tab and in the Defender portal device inventory. [Advice, based on the page's best practice] Review the report weekly and chase Not onboarded devices."
+    ],
+    "prerequisites": [
+      "Licences: Intune Plan 1, plus a Defender licence: Defender for Endpoint Plan 1 per user, Microsoft 365 E5/A5/G5 (includes Plan 2), or Microsoft Defender XDR standalone.",
+      "Intune role: Endpoint Security Manager, or a custom role with Create, Read, Update and Delete on Endpoint security.",
+      "To make the service connection you also need the Security Administrator Entra role, or a custom role with permission to create and delete applications and create service principals.",
+      "Windows 10 reached end of support on 14 October 2025. Intune still allows it but functionality is not guaranteed [labelled history, source: deploy-edr.md line 50].",
+      "Windows Server 2012 R2 and later: managed through Configuration Manager tenant attach (Current Branch 2002 or later; KB4563473 hotfix for 2002) or Defender security settings management."
+    ],
+    "pitfalls": [
+      {
+        "text": "Onboarding starts telemetry only. It does not configure attack surface reduction, firewall or antivirus policy, and EDR policy does not manage hunting rules, custom detections, response automation or investigations (deploy-edr.md lines 33-36).",
+        "record": "knowledge/intune-edr-onboarding-does-not-configure-asr-firewall-or-antivirus"
+      },
+      {
+        "text": "Auto from connector only appears when the connection shows Connected, which can take up to 15 minutes. Without a connection, with several Defender tenants, in air-gapped setups or under strict change control, use the manual Onboard package (deploy-edr.md lines 124-172, 413-417).",
+        "record": "knowledge/intune-edr-auto-onboarding-needs-connector-manual-for-multi-tenant-air-gapped"
+      },
+      {
+        "text": "An offboarding package from the Defender portal expires seven days after download and expired packages are rejected. It disables the sensor but does not remove the client, and a device shows as inactive in Defender after seven days. The Intune policy status can still look successful (deploy-edr.md lines 432-439).",
+        "record": "knowledge/intune-edr-offboarding-package-expires-after-7-days-and-sensor-stays-installed"
+      },
+      {
+        "text": "If devices do not appear in the Defender portal the page says to confirm they can reach endpoints such as *.securitycenter.windows.com and *.protection.outlook.com, check the EDR policy status and make sure the Defender for Endpoint service is running (deploy-edr.md lines 407-411).",
+        "record": "knowledge/intune-edr-onboarding-status-report-states-and-troubleshooting"
+      },
+      {
+        "text": "Servers managed through Configuration Manager get their EDR policy assigned to Configuration Manager collections, not Entra groups, and need collections synchronised to Intune and time for client policy evaluation before they show as onboarded (deploy-edr.md lines 112-122, 258-266)."
+      },
+      {
+        "text": "Linux global exclusions through this node are combined with other exclusion sources as a union, and adding exclusions can reduce threat detection coverage (deploy-edr.md lines 232-233)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-edr-onboarding-does-not-configure-asr-firewall-or-antivirus",
+    "knowledge/intune-edr-auto-onboarding-needs-connector-manual-for-multi-tenant-air-gapped",
+    "knowledge/intune-edr-offboarding-package-expires-after-7-days-and-sensor-stays-installed",
+    "knowledge/intune-edr-onboarding-status-report-states-and-troubleshooting"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/endpoint-security/deploy-edr.md",
+      "lines": "13-173",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/deploy-edr",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/endpoint-security/deploy-edr.md",
+      "lines": "181-319",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/deploy-edr",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/endpoint-security/deploy-edr.md",
+      "lines": "358-360",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/deploy-edr",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/endpoint-security/deploy-edr.md",
+      "lines": "365-441",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/deploy-edr",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/endpoint-security/ref-edr-settings.md",
+      "lines": "11-85",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/ref-edr-settings",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune overview batch 9 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

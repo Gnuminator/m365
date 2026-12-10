@@ -1,0 +1,73 @@
+{
+ "schema": "audit/1",
+ "type": "audit",
+ "id": "intune-llreaudi-20261208-03",
+ "batch": "Converted offline intune audit ledger entries, auditor helpersubage, dated 2026-12-08, part 3. Only current ok entries (record hash matches). Source files are listed in converter-manifest.json.",
+ "auditor": {
+  "kind": "agent",
+  "ref": "helper subagent full-reaudit-F13 spawned by thread Sample re-audit of old-format audits (no own session id)"
+ },
+ "date": "2026-12-08",
+ "commit": "df767ab0f82a61563f9dcad4b7a883021c6ca3d7",
+ "sampleRule": "Every record in this file was audited one by one in the offline drafting process (procedure section 4). Entries were converted from the offline ledger, reasoning kept as written.",
+ "batchSize": 8,
+ "records": [
+  {
+   "record": "knowledge/intune-microsoft-store-new-entra-registered-devices-must-use-system-context",
+   "judgment": "ok",
+   "reasoning": "Source: intune/app-management/deployment/add-microsoft-store.md 21-22 and 145-150 say Entra registered devices must use system context (22) though line 150 words it 'should be set to System', a User-behaviour UWP app assigned Available gives Requirements Not Met in Company Portal (150), a System assignment on a device that already has the app gives 0x87D1041C yet installs (148), and provisioned appx in system context installs per signing-in user and still shows installed after one user removes it (145).\nStatus words re-read: must (line 22) versus should (line 150), Available, System, not detected, must not already be installed (145), all match and the must/should split is stated in the caveat.\nCaveat check: 4 limitation signals in source section (already-installed-for-any-user line 145, do not mix contexts line 145, false error line 148, must/should split), all kept; Win32 preview and prerequisites are out of scope.\nNot yet known items preserved: none in record",
+   "recordSha256": "69ec9b24b9ee8f75e2a9c93f236da1102308cace85f7cfb72c7031b7fcae6a5f",
+   "recommendedLabel": "checked-against-docs"
+  },
+  {
+   "record": "knowledge/intune-microsoft-store-new-win32-apps-preview-updated-only-when-assigned",
+   "judgment": "ok",
+   "reasoning": "Source: intune/app-management/deployment/add-microsoft-store.md 127-141 says Store Win32 apps are in preview, not all are searchable, publishers host their own content, Required apps with a version or context mismatch are reinstalled, Available apps need the user to choose install first, and they are updated by Intune only when assigned; 148-152 says UWP apps stay updated by the Store with or without assignment unless the Store policy blocks auto-update. Status words re-read: preview, Not all, Required, Available, doesn't try to reinstall, must be assigned, not affected by Store update policies, unless blocked, all match (lines 128, 134, 136, 141, 152). Caveat check: 4 limitation signals in source section (preview line 128, firewall and publisher hosting line 130, must be assigned line 141, Store block policy line 152), all kept. Not yet known items preserved: yes (whether the preview label is still current).",
+   "recordSha256": "6b4af7bfbcc8dd22177dab5836e7a9491857d5dd5b43e2e0c3807e417b3f1cf2",
+   "recommendedLabel": "checked-against-docs"
+  },
+  {
+   "record": "knowledge/intune-microsoft-store-turn-off-store-app-policy-does-not-block-intune-or-winget",
+   "judgment": "ok",
+   "reasoning": "Source: intune/app-management/deployment/add-microsoft-store.md 156-232 say Turn off the Store application, when Enabled, blocks users from installing arbitrary apps and manual updates (196-199), does not affect Intune's Store installs or automatic UWP updates unless Turn off Automatic Download and Install of updates is enabled (217-218), winget.exe is not affected (207), Win32 store apps with active assignment still update (224), the private-store-only policy lets winget reach the Store so Turn off the Store is preferred (227-232), and the two Desktop App Installer policies are not built in (182, 190).\nStatus words re-read: Enabled, Not configured, Disabled, not affected, does not affect, as long as not enabled, still automatically updated, not built in, custom profile, preferred, all match.\nCaveat check: 4 limitation signals in source section (winget contradiction 207 vs 219-222, auto-update dependency 218, OS might allow users when Not configured at 194, custom profile need at 182/190), all kept in claim or caveat.\nNot yet known items preserved: yes (winget contradiction, OS default for Not configured) Non-blocking nit: The title states flatly that the policy 'does not block ... winget', but the source contradicts itself: note at line 207 says winget.exe 'is not affected by this policy', while lines 219-222 say that setting combination blocks users from 'installing apps from the Microsoft Store or winget.exe'. The caveat discloses this as Not yet known, but the title and claim body (which repeats both statements) read as settled. Wording nit only because the caveat is accurate.",
+   "recordSha256": "4d642e8e282b3101227358c9f729f4c2e9dae9cc034b4573a58957d4eb9206e1",
+   "recommendedLabel": "checked-against-docs"
+  },
+  {
+   "record": "knowledge/intune-osversion-app-protection-one-minimum-os-per-policy-use-managed-app-filter",
+   "judgment": "ok",
+   "reasoning": "Source: intune/device-updates/manage-os-versions.md 84-178 says app protection policies can only configure one minimum OS version in conditional launch (86-87), multiple policies cause conflicting requirements for users with devices on different OS versions (88-91), filters can target each policy and APP only supports Managed apps filters (98-99), the example filter osVersion StartsWith 18 with Min OS version 18.2.1 and the extra iOS 16 (16.7.10) and iOS 17 (17.7.2) policies (117-119, 151, 168-172), and updating each policy as new minor versions release (178).\nStatus words re-read: only one minimum OS version, only Managed apps filters, StartsWith, 18.2.1, Health Checks page for Windows APP, all match.\nCaveat check: 2 limitation signals in source section (Managed devices filters unsupported line 99, Windows uses Health Checks line 149), both kept; the filter-per-platform instruction at line 127-128 is implicit in the claim.\nNot yet known items preserved: none in record",
+   "recordSha256": "1add025045bb44a4bd8cf950a523c2409bbb6d2c6a93203374a7074cab38edd6",
+   "recommendedLabel": "checked-against-docs"
+  },
+  {
+   "record": "knowledge/intune-policy-conflicts-compliance-wins-configuration-conflicts-need-manual-fix",
+   "judgment": "ok",
+   "reasoning": "Source: intune/device-configuration/troubleshoot-device-profiles.md 91-123 says compliance settings always beat configuration profile settings (109), two compliance policies use the most restrictive (111), configuration conflicts are shown and must be resolved manually (113), check Group Policy analytics, endpoint security and baselines (115), Apple randomly applies conflicting custom payloads (119-121), and app protection conflict rules at 99 and 103; endpoint-security-policies.md 199-203 repeats the order and adds that the conflicted setting might fail to apply (203).\nStatus words re-read: always have precedence, most restrictive, must resolve manually, randomly applies, first policy takes precedence, numeric entry fields exception, might fail to apply, all match.\nCaveat check: 4 limitation signals in source section (numeric field exception at 99, first-deployed precedence only when sequential at 103, Apple random application at 121, might fail to apply at 203), all kept.\nNot yet known items preserved: none in record",
+   "recordSha256": "ddb4ac423fe3bd5e9deafef8daedeb25efefc747a9dda208fa2788b48c85fda0",
+   "recommendedLabel": "checked-against-docs"
+  },
+  {
+   "record": "knowledge/intune-policy-refresh-intervals-8-hours-and-new-device-schedule",
+   "judgment": "ok",
+   "reasoning": "Source: intune/device-configuration/troubleshoot-device-profiles.md 34-79 describes change-based, client-initiated and single-device syncs, notification times from immediate up to a few hours (40), maintenance syncs about every 8 hours with one allowed per 6.5 hours (60-62), and the newly enrolled table (68-71: Windows and Android/AOSP 3 min for 15 min then 15 min for 2 hours, iOS and macOS every 15 min for 1 hour). Status words re-read: about every 8 hours, only one per 6.5 hours, 3 minutes for 15 minutes, 15 minutes for 2 hours, 15 minutes for 1 hour, estimates, may not receive when offline, don't cause immediate notification, all match. Caveat check: 5 limitation signals in source section (38 available apps no immediate notification, 40 varies by platform, 45 offline, 49 reports lag, 50 endpoints), all kept. Not yet known items preserved: none in record (endpoints page not read is stated).",
+   "recordSha256": "89e849b4022c7e79eed2718a66f50eeb2f9ca0c839327505e4393a379f8b7457",
+   "recommendedLabel": "checked-against-docs"
+  },
+  {
+   "record": "knowledge/intune-rbac-read-only-operator-includes-get-filevault-key",
+   "judgment": "ok",
+   "reasoning": "Source: intune/fundamentals/role-based-access-control/ref-built-in-roles.md 419-423 and 473 and create-custom-role.md 479: line 421 says Read Only Operators view user, device, enrollment, configuration and application information and cannot make changes to Intune, line 473 lists Remote tasks, Get FileVault key in the Read Only Operator table, and custom role line 479 describes it as 'Get Mac FileVault key'.\nStatus words re-read: cannot make changes, read only, Get FileVault key, Get Mac FileVault key, not tested, all match (421, 473, 479)\nCaveat check: 2 limitation signals in section (421 cannot make changes, 473 permission present), both kept; whether the permission reveals the key is left open by the source and is kept as Not yet known\nNot yet known items preserved: yes (whether the permission lets the role display the key or only start retrieval)",
+   "recordSha256": "7c4352ee1d88e23bea49cf501dd6379a222e0c32fd70f1f34ffb3fb78ad1394d",
+   "recommendedLabel": "checked-against-docs"
+  },
+  {
+   "record": "knowledge/intune-windows-profile-not-applicable-and-sync-error-0x80072f9a",
+   "judgment": "ok",
+   "reasoning": "Source: intune/device-configuration/troubleshoot-device-profiles.md 152-159 says a Not Applicable Windows setting is unsupported on the device's Windows version or edition (156-157) with CSP reference for requirements (159), 181-185 says an unassigned compliance policy stays assigned until the device syncs by design, and 194-198 says if the TPM was reset to factory settings the device must reenroll since the Entra identity is stored in the TPM.; Status words re-read: not supported on version or edition, must reenroll, only way to reestablish identity, might see the error, by design until sync, all match; Caveat check: 3 limitation signals (line 156-157 newer versions or specific editions, 196 'might see' the error, 185 until the device syncs), all kept, and the record states a TPM reset is not claimed as the only cause; Not yet known items preserved: yes (Windows 11 Home enrolment not covered)",
+   "recordSha256": "0920b0fead4b6ef8392e702679a49a3888c8da7e19317eb1d6958efabd9d93c3",
+   "recommendedLabel": "checked-against-docs"
+  }
+ ],
+ "note": "Converted from the offline audit ledger by convert_audits.py. recordSha256 is record_hash of the draft at conversion time. Original file and entry index per record: converter-manifest.json."
+}

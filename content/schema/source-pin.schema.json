@@ -5,8 +5,36 @@
   "description": "Layer 0. Every fact and knowledge record that was derived from a repo file points at a pin. The pin holds the credit text once, so it cannot drift between records.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema", "type", "id", "repo", "branch", "commit", "retrieved", "licence", "licenceCheck", "attribution", "pathScope", "status", "lastSeenLive"],
+  "required": ["schema", "type", "id", "licence", "licenceCheck", "attribution", "pathScope", "status"],
+  "allOf": [
+    {
+      "description": "A live capture is verbatim page text fetched from Microsoft Learn on one day, for pages that exist in no repo copy. It needs the list of pages in the file, the fetch day, the SHA-256 of the stored text and a storage label. validate_kb.py also requires exactly one file (not a folder) in pathScope, licence not-yet-known, licenceCheck assumption, a not-for-republication line in the credit, and refuses repo, branch, commit, retrieved and lastSeenLive on a capture. A pin without pinKind is a repo pin: validate_kb.py then requires repo, branch, commit, retrieved and lastSeenLive, as before.",
+      "if": { "properties": { "pinKind": { "const": "live-capture" } }, "required": ["pinKind"] },
+      "then": { "required": ["pages", "fetchedAt", "sha256", "storage"] }
+    }
+  ],
   "properties": {
+    "pinKind": {
+      "description": "repo-commit (default when absent): a public repo at one commit. live-capture: verbatim text of live Learn pages kept in one private file, fetched on fetchedAt and stored with the SHA-256 given here. The text is private and not for republication.",
+      "enum": ["repo-commit", "live-capture"]
+    },
+    "pages": {
+      "description": "Live capture only. Every Learn page whose text is in the capture file, one entry per page. A record that cites the capture must use one of these addresses as its source url.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["url"],
+        "properties": {
+          "url": { "description": "Address of a page in the capture. https only. A page outside learn.microsoft.com is allowed but must say who publishes it (publisher), see validate_kb.py.", "type": "string", "pattern": "^https://[^\\s/]+/[^\\s]*$" },
+          "publisher": { "description": "Who publishes the page. Required for a page outside learn.microsoft.com and then not microsoft-learn. Not allowed to be anything but microsoft-learn on learn.microsoft.com. A non-Microsoft page is a third-party source: Microsoft docs stay the source of truth.", "enum": ["microsoft-learn", "microsoft-blog", "tech-community", "github", "blog", "reddit", "other"] },
+          "msDate": { "description": "Optional. The ms.date shown on that page when it was fetched.", "$ref": "common.schema.json#/$defs/date" }
+        }
+      }
+    },
+    "fetchedAt": { "description": "Live capture only. Day the pages were fetched.", "$ref": "common.schema.json#/$defs/date" },
+    "sha256": { "description": "Live capture only. SHA-256 of the stored capture file, so anyone holding the file can prove it is the text the records cite.", "type": "string", "pattern": "^[0-9a-f]{64}$" },
     "schema": { "const": "source-pin/1" },
     "type": { "const": "source-pin" },
     "id": { "$ref": "common.schema.json#/$defs/slug" },
@@ -31,7 +59,7 @@
       "items": { "$ref": "common.schema.json#/$defs/text" }
     },
     "licence": {
-      "description": "Licence of the documentation text in the repo (code may differ).",
+      "description": "Licence of the documentation text in the pinned source (code may differ). A live capture must say not-yet-known.",
       "enum": ["CC-BY-4.0", "MIT", "CC-BY-4.0 (docs) and MIT (code)", "other", "not-yet-known"]
     },
     "licenceUrl": { "$ref": "common.schema.json#/$defs/url" },
@@ -46,12 +74,12 @@
       "required": ["credit", "sourceUrl", "changeNotice"],
       "properties": {
         "credit": { "description": "Who to credit, in the words we will show.", "$ref": "common.schema.json#/$defs/text" },
-        "sourceUrl": { "description": "Link to the repo.", "$ref": "common.schema.json#/$defs/url" },
+        "sourceUrl": { "description": "Link to the repo, or for a live capture to the Learn site.", "$ref": "common.schema.json#/$defs/url" },
         "changeNotice": { "description": "The sentence that says we changed the material.", "$ref": "common.schema.json#/$defs/text" }
       }
     },
     "storage": {
-      "description": "Where the raw mirror lives, by label only. The raw files are not stored in this repo.",
+      "description": "Where the raw mirror or the capture file lives, by label only. The raw files are not stored in this repository.",
       "type": "string"
     },
     "notes": { "type": "string" },
