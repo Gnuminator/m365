@@ -34,8 +34,11 @@ jobs:
       (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'pull_request') ||
       (github.event_name == 'issue_comment' && github.event.issue.pull_request && contains(github.event.comment.body, 'Review by ') && contains(github.event.comment.body, ': pass at ') && contains(github.event.issue.labels.*.name, 'ready-to-merge')) ||
       (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main')
-    uses: Gnuminator/claude-workspace/.github/workflows/merge-bot.yml@825d01fcbd1e5f338b90ce0e213c1d3a81d550e5  # claude-workspace PR 3 as of 2026-12-10 (pin rule, rv_ reviewer token, decision 0009); bump deliberately, in its own PR
+    uses: Gnuminator/claude-workspace/.github/workflows/merge-bot.yml@f7b1277fe84d2bdb6dc933190213f5c7bd7e8d05  # claude-workspace PR 4 as of 2026-12-10 (informational-checks, decision 0010); bump deliberately, in its own PR
     with:
+      # Decision 0010 (claude-workspace): live-check goes red on purpose when Learn drifted. The reviewer reads it; the bot must not block on it. Exact check name. preflight still blocks.
+      informational-checks: |
+        live-check
       # The repo allows squash merges only (merge commits and rebase are off), so the bot must squash.
       merge-method: squash
       # Merge bot closes the issues a merged PR names with an exact "Closes #N" line (a GITHUB_TOKEN merge does not). Needs issues: write above.

@@ -1,0 +1,127 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-connector-functional-troubleshooting-faq-and-advanced-logging",
+  "kind": "overview",
+  "title": "Connector works but apps fail: TLS inspection, proxy chain errors, advanced connector logging, manual upgrade, service accounts, forward proxy versions and other FAQ answers",
+  "services": [
+    "entra"
+  ],
+  "claim": "If the connector installs and registers but users cannot reach resources, check: connectivity failures to the cloud service even when the portal shows Active, a Failed to validate chain of certificate error (often a proxy set in MicrosoftEntraPrivateNetworkConnectorService.exe.config but no system proxy; set it with netsh winhttp set proxy address:port), TLS inspection (not supported on connector traffic), and a proxy server between the connector and the resource (the connector needs line of sight to the resource). Advanced connector logging is switched on by editing MicrosoftEntraPrivateNetworkConnectorService.exe.config in the install folder. Only major versions are auto-upgraded; a manual upgrade just runs the new installer, needs no credentials and does not re-register the connector. Connector services cannot run under a different account than the defaults (connector: Network Service, updater: NT Authority\\System). A forward proxy between the connector and the back-end server is supported for Application Proxy from connector version 1.5.1526.0 and for Private Access from 1.5.3890.0. Any account with the Application Administrator role can register; the credentials are not used after registration, a certificate is. The application proxy service accepts only TLS 1.2, rolled out since 31 August 2019. Uninstalled or unused connectors stay listed until marked inactive and removed after 10 days, and you cannot remove them by hand.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-10; the troubleshooting page is dated 03/13/2026). Not tested in a tenant. See docsDisagree for two different names (the export page looks like the outlier) of the connector config file between pages. Not yet known: whether the live page has the same version numbers.",
+  "overview": {
+    "docsDisagree": [
+      "Config file name: the evidence favours MicrosoftEntraPrivateNetworkConnectorService.exe.config. The connector version history table lists it as the CONFIG file (global-secure-access/reference-version-history.md line 156), the proxy servers page edits that file in three places (application-proxy-configure-connectors-with-proxy-servers.md line 34; application-proxy-configure-connectors-with-proxy-servers.md line 152), and the export page's own sample log lines name MicrosoftEntraPrivateNetworkConnectorService.exe (how-to-export-connector-logs.md line 148). [Inference] The export page line that names MicrosoftEntraPrivateNetworkConnector.exe.config (how-to-export-connector-logs.md line 40) is the outlier; look in the install folder to confirm.",
+      "Proxy between connector and back end: the functionality checklist says the connector requires line of sight to the resource and cannot function if there is a proxy server between the connector and the resource (troubleshoot-connectors.md line 179), while the FAQ says a forward proxy between the connector servers and the back-end application server is supported for Application Proxy from connector 1.5.1526.0 and for Private Access from 1.5.3890.0 (troubleshoot-connectors.md line 234). The page does not reconcile them. [Inference] The checklist line may predate the FAQ answer or be about Private Access before version 1.5.3890.0; the page does not say."
+    ],
+    "whatItIs": "Troubleshooting for connectors that install fine but do not carry traffic, plus the FAQ section of the connector troubleshooting page (troubleshoot-connectors.md line 174).",
+    "whenToUse": [
+      "Use this when the portal shows the connector as Active but users still fail: Active does not prove the connector reaches the cloud endpoints; ask the network team for failed connection attempts from the connector IP (troubleshoot-connectors.md line 176).",
+      "Use it when the connector advanced log shows Failed to validate chain of certificate for a service certificate such as *.msappproxy.net (troubleshoot-connectors.md line 177).",
+      "Use it when you plan a connector upgrade (troubleshoot-connectors.md line 204)."
+    ],
+    "steps": [
+      "Test from the connector server to the resource defined in the Global Secure Access app (file share or RDP server); a proxy between connector and resource is not supported and needs line of sight (troubleshoot-connectors.md line 179).",
+      "If the resource works from the server but not from the Global Secure Access client, enable advanced connector logging: edit the config file in the connector install folder, remove the comment markers around the logging section, make sure the referenced folder exists, then reproduce the error and read the log (troubleshoot-connectors.md line 182; troubleshoot-connectors.md line 190).",
+      "Manual upgrade: download the latest connector in the admin center under Global Secure Access, Connect, Connectors; close apps such as Event Viewer first because the installer restarts the connector services and sometimes needs a reboot; run the installer. It takes no credentials and does not re-register the connector (troubleshoot-connectors.md line 206; troubleshoot-connectors.md line 207; troubleshoot-connectors.md line 208).",
+      "Check the updater is healthy: running and no errors in Applications and Services logs, Microsoft, Microsoft Entra private network, Updater, Admin (troubleshoot-connectors.md line 199)."
+    ],
+    "prerequisites": [
+      "Access to the connector server and to the resource (troubleshoot-connectors.md line 179)."
+    ],
+    "pitfalls": [
+      {
+        "text": "TLS inspection on connector traffic is not supported. It interferes with the connector connecting to the Global Secure Access service and so with serving Private Access requests (troubleshoot-connectors.md line 178). The connector uses certificate based authentication to Azure, and TLS termination (inspection or acceleration) breaks it, so connector to Azure traffic must bypass devices that terminate TLS (troubleshoot-connectors.md line 226)."
+      },
+      {
+        "text": "A forward proxy between connector servers and the back-end application server is supported for both Application Proxy (from connector 1.5.1526.0) and Private Access (from 1.5.3890.0) (troubleshoot-connectors.md line 234)."
+      },
+      {
+        "text": "Only major versions are released for auto-upgrade, so update manually only if you need a fix or feature now (troubleshoot-connectors.md line 202)."
+      },
+      {
+        "text": "Service accounts cannot be changed: Microsoft Entra private network connector (WAPCSvc) runs as Network Service and the Updater (WAPCUpdaterSvc) as NT Authority\\System (troubleshoot-connectors.md line 212; troubleshoot-connectors.md line 214)."
+      },
+      {
+        "text": "No dedicated account is needed to register; any Application Administrator works and the credentials entered are not used after registration, a certificate is (troubleshoot-connectors.md line 238)."
+      },
+      {
+        "text": "The application proxy service accepts only TLS 1.2, effective since 31 August 2019, so browsers and clients of published apps must support it (troubleshoot-connectors.md line 230)."
+      },
+      {
+        "text": "The connector does not have to be in the same subnet as the resource, but it needs name resolution (DNS or hosts file), routing and open ports to the resource (troubleshoot-connectors.md line 250)."
+      },
+      {
+        "text": "Monitor performance with the Performance Monitor counters installed with the connector: Perfmon, add counters for Microsoft Entra private network connector (troubleshoot-connectors.md line 242)."
+      },
+      {
+        "text": "An uninstalled connector keeps showing until it is tagged inactive and removed after 10 days, and the page says there is no way to remove an inactive connector manually (troubleshoot-connectors.md line 254). For session persistence on the back end see the high availability page (troubleshoot-connectors.md line 222)."
+      }
+    ],
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. Learn is not reachable from the cloud session, a live check on the owner's PC is needed before publishing."
+      }
+    }
+  },
+  "related": [],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/troubleshoot-connectors.md",
+      "lines": "174-254",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/troubleshoot-connectors",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/how-to-export-connector-logs.md",
+      "lines": "40-40",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/how-to-export-connector-logs",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/reference-version-history.md",
+      "lines": "156-156",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/reference-version-history",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/app-proxy/application-proxy-configure-connectors-with-proxy-servers.md",
+      "lines": "34-34",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-configure-connectors-with-proxy-servers",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/app-proxy/application-proxy-configure-connectors-with-proxy-servers.md",
+      "lines": "152-152",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-configure-connectors-with-proxy-servers",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/global-secure-access/how-to-export-connector-logs.md",
+      "lines": "148-148",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/how-to-export-connector-logs",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "claude-sonnet-5-5 (thread: Cover App Proxy and private networks fully)"
+    }
+  ],
+  "created": "2026-12-10",
+  "updated": "2026-12-10"
+}
