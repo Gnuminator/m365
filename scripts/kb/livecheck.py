@@ -72,6 +72,7 @@ def norm_text(s):
 
 def md_to_text(md):
     md = re.sub(r"(?m)^\s*\[!INCLUDE[^\n]*\]\s*$", " ", md)
+    md = re.sub(r":::image\b[^\n]*?:::", " ", md)                   # inline icons in tables
     md = re.sub(r"(?m)^\s*:::[^\n]*$", " ", md)
     md = re.sub(r"(?m)^\s*>?\s*\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*", " ", md)
     md = re.sub(r"!\[[^\]]*\]\([^)]*\)", " ", md)

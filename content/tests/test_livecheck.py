@@ -63,6 +63,11 @@ class Compare(unittest.TestCase):
                 _, miss = L.compare_passage(L.md_to_text(md), live)
                 self.assertTrue(miss)
 
+    def test_inline_table_icons_are_not_text(self):
+        md = '| Reset the passwords of members of the group | :::image type="icon" source="x.svg" border="false"::: |'
+        self.assertNotIn("svg", L.md_to_text(md))
+        self.assertNotIn("image", L.md_to_text(md))
+
     def test_line_ranges_with_commas(self):
         text = "\n".join("line %d" % i for i in range(1, 21))
         got, _ = L.read_lines(text, "2-3, 10")
