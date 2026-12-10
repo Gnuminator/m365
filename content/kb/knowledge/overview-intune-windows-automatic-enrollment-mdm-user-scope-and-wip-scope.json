@@ -1,0 +1,110 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-windows-automatic-enrollment-mdm-user-scope-and-wip-scope",
+  "kind": "overview",
+  "title": "Windows automatic enrollment in Intune: MDM user scope, WIP user scope and duplicate device records",
+  "services": [
+    "intune",
+    "entra"
+  ],
+  "claim": "Windows automatic enrollment makes a Windows device enroll in Intune by itself when a user joins or registers it in Entra ID. You switch it on once in the Intune admin center under Devices, Enrollment, Windows, Automatic Enrollment, by setting the MDM user scope to None, Some or All. None means users must start enrollment themselves; Some and All enroll devices of those users automatically. It needs Entra ID P1 or P2 and the Global Administrator role to configure. The page says automatic enrollment can be used with Autopilot, bulk enrollment, Group Policy and co-management. The page also has a WIP user scope setting (WIP is Windows Information Protection, which Microsoft has announced it is retiring, [Advice, not in source], so check the live page for whether the setting still exists). Keep the WIP user scope on None, or make sure no user is in both scopes: for a user in both, MDM wins on a corporate device and WIP wins on a personal one.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. The page is dated 2026-03-06 and one option (blocking the MDM prompt in the registration flow) is marked public preview, so it may have changed. The page says there are no known issues. WIP (Windows Information Protection) is described on the page as a live setting, but Microsoft has announced its retirement (not stated on the page); not yet known whether the WIP user scope setting is still shown in the admin center. Not yet known: how the three URLs (terms of use, discovery, compliance) behave if you change them, because the page only says to use the defaults.",
+  "related": [],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/windows/enable-automatic-mdm.md",
+      "lines": "10-45",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/windows/enable-automatic-mdm",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/windows/enable-automatic-mdm.md",
+      "lines": "47-97",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/windows/enable-automatic-mdm",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/windows/enable-automatic-mdm.md",
+      "lines": "99-129",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/windows/enable-automatic-mdm",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Write MD-102 gap topics batch 2 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-09). The page carries ms.date 2026-03-06.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict unchanged; not a read of the whole page): no cited sentence differed from the live page. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "The tip on BYOD says to choose All or Some for the MDM user scope and make sure the WIP user scope is None or Some with no user in both (enable-automatic-mdm.md lines 67 to 68), while the later step says to select None for the WIP user scope (line 90). The two can be reconciled: None is the simplest, and Some is only safe when no user is in both scopes. The page does not say that plainly. [Inference]",
+      "Multi factor authentication link: the page points to the Azure Multi-Factor Authentication Server getting started page (line 101), which is an older product name than the Entra multifactor documentation. Not checked whether that link is current."
+    ],
+    "whatItIs": "A tenant wide Entra and Intune setting. When a user's device joins Entra ID, or the user adds their work or school account to a personal device, and the user is in the MDM user scope, the device enrolls in Intune without extra steps. Three scopes of the MDM user scope: None (disabled for all, users must enroll themselves), Some (only the users or groups you pick) and All. The page says to keep the default values for the MDM terms of use URL, discovery URL and compliance URL. There is an option, in public preview and off by default, to hide the MDM enrollment option from users in the work or school account registration flow, for people who are only meant to use Windows MAM. It does not apply to users adding the account through the Settings flow. The page lists these scenarios where automatic enrollment can be used: BYOD, bulk enrollment, Group Policy, Windows Autopilot (user driven and self deploying) and co-management with Configuration Manager.",
+    "whenToUse": [
+      "You want Entra joined or Entra registered Windows devices to appear in Intune without users running a separate enrollment: set the MDM user scope to All or to a pilot group (Some).",
+      "You use Autopilot, bulk enrollment, Group Policy enrollment or co-management: the page says automatic enrollment can be used in those scenarios (lines 15 to 21). [Inference] Check that your MDM user scope covers the users for those scenarios; the page does not say it is required.",
+      "You want MAM only for personal Windows devices and no device enrollment: [Inference] keep those users out of the MDM user scope. The page says the preview option that hides the MDM prompt is meant for when you enforce Windows MAM (line 80), and describes the WIP scope rules (lines 90 to 95).",
+      "Not for: Apple or Android enrollment. This page is Windows only."
+    ],
+    "alternatives": [
+      {
+        "name": "User starts enrollment from the Company Portal or Settings",
+        "useWhen": "The MDM user scope is None. The page says users on personal devices can also add their account or use the Company Portal app, and older Windows versions must use the Company Portal (lines 107 to 108)."
+      },
+      {
+        "name": "DNS CNAME for automatic discovery",
+        "useWhen": "You are not using automatic enrollment as part of your provisioning. The page recommends a CNAME alias that redirects enrollment requests to Intune (line 129). See create-cname-autodiscovery.md, not read for this record."
+      }
+    ],
+    "steps": [
+      "Make sure you have Microsoft Entra ID P1 or P2 and an Intune subscription, and sign in as Global Administrator (enable-automatic-mdm.md lines 32 to 43).",
+      "In the Intune admin center go to Devices, Device onboarding, Enrollment, the Windows tab, then Automatic Enrollment (lines 49 to 52).",
+      "Set the MDM user scope to None, Some or All (lines 56 to 65).",
+      "Keep the default MDM terms of use, discovery and compliance URLs (lines 70 to 73).",
+      "Set WIP user scope to None, or make sure users picked for it are not in the MDM user scope (line 90).",
+      "Select Save (line 97). Consider requiring multifactor authentication during device registration (lines 99 to 101)."
+    ],
+    "prerequisites": [
+      "A Microsoft Intune subscription (enable-automatic-mdm.md line 32).",
+      "Microsoft Entra ID P1 or P2. The page calls automatic MDM enrollment a premium Entra feature and offers a free trial if the settings are not visible (lines 33 and 55).",
+      "The Global Administrator Entra role (line 43)."
+    ],
+    "pitfalls": [
+      {
+        "text": "A user in both the MDM user scope and the WIP user scope gets different results by device type. On a corporate device MDM wins and the device enrolls. On a personal device WIP wins and the device does not enroll, although Purview Information Protection policies apply if configured (enable-automatic-mdm.md lines 92 to 95)."
+      },
+      {
+        "text": "If automatic MDM enrollment is off and a device is joined to Entra ID, you can see two records in the Intune admin center after enrollment. Fix by having users go to Settings, Accounts, Access work or school, and Connect with the same account (line 115)."
+      },
+      {
+        "text": "The preview option that hides the MDM prompt only affects the registration flow for Entra registered and workplace joined devices (when the account is first added through Edge or an app such as Teams). Users can still enroll through Windows Settings or when a resource asks for enrollment (lines 80 to 88)."
+      },
+      {
+        "text": "Multifactor authentication is not required for automatic enrollment by default. The page recommends requiring it during registration (lines 99 to 101)."
+      },
+      {
+        "text": "Company Portal website filtering by Windows version only works in Microsoft Edge. Chrome, Firefox and Internet Explorer do not support it (line 113)."
+      }
+    ]
+  }
+}

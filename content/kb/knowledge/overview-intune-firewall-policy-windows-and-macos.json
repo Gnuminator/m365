@@ -1,0 +1,148 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-firewall-policy-windows-and-macos",
+  "kind": "overview",
+  "title": "Intune firewall policy for Windows and macOS: profiles, rules, conflicts and reports",
+  "services": [
+    "intune"
+  ],
+  "claim": "Endpoint security Firewall policy in Intune configures the built-in firewall on Windows and macOS. For Windows there are three profiles: Windows Firewall (general settings), Windows Firewall rules (granular rules, up to 150 per profile) and Windows Hyper-V Firewall rules. macOS has one macOS firewall profile. The Windows Firewall profile and the rules profiles do not conflict with each other, but the Windows Firewall profile conflicts with itself or with other policy types that set the same setting, and then the setting is not sent. Rules profiles merge on the device, and contradicting rules are both delivered and conflict on the device.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; the page date in the copy is 09/18/2024, which is old, so the page may lag the product), not tested in a tenant. Reusable settings groups for firewall rules are described as public preview in the copy; that status may have changed. Reports only cover Windows (firewall.md lines 118 to 120). Not yet known: the Intune permission names needed to manage firewall policy.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC: firewall page live ms.date 2026-11-11 (frozen 2024-09-18); the Windows Server lines were read in plain text (Insider Preview note added); the rest of the page was compared by sentence only (wording changes)."
+      }
+    },
+    "docsDisagree": [
+      "Conflict behaviour is described two ways on the same page: for the Windows Firewall profile a setting in conflict is not sent to the device (firewall.md lines 102 to 106), but for Windows Firewall rules profiles both contradicting rules are delivered and conflict on the device (lines 108 to 110). The page points out the difference (line 110), so it is not a docs error, but it is easy to misread."
+    ],
+    "whatItIs": "An endpoint security policy type under Endpoint security, Firewall. It holds only firewall settings, unlike the Endpoint protection templates in device configuration which also contain unrelated categories. Windows profiles use the Windows Firewall CSP and the Windows platform with settings-catalog format. Windows Server 2012 R2 or later is supported only through Defender for Endpoint security settings management; the live page (ms.date 2026-11-11) adds that native Intune management is limited to eligible Windows Server Insider Preview devices for nonproduction evaluation (the earlier docs copy said Windows Server was not supported natively). Devices managed by Configuration Manager can get policy through tenant attach.",
+    "whenToUse": [
+      "You want to turn the Windows or macOS firewall on and set its general behaviour from the security area of Intune.",
+      "You need specific allow or block rules (ports, protocols, apps, networks) on Windows.",
+      "You want to control firewall rules for Hyper-V containers such as Windows Subsystem for Linux or Windows Subsystem for Android (Windows Hyper-V Firewall rules profile).",
+      "Not for: importing AppLocker or firewall rules from GPOs with Migrate (it is disabled for them; use this policy instead, see the Group Policy analytics record)."
+    ],
+    "alternatives": [
+      {
+        "name": "Endpoint protection template (device configuration)",
+        "useWhen": "You already use it; it holds the same firewall settings plus unrelated categories. Mixing it with endpoint security firewall policy can cause conflicts."
+      },
+      {
+        "name": "Settings catalog policy",
+        "useWhen": "[Advice, not in source] You need a setting the firewall profiles do not offer. Take care not to overlap with firewall policy."
+      }
+    ],
+    "steps": [
+      "In the Intune admin center open Endpoint security, then Firewall, and create a policy. Pick the platform (macOS or Windows) and the profile: macOS firewall, Windows Firewall, Windows Firewall rules or Windows Hyper-V Firewall rules.",
+      "Configure the settings. For Windows rules profiles add rules (port ranges, protocol, app, direction, action). Optionally add reusable settings groups for remote IP address ranges and FQDNs (public preview in the copy).",
+      "Assign the policy, then create it. Plan for firewall policies to apply to a device using only one policy, as the page advises (line 102).",
+      "Check reports: Endpoint security, Firewall, Summary counts devices with the firewall turned off and lists policies. The report 'MDM devices running Windows 10 or later with firewall off' and Reports, Firewall, 'MDM Firewall status for Windows' show status per device (Enabled, Disabled, Limited, Temporarily Disabled, Not applicable).",
+      "If a rule fails, look in Event Viewer on the device for 'The parameter is incorrect' and check the port, edge traversal and interface type rules in the pitfalls."
+    ],
+    "prerequisites": [
+      "Windows, or any supported version of macOS. Windows Server 2012 R2 or later only through Defender for Endpoint security settings management (firewall.md lines 18 to 22).",
+      "Windows 10 reached end of support on October 14, 2025 and is an allowed version in Intune, but functionality is not guaranteed (windows-10-support.md include).",
+      "The Policy App Id setting in a rule needs Windows Defender Application Control (WDAC) tagging (line 69).",
+      "Permissions: see the endpoint security RBAC section on the endpoint security policy page; not read here."
+    ],
+    "pitfalls": [
+      {
+        "text": "Each Windows Firewall rules profile supports up to 150 custom rules. Reusable settings groups (public preview) can supply remote IP ranges and FQDNs, and inbound FQDN rules are not natively supported (firewall.md lines 63 to 94).",
+        "record": "knowledge/intune-firewall-rules-150-per-profile-and-no-inbound-fqdn-in-reusable-groups"
+      },
+      {
+        "text": "The Windows Firewall profile conflicts with other Windows Firewall profiles or other policy types (such as device configuration) that set the same setting differently; then the setting is not sent. It does not conflict with rules profiles. Rules profiles merge on the device and contradicting rules are both delivered and conflict there (lines 100 to 114).",
+        "record": "knowledge/intune-firewall-profile-conflicts-drop-setting-rules-conflicts-reach-device"
+      },
+      {
+        "text": "On Windows 11 21H2, Windows 11 22H2 and Windows 10 21H2 and newer, an Atomic block of rules is applied all or nothing. On earlier Windows versions rules are applied one at a time and a failure stops the rest without rolling back the ones already applied, so a device can end up with only part of the rules (lines 27 to 35).",
+        "record": "knowledge/intune-firewall-rules-atomic-blocks-apply-partially-on-older-windows-builds"
+      },
+      {
+        "text": "Per-setting reporting is not available for Firewall rules policies delivered through MDM, only policy-level status, unless the devices are enrolled with Defender for Endpoint security settings management (lines 135 to 136).",
+        "record": "knowledge/intune-firewall-and-asr-rules-per-setting-status-needs-defender-management"
+      },
+      {
+        "text": "'The parameter is incorrect' in Event Viewer: port ranges must ascend and stay within 0 to 65535; if a port range is set the protocol must be 6 (TCP) or 17 (UDP); edge traversal needs the rule to apply to inbound traffic; if the All interface type is selected no other type may be chosen (lines 184 to 201).",
+        "record": "knowledge/intune-firewall-rule-parameter-incorrect-ports-edge-traversal-interface-types"
+      },
+      {
+        "text": "EDR onboarding does not configure the firewall. Create firewall policy separately (deploy-edr.md lines 19 to 38).",
+        "record": "knowledge/intune-edr-onboarding-does-not-configure-asr-firewall-or-antivirus"
+      },
+      {
+        "text": "The reports in this area cover Windows only, so a macOS firewall policy has no firewall status report on this page (lines 118 to 120). [Inference] Check macOS devices another way."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-firewall-rules-150-per-profile-and-no-inbound-fqdn-in-reusable-groups",
+    "knowledge/intune-firewall-profile-conflicts-drop-setting-rules-conflicts-reach-device",
+    "knowledge/intune-firewall-rules-atomic-blocks-apply-partially-on-older-windows-builds",
+    "knowledge/intune-firewall-and-asr-rules-per-setting-status-needs-defender-management",
+    "knowledge/intune-firewall-rule-parameter-incorrect-ports-edge-traversal-interface-types",
+    "knowledge/intune-edr-onboarding-does-not-configure-asr-firewall-or-antivirus"
+  ],
+  "sources": [
+    {
+      "pin": "live-plain-2026-12-09",
+      "path": "plain-live-text-2026-12-09.md",
+      "lines": "51-63",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/firewall",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/endpoint-security/firewall.md",
+      "lines": "10-114",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/firewall",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/endpoint-security/firewall.md",
+      "lines": "116-201",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/firewall",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/migrate-group-policy.md",
+      "lines": "118-127",
+      "url": "https://learn.microsoft.com/intune/device-configuration/migrate-group-policy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/endpoint-security/deploy-edr.md",
+      "lines": "19-38",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/deploy-edr",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/includes/windows-10-support.md",
+      "lines": "6-6",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/firewall",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune overview batch 5 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

@@ -1,0 +1,150 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-network-endpoints-and-supported-platforms",
+  "kind": "overview",
+  "title": "Which network endpoints and operating systems Intune needs",
+  "services": [
+    "intune"
+  ],
+  "claim": "Intune is a cloud service, so devices behind firewalls and proxies must be able to reach a list of Microsoft endpoints on ports 80 and 443. The core ones are manage.microsoft.com and dm.microsoft.com, and SSL inspection is not supported for those. Extra endpoints apply for Windows Push Notification Services, Delivery Optimization, Win32 app and script content, Autopilot, Remote Help, Defender for Endpoint, Endpoint Privilege Management, device health attestation and diagnostics upload, and some depend on your tenant location. Separately, Intune supports a defined set of operating systems, split into supported and allowed-to-enroll versions for Apple.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. IP ranges, regional hostnames and supported OS versions change often, and the page itself warns that old PowerShell scripts for Intune endpoint lists no longer return accurate data. Always take the current consolidated list from the live page. The consolidated list (the section headed Consolidated Endpoint List in the endpoints page) and the large IP lists were not read in full for this record.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 4 frozen sentences differed, 3 with no close live match; the differences read were wording changes, no changed claim found, the unmatched sentences were not read in plain text. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Win32 content endpoints: endpoints.md line 67 (ID 170, MEM - Win32Apps) lists swda01-mscdn, swdb01-mscdn and similar hostnames, plus aam-content-cdn only for Enterprise App Catalog apps. The section on PowerShell scripts and Win32 apps (lines 313 to 330) lists different per-region hostnames (imeswda-afd-primary, secondary and hotfix, and the b and c variants). The page does not say whether both sets are needed or the second replaces the first. Not yet known. [Advice, not in source] Allow both until the current docs say otherwise.",
+      "Diagnostics upload hosts: endpoints.md line 167 (ID 182, Windows Autopilot diagnostics upload) lists amsua blob storage hosts, and collect-diagnostics.md lists the same style of hosts per region, but autopilot/requirements.md lines 126 to 130 names a single host, lgmsapeweu.blob.core.windows.net. Not yet known which applies; see the diagnostics record (record 68).",
+      "A heading on endpoints.md line 169 says Endpoint analytics but its link text says Device action: collect diagnostics, and it points to the endpoint analytics prerequisites (https://*.events.data.microsoft.com). A docs wording slip; the endpoint is also listed at lines 328 to 330."
+    ],
+    "whatItIs": "A planning checklist for the firewall and proxy team, plus a short list of platforms Intune can manage. The endpoints page groups endpoints by feature: Intune core service (ID 163, *.manage.microsoft.com, manage.microsoft.com, *.dm.microsoft.com, EnterpriseEnrollment.manage.microsoft.com and IP ranges, also via Azure Front Door), Delivery Optimization (ID 172), Win32 apps (ID 170), authentication (login.microsoftonline.com and others), WNS (ID 171, needed for device actions on Windows), Android push (Firebase Cloud Messaging), Apple (see Apple's own lists), Remote Help (ID 181 and others), Autopilot (IDs 164 to 182), Microsoft Store, device health attestation endpoints by region, and macOS and script CDN endpoints by region. A connectivity test script (Test-IntuneAFDConnectivity.ps1) checks DNS and TCP to the Azure Front Door ranges.",
+    "whenToUse": [
+      "Rolling out Intune behind a proxy or firewall, or tightening outbound rules.",
+      "A feature works for some users but not at the office: a missing endpoint or SSL inspection is a common cause.",
+      "Planning which OS versions to support or to block at enrollment.",
+      "Not for: Defender or Entra specific endpoint lists; the page points to its own sections and other docs for those."
+    ],
+    "alternatives": [
+      {
+        "name": "Microsoft 365 endpoint lists",
+        "useWhen": "The page says the old Office 365 Endpoint service lists and scripts no longer give accurate data for Intune. Use the Intune consolidated list instead (endpoints.md lines 14 to 16)."
+      }
+    ],
+    "steps": [
+      "Open the Network endpoints for Microsoft Intune page and the consolidated endpoint list at the bottom. If your firewall can use domain names, use *.manage.microsoft.com and manage.microsoft.com. If not, use the approved list of subnets (endpoints.md lines 57 to 58).",
+      "Allow unauthenticated proxy access for manage.microsoft.com, *.azureedge.net and graph.microsoft.com for some tasks (line 28).",
+      "Exclude *.manage.microsoft.com, *.dm.microsoft.com and the device health attestation endpoints from SSL inspection (lines 30 to 31).",
+      "Find your tenant location under Tenant administration, Tenant details, Tenant location, then pick the matching region rows for the macOS and Win32 and script endpoints, and for attestation (lines 259, 305 and 317).",
+      "Add feature specific endpoints for the features you use: WNS, Delivery Optimization (allow Byte Range requests), Autopilot, Remote Help, Microsoft Store, EPM and Defender security settings management (lines 119 to 201, 208 to 248).",
+      "Test from a managed device with the Azure Front Door Connectivity Diagnostics script, as the current user or as System with PsExec (lines 338 to 365 and following).",
+      "Check the supported OS list before enrollment and decide how to treat devices that are only allowed, not supported (fundamentals/ref-supported-platforms.md and includes/mdm-supported-devices.md)."
+    ],
+    "prerequisites": [
+      "Control of the firewall or proxy, and a current copy of the live endpoint list.",
+      "Tenant location, from the Intune admin center, for the region-specific rows (endpoints.md lines 259, 305 and 317).",
+      "For Windows device actions, WNS endpoints reachable (line 146). For Win32 and script content, HTTP partial response (Byte Range) allowed (line 320).",
+      "Supported OS (from mdm-supported-devices.md): Apple devices with or without user affinity on iOS or iPadOS 18 and macOS 15 or later are supported, with iOS or iPadOS 16 and macOS 13 or later allowed to enroll without user affinity (live page ref-supported-platforms, ms.date 2026-07-01; History: the earlier docs copy said iOS or iPadOS 17.x and macOS 14.x supported, 15.x and 12.x allowed; iOS or iPadOS 17.x is still required for app protection and app configuration); Android 10 and later for user-based methods and Android 8 and later for userless methods; Linux Ubuntu 24.04 and 26.04 and Red Hat Enterprise Linux 9 and 10; Windows 11 and Windows 10/11 Cloud PCs, LTSC editions, Windows Holographic for Business; Chrome OS also listed (lines 6 to 70 of the include, ref-supported-platforms.md lines 15 to 25)."
+    ],
+    "pitfalls": [
+      {
+        "text": "SSL inspection is not supported on *.manage.microsoft.com, *.dm.microsoft.com or the device health attestation endpoints. The same warning applies to Defender for Endpoint, Endpoint Privilege Management and the Microsoft Store API endpoints (endpoints.md lines 30 to 31, 186 to 187, 198 to 199 and 219 to 220)."
+      },
+      {
+        "text": "If you use Windows compliance device health settings (BitLocker, Secure Boot, Code Integrity), Windows 11 devices call Microsoft Azure Attestation endpoints for your tenant location. Blocking them makes devices fall out of compliance. Windows 10 and GCC High or DoD still use the older DHA endpoint (lines 250 to 257)."
+      },
+      {
+        "text": "Windows device actions and other immediate tasks depend on WNS. Without WNS, remote actions are delayed or fail (line 146). [Inference] Check WNS first when device actions never arrive."
+      },
+      {
+        "text": "The old PowerShell scripts and the Office 365 Endpoint service lists no longer return accurate Intune data. Use the consolidated list (lines 14 to 16)."
+      },
+      {
+        "text": "Delivery Optimization needs Byte Range requests allowed at the proxy, and peer-to-peer uses ports 7680 and 3544 (lines 125 to 127)."
+      },
+      {
+        "text": "Cloned images of enrolled computers, including Azure Virtual Desktop, are not supported by Intune and can cause enrollment or sync failures (ref-supported-platforms.md line 34)."
+      },
+      {
+        "text": "Supported and allowed are different: allowed OS versions can enroll but there is no guarantee features work (includes/mdm-supported-devices.md lines 20 to 25)."
+      },
+      {
+        "text": "Intune does not currently support managing devices with the Unified Write Filter (UWF) enabled (mdm-supported-devices.md line 84). The same page also pulls in a Windows 10 support note (line 83); its text (includes/windows-10-support.md line 6, dated 14 October 2025) says Windows 10 reached end of support on October 14, 2025 and no longer gets quality and feature updates, and that Windows 10 is an allowed (not supported) version in Intune: devices can still enroll and use eligible features, but functionality is not guaranteed. This is the state as of the Sep 2026 copy; live check not done."
+      }
+    ],
+    "troubleshooting": [
+      "Run Test-IntuneAFDConnectivity.ps1 from an affected managed device, once as the user and once as System (endpoints.md lines 338 to 365).",
+      "Region and tenant location values like North America 0501 map to the region tables for macOS and Win32 and script endpoints (lines 305 and 317).",
+      "Autopilot diagnostics upload, Remote Help and Windows Autopatch have their own endpoint rows or links on the same page (lines 148 to 167 and 332 to 336)."
+    ]
+  },
+  "related": [],
+  "sources": [
+    {
+      "pin": "live-plain-2026-12-09",
+      "path": "plain-live-text-2026-12-09.md",
+      "lines": "123-202",
+      "url": "https://learn.microsoft.com/intune/fundamentals/ref-supported-platforms",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/endpoints.md",
+      "lines": "12-336",
+      "url": "https://learn.microsoft.com/intune/fundamentals/endpoints",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/endpoints.md",
+      "lines": "338-365",
+      "url": "https://learn.microsoft.com/intune/fundamentals/endpoints",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/ref-supported-platforms.md",
+      "lines": "11-38",
+      "url": "https://learn.microsoft.com/intune/fundamentals/ref-supported-platforms",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/includes/mdm-supported-devices.md",
+      "lines": "6-84",
+      "url": "https://learn.microsoft.com/intune/fundamentals/ref-supported-platforms",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/requirements.md",
+      "lines": "126-130",
+      "url": "https://learn.microsoft.com/autopilot/requirements",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/includes/windows-10-support.md",
+      "lines": "6-6",
+      "url": "https://learn.microsoft.com/intune/fundamentals/ref-supported-platforms",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Overview batch 6 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

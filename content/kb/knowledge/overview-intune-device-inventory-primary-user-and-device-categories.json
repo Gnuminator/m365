@@ -1,0 +1,137 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-device-inventory-primary-user-and-device-categories",
+  "kind": "overview",
+  "title": "Intune device inventory, primary user and device categories",
+  "services": [
+    "intune"
+  ],
+  "claim": "Three things decide how you find and group devices in Intune. Device details (hardware and discovered apps) come from inventory that Intune refreshes about every 7 days. The primary user links a person to a device and drives the Company Portal and user self-service. Device categories tag devices (for example HR or Sales) so a dynamic Microsoft Entra group or an assignment filter can target them. Windows primary users can be changed in the admin center, other platforms cannot.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; device details page dated 08/20/2026, categories page 05/19/2026, primary user page 02/28/2025). Inventory refresh timing and the list of reported fields change often. Not yet known: whether the 7 day inventory refresh holds for every platform (the page gives one value), and how fast a category change reaches a dynamic group. Not tested in a tenant.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 61 of 67 frozen sentences with no close live match, not read in plain text and not confirmed (they may be rewording or moved text); treat the record as unconfirmed against the live page until that is read. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "The primary user page says only Windows devices can have the primary user changed, and the same list says 'Enrollment is required to assign a new primary user on iOS/iPadOS and Android devices'. The first reading says it cannot be done, the second can be read as a re-enrollment route (find-primary-user.md lines 70 and 80). The page does not say which it means."
+    ],
+    "whatItIs": "The device record behind Devices > All devices: inventory (hardware, OS, discovered apps), who the device belongs to (primary user), and a label you control (device category) that can feed groups and filters.",
+    "whenToUse": [
+      "You need a serial number, IMEI, OS version, storage or last contact time for a device, or to see which apps Intune found on it.",
+      "A user sees someone else's device warning in the Company Portal, or a shared device has no self-service. Check the primary user.",
+      "You want to group devices by department or site automatically (device categories plus a dynamic group or assignment filter).",
+      "Not for: live data. Inventory is refreshed on a schedule, so use a sync or remote action for current state."
+    ],
+    "alternatives": [
+      {
+        "name": "Assignment filter on deviceCategory",
+        "useWhen": "You only target Intune policies and apps; filters evaluate at check-in and do not need group processing."
+      },
+      {
+        "name": "Dynamic Entra group on deviceCategory",
+        "useWhen": "The same grouping is also used for Conditional Access, licensing or other workloads."
+      },
+      {
+        "name": "Manual or static groups",
+        "useWhen": "The set of devices is small and does not change."
+      }
+    ],
+    "steps": [
+      "Open Devices > All devices and select a device. Overview shows key properties and primary user; Properties lets you change the device category and personal or corporate ownership; Hardware, Discovered apps, Device compliance, Device configuration and Recovery keys show more.",
+      "To create categories: Devices > Manage devices > Device categories > Create. Name it, optionally add a scope tag, then create. (Decide first whether to show the category prompt to end users; block it in a Company Portal customization profile before creating categories if not.)",
+      "Create a dynamic Microsoft Entra security group with the rule device.deviceCategory -eq \"HR\" (use your category name), or use an assignment filter with deviceCategory.",
+      "To see the category of every device, add the Category column in All devices. Deleting a category makes its devices show as Unassigned.",
+      "To find or change the primary user: Devices > select device > Overview shows it. For a Windows device that is Microsoft Entra joined or hybrid joined, use Devices > All devices > Windows device > Properties > Change primary user, pick the user, and allow up to 10 minutes for Intune and Entra to match."
+    ],
+    "prerequisites": [
+      "Intune Administrator role to configure device categories.",
+      "Permission Managed devices/Set primary user (with Read and Update) to change or remove a primary user.",
+      "The new primary user must be licensed for Intune.",
+      "Categories work on Android, iOS/iPadOS, macOS and Windows."
+    ],
+    "pitfalls": [
+      {
+        "text": "Hardware and software inventory is refreshed in the Intune service every 7 days from the enrollment date, and carrier-dependent details may be missing (device-details.md lines 35 to 38)."
+      },
+      {
+        "text": "Some fields have limits: management names do not autopopulate for older Android Enterprise devices, serial number and MEID may be missing for personally owned work profile devices on Android 12 and newer, Wi-Fi MAC is not shown for newer personally owned work profile devices, and IPv4 or subnet changes can take up to 8 hours (device-details.md lines 46 to 78)."
+      },
+      {
+        "text": "On Windows devices registered with Autopilot the Enrolled date shows the Autopilot registration time, not the enrollment time (device-details.md line 95)."
+      },
+      {
+        "text": "No primary user is set for bulk token enrollment, Autopilot self-deploying mode, ADE without user affinity or Android dedicated devices. Then the Company Portal treats the device as shared, and self-service actions like reset, rename, retire and app uninstall are not available (find-primary-user.md lines 36 to 50).",
+        "record": "knowledge/autopilot-self-deploying-sets-no-primary-user"
+      },
+      {
+        "text": "For hybrid joined and co-managed Windows devices the primary user is the first user to sign in to Windows, not the enrolling user (find-primary-user.md lines 34 and 35)."
+      },
+      {
+        "text": "Changing the primary user does not change local Administrators group membership and does not change the Enrolled by user (find-primary-user.md lines 84 and 85)."
+      },
+      {
+        "text": "The Set primary user permission must be combined with Managed devices Read and Update, and Update alone does not enable remote actions.",
+        "record": "knowledge/intune-rbac-managed-devices-update-no-remote-actions-primary-user-needs-rw"
+      },
+      {
+        "text": "Device categories have no permission of their own and borrow the Organization permission, so do not let local admins create or delete them.",
+        "record": "knowledge/intune-scale-device-categories-and-enrollment-restrictions-borrow-permissions"
+      },
+      {
+        "text": "If you edit or delete a category, update the dynamic Entra groups whose rules use the old name; devices in a deleted category show Unassigned (create-device-categories.md lines 60 to 63)."
+      },
+      {
+        "text": "If Multi Admin Approval access policies cover device actions, creating, editing or deleting categories can need a second admin (create-device-categories.md line 29)."
+      },
+      {
+        "text": "[Advice, not in source] Use the exact category name in the group rule, including case and spaces, and test the group with a single device before assigning a policy to it."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/autopilot-self-deploying-sets-no-primary-user",
+    "knowledge/intune-rbac-managed-devices-update-no-remote-actions-primary-user-needs-rw",
+    "knowledge/intune-scale-device-categories-and-enrollment-restrictions-borrow-permissions"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/inventory-and-status/device-details.md",
+      "lines": "12-103",
+      "url": "https://learn.microsoft.com/intune/device-management/inventory-and-status/device-details",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/inventory-and-status/find-primary-user.md",
+      "lines": "8-90",
+      "url": "https://learn.microsoft.com/intune/device-management/inventory-and-status/find-primary-user",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/create-device-categories.md",
+      "lines": "9-74",
+      "url": "https://learn.microsoft.com/intune/device-management/create-device-categories",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune overview batch 11 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

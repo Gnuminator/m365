@@ -1,0 +1,119 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-licensing-plans-and-who-needs-a-licence",
+  "kind": "overview",
+  "title": "Intune licensing: Plan 1, Plan 2, Suite, device-only licences and admin licences",
+  "services": [
+    "intune",
+    "entra"
+  ],
+  "claim": "Intune capabilities sit in three plans: Plan 1 (the base service), Plan 2 (includes Remote Help and, per licensing.md line 20, Advanced Analytics; but the Advanced Analytics feature page asks for a subscription in addition to Plan 1 or Plan 2, so the two pages disagree) and the Intune Suite (adds advanced endpoint management and security, includes Plan 2). Most organizations get Plan 1 inside a Microsoft 365 bundle such as E3, E5 or E7. Any user or device that benefits from Intune needs a licence. Users get one licence that covers up to 15 MDM devices; kiosks and other userless devices can use a device-only licence, which does not support app protection policies or Conditional Access. Admins usually do not need a licence, with exceptions.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. Plan contents, bundle contents and prices change; the docs themselves send you to the Microsoft pricing pages for what each bundle includes. Not yet known: which bundles contain which plan today, and the current list of features per plan.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-08 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 9 frozen sentences differed, 0 with no close live match; the ones read were wording changes, no changed claim found. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Two pages describe the cut-off for unlicensed admins differently: the licensing page says tenants created after July 2021 have it by default and older tenants must switch on Allow access to unlicensed admins (cannot be undone), while the role-based access control overview talks about admin accounts created before June 2021. Not yet known which is right or whether they describe different things (tenant versus account).",
+      "Advanced Analytics and the plans: licensing.md line 20 lists Advanced Analytics among the Plan 2 capabilities, while the Advanced Analytics include (includes/licensing/additional-licensing.md line 6) says the feature requires a subscription in addition to Plan 1 or Plan 2. The same conflict is in the Advanced Analytics record. Not yet known which is current; we do not resolve it."
+    ],
+    "whatItIs": "Licensing decides who and what may use Intune. User licences cover a person and up to 15 MDM devices. Device licences cover a device that is not tied to a user, and do not need to be assigned to the device; a licence just has to be available in the tenant. The licensing page lists the device-only enrollment methods: Autopilot self-deploying, Apple ADE, Apple School Manager and Apple Configurator without user affinity, Android Enterprise dedicated, and device enrollment manager accounts.",
+    "whenToUse": [
+      "Planning a rollout: work out which plan you need, for example Remote Help needs Plan 2 or the Suite. For Advanced Analytics the sources disagree (see docsDisagree), so check the live pricing page.",
+      "Kiosks, shared and single-purpose devices: consider device-only licences, knowing the limits.",
+      "A user suddenly lost management or compliance: check whether the licence was removed.",
+      "Setting up admins: decide whether they need licences."
+    ],
+    "alternatives": [
+      {
+        "name": "Intune for Education plan",
+        "useWhen": "Education tenants; Plan 1 for Education is included in Microsoft 365 Education A3 and A5."
+      }
+    ],
+    "steps": [
+      "Check what you have: Intune admin center, Tenant administration, Tenant status, Tenant details shows MDM authority, total licensed users and total Intune licenses. Tenant administration, Roles, My permissions shows your admin rights.",
+      "Assign a user licence in the Microsoft 365 admin center: Users, Active users, pick the user, Licenses and apps, tick Intune (or the bundle such as EMS E5), Save changes.",
+      "For Entra ID P1 or P2, check the Overview tab of Microsoft Entra ID in the Azure portal, under Basic information.",
+      "If an admin account needs no licence but your tenant is older, enable Tenant administration, Roles, Administrator Licensing, Allow access to unlicensed admins. It cannot be undone.",
+      "If you removed licences by mistake, assign them again to restore compliance and management."
+    ],
+    "prerequisites": [
+      "Entra ID P1 or P2 is needed for features that depend on it, such as Conditional Access and co-management auto enrollment. Unlicensed admin access does not replace those.",
+      "Enabling the unlicensed admin setting needs the Intune Administrator Entra role.",
+      "Co-management with Configuration Manager needs Entra ID P1 or P2 per user and Intune Plan 1, which is included automatically for that scenario."
+    ],
+    "pitfalls": [
+      {
+        "text": "Device-only licences do not support app protection policies, Conditional Access or user-based features such as email and calendar.",
+        "record": "knowledge/intune-device-only-licence-methods-and-unsupported-features"
+      },
+      {
+        "text": "Unlicensed admin access has limits: up to 1,000 unlicensed admins per security group, nested group members are not included, and changes can take up to 48 hours.",
+        "record": "knowledge/intune-rbac-unlicensed-admins-only-for-accounts-created-after-june-2021"
+      },
+      {
+        "text": "Users with an app protection policy who do not enroll their devices still need an Intune licence.",
+        "record": "knowledge/intune-licence-three-plans-and-who-needs-a-licence"
+      },
+      {
+        "text": "Removing a licence from a user can change compliance and management of their devices. Compliance evaluation needs a user, a licence and recent contact.",
+        "record": "knowledge/intune-compliance-evaluation-defaults-need-user-and-license-and-contact"
+      },
+      {
+        "text": "A device used by more than one user needs a device licence, or every user needs a user licence."
+      },
+      {
+        "text": "Co-management needs no per-user Intune licence for the auto-enrollment scenario, but other enrollment scenarios still do.",
+        "record": "knowledge/intune-comanagement-licence-entra-p1-and-plan-1-included"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-licence-three-plans-and-who-needs-a-licence",
+    "knowledge/intune-device-only-licence-methods-and-unsupported-features",
+    "knowledge/intune-comanagement-licence-entra-p1-and-plan-1-included",
+    "knowledge/intune-rbac-unlicensed-admins-only-for-accounts-created-after-june-2021",
+    "knowledge/intune-compliance-evaluation-defaults-need-user-and-license-and-contact"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/includes/licensing/additional-licensing.md",
+      "lines": "6-6",
+      "url": "https://learn.microsoft.com/intune/advanced-analytics/index",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/licensing.md",
+      "lines": "11-138",
+      "url": "https://learn.microsoft.com/intune/fundamentals/licensing",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/assign-licenses.md",
+      "lines": "14-56",
+      "url": "https://learn.microsoft.com/intune/fundamentals/assign-licenses",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Trial overview records thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

@@ -1,0 +1,148 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-windows-laps",
+  "kind": "overview",
+  "title": "Windows LAPS in Intune: manage and rotate the local administrator password",
+  "services": [
+    "intune"
+  ],
+  "claim": "Windows LAPS (Local Administrator Password Solution) is built into Windows. Intune configures it through an Account protection policy (profile Local admin password solution (Windows LAPS)). The policy sets password rules and rotation, and tells each device to back up its managed local admin account and password to Microsoft Entra ID or to on-premises Active Directory (one of them, not both). Intune LAPS policy only manages one existing local admin account per device and takes precedence over GPO or Legacy Microsoft LAPS settings. The base Intune Plan 1 licence is enough. Use it so each device has its own unique, regularly changed local admin password.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. Supported Windows builds change over time. Windows 10 reached end of support on October 14, 2025; the docs call it an allowed version in Intune with no guarantee. macOS has a separate Intune LAPS feature (not covered here). Not yet known: what happens to the old account's password on the device when you change the managed account.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Done in part 2026-12-08 on the owner's PC (sentence comparison, then plain live text of laps/overview and parts of deploy-policy). Live ms.date: laps/overview 2026-11-11 (frozen 2025-05-29), deploy-policy 2026-11-11 (frozen 2025-07-22). All claims in this record were found on the live pages (join type, versions list, 24H2 automatic account management, RBAC section, rotate action, PasswordAgeDays example). Live additions only: an explicit Retrieve local Administrator password task (Entra permission, already in this record) and GCC High support (already in this record). No claim changed. See LIVECHECK-FIXES-2026-12-08.md."
+      }
+    },
+    "docsDisagree": [
+      "Who may recover the password: the overview FAQ lists Cloud Device Administrator and Intune Administrator as built-in Entra roles that can recover LAPS passwords (overview.md line 164), but the deploy page lists only Cloud Device Administrator as the built-in role to assign (deploy-policy.md lines 118-119).",
+      "Viewing the password in the Intune admin center: the Entra permission deviceLocalCredentials/password/read is described as what is needed to view it (overview.md lines 118-121 and deploy-policy.md lines 111-114), yet the overview also says the Local admin password button stays greyed out without the Intune permission Rotate Local Admin Password (overview.md lines 109-116 and 179-180), which no Intune built-in role or the Entra Intune Administrator role includes. The pages do not say clearly whether the Entra permission alone is enough in the Intune admin center. Not yet known."
+    ],
+    "whatItIs": "Every Windows device has a built-in local administrator account. Windows LAPS can give that account a unique random password per device, rotate it on a schedule, and store it in the cloud directory so authorized staff can fetch it when needed. Intune delivers the settings to the Windows LAPS configuration service provider (CSP). You can set password complexity and length, rotation age, post-authentication actions (reset the password, log off, or reboot) and, on Windows 11 24H2 and later, automatic account management (enable or disable the account, randomize its name, or create a custom account).",
+    "whenToUse": [
+      "You want to stop reusing one shared local admin password across many PCs (blocks pass-the-hash and lateral movement, per the docs).",
+      "Help desk needs to sign in locally to a device that is otherwise inaccessible, with a password that changes afterwards.",
+      "You want to replace Legacy Microsoft LAPS or GPO-based LAPS with Intune-managed settings: the Intune CSP-based policy overrides them.",
+      "Not for: macOS (separate feature), workplace-joined devices (not supported), or creating accounts on Windows 11 23H2 and earlier (policy only manages an existing account)."
+    ],
+    "alternatives": [
+      {
+        "name": "Endpoint Privilege Management",
+        "useWhen": "[Inference] You want users to elevate individual apps without any local admin account or password handout; the EPM deployment page describes developers who elevate without LAPS (epm/deploy.md line 38)."
+      },
+      {
+        "name": "Legacy Microsoft LAPS or GPO LAPS",
+        "useWhen": "Not recommended with Intune: the Intune policy takes precedence over them."
+      }
+    ],
+    "steps": [
+      "Prerequisites: devices on a supported Windows build, Entra joined or hybrid joined (not workplace joined). For Entra joined devices, turn on Enable Local Administrator Password Solution (LAPS) under Entra admin center, Identity, Devices, Device settings (Cloud Device Administrator can do it). Hybrid joined devices do not need this.",
+      "Create the policy: Intune admin center, Endpoint security, Account protection, Create Policy, platform Windows, profile Local admin password solution (Windows LAPS). Name it, then choose Backup Directory (Microsoft Entra ID, Active Directory, or none) and set password and rotation settings. The directory must match the device join type.",
+      "Optionally set Administrator Account Name. Left blank, the policy manages the built-in administrator account under its well-known RID, whatever its current name.",
+      "Assign to device groups (not user groups), one LAPS policy per device.",
+      "View a device's password: Devices, All devices, pick the device, Monitor, Local admin password (only if backed up to Entra ID). Viewing writes an audit event.",
+      "Rotate manually: on the device, ellipsis menu, Rotate local admin password. Rotating resets the PasswordAgeDays timer."
+    ],
+    "prerequisites": [
+      "Licensing: Microsoft Intune Plan 1 (a trial works) and Microsoft Entra ID Free; the docs say that is enough for all LAPS features.",
+      "Windows 11 22H2 (22621.1555 or later with KB5025239), Windows 11 21H2 (22000.1817 or later with KB5025224), Windows 10 22H2, 21H2 and 20H2 with KB5025221 (Windows 10 is past end of support, treat as legacy), or Windows 10 Enterprise LTSC 2019 and later LTSC. GCC High is supported.",
+      "RBAC to create policy: Security baselines category rights (built-in Endpoint Security Manager).",
+      "RBAC to rotate: Managed devices Read, Organization Read and Remote tasks Rotate Local Admin Password. No built-in role includes the last one; use a custom role.",
+      "RBAC to read the password: Entra permission microsoft.directory/deviceLocalCredentials/password/read (or standard/read for metadata only)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Assign one LAPS policy per device and use device groups. Conflicting policies can fail to apply and can block the backup. Policies assigned to users follow the user from device to device.",
+        "record": "knowledge/intune-laps-assign-to-device-groups-and-avoid-conflicting-policies"
+      },
+      {
+        "text": "The backup directory must be supported by the device join type. If you pick Active Directory for a device that is only Entra joined, the device accepts the policy but cannot back up the password. Workplace joined devices are not supported.",
+        "record": "knowledge/intune-laps-backup-directory-must-match-join-type-and-wpj-unsupported"
+      },
+      {
+        "text": "Windows LAPS manages one account per device. If the named account does not exist, nothing is managed. Intune policy does not create accounts, except automatic account management on Windows 11 24H2.",
+        "record": "knowledge/intune-laps-policy-manages-one-account-and-overrides-gpo-and-legacy-laps"
+      },
+      {
+        "text": "Viewing a password needs an Entra permission, and the Intune admin center pane also needs the Rotate Local Admin Password permission. Viewing logs an audit event. A device deleted in Entra loses its stored password, and a disabled device does not rotate or back up.",
+        "record": "knowledge/intune-laps-password-view-needs-entra-permission-and-logs-audit-event"
+      },
+      {
+        "text": "Rotating needs a custom role, works one device at a time, and the device must be online (Entra joined). A device that never backed up its account fails to rotate.",
+        "record": "knowledge/intune-laps-rotate-password-needs-custom-role-and-device-online"
+      },
+      {
+        "text": "Policy creation needs Security baselines rights; the licence stated is Intune Plan 1 and Entra ID Free.",
+        "record": "knowledge/intune-laps-policy-needs-security-baselines-permission-and-licences"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-laps-assign-to-device-groups-and-avoid-conflicting-policies",
+    "knowledge/intune-laps-backup-directory-must-match-join-type-and-wpj-unsupported",
+    "knowledge/intune-laps-policy-manages-one-account-and-overrides-gpo-and-legacy-laps",
+    "knowledge/intune-laps-password-view-needs-entra-permission-and-logs-audit-event",
+    "knowledge/intune-laps-rotate-password-needs-custom-role-and-device-online",
+    "knowledge/intune-laps-policy-needs-security-baselines-permission-and-licences"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/laps/overview.md",
+      "lines": "15-127",
+      "url": "https://learn.microsoft.com/intune/device-security/laps/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/laps/overview.md",
+      "lines": "133-184",
+      "url": "https://learn.microsoft.com/intune/device-security/laps/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/laps/deploy-policy.md",
+      "lines": "35-93",
+      "url": "https://learn.microsoft.com/intune/device-security/laps/deploy-policy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/laps/deploy-policy.md",
+      "lines": "109-195",
+      "url": "https://learn.microsoft.com/intune/device-security/laps/deploy-policy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/epm/deploy.md",
+      "lines": "34-38",
+      "url": "https://learn.microsoft.com/intune/epm/deploy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/includes/windows-10-support.md",
+      "lines": "6-6",
+      "url": "https://learn.microsoft.com/intune/device-security/laps/overview",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Overview batch 3 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

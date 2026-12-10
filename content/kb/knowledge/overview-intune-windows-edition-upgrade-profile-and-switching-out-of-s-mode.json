@@ -1,0 +1,118 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-windows-edition-upgrade-profile-and-switching-out-of-s-mode",
+  "kind": "overview",
+  "title": "Intune edition upgrade profile: upgrade Windows Pro to Enterprise or Education, and switch out of S mode",
+  "services": [
+    "intune"
+  ],
+  "claim": "The Edition upgrade and mode switch template in Intune upgrades Windows client devices to a higher edition (for example Pro to Enterprise, Education or Pro Education) or lets them leave S mode. For an edition upgrade you pick the Edition to upgrade to and enter a product key (a MAK or KMS key; the key is hidden afterwards and cannot be edited, you have to re-enter it whole). Switching out of S mode is one way: a device cannot go back. Removing the policy later does not revert the edition. [Advice, not in source] This is a different route from Windows subscription activation, which uses user licences instead of a product key (see the related subscription activation record).",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. The profile page is dated 2024-04-22 and the settings reference page 2026-06-23, so the profile page is older than most of this series. Not yet known: whether the profile still behaves the same on current Windows 11 builds, and how it combines with subscription activation on the same device. The upgrade paths table is quoted from the page as listed.",
+  "related": [
+    "knowledge/overview-intune-windows-subscription-activation-pro-to-enterprise"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/configure-edition-upgrade-windows.md",
+      "lines": "1-36",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/configure-edition-upgrade-windows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/configure-edition-upgrade-windows.md",
+      "lines": "38-88",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/configure-edition-upgrade-windows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/ref-edition-upgrade-settings-windows.md",
+      "lines": "18-70",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-edition-upgrade-settings-windows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-batch4-part2-2026-12-09",
+      "path": "plain-live-text-batch4-part2-2026-12-09.md",
+      "lines": "4045-4136",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/configure-edition-upgrade-windows",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Write MD-102 gap topics batch 2 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-09). The profile page carries ms.date 2024-04-22; the settings reference page carries ms.date 2026-06-23.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC, only for the profile page (live ms.date 2026-04-14, whole page captured and read): the supported upgrade paths table, the MAK or KMS key prerequisite, the Policy and Profile Manager role, the create steps, one way S mode switch and no revert on policy removal all still match. Front matter (the title name drift item) is not in the capture. The settings reference page (ref-edition-upgrade-settings-windows) was not captured, so the Switch wording question and the license file details are Not yet known against live. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Name drift: the front matter title (line 2) reads 'Upgrade Windows editions or switch S mode using Intune policy', the H1 (line 9) reads 'Upgrade Windows editions or switch out of S mode on devices using Microsoft Intune', and the template is named Edition upgrade and mode switch (line 62). One thing, three names.",
+      "Does Switch force or only allow? The reference says the setting 'Switches the device out of S mode' (ref-edition-upgrade-settings-windows.md line 61) but describes the option Switch as 'Allows users to switch the device out of S mode' (line 65). Not yet known whether Switch forces the change or only permits the user to do it.",
+      "The setting 'Edition to upgrade to' is described as 'When set to Not configuration' (ref-edition-upgrade-settings-windows.md line 55), which is a typo for Not configured; the S mode setting uses 'No configuration'. Not a real disagreement, only wording."
+    ],
+    "whatItIs": "A device configuration profile (Platform Windows 10 and later, Profile type Templates, Edition upgrade and mode switch). It has an Edition upgrade section (Edition to upgrade to, Product Key, and a License File for Windows Holographic for Business) and a Mode switch section (Switch out of S mode: No configuration, Keep in S mode, or Switch). It is assigned to users or user groups per the steps, and applies the next time the device checks in. The page lists the supported paths: Pro to Education, Enterprise or Pro Education; Pro N to the matching N editions; Pro Education to Education; Cloud to Education, Enterprise, Pro or Pro Education; Enterprise to Education; Core to Education, Enterprise or Pro Education (with N versions of each).",
+    "whenToUse": [
+      "You have Windows Pro devices that should become Enterprise or Education and you hold a MAK or KMS product key: use the edition upgrade profile.",
+      "You bought devices in S mode and the company needs to run apps that S mode blocks: use the Switch option so users can leave S mode, or Keep in S mode to prevent it.",
+      "[Advice, not in source] You do not want to manage product keys and have licences assigned to users: use Windows subscription activation instead (see the subscription activation record in this series)."
+    ],
+    "alternatives": [
+      {
+        "name": "Windows subscription activation",
+        "useWhen": "Users have an Enterprise or Education user licence and you want the edition to step up automatically at sign in without a key. See overview-intune-windows-subscription-activation-pro-to-enterprise."
+      },
+      {
+        "name": "Other edition upgrade methods in the Windows docs",
+        "useWhen": "The page points to Windows edition upgrade documentation for other methods (ref-edition-upgrade-settings-windows.md line 20). That page was not read."
+      }
+    ],
+    "steps": [
+      "Sign in with a role that can create profiles. The page says at a minimum the Policy and Profile Manager role (configure-edition-upgrade-windows.md line 36).",
+      "Have a valid product key (MAK or KMS) ready for Windows client Desktop editions, or a Microsoft licence file for Windows Holographic (lines 33 to 34).",
+      "In the Intune admin center go to Devices, Manage devices, Configuration, Create, New policy. Choose Platform Windows 10 and later and Profile type Templates, Edition upgrade and mode switch (lines 58 to 62).",
+      "Name the profile, then in Configuration settings pick Edition to upgrade to and enter the product key, and set Switch out of S mode if needed (lines 65 to 73; ref page lines 55 to 70).",
+      "Optionally add scope tags, then assign to users or a user group and create the profile (lines 78 to 86).",
+      "Wait for the next check in. The policy applies then (line 88)."
+    ],
+    "prerequisites": [
+      "A valid MAK or KMS product key for Windows client desktop editions (configure-edition-upgrade-windows.md line 33).",
+      "Devices enrolled in Microsoft Intune (line 35).",
+      "At minimum the Policy and Profile Manager role to create the policy (line 36)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Removing the policy assignment does not revert the edition. The device keeps running the new Windows version (configure-edition-upgrade-windows.md lines 28 to 29)."
+      },
+      {
+        "text": "Switching out of S mode is one way. Once a device has left S mode it cannot go back (line 15)."
+      },
+      {
+        "text": "The product key cannot be edited after the policy is saved. It is hidden, and to change it you must enter the entire key again (ref-edition-upgrade-settings-windows.md line 56)."
+      },
+      {
+        "text": "The settings Keep in S mode and No configuration are not the same. No configuration leaves it to the user, who may be able to switch; Keep in S mode actively prevents the switch (ref-edition-upgrade-settings-windows.md lines 63 to 65)."
+      },
+      {
+        "text": "The upgrade only goes up along the listed paths. For example Enterprise can only go to Education, and there is no path listed back down from Enterprise to Pro (configure-edition-upgrade-windows.md lines 42 to 53). [Inference] A downgrade is not supported by this profile."
+      }
+    ]
+  }
+}

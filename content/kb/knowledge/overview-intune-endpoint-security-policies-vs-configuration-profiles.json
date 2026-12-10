@@ -1,0 +1,114 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-endpoint-security-policies-vs-configuration-profiles",
+  "kind": "overview",
+  "title": "Intune endpoint security policies, security baselines and configuration profiles: which to use",
+  "services": [
+    "intune",
+    "defender-endpoint"
+  ],
+  "claim": "For security settings you have three places in Intune. Endpoint security policies are purpose-built profiles for one security job each (antivirus, firewall, disk encryption, attack surface reduction, EDR, account protection and more). Security baselines are preconfigured bundles of Microsoft-recommended Windows settings, some with non-default values. Device configuration profiles are the general-purpose route. The docs treat all of them as equal sources of settings, so if two set the same setting differently, the setting can fail to apply. Pick one home for each setting and avoid overlap.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. The list of policy types and their platforms grows over time. Not yet known: how the portal ranks conflicting policies (the docs say equal sources, not which one wins; see the linked conflict record).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-08 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 2 frozen sentences differed, 0 with no close live match; the ones read were wording changes, no changed claim found. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read."
+    ],
+    "whatItIs": "The Endpoint security node in the Intune admin center groups security tools in one place: policies, baselines, Defender for Endpoint integration, security tasks, a dashboard and an all-devices view. Policy types listed include Account protection (Windows: account protection, LAPS, local user group membership), Antivirus (Windows, macOS, Linux), App Control for Business, Attack surface reduction, Disk encryption, Firewall and Endpoint detection and response.",
+    "whenToUse": [
+      "Endpoint security policy: a security admin wants one policy per security job, with built-in monitoring and conflict detection, instead of mixing security with general device settings.",
+      "Security baseline: you want to quickly apply Microsoft-recommended Windows settings (or baselines for Defender for Endpoint, Edge and others) and then adjust.",
+      "Configuration profile (settings catalog or template): the setting is not security-specific, or no endpoint security policy covers it.",
+      "Security tasks: Defender for Endpoint found a vulnerability and you act on it in Intune (needs Defender integration)."
+    ],
+    "alternatives": [
+      {
+        "name": "Compliance policy",
+        "useWhen": "You want to judge device state and gate access, not push the setting."
+      }
+    ],
+    "steps": [
+      "Open the Microsoft Intune admin center, Endpoint security, Manage, and pick the policy type.",
+      "Create the policy, choose the profile, set the settings, assign groups, then review and create.",
+      "[Advice, generic, not step-by-step from the source] For baselines: Endpoint security, Security baselines, pick the baseline, create a profile, review the settings and assign.",
+      "[Advice, from the docs' conflict warning] Before you add a new policy, check whether a baseline or a configuration profile already sets the same settings."
+    ],
+    "prerequisites": [
+      "A role that can manage endpoint security policies (see the linked record on the endpoint security node role and licence).",
+      "Security tasks and EDR onboarding need the Defender for Endpoint connection to Intune.",
+      "Platform support varies by policy type (for example the Account protection types are Windows only)."
+    ],
+    "pitfalls": [
+      {
+        "text": "All Intune policy types are treated as equal sources of settings, so conflicts can make settings fail to apply.",
+        "record": "knowledge/intune-endpoint-security-policy-types-equal-priority-conflicts-fail-settings"
+      },
+      {
+        "text": "Baselines set non-default values while endpoint security and configuration policies default to Not configured. Use endpoint security policies or baselines for the same settings, not both: they can set the same settings, and then they conflict.",
+        "record": "knowledge/intune-endpoint-security-policies-versus-baselines-do-not-set-same-settings"
+      },
+      {
+        "text": "For BitLocker the docs recommend the Endpoint security Disk encryption BitLocker profile. The Endpoint protection device configuration template also has BitLocker settings, and [Inference] using both policy types on one device is a conflict source.",
+        "record": "knowledge/intune-bitlocker-policy-types-endpoint-security-recommended-endpoint-protection"
+      },
+      {
+        "text": "Duplicating an endpoint security policy keeps settings and tags but not assignments.",
+        "record": "knowledge/intune-endpoint-security-duplicate-keeps-settings-and-tags-not-assignments"
+      },
+      {
+        "text": "The Endpoint security node needs a specific role and a licence.",
+        "record": "knowledge/intune-endpoint-security-node-needs-endpoint-security-manager-and-licence"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-endpoint-security-policy-types-equal-priority-conflicts-fail-settings",
+    "knowledge/intune-endpoint-security-policies-versus-baselines-do-not-set-same-settings",
+    "knowledge/intune-bitlocker-policy-types-endpoint-security-recommended-endpoint-protection",
+    "knowledge/intune-endpoint-security-duplicate-keeps-settings-and-tags-not-assignments",
+    "knowledge/intune-endpoint-security-node-needs-endpoint-security-manager-and-licence"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/endpoint-security-policies.md",
+      "lines": "16-34",
+      "url": "https://learn.microsoft.com/intune/device-security/endpoint-security-policies",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/endpoint-security-policies.md",
+      "lines": "50-70",
+      "url": "https://learn.microsoft.com/intune/device-security/endpoint-security-policies",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/endpoint-security/manage-policies.md",
+      "lines": "12-87",
+      "url": "https://learn.microsoft.com/intune/device-configuration/endpoint-security/manage-policies",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Trial overview records thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

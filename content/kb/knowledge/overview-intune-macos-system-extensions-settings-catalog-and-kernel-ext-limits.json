@@ -1,0 +1,117 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-macos-system-extensions-settings-catalog-and-kernel-ext-limits",
+  "kind": "overview",
+  "title": "macOS system and kernel extensions in Intune: use the settings catalog now, and why kernel extensions fail on Apple silicon",
+  "services": [
+    "intune"
+  ],
+  "claim": "The Extensions template for macOS (kernel and system extensions) was deprecated in the August 2024 service release (2408). Existing policies keep working but you cannot create new ones with the template. Create new policies in the settings catalog with the System Extension payload. Kernel extensions do not work on macOS devices with the M1 chip (Apple silicon); this is a known issue with no ETA, so exclude M1 Macs from kernel extension profiles and use system extensions on macOS 10.15 and later. The settings apply to devices enrolled with user approved device enrollment or Automated Device Enrollment. A team identifier is exactly 10 alphanumeric characters, and Intune does not validate the team ID or bundle ID you type. The system extension settings are Block User Overrides (called Allow User Overrides in the settings catalog), Allowed team identifiers, Allowed system extensions and Allowed system extension types. Warning: adding the same Team ID to both Allowed system extensions and Allowed team identifiers can cause an error and the profile fails.",
+  "caveat": "Based on the frozen memdocs copy (pin memdocs-4b5429df, pages dated 09/2024, read 2026-12-09), not tested in a tenant, not read live. Not yet known: whether the Apple silicon kernel extension problem still holds (the page gives no ETA and the pages are dated 2024).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "memdocs fork commit 4b5429d (pin memdocs-4b5429df, frozen copy read 2026-12-09)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. The frozen pages were not compared with the live Learn pages. Not yet known: whether the Apple silicon note was updated."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read."
+    ],
+    "whatItIs": "System extensions run in user space, do not access the kernel, and aim to increase security and limit kernel level attacks. They can be driver extensions (USB, NIC, serial, HID), network extensions (content filters, DNS proxies, VPN clients) or endpoint security extensions (EDR, antivirus) (configure-kernel-extensions-macos.md lines 24-32). Kernel extensions add features at kernel level and execute code there (lines 11 and 41). Kernel extensions are being replaced by system extensions (line 14). Supported OS: kernel extensions macOS 10.13.2 and newer, system extensions macOS 10.15 and newer; from 10.15 to 10.15.4 they can run side by side (lines 56-61).",
+    "whenToUse": [
+      "You must allow a security or VPN app that ships a system extension without user prompts: create a settings catalog policy with the System Extension payload (ref-kernel-extensions-settings-macos.md lines 11-14).",
+      "A legacy app needs a kernel extension and the Mac has an M1 chip: it will not work reliably, so plan for the vendor's system extension (configure-kernel-extensions-macos.md lines 49-52)."
+    ],
+    "alternatives": [
+      {
+        "name": "Settings catalog, System Extension payload",
+        "useWhen": "Always for new policies, because the Extensions template can no longer be used to create new ones (ref-kernel-extensions-settings-macos.md lines 11-14)."
+      }
+    ],
+    "steps": [
+      "New policy: use the settings catalog and configure the System Extensions payload, located in the System Configuration category of the settings catalog (ref-kernel-extensions-settings-macos.md line 14; settings-catalog/ref-apple-settings.md line 218). The template settings map to catalog settings: Block User Overrides becomes Allow User Overrides (note the flip), Allowed team identifiers becomes Allowed Team Identifiers, Allowed system extensions becomes Allowed System Extensions, and Allowed system extension types becomes Allowed System Extension Types (ref-apple-settings.md lines 229-234). [Inference] The admin center click path is the usual New policy route with Platform macOS; the pages give no click path for the catalog. The older route, Platform macOS, Profile type Templates, Extensions (configure-kernel-extensions-macos.md lines 101-108), is no longer available for new profiles (lines 96-99).",
+      "Settings in the old template: Allow User Overrides, Allowed Team Identifiers (one or many, each exactly 10 alphanumeric characters such as ABCDE12345) and Allowed Kernel Extensions (bundle identifier plus team identifier; use an empty team identifier for unsigned legacy kernel extensions). You can configure team identifiers or specific kernel extensions, you do not need both (ref-kernel-extensions-settings-macos.md lines 48-81).",
+      "System extension settings (macOS 10.15 and newer, user approved device enrollment or Automated Device Enrollment): Block User Overrides (Yes stops users approving extensions not in the allowed list); Allowed team identifiers (10 alphanumeric characters, allows every system extension signed with that team ID); Allowed system extensions (bundle identifier plus team identifier, empty team identifier for unsigned legacy extensions); and Allowed system extension types (team ID plus Select all, Driver, Network or Endpoint security extensions) (ref-kernel-extensions-settings-macos.md lines 92-136). A team ID that is in Allowed system extensions but not in Allowed system extension types allows all extension types (lines 140-142).",
+      "Do not add the same Team ID to both Allowed system extensions and Allowed team identifiers: that can cause an error and the profile fails (ref-kernel-extensions-settings-macos.md line 101).",
+      "To find a team ID for a system extension run systemextensionsctl list on a Mac that has the app (ref-kernel-extensions-settings-macos.md lines 113-124). For a kernel extension query the KextPolicy database with sqlite3 (lines 66-77); to find a bundle ID use kextstat or the extension's Info.plist (lines 86-90)."
+    ],
+    "prerequisites": [
+      "Devices must be enrolled with Automated Device Enrollment, or with Device enrollment (user approved enrollment, common on personally owned devices) (configure-kernel-extensions-macos.md lines 63-77).",
+      "The Policy and Profile Manager built-in role is needed to create the profile (configure-kernel-extensions-macos.md line 79 includes the shared role text)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Kernel extensions do not work on macOS devices with the M1 chip (Apple silicon). Known issue, no ETA. It might be possible to make them work but that is not recommended; exclude M1 Macs from kernel extension profiles (configure-kernel-extensions-macos.md lines 49-52; ref-kernel-extensions-settings-macos.md lines 44-46)."
+      },
+      {
+        "text": "Intune does not validate the team identifier or bundle ID. A wrong value means the extension will not work on the device (configure-kernel-extensions-macos.md line 84)."
+      },
+      {
+        "text": "Unsigned legacy kernel extensions and system extensions can be added. On macOS 10.14.5 and newer, kernel extensions deployed through Intune do not have to meet Apple's notarization policy (configure-kernel-extensions-macos.md lines 83-87)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-intune-settings-catalog-how-it-works-and-why-to-prefer-it"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/configure-kernel-extensions-macos.md",
+      "lines": "11-99",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/configure-kernel-extensions-macos",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/configure-kernel-extensions-macos.md",
+      "lines": "101-108",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/configure-kernel-extensions-macos",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/ref-kernel-extensions-settings-macos.md",
+      "lines": "11-14",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-kernel-extensions-settings-macos",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/ref-kernel-extensions-settings-macos.md",
+      "lines": "42-90",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-kernel-extensions-settings-macos",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/templates/ref-kernel-extensions-settings-macos.md",
+      "lines": "92-142",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-kernel-extensions-settings-macos",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/settings-catalog/ref-apple-settings.md",
+      "lines": "217-234",
+      "url": "https://learn.microsoft.com/intune/device-configuration/settings-catalog/ref-apple-settings",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Depth pass MD-102 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

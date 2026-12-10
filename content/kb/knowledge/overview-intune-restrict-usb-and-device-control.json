@@ -1,0 +1,154 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-restrict-usb-and-device-control",
+  "kind": "overview",
+  "title": "Restrict USB devices with Intune: device installation restrictions or Defender device control",
+  "services": [
+    "intune",
+    "defender-endpoint"
+  ],
+  "claim": "Intune can limit USB devices on Windows in two different ways that are easy to mix up. Windows device installation restrictions (a settings catalog profile with Administrative templates > System > Device installation > Device Installation Restrictions) allow or block device installation by device (hardware) ID or by device setup class. The Defender overview (device-control-overview.md line 80) says device installation restrictions can block any device in Device Manager, including all removable devices. Defender for Endpoint device control (Endpoint security > Attack surface reduction > Windows > Device Control, with reusable settings groups) gives finer access control, but only for Windows portable devices, removable media (devices that create a disk such as E:), CD/DVDs and printers. The Defender docs (earlier copy) say device control is off by default and not supported on Windows Server [unconfirmed on the live page, 2026-12-09].",
+  "caveat": "Based on frozen docs copies (memdocs Sep 2026, defender-docs copy read 2026-12-08; Defender page dates in the copy: device-control-deploy-manage-intune.md 12/18/2025). Not tested in a tenant. Mac device control, the XML rule format and the Group Policy method are not covered. Not yet known: the licence or plan needed for the reporting side of device control beyond the plans listed in the Intune deployment page (Defender for Endpoint Plan 1 and 2 and Defender for Business).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (memdocs fork commit 4b5429d); defender-docs pin defender-docs-3d560885 (copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict moved): the Defender device control page moved (now device-control-configure, ms.date 2026-09-11) and the live Intune section was read in plain text in part. The claim that device control is not supported on Windows Server is unconfirmed on the live page (the clipped live text did not show it), as are the other claims outside the Intune guidance read. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "The Defender device control overview links the Intune USB example as 'using ADMX templates in Intune' while the Intune page in the memdocs copy uses the settings catalog (device-control-overview.md line 52 vs restrict-usb.md lines 53-57). Same task, different wording of the path; not a conflict in the steps.",
+      "The Defender Intune page tells you to pick Windows 10, Windows 11, and Windows Server for the custom OMA-URI route (device-control-deploy-manage-intune.md line 125), while the same page says device control is not supported on Windows Server (line 31; earlier copy, the Windows Server statement is unconfirmed on the live page, which moved to device-control-configure). Left as written; not resolved."
+    ],
+    "whatItIs": "Two controls for USB: Windows device installation restrictions (blocks or allows device installation by hardware ID or setup class; [Inference] because it is not limited to disks it can cover other device classes) and Defender for Endpoint device control (policies with included and excluded device groups and an access result, for removable storage, portable devices, CD/DVD and printers).",
+    "whenToUse": [
+      "You want to block all USB devices except named ones such as keyboards and mice: use device installation restrictions (the Intune example allows keyboard, mouse and multimedia classes and prevents everything else).",
+      "You want read-only or audit access to USB storage, or per-user or per-group results: use Defender device control.",
+      "Not for: blocking USB devices that do not create a disk with Defender device control. The docs say not every USB device is in scope."
+    ],
+    "alternatives": [
+      {
+        "name": "Windows device installation restrictions (settings catalog)",
+        "useWhen": "You want an allow list by hardware ID or setup class. [Advice, not in source] It also fits when you do not have Defender for Endpoint."
+      },
+      {
+        "name": "Defender for Endpoint device control",
+        "useWhen": "You want audit, allow and deny rules for storage and printers, with warnings and reporting."
+      }
+    ],
+    "steps": [
+      "Installation restrictions: Devices > Manage devices > Configuration > Create > New policy, Platform Windows 10 and later, Profile type Settings catalog.",
+      "In Add settings select Administrative templates > System > Device installation > Device Installation Restrictions. Add Allow installation of devices that match any of these Device IDs, Allow installation of devices using drivers that match these device setup classes, and Prevent installation of devices not described by other policy settings.",
+      "Set the first two to Enabled and add the hardware IDs or class GUIDs you want to allow, set the third to Enabled, assign to device groups, then Review + create.",
+      "Device control: create an Attack surface reduction policy for Windows with profile Device Control. Each row in the Device Control section is a policy with Included Devices, Excluded Devices and Access. Groups and rules are reusable settings under Endpoint security > Attack surface reduction > Reusable settings.",
+      "[Advice, not in source] Pilot on a small device group and use audit entries first, then add Allow or Deny entries, as the Defender page recommends adding an Allow or Deny policy next to any audit policy."
+    ],
+    "prerequisites": [
+      "At minimum the Policy and Profile Manager role to create the settings catalog policy (restrict-usb.md line 31).",
+      "Defender device control: the Intune page applies to Defender for Endpoint Plan 1, Plan 2 and Defender for Business, on Windows (Windows Server not supported per the earlier docs copy; unconfirmed on the live page, 2026-12-09).",
+      "Via OMA-URI on a co-managed device the Device Configuration workload must be managed by Intune."
+    ],
+    "pitfalls": [
+      {
+        "text": "A device can be blocked even when you allowed its class, because some USB devices use several class GUIDs. The fix is to read %windir%\\inf\\setupapi.dev.log, search for 'Restricted installation of devices not described by policy', and add the class GUID from the 'Class GUID of device changed to' line until the device installs (restrict-usb.md lines 100-118, 154-155). The docs also warn the actual GUIDs may differ for your devices (line 188).",
+        "record": "knowledge/intune-usb-restriction-needs-device-setup-class-guids-from-setupapi-log"
+      },
+      {
+        "text": "Defender device control only covers Windows portable devices, removable media, CD/DVDs and printers. A device must create a disk to count as removable media, and a device with several Device Manager entries needs access granted for all of them (device-control-overview.md lines 117-123).",
+        "record": "knowledge/edr-device-control-defender-scope-is-removable-media-wpd-cd-printer-not-any-usb"
+      },
+      {
+        "text": "Device control is disabled by default. When enabled it covers all four device types and the default enforcement is Allow unless you change it to Deny (device-control-policies.md lines 28-41).",
+        "record": "knowledge/edr-device-control-off-by-default-and-default-enforcement-is-the-fallback"
+      },
+      {
+        "text": "In Intune the order of policies in the user interface is not kept for enforcement, so non-intersecting Allow and Deny policies with explicit excluded devices are the best practice. If you only configure audit policies the permissions come from the default enforcement, and the Intune interface cannot change the default enforcement (OMA-URI setting DefaultEnforcement can) (device-control-deploy-manage-intune.md lines 65-70, 81).",
+        "record": "knowledge/edr-device-control-intune-audit-only-inherits-default-ui-cannot-set-it"
+      },
+      {
+        "text": "The Intune policy is created under Attack surface reduction, platform Windows, profile Device Control, and device control is not supported on Windows Server even though the policy shows it applies (device-control-deploy-manage-intune.md lines 30-31; earlier docs copy, unconfirmed on the live page, 2026-12-09).",
+        "record": "knowledge/edr-device-control-intune-policy-lives-in-asr-windows-only-not-servers"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-usb-restriction-needs-device-setup-class-guids-from-setupapi-log",
+    "knowledge/edr-device-control-defender-scope-is-removable-media-wpd-cd-printer-not-any-usb",
+    "knowledge/edr-device-control-off-by-default-and-default-enforcement-is-the-fallback",
+    "knowledge/edr-device-control-intune-audit-only-inherits-default-ui-cannot-set-it",
+    "knowledge/edr-device-control-intune-policy-lives-in-asr-windows-only-not-servers"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/settings-catalog/restrict-usb.md",
+      "lines": "31-118",
+      "url": "https://learn.microsoft.com/intune/device-configuration/settings-catalog/restrict-usb",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-configuration/settings-catalog/restrict-usb.md",
+      "lines": "154-188",
+      "url": "https://learn.microsoft.com/intune/device-configuration/settings-catalog/restrict-usb",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/device-control-deploy-manage-intune.md",
+      "lines": "17-83",
+      "url": "https://learn.microsoft.com/defender-endpoint/device-control-configure",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/device-control-deploy-manage-intune.md",
+      "lines": "125-141",
+      "url": "https://learn.microsoft.com/defender-endpoint/device-control-configure",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/device-control-overview.md",
+      "lines": "80-80",
+      "url": "https://learn.microsoft.com/defender-endpoint/device-control-overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/device-control-overview.md",
+      "lines": "44-54",
+      "url": "https://learn.microsoft.com/defender-endpoint/device-control-overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/device-control-overview.md",
+      "lines": "115-123",
+      "url": "https://learn.microsoft.com/defender-endpoint/device-control-overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/device-control-policies.md",
+      "lines": "28-41",
+      "url": "https://learn.microsoft.com/defender-endpoint/device-control-policies",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune overview batch 9 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

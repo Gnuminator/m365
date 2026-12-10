@@ -1,0 +1,131 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-microsoft-365-apps-deployment-windows-and-macos",
+  "kind": "overview",
+  "title": "Deploying Microsoft 365 Apps (Word, Excel, Outlook and more) through Intune",
+  "services": [
+    "intune"
+  ],
+  "claim": "Intune has a dedicated Microsoft 365 Apps app type for Windows 10 and later and for macOS. It lists the whole suite as a single entry. On Windows, Intune uses the Office Deployment Tool and the Office CDN, and you pick the apps, 32 or 64 bit, update channel and version with a configuration designer, or paste your own XML. On macOS, you pick no settings: the suite arrives with Microsoft AutoUpdate. You need Microsoft 365 Apps licences to activate the apps. On Windows, an old MSI copy of Office on the device makes the install fail unless you remove MSI Office as part of the deployment. [Inference] This is likely a frequent cause of failure, but the pages do not say it is the most common.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. The Windows page still names Windows Creators Update as the minimum and the macOS page names macOS 10.14, both old; the live pages may state newer minimums. Not yet known: current supported macOS versions for deployment and updates, and how the suite behaves with the newer Microsoft 365 Apps servicing options.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 5 frozen sentences differed, 4 with no close live match; the differences read were wording changes, no changed claim found, the unmatched sentences were not read in plain text. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "macOS minimum version: add-microsoft-365-macos.md line 28 says devices must run macOS 10.14 or later, but line 17 says from Office for Mac 16.67 macOS Big Sur 11 or later is needed to receive updates, and 16.66 was the last build for macOS Catalina 10.15. Not a strict conflict, but a device on 10.14 or 10.15 can be deployed to and then stops getting updates. The live page may differ.",
+      "Which tool installs the suite: the Windows page says the Microsoft 365 Apps app type is not managed by the Intune management extension (line 37) and that Intune uses the Office Deployment Tool and the Office CDN (line 153) after the Office CSP policy arrives (line 137). The troubleshooting steps are therefore about Office Click-to-Run, not the IME logs of the Win32 troubleshooting record. This is a reminder rather than a docs conflict."
+    ],
+    "whatItIs": "A ready-made app type for the Microsoft 365 Apps suite. On Windows the Intune policy reaches the device through the Office configuration service provider, the device downloads the install package from officecdn.microsoft.com, and Office Click-to-Run installs it silently when the assignment is Required. If the assignment is Available the apps show in the Company Portal. The suite is one entry in the app list. Settings: Office apps (and extra licensed apps such as Project Online desktop client and Visio Online Plan 2), architecture, default file format, update channel and version, shared computer activation, automatic licence acceptance and languages. On macOS the app type installs Word, Excel, PowerPoint, Outlook, OneNote, Teams and OneDrive with Microsoft AutoUpdate.",
+    "whenToUse": [
+      "You want Microsoft 365 desktop apps on managed Windows or macOS devices with the settings in the admin center, no packaging and no detection rules.",
+      "You need a specific channel or pinned version of Microsoft 365 Apps on Windows (the designer has a Specific version setting).",
+      "Not for: Windows Home, Windows Team, Windows Holographic, devices that already have the Store (Centennial) Office installed, or a second Microsoft 365 deployment on the same device (only one is delivered).",
+      "Not for: apps outside the Microsoft 365 Apps suite. Use the Win32 app type for those."
+    ],
+    "alternatives": [
+      {
+        "name": "Win32 app wrapping the Office Deployment Tool",
+        "useWhen": "The Microsoft 365 Apps must be a tracked app during the Autopilot Enrollment Status Page. The docs recommend deploying the suite as a Win32 app in that case ([Advice, not in source] for example by wrapping the Office Deployment Tool) because the suite app type is not installed by the IME and can collide with a tracked Win32 install, failing ESP (add-microsoft-365-windows.md line 37)."
+      }
+    ],
+    "steps": [
+      "Check licences: users or devices need Microsoft 365 Apps licences to activate. Business edition works but must be configured with XML data (add-microsoft-365-windows.md line 20).",
+      "Plan removal of old Office: if .msi Office is on the devices, turn on Remove MSI (also shown as Remove other versions). It removes all Office MSI apps, not only the ones you selected (lines 27 and 36).",
+      "In the admin center choose Apps, All apps, Create, then Windows 10 and later (or macOS) in the Microsoft 365 Apps section (Windows lines 42 to 45, macOS lines 33 to 36).",
+      "Windows: fill in suite information, then pick Configuration designer (apps, architecture, update channel, version, shared computer activation, languages) or Enter XML data using Product ID O365ProPlusRetail or O365BusinessRetail (lines 64 to 114).",
+      "macOS: fill in suite information. There are no suite settings to choose (macOS lines 38 to 54).",
+      "Optionally add scope tags, then assign: Required, Available for enrolled devices or Uninstall on Windows; only Required or Available on macOS, because the macOS suite cannot be uninstalled through Intune (Windows lines 116 to 126, macOS lines 63 to 68).",
+      "Create the app and watch the device status. On Windows the folders Microsoft Office and Microsoft Office 15 in Program Files confirm that the deployment started (Windows lines 128 to 149 and 162)."
+    ],
+    "prerequisites": [
+      "Microsoft 365 Apps licences for users (Windows page line 20).",
+      "Windows: Windows Creators Update or later, not Windows Home, Windows Team or Holographic (lines 29 and 32). Network access to the Office CDN and the Intune endpoints (lines 153 and 166 to 169).",
+      "macOS: macOS 10.14 or later, though updates need Big Sur 11 or later from Office for Mac 16.67 (macOS lines 17 and 28).",
+      "Office apps closed when Intune installs, or the install may fail and unsaved work may be lost (Windows line 31, macOS line 29).",
+      "Windows: no Store (Centennial) Office on the device, and no other Microsoft 365 deployment (lines 33 and 34)."
+    ],
+    "pitfalls": [
+      {
+        "text": "An existing MSI Office makes the install fail with error 1603 unless Remove MSI is on. Remove MSI removes all Office MSI apps on the device.",
+        "record": "knowledge/intune-m365-apps-existing-msi-office-must-be-removed-or-install-fails"
+      },
+      {
+        "text": "Only one Microsoft 365 deployment per device, no Store Office on the same device, and not for Windows Home or Team.",
+        "record": "knowledge/intune-m365-apps-one-deployment-per-device-no-store-office-no-home-or-team-skus"
+      },
+      {
+        "text": "Business edition needs the XML option and Business product ID, and licences must match what you deploy.",
+        "record": "knowledge/intune-m365-apps-business-sku-needs-xml-config-and-licences-must-match"
+      },
+      {
+        "text": "For a custom XML install the install status shows only the result of the attempt, not whether Office is installed now.",
+        "record": "knowledge/intune-m365-apps-custom-xml-install-status-shows-attempt-not-current-state"
+      },
+      {
+        "text": "During Autopilot ESP, deploy Microsoft 365 Apps as a Win32 app if it is a tracked app, otherwise ESP can fail.",
+        "record": "knowledge/intune-m365-apps-esp-tracked-app-should-be-win32-not-the-suite-type"
+      },
+      {
+        "text": "Settings catalog settings for Microsoft 365 Apps, such as update channel and version, can conflict with the deployment and may cause reinstalls (add-microsoft-365-windows.md line 38)."
+      },
+      {
+        "text": "You cannot uninstall the macOS Microsoft 365 Apps suite through Intune (add-microsoft-365-macos.md line 68)."
+      }
+    ],
+    "troubleshooting": [
+      "If the two folders Microsoft Office and Microsoft Office 15 do not appear in Program Files, check enrollment, network, group assignment, and Intune and Office network requirements. If they appear, the problem is on the OS or Office side. Watch the size of C:\\Program Files\\Microsoft Office\\Updates\\Download to see if the download progresses (add-microsoft-365-windows.md lines 162 to 173).",
+      "Verbose Click-to-Run logging is turned on with a registry value under HKLM\\SOFTWARE\\Microsoft\\ClickToRun\\OverRide and should be deleted again afterwards. Logs appear in %temp% and %windir%\\temp (lines 183 to 190).",
+      "Common error codes: 1603 for prerequisite failure such as MSI Office or 64-bit over 32-bit, 17002 for a canceled install or no disk space, 17004 for an unknown SKU, 1460 for a failed Office Deployment Tool download (lines 198 to 223).",
+      "The page also suggests the Microsoft Support and Recovery Assistant on an affected device (line 158)."
+    ]
+  },
+  "related": [
+    "knowledge/intune-m365-apps-existing-msi-office-must-be-removed-or-install-fails",
+    "knowledge/intune-m365-apps-one-deployment-per-device-no-store-office-no-home-or-team-skus",
+    "knowledge/intune-m365-apps-business-sku-needs-xml-config-and-licences-must-match",
+    "knowledge/intune-m365-apps-custom-xml-install-status-shows-attempt-not-current-state",
+    "knowledge/intune-m365-apps-esp-tracked-app-should-be-win32-not-the-suite-type"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/add-microsoft-365-windows.md",
+      "lines": "15-126",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-microsoft-365-windows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/add-microsoft-365-windows.md",
+      "lines": "128-223",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-microsoft-365-windows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/add-microsoft-365-macos.md",
+      "lines": "14-77",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-microsoft-365-macos",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Overview batch 6 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

@@ -1,0 +1,130 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-remediations-proactive-scripts",
+  "kind": "overview",
+  "title": "Intune Remediations: detect and fix common Windows problems with script packages",
+  "services": [
+    "intune"
+  ],
+  "claim": "Remediations (formerly Proactive Remediations) are script packages that run on Windows devices on a schedule: a detection script checks for a problem, and if it finds one, a remediation script fixes it. You deploy built-in or custom packages and see results per device. They are the recurring, check-then-fix tool; plain platform scripts run once. They need licences for the device users (Windows Enterprise E3 or E5, Education A3 or A5, or Windows VDA per user), Entra joined or hybrid joined devices, and the Intune management extension (IME).",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. The docs pages describe the schedule (once, hourly, daily) and the IME policy retrieval (every 8 hours) separately, and also say scripts are rerun every 24 hours. Run remediation on demand is marked preview in the copy. Not yet known: whether the licence list is complete today (the Intune Suite or Plan 2 are not named on the page).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 28 of 39 frozen sentences with no close live match, not read in plain text and not confirmed (they may be rewording or moved text); treat the record as unconfirmed against the live page until that is read. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "How often scripts run: deploy-remediations.md line 123 says the scripts are rerun every 24 hours, but lines 97 to 111 describe Schedule options of Once, Hourly (every n hours under 24) and Daily per assignment. The page does not reconcile them. Not yet known which is current for custom packages; the built-in text and the schedule section look newer.",
+      "Who can run a remediation on demand: deploy-remediations.md line 178 says users must be Intune Admins or have a role with the Run remediation permission under Remote tasks, and during the preview also Organization: Read. run-remediation.md lines 36 to 42 lists the Help Desk Operator and School Administrator roles, or a custom role with Remote tasks/Run Remediation plus read access to devices. Different wording, mostly compatible."
+    ],
+    "whatItIs": "A script package has a detection script, an optional remediation script and metadata. The IME downloads the package, runs the detection script, and runs the remediation script only if detection exits with code 1 (issue found). Any other exit code, including empty output, means no issue found and the remediation does not run. Built-in packages include Update stale Group Policies and Restart Office Click-to-run service. Reports show detection and remediation status per device, and results can be exported as CSV. A single package can also be run on demand against one Windows device (preview).",
+    "whenToUse": [
+      "A known, repeatable support issue where a quick script fixes it: stale Group Policy refresh, a stopped Click-to-Run service, expired user certificates (the reference page has sample scripts).",
+      "You need a recurring check across many Windows devices with a success or failure report, not just a one-off run.",
+      "You want to try a fix on one device now: use Run remediation (preview) from the device page.",
+      "Not for: macOS (shell scripts there), Windows devices that are only registered, or work that needs a reboot (the docs say not to put reboot commands in the scripts)."
+    ],
+    "alternatives": [
+      {
+        "name": "Platform scripts (PowerShell on Windows)",
+        "useWhen": "A one-time change, no detection step. They also run only once unless changed. See the scripts overview record in this series (record 64)."
+      },
+      {
+        "name": "Configuration profile or settings catalog",
+        "useWhen": "[Advice, not in source] The setting can be set by policy, which Intune enforces itself and reports directly."
+      }
+    ],
+    "steps": [
+      "Check prerequisites: devices Entra joined or hybrid joined, MDM enrolled in Intune running Windows Enterprise, Pro or Education, or co-managed; and users licensed for Windows Enterprise E3 or E5, Education A3 or A5, or Windows VDA per user. An Intune Service Administrator must confirm licensing before first use (deploy-remediations.md lines 37 to 61).",
+      "Built-in: go to Devices, Manage devices, Scripts and remediations, pick a built-in package, edit Assignments and set groups, exclusions, scope tags and the schedule (lines 83 to 95).",
+      "Custom: Create script package. Give it a name, upload both detection and remediation .ps1 files (UTF-8), and set the options: run with logged-on credentials depends on the script; the page recommends Enforce signature check No and 64-bit PowerShell No (lines 133 to 159).",
+      "Assign to device groups, optionally with filters. Do not mix user and device groups across include and exclude assignments (lines 161 to 164).",
+      "Choose a schedule: Once, Hourly (every n hours, under 24) or Daily. Use less frequent schedules for heavy scripts, such as every 7 days (lines 97 to 119).",
+      "Monitor under Scripts and remediations (overview, Device status), or per device under Monitor, Remediations. Export results as CSV (lines 219 to 239).",
+      "Optional: run a package on one device now with Devices, the device, ..., Run remediation (preview) (lines 168 to 195, run-remediation.md lines 45 to 51)."
+    ],
+    "prerequisites": [
+      "Windows devices that are Entra joined or hybrid joined and either Intune MDM enrolled (Enterprise, Pro, Education) or co-managed (deploy-remediations.md lines 37 to 45).",
+      "Licences for the device users: Windows Enterprise E3 or E5 (in Microsoft 365 F3, E3 or E5), Education A3 or A5, or Windows VDA per user (lines 47 to 55).",
+      "An Intune role with Device configurations permissions; for on-demand runs the Run remediation permission under Remote tasks (lines 57 to 61 and 178).",
+      "The IME on the devices (installs automatically when a script, Win32 app or Remediation is assigned) (lines 182 and 83).",
+      "For on-demand runs: devices online and able to reach Intune and the Windows Push Notification Service (WNS) (lines 180 and 195)."
+    ],
+    "pitfalls": [
+      {
+        "text": "The detection script must exit with code 1 when the issue is found. Any other exit code or empty output means no issue and the remediation script will not run (deploy-remediations.md lines 66 to 67 and 148)."
+      },
+      {
+        "text": "Scripts must be UTF-8. With Enforce script signature check on, they must be UTF-8 without a byte order mark, and the device execution policy applies (default Restricted on Windows clients). Without the check the Bypass policy is used (lines 68 to 74)."
+      },
+      {
+        "text": "Output is limited to 2,048 characters, a tenant can have up to 200 script packages, and the docs say not to put reboot commands, passwords or personal data in scripts (lines 65 to 79)."
+      },
+      {
+        "text": "Frequent schedules and heavy scripts cost CPU and battery on devices. Assign only what each device needs, and avoid values that change on every run (timestamps) in detection output (lines 113 to 119)."
+      },
+      {
+        "text": "Recurring scripts report back on a seven day cycle: within the first six days the client reports only if something changed, then every seven days even without a change (lines 213 to 217)."
+      },
+      {
+        "text": "Run remediation on demand: only one action at a time per device (several quickly can overwrite each other), and an offline device or one that cannot reach WNS does not get the action (lines 192 to 195)."
+      },
+      {
+        "text": "Filters and Export on the Remediations list only include the script packages that have loaded so far; scroll to load everything first (line 243)."
+      }
+    ],
+    "troubleshooting": [
+      "Windows IME logs on the device include HealthScripts.log, which tracks remediation script execution (troubleshoot-win32.md line 49; see the app install troubleshooting record, record 62).",
+      "A remediation does not run if the detection script exits with any code other than 1 or prints nothing (deploy-remediations.md line 148). [Inference] This is a likely first thing to check when a remediation never runs. Test the detection script on its own first, run as system.",
+      "The reference page for sample scripts is ref-remediation-scripts.md. Scripts starting with Detect are detection scripts and those starting with Remediate are remediation scripts (lines 11 to 14 of that page)."
+    ]
+  },
+  "related": [],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/tools/deploy-remediations.md",
+      "lines": "11-245",
+      "url": "https://learn.microsoft.com/intune/device-management/tools/deploy-remediations",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/actions/run-remediation.md",
+      "lines": "10-53",
+      "url": "https://learn.microsoft.com/intune/device-management/actions/run-remediation",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/tools/ref-remediation-scripts.md",
+      "lines": "9-14",
+      "url": "https://learn.microsoft.com/intune/device-management/tools/ref-remediation-scripts",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/troubleshoot-win32.md",
+      "lines": "49-49",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/troubleshoot-win32",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Overview batch 6 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

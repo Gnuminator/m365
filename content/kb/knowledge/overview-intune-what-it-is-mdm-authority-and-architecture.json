@@ -1,0 +1,138 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-what-it-is-mdm-authority-and-architecture",
+  "kind": "overview",
+  "title": "What Intune is: MDM and MAM, the MDM authority and how the parts fit",
+  "services": [
+    "intune"
+  ],
+  "claim": "Microsoft Intune is a cloud service that enrols, configures, secures and updates devices, and deploys and protects apps, for Android, iOS/iPadOS, Linux, macOS, tvOS, visionOS and Windows, with no on-premises infrastructure required. It manages in two modes that can be combined: MDM (the whole device is managed, typical for company devices) and MAM (only work apps and their data are managed, typical for personal devices). Intune does not store identities or authenticate anyone: Microsoft Entra ID provides sign-in, users and groups, and Conditional Access, and Intune sends device compliance state back to Entra. Before users can enrol devices the tenant needs an MDM authority set (the options are Intune standalone, co-management, or Basic Mobility and Security, alone or in coexistence), and once set it cannot be changed back to Unknown.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; the pages are dated 2024 to May 2026), not tested in a tenant. Not yet known: whether a new tenant still shows the orange banner asking you to set the MDM authority, or whether it is set for you today (the page only describes the banner). The setup-mdm-authority page is dated 09/24/2024 and is older than the other pages here. Licence details are in the licensing record, not repeated here.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 18 of 28 frozen sentences with no close live match, not read in plain text and not confirmed (they may be rewording or moved text); treat the record as unconfirmed against the live page until that is read. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Wording differs between pages: setup-mdm-authority.md still says Azure portal (lines 15 and 99) and Intune service administrator (line 86), while core-concepts.md line 40 says Intune Administrator. Same role and portal, older names.",
+      "None other found in the pages read. Note for readers: the overview page says every managed user or device needs a licence, while administrators can manage Intune without one (what-is-intune.md line 41); the licence details and the unlicensed-admin date conflict are in the licensing record."
+    ],
+    "whatItIs": "Intune is the endpoint management service in the Microsoft cloud. The docs describe three pillars: identities (who signs in, run by Microsoft Entra ID), devices (enrolled, configured, protected and finally retired) and apps (deployed, configured, protected and updated). You work in the Microsoft Intune admin center, and every admin center action is backed by a Microsoft Graph API call. The MDM authority is a tenant setting that tells the service how devices are managed and which portal enrolled devices report to.",
+    "whenToUse": [
+      "You need one place to enrol, configure, secure and update company devices and apps without servers of your own.",
+      "You want device compliance to drive Conditional Access, so access to company data depends on the device's state.",
+      "You have personal devices and only want to protect work apps and their data (MAM), without managing the whole device.",
+      "Not for: managing identities themselves (that is Microsoft Entra ID), or on-premises Windows servers and clients that you want to keep on Configuration Manager (use co-management or tenant attach, see the alternatives)."
+    ],
+    "alternatives": [
+      {
+        "name": "Basic Mobility and Security for Microsoft 365",
+        "useWhen": "The tenant only has Microsoft 365 Basic or Standard licences and nothing else manages the devices. Coexistence with Intune is possible per user, based on the licence the user holds."
+      },
+      {
+        "name": "Microsoft Configuration Manager with co-management or tenant attach",
+        "useWhen": "You already run Configuration Manager for Windows clients and servers and want to move workloads to the cloud at your own pace (architecture.md lines 161 to 170)."
+      },
+      {
+        "name": "A non-Intune MDM as device compliance partner",
+        "useWhen": "Another MDM (for example Jamf Pro) stays the MDM authority for assigned user groups and only reports compliance to Entra for Conditional Access. Supported on Android, iOS, iPadOS and macOS (architecture.md line 140)."
+      }
+    ],
+    "steps": [
+      "Understand the split first: MDM manages the whole device (enrolled through the Company Portal, Windows Autopilot, Apple Automated Device Enrollment or Android Enterprise); MAM manages only work apps and data and works without enrolment. Both can be used on the same device (what-is-intune.md lines 28 to 31; core-concepts.md lines 109 to 117).",
+      "Set the MDM authority. In the Intune admin center select the orange banner that opens the Mobile Device Management Authority setting (it is only shown if the authority is not yet set), choose Intune MDM Authority (the choice list offers Intune MDM Authority or None), and a message confirms it (setup-mdm-authority.md lines 29 to 38).",
+      "Confirm it: Tenant administration, then Tenant status, then the Tenant details tab, field MDM authority (setup-mdm-authority.md lines 136 to 139).",
+      "Create the groups you will assign to. Intune has no organisational-unit hierarchy: you create a policy and assign it to Microsoft Entra groups, user groups when the setting should follow the user, device groups when it should apply whoever is signed in, or the built-in All users and All devices (core-concepts.md lines 46 to 56).",
+      "Set up admin access with roles and scope tags (core-concepts.md lines 38 to 44), then follow the device lifecycle: enrol, configure, protect, retire (core-concepts.md lines 62 to 69).",
+      "[Advice, not in source] If devices were managed before by Basic Mobility and Security, read the coexistence section first and deploy Intune policies before assigning Intune licences (see the pitfalls)."
+    ],
+    "prerequisites": [
+      "An MDM authority must be set before users can enrol devices, and the admin who sets it should hold an Intune licence (setup-mdm-authority.md line 11).",
+      "Each managed user or device needs an Intune licence; administrators can manage Intune without one (what-is-intune.md line 41).",
+      "A Microsoft Entra tenant: Intune relies on Entra ID for sign-in, users and groups, and Conditional Access (what-is-intune.md lines 37 to 42).",
+      "To add the Intune MDM authority when Basic Mobility and Security is in use: Microsoft Entra Global or Intune service administrator rights (setup-mdm-authority.md line 86).",
+      "For Android and Apple management Intune shares device and user information with Google and Apple, and a consent is added when you enable Android Enterprise work profiles, upload an Apple MDM push certificate or enable Apple services such as ADE or volume purchasing (setup-mdm-authority.md lines 42 to 48)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Once the MDM authority is set it cannot be changed back to Unknown, and it must be set before users enrol (setup-mdm-authority.md lines 11 and 101 to 103).",
+        "record": "knowledge/intune-mdm-authority-must-be-set-before-enrolment-and-cannot-be-unset"
+      },
+      {
+        "text": "Changing the authority is not instant: devices need up to eight hours to check in, old profiles may stay up to seven days, and iOS/iPadOS enrolment and check-in fail until the renewed APNs certificate is uploaded to the new authority. Devices without users, such as ADE or bulk enrolment, are not migrated and need Microsoft support (setup-mdm-authority.md lines 57 to 61 and 105 to 123).",
+        "record": "knowledge/intune-mdm-authority-change-delays-up-to-8-hours-and-apns-gap"
+      },
+      {
+        "text": "With Basic Mobility coexistence, any user who already holds an Intune licence is switched to Intune when coexistence starts, and users can lose Basic Mobility settings if no Intune policies replace them. The page advises not assigning Intune licences until coexistence is enabled (setup-mdm-authority.md lines 21 to 25 and 75 to 80).",
+        "record": "knowledge/intune-basic-mobility-coexistence-switches-licensed-users-to-intune"
+      },
+      {
+        "text": "Devices that are wiped or do not contact the service stop renewing the MDM certificate; the page says the device is removed from the portal 180 days after the certificate expires (setup-mdm-authority.md lines 97 to 99).",
+        "record": "knowledge/intune-mdm-certificate-expiry-removes-device-after-180-days"
+      },
+      {
+        "text": "Device groups are Entra groups that hold only devices. Static groups need manual changes; dynamic groups add and remove devices from criteria you define (core-concepts.md lines 89 to 96). [Advice, not in source] Pick the group type per use case before you build assignments, because user and device targeting behave differently."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-mdm-authority-must-be-set-before-enrolment-and-cannot-be-unset",
+    "knowledge/intune-mdm-authority-change-delays-up-to-8-hours-and-apns-gap",
+    "knowledge/intune-basic-mobility-coexistence-switches-licensed-users-to-intune",
+    "knowledge/intune-mdm-certificate-expiry-removes-device-after-180-days"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/what-is-intune.md",
+      "lines": "10-46",
+      "url": "https://learn.microsoft.com/intune/fundamentals/what-is-intune",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/core-concepts.md",
+      "lines": "16-133",
+      "url": "https://learn.microsoft.com/intune/fundamentals/core-concepts",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/architecture.md",
+      "lines": "20-28",
+      "url": "https://learn.microsoft.com/intune/fundamentals/architecture",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/architecture.md",
+      "lines": "139-170",
+      "url": "https://learn.microsoft.com/intune/fundamentals/architecture",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/setup-mdm-authority.md",
+      "lines": "11-139",
+      "url": "https://learn.microsoft.com/intune/fundamentals/setup-mdm-authority",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Overview batch 4 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}
