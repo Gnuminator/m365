@@ -1,0 +1,68 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-ime-cancels-script-runs-at-next-check-in-when-device-unmanaged",
+  "kind": "overview",
+  "title": "Windows scripts still run after the device is unmanaged: the IME notices at its next check-in (usually 8 hours) and cancels script runs, and removes itself after 24 hours without a check-in",
+  "services": [
+    "intune"
+  ],
+  "claim": "When a Windows device that has assigned PowerShell scripts is no longer managed, the Intune Management Extension (IME) is not removed immediately. The IME detects that the device is not managed at its next check-in, usually every 8 hours, and cancels script runs. Until then, scripts that are stored locally on the device could still run. If the IME cannot check in, it retries for up to 24 hours (device awake time) and then removes itself from the device.",
+  "caveat": "Based on the frozen memdocs copy (pin memdocs-4b5429df, read 2026-12-11). Not tested on a device. Written from the exam gap list, not tuned to any test. The 8 hour check-in is described as usual, not guaranteed.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "memdocs commit 4b5429df (pin memdocs-4b5429df)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. See the live check report on the pull request."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read."
+    ],
+    "whatItIs": "What happens to assigned PowerShell scripts when a Windows device stops being managed (run-powershell-scripts-windows.md lines 200-202).",
+    "whenToUse": [
+      "A device you retired or unenrolled still seems to run scripts: the IME only notices the unmanaged state at its next check-in, usually within 8 hours (run-powershell-scripts-windows.md line 202).",
+      "You need to explain why local scripts can run for a while after unenrollment: they are stored locally until the IME cancels them (run-powershell-scripts-windows.md line 202)."
+    ],
+    "steps": [
+      "Do not rely on unenrollment alone to stop a script at once. Allow for the next IME check-in, usually within 8 hours, before the IME cancels script runs (run-powershell-scripts-windows.md line 202)."
+    ],
+    "prerequisites": [
+      "Windows device with the IME and assigned scripts."
+    ],
+    "pitfalls": [
+      {
+        "text": "The IME is not removed at once when the device becomes unmanaged. It detects the state at the next IME check-in (usually every 8 hours) and cancels script runs. In the meantime any locally stored scripts could run (run-powershell-scripts-windows.md line 202)."
+      },
+      {
+        "text": "If the IME cannot check in, it retries for up to 24 hours of device awake time and then removes itself (run-powershell-scripts-windows.md line 202)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-intune-management-extension-what-installs-it-and-what-it-runs"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/tools/run-powershell-scripts-windows.md",
+      "lines": "198-203",
+      "url": "https://learn.microsoft.com/intune/device-management/tools/run-powershell-scripts-windows",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Write the missing exam facts thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-11",
+  "updated": "2026-12-11"
+}
