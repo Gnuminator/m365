@@ -1,0 +1,38 @@
+{
+  "schema": "audit/1",
+  "type": "audit",
+  "id": "entra-llreaudi-20261208-10-pdb",
+  "batch": "Converted offline entra audit ledger entries, auditor helpersubage, dated 2026-12-08, part 10. Only current ok entries (record hash matches). Source files are listed in converter-manifest.json.",
+  "auditor": {
+    "kind": "agent",
+    "ref": "helper subagent full-reaudit-F36 spawned by thread Sample re-audit of old-format audits (no own session id)"
+  },
+  "date": "2026-12-08",
+  "commit": "df767ab0f82a61563f9dcad4b7a883021c6ca3d7",
+  "sampleRule": "Every record in this file was audited one by one in the offline drafting process (procedure section 4). Entries were converted from the offline ledger, reasoning kept as written.",
+  "batchSize": 3,
+  "records": [
+    {
+      "record": "knowledge/entra-wid-fic-propagation-delay-aadsts70021",
+      "judgment": "ok",
+      "reasoning": "Source: workload-identity-federation-considerations.md 45-51 line 49 says a federated credential takes time to propagate in a region and a token request several minutes after configuring may fail with AADSTS70021 because the directory cache holds old data, and line 51 recommends a short wait and retry logic on every request even after success, with failures dropping once replicated.\nStatus words re-read: several minutes (49), short time (51), recommend retry logic (51), every request (51), applies to applications and user-assigned managed identities (47), all match.\nCaveat check: 2 limitation signals in source section (49 no figure for propagation time, section heading says 'changes' which may include edits), both reflected in the caveat's no-number and edits/deletes unknown; the adjacent concurrency and region sections 26-35, 53-63 are separate topics.\nNot yet known items preserved: yes (whether the delay applies to deletes or edits).",
+      "recordSha256": "67a2b4d243eec723c017b3dfb3d715bc1d8fb7c72202552148d023ec16455b83",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-wid-revoked-credential-existing-tokens-may-work-up-to-24-hours",
+      "judgment": "ok",
+      "reasoning": "Source: docs/workload-id/troubleshoot-revoked-credentials.md 29-37 say tenant administrators or Microsoft can revoke credentials and Microsoft can do so after detecting compromise (theft, or a credential added to a service principal or application), tokenRevocations records revocations, a revoked credential can't acquire new tokens (33), tokens already issued are invalidated early for some Microsoft resources (34) and continue until expiry for others, up to 24 hours, with no replacement token (35), and 37 says not to assume immediate end of access and to investigate; Status words re-read: can no longer, some, other, up to 24 hours, can't acquire a replacement, don't assume, all match; Caveat check: 3 limitation signals in section (some vs other resources, 24 hour window, do not assume; the IMPORTANT at 24-25 that an error does not by itself mean Microsoft revoked it concerns attribution and is out of the claim's scope), kept; Not yet known items preserved: yes (which Microsoft resources invalidate immediately)",
+      "recordSha256": "98fe4b3ac6d2b71ce0db24f5789547c2f267032060baddcd6fc389f1fc03f7ab",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-windows-vm-sign-in-guest-b2b-users-not-supported",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/devices/howto-vm-sign-in-azure-ad-windows.md 88-90 says only standard Entra user accounts from the same tenant as the VM are supported and guest B2B accounts cannot be used (88), and managed identities are stored in a single tenant and currently don't support cross directory scenarios (90); howto-arc-sign-in-windows.md 95 says the same for Arc-enabled servers.\nStatus words re-read: only, same tenant, cannot be used, supported, currently don't support (claim drops currently), single tenant, all match except the dropped 'currently'.\nCaveat check: 3 limitation signals in section (88 same tenant only, 88 guests not allowed, 90 managed identity single tenant), all kept; line 92 Owner/Contributor alone doesn't grant sign-in and line 99 local admin accounts unsupported belong to other claims.\nNot yet known items preserved: yes (Linux guest support) Non-blocking nit: Claim says managed identities 'do not support cross-directory scenarios', but howto-vm-sign-in-azure-ad-windows.md line 90 says they 'currently don't support cross directory scenarios'; the time qualifier 'currently' was dropped. Title also says 'member users', a paraphrase of 'standard Microsoft Entra user accounts' (lines 88, 95).",
+      "recordSha256": "1bbe0a27d0982897c0cbb923b39a1be1609f5ff25d317ebe70860d2118b3964c",
+      "recommendedLabel": "checked-against-docs"
+    }
+  ],
+  "note": "Converted from the offline audit ledger by convert_audits.py. recordSha256 is record_hash of the draft at conversion time. Original file and entry index per record: converter-manifest.json. Filtered for a record PR: only entries for records in that PR, hash-matched, judgment ok."
+}
