@@ -1,0 +1,43 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "entra-auth-cba-issuer-hints-propagation-up-to-10-minutes",
+  "kind": "behaviour",
+  "title": "After turning on issuer hints or changing the CA trust store, new-CA certificates can fail for up to 10 minutes",
+  "services": [
+    "entra"
+  ],
+  "claim": "Issuer hints send the list of trusted CAs, taken from the subject of the CAs in the tenant trust store, during the TLS handshake. Clients can use them to show only certificates issued by those CAs in the certificate picker. After issuer hints are turned on and CAs are added, updated or deleted, there can be a delay of up to 10 minutes while the hints propagate. An Authentication Policy Administrator should sign in with a certificate after the hints are available to start propagation. Users cannot authenticate with certificates from new CAs until the hints propagate and see an error message while updates are in progress.",
+  "caveat": "Stated by the docs, not tested in a tenant. Precondition before turning issuer hints on: the page says unless access to the certificate authentication endpoint is allowed, CBA fails if you turn on issuer hints (source line 51), so TLS inspection must be turned off for *.certauth.login.microsoftonline.com (lines 47-49). Turning on issuer hints means an Authentication Policy Administrator selects I Acknowledge after making sure the proxy with TLS inspection is updated, which acknowledges that TLS inspection of that endpoint is off (lines 69, 72). Without this, certificate sign-in can fail for users. Not yet known: whether certificates from CAs that were already in the store keep working during propagation; the page names only new CAs.",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/concept-certificate-based-authentication-technical-deep-dive.md",
+      "lines": "46-72",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/concept-certificate-based-authentication-technical-deep-dive",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/concept-certificate-based-authentication-technical-deep-dive.md",
+      "lines": "81-85",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/concept-certificate-based-authentication-technical-deep-dive",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 60,
+  "related": [],
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "offline drafting thread, session cse_01SuueLLdHTiw9KLhrCLDprN"
+    }
+  ],
+  "created": "2026-12-06",
+  "updated": "2026-12-08"
+}
