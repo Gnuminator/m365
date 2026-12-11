@@ -1,0 +1,31 @@
+{
+  "schema": "audit/1",
+  "type": "audit",
+  "id": "exam-sc300-batch14-a05",
+  "batch": "Full caveat re-audit 2026-12-08, packet F48 (offline, nothing pushed)",
+  "auditor": {
+    "kind": "agent",
+    "ref": "helper subagent full-reaudit-F48 spawned by thread Sample re-audit of old-format audits (no own session id)"
+  },
+  "date": "2026-12-08",
+  "commit": "df767ab0f82a61563f9dcad4b7a883021c6ca3d7",
+  "sampleRule": "One record at a time under AUDIT-RULES-ADDENDUM.md; minor nits recorded as ok with a note.",
+  "batchSize": 2,
+  "records": [
+    {
+      "record": "knowledge/entra-hybrid-pwprot-proxy-auto-upgrade-critical-only-dc-agent-has-none",
+      "recordSha256": "227156b923016bcd13fe86b5d6b576b56a04ff11a99fa52e0db0d163cf89e332",
+      "judgment": "ok",
+      "reasoning": "Source: howto-password-ban-bad-on-premises-deploy.md 407-432 and howto-password-ban-bad-on-premises-monitor.md 289-308, 379-398: deploy line 407 says proxy auto upgrade uses the Entra Connect Agent Updater, is on by default and toggled with Set-AzureADPasswordProtectionProxyConfiguration, 409 recommends always enabled, 414 says it upgrades only when critical security patches are needed, 420 says in-place with no reboot should be required, 426 says a reboot is always required for the DC agent; monitor line 291 logs 30034 for the DC agent and 308 says the DC agent does not currently support autoupgrade, line 398 says 20002 is emitted even with autoupgrade enabled.\nStatus words re-read: on by default, recommend, only when critical security patches, no reboot should be required, always required, does not currently support, even if enabled, all match.\nCaveat check: 4 limitation signals in source section (critical-only, DC agent no autoupgrade, reboot always, 20002 even when enabled), all kept.\nNot yet known items preserved: yes (whether the DC agent now supports auto-upgrade).",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-hybrid-pwprot-start-in-audit-mode-and-test-dc-promotion-demotion",
+      "recordSha256": "5c8cdf7b5b77ecbe3e4c278a44d7535716373e232e367efae7d91f556e6cd786",
+      "judgment": "ok",
+      "reasoning": "Source: howto-password-ban-bad-on-premises-deploy.md 25-39 and howto-password-ban-bad-on-premises-operations.md 37-47: deploy line 25 recommends starting in audit mode, the default initial setting, where passwords can still be set and would-be-blocked ones are logged, and to monitor impact before enforcing; line 33 says stronger validation can affect DC deployment automation and recommends at least one DC promotion and one demotion during the audit period; line 39 says switch to Enforce after a reasonable period; operations line 43 says in audit bad passwords result in event log messages but are processed and updated and that is the only difference from enforce mode, line 47 enforce rejects them.\nStatus words re-read: recommend, default initial setting, can continue to be set, at least one promotion and one demotion, only difference, rejected, a reasonable period, all match.\nCaveat check: 3 limitation signals in source section (recommend not require, validation affects DC automation, audit period undefined), all kept; line 28 of the operations page (setting No means no validation and no audit events) and deploy line 41 (only validates on change or set) are neighbouring sections outside this claim.\nNot yet known items preserved: yes (length of a reasonable audit period).",
+      "recommendedLabel": "checked-against-docs"
+    }
+  ],
+  "note": "Converted from jsonl by the thread; helper agent ids are not recoverable as session ids. Entries whose record hash changed after the audit were dropped. Filtered for a promotion PR: only entries for records in that PR, hash matched, judgment ok."
+}
