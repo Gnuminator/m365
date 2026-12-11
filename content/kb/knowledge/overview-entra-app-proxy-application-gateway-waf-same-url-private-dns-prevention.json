@@ -1,0 +1,67 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-app-proxy-application-gateway-waf-same-url-private-dns-prevention",
+  "kind": "overview",
+  "title": "Application Proxy with Azure Application Gateway WAF: same internal and external URL, private DNS A record, Prevention mode, 403 on attack",
+  "services": [
+    "entra"
+  ],
+  "claim": "To add Web Application Firewall protection to an app published through Application Proxy, put Azure Application Gateway with WAF in front of the web servers. Create a private-facing HTTPS listener, a backend pool, a backend setting and a routing rule, and enable WAF in Prevention mode. The connector VMs, the Application Gateway and the backends sit in the same virtual network. In the example the same URL is used as internal and external URL, so remote users reach the app through Application Proxy on port 443 and users inside the network reach it through the gateway directly. A private Azure DNS zone with an A record points the hostname to the gateway private frontend IP so connectors send requests to the gateway. A simulated SQL injection URL returns HTTP 403 when the WAF blocks it.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, page date 03/25/2026 or earlier, read 2026-12-11). Not tested in a tenant. Gateway steps are mostly screenshots and are summarised by their headings.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, read 2026-12-11)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. See the live check report on the pull request."
+      }
+    },
+    "docsDisagree": [
+      "None found in the page read."
+    ],
+    "whatItIs": "A reference deployment of Application Proxy together with WAF on Application Gateway (application-proxy-application-gateway-waf.md lines 16-22).",
+    "whenToUse": [
+      "You want WAF inspection of traffic for apps published through Application Proxy (line 16)."
+    ],
+    "steps": [
+      "Create the listener, backend pool, backend setting, and routing rule, then enable WAF in Prevention mode (lines 30-53).",
+      "Publish the app in Application Proxy with the same URL as internal and external, using a custom domain (lines 59-67).",
+      "Create a private DNS zone A record from the hostname to the gateway private frontend IP (line 69).",
+      "Test by signing in, then simulate a SQL injection request and expect HTTP 403, with details in the gateway firewall logs (lines 73-86)."
+    ],
+    "prerequisites": [
+      "Connector VMs, gateway and backends in the same virtual network, or on-premises equivalents (line 61)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Without the private DNS record pointing the hostname at the gateway, connector requests would not pass through the WAF (line 69)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-app-proxy-wildcard-apps-custom-domain-cname-and-connector-regions"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/app-proxy/application-proxy-application-gateway-waf.md",
+      "lines": "16-86",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-application-gateway-waf",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Thread 'Continue SC-300 page coverage' (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-11",
+  "updated": "2026-12-11"
+}

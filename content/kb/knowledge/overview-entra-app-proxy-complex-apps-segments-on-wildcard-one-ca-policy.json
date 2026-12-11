@@ -1,0 +1,78 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-app-proxy-complex-apps-segments-on-wildcard-one-ca-policy",
+  "kind": "overview",
+  "title": "Application Proxy complex apps: application segments on a wildcard app, one Conditional Access policy, and the CNAME to the tenant runtime endpoint",
+  "services": [
+    "entra"
+  ],
+  "claim": "A complex app in Application Proxy is a wildcard application that has several application segments. Each segment has an internal URL and an external URL. One Conditional Access policy is tied to the app, so every segment is preauthenticated under the same policies. Segments can only be added to a wildcard application, the external and alternate URL must match the wildcard domain, segment URLs must be unique across complex apps, and CORS rules can be set per segment. If you delete all segments, the app behaves like a plain wildcard app and allows any valid URL under the domain. A regular application always takes precedence over a complex app for the same internal URL. For custom domains the CNAME must point to the tenant runtime endpoint, not the generic msappproxy.net endpoint the portal may show.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, page date 03/25/2026, read 2026-12-11). Not tested in a tenant. The page note about two segments per complex app is tied to P1 or P2 licensing in its own words; the exact licensing wording is not checked against the live page.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, read 2026-12-11)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. See the live check report on the pull request."
+      }
+    },
+    "docsDisagree": [
+      "None found in the page read. The page itself says the CNAME text in the portal UI can differ from the page; the page wins for wildcard and complex apps (line 99)."
+    ],
+    "whatItIs": "Complex application publishing lets one wildcard app cover several URLs across domains, ports and paths, so one sign-in, one Conditional Access policy and fewer CORS problems (application-proxy-configure-complex-application.md lines 15-34).",
+    "whenToUse": [
+      "Several web apps call each other across different domains and each one needs its own token or cookie, which causes many redirects to microsoftonline.com (line 16).",
+      "CORS preflight OPTIONS calls are blocked by the Application Proxy cloud service because they carry no authentication information (line 17).",
+      "You want one enterprise app and one Conditional Access policy instead of several enterprise apps (lines 18 and 29)."
+    ],
+    "steps": [
+      "Create a wildcard application first. Segments are only configured on a wildcard application (lines 42 and 67).",
+      "On the Application Proxy basic settings page choose Add application segments, then Add app segment, enter the Internal Url and pick a custom domain for the External Url, add optional CORS rules, select Create, then assign users (lines 69-87).",
+      "Upload a certificate for the segment custom domain if needed and update DNS. For wildcard apps point the CNAME at <tenantId>.tenant.runtime.msappproxy.net, or the region form: asia, aus, eur or nam in front of tenant.runtime.msappproxy.net, matching the connector assigned region (lines 89-118)."
+    ],
+    "prerequisites": [
+      "Application Proxy enabled and a connector with line of sight to the apps (line 57).",
+      "A custom domain for the external URL (line 79)."
+    ],
+    "pitfalls": [
+      {
+        "text": "The page notes that two application segments per complex distributed application are supported with a Microsoft Entra ID P1 or P2 subscription (line 63)."
+      },
+      {
+        "text": "Single sign-on with Integrated Windows Authentication does not support wildcard SPNs. A wildcard such as http/*.contoso.com uses the one configured SPN, for example http/app.contoso.com, for all segments (lines 93-94)."
+      },
+      {
+        "text": "Access is only granted to the defined segments. Deleting every segment turns the app into a plain wildcard app that allows any valid URL under the domain (lines 46-48)."
+      },
+      {
+        "text": "A regular application with the same internal URL as a segment wins over the complex app (lines 49-51)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-app-proxy-wildcard-apps-custom-domain-cname-and-connector-regions"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/app-proxy/application-proxy-configure-complex-application.md",
+      "lines": "13-118",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-configure-complex-application",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Thread 'Continue SC-300 page coverage' (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-11",
+  "updated": "2026-12-11"
+}
