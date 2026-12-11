@@ -1,0 +1,91 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-managed-identity-assignment-restriction-source-vs-target",
+  "kind": "overview",
+  "title": "Managed identity assignment restriction (preview): limits which resource providers a user-assigned identity can be assigned to, applies to the source resource not the target",
+  "services": [
+    "entra"
+  ],
+  "claim": "Assignment restriction (also called resource restriction) is a preview security feature for user-assigned managed identities. It limits the resource providers (or resource types) the identity can be assigned to. Two roles are involved: the source resource is the resource the managed identity is assigned to, and the target resource is the resource the source resource reaches by using the identity. For example, an App Service that reads a Storage Account with the identity is the source, and the Storage Account is the target. The restriction applies only to the link between the identity and the source resource, not to the target. Source resources can still reach targets outside the allowed providers if the right role assignments exist. To allow several providers, for example Microsoft.Web and Microsoft.ContainerRegistry, include each provider in the restriction. By default the value is blank (an empty array, shown as None), which leaves the identity unrestricted.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-11; both pages dated 07/10/2026). The feature is in preview, so the behaviour and the portal can change. Not tested in a tenant. Not yet known: how the portal list and the Azure CLI differ beyond what the configure page states (the portal list may not show every provider). This record is written from the exam gap list and is not tuned to any test.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. A live check is needed before publishing, in particular because the feature is in preview."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read."
+    ],
+    "whatItIs": "A control on a user-assigned managed identity that says which resource providers (or resource types) the identity may be assigned to. It keeps one identity from being reused across unrelated services and so limits the damage if the identity is misused or compromised (managed-identities-assignment-restriction.md lines 19-21 and 38-41).",
+    "whenToUse": [
+      "You want one user-assigned identity to belong to one kind of workload only, for example only App Service resources (managed-identities-assignment-restriction.md lines 19-21 and 85-87).",
+      "You need to explain the difference between source and target: the restriction covers where the identity is assigned (source), not what the source can access (target) (managed-identities-assignment-restriction.md lines 27-32)."
+    ],
+    "alternatives": [
+      {
+        "name": "Separate user-assigned identities per resource provider",
+        "useWhen": "You prefer plain separation to a restriction. The best practice list says to create separate managed identities per resource provider and not to reuse them across unrelated workloads (managed-identities-assignment-restriction.md lines 85-87)."
+      }
+    ],
+    "steps": [
+      "Create the user-assigned managed identity in the Azure portal and, in the Resource field, choose Add resource and select the allowed resource providers or types in the Select Resource Types panel (configure-managed-identities-assignment-restriction.md line 44).",
+      "To allow several providers, add each one to the restriction (managed-identities-assignment-restriction.md line 34).",
+      "To change it later, open the identity, go to Settings, then Properties, edit Resource and Save. Unassign the identity from the source resource first if you are removing its provider from the list (configure-managed-identities-assignment-restriction.md lines 53-71).",
+      "If a provider is missing from the portal list, use the Azure CLI. In CLI commands and templates give the provider namespace alone, for example Microsoft.Storage, not Microsoft.Storage/* (managed-identities-assignment-restriction.md lines 96-99)."
+    ],
+    "prerequisites": [
+      "At least the Managed Identity Contributor role to create or update the identity in the portal (configure-managed-identities-assignment-restriction.md line 33).",
+      "A user-assigned managed identity. The restriction is for user-assigned identities only (managed-identities-assignment-restriction.md line 19)."
+    ],
+    "pitfalls": [
+      {
+        "text": "The restriction applies to the source resource only. It does not stop a source resource from reaching targets outside the allowed providers, as long as role assignments exist (managed-identities-assignment-restriction.md lines 32 and 40-41)."
+      },
+      {
+        "text": "The default is blank, which means no restriction: the identity can be assigned to resources from any provider that supports managed identities (managed-identities-assignment-restriction.md lines 72-76 and 92)."
+      },
+      {
+        "text": "The feature is in preview (managed-identities-assignment-restriction.md lines 17 and 19)."
+      },
+      {
+        "text": "The Select Resource Types list in the portal may not show every supported provider, so use the Azure CLI when yours is missing (managed-identities-assignment-restriction.md lines 94-96)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-managed-identities-system-assigned-vs-user-assigned-and-sharing"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/managed-identities-azure-resources/managed-identities-assignment-restriction.md",
+      "lines": "17-100",
+      "url": "https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/managed-identities-assignment-restriction",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/managed-identities-azure-resources/configure-managed-identities-assignment-restriction.md",
+      "lines": "20-70",
+      "url": "https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/configure-managed-identities-assignment-restriction",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 30,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Write the missing exam facts thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-11",
+  "updated": "2026-12-11"
+}
