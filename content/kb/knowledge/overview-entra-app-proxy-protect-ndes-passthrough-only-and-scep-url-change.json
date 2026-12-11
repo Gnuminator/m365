@@ -1,0 +1,72 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-app-proxy-protect-ndes-passthrough-only-and-scep-url-change",
+  "kind": "overview",
+  "title": "Publishing NDES through Application Proxy: Passthrough only, expect 403 on mscep.dll, then change the SCEP URL given to devices",
+  "services": [
+    "entra",
+    "intune"
+  ],
+  "claim": "Application Proxy can protect a Network Device Enrollment Service (NDES) server. Install the connector on any server in the corporate network with access to NDES, not necessarily the NDES server itself. Publish NDES as an on-premises application with the NDES server as Internal Url and Pre Authentication set to Passthrough, because the SCEP protocol has no preauthentication option. Test the External URL, which should show the default IIS welcome page, then add /certsrv/mscep/mscep.dll, which should return HTTP Error 403 Forbidden. Finally change the NDES URL that devices receive: in Configuration Manager adjust the certificate registration point URL, in Intune standalone edit or create the SCEP policy with the new URL.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, page date 03/25/2026 or earlier, read 2026-12-11). Not tested in a tenant. The page says the 403 on mscep.dll is the expected final test result.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, read 2026-12-11)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. See the live check report on the pull request."
+      }
+    },
+    "docsDisagree": [
+      "None found in the page read."
+    ],
+    "whatItIs": "Guidance for exposing NDES to internet devices through Application Proxy (app-proxy-protect-ndes.md lines 16-27).",
+    "whenToUse": [
+      "Internet-based devices must request SCEP certificates from an on-premises NDES server without opening it directly."
+    ],
+    "steps": [
+      "Install and register the connector with an Application Administrator account from the same directory where Application Proxy is enabled (lines 28-35).",
+      "Add an on-premises application, Internal Url the NDES server, Pre Authentication Passthrough, copy the External URL (lines 48-57).",
+      "Test the External URL for the IIS page, then the mscep.dll path for 403 (lines 59-62).",
+      "Change the NDES URL pushed to devices in Configuration Manager or the Intune SCEP policy (lines 63-65)."
+    ],
+    "prerequisites": [
+      "Role: at least Application Administrator (line 20).",
+      "For an outbound proxy run ConfigureOutBoundProxy.ps1 from the connector folder (line 40)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Passthrough is the only choice. SCEP cannot do preauthentication (line 55)."
+      },
+      {
+        "text": "Install more connectors on other servers for high availability (line 44)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-ndes-reverse-proxy-needs-pass-through-and-40kb-uris"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/app-proxy/app-proxy-protect-ndes.md",
+      "lines": "16-65",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/app-proxy-protect-ndes",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Thread 'Continue SC-300 page coverage' (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-11",
+  "updated": "2026-12-11"
+}
