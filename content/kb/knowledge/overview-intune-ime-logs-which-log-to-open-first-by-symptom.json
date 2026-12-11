@@ -1,0 +1,109 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-ime-logs-which-log-to-open-first-by-symptom",
+  "kind": "overview",
+  "title": "Intune management extension logs: which log to open first, by symptom (app install, script, check-in, remediation)",
+  "services": [
+    "intune"
+  ],
+  "claim": "The Intune management extension (IME) writes a family of log files into C:\\ProgramData\\Microsoft\\IntuneManagementExtension\\Logs, and which one you open first depends on the symptom. The docs call two logs main, each for its own scope. IntuneManagementExtension.log is the main log of the agent itself: check-ins, policy requests, policy processing and reporting. AppWorkload.log is the main log for apps: app check-ins, installs, applicability and detection. So [Inference] for a Win32 app that did not install, start with AppWorkload.log (with AppActionProcessor.log for detection and applicability checks) and use IntuneManagementExtension.log when the question is whether the device checked in and processed policy at all. For a PowerShell script open AgentExecutor.log, for a remediation or custom compliance script HealthScripts.log, and for endpoint analytics Sensor.log. Open the logs with CMTrace.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; management-extension-windows.md is dated 04/07/2026 and troubleshoot-win32.md 10/02/2025), not tested on a device. The live check has not been done for this record. The choice of which log to open first for a given symptom is built from the two pages' log descriptions; the pages themselves do not give a symptom table. That mapping is labelled Inference where it goes beyond the page text. Not yet known: log file names and what they hold change with IME versions, so check the live pages.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-09).",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-10 on the owner's PC (sentence comparison of the management extension page, not a full read): live ms.date 2026-11-11 (frozen 2026-04-07), and every frozen sentence of the cited lines was found live (0 without a close live match), so the log names and paths are not shown to have changed. Not confirmed for sentences added since April 2026; the live text was not read in plain text."
+      }
+    },
+    "docsDisagree": [
+      "Which log is the main one: both pages call IntuneManagementExtension.log the main log of the agent (check-ins, policy requests, policy processing and reporting; management-extension-windows.md line 177; troubleshoot-win32.md line 43), and the Win32 page also calls AppWorkload.log the main app workload log (troubleshoot-win32.md line 48). So there is no direct conflict, but a reader of the Win32 page sees two logs called main. The IME page also says to use AppWorkload.log to troubleshoot and analyze Win32 app management events (management-extension-windows.md line 171). Reading: IntuneManagementExtension.log is the main log of the agent, AppWorkload.log is the main log for apps. That reading is an Inference that reconciles the two lines; neither page states it as a rule.",
+      "What a few files hold differs between the two tables. The IME page says AppActionProcessor.log tracks detection and applicability check actions for assigned apps (management-extension-windows.md line 179), and the troubleshooting page says it tracks the Application Action Processor, including detection and applicability checks (troubleshoot-win32.md line 47), and also that AppWorkload.log includes app applicability and app detection logging (line 48). So detection details can appear in both; check both."
+    ],
+    "whatItIs": "The IME is the agent that installs Win32 apps and runs PowerShell scripts and other workloads. Its logs sit in C:\\ProgramData\\Microsoft\\IntuneManagementExtension\\Logs, and CMTrace.exe is the viewer the docs name (management-extension-windows.md line 167; troubleshoot-win32.md line 37). The agent installs there when applicable and shows as IntuneManagementExtension under Services in Task Manager (management-extension-windows.md line 89).",
+    "whenToUse": [
+      "A Win32 app shows as failed or not installed: [Inference] open AppWorkload.log first (management-extension-windows.md lines 171 and 180; troubleshoot-win32.md line 48). Then AppActionProcessor.log for detection and applicability (troubleshoot-win32.md line 47).",
+      "You need to know whether the device checked in and received policy: IntuneManagementExtension.log (management-extension-windows.md line 177).",
+      "A PowerShell script deployed from Intune did not run: AgentExecutor.log (management-extension-windows.md line 178; troubleshoot-win32.md line 44).",
+      "A remediation or compliance script is not running: HealthScripts.log. The page says all workloads that use remediation scripts log there, including custom compliance scripts, managed installer, hardware configuration and on-demand proactive remediations (troubleshoot-win32.md line 49).",
+      "Endpoint analytics data is missing: Sensor.log (management-extension-windows.md line 186).",
+      "Not for: Intune MDM (non-IME) policy problems, where the IME may not be involved at all. [Inference] The IME logs cover the IME workloads only; use the MDM diagnostic report for the rest."
+    ],
+    "alternatives": [
+      {
+        "name": "Collect logs from the admin center",
+        "useWhen": "You cannot reach the device. The Win32 troubleshooting page says to select Collect logs in the app's Installation details pane (troubleshoot-win32.md line 33)."
+      },
+      {
+        "name": "Restart the IntuneManagementExtension service",
+        "useWhen": "You want a fresh check-in before reading the logs again. Restarting the service in Task Manager starts a check-in immediately (management-extension-windows.md line 101)."
+      }
+    ],
+    "steps": [
+      "Open C:\\ProgramData\\Microsoft\\IntuneManagementExtension\\Logs and view the file with CMTrace.exe (management-extension-windows.md line 167).",
+      "Pick the log from the list below, then read the newest lines for the app or script ID. IntuneManagementExtension.log: main agent log, check-ins and policy. AppWorkload.log: app check-ins, installs, applicability and detection. AppActionProcessor.log: detection and applicability checks. AgentExecutor.log: PowerShell script runs. HealthScripts.log: remediation scripts. ClientHealth.log: health of the IME (the Win32 page calls it SideCar agent client health). Sensor.log: the endpoint analytics collector (management-extension-windows.md lines 177-186; troubleshoot-win32.md lines 43-49).",
+      "If the log has rolled over, look at _IntuneManagementExtension.log, the saved copy of IntuneManagementExtension.log after the log rolls over (troubleshoot-win32.md line 46).",
+      "Other logs on the list: ClientCertCheck.log (device client certificate checks), DeviceHealthMonitoring.log (hardware readiness and inventory collectors), NotificationInfra.log (notifications through the real-time channel) and Win32AppInventory.log (app inventory collector) (management-extension-windows.md lines 181-187)."
+    ],
+    "prerequisites": [
+      "The IME must be installed on the device. It installs automatically when a feature that needs it is assigned and the prerequisites are met (see the IME record).",
+      "Access to the device, or the Collect logs option in the admin center for Win32 apps (troubleshoot-win32.md line 33)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Do not stop at one log. A Win32 failure can show in AppWorkload.log (the install or detection step) while the reason the device never tried is in IntuneManagementExtension.log (no check-in). The pages name the logs separately and give no combined order, so this advice is an Inference."
+      },
+      {
+        "text": "ClientHealth.log is described two ways: the IME page says it tracks the health of the Intune management extension (management-extension-windows.md line 182), the Win32 page says it tracks SideCar agent client health (troubleshoot-win32.md line 45). [Inference] They are probably the same log under two descriptions."
+      },
+      {
+        "text": "HealthScripts.log covers more than proactive remediations. On the Win32 page it also covers custom compliance scripts, managed installer and hardware configuration (troubleshoot-win32.md line 49), while the IME page only says it tracks remediations that run on a regular schedule (management-extension-windows.md line 184)."
+      },
+      {
+        "text": "A log can roll over, so an older event may be in the underscore copy, _IntuneManagementExtension.log (troubleshoot-win32.md line 46)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-intune-troubleshooting-app-installs-win32-and-ime-logs",
+    "knowledge/overview-intune-management-extension-what-installs-it-and-what-it-runs",
+    "knowledge/overview-intune-win32-app-return-codes-restart-behavior-and-grace-period"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/tools/management-extension-windows.md",
+      "lines": "87-102",
+      "url": "https://learn.microsoft.com/intune/device-management/tools/management-extension-windows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/tools/management-extension-windows.md",
+      "lines": "165-187",
+      "url": "https://learn.microsoft.com/intune/device-management/tools/management-extension-windows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/troubleshoot-win32.md",
+      "lines": "33-49",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/troubleshoot-win32",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "MD-102 round 3 gaps thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

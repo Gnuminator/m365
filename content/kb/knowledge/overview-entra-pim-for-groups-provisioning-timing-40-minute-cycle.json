@@ -1,0 +1,86 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-pim-for-groups-provisioning-timing-40-minute-cycle",
+  "kind": "overview",
+  "title": "PIM for Groups and app provisioning: first five activations per 10 seconds take 2 to 10 minutes, the rest wait up to 40 minutes",
+  "services": [
+    "entra"
+  ],
+  "claim": "When a group is used to provision users to an application and a user activates group membership in PIM, the membership is provisioned within 2 to 10 minutes. Throttling allows five requests per 10 seconds: the first five users activating within a 10 second window are provisioned in 2 to 10 minutes, and the sixth user and above wait for the next synchronization cycle, which runs every 40 minutes. The limits are per enterprise application. A user added to the group outside PIM activation is provisioned in the next 40 minute cycle.",
+  "caveat": "Based on a frozen docs copy (entra-docs, retrieved 2026-12-03; the page date in the copy is 04/23/2026), not tested in a tenant. Not yet known: whether the live page gives the same figures.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03; copy read 2026-12-10)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. The frozen page was not compared with the live Learn page. Not yet known: the throttling figures on the live page."
+      }
+    },
+    "docsDisagree": [
+      "None found. Three app provisioning tutorials in the same frozen copy repeat the same figures (2 to 10 minutes, five requests per 10 seconds, 40 minute cycle): aws-single-sign-on-provisioning-tutorial.md, g-suite-provisioning-tutorial.md and snowflake-provisioning-tutorial.md lines 211-215. This is a keyword search of the frozen copy, not a read of every provisioning page."
+    ],
+    "whatItIs": "Timing facts for provisioning group membership to an app when the group is managed with Privileged Identity Management for Groups (concept-pim-for-groups.md lines 88-97).",
+    "whenToUse": [
+      "Users activate PIM group membership and say the app does not see it yet.",
+      "You plan a large group of eligible members who may all activate at the same time, such as at the start of a shift.",
+      "Not for Entra role activation delays: this is only about provisioning to an application."
+    ],
+    "alternatives": [],
+    "steps": [
+      "Membership added outside PIM activation: provisioned in the next synchronization cycle, which runs every 40 minutes (line 91).",
+      "User activates group membership in PIM: provisioned in 2 to 10 minutes. When many requests arrive together they are throttled at five requests per 10 seconds (lines 92-93).",
+      "First five users in a 10 second window for a specific application: provisioned within 2 to 10 minutes (line 94).",
+      "Sixth user and above in the same 10 second window: provisioned in the next synchronization cycle, which runs every 40 minutes. The throttling limits are per enterprise application (line 95).",
+      "If a user still cannot reach the group in the target app, review the PIM logs and the provisioning logs to confirm the membership was updated. The app may need extra time to apply it. You can create Azure Monitor alerts for failures (lines 96-97)."
+    ],
+    "prerequisites": [
+      "A group managed with PIM for Groups that is provisioned to an enterprise application, because the timings and the throttle of five requests per 10 seconds apply to provisioning group membership to a specific application (concept-pim-for-groups.md lines 91-95).",
+      "Access to the PIM logs and the provisioning logs to check that the membership was updated, and Azure Monitor if you want alerts for failures (lines 96-97).",
+      "Licence and role requirements are not in the lines cited here and are Not yet known from this record."
+    ],
+    "pitfalls": [
+      {
+        "text": "The 40 minutes is the provisioning sync cycle, not a PIM activation delay. [Advice, not in source] Do not tell users that activation itself takes 40 minutes."
+      },
+      {
+        "text": "Throttling is per enterprise application, not per tenant or per group (line 95)."
+      },
+      {
+        "text": "How fast the membership takes effect in the app also depends on how the target app was built (line 96)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-pim-for-roles-and-groups"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/privileged-identity-management/concept-pim-for-groups.md",
+      "lines": "88-97",
+      "url": "https://learn.microsoft.com/entra/id-governance/privileged-identity-management/concept-pim-for-groups",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/saas-apps/snowflake-provisioning-tutorial.md",
+      "lines": "211-215",
+      "url": "https://learn.microsoft.com/entra/identity/saas-apps/snowflake-provisioning-tutorial",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Thread 'Close MD-102 r5 and SC-300 r4 gaps' (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-10",
+  "updated": "2026-12-10"
+}

@@ -1,0 +1,144 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-troubleshooting-app-installs-win32-and-ime-logs",
+  "kind": "overview",
+  "title": "Troubleshooting Intune app installs on Windows: status, IME logs and common causes",
+  "services": [
+    "intune"
+  ],
+  "claim": "When a Windows app does not install through Intune, work from the admin center to the device. First look at the app's install status and the Troubleshoot + support pane, then use Collect logs on the Win32 installation details, then read the Intune management extension (IME) logs on the device, mainly AppWorkload.log and AppActionProcessor.log, in C:\\ProgramData\\Microsoft\\IntuneManagementExtension\\Logs. [Inference] Many Win32 failures trace to a short list of causes, each named on these pages: the IME never installed, the device does not meet the prerequisites, antimalware scanning the IME folders, a wrong detection rule, a user-targeted app that needs admin rights, or an installer that is not silent.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. Log file names and the IME version requirement move often. The Learn troubleshooting pages that these docs link to (under /troubleshoot/mem/intune) are NOT in our copy, so the deeper log reading steps are Not yet known here. The docs disagree on how often the IME checks in (see docsDisagree).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 4 frozen sentences differed, 4 with no close live match; the differences read were wording changes, no changed claim found, the unmatched sentences were not read in plain text. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "IME check-in interval: win32.md line 48 says every hour (or on service or device restart); management-extension-windows.md line 94 says every 8 hours, independent of the MDM check-in. Not yet known which is current.",
+      "Which feature installs the IME: troubleshoot-win32.md line 19 and win32.md line 14 name PowerShell scripts and Win32 apps. management-extension-windows.md lines 25 to 31 and 75 to 84 list more triggers (Store apps, custom compliance, remediations, endpoint analytics, Remote Help and others). This is a longer list, not a real conflict, but a device with only an older assignment type may still get the IME."
+    ],
+    "whatItIs": "A path for finding why a Windows app install failed or does not show as installed. Win32 apps (and several other features) are delivered by the Intune management extension, an agent that runs as the IntuneManagementExtension service on the device. Because the IME does the work, the useful evidence is in its logs, and [Inference] failures often trace to the agent, the device, the package or the detection rule.",
+    "whenToUse": [
+      "An app shows Failed, Install Pending or Not installed in Intune for some or all devices.",
+      "An app installs but Intune reports it as not installed (look at detection first).",
+      "A required app never reaches a device (look at targeting, IME install and check-in).",
+      "Not for: Android LOB error codes (monitor-assignments.md lines 85 to 120 lists those separately, for AOSP and Android Enterprise fully managed and dedicated devices only; iOS is not covered there) and Microsoft Store app install failures, which these pages barely cover."
+    ],
+    "alternatives": [
+      {
+        "name": "Collect diagnostics from the device",
+        "useWhen": "You want a bundle of device logs without touching the device. See the diagnostics overview record in this series (record 68)."
+      }
+    ],
+    "steps": [
+      "Open the app in the Intune admin center (Apps, All apps, the app). Check the overview graphs and Device install status for the status and status details of the failing device (monitor-assignments.md lines 24 to 68).",
+      "Open Troubleshoot + support to see when the app was created, modified, targeted and delivered to the device (troubleshoot-win32.md line 25).",
+      "For a Win32 app with an installation issue, open the Installation details for that device and choose Collect logs (troubleshoot-win32.md line 33).",
+      "On the device, check the basics from the troubleshooting page: targeting reached the device so the agent was installed, the OS version is supported, and the device is not in Windows S mode (it does not support MSI) (troubleshoot-win32.md lines 103 to 106).",
+      "Open C:\\ProgramData\\Microsoft\\IntuneManagementExtension\\Logs in CMTrace. [Inference] Start with AppWorkload.log (app check-ins, installs, applicability and detection), then AppActionProcessor.log (detection and applicability checks) and IntuneManagementExtension.log (check-ins and policy processing). The Win32 page calls AppWorkload.log the main app workload log and IntuneManagementExtension.log the main client log, so [Inference] they are main logs for different scopes: IntuneManagementExtension.log for the agent's check-ins and policy, AppWorkload.log for the app install itself (troubleshoot-win32.md lines 35 to 49, management-extension-windows.md lines 165 to 187).",
+      "If detection is the doubt, test the file version with the example PowerShell command on the page: it writes the version to STDOUT and exits 0 if it matches, else exits 1 (troubleshoot-win32.md lines 63 to 101).",
+      "To force a new check-in on the device: Company Portal, Settings, Sync, or restart the IntuneManagementExtension service in Task Manager (management-extension-windows.md lines 97 to 101)."
+    ],
+    "prerequisites": [
+      "Access to the app and its device status in the Intune admin center.",
+      "For device-side steps: local admin access to read C:\\ProgramData\\Microsoft\\IntuneManagementExtension\\Logs and a viewer such as CMTrace.exe (troubleshoot-win32.md line 37). [Inference] Reading that folder needs admin rights on the device; the page does not say.",
+      "A device that meets the IME prerequisites: Entra joined, hybrid joined or registered, enrolled in Intune, not Windows Home or S mode, and IME version 1.58.103.0 or later (management-extension-windows.md lines 22 and 38 to 68).",
+      "Network access for Intune: devices behind a firewall or proxy need the Intune endpoints open (management-extension-windows.md line 68). If the proxy is set per user, a user must be signed in or the BITS proxy must be set (lines 128 and 132)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Antimalware that scans the IME Content folder and C:\\Windows\\IMECache can break Win32 installs. The docs say to exclude both, and give the x64 and x86 content folder paths.",
+        "record": "knowledge/intune-win32-antimalware-should-exclude-ime-content-and-imecache"
+      },
+      {
+        "text": "A custom detection script marks the app installed only with exit code 0 and data in STDOUT, and any STDERR output means not installed. A detection rule that is slightly wrong is the usual reason an installed app shows as not installed [Inference, from the all-rules-must-match rule].",
+        "record": "knowledge/intune-win32-custom-detection-script-needs-exit-0-stdout-and-empty-stderr"
+      },
+      {
+        "text": "A user-targeted Win32 app that needs admin rights fails for a standard user.",
+        "record": "knowledge/intune-win32-user-targeted-app-needing-admin-rights-fails-for-standard-users"
+      },
+      {
+        "text": "Interactive installers are unsupported. The page says to install silently and not use tools like serviceui.exe.",
+        "record": "knowledge/intune-win32-install-must-be-silent-interactive-and-serviceui-unsupported"
+      },
+      {
+        "text": "Mixing Win32 and LOB apps during Autopilot enrollment can fail because both use the Trusted Installer service. Device preparation allows the mix.",
+        "record": "knowledge/intune-lob-windows-mixing-with-win32-breaks-autopilot-but-not-device-prep"
+      },
+      {
+        "text": "The IME does not download if the device is not Entra joined, no script or Win32 app is assigned, the device cannot check in (no internet or WNS), it is in S mode, its config file was altered, or the app was installed outside Intune's automatic mechanism. The Microsoft Intune Windows Agent app in Entra can also get disabled by subscription checks, which stops user-targeted payloads (management-extension-windows.md lines 122 to 163)."
+      },
+      {
+        "text": "Android app assignment error 0x87D55017 means the app could not be downloaded because it was too large (the page lists this Android error for AOSP, fully managed and dedicated devices): the admin uploaded an APK that exceeds the allowed download size of 2 GB, and the fix is to upload a smaller APK (monitor-assignments.md line 110). The 2 GB limit is about Android APKs; the iOS line-of-business app 2 GB limit is a separate fact in another record."
+      }
+    ],
+    "troubleshooting": [
+      "Intune removes the IME if no PowerShell scripts are assigned to the device, the device is no longer managed, or the IME is in an irrecoverable state for over 24 hours (device awake) (management-extension-windows.md lines 114 to 118). The removal list names only PowerShell scripts as an assignment; Not yet known whether the IME is also removed when only Win32 apps or other features are unassigned.",
+      "[Advice, not in source] Change one thing at a time, re-sync, and read the newest AppWorkload.log lines for the app's ID before changing the package.",
+      "To check automatic enrollment on the device, create the Advanced Diagnostic Report under Settings, Accounts, Access work or school, and look for the MDMDeviceWithAAD property in MDMDiagReport (management-extension-windows.md lines 134 to 140)."
+    ]
+  },
+  "related": [
+    "knowledge/overview-intune-ime-logs-which-log-to-open-first-by-symptom",
+    "knowledge/intune-win32-antimalware-should-exclude-ime-content-and-imecache",
+    "knowledge/intune-win32-custom-detection-script-needs-exit-0-stdout-and-empty-stderr",
+    "knowledge/intune-win32-user-targeted-app-needing-admin-rights-fails-for-standard-users",
+    "knowledge/intune-win32-install-must-be-silent-interactive-and-serviceui-unsupported",
+    "knowledge/intune-lob-windows-mixing-with-win32-breaks-autopilot-but-not-device-prep"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/troubleshoot-win32.md",
+      "lines": "13-108",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/troubleshoot-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/tools/management-extension-windows.md",
+      "lines": "15-187",
+      "url": "https://learn.microsoft.com/intune/device-management/tools/management-extension-windows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/monitor-assignments.md",
+      "lines": "11-120",
+      "url": "https://learn.microsoft.com/intune/app-management/monitor-assignments",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/win32.md",
+      "lines": "14-14",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/win32.md",
+      "lines": "48-48",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/win32",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Overview batch 6 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-10"
+}

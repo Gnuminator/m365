@@ -1,0 +1,88 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-access-review-scope-timing-catalog-12-hour-lag",
+  "kind": "overview",
+  "title": "Access review scope timing: catalog changes within 12 hours may be missed, and new users are skipped by the inactivity filter",
+  "services": [
+    "entra"
+  ],
+  "claim": "Two timing rules decide who is in an access review. In a catalog access review, changes made within 12 hours before the review starts, such as adding users or resources, may not be reflected in that review. In a group membership review scoped to inactive users, a user created or invited more recently than the Days inactive value is not in scope: with 90 days of inactivity, a guest invited 20 days ago is left out so the user can sign in at least once before being removed. Days inactive can go up to 730 days.",
+  "caveat": "Based on a frozen docs copy (entra-docs, retrieved 2026-12-03; catalog page dated 03/12/2026, create page dated 03/12/2026), not tested in a tenant. Not yet known: whether the live pages give the same lag and limits. An existing record (access reviews) holds the licence picture.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03; copy read 2026-12-10)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. The frozen pages were not compared with the live Learn pages. Not yet known: the 12 hour wording and the 730 day maximum on the live pages."
+      }
+    },
+    "docsDisagree": [
+      "None found. A keyword search of the frozen copy for the 12 hour catalog lag and the 730 day maximum found no other page giving a different figure. This is a search, not a read of every access review page."
+    ],
+    "whatItIs": "Edge rules about who and what an access review includes, which matter when a review looks wrong right after a change.",
+    "whenToUse": [
+      "A catalog access review does not show a user or resource you added this morning.",
+      "An inactive-user review leaves out a recently invited guest and you need to explain why.",
+      "Not for licence questions: see the main access reviews record."
+    ],
+    "alternatives": [
+      {
+        "name": "Plain group membership or application review",
+        "useWhen": "You want the review to include everyone currently in the group without the catalog timing issue.",
+        "record": "knowledge/overview-entra-access-reviews"
+      }
+    ],
+    "steps": [
+      "Catalog reviews: add users or resources to the catalog before the review is scheduled. Changes made within 12 hours before the review starts may not be reflected (catalog-access-reviews.md lines 41-42). Catalog reviews support groups, applications and custom data provided resources only (line 36).",
+      "Inactive users: in a group membership review, tick Inactive users (on tenant level) under Users scope and set Days inactive, up to 730 days (two years). Only users who have not signed in, interactively or non-interactively, to the tenant for that many days are in the review (create-access-review.md line 84).",
+      "New accounts: users created or invited more recently than the Days inactive value are not in scope. Example: with 90 days, a guest invited less than 90 days ago, such as 20 days ago, is not in the review (create-access-review.md line 87)."
+    ],
+    "prerequisites": [
+      "For a catalog review: the groups, applications or custom data provided resources must first be added to a catalog (catalog-access-reviews.md line 23). Only those three resource types are supported (line 36). Changes made within 12 hours before the review starts may not be reflected (line 42).",
+      "For the inactive users filter: a group membership review, where you tick Inactive users (on tenant level) under Users scope (create-access-review.md line 84).",
+      "Licence and role requirements for access reviews are not in the lines cited here and are Not yet known from this record; see the main access reviews record."
+    ],
+    "pitfalls": [
+      {
+        "text": "The 12 hour lag is for catalog reviews. Adding a user shortly before the start can leave that user out of the review (catalog-access-reviews.md line 42). [Advice, not in source] Schedule the review start more than 12 hours after your last catalog change."
+      },
+      {
+        "text": "A guest with a recent invitation is skipped by the inactivity filter on purpose, so that they can sign in at least once before being removed (create-access-review.md line 87)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-access-reviews",
+    "knowledge/overview-entra-external-user-lifecycle-sponsors-inactivity-and-removal"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/catalog-access-reviews.md",
+      "lines": "23-42",
+      "url": "https://learn.microsoft.com/entra/id-governance/catalog-access-reviews",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/id-governance/create-access-review.md",
+      "lines": "84-87",
+      "url": "https://learn.microsoft.com/entra/id-governance/create-access-review",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Thread 'Close MD-102 r5 and SC-300 r4 gaps' (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-10",
+  "updated": "2026-12-10"
+}
