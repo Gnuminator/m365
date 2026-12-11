@@ -1,0 +1,160 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-windows-laps-migration-from-legacy-laps",
+  "kind": "overview",
+  "title": "Migrating from legacy Microsoft LAPS to Windows LAPS: immediate, side by side and emulation mode",
+  "services": [
+    "intune",
+    "entra"
+  ],
+  "claim": "Legacy Microsoft LAPS (a Group Policy client side extension you install) is deprecated on Windows 11 23H2 and later, and Windows LAPS is built in. To migrate an existing device you have two documented approaches. Immediate transition: disable or remove the legacy policy and create and apply a Windows LAPS policy at nearly the same time, target the same local account, monitor that the password is updated, then remove the legacy software. Side by side: add a second local account, apply the Windows LAPS policy to it, confirm it works, then disable the legacy policy, remove the legacy software and delete the extra account. Both policies must never target the same account. A transitional option is legacy Microsoft LAPS emulation mode, where Windows LAPS honors your existing legacy Group Policy settings, but it only works for Active Directory, stores passwords in clear text and cannot be used if the legacy client side extension is installed or any Windows LAPS policy exists. When Intune delivers a Windows LAPS policy it takes precedence over, and overwrites, legacy and GPO LAPS settings, and the first time a Windows LAPS policy applies the device rotates the password immediately.",
+  "caveat": "Based on a frozen copy of the Windows Server docs LAPS folder (commit 4dc51609, project file windowsserverdocs-laps-4dc51609.tar.gz, CC BY 4.0) and the frozen Intune docs (Sep 2026). Not tested in a tenant. The migration and emulation pages are dated May 2025, the overview page Sep 2026. Not yet live checked. Not yet known: whether the Intune LAPS policy for a device that still has the legacy client side extension installed behaves exactly as the emulation page describes (the Intune pages only say Intune's policy takes precedence).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "Windows Server docs frozen copy, commit 4dc51609d4d3ff94d8152f20b73495d3d9789520 (pin windowsserverdocs-laps-4dc51609); Intune docs 2026-09-02 (pin memdocs-4b5429df). Copy read 2026-12-09.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed; not a read of the whole page): the Intune LAPS overview and deploy-policy pages have newer ms.dates (2026-11-11, frozen 2025) but the differing sentences are rewording only (FAQ phrasing, 'the device's built-in local admin account'); the script reported no differences on the cited windowsserverdocs LAPS pages. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Emulation versus side by side: the emulation page says legacy emulation mode applies only if no Windows LAPS policy is on the machine and legacy LAPS is not installed (laps-scenarios-legacy.md lines 37 to 43), and that Windows LAPS always ignores a legacy policy when a Windows LAPS policy exists. The migration page says legacy and Windows LAPS can run side by side if they target different accounts (laps-scenarios-migration.md lines 14 and 45 to 58). The pages do not explain how both can run. [Inference] In side by side the legacy software (the real client side extension) still enforces its own policy, while Windows LAPS enforces its own. Not yet known.",
+      "Emulation mode and Intune: the Windows LAPS overview says native Windows LAPS settings take precedence and the emulated legacy settings are ignored (laps-overview.md lines 146 to 147), and the Intune pages say the CSP based policy overrides GPO and legacy LAPS configurations (device-security/laps/overview.md lines 27 and 143 to 145). Both agree on precedence. They do not say what happens to the old legacy managed account's password when the Intune policy targets a different account. Not yet known."
+    ],
+    "whatItIs": "Windows LAPS is part of Windows and does not need an install. Legacy Microsoft LAPS is the older download that installs a Group Policy client side extension (CSE, AdmPwd.dll) and stores passwords in Active Directory in clear text. Because Windows LAPS is always on once a device is joined to Entra ID or Active Directory, the key migration risk is timing: it starts enforcing as soon as a policy reaches the device. The immediate transition swaps the policy and software in one go. The side by side approach adds a second account so both can run until you are confident. Emulation mode lets Windows LAPS read legacy Group Policy settings, for example when you cannot yet author new policies, but with limits: Windows Server Active Directory only, clear text storage only, no encryption, no Entra ID backup, no password history, and legacy schema, ADMX files and ACLs must still be managed with the legacy tools. A policy for Windows LAPS from Intune, GPO or raw registry always wins over a legacy policy.",
+    "whenToUse": [
+      "You have legacy Microsoft LAPS in Active Directory and want to move to Windows LAPS: use the immediate transition if you can apply the new policy and remove the old one together on the same account.",
+      "You want to keep the old behavior while you test Windows LAPS: use side by side with a second local account.",
+      "You cannot yet create new Windows LAPS policy but must stop installing the legacy software: use legacy emulation mode as a temporary measure, and plan to move to native settings.",
+      "Devices run Windows 11 23H2 or later: the legacy installer is blocked there, so native Windows LAPS is the supported way.",
+      "Not for: macOS (a separate Intune LAPS feature)."
+    ],
+    "alternatives": [
+      {
+        "name": "Intune Windows LAPS policy (Account protection)",
+        "useWhen": "Devices are Entra joined or hybrid joined and managed by Intune. The CSP policy takes precedence over GPO and legacy settings."
+      },
+      {
+        "name": "Windows LAPS through Group Policy (hybrid joined or domain joined)",
+        "useWhen": "You manage with GPO and back up to Active Directory or, for hybrid devices, Entra ID."
+      },
+      {
+        "name": "Legacy emulation mode",
+        "useWhen": "A temporary bridge only. The docs recommend native Windows LAPS for encryption."
+      }
+    ],
+    "steps": [
+      "Prepare: configure Windows LAPS first (Entra ID or Windows Server Active Directory) (laps-scenarios-migration.md lines 16 to 18).",
+      "Immediate transition: disable or remove the legacy policy and create and apply the Windows LAPS policy at the same time. Target the same account as before. If you pick another account, create it first (lines 26 to 39).",
+      "After the first Windows LAPS policy apply, expect an immediate password rotation on the device (line 41).",
+      "Monitor: check the Windows LAPS event log channel for password update events, or for Active Directory look for a new or updated msLAPS-PasswordExpirationTime attribute, or check Entra ID or Intune and use Get-LapsADPassword or Get-LapsAADPassword (lines 60 to 66).",
+      "Remove the legacy software: uninstall the MSI (msiexec /q /uninstall with the legacy product code) or, if the CSE was copied by hand, unregister and delete AdmPwd.dll (lines 68 to 83).",
+      "Side by side instead: add a second local account, apply the Windows LAPS policy to it, monitor, then disable the legacy policy, remove the legacy software and delete the extra account (lines 45 to 58).",
+      "For new OS installs and deployment workflows: use a clean staging OU, target a different account than the one the workflow uses, or disable emulation mode (BackupDirectory set to 0 under HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\LAPS\\Config) until the workflow ends (laps-concepts-overview.md lines 197 to 221; laps-scenarios-legacy.md lines 61 to 65)."
+    ],
+    "prerequisites": [
+      "A configured Windows LAPS setup in Entra ID or Windows Server Active Directory (laps-scenarios-migration.md lines 16 to 18).",
+      "A supported Windows build (the Windows LAPS platforms list). Legacy LAPS is deprecated on Windows 11 23H2 and later (laps-overview.md lines 119 to 126).",
+      "For emulation mode: legacy Microsoft LAPS schema, ADMX and ACLs still managed with the legacy tools, the legacy CSE not installed, and no Windows LAPS policy on the device (laps-scenarios-legacy.md lines 21 to 59)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Never have a Windows LAPS policy and a legacy policy managing the same account. Two managers on one account is a security risk and not supported (laps-scenarios-migration.md line 56; laps-scenarios-legacy.md lines 41 to 43)."
+      },
+      {
+        "text": "Windows LAPS is always on. The moment a policy applies, Windows LAPS enforces it and rotates the password, which can break an OS deployment workflow that signs in with the same local account. Use a staging OU, a different account, or temporarily disable emulation mode (laps-concepts-overview.md lines 197 to 221)."
+      },
+      {
+        "text": "Windows LAPS manages only one local administrator account per device. If two Intune policies name different accounts, a conflict must be resolved first (Intune LAPS overview lines 135 to 141)."
+      },
+      {
+        "text": "Emulation mode needs the legacy CSE not to be installed. If the CSE is present (the DllName registry value under the GPExtensions key points to a file), Windows LAPS treats legacy LAPS as installed and does not enter emulation mode (laps-scenarios-legacy.md lines 45 to 49; laps-overview.md line 146)."
+      },
+      {
+        "text": "Emulation mode limits: clear text password in Active Directory only, no encryption, no Entra ID backup, no history, ignored on domain controllers, Windows LAPS settings that legacy does not have stay at defaults, and the AD Users and Computers console does not show the legacy attributes (laps-scenarios-legacy.md lines 15 and 51 to 57; laps-overview.md line 149)."
+      },
+      {
+        "text": "Get-LapsADPassword can read the legacy password attribute, but the Account and PasswordUpdateTime fields are blank, and Set-LapsADPasswordExpirationTime cannot expire a legacy password (laps-scenarios-legacy.md lines 67 to 89)."
+      },
+      {
+        "text": "Polling: the legacy CSE ran with each Group Policy refresh, but Windows LAPS polls once per hour regardless of refresh (laps-concepts-overview.md lines 65 to 94). A policy change may not show instantly. The same page has a manual policy processing step (lines 79 to 94)."
+      },
+      {
+        "text": "When the Intune policy lands on a device that had legacy or GPO LAPS settings, the Intune CSP policy overwrites them. Check which account the Intune policy targets before assigning (Intune LAPS overview lines 27 and 143 to 145)."
+      }
+    ]
+  },
+  "related": [],
+  "sources": [
+    {
+      "pin": "windowsserverdocs-laps-4dc51609",
+      "path": "WindowsServerDocs/identity/laps/laps-scenarios-migration.md",
+      "lines": "10-87",
+      "url": "https://learn.microsoft.com/windows-server/identity/laps/laps-scenarios-migration",
+      "changes": "reworded"
+    },
+    {
+      "pin": "windowsserverdocs-laps-4dc51609",
+      "path": "WindowsServerDocs/identity/laps/laps-scenarios-legacy.md",
+      "lines": "11-97",
+      "url": "https://learn.microsoft.com/windows-server/identity/laps/laps-scenarios-legacy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "windowsserverdocs-laps-4dc51609",
+      "path": "WindowsServerDocs/identity/laps/laps-overview.md",
+      "lines": "117-157",
+      "url": "https://learn.microsoft.com/windows-server/identity/laps/laps-overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "windowsserverdocs-laps-4dc51609",
+      "path": "WindowsServerDocs/identity/laps/laps-concepts-overview.md",
+      "lines": "65-94",
+      "url": "https://learn.microsoft.com/windows-server/identity/laps/laps-concepts-overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "windowsserverdocs-laps-4dc51609",
+      "path": "WindowsServerDocs/identity/laps/laps-concepts-overview.md",
+      "lines": "197-221",
+      "url": "https://learn.microsoft.com/windows-server/identity/laps/laps-concepts-overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/laps/overview.md",
+      "lines": "25-28",
+      "url": "https://learn.microsoft.com/intune/device-security/laps/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/laps/overview.md",
+      "lines": "135-146",
+      "url": "https://learn.microsoft.com/intune/device-security/laps/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/laps/deploy-policy.md",
+      "lines": "37-41",
+      "url": "https://learn.microsoft.com/intune/device-security/laps/deploy-policy",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Write MD-102 gap topics batch 1 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}
