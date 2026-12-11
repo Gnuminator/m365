@@ -1,0 +1,80 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-app-proxy-native-client-apps-msal-public-client-impersonation",
+  "kind": "overview",
+  "title": "Application Proxy for native client apps and private APIs: MSAL tokens in the header, public client registration, and delegated access to the proxy app",
+  "services": [
+    "entra"
+  ],
+  "claim": "Application Proxy can publish native client apps and on-premises APIs that use the Microsoft Authentication Library (MSAL). The proxy accepts Entra ID tokens sent in the header and authenticates the user itself, not with application tokens. Four steps: publish the proxy app and assign users, register the native app as a Public client (mobile and desktop) with redirect URI https://login.microsoftonline.com/common/oauth2/nativeclient, add API permissions to the proxy app (delegated, user_impersonation), and call the proxy URL with the MSAL access token as a Bearer header. For an API published this way, set Visible to users to No so it does not show in My Apps. APIs that use Integrated Windows Authentication may need Kerberos constrained delegation.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, page dates 03/25/2026 or earlier, read 2026-12-11). Not tested in a tenant.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, read 2026-12-11)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. See the live check report on the pull request."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read."
+    ],
+    "whatItIs": "Publishing a native app or private API through Application Proxy, using Entra ID tokens issued through MSAL (application-proxy-configure-native-client-application.md lines 16-22; application-proxy-secure-api-access.md lines 14-29).",
+    "whenToUse": [
+      "A desktop or mobile app must reach an on-premises API from outside without opening inbound firewall ports 80 and 443 (application-proxy-secure-api-access.md lines 14-21)."
+    ],
+    "steps": [
+      "Publish the proxy app and assign users (native client page lines 26-28).",
+      "Register the native app: New registration, choose supported account types, redirect URI type Public client (mobile and desktop) with https://login.microsoftonline.com/common/oauth2/nativeclient (lines 40-47).",
+      "API permissions, Add a permission, APIs my organization uses, pick the proxy app, Delegated permissions if the app acts as the signed-in user (lines 55-60). For the API sample the permission is user_impersonation and admin consent can be granted so users do not each consent (secure API page lines 126-130).",
+      "In code use MSAL AcquireTokenSilent then AcquireTokenInteractive and send the token as an Authorization Bearer header to the proxy external URL (native client page lines 62-96)."
+    ],
+    "prerequisites": [
+      "An account that can create and register apps (secure API page line 37)."
+    ],
+    "pitfalls": [
+      {
+        "text": "For a published API, set Visible to users to No on the enterprise app so the API does not appear in the MyApps panel (secure API page line 74)."
+      },
+      {
+        "text": "Conditional Access applies, so you can require Entra joined, hybrid joined or Intune managed devices and MFA for API access (secure API page line 31)."
+      },
+      {
+        "text": "APIs that use Integrated Windows Authentication might need Kerberos constrained delegation configured (secure API page line 93)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-app-proxy-kcd-sso-spnego-delegated-identity-timeouts-websockets"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/app-proxy/application-proxy-configure-native-client-application.md",
+      "lines": "16-96",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-configure-native-client-application",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/app-proxy/application-proxy-secure-api-access.md",
+      "lines": "14-130",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-secure-api-access",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Thread 'Continue SC-300 page coverage' (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-11",
+  "updated": "2026-12-11"
+}

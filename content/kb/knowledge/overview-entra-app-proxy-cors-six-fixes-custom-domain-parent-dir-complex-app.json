@@ -1,0 +1,70 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-app-proxy-cors-six-fixes-custom-domain-parent-dir-complex-app",
+  "kind": "overview",
+  "title": "Application Proxy CORS errors: why published apps on different domains fail and the six fixes",
+  "services": [
+    "entra"
+  ],
+  "claim": "A web app that calls a web API on another origin fails with a CORS error when both are published separately through Application Proxy, because each gets its own msappproxy.net domain and the AJAX call becomes cross-origin. Origin means scheme, host and port, so a different domain, port, scheme or subdomain is cross-origin. Fixes: (1) a custom domain so both publish under the same origin, (2) publish the common parent directory, (3) add an Access-Control-Allow-Origin response header on the web service (for IIS in IIS Manager), (4) change the app code to send that header, (5) extend access token lifetime when the call fails because the token expired and the app redirects to login.microsoftonline.com, (6) a complex application when preflight OPTIONS requests are used.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, page date 03/25/2026 or earlier, read 2026-12-11). Not tested in a tenant.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, read 2026-12-11)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. See the live check report on the pull request."
+      }
+    },
+    "docsDisagree": [
+      "None found in the page read."
+    ],
+    "whatItIs": "A troubleshooting page for same-origin policy failures on apps and APIs published through Application Proxy (application-proxy-understand-cors-issues.md lines 15-33).",
+    "whenToUse": [
+      "An app works on-premises but errors when published, and the browser DevTools console (F12) shows the external URL was not found in the Access-Control-Allow-Origin header (lines 37-41 and 51)."
+    ],
+    "steps": [
+      "Pick the least effort fix that fits: custom domain (no code or header changes), or publish the parent directory when there are only two apps on the server (lines 59-65).",
+      "Otherwise add the Allow-Origin response header on the web service, or change the app (lines 80-105).",
+      "If the cause is an expired token during a login.microsoftonline.com redirect, extend the access token lifetime (line 109).",
+      "For several apps using OPTIONS preflight requests use the complex application feature (line 113)."
+    ],
+    "prerequisites": [
+      "Access to the web server or app to change headers or code for options 3 and 4, and to Application Proxy for the other options."
+    ],
+    "pitfalls": [
+      {
+        "text": "Changing the code is the highest effort option (line 105)."
+      },
+      {
+        "text": "Different port, scheme or subdomain also counts as cross-origin, for example http://contoso.com:9000 or https://contoso.com against http://contoso.com (lines 28-31)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-app-proxy-complex-apps-segments-on-wildcard-one-ca-policy"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "15-113",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Thread 'Continue SC-300 page coverage' (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-11",
+  "updated": "2026-12-11"
+}
