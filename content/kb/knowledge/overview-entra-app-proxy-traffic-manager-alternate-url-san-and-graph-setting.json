@@ -1,0 +1,73 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-app-proxy-traffic-manager-alternate-url-san-and-graph-setting",
+  "kind": "overview",
+  "title": "Application Proxy with Traffic Manager: regional URLs, alternate URL as certificate SAN, and alternateUrl set only through Microsoft Graph",
+  "services": [
+    "entra"
+  ],
+  "claim": "To combine Application Proxy geo-routing with a Traffic Manager solution, publish each regional copy of the app with its own custom domain (the regional URL, for example nam.contoso.com) and assign it to the connector group in that region. Upload the custom domain certificate for each app with the shared alternate URL (for example www.contoso.com) as a subject alternative name. Add the regional URLs as Traffic Manager endpoints and create a CNAME from the alternate URL to the Traffic Manager endpoint. The alternateUrl property is not in the Entra admin center: set it with a Microsoft Graph PATCH on the onPremisesPublishing property of the application, which cannot be updated in the same request as other application properties. To keep the alternate URL through the session, also set useAlternateUrlForTranslationAndRedirect to true and add it as a reply URL on the app registration (optional).",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, page date 03/25/2026 or earlier, read 2026-12-11). Not tested in a tenant. The Graph calls use the beta endpoint in the page.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, read 2026-12-11)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. See the live check report on the pull request."
+      }
+    },
+    "docsDisagree": [
+      "None found in the page read."
+    ],
+    "whatItIs": "A pattern for geo-aware load balancing across regional Application Proxy apps with your own Traffic Manager solution (application-proxy-integrate-with-traffic-manager.md lines 16-18).",
+    "whenToUse": [
+      "Copies of an app live in different regions and users should reach the nearest one under a single URL (lines 24-26)."
+    ],
+    "steps": [
+      "Install connectors per location and assign each connector group to its region with geo-routing (line 37).",
+      "Upload a custom domain per app with the alternate URL as SAN, and assign each app to its connector group (lines 41-42).",
+      "Add the regional URLs as Traffic Manager endpoints, configure load-balancing rules and create the alternate URL CNAME (lines 45-49).",
+      "Set alternateUrl on the app through Graph (line 51 onward)."
+    ],
+    "prerequisites": [
+      "A Traffic Manager solution, apps in different regions, and a custom domain for each app (lines 24-26)."
+    ],
+    "pitfalls": [
+      {
+        "text": "alternateUrl cannot be set in the admin center, only through Graph (line 51)."
+      },
+      {
+        "text": "onPremisesPublishing cannot be updated in the same request as other application properties (line 67)."
+      },
+      {
+        "text": "Without the SAN on the certificate the alternate URL would not match the custom domain certificate (lines 41 and 91)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-app-proxy-wildcard-apps-custom-domain-cname-and-connector-regions"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/app-proxy/application-proxy-integrate-with-traffic-manager.md",
+      "lines": "16-93",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-integrate-with-traffic-manager",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Thread 'Continue SC-300 page coverage' (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-11",
+  "updated": "2026-12-11"
+}

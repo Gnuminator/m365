@@ -1,0 +1,70 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-app-proxy-azure-front-door-custom-domain-and-origin-host-header",
+  "kind": "overview",
+  "title": "Application Proxy with Azure Front Door: custom domain required, origin is the msappproxy.net URL, origin host header is the custom domain",
+  "services": [
+    "entra"
+  ],
+  "claim": "Azure Front Door in front of Application Proxy reduces latency through geo-acceleration. Prerequisites: Front Door Standard or Classic tier, apps in a single region, a custom domain for the app, and Application Proxy licences (Entra ID P1 or P2). Install the connector near the app and assign the right connector group region (for example North America). Publish the app with a custom domain as External URL and record the generated msappproxy.net URL. In Front Door create an endpoint, set Origin type Custom and the Origin host name to the msappproxy.net URL, and check the Origin host header equals the custom domain. DNS: a CNAME for the external URL points to the Front Door host name (azurefd.net), and the custom domain is added in Front Door. Caching can optionally be enabled for static content.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, page date 03/25/2026 or earlier, read 2026-12-11). Not tested in a tenant. The page text in step 44 points the external URL CNAME at the msappproxy.net URL, while step 72 points it at Front Door. Treat the Front Door CNAME as the final state (assumption).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, read 2026-12-11)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. See the live check report on the pull request."
+      }
+    },
+    "docsDisagree": [
+      "Inside the page: line 44 says to point the external URL (contoso.org) to contoso.msappproxy.net with a CNAME, and line 72 says to point contoso.org to the Front Door host name contoso.azurefd.net. Both cannot be the final record for the same name. My reading: line 72 is the final state."
+    ],
+    "whatItIs": "A reference setup that puts Azure Front Door between users and Application Proxy for geo-acceleration (application-proxy-azure-front-door.md lines 15 and 23).",
+    "whenToUse": [
+      "Remote users far from the Application Proxy region need lower latency to a single-region app (lines 15 and 30)."
+    ],
+    "steps": [
+      "Install the connector for the app location and assign the connector group region (line 38).",
+      "Publish the app with Internal URL, a custom domain External URL, and the connector group, and note the generated msappproxy.net URL (lines 39-43).",
+      "Create the Front Door endpoint with Origin type Custom and the msappproxy.net host as origin host name (lines 66-69).",
+      "Create the CNAME to the Front Door host name, add the custom domain in Front Door, and validate the origin host header equals the custom domain (lines 72-74)."
+    ],
+    "prerequisites": [
+      "Front Door Standard or Classic tier, apps in a single region, a custom domain, and Entra ID P1 or P2 (lines 29-32)."
+    ],
+    "pitfalls": [
+      {
+        "text": "A custom domain host name is required for the endpoint (line 78)."
+      },
+      {
+        "text": "Pick the connector group in the geo location closest to the app to optimise performance (line 53)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-app-proxy-wildcard-apps-custom-domain-cname-and-connector-regions"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/app-proxy/application-proxy-azure-front-door.md",
+      "lines": "15-80",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-azure-front-door",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Thread 'Continue SC-300 page coverage' (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-11",
+  "updated": "2026-12-11"
+}

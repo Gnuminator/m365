@@ -1,0 +1,80 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-app-proxy-kcd-troubleshooting-three-stages-events-13019-12027",
+  "kind": "overview",
+  "title": "Troubleshooting Application Proxy Kerberos constrained delegation: three stages, events 13019 or 12027, A record not CNAME, Kerberos blob starts YII",
+  "services": [
+    "entra"
+  ],
+  "claim": "KCD SSO failures show in the browser as access denied. Troubleshoot in three stages: client preauthentication to Entra ID (not related to KCD), the delegation service (the connector getting a Kerberos service ticket from the KDC) and the target application. Note the TransactionID and Timestamp in the browser error and match them to connector Admin log events 13019 or 12027 (Applications and Services Logs, Microsoft, Microsoft Entra private network, Connector, Admin). Delegation stage checks: use an A record, not a CNAME, for the app address in internal DNS; the connector host must be allowed to delegate to the target SPN with Use any authentication protocol selected; only one instance of the SPN (setspn -x); and a domain policy on maximum Kerberos token size can stop the connector getting a ticket. If the logs then show a 401, the application rejected the ticket. Application stage checks: a Kerberos response blob starts with YII, an NTLM one starts with TlRMTVNTUAAB (NTLMSSP); Negotiate should be listed first in IIS providers, with NTLM below it.",
+  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, page date 03/25/2026 or earlier, read 2026-12-11). Not tested in a tenant. Cross-domain and forest scenarios are only pointed to a white paper by the page and are not covered here.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, read 2026-12-11)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. See the live check report on the pull request."
+      }
+    },
+    "docsDisagree": [
+      "None found in the page read."
+    ],
+    "whatItIs": "A staged troubleshooting guide for Kerberos constrained delegation SSO with Application Proxy (application-proxy-back-end-kerberos-constrained-delegation-how-to.md lines 16-18 and 59-65).",
+    "whenToUse": [
+      "Users pass Entra sign-in but the published IIS app denies access (lines 51-53).",
+      "The page assumes the server and app hosts are in a single domain, preauthentication is on and forms-based sign-in is used. Rich client scenarios are not covered (lines 22-31)."
+    ],
+    "steps": [
+      "Test client preauthentication first. It is not related to KCD or the app (lines 69-71).",
+      "Delegation stage: record TransactionID and Timestamp, find event 13019 or 12027, then check the DNS A record, delegation rights and Use any authentication protocol, SPN uniqueness and Kerberos token size policy (lines 79-90).",
+      "Application stage: sign in from the connector host with the internal URL, look for Negotiate or Kerberos headers, remove NTLM from IIS providers temporarily to prove Kerberos works, then check the app pool SPN and UseAppPoolCredentials is True (lines 101-138)."
+    ],
+    "prerequisites": [
+      "The page tells you to check the KCD prerequisites first, because basic misconfiguration causes most issues (line 37)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Do not restrict connector hosts to one domain controller. Cross-domain referrals need traffic allowed to the other domains DCs or delegation fails (lines 39-41)."
+      },
+      {
+        "text": "Avoid active IPS or IDS devices between connectors and domain controllers because they interfere with RPC traffic (line 43)."
+      },
+      {
+        "text": "Kernel mode improves Kerberos operations, but then the ticket must be decrypted by the machine account (Local system). The page adds that the value set to True breaks KCD when the app is hosted across more than one server in a farm (line 148). Not yet known: which setting the line means and which value is safe, because the sentence is ambiguous. Do not act on it without the live page."
+      },
+      {
+        "text": "Test with a single connector and keep the architecture minimal, with connectors close to their targets (lines 45-49)."
+      },
+      {
+        "text": "Some apps do not accept a ticket in the first request and answer an anonymous request first, so Application Proxy sending the ticket early does not work for them (line 158)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-app-proxy-kcd-sso-spnego-delegated-identity-timeouts-websockets",
+    "knowledge/overview-entra-app-proxy-errors-gateway-bad-gateway-forbidden-and-kerberos-codes"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/app-proxy/application-proxy-back-end-kerberos-constrained-delegation-how-to.md",
+      "lines": "16-158",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-back-end-kerberos-constrained-delegation-how-to",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Thread 'Continue SC-300 page coverage' (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-11",
+  "updated": "2026-12-11"
+}
