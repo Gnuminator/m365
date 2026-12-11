@@ -1,0 +1,71 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "entra-connect-sync-error-invalidsoftmatch-immutableid-mismatch-and-fix",
+  "kind": "gotcha",
+  "title": "InvalidSoftMatch: a soft match found an object that already has a different immutableId, usually because of duplicate proxyAddresses or UPN",
+  "services": [
+    "entra"
+  ],
+  "claim": "The page says InvalidSoftMatch happens when the hard match finds nothing and the soft match finds an object, but that object already has an immutableId different from the incoming object's sourceAnchor. That suggests the matching object was synced from a different on-premises object. A soft match only works if the target has no immutableId value. The page's listed causes include two on-premises objects sharing a proxyAddresses or userPrincipalName value, a synced account moved between forests when objectGUID was used to compute the sourceAnchor, and Connect reinstalled with a different sourceAnchor attribute, after which all previously synced objects stop syncing with this error. The suggested fix is to find the duplicated value and the objects involved (the Connect Health sync report can help), decide which object keeps the value, remove it from the other one in the directory where that object is sourced (sometimes deleting one of the objects), and let Connect sync the change.",
+  "caveat": "Stated by the docs, not tested in a tenant. Docs disagree on duplicate attribute resiliency: line 24 says it is enabled by default for all new tenants from September 1, 2016 and is automatically enabled for existing tenants, while line 135 says it is also being rolled out as the default behaviour. The page says that if resiliency is enabled for your tenant you will not see InvalidSoftMatch errors when new objects are provisioned, and that it does not fix the duplicates, so the data still needs correcting. Not yet known: whether a given tenant has it enabled today. The page presents the duplicate-removal fix for the most common cause (two objects with different sourceAnchor values sharing a proxyAddresses or userPrincipalName value). Its closing note says Connect may calculate a different sourceAnchor for the same entity (the forest-move and reinstall causes); those steps do not address that case, and the page gives no fix for it (Not yet known).",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/tshoot-connect-sync-errors.md",
+      "lines": "24",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/tshoot-connect-sync-errors",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/tshoot-connect-sync-errors.md",
+      "lines": "123-125",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/tshoot-connect-sync-errors",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/tshoot-connect-sync-errors.md",
+      "lines": "135-140",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/tshoot-connect-sync-errors",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/tshoot-connect-sync-errors.md",
+      "lines": "149-151",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/tshoot-connect-sync-errors",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/tshoot-connect-sync-errors.md",
+      "lines": "176-181",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/tshoot-connect-sync-errors",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/tshoot-connect-sync-errors.md",
+      "lines": "186",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/tshoot-connect-sync-errors",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 60,
+  "related": [],
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "offline drafting thread, session cse_01SuueLPDYYQZy1vvhoxKY6g"
+    }
+  ],
+  "created": "2026-12-07",
+  "updated": "2026-12-07"
+}

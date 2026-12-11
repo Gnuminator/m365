@@ -1,0 +1,57 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "entra-connect-sync-error-114-hybrid-to-cloud-only-delete-fix",
+  "kind": "gotcha",
+  "title": "Error Type 114 (DeletingCloudOnlyObjectNotAllowed) when moving users out of sync scope to go cloud-only: soft-delete, sync, restore, sync",
+  "services": [
+    "entra"
+  ],
+  "claim": "The page says Entra ID protects cloud-only objects from being updated through Connect, and a delete aimed at one returns errors such as 'This synchronization operation, Delete, isn't valid' (Error Type 114). The scenario it describes is migrating from hybrid to cloud-only: the admin moves users out of sync scope and Connect returns this error. Listed causes: the call has no UPN, a new or unique GUID or other required information; Connect is trying to export while DirSyncEnabled is False; or Connect is trying to delete a restored object, usually because it was moved out of scope or into the Lost and Found container. The page's fix steps are: identify the problem object, soft-delete the cloud account with PowerShell, run a delta sync cycle (Start-ADSyncSyncCycle -PolicyType Delta) so the deletion imports, confirm the deletion, restore the user from the Recycle Bin, then run a delta sync again to confirm the error is gone. A warning says that when a user is excluded from scope the object is soft-deleted and DirSyncEnabled becomes False, but it is not converted to cloud-managed, because it still holds synced attributes that cannot be managed in the cloud.",
+  "caveat": "Stated by the docs, not tested in a tenant. The soft-delete step on line 354 ends with a colon and shows no command in the snapshot, so the exact PowerShell is Not yet known from this page. The steps soft-delete a cloud account, and the page does not say how long the Recycle Bin keeps it. Not yet known.",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/tshoot-connect-sync-errors.md",
+      "lines": "300",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/tshoot-connect-sync-errors",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/tshoot-connect-sync-errors.md",
+      "lines": "315-321",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/tshoot-connect-sync-errors",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/tshoot-connect-sync-errors.md",
+      "lines": "351-358",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/tshoot-connect-sync-errors",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/tshoot-connect-sync-errors.md",
+      "lines": "361",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/tshoot-connect-sync-errors",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 60,
+  "related": [],
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "offline drafting thread, session cse_01SuueLPDYYQZy1vvhoxKY6g"
+    }
+  ],
+  "created": "2026-12-07",
+  "updated": "2026-12-07"
+}
