@@ -1,0 +1,158 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-windows-update-rings-vs-feature-quality-driver-policies",
+  "kind": "overview",
+  "title": "Windows updates in Intune: update rings, feature, quality and driver policies",
+  "services": [
+    "intune"
+  ],
+  "claim": "Intune manages Windows updates with four policy types that work together. Update rings set how updates behave on the device: deferrals, deadlines, restarts, active hours and notifications. Feature update policies pin devices to a specific Windows version and stop them going beyond it. Quality update policies (and expedite) handle the monthly security updates, including hotpatch. Driver update policies approve driver updates automatically or manually. Devices keep getting monthly quality updates without a quality update policy; you add one only for things like hotpatch, Autopatch-managed deployment, or reporting.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; several update pages are dated 2026), not tested in a tenant. These pages were rewritten recently and the portal changes often. Not yet known: the exact licence details for hotpatch and Autopatch (the include says Intune Plan 1 plus a Windows licence with the Autopatch entitlement).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-08 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 2 frozen sentences differed, 0 with no close live match; the ones read were wording changes, no changed claim found. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read."
+    ],
+    "whatItIs": "Update ring: Windows Update client settings applied to groups of devices (phased rollout). Feature update policy: locks devices to a Windows release or targets an upgrade to a newer one. Quality update policy: monthly cumulative updates, with expedite (push a critical update now, overriding deferrals) and hotpatch (security patches without a reboot, where eligible). Driver update policy: approval workflow for drivers from Windows Update.",
+    "whenToUse": [
+      "Update ring: you want to control deferral periods, deadlines, restart behaviour, active hours and user notifications, for example in pilot, broad and final groups.",
+      "Feature update policy: you want devices to stay on, or move to, a specific Windows version (for example Windows 11 24H2).",
+      "Quality update policy: you want hotpatch, Autopatch-managed quality update deployment, cloud orchestration or policy-based reporting.",
+      "Expedite: a critical security update must install fast on a limited set of devices; no quality update policy is needed for that.",
+      "Driver update policy: you want to review and approve drivers, or approve recommended drivers automatically."
+    ],
+    "alternatives": [
+      {
+        "name": "Windows Autopatch",
+        "useWhen": "The docs say that on Autopatch-managed devices the service may create and maintain update rings, so admins typically should not assign custom rings to those devices."
+      }
+    ],
+    "steps": [
+      "Update ring: Devices, By platform, Windows, Manage updates, Windows updates, Update rings tab, Create profile. Set name, update ring settings, scope tags, assignments (include and exclude groups).",
+      "[Advice, from a docs tip] Assign update rings to device groups, so the policy does not wait for a user to sign in.",
+      "[Advice, generic; the policy creation pages were not read for this record] Feature update policy: create it in the same area, pick the Windows version, assign to groups. If a device also has an update ring, set the ring's feature update deferral to 0 and make sure feature updates are not paused in the ring.",
+      "[Advice, generic; the policy creation pages were not read for this record] Quality update, expedite and driver policies: create each in the Windows updates area. Only create a quality update policy if you need one of the scenarios above."
+    ],
+    "prerequisites": [
+      "Microsoft Intune Plan 1; for the policy types built on cloud orchestration, a Windows licence that includes the Autopatch entitlement (update prerequisite include, dated 01/08/2026).",
+      "Update rings support Pro, Pro Education, Enterprise, Education, IoT Enterprise, Team (Surface Hub) and a subset on Windows Holographic. LTSC supports quality updates but not feature updates, so feature-related ring controls do not work there.",
+      "The Microsoft Account Sign-In Assistant service (wlidsvc) must be enabled, otherwise Windows Update does not offer feature updates.",
+      "Network and cloud prerequisites for the update services (see the include files in the same folder)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Microsoft Entra registered devices cannot use feature, quality or driver update policies. Those three policy types use the same backend service as Windows Autopatch, which supports only devices that are enrolled in Intune and Microsoft Entra joined or hybrid joined (index.md lines 135 to 137). For Entra registered devices update management stays limited to Windows Update client policies and update ring policies (line 138). The page is dated 03/27/2026 in the frozen copy. [Inference] A BYOD or workplace-joined Windows device therefore gets update rings only.",
+        "record": "knowledge/intune-wufb-driver-policy-prereqs-autopatch-licence-editions-telemetry-and-cloud"
+      },
+      {
+        "text": "Ring deferral not applied to drivers: deadlines and user experience settings still are.",
+        "record": "knowledge/intune-wufb-driver-quality-ring-deferral-not-applied-deadlines-and-ux-are"
+      },
+      {
+        "text": "Expedite bypasses deferrals and handles one security update per policy.",
+        "record": "knowledge/intune-wufb-expedite-bypasses-deferrals-security-updates-one-update-per-policy"
+      },
+      {
+        "text": "Deleting an expedite policy does not uninstall the update.",
+        "record": "knowledge/intune-wufb-expedite-delete-does-not-uninstall-and-cancel-not-guaranteed"
+      },
+      {
+        "text": "Recommended ring settings for expedite and GPO conflicts.",
+        "record": "knowledge/intune-wufb-expedite-recommended-ring-settings-and-gpo-conflicts"
+      },
+      {
+        "text": "A ring feature deferral above 0 delays feature updates that a feature update policy controls (manage-feature-updates.md lines 33-37)."
+      },
+      {
+        "text": "Driver policies with Configuration Manager co-management (Windows Update workload kept on Configuration Manager) are supported for Windows 11; for Windows 10 the docs recommend moving the workload or setting it to Pilot. See the linked record.",
+        "record": "knowledge/intune-wufb-driver-configmgr-co-management-windows-11-only-gpo-source-needed"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-wufb-driver-quality-ring-deferral-not-applied-deadlines-and-ux-are",
+    "knowledge/intune-wufb-expedite-bypasses-deferrals-security-updates-one-update-per-policy",
+    "knowledge/intune-wufb-expedite-delete-does-not-uninstall-and-cancel-not-guaranteed",
+    "knowledge/intune-wufb-expedite-recommended-ring-settings-and-gpo-conflicts",
+    "knowledge/intune-wufb-driver-configmgr-co-management-windows-11-only-gpo-source-needed",
+    "knowledge/intune-wufb-driver-policy-prereqs-autopatch-licence-editions-telemetry-and-cloud"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/windows/index.md",
+      "lines": "10-70",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/index",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/windows/index.md",
+      "lines": "131-139",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/index",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/windows/manage-update-rings.md",
+      "lines": "9-16",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/manage-update-rings",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/windows/manage-update-rings.md",
+      "lines": "28-83",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/manage-update-rings",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/windows/manage-feature-updates.md",
+      "lines": "11-37",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/manage-feature-updates",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/windows/manage-quality-updates.md",
+      "lines": "10-52",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/manage-quality-updates",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/windows/manage-driver-updates.md",
+      "lines": "10-14",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/manage-driver-updates",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/windows/includes/prerequisites-licensing.md",
+      "lines": "12-14",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/manage-feature-updates",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Trial overview records thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

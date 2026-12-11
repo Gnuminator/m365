@@ -1,0 +1,102 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-windows-365-roles-cloud-pc-admin-reader-scope-groups-and-tags",
+  "kind": "overview",
+  "title": "Windows 365 roles: Cloud PC Administrator and Reader, custom roles, scope groups, scope tags and the Azure roles behind an ANC",
+  "services": [
+    "intune",
+    "entra"
+  ],
+  "claim": "Windows 365 has its own role-based access control in the Intune admin center. There are two kinds of roles to keep apart. Admin roles for people: the Windows 365 Administrator Microsoft Entra role (manages Enterprise and Business Cloud PCs and can be narrower than Global Administrator), and the Intune built-in roles Cloud PC Administrator (OS image management, Azure network connection configuration, provisioning) and Cloud PC Reader (view only in the Windows 365 node). Azure roles for the service: when an Azure network connection (ANC) is used, Windows 365 gets Reader on the subscription, Windows 365 Network Interface Contributor on the resource group and Windows 365 Network User on the virtual network (page text lines 4889 to 4907, 4932 to 4933 and 5173 to 5186). You can also build custom roles from the list of Cloud PC permissions, limit which users an admin can act on with scope groups, and limit which objects an admin can see with scope tags (lines 4947 to 4950, 5188 to 5214).",
+  "caveat": "Based on one live Learn page, windows-365/enterprise/role-based-access (ms.date 2026-06-16), read from the PC capture on 2026-12-09 (plain-live-text-exam-gaps-part2-2026-12-09.md; line numbers refer to that file). The page does not say which Intune role names exist beyond Cloud PC Administrator and Cloud PC Reader, so do not assume there are others. Not tested in a tenant. Not yet known: whether the permission list changes often, it is long and the page is updated regularly.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "Live Learn page https://learn.microsoft.com/en-us/windows-365/enterprise/role-based-access, ms.date 2026-06-16, fetched 2026-12-09 from the owner's PC. Live-only source, no frozen copy. The first guessed path (role-based-access-control) was a 404; the real page was found through the Windows 365 table of contents.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "done from the capture: the cited text is the live page itself, read 2026-12-09. Linked pages (RBAC with Microsoft Intune, Microsoft Entra built-in roles, Azure role definitions) were not read."
+      }
+    },
+    "docsDisagree": [
+      "None found. Only one page was read."
+    ],
+    "whatItIs": "Windows 365 RBAC is managed in the Microsoft Intune admin center (line 4888). A role defines what an admin can do. Scope groups say which users the role applies to, and scope tags say which objects the admin can see (lines 5189 and 5197). The Windows 365 Administrator role is assigned through the Microsoft Admin Center and Microsoft Entra ID and covers Cloud PCs for both Enterprise and Business editions (line 4896). The built-in Cloud PC roles are Cloud PC Administrator and Cloud PC Reader (lines 4897 to 4905). Two more built-in roles, Windows 365 Network Interface Contributor and Windows 365 Network User, are Azure roles that the service itself uses on your Azure resources, not roles you give to admins (lines 4906 to 4907 and 4932 to 4933).",
+    "whenToUse": [
+      "You want a help desk person to see Cloud PCs but not change them: give them Cloud PC Reader (line 4905).",
+      "You want an admin to run everything for Cloud PCs, including images, Azure network connections and provisioning, without a broad Entra role: Cloud PC Administrator (lines 4899 to 4903), or the Windows 365 Administrator Entra role, which the page says can grant more scoped permissions than roles like Global Administrator (line 4896).",
+      "You need a narrow job, for example someone who may only create provisioning policies: build a custom role. To create a provisioning policy an admin needs Provisioning Policies/Read, Provisioning Policies/Create, Azure Network Connections/Read, Supported Region/Read and Device Images/Read (lines 5166 to 5171).",
+      "You run regional teams: use scope groups so each admin only acts on the Cloud PCs of users in their groups, and scope tags to limit which provisioning policies, ANCs, Cloud PCs, custom images and role assignments they see (lines 5189 to 5204)."
+    ],
+    "alternatives": [
+      {
+        "name": "Intune RBAC roles for physical devices",
+        "useWhen": "[Inference] The Cloud PC roles and permissions are separate from the Intune device roles described in the Intune RBAC records of this series. Use the Cloud PC roles for the Windows 365 node and the Intune roles for the shared device list. The page itself only says that Intune scope tags are the same mechanism (lines 5196 to 5198)."
+      }
+    ],
+    "steps": [
+      "Decide the job: view only (Cloud PC Reader), full Cloud PC management (Cloud PC Administrator or the Windows 365 Administrator Entra role), or a custom role (lines 4897 to 4905 and 4947 to 4949).",
+      "For an ANC, the person who creates, edits or retries it needs the Subscription Owner or User Access Administrator Azure role. Windows 365 then assigns the three required roles to the subscription, resource group and virtual network for you (lines 4889 to 4892). With only Subscription Reader nothing is assigned automatically and you must give the roles to the Windows First Party App in Azure by hand (line 4893).",
+      "For scope: create scope tags in Intune and apply them to provisioning policies, ANCs, Cloud PCs, custom images and Windows 365 role assignments (lines 5196 to 5204). Assign the role to the admin with scope groups that include every user the admin must act on (lines 5189 to 5192).",
+      "To make the Intune All devices list and the Windows 365 All Cloud PCs list show the same Cloud PCs for a scoped admin: create a dynamic device group with the rule enrollmentProfileName equals the exact provisioning policy name, assign the scope tag to that group, and repeat if you add scope tags to the policy later (lines 5205 to 5209).",
+      "Let a scoped admin see their own tags and objects by giving them Intune read only, Cloud PC reader or administrator, or a custom role with similar permissions (lines 5211 to 5214)."
+    ],
+    "prerequisites": [
+      "An admin who can assign roles in the Intune admin center.",
+      "For the ANC roles: Subscription Owner or User Access Administrator in Azure for whoever creates the ANC (lines 4889 and 4893).",
+      "Existing ANCs created before November 26, 2023 used the Network Contributor role on both resource group and virtual network. To get the new roles, retry the ANC health check, then remove the old roles by hand and only after the new ones are in place (lines 5173 to 5187)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Role permissions are not enough on their own. If a user is not inside the scope groups assigned to the admin, the admin cannot act on that user's Cloud PCs, even with the right role (line 5192)."
+      },
+      {
+        "text": "Nested groups do not work for scope groups, because Windows 365 does not support nested groups. Use groups with direct user membership (line 5194)."
+      },
+      {
+        "text": "Use All users in the scope groups when an action must work across lifecycle states. The page's example is after licence changes, when the user may no longer be linked to the Cloud PC (line 5193)."
+      },
+      {
+        "text": "Scope groups are checked when an admin performs a device action. The admin needs access to the target device through the assigned scope groups for the action to be allowed (line 5195)."
+      },
+      {
+        "text": "Cloud PC Reader and Cloud PC Administrator are about the Windows 365 node. Several Azure Network Connections permissions say that the Subscription Owner or User Access Administrator Azure role is also required, so an Intune role alone cannot create, update, delete or health check an ANC (lines 4958 to 4967)."
+      },
+      {
+        "text": "You cannot delete a connection that is in use, a provisioning policy that is in use, or a maintenance window that is in use. These are noted next to the matching permissions (lines 4960 to 4961, 5096 to 5097 and 5076 to 5077)."
+      }
+    ],
+    "troubleshooting": [
+      "An admin sees an empty Cloud PC list or cannot act on a Cloud PC: check scope groups first (lines 5189 to 5195), then scope tags (lines 5196 to 5214). [Inference] The page does not list error text for this, so these are the two scoping mechanisms it names, not a proven cause.",
+      "ANC health check fails after a role change: the page says the roles are applied automatically for Subscription Owner or User Access Administrator, and by hand otherwise (lines 4889 to 4893)."
+    ]
+  },
+  "related": [
+    "knowledge/overview-intune-windows-365-cloud-pc-provisioning-basics",
+    "knowledge/overview-intune-rbac-roles-and-scope-tags",
+    "knowledge/overview-intune-windows-365-device-images-gallery-custom-and-compute-gallery",
+    "knowledge/overview-intune-windows-365-azure-network-connection-requirements-create"
+  ],
+  "sources": [
+    {
+      "pin": "live-plain-exam-gaps-part2-2026-12-09",
+      "path": "plain-live-text-exam-gaps-part2-2026-12-09.md",
+      "lines": "4876-5223",
+      "url": "https://learn.microsoft.com/en-us/windows-365/enterprise/role-based-access",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "MD-102 from PC captures thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

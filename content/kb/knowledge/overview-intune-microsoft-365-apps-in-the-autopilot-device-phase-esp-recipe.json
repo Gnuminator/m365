@@ -1,0 +1,151 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-microsoft-365-apps-in-the-autopilot-device-phase-esp-recipe",
+  "kind": "overview",
+  "title": "Getting Microsoft 365 Apps installed before the user reaches the desktop in Autopilot: device phase, blocking list and the Win32 route",
+  "services": [
+    "intune"
+  ],
+  "claim": "To have Microsoft 365 Apps installed before the user reaches the desktop during Windows Autopilot, the Enrollment Status Page (ESP) has to wait for the install, and the install has to be one the ESP can track in the device setup phase. The ESP tracks apps that are deployed in a device context and targeted to devices, so the app is assigned as Required to a device group, and it is added to the Selected blocking apps list in the ESP profile (with Block device use until all apps and profiles are installed set to Yes). The docs add one important warning: the built-in Microsoft 365 Apps app type is not installed by the Intune management extension, so while the ESP tracks it, it can collide with another tracked Win32 install and hang the ESP. The docs therefore recommend deploying Microsoft 365 Apps as a Win32 app when it is a tracked app in the ESP.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; setup-status-page.md is dated 01/20/2026, add-microsoft-365-windows.md 04/23/2026, add-win32.md 04/14/2026), not tested in a tenant. The live check has not been done for this record. The docs do not give one complete recipe for this. The steps below combine three pages, and the combination is flagged as an Inference where it is the author's reading. Not yet known: how to package the Office Deployment Tool as a Win32 app for this case. The frozen pages recommend the Win32 type but do not show the packaging, and the ODT pages read for the ODT record do not mention Autopilot or the ESP. Not yet known: whether the same advice applies to Autopilot device preparation (it does not use the ESP).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-09).",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-10 on the owner's PC (sentence comparison, not a full read): live ms.date setup-status-page 2026-11-10 (frozen 2026-01-20) and add-win32 2026-11-11 (frozen 2026-04-14). Every frozen sentence of the cited lines was found live (0 without a close live match), so the ESP and Win32 statements are not shown to have changed. Not confirmed for sentences added since then; the live text was not read in plain text."
+      }
+    },
+    "docsDisagree": [
+      "The Microsoft 365 Apps page and the ESP page give the same advice (deploy as Win32 if tracked in the ESP) but under different conditions. The ESP page describes the hang as happening when the suite app type is tracked and its install starts while another tracked Win32 app is installing (setup-status-page.md lines 357-362). The Microsoft 365 Apps page says more generally that the suite app type is not managed by the Intune management extension and recommends Win32 if you intend to deploy it as a tracked app (add-microsoft-365-windows.md line 37). Not a conflict, but the narrower ESP page condition could be read as the only risk."
+    ],
+    "whatItIs": "A combination of three settings that together make the ESP wait for Microsoft 365 Apps: how the app is assigned, which ESP profile settings select it as blocking, and which app type delivers it. The ESP's device setup phase tracks apps deployed in a device context and targeted to devices, including Win32 applications for current supported Windows versions (setup-status-page.md lines 285-292). The ESP then shows the progress and holds the user at the page until the tracked blocking apps are done.",
+    "whenToUse": [
+      "You want Word, Excel, Outlook and the rest present at first sign in, not installed in the background while the user works.",
+      "You use Windows Autopilot with the ESP: user-driven, self-deploying or pre-provisioning. The ESP works in the out-of-box experience and in every Autopilot scenario except Autopilot device preparation (setup-status-page.md lines 13 and 298).",
+      "Not for: Autopilot device preparation, which does not use the ESP (setup-status-page.md line 298)."
+    ],
+    "alternatives": [
+      {
+        "name": "Microsoft 365 Apps app type without ESP tracking",
+        "useWhen": "You are fine with the suite installing after the user reaches the desktop. The app type is simple to configure, but is not managed by the Intune management extension (add-microsoft-365-windows.md line 37)."
+      },
+      {
+        "name": "Autopilot device preparation",
+        "useWhen": "You do not want the ESP, or you must mix Win32 and LOB (MSI) apps. The ESP page says device preparation does not use the ESP and supports mixing (setup-status-page.md line 298)."
+      }
+    ],
+    "steps": [
+      "Create the Microsoft 365 Apps delivery as a Win32 app, not as the Microsoft 365 Apps (Windows 10 and later) app type, because the docs recommend Win32 when the suite is a tracked ESP app (add-microsoft-365-windows.md line 37; setup-status-page.md lines 357-362). Not yet known: how to package the Office Deployment Tool for it.",
+      "Set the Win32 install behavior to System. The page says System context refers to all users of the device and that users do not need to be signed in to install Win32 apps (add-win32.md lines 138-145). [Inference] System context fits a device phase install, because no user is signed in yet.",
+      "Assign the app as Required to a device group that contains the Autopilot devices. The ESP tracks apps targeted to devices in the device setup phase (setup-status-page.md lines 285-287), and the blocking apps setting applies to required apps that are assigned to the user or device (line 82). [Inference] Required plus a device group is the combination that matches both statements; the pages do not give it as one recipe.",
+      "In the ESP profile, set Show app and profile installation progress to Yes and Block device use until all apps and profiles are installed to Yes. Then choose Selected for Block device use until these required apps are installed if they are assigned to the user/device, select the app and save (setup-status-page.md lines 206-214).",
+      "Check the ESP profile is assigned to the devices. The ESP page says user targeted profiles apply only where scenarios allow it (setup-status-page.md line 198); the ESP record covers priority and the pre-provisioning and self-deploying limits.",
+      "Plan a long enough ESP time-out, because the suite is a large install. [Advice, not in source] The ESP page's only time-out advice is for the technician flow (setup-status-page.md line 91)."
+    ],
+    "prerequisites": [
+      "An ESP profile assigned to the Autopilot devices, and Windows Autopilot registration (see the Autopilot records).",
+      "Microsoft 365 Apps licences for the users, as the suite activates by licence (add-microsoft-365-windows.md line 20).",
+      "Any old MSI Office on the device removed, or the Intune delivered suite fails to install. That warning is for the Microsoft 365 Apps app type (add-microsoft-365-windows.md line 27). [Inference] A custom Win32 route needs its own removal of old Office; the page does not say how."
+    ],
+    "pitfalls": [
+      {
+        "text": "The blocking apps list is a filter on which apps the ESP waits for, not a list of what gets installed. An app that is targeted but not on the list is not waited for. Line 222 says that in other scenarios such as user-driven and self-deploying mode, and when the app is a Win32, Microsoft Store or Enterprise app catalog app, it is not installed until after the ESP completes. [Inference] The sentence can be read as 'and' or 'or'; this record reads it as: an untracked Win32, Store or catalog app waits until after the ESP in those modes (setup-status-page.md lines 216-222)."
+      },
+      {
+        "text": "The ESP can hang when it tracks the Microsoft 365 Apps app type and the suite starts installing while another tracked Win32 app is installing. The page's fix is to deploy the suite as a Win32 app (setup-status-page.md lines 357-362)."
+      },
+      {
+        "text": "Do not mix Win32 and LOB (MSI) apps in the ESP. Both use TrustedInstaller, which cannot run two installs at once, and the Win32 install can fail with an Another installation is in progress error (setup-status-page.md lines 294-296)."
+      },
+      {
+        "text": "Any reboot packaged inside an app deployed during the ESP can hang the ESP and fail the deployment. The page recommends setting the restart behavior in Intune instead (setup-status-page.md line 341)."
+      },
+      {
+        "text": "With Entra hybrid join, Win32 and UWP apps assigned to the device with user installation context are not tracked during provisioning (setup-status-page.md line 335). [Inference] So set the install behavior to System, not User, for this scenario."
+      },
+      {
+        "text": "The ESP can be stuck in Identifying if the signed in user has no Intune licence (setup-status-page.md line 350)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-intune-enrollment-status-page-esp",
+    "knowledge/overview-intune-microsoft-365-apps-deployment-windows-and-macos",
+    "knowledge/overview-intune-office-deployment-tool-configuration-xml-and-modes",
+    "knowledge/overview-intune-win32-apps-packaging-detection-requirements",
+    "knowledge/overview-autopilot-vs-autopilot-device-preparation"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/windows/setup-status-page.md",
+      "lines": "10-15",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/windows/setup-status-page",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/windows/setup-status-page.md",
+      "lines": "82-91",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/windows/setup-status-page",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/windows/setup-status-page.md",
+      "lines": "198",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/windows/setup-status-page",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/windows/setup-status-page.md",
+      "lines": "206-222",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/windows/setup-status-page",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/windows/setup-status-page.md",
+      "lines": "285-298",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/windows/setup-status-page",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/windows/setup-status-page.md",
+      "lines": "335-362",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/windows/setup-status-page",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/add-microsoft-365-windows.md",
+      "lines": "20-38",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-microsoft-365-windows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "138-145",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "MD-102 round 3 gaps thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

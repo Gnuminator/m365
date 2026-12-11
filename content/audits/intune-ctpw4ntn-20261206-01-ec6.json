@@ -1,0 +1,38 @@
+{
+  "schema": "audit/1",
+  "type": "audit",
+  "id": "intune-ctpw4ntn-20261206-01-ec6",
+  "batch": "Converted offline intune audit ledger entries, auditor 01suuelmr5vq, dated 2026-12-06, part 1. Only current ok entries (record hash matches). Source files are listed in converter-manifest.json.",
+  "auditor": {
+    "kind": "agent",
+    "ref": "independent audit subagent of thread Audit Intune and Defender drafts, cse_01SuueLMr5vqJW3fCTpW4NTn"
+  },
+  "date": "2026-12-06",
+  "commit": "df767ab0f82a61563f9dcad4b7a883021c6ca3d7",
+  "sampleRule": "Every record in this file was audited one by one in the offline drafting process (procedure section 4). Entries were converted from the offline ledger, reasoning kept as written.",
+  "batchSize": 3,
+  "records": [
+    {
+      "record": "knowledge/intune-app-config-m365-policies-cloud-policy-service-and-quiet-time",
+      "judgment": "ok",
+      "reasoning": "microsoft-365-policies.md 10-57 read. Status words re-read: must meet Office cloud policy service requirements (24, 28), sort by policy, platform, application, recommendation, status (41), filter recommended security baseline (22), mute Outlook email and Teams on iOS/iPadOS and Android (49), not supported for other apps with on-premises Exchange or SharePoint (24): all match. Caveat check: 3 signals (requirements 24 and 28, not supported for other apps 24, hybrid Modern Authentication 24): all kept. Earlier sweep defect (on-premises limit): resolved. Not high impact.",
+      "recordSha256": "f150828bc88c1d7db365e75cbc11b40e763310828535b65232ff05163217db8b",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-bulk-enrollment-provisioning-package-scripts-run-as-system",
+      "judgment": "ok",
+      "reasoning": "create-bulk-package.md 110-140 read in full. Status words re-read: intended for new devices (125), failures might require wipe or boot image recovery, domain join without local account unreachable if no network (127), system context (128), only Default restriction, Windows must be allowed or enrollment fails (133), event log check (130), all match except: line 128 says a bad script 'can only be recovered by reimaging or wiping the device'; the claim says 'recoverable only by reimaging'. Caveat check: 4 signals kept (new devices, restriction, unrelated Autopilot remark labelled as not on page). Prior defect (default enrollment restriction) is resolved. Fix: change 'recoverable only by reimaging' to 'recoverable only by reimaging or wiping'. Not high impact. Re-read after the author fix on 2026-12-06: fix accepted, judgment ok.",
+      "recordSha256": "e7784fe017ad471f28d3db2ebd394a9278e4d84b0891135a23849aebf45d068e",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/intune-bulk-enrollment-userless-default-restriction-and-wifi-certs",
+      "judgment": "ok",
+      "reasoning": "create-bulk-package.md 62-145 and includes/windows-10-support.md read. Wired connection if no Wi-Fi (82), userless and only Default restriction applies, Windows must be allowed else enrolment fails (133), device-level certificates for non-open Wi-Fi and no user-targeted certificates (138), Conditional Access on Windows 11 or Windows 10 1803 and later (142), Windows 10 end of support 14 October 2025 and allowed with no guarantee (include line 6) match. Fix 1 (missing limitation, could block enrolment): line 90 says tenants using Conditional Access policies with MFA must set an exclusion or disable MFA for the package_{GUID} account, because MFA is not supported for bulk enrolment. The claim states Conditional Access is available for bulk enrolled devices but gives no warning that an MFA Conditional Access policy blocks the enrolment account. Add to the claim: 'Tenants with Conditional Access policies that require MFA must exclude the bulk enrolment package account (package_{GUID}) or disable MFA for this process, because MFA is not supported for it (line 90).' Also lines 95-96 (the account requesting the token must be in the MDM user scope; token retrieval does not work for federated accounts in staged rollout) are in the same procedure and are worth a short mention. Fix 2 (citation): add lines 90, 144-145 and the include includes/windows-10-support.md line 6 to sources, since the caveat cites them. Status words re-read: userless, only Default, must be allowed, fails, must use device-level, cannot use user-targeted, available, Windows 11, 1803 or later, wired needed, reached end of support, still allowed, not guaranteed: all match. Caveat check: signals in the section: MFA unsupported, MDM user scope, federated staged rollout, 180-day token (85), wired fallback, Wi-Fi certificates, default restriction, Windows 10 support; the MFA exclusion is missing. Earlier sweep defect (Windows 10 support text) is resolved; the MFA gap is new and is a judgement call on scope, flagged high impact because it can block enrolment. High impact, criterion 1. Re-read after the author fix on 2026-12-06: fix accepted, judgment ok.",
+      "recordSha256": "3d7595b71839c1f8b5a1d230f8f442af2f26589c95116ea7b1ce5b057a2986b5",
+      "recommendedLabel": "checked-against-docs"
+    }
+  ],
+  "note": "Converted from the offline audit ledger by convert_audits.py. recordSha256 is record_hash of the draft at conversion time. Original file and entry index per record: converter-manifest.json. Filtered for an overview record PR: only entries for records in that PR, hash-matched, judgment ok."
+}

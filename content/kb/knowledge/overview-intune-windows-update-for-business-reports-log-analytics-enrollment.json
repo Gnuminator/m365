@@ -1,0 +1,130 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-windows-update-for-business-reports-log-analytics-enrollment",
+  "kind": "overview",
+  "title": "Windows Update for Business reports: data in your Log Analytics workspace, who can enroll and what devices need",
+  "services": [
+    "intune",
+    "windows-update"
+  ],
+  "claim": "Windows Update for Business reports is a cloud solution, offered through the Azure portal and included with the Windows licences, that reports on the update compliance of your Microsoft Entra joined devices (live text lines 1366 and 1427). It stores the diagnostic data that devices send in a Log Analytics workspace that you own, in Azure Monitor (lines 1390 and 1394). You enroll from the Azure Workbook (preferred) or from the Microsoft 365 admin center, then configure devices to send data by script, Intune or manually (lines 1593 to 1601). Ingestion and retention charges for this data are not charged to your Azure subscription, but you still need an Azure subscription (lines 1394 and 1609).",
+  "caveat": "Based on live Learn pages read on 2026-12-09 on the owner's PC (kept verbatim in plain-live-text-batch5-2026-12-09.md, line numbers refer to that file): overview (ms.date 2025-03-31), prerequisites (2025-10-02) and enable (2024-07-09). The full prerequisites page is in the capture, including the Log Analytics region list (lines 1541 to 1570), but this record does not list the regions, so check the page before choosing a workspace region. Enrolling from the Azure CLI or programmatically is not supported (line 1540). The Intune configure clients page was not read. The Intune monitor-update-rings page only says the solution is offered through the Azure portal, which is true but does not say where the data is stored. Not tested in a tenant.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "Live Learn pages under https://learn.microsoft.com/en-us/windows/deployment/update/ : wufb-reports-overview (ms.date 2025-03-31), wufb-reports-prerequisites (2025-10-02), wufb-reports-enable (2024-07-09). All fetched 2026-12-09. Live-only source, no frozen copy.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "done from the capture: the cited text is the live pages themselves, read 2026-12-09 on the owner's PC. Pages they link to were not read."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read. The Intune page in the frozen docs (monitor-update-rings.md lines 54 to 60) says the solution is offered through the Azure portal and is included as part of the Windows licences. The live overview says the same and adds that the data is stored in Log Analytics (line 1390). That is a difference in detail, not a conflict."
+    ],
+    "whatItIs": "A reporting service that helps you monitor security, quality, driver and feature updates for Windows 11 and Windows 10 devices, report on devices with update compliance issues, and analyze the data in several ways (lines 1366 to 1369). Because the data lives in your own Log Analytics workspace, you can use the workbook, write custom KQL queries or send the data to tools such as Power BI (lines 1396 to 1402). The tables include UCClient, UCClientReadinessStatus, UCClientUpdateStatus, UCDeviceAlert, UCDOAggregatedStatus, UCDOStatus, UCServiceUpdateStatus and UCUpdateAlert (lines 1378 to 1385). The service also adds an Alerts data type with error code information (line 1373) and works with feature updates and Expedite Windows quality updates policies in Intune (line 1372).",
+    "whenToUse": [
+      "You want update compliance reporting across Entra joined devices and you are happy to have a Log Analytics workspace (lines 1366 and 1394).",
+      "You want to query update data with KQL or build custom workbooks (lines 1396 to 1398).",
+      "You use Intune feature update or expedite policies and want reporting that the page says is compatible with those policies (line 1372)."
+    ],
+    "alternatives": [
+      {
+        "name": "Intune update reports",
+        "useWhen": "You want per-policy update status inside the Intune admin center. See the Windows update reports and error codes record in this series."
+      },
+      {
+        "name": "Intune diagnostic settings to Log Analytics",
+        "useWhen": "You want Intune logs themselves in Log Analytics. That is a different data set. See the reporting with Log Analytics record in this series."
+      }
+    ],
+    "steps": [
+      "Check prerequisites: Azure subscription with Microsoft Entra ID, Entra joined or Entra hybrid joined devices, a supported Log Analytics region (lines 1426 to 1430).",
+      "Select or create a Log Analytics workspace in a compatible region in the Azure portal. The page says Azure Update Management users should use the same workspace (line 1613). That page is dated 2024-07-09. [Background, not from this page, an assumption] Azure Automation Update Management was retired in August 2024, so this advice may no longer apply. Not verified against a live page. Workspace steps: lines 1607 to 1614.",
+      "Enroll through the Azure Workbook (recommended): Azure portal, Monitor, Workbooks, the Windows Update for Business reports workbook, Get started, pick the subscription and workspace, Save settings (lines 1620 to 1627). Or enroll from the Microsoft 365 admin center under Health, Software Updates, the Windows tab (lines 1632 to 1639).",
+      "Configure the devices to send data: use a script, Microsoft Intune or manual settings (lines 1598 to 1601 and 1646 to 1649)."
+    ],
+    "prerequisites": [
+      "Roles to enroll: Intune Administrator (Entra role), Windows Update deployment administrator (Entra role) or Policy and profile manager (Intune role). Intune RBAC roles do not give access to the Microsoft 365 admin center (lines 1438 to 1442).",
+      "Roles to read the data in the workspace: Log Analytics Reader to read, Log Analytics Contributor to create a workspace or write (lines 1444 to 1446).",
+      "Windows 11 or Windows 10 Professional, Education, Enterprise or Enterprise multi-session, not Windows Server, Surface Hub or IoT (lines 1489 to 1491).",
+      "The February 2023 cumulative update or later (line 1499).",
+      "Diagnostic data at the Required level at minimum (line 1502). Device names show only if you opt in with System/AllowDeviceNameInDiagnosticData or the matching Group Policy (lines 1506 to 1508).",
+      "Access to the diagnostic endpoints, for example *v10c.events.data.microsoft.com (lines 1513 to 1518)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Devices that are only Microsoft Entra registered (workplace joined) are not supported (line 1429)."
+      },
+      {
+        "text": "One tenant can map to only one Log Analytics workspace. If you change workspace, stale data shows for about 24 hours and you must enroll again (lines 1616 to 1617)."
+      },
+      {
+        "text": "Initial setup can take up to 24 hours. Active, connected devices usually fully upload within a week, in under 72 hours, and less active devices can take up to two weeks (lines 1630 to 1631)."
+      },
+      {
+        "text": "Not available for GCC High or US Department of Defense customers, and the service does not meet US Government community compliance requirements (lines 1388 and 1603)."
+      },
+      {
+        "text": "Known issue: no data for Enterprise multi-session devices (line 1493)."
+      },
+      {
+        "text": "Insider Preview devices are counted but get no detailed deployment insight (line 1497). Driver update data in the workbook is only for devices that receive driver and firmware updates from Windows Autopatch (line 1431)."
+      },
+      {
+        "text": "A 403 Forbidden error when enrolling means the account may lack permission (line 1629). A separate note says to check that Assignment required is No for the Windows Update Deployment Schedule Service app in Enterprise applications (line 1487)."
+      }
+    ],
+    "troubleshooting": [
+      "Workbook says Waiting for data: allow up to 24 hours after enrollment (line 1630).",
+      "Device names are blank: opt devices in with the AllowDeviceNameInDiagnosticData policy (lines 1506 to 1508).",
+      "Data missing or wrong: disabling services configuration (OneSettings) can cause incorrect or missing client data (line 1510)."
+    ]
+  },
+  "related": [
+    "knowledge/overview-intune-windows-update-reports-and-error-codes",
+    "knowledge/overview-intune-reporting-with-log-analytics-and-diagnostic-settings"
+  ],
+  "sources": [
+    {
+      "pin": "live-plain-batch5-2026-12-09",
+      "path": "plain-live-text-batch5-2026-12-09.md",
+      "lines": "1363-1408",
+      "url": "https://learn.microsoft.com/windows/deployment/update/wufb-reports-overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-batch5-2026-12-09",
+      "path": "plain-live-text-batch5-2026-12-09.md",
+      "lines": "1421-1576",
+      "url": "https://learn.microsoft.com/windows/deployment/update/wufb-reports-prerequisites",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-batch5-2026-12-09",
+      "path": "plain-live-text-batch5-2026-12-09.md",
+      "lines": "1589-1653",
+      "url": "https://learn.microsoft.com/windows/deployment/update/wufb-reports-enable",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/windows/monitor-update-rings.md",
+      "lines": "54-60",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/monitor-update-rings",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "MD-102 split-roles gap thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

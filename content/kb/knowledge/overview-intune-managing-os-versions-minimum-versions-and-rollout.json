@@ -1,0 +1,147 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-managing-os-versions-minimum-versions-and-rollout",
+  "kind": "overview",
+  "title": "Intune OS versions: three places to set a minimum, and a 7 day rollout",
+  "services": [
+    "intune"
+  ],
+  "claim": "Intune has no single 'OS version' setting. You control OS versions in three places that work at different layers: enrollment restrictions (who can enroll, with a minimum and maximum), compliance policies (is the device compliant, with a grace period and Conditional Access) and app protection policies (warn or block when a protected app opens). Used together they give a staged rollout, for example moving users to a new OS in seven days. For personal (BYOD) devices Intune cannot force the update, so you encourage it.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; manage-os-versions.md dated 06/12/2025, BYOD guide read as is). The page predates the Apple DDM update policies and does not describe pushing OS updates, only restricting and nudging by version. Not yet known: current minimum OS options per platform in each policy type; they change often. Not tested in a tenant.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Done 2026-12-09 on the owner's PC (script verdict unchanged): every cited sentence was found on the live page and the ms.date of the cited pages is unchanged. Sentence comparison, not a read of the whole page."
+      }
+    },
+    "docsDisagree": [
+      "The sample 7 day rollout lists device compliance policies twice (step 3 with a grace period, step 5 as the final requirement) and app protection policies twice (warn at step 2, block at step 4). This is a sequence, not a conflict, but the page does not say that step 5 should be a second policy or the same one with a deadline (manage-os-versions.md lines 185 to 192). [Inference] The intended reading is the same policy with a time limit on the grace period."
+    ],
+    "whatItIs": "A way of thinking about OS version control in Intune. The same minimum version can be set at enrollment, at compliance and at the app layer, and each gives a different result: stop enrolling, mark noncompliant, or warn or block inside an app. The page also gives a sample plan for rolling devices to a new OS version.",
+    "whenToUse": [
+      "You must stop old OS versions from enrolling or from reaching company data.",
+      "A new OS version is released and you need time to validate it (set a maximum, raise it later).",
+      "You manage BYOD or unmanaged iOS and Android devices where you cannot push updates and can only encourage them (use app protection policies and custom notifications).",
+      "Not for: actually installing updates. For Windows use update policies, for Apple use the DDM update policies; this page is about restricting and nudging."
+    ],
+    "alternatives": [
+      {
+        "name": "Enrollment restrictions (min and max OS)",
+        "useWhen": "You want to block old or untested devices at enrollment time."
+      },
+      {
+        "name": "Compliance policy (min and max OS)",
+        "useWhen": "You want noncompliance reports, a grace period, user emails and a Conditional Access block."
+      },
+      {
+        "name": "App protection policy (min OS: warn or block)",
+        "useWhen": "The device is personal or unmanaged and you only manage the apps."
+      },
+      {
+        "name": "Update policies per platform",
+        "useWhen": "You want the device itself to install the update (see the Apple DDM and Windows update records)."
+      }
+    ],
+    "steps": [
+      "Enrollment: create a device platform restriction per platform with a minimum OS version, and leave the maximum empty or set to the last version you validated.",
+      "Compliance: create a compliance policy with minimum (and, if needed, maximum) OS version. Under Actions for noncompliance set a grace period and an email to users with your deadline.",
+      "App protection: in the policy's Conditional launch / Device conditions, set Min OS version with Warn first and Block later (page example: warn at current minus one, block at current minus two).",
+      "For users with several devices on different OS versions, make one app protection policy per major OS version and scope each with a Managed apps filter on osVersion StartsWith (for example 18). Update each policy's minimum when a new patch is released.",
+      "For a time boxed rollout, follow the page's seven day model: enrollment minimum first, then warn in apps, then compliance with a grace period and email, then block in apps, then compliance required with Conditional Access.",
+      "Use the compliance report to find users still out of compliance."
+    ],
+    "prerequisites": [
+      "Devices enrolled for compliance and enrollment control; app protection works without enrollment for personal devices.",
+      "Conditional Access (Microsoft Entra ID P1 or higher, [Assumption: not stated in these pages]) if you want to block access for noncompliant devices.",
+      "For the app protection filter method: an assignment filter of type Managed apps (Tenant administration > Filters > Create > Managed apps). Managed devices filters are not supported for app protection policies."
+    ],
+    "pitfalls": [
+      {
+        "text": "Enrollment restrictions decide who can enroll (manage-os-versions.md lines 26 to 33). [Inference, not in source] A device that enrolled earlier is not removed when you raise the minimum later; use a compliance policy for enrolled devices (lines 46 to 62).",
+        "record": "knowledge/intune-osversion-enrollment-restrictions-min-max-limit-who-can-enroll"
+      },
+      {
+        "text": "Compliance policies have both a minimum and maximum and a grace timeline; Conditional Access then blocks until the device is in range.",
+        "record": "knowledge/intune-osversion-compliance-policy-min-max-grace-period-and-conditional-access"
+      },
+      {
+        "text": "Warn lets the user continue; Block stops access to the app and organizational data.",
+        "record": "knowledge/intune-osversion-app-protection-warn-versus-block-minimum-os"
+      },
+      {
+        "text": "An app protection policy has one minimum OS version. Several policies with different minimums can clash for a user with several devices. Use Managed apps filters, one per major OS version.",
+        "record": "knowledge/intune-osversion-app-protection-one-minimum-os-per-policy-use-managed-app-filter"
+      },
+      {
+        "text": "The seven day rollout is a sample sequence combining all three controls, not a built-in feature.",
+        "record": "knowledge/intune-osversion-seven-day-rollout-model-enrollment-warn-compliance-block"
+      },
+      {
+        "text": "On personal devices Intune cannot force or control OS updates, so users must update themselves. Send custom notifications ahead of the deadline so people do not lose access without warning (byod-planning-guide.md lines 80 to 86)."
+      },
+      {
+        "text": "[Advice, not in source] Set a maximum OS version only while you validate a release, and raise it afterwards; a forgotten maximum blocks new devices on the newest OS."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-osversion-enrollment-restrictions-min-max-limit-who-can-enroll",
+    "knowledge/intune-osversion-compliance-policy-min-max-grace-period-and-conditional-access",
+    "knowledge/intune-osversion-app-protection-warn-versus-block-minimum-os",
+    "knowledge/intune-osversion-app-protection-one-minimum-os-per-policy-use-managed-app-filter",
+    "knowledge/intune-osversion-seven-day-rollout-model-enrollment-warn-compliance-block"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/manage-os-versions.md",
+      "lines": "13-62",
+      "url": "https://learn.microsoft.com/intune/device-updates/manage-os-versions",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/manage-os-versions.md",
+      "lines": "64-82",
+      "url": "https://learn.microsoft.com/intune/device-updates/manage-os-versions",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/manage-os-versions.md",
+      "lines": "84-178",
+      "url": "https://learn.microsoft.com/intune/device-updates/manage-os-versions",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/manage-os-versions.md",
+      "lines": "181-192",
+      "url": "https://learn.microsoft.com/intune/device-updates/manage-os-versions",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/byod-planning-guide.md",
+      "lines": "11-92",
+      "url": "https://learn.microsoft.com/intune/device-updates/byod-planning-guide",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune overview batch 11 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

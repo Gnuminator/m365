@@ -1,0 +1,129 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-onedrive-known-folder-move-silent-redirect-with-settings-catalog",
+  "kind": "overview",
+  "title": "OneDrive Known Folder Move: silently redirect Desktop, Documents and Pictures with Intune",
+  "services": [
+    "intune",
+    "onedrive"
+  ],
+  "claim": "OneDrive Known Folder Move (KFM) redirects a user's Windows Desktop, Documents and Pictures folders into OneDrive, to prevent data loss (the page's own wording, ref-onedrive-knownfoldermove-settings-windows.md line 14). With Intune you set it in a settings catalog profile under the OneDrive category. The setting 'Silently move Windows known folders to OneDrive' redirects the three folders without any user interaction, and it needs the Microsoft Entra tenant ID (ref-onedrive-knownfoldermove-settings-windows.md line 49 and lines 50 to 54). Pair it with 'Silently sign in users to the OneDrive sync app with their Windows credentials' so a user on an Entra joined PC does not have to type credentials (same file line 55). The pages in this copy describe the Intune settings. They link to the OneDrive page Redirect and move Windows known folders to OneDrive for the full KFM behaviour, which is not in the frozen copy. That page was read live on 2026-12-09 (page ms.date 2025-03-27; the old onedrive/redirect-known-folders address redirects to sharepoint/redirect-known-folders): it recommends limiting the silent policy to 1,000 existing devices a day and 4,000 a week, and the prompt policy to 5,000 a day and 20,000 a week, both counted across macOS and Windows (plain-live-text-batch5-2026-12-09.md lines 2144 and 2150). It also says to use the silent policy together with the prompt policy so users are asked to fix a failed silent move, and that a folder redirected to a different organization's OneDrive ends up as an empty new folder after the move (lines 2148 and 2136).",
+  "caveat": "Based on a frozen docs copy (Sep 2026). The settings reference page is dated 5/2/2024 and written for education tenants, so the values on it (for example the notification set to No) are that page's example, not a Microsoft recommendation for every tenant. The core OneDrive KFM page (what a user sees, size and file limits, what happens to a folder that is already redirected) is not in the frozen copy, so this record does not describe those. Not tested in a tenant. The OneDrive KFM page itself was read live on 2026-12-09 for the rollout limits (see the claim), not line by line for every other detail, so file and folder limits and end-user screens stay Not yet known.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-09). Page dates: ref-onedrive-knownfoldermove-settings-windows 5/2/2024, tutorial-cloud-native-setup 05/19/2026, existing-devices 06/13/2025, macos-endpoints-get-started 01/22/2026.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (the OneDrive Known Folder Move page was read in the batch 5 capture, live ms.date 2025-03-27; the Intune settings reference page only through the script's sentence comparison, not read in full): only 33% of the cited sentences of the reference page matched. The unmatched lines include the settings this record is about: Silently move Windows known folders to OneDrive and its five sub-settings (Desktop, Documents, Pictures, notification, tenant ID), Prevent users from redirecting, Block file downloads when users are low on disk space and others. Some of that may be the live text writing the setting names with the policy key in front, but that was not read, so the silent move settings and their values are unconfirmed against the live page. Note also that the live OneDrive page lists the known folders as Desktop, Documents, Pictures, Screenshots and Camera Roll, while the settings page names three. The autopilot existing-devices page line 285 had no sentence match, unconfirmed. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read. The OneDrive KFM page is not in the frozen copy, so it was compared only through the live read on 2026-12-09 (plain-live-text-batch5-2026-12-09.md lines 2113-2175): it names the same silent policy and a prompt policy, and nothing in it contradicts the settings reference page."
+    ],
+    "whatItIs": "A OneDrive sync app feature, set from Intune with settings catalog policy. The Intune reference page says Microsoft Intune can configure the settings to redirect and move Windows known folders to OneDrive, redirecting the user's Documents, Desktop and Pictures folders to OneDrive to prevent data loss (ref-onedrive-knownfoldermove-settings-windows.md line 14). The silent setting has three folder sub-settings (Desktop, Documents, Pictures), a Show notification option and the tenant ID, and the page says to pick the setting with five sub-settings (lines 49 to 54). The same page marks the whole KFM policy as optional (line 17). On macOS the equivalent setting is named 'Automatically and silently enable the Folder Backup feature (Known Folder Move)' and takes the tenant ID (macos-endpoints-get-started.md line 543).",
+    "whenToUse": [
+      "You want user files backed up and available on any device without asking users to opt in, for example a cloud-native Entra joined Windows fleet. The cloud-native tutorial lists the silent redirect and the silent sign-in as the settings that improve the first sign-in experience (tutorial-cloud-native-setup.md lines 226 to 234).",
+      "You are upgrading Windows and want the user's data backed up first. The Autopilot existing devices page says to use OneDrive known folder move to make sure the user's data is backed up before the Windows upgrade (existing-devices.md line 285). KFM and USMT are different ways to protect user data, and the pages read do not compare them.",
+      "You want the backup but keep users in control: do not enable the silent setting and let users choose. [Inference] This is a choice between settings, the page does not describe a user prompt flow."
+    ],
+    "alternatives": [
+      {
+        "name": "USMT ScanState and LoadState",
+        "useWhen": "You need to move the full user profile and settings from one Windows device to another, not only the three known folders. See the USMT record in this series."
+      },
+      {
+        "name": "Controlled Folder Access",
+        "useWhen": "A related name in the Defender record. It protects folders from ransomware and is not a redirect feature. Do not confuse the two."
+      }
+    ],
+    "steps": [
+      "In the Intune admin center create a Windows settings catalog profile (Devices, Configuration, Create, New policy, Settings catalog). You can copy a setting name from the reference page and paste it into the settings picker search (ref-onedrive-knownfoldermove-settings-windows.md line 25).",
+      "Under the OneDrive category add 'Silently move Windows known folders to OneDrive' and choose the one with the five sub-settings, set Desktop, Documents and Pictures to True and enter the Microsoft Entra tenant ID (lines 49 to 54).",
+      "Decide on the notification: the example sets 'Show notification to users after folders have been redirected' to No (line 53).",
+      "Add 'Silently sign in users to the OneDrive sync app with their Windows credentials' set to Enabled, so users on an Entra joined PC set up sync without typing credentials (line 55).",
+      "Optionally add 'Prevent users from redirecting their Windows known folders to their PC' (KFMBlockOptOut) if you do not want users to move the folders back (line 44). [Inference] This is how the setting reads, the page gives no description beyond the name.",
+      "Assign the profile to a group and check results on a test device before a wide rollout. [Advice, not in source]"
+    ],
+    "prerequisites": [
+      "The OneDrive sync app on the device. The Microsoft 365 Apps deployment includes OneDrive, and the macOS guide says a previously added OneDrive does not need to be added again (macos-endpoints-get-started.md lines 535 to 537).",
+      "Your Microsoft Entra tenant ID, a tenant-specific value (ref-onedrive-knownfoldermove-settings-windows.md lines 34 and 54).",
+      "For silent sign-in: Windows PCs joined to Microsoft Entra ID (same file line 55).",
+      "A role that can create and assign settings catalog profiles. Not yet known: the exact built-in role name, the pages read do not say."
+    ],
+    "pitfalls": [
+      {
+        "text": "Pick the right 'Silently move Windows known folders to OneDrive' entry. The page warns to choose the setting with the five sub-settings, [Inference] because the sub-settings are what name the folders and tenant (ref-onedrive-knownfoldermove-settings-windows.md line 49)."
+      },
+      {
+        "text": "The tenant ID setting is tenant specific. Copying the education example profile without changing the tenant ID will point at the wrong tenant (ref-onedrive-knownfoldermove-settings-windows.md line 34)."
+      },
+      {
+        "text": "The example profile is built for schools. It also sets disk space warnings, personal OneDrive blocking and an update ring, so do not copy all of it into a business tenant without reading each row (lines 40 to 58)."
+      },
+      {
+        "text": "The silent redirect needs the right context to be silent. The silent sign-in line says it works for users signed in on a PC joined to Microsoft Entra ID, so do not assume the same on workgroup or Entra registered PCs (line 55). [Inference] The page does not say what a user sees on those PCs."
+      },
+      {
+        "text": "Do not mix up with Controlled Folder Access, which has the word folder in the name but only lets trusted apps change files in protected folders such as Documents and Pictures, and [Inference] does not move files (see the Defender exploit protection and controlled folder access record in this series)."
+      }
+    ],
+    "troubleshooting": [
+      "If folders do not redirect, check that the silent setting uses the version with sub-settings, that the three folder values are True and that the tenant ID is correct (ref-onedrive-knownfoldermove-settings-windows.md lines 49 to 54). [Inference] The page has no troubleshooting section, so this list is derived from the settings."
+    ]
+  },
+  "related": [
+    "knowledge/overview-intune-usmt-user-state-migration-scanstate-loadstate",
+    "knowledge/overview-defender-exploit-protection-and-controlled-folder-access-rollout"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/solutions/education/tutorial-school-deployment/ref-onedrive-knownfoldermove-settings-windows.md",
+      "lines": "12-58",
+      "url": "https://learn.microsoft.com/intune/solutions/education/tutorial-school-deployment/ref-onedrive-knownfoldermove-settings-windows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/solutions/cloud-native-endpoints/tutorial-cloud-native-setup.md",
+      "lines": "226-236",
+      "url": "https://learn.microsoft.com/intune/solutions/cloud-native-endpoints/tutorial-cloud-native-setup",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "autopilot/existing-devices.md",
+      "lines": "285-285",
+      "url": "https://learn.microsoft.com/autopilot/existing-devices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/solutions/end-to-end-guides/macos-endpoints-get-started.md",
+      "lines": "535-546",
+      "url": "https://learn.microsoft.com/intune/solutions/end-to-end-guides/macos-endpoints-get-started",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-batch5-2026-12-09",
+      "path": "plain-live-text-batch5-2026-12-09.md",
+      "lines": "2113-2175",
+      "url": "https://learn.microsoft.com/sharepoint/redirect-known-folders",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "MD-102 split-roles gap thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

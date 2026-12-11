@@ -1,0 +1,149 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-win32-dependencies-and-supersedence",
+  "kind": "overview",
+  "title": "Win32 app dependencies and supersedence in Intune: install order, updates and replacements",
+  "services": [
+    "intune"
+  ],
+  "claim": "Two relationship types connect Win32 apps in Intune. A dependency means an app needs another Win32 app installed first; Intune can install the dependency automatically even when it is not assigned. Supersedence means one Win32 app updates or replaces another: either as an update (the new installer upgrades the old app, no uninstall) or as a replacement (the old app is uninstalled, then the new one installed). Both are set from the Win32 app in the admin center after the app has been added. They only work between Win32 apps, they need the Relate permission, and supersedence adds an Auto-update option for apps users install from the Company Portal.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; supersedence page date not read, add-win32.md read lines 266-320). Not tested in a tenant. Win32 packaging, detection rules and requirements are in the separate Win32 packaging record; this one covers only relationships. Not yet known: the maximum number of nodes in a supersedence graph (the page says 10 in one place and 11 in another).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 0 frozen sentences differed, 0 with no close live match; the differences read were wording changes, no changed claim found, the unmatched sentences were not read in plain text. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Maximum size of a supersedence relationship: step 4 of the procedure says a maximum of 10 nodes (configure-win32-supersedence.md line 47) while the limitations section says a maximum of 11 nodes in a single supersedence graph (line 147). The add Win32 app page also says a maximum of 10 nodes (add-win32.md line 327), and the limitations section's own diagram text says five nodes in total with five more possible until the maximum is reached (configure-win32-supersedence.md lines 148 to 150), which adds up to 10. So three places point to 10 and one sentence says 11. The wording splits the two numbers: the procedure and chain wording says 10 (line 47: 10 nodes in a supersedence relationship, line 126: chains can have a maximum of 10 related nodes), and the single sentence that uses the phrase 'single supersedence graph' says 11, counting the superseding app, the superseded apps and all subsequent related apps (line 147). So a question about a relationship or chain matches 10, while one that says 'single supersedence graph' matches the 11 sentence. Not resolved; Not yet known which number the product enforces (a tenant test or live read is needed).",
+      "Dependency graph size: add-win32.md line 270 says the maximum of 100 dependencies includes the app itself, while line 304 says an app with 100 dependencies has a graph size of 101 (100 dependency apps plus 1 parent). Not resolved; Not yet known whether the limit is 100 or 101 apps in total.",
+      "A Win32 app can have at most 10 superseding apps for auto-update (line 187), which is a separate limit from the node counts above."
+    ],
+    "whatItIs": "App relationships for Win32 apps. Dependencies make one app wait for others and can pull them in automatically. Supersedence updates or replaces older apps, including chains (A superseded by B, B by C, so all are superseded by C).",
+    "whenToUse": [
+      "An app needs a runtime or driver installed first, for example a framework app (dependency).",
+      "You are releasing a new version of a Win32 app and want older versions updated or removed (supersedence, app update).",
+      "You are replacing one product with another (supersedence, app replacement with Uninstall previous version = Yes).",
+      "You want users who installed an optional app from the Company Portal to receive the newer version automatically (supersedence with Auto-update, Available assignments only)."
+    ],
+    "alternatives": [
+      {
+        "name": "In-place app update",
+        "useWhen": "You only need to swap content, metadata, detection and install commands. You cannot change fields not stored on the app, such as targeting, in the same change."
+      },
+      {
+        "name": "Enterprise App Catalog or Microsoft Store apps",
+        "useWhen": "[Inference, not in source] The app source handles its own updates. Dependencies and supersedence here only apply to Win32 apps (the relationship viewer lists Windows app (Win32) and Windows catalog app (Win32), win32.md lines 194-196)."
+      }
+    ],
+    "steps": [
+      "Dependency: add and upload the Win32 app first. Open it, choose Dependencies > Add, select the Win32 apps that must be installed first, and choose Yes or No under Automatically install for each (Yes is the default).",
+      "Supersedence: Apps > All Apps > select the Win32 app > Properties > Supersedence > Edit > Add. Select the apps to be superseded.",
+      "For each superseded app set Uninstall previous version: Yes for a replacement (Intune sends an uninstall command), No for an update (the installer of the new app updates the old one).",
+      "Target the superseding app explicitly. Select Review + save > Save.",
+      "Auto-update: add a group under Available for enrolled devices, select the Auto-update column and choose Auto-update. Expect 8 to 16 hours before the superseding app arrives.",
+      "Check relationships in the app relationship viewer (connected apps are shown as child apps)."
+    ],
+    "prerequisites": [
+      "Win32 apps only (both the app and the apps it relates to).",
+      "The Relate permission under the Mobile apps category (needed since the 2202 service release). Application Manager and School administrator include it."
+    ],
+    "pitfalls": [
+      {
+        "text": "A dependency must itself be a Win32 app (not a single MSI LOB app or Store app). The graph limit counts sub-dependencies and apps in other graphs that share a dependency; the page says 100 dependencies including the app itself in one place and a graph size of 101 for 100 dependencies in another (see docsDisagree). Apps in a relationship cannot be deleted until the relationship is removed. There is no defined order between dependencies at one level (add-win32.md lines 270-286, 304-306).",
+        "record": "knowledge/intune-win32-dependencies-win32-only-100-graph-limit-no-order-block-deletes"
+      },
+      {
+        "text": "If a dependency is not set to Automatically install, the parent app install is not attempted and reporting shows the dependency as failed. Dependencies follow the three tries, five minutes apart retry logic and a 24-hour re-evaluation. A dependent app has no uninstall button in the Company Portal (add-win32.md lines 315-317).",
+        "record": "knowledge/intune-win32-dependency-without-auto-install-fails-parent-hides-uninstall"
+      },
+      {
+        "text": "Superseding apps get no automatic targeting. An untargeted superseding app is ignored, but a targeted superseding app on a device that has the superseded app causes supersedence even if the superseded app is untargeted. This is the opposite of dependencies, where dependent apps need no assignment (configure-win32-supersedence.md lines 53-54, 62; add-win32.md lines 278-279).",
+        "record": "knowledge/intune-win32-supersedence-needs-relate-permission-targeting-and-node-limit"
+      },
+      {
+        "text": "Supersedence and dependency can coexist in one app subgraph. Enforcement prefers supersedence. If A depends on B and C supersedes B, A reports a conflict state. Supersedence does not go through when A depends on B and C and B supersedes C (configure-win32-supersedence.md lines 89-96).",
+        "record": "knowledge/intune-win32-supersedence-with-dependency-conflicts-reports-conflict-state"
+      },
+      {
+        "text": "Auto-update only applies to Available assignments. Users who got the superseded app through Required intent do not receive the superseding app. It needs two available check-ins, commonly 8 to 16 hours in all (configure-win32-supersedence.md lines 158-160, 181-183).",
+        "record": "knowledge/intune-win32-supersedence-auto-update-available-only-takes-8-to-16-hours"
+      },
+      {
+        "text": "Changing the assignment after install, for example removing the user from the group, removing the assignment or changing Available to Uninstall or Exclude, removes the user's consent. Retargeting later does not bring auto-update back. Any assignment change deletes the auto-update component (configure-win32-supersedence.md lines 189-195, 217-221).",
+        "record": "knowledge/intune-win32-supersedence-auto-update-breaks-if-assignment-changes"
+      },
+      {
+        "text": "Azure Virtual Desktop multi-session supports supersedence only with system-context (device-based) apps, and only targeted apps show install status (configure-win32-supersedence.md lines 153-154)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-win32-dependencies-win32-only-100-graph-limit-no-order-block-deletes",
+    "knowledge/intune-win32-dependency-without-auto-install-fails-parent-hides-uninstall",
+    "knowledge/intune-win32-supersedence-needs-relate-permission-targeting-and-node-limit",
+    "knowledge/intune-win32-supersedence-with-dependency-conflicts-reports-conflict-state",
+    "knowledge/intune-win32-supersedence-auto-update-available-only-takes-8-to-16-hours",
+    "knowledge/intune-win32-supersedence-auto-update-breaks-if-assignment-changes"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/configure-win32-supersedence.md",
+      "lines": "14-96",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/configure-win32-supersedence",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/configure-win32-supersedence.md",
+      "lines": "124-130",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/configure-win32-supersedence",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/configure-win32-supersedence.md",
+      "lines": "145-221",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/configure-win32-supersedence",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "266-320",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "326-327",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/win32.md",
+      "lines": "186-200",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/win32",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune overview batch 9 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-10"
+}

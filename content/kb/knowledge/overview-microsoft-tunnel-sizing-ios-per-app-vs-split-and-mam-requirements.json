@@ -1,0 +1,115 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-microsoft-tunnel-sizing-ios-per-app-vs-split-and-mam-requirements",
+  "kind": "overview",
+  "title": "Microsoft Tunnel detail facts: Linux server sizing table, iOS per-app VPN versus split tunneling, and Tunnel for MAM Android and iOS requirements",
+  "services": [
+    "intune"
+  ],
+  "claim": "Detail facts for Microsoft Tunnel. Server sizing: 1,000 or 2,000 devices need 1 server (4 CPUs, 4 GB memory, 30 GB disk, 1 site); 5,000 devices need 2 servers with 8 CPUs and 8 GB each; 10,000 need 3; 20,000 need 4; 40,000 need 8. One Tunnel server supports up to 64,000 concurrent connections, but one device can open several. On iOS/iPadOS a VPN profile routes traffic by per-app VPN or by split tunneling, not both, and with per-app VPN on the split tunneling rules are ignored. Android supports both, separately or together. Tunnel for MAM on Android needs the Company Portal app (sign-in not required) and the Defender for Endpoint app; Tunnel for MAM on iOS needs neither app.",
+  "caveat": "Based on the frozen memdocs copy (pin memdocs-4b5429df; prerequisites page, install page and the MAM page dated 10/10/2024; read 2026-12-09), not tested in a tenant, not read live. The sizing table says support scales linearly and the table stops at 40,000 devices. Not yet known: sizing guidance above 40,000 devices, and whether the numbers changed after the snapshot.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "memdocs fork commit 4b5429d (pin memdocs-4b5429df, frozen copy read 2026-12-09)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-10 on the owner's PC (sentence comparison of the Microsoft Tunnel prerequisites page, lines 74 to 91 only, not a full read): live ms.date 2026-11-16 (frozen 2026-08-27 in the page lines compared), and every frozen sentence of those lines was found live (0 without a close live match), so the Linux server requirements are not shown to have changed. The install page and the MAM page were not compared, the sizing numbers were not part of this comparison, and the live text was not read in plain text."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read."
+    ],
+    "whatItIs": "Three small fact areas of Microsoft Tunnel that exam questions ask about. First, the Linux server sizing table in the prerequisites page (lines 78-89). Second, how the VPN profile with connection type Microsoft Tunnel handles per-app VPN and split tunneling on Android and iOS/iPadOS (install.md lines 314-316 and 395). Third, the requirements and features table for Tunnel for MAM, which serves Android and iOS devices that are not enrolled in Intune (mam.md lines 50-54).",
+    "whenToUse": [
+      "You must size Tunnel servers for a device count. Use the table: 1,000 and 2,000 devices need 1 server with 4 CPUs and 4 GB memory; 5,000 need 2 servers with 8 CPUs and 8 GB; 10,000 need 3; 20,000 need 4; 40,000 need 8. Each row has 1 site and 30 GB disk (prerequisites.md lines 80-86).",
+      "A question asks how many concurrent connections one Tunnel server supports: up to 64,000, and individual devices can open multiple connections, so this is not a device count (prerequisites.md line 89).",
+      "You are building the VPN profile for iOS/iPadOS and want per-app VPN and split tunneling at the same time: the iOS platform routes by one or the other, not both. If you enable a per-app VPN for iOS, your split tunneling rules are ignored (install.md lines 316 and 395).",
+      "You are choosing prerequisites for Tunnel for MAM: Android needs the Company Portal app (sign-in not required) and the Defender for Endpoint app, which provides the VPN. iOS has no Company Portal or Defender requirement, because the VPN comes from the Tunnel for MAM SDK for iOS (mam.md line 50)."
+    ],
+    "alternatives": [
+      {
+        "name": "Tunnel for enrolled devices (VPN profile with Microsoft Tunnel connection type)",
+        "useWhen": "The device is enrolled in Intune and Defender for Endpoint is installed on it. Tunnel for MAM is for Android and iOS devices that are not enrolled (mam.md line 14)."
+      }
+    ],
+    "steps": [
+      "Size the servers: find the row for your device count in the table in prerequisites.md (line 80 onward), then add the servers the row lists. The page says support scales linearly (line 89). [Inference] For a count between two rows, take the larger row; the page does not state this.",
+      "Create the VPN profile with connection type Microsoft Tunnel (install.md line 312).",
+      "On Android you can use per-app VPN and split tunneling rules independently or at the same time (install.md line 314). On iOS/iPadOS choose one: per-app VPN or split tunneling (line 316).",
+      "For Tunnel for MAM, install the Company Portal app (no sign-in) and the Defender for Endpoint app on Android devices. On iOS, build the Tunnel for MAM SDK into the line-of-business app (mam.md lines 50-52)."
+    ],
+    "prerequisites": [
+      "Linux server: 64-bit AMD/Intel processor (prerequisites.md line 91). Intune ended support for Ubuntu 18.04 for Tunnel in April 2023 (line 76). Not yet known: the current supported distributions; read the live page.",
+      "Tunnel for MAM on Android: Company Portal app (sign-in not required) and the Defender for Endpoint app (mam.md line 50). Line-of-business apps need the Intune App SDK for Android and MSAL integration (line 52). Tunnel for MAM on iOS: no Company Portal or Defender app requirement; line-of-business apps need the Intune App SDK for iOS, MSAL integration with a Microsoft Entra app registration, and the Tunnel for MAM SDK for iOS (line 52)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Sizing by connections instead of devices. A server supports up to 64,000 concurrent connections, but the table is by devices because one device can open several connections (prerequisites.md lines 80-89).",
+        "record": "knowledge/overview-microsoft-tunnel-gateway"
+      },
+      {
+        "text": "Expecting split tunneling to work together with per-app VPN on iOS/iPadOS. The split tunneling rules are ignored when a per-app VPN is enabled; Android allows both (install.md lines 314-316, 395).",
+        "record": "knowledge/overview-microsoft-tunnel-gateway"
+      },
+      {
+        "text": "Expecting device-wide VPN or third-party browser support for Tunnel for MAM on iOS. The table lists per-app VPN only on iOS, no device-wide VPN, and no third-party browser support. On Android, third-party browsers work only with device-wide VPN enabled (mam.md lines 51 and 54).",
+        "record": "knowledge/overview-microsoft-tunnel-for-mam"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-microsoft-tunnel-gateway",
+    "knowledge/overview-microsoft-tunnel-for-mam"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/microsoft-tunnel/prerequisites.md",
+      "lines": "74-91",
+      "url": "https://learn.microsoft.com/intune/device-security/microsoft-tunnel/prerequisites",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/microsoft-tunnel/install.md",
+      "lines": "310-316",
+      "url": "https://learn.microsoft.com/intune/device-security/microsoft-tunnel/install",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/microsoft-tunnel/install.md",
+      "lines": "393-396",
+      "url": "https://learn.microsoft.com/intune/device-security/microsoft-tunnel/install",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/microsoft-tunnel/mam.md",
+      "lines": "14-14",
+      "url": "https://learn.microsoft.com/intune/device-security/microsoft-tunnel/mam",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/microsoft-tunnel/mam.md",
+      "lines": "48-54",
+      "url": "https://learn.microsoft.com/intune/device-security/microsoft-tunnel/mam",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Depth pass MD-102 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

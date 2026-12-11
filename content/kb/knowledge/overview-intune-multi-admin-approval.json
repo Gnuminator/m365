@@ -1,0 +1,123 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-multi-admin-approval",
+  "kind": "overview",
+  "title": "Intune Multi Admin Approval: require a second admin to approve risky changes",
+  "services": [
+    "intune"
+  ],
+  "claim": "Multi Admin Approval (MAA) lets you protect certain Intune resources with an access policy, so a change is not applied until a different administrator in an approver group approves it, and the original admin then completes it. It guards against a compromised admin account or an accidental change. The protected resource types are apps, compliance policies, settings catalog configuration policies, the wipe, retire and delete device actions, role-based access control, Windows scripts and device categories. It also covers Graph API calls made by automation, unless an app is excluded. You need at least two administrator accounts.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. The list of protected resource types may have grown since the copy, and the Graph API behaviour is described only briefly in the pages read. The frozen copy had a section on Change Review Agent suggestions in Multi Admin Approval; a sentence comparison with the newer version of the page (dated 2026-11-16; not verbatim text) found no match for it, so this record does not describe the agent. Not yet known whether it moved or was removed. Not yet known: whether the 3 day expiry counts from submission or from approval, and how you recover from a locked Role policy when no second approver is available.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-08 on the owner's PC (sentence comparison, not a full read). Live ms.date of multi-admin-approval 2026-11-16 (frozen 2026-07-30); the second page (licensing) showed no unmatched sentences. The Change Review Agent suggestions section and one Intune Administrator role sentence of the frozen copy have no live match. Not yet known whether they were removed or moved. This record does not describe the agent; it uses the role sentence only in prerequisite 2, where it is marked unconfirmed. See LIVECHECK-FIXES-2026-12-08.md."
+      }
+    },
+    "docsDisagree": [
+      "Where approvers find requests: the page says approvers use the All requests page (multi-admin-approval.md line 96) and, in the approval steps, Received requests (line 160). Both names appear; which tab is current is Not yet known.",
+      "The approver group requirements: the page says the group has two requirements (line 76) but lists three bullets (lines 77 to 79).",
+      "Unlicensed admins: this page says administrators must have an Intune licence by default and the Allow access to unlicensed admins setting changes that (lines 45 to 48). The licensing page says unlicensed admin access is already on by default for tenants created after July 2021 and the setting is needed only for tenants created before (licensing.md lines 80 to 87). Both pages call the setting irreversible."
+    ],
+    "whatItIs": "A control in the Intune admin center under Tenant administration, Multi Admin Approval. An access policy names one protected resource type and one approver group. When any admin creates, edits, deletes or assigns something of that type, they enter a business justification, the request waits as Needs approval, a member of the approver group approves or rejects with notes, and the requester then selects Complete before Intune applies it. A request not processed within 3 days expires and must be resubmitted. Changes to access policies themselves also need a second admin's approval.",
+    "whenToUse": [
+      "You worry that one stolen or careless admin account could wipe devices, change roles or push a bad app or script.",
+      "You want a four-eyes rule on device wipe, retire or delete, or on RBAC role changes.",
+      "Not for: app protection policies (apps access policies cover app deployments, not app protection policies), tenants with fewer than two admin accounts, or urgent changes that cannot wait, since Intune sends no notification when requests are created or change status."
+    ],
+    "alternatives": [
+      {
+        "name": "Intune RBAC roles and scope tags",
+        "useWhen": "[Inference] You want to limit what each admin can do, instead of requiring a second admin to approve. See the RBAC overview record."
+      }
+    ],
+    "steps": [
+      "Make sure at least two admin accounts exist and decide an approver group (a security group, with users as direct members).",
+      "Give the approver group a role assignment as a member group, and give approvers the Read permission for the resource type they will approve.",
+      "Create the access policy: Tenant administration, Multi Admin Approval, Access policies, Create. Set name, profile type (one type per policy), Approvers (one group), optional Exclusions (enterprise apps that use app-auth tokens), then enter a business justification and Submit for approval.",
+      "A different admin approves the new access policy, then the creator selects Complete. From then on, changes to that resource type need approval.",
+      "Requesting a change: edit the protected resource, enter a business justification at Save + Review, and submit. Track it under My requests; you can cancel before approval.",
+      "Approving: open the request, read the business justification, add Approver notes, select Approve request or Reject request. After approval the requester selects Complete."
+    ],
+    "prerequisites": [
+      "At least two administrator accounts.",
+      "Access policy manager: a custom Intune role with Create, Read, Update and Delete access policy permissions (recommended), or the Intune Administrator role (a privileged role) [unconfirmed on the live page, 2026-12-08: the sentence describing this role had no live match].",
+      "Approver: member of the approver group, resource Read permission (for example ManagedDevices/Read for device delete), and the group itself added as a member group in an Intune role assignment, otherwise members are removed periodically.",
+      "Requester: the normal Intune permission for the action (for example MobileApps/Create or RemoteTasks/Wipe).",
+      "Licences: see the docs disagreement above; admins need an Intune licence unless unlicensed admin access applies."
+    ],
+    "pitfalls": [
+      {
+        "text": "An admin cannot approve their own request, not even a Global Administrator or Intune Administrator. The approver group must be a security group, users must be direct members, and the group needs its own role assignment.",
+        "record": "knowledge/intune-multi-admin-approval-approver-group-rules-and-no-self-approval"
+      },
+      {
+        "text": "A Role-type access policy protects all role changes, including the role assignments MAA itself needs, which can create a deadlock. The docs say to set up other policies and verify RBAC first, and give recovery steps (delete the Role access policy, wait, fix the role assignments; lines 198-203). Deleting an access policy is itself a change that line 37 says needs a second admin, so whether recovery works without a second approver is Not yet known.",
+        "record": "knowledge/intune-multi-admin-approval-role-access-policy-can-lock-out-rbac-changes"
+      },
+      {
+        "text": "After approval the requester must select Complete. Requests expire after 3 days, and you cannot submit a second request for an object with a pending request.",
+        "record": "knowledge/intune-multi-admin-approval-requests-expire-after-3-days-and-need-complete"
+      },
+      {
+        "text": "Excluded enterprise apps bypass approval for app-auth calls (cap 50 per policy, exclusions need approval and are audited). Delegated calls are always enforced.",
+        "record": "knowledge/intune-multi-admin-approval-app-exclusions-bypass-protection-cap-50"
+      },
+      {
+        "text": "Enforcement also catches Graph API calls by service principals and scripts in tenants that already have access policies, so automation needs updating.",
+        "record": "knowledge/intune-multi-admin-approval-protects-which-resources-and-covers-graph-calls"
+      },
+      {
+        "text": "The Allow access to unlicensed admins setting cannot be turned off once enabled.",
+        "record": "knowledge/intune-multi-admin-approval-unlicensed-admin-setting-is-irreversible"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-multi-admin-approval-approver-group-rules-and-no-self-approval",
+    "knowledge/intune-multi-admin-approval-role-access-policy-can-lock-out-rbac-changes",
+    "knowledge/intune-multi-admin-approval-requests-expire-after-3-days-and-need-complete",
+    "knowledge/intune-multi-admin-approval-app-exclusions-bypass-protection-cap-50",
+    "knowledge/intune-multi-admin-approval-protects-which-resources-and-covers-graph-calls",
+    "knowledge/intune-multi-admin-approval-unlicensed-admin-setting-is-irreversible"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/role-based-access-control/multi-admin-approval.md",
+      "lines": "16-126",
+      "url": "https://learn.microsoft.com/intune/fundamentals/role-based-access-control/multi-admin-approval",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/role-based-access-control/multi-admin-approval.md",
+      "lines": "129-212",
+      "url": "https://learn.microsoft.com/intune/fundamentals/role-based-access-control/multi-admin-approval",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/fundamentals/licensing.md",
+      "lines": "78-90",
+      "url": "https://learn.microsoft.com/intune/fundamentals/licensing",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Overview batch 3 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

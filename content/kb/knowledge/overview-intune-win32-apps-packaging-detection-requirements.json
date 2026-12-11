@@ -1,0 +1,185 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-win32-apps-packaging-detection-requirements",
+  "kind": "overview",
+  "title": "Win32 apps in Intune: packaging, detection rules and requirements",
+  "services": [
+    "intune"
+  ],
+  "claim": "The Win32 app type is how Intune installs classic Windows desktop apps (exe, msi, msp and script based installs) that the simpler app types cannot handle. You wrap the installer files into one .intunewin package with the Win32 Content Prep Tool, upload it, then tell Intune how to install and uninstall it, what a device must have first (requirements), and how to tell it is already installed (detection rules). The Intune management extension (IME) on the device does the work, and the installer must run silently with no user interaction. Use it when you need detection logic, return codes, dependencies or restart control. The size cap is 30 GB per app.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. Win32 app pages change often (the PowerShell script installer in particular is recent in the copy, and the docs say a Multi-Admin Approval behaviour will change in a future update). Not yet known: how long the IME takes to check in (the docs say every hour on one page and every 8 hours on another) and how the 24 hour re-offer cycle for missing apps relates to it. Check the live pages before relying on any limit.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 1 frozen sentences differed, 0 with no close live match; the differences read were wording changes, no changed claim found, the unmatched sentences were not read in plain text. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Device prerequisites differ slightly between pages. win32.md lines 40 to 43 say devices must be enrolled and Entra registered, joined or hybrid joined. create-win32-package.md lines 23 to 27 and add-win32.md line 24 also list group policy enrolled devices (user joins with a local account, then enrolls with the Entra account). Treat group policy enrollment as supported per two of three pages; check the live IME page.",
+      "IME check-in interval: win32.md line 48 says the Intune management extension checks every hour (or on service or device restart) for new Win32 assignments, but management-extension-windows.md line 94 says it checks for new or updated installations every 8 hours. This is a real conflict between pages. Not yet known which is current; the 8 hour page is the dedicated IME page. A manual Sync (Company Portal, Settings, Sync) starts an IME check-in either way (management-extension-windows.md lines 97 to 101).",
+      "Missing required app: add-win32.md lines 206 to 207 say a missing required app is offered again within about 24 hours. The docs do not say how this relates to the hourly or 8 hour check-in. Not yet known."
+    ],
+    "whatItIs": "A Windows app type for desktop installers. Intune cannot install a loose setup file, so the files are first converted with IntuneWinAppUtil.exe into a single .intunewin file. In the admin center you add the file, then fill in eight steps: app information, program (install and uninstall commands, install time, user or system context, restart behaviour, return codes), requirements, detection rules, dependencies, supersedence, assignments, review. Detection rules are the key idea: Intune uses them to decide whether the app is present, both before and after install. Requirements are different: they decide whether a device is eligible to get the app at all.",
+    "whenToUse": [
+      "The app is a traditional installer (exe, msi, msp or a script) and you need control over silent switches, restarts, return codes or a check that proves it is installed.",
+      "The app needs other apps first (dependencies) or should replace an older version (supersedence). Dependencies exist only for Win32 apps (add-win32.md line 272); [Inference] supersedence is also described only for Win32 apps in these pages.",
+      "The app is large or multi-file: the docs recommend using the Win32 app type exclusively when you have a multiple-file installer (win32.md line 30).",
+      "Not for: apps that need user interaction during setup (not supported), and Store or web apps, which have their own app types."
+    ],
+    "alternatives": [
+      {
+        "name": "Line-of-business (LOB) app type for a single msi",
+        "useWhen": "A single msi with no detection or dependency needs. Do not mix LOB and Win32 apps during Windows Autopilot enrollment, because both use the Trusted Installer service and installs can fail (win32.md line 30). Mixing is supported during Autopilot device preparation."
+      },
+      {
+        "name": "Enterprise App Catalog app (Win32)",
+        "useWhen": "The app is in the Enterprise App Catalog. The page describes it as an Enterprise App Catalog app (Win32) with its own page (win32.md lines 26 to 27 and 194 to 196). [Inference] Microsoft prepares the package for catalog apps, so you skip the packaging steps; check the catalog record in this series."
+      }
+    ],
+    "steps": [
+      "Check the installer supports a silent or unattended mode (create-win32-package.md line 34). Put the installer and every file it needs in one source folder. Keep the Content Prep Tool outside that folder, because the tool zips everything inside it (create-win32-package.md line 41).",
+      "Run IntuneWinAppUtil with -c (source folder), -s (setup file) and -o (output folder), for example IntuneWinAppUtil -c c:\\testapp\\v1.0 -s c:\\testapp\\v1.0\\setup.exe -o c:\\testappoutput\\v1.0 -q. Reference extra files by relative path from a subfolder (create-win32-package.md lines 51 to 75).",
+      "In the admin center choose Apps, All apps, Create, Windows platform, Windows app (Win32), and select the .intunewin file. Use the latest Content Prep Tool or you get a warning (add-win32.md lines 39 to 55).",
+      "Fill in app information (name must be unique or only one copy shows in Company Portal), then the Program page: install command or a PowerShell installer script (max 50 KB), uninstall command, installation time (default 60 minutes, max 1440), install behaviour System or User, restart behaviour and return codes (add-win32.md lines 59 to 162, win32.md lines 50 to 69).",
+      "Set requirements (architecture, minimum OS, optional disk, memory, CPU, and file, registry or script rules) so ineligible devices are skipped (add-win32.md lines 166 to 194).",
+      "Add at least one detection rule: MSI, file, registry, or a custom script. All rules must match for the app to count as detected (add-win32.md lines 198 to 260).",
+      "Add dependencies and supersedence if needed (only after the app has been uploaded for dependencies). The wizard also has an optional Scope tags page between Dependencies and Supersedence (add-win32.md line 295). Then assign as Required, Available for enrolled devices or Uninstall, with start time, deadline and restart grace period (add-win32.md lines 266 to 358, win32.md lines 120 to 184).",
+      "[Advice, not in source] Test with one pilot device, check the install and detection result in the app's device status, then widen the assignment."
+    ],
+    "prerequisites": [
+      "A supported Windows edition (Enterprise, Pro or Education). The device is enrolled in Intune and Entra registered, joined or hybrid joined (win32.md lines 39 to 43).",
+      "The Intune management extension on the device. It installs by itself when a PowerShell script or Win32 app is assigned, and checks for new Win32 assignments on a schedule that the docs give as every hour (win32.md line 48) or every 8 hours (management-extension-windows.md line 94), see the disagreement note (win32.md line 48; line 14 is the IME install sentence).",
+      "A packaged .intunewin file made with the Win32 Content Prep Tool, with the app under 30 GB (win32.md line 44, create-win32-package.md line 33).",
+      "A silent install command that works with no prompts, and a way to detect the app (add-win32.md lines 82 to 85 and 202).",
+      "[Advice, not in source] An Intune role that can create apps and assign them, and a pilot group to assign to first."
+    ],
+    "pitfalls": [
+      {
+        "text": "The Content Prep Tool packs everything in the setup folder, including the tool itself if it sits there. Keep it in a separate folder.",
+        "record": "knowledge/intune-win32-content-prep-tool-zips-everything-in-the-source-folder"
+      },
+      {
+        "text": "Installs must be silent. Tools like serviceui.exe that force interaction with the signed-in user's session are not supported and can behave unpredictably.",
+        "record": "knowledge/intune-win32-install-must-be-silent-interactive-and-serviceui-unsupported"
+      },
+      {
+        "text": "Calling powershell.exe in the install or uninstall command starts 32-bit PowerShell. The page gives the Sysnative path for 64-bit.",
+        "record": "knowledge/intune-win32-powershell-calls-in-commands-start-32-bit-use-sysnative-path"
+      },
+      {
+        "text": "All detection rules must match, and a missing app is offered again within about 24 hours, for required apps only.",
+        "record": "knowledge/intune-win32-detection-rules-all-must-match-missing-app-reoffered-in-24-hours"
+      },
+      {
+        "text": "Program page, Installer type: you choose Command line or PowerShell script. With PowerShell script you upload an install script of at most 50 KB; it replaces the standard install command, Intune packages it with the app content, runs it in the same context as the app installer, and shows the result from the script's return code. If Multi-Admin Approval is enabled for the tenant you cannot upload the script while creating the app: create the app first, then add or edit the script (add-win32.md lines 87 to 113). With Command line selected, the install and uninstall fields look read-only until you select the text box, which is expected (line 94)."
+      },
+      {
+        "text": "A custom detection script counts as detected only when exit code is 0 and STDOUT has data. Any data in STDERR means not installed, even with exit code 0.",
+        "record": "knowledge/intune-win32-custom-detection-script-needs-exit-0-stdout-and-empty-stderr"
+      },
+      {
+        "text": "Default install time is 60 minutes, the maximum is 1440. A Retry return code makes the agent try three times, five minutes apart.",
+        "record": "knowledge/intune-win32-install-timeout-60-minutes-max-1440-retry-code-three-times"
+      },
+      {
+        "text": "A user-targeted app that needs admin rights fails for standard users. [Advice, not in source] Consider System context for such apps. The page only says that System is the choice for Entra registered devices (add-win32.md line 143).",
+        "record": "knowledge/intune-win32-user-targeted-app-needing-admin-rights-fails-for-standard-users"
+      },
+      {
+        "text": "Unenrolling a device does not uninstall Win32 apps, and an Available app that the user removes is not reinstalled by Intune.",
+        "record": "knowledge/intune-win32-unenroll-keeps-apps-and-available-apps-are-not-reinstalled"
+      },
+      {
+        "text": "Do not mix Win32 and LOB apps during Autopilot enrollment (Trusted Installer conflict). Autopilot device preparation supports the mix.",
+        "record": "knowledge/intune-lob-windows-mixing-with-win32-breaks-autopilot-but-not-device-prep"
+      },
+      {
+        "text": "Dependencies must be Win32 apps, count up to 100 with sub-dependencies, and a dependency set to not install automatically makes the parent install fail.",
+        "record": "knowledge/intune-win32-dependencies-win32-only-100-graph-limit-no-order-block-deletes"
+      }
+    ],
+    "troubleshooting": [
+      "Start with the app's install status in the admin center and the troubleshooting overview record for app installs (record 62 in this series).",
+      "[Inference] If an app installs but shows as not installed, the first thing to read is the detection rule, because the docs say all rules must match and any STDERR output fails a script rule."
+    ]
+  },
+  "related": [
+    "knowledge/intune-win32-content-prep-tool-zips-everything-in-the-source-folder",
+    "knowledge/intune-win32-install-must-be-silent-interactive-and-serviceui-unsupported",
+    "knowledge/intune-win32-powershell-calls-in-commands-start-32-bit-use-sysnative-path",
+    "knowledge/intune-win32-detection-rules-all-must-match-missing-app-reoffered-in-24-hours",
+    "knowledge/intune-win32-custom-detection-script-needs-exit-0-stdout-and-empty-stderr",
+    "knowledge/intune-win32-install-timeout-60-minutes-max-1440-retry-code-three-times",
+    "knowledge/intune-win32-user-targeted-app-needing-admin-rights-fails-for-standard-users",
+    "knowledge/intune-win32-unenroll-keeps-apps-and-available-apps-are-not-reinstalled",
+    "knowledge/intune-lob-windows-mixing-with-win32-breaks-autopilot-but-not-device-prep",
+    "knowledge/intune-win32-dependencies-win32-only-100-graph-limit-no-order-block-deletes"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/win32.md",
+      "lines": "14-69",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/win32.md",
+      "lines": "120-196",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/create-win32-package.md",
+      "lines": "20-75",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/create-win32-package",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "19-162",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "166-260",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "266-358",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/tools/management-extension-windows.md",
+      "lines": "94-101",
+      "url": "https://learn.microsoft.com/intune/device-management/tools/management-extension-windows",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Overview batch 6 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-10"
+}

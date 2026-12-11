@@ -1,0 +1,113 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-windows-backup-for-organizations",
+  "kind": "overview",
+  "title": "Windows Backup for Organizations: back up settings and restore them at enrollment",
+  "services": [
+    "intune"
+  ],
+  "claim": "Windows Backup for Organizations lets users back up the organization's Windows settings to the cloud and restore them on a new or reimaged device while it enrolls. It has two halves that you set up in two different places: backup is a settings catalog policy (Enable Windows backup, under Sync your settings), and restore is a tenant-wide switch under Devices, Enrollment, Windows, Windows Backup and Restore (Show restore page). Restore only works on Microsoft Entra joined devices on listed Windows 11 builds, and it is off by default for the whole tenant.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; the page date in the copy is 11/21/2025), not tested in a tenant. Build numbers and the list of unsupported provisioning methods change often, so check the live page before relying on them. Not yet known: which licences users need (this page does not say), and whether restore can be limited to a pilot group (the page says the restore setting is tenant-wide; that restore cannot be scoped is our reading). Not yet known: whether Windows Backup for Organizations also backs up files such as the Documents and Desktop folders. The frozen page describes settings only and says the feature is made of the Windows backup and restore settings (enable-backup-restore.md line 12); it never mentions folders, files or OneDrive. Known folder redirection of Desktop, Documents and Pictures is a different feature, OneDrive Known Folder Move, covered in its own record. Whether the two are meant to be used together is not stated on this page. The Microsoft page on the Windows backup and restore settings catalog is listed for a PC capture (CAPTURE-URLS.md in md102-blind-test/split-roles-round3-2026-12-09/).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Done 2026-12-09 on the owner's PC (script verdict unchanged): every cited sentence was found on the live page and the ms.date of the cited pages is unchanged. Sentence comparison, not a read of the whole page."
+      }
+    },
+    "docsDisagree": [
+      "Which role: the requirements say you need Intune Service Administrator permissions to configure the restore setting (line 61), and the steps say to sign in as an Intune service administrator but link that text to the Entra Intune Administrator role (lines 96 and 107). The two names are used for the same role in the page, so this is naming confusion more than a conflict. Not yet known whether any other role can set it."
+    ],
+    "whatItIs": "A feature made from the Windows backup and restore settings (line 12). Intune turns the backup on for users, and the restore page then appears during enrollment on a Microsoft Entra joined device so the user can get their settings back (lines 10 and 19). The page lists the benefits as less migration work, less user disruption, a smoother move to Windows 11 and easier resets (lines 12-17 and 25-27).",
+    "whenToUse": [
+      "You reset, reimage or replace Windows devices and want users to get their settings back without manual work.",
+      "You are moving users from Windows 10 to Windows 11 (the page names this as a benefit, line 26). Windows 10 reached end of support on October 14, 2025 and is only an allowed version in Intune, so functionality is not guaranteed (windows-10-support.md line 6).",
+      "Not for: shared or userless devices, Government cloud or 21Vianet (lines 142 and 144), or devices enrolled with the methods listed under Known issues (lines 153-162)."
+    ],
+    "alternatives": [
+      {
+        "name": "Enterprise State Roaming (older sync)",
+        "useWhen": "[Inference] You still use the older roaming of settings. The related Entra record says Windows settings backup and restore policies take over from it; check that record and the live page for the deadline."
+      }
+    ],
+    "steps": [
+      "Check the devices: backup needs Entra hybrid joined or Entra joined devices on Windows 10 22H2 or Windows 11 22H2, 23H2 or 24H2 at the listed builds; restore needs Entra joined devices on the August 2025 cumulative update or the listed Windows 11 builds (lines 38-49). Windows 10 is labelled out of support.",
+      "In the enrollment status page profile, make sure Install Windows quality updates is configured. On builds older than July 2025, verify it is enabled on your devices (line 73).",
+      "Backup: sign in as an Intune service administrator, go to Devices > Managed devices > Configuration, create a new policy for Windows 10 and later with profile type Settings catalog, find Enable Windows backup under the Sync your settings category, enable it, finish the policy and save (lines 96-102). [Inference] Assign the policy to the users or devices you want backed up; the steps do not name the assignment.",
+      "Restore: go to Devices > Enrollment, select the Windows tab, then under Enrollment options choose Windows Backup and Restore and set Show restore page to On, then Save (lines 107-116). The page warns that backup settings must be set up in the settings catalog first (line 114).",
+      "If Autopilot is used, check the Autopilot profile is user-driven, not self-deploying (line 84). The user also needs at least one backup profile (line 83).",
+      "Check results per device: Devices > Windows > the device > Enrollment, then look for the Windows Backup and Restore profile row. Possible states are Not Applicable, No policy assigned, Succeeded, Failed, No Backup Profiles and Setup as New PC Selected (lines 125-135)."
+    ],
+    "prerequisites": [
+      "Intune Service Administrator permissions to configure the restore setting (line 61).",
+      "Devices that are Microsoft Entra joined (restore) or Entra joined or hybrid joined (backup), on the listed Windows builds (lines 38-49).",
+      "Install Windows quality updates configured in the enrollment status page profile (line 73).",
+      "At least one backup profile for the user, and user-driven mode if Autopilot is used (lines 83-84)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Restore is a tenant-wide setting that is Not configured (off) by default, so it applies to all Windows devices in the tenant once turned on, and cannot be limited to a group through this setting (lines 19 and 86-87; the 'cannot be limited' part is our reading).",
+        "record": "knowledge/intune-windows-backup-restore-restore-is-tenant-wide-and-off-by-default"
+      },
+      {
+        "text": "Restore needs Entra join, listed Windows 11 builds, a user-driven Autopilot profile, a backup profile for the user, and the quality updates setting in the enrollment status page profile (lines 38-84).",
+        "record": "knowledge/intune-windows-backup-restore-needs-entra-join-user-driven-and-quality-updates"
+      },
+      {
+        "text": "Restore does not work with hybrid join, Workplace Join, self-deploying mode, the Autopilot pre-provisioning technician flow, Autopilot reset, manual enrollment through Settings, Group Policy enrollment or Configuration Manager co-management. The whole feature is not supported in Government cloud or 21Vianet, on shared or userless devices, or on the listed SKUs such as Windows 11 SE (lines 142-173).",
+        "record": "knowledge/intune-windows-backup-restore-unsupported-methods-skus-and-clouds"
+      },
+      {
+        "text": "[Advice, not in source] Test with one reset device before telling users about restore, because turning the page on affects every Windows device that enrolls afterwards."
+      },
+      {
+        "text": "This page is about settings, not files. It does not say that Documents or Desktop are backed up. Do not promise users their files from this feature. To protect the Desktop, Documents and Pictures folders the KB route is OneDrive Known Folder Move; whether Windows Backup for Organizations adds anything for files is Not yet known (enable-backup-restore.md line 12; capture of the settings catalog page pending)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/intune-windows-backup-restore-restore-is-tenant-wide-and-off-by-default",
+    "knowledge/intune-windows-backup-restore-needs-entra-join-user-driven-and-quality-updates",
+    "knowledge/intune-windows-backup-restore-unsupported-methods-skus-and-clouds",
+    "knowledge/entra-esr-migrate-with-enable-windows-backup-policy",
+    "knowledge/overview-intune-onedrive-known-folder-move-silent-redirect-with-settings-catalog"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/windows/enable-backup-restore.md",
+      "lines": "8-87",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/windows/enable-backup-restore",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/windows/enable-backup-restore.md",
+      "lines": "89-173",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/windows/enable-backup-restore",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/includes/windows-10-support.md",
+      "lines": "6-6",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/windows/enable-backup-restore",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune overview batch 7 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-09"
+}
