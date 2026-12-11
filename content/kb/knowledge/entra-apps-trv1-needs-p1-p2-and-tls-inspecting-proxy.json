@@ -1,0 +1,85 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "entra-apps-trv1-needs-p1-p2-and-tls-inspecting-proxy",
+  "kind": "limit",
+  "title": "Header-based tenant restrictions need a TLS-inspecting proxy that injects headers, clients that trust it, and Entra ID P1 or P2",
+  "services": [
+    "entra"
+  ],
+  "claim": "On this page tenant restrictions work through a proxy, not a tenant setting. When the Restrict-Access-To-Tenants header is present, Entra only issues security tokens for the listed tenants. The proxy must be able to do TLS interception, insert HTTP headers and filter destinations by FQDN or URL. Clients must trust the certificate chain the proxy presents, for example an internal root CA if an internal PKI is used. Entra ID P1 or P2 licenses are required. The page also says cloud services must use modern authentication for tenant restrictions to block access to all nonpermitted tenants, and that Microsoft 365 cloud services must be configured to use modern authentication protocols by default. TLS inspection is needed only for traffic to Entra ID, not for traffic to the Microsoft 365 services.",
+  "caveat": "Stated by the docs, not tested in a tenant. The page is generic and sends readers to the proxy vendor for steps. The proxy must insert two headers, Restrict-Access-To-Tenants and Restrict-Access-Context (source line 69). The page warns not to include subdomains under *.login.microsoftonline.com, and to exclude device.login.microsoftonline.com and enterpriseregistration.windows.net from TLS break-and-inspect and header injection, because inspecting them interferes with client certificate authentication used in Device Registration and device-based Conditional Access (source line 72). Without two more proxy conditions the restriction can be bypassed: the proxy must replace the Restrict-Access-To-Tenants header if it is already present in the incoming request, so users cannot insert their own header (source line 88), and clients must be forced to use the proxy for all requests to login.microsoftonline.com, login.microsoft.com and login.windows.net, for example users must not be able to edit or disable PAC files (source line 90). Client support is limited to browser-based Microsoft 365 applications and Office clients that use modern authentication (source line 33). Not yet known: whether the header-based approach described here is the only tenant restrictions option; the page calls its own reports \"tenant restrictions v1\" in one place and names no other version.",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/enterprise-apps/tenant-restrictions.md",
+      "lines": "33-35",
+      "url": "https://learn.microsoft.com/entra/identity/enterprise-apps/tenant-restrictions",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/enterprise-apps/tenant-restrictions.md",
+      "lines": "29",
+      "url": "https://learn.microsoft.com/entra/identity/enterprise-apps/tenant-restrictions",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/enterprise-apps/tenant-restrictions.md",
+      "lines": "31",
+      "url": "https://learn.microsoft.com/entra/identity/enterprise-apps/tenant-restrictions",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/enterprise-apps/tenant-restrictions.md",
+      "lines": "37",
+      "url": "https://learn.microsoft.com/entra/identity/enterprise-apps/tenant-restrictions",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/enterprise-apps/tenant-restrictions.md",
+      "lines": "61",
+      "url": "https://learn.microsoft.com/entra/identity/enterprise-apps/tenant-restrictions",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/enterprise-apps/tenant-restrictions.md",
+      "lines": "63",
+      "url": "https://learn.microsoft.com/entra/identity/enterprise-apps/tenant-restrictions",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/enterprise-apps/tenant-restrictions.md",
+      "lines": "65-72",
+      "url": "https://learn.microsoft.com/entra/identity/enterprise-apps/tenant-restrictions",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/enterprise-apps/tenant-restrictions.md",
+      "lines": "86-109",
+      "url": "https://learn.microsoft.com/entra/identity/enterprise-apps/tenant-restrictions",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 60,
+  "related": [],
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "offline drafting thread, session cse_01SuueLLdHTiw9KLhrCLDprN"
+    }
+  ],
+  "created": "2026-12-07",
+  "updated": "2026-12-08"
+}
