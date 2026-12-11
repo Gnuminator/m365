@@ -1,0 +1,43 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "entra-hybrid-pta-agent-network-ports-urls-no-tls-inspection",
+  "kind": "gotcha",
+  "title": "Pass-through authentication agents need outbound 80 and 443, a URL allow list, and no inline TLS inspection",
+  "services": [
+    "entra"
+  ],
+  "claim": "The quickstart lists outbound ports for Authentication Agents: 80 to download certificate revocation lists, 443 for all outbound communication with the service, and optional 8080, which agents use to report status every 10 minutes if 443 is unavailable (not used for user sign-ins). If the firewall filters by originating user, the ports must be open for Windows services running as network service. Where an allowlist by DNS name is possible, the page says to add *.msappproxy.net and *.servicebus.windows.net, otherwise allow the Azure datacenter IP ranges, which it says update weekly. It says to avoid all inline inspection and termination of outbound TLS between the agent and the Azure endpoint. With an outgoing HTTP proxy, autologon.microsoftazuread-sso.com must be allowed and should be listed explicitly because a wildcard may not be accepted. For first registration the agents need login.windows.net and login.microsoftonline.com. For certificate validation the page lists crl3.digicert.com:80, crl4.digicert.com:80, ocsp.digicert.com:80, www.d-trust.net:80, root-c3-ca2-2009.ocsp.d-trust.net:80, crl.microsoft.com:80, oneocsp.microsoft.com:80 and ocsp.msocsp.com:80.",
+  "caveat": "Stated by the docs, not tested in a tenant. The security deep dive says only 80 and 443 are used for outbound traffic and does not mention 8080; the quickstart marks 8080 optional, so the two are consistent but the deep dive is less complete. Not yet known: whether the lists are complete for sovereign clouds beyond the Government note on the same page.",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/how-to-connect-pta-quick-start.md",
+      "lines": "55-69",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-pta-quick-start",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/how-to-connect-pta-security-deep-dive.md",
+      "lines": "29-32",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-pta-security-deep-dive",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 60,
+  "related": [],
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "offline drafting thread, session cse_01SuueLLdHTiw9KLhrCLDprN"
+    }
+  ],
+  "created": "2026-12-07",
+  "updated": "2026-12-07"
+}
