@@ -1,0 +1,31 @@
+{
+  "schema": "audit/1",
+  "type": "audit",
+  "id": "pr45-hrd-reaudit-2026-12-11-c",
+  "batch": "Re-audit of 2 home realm discovery records in PR 45 at head 844f10b, after line 15 was added as a source, auditor C",
+  "auditor": {
+    "kind": "agent",
+    "ref": "independent audit thread Audit 2 PR 45 records, auditor C, session 32a0baa6-d9d5-52d2-822a-fd21e4bc7d4a"
+  },
+  "date": "2026-12-11",
+  "commit": "844f10b00285a3905e9f8e163c2d90349361585d",
+  "sampleRule": "Both records read whole at their current hash, frozen page prevent-domain-hints-with-home-realm-discovery.md read whole (pin entra-docs-670712f0, copy in m365-docs); worked alone, no helpers. Live page not reachable from this session, so live wording was not checked.",
+  "batchSize": 2,
+  "note": "Verdicts: ok or needs-fix only. Records were not edited.",
+  "records": [
+    {
+      "record": "knowledge/entra-auth-hrd-domain-hint-policy-respect-overrides-ignore",
+      "recordSha256": "aababd86bc13c54c11185d09b754951f37e7a4a1028dff63f60f5d6c9e1bad83",
+      "judgment": "ok",
+      "recommendedLabel": "unverified",
+      "reasoning": "Sources: lines 15 and 242-248 of the frozen page, read with the whole page. Line 15 says the domainHintPolicy section is used to help migrate federated users to cloud managed credentials by ensuring they always visit the Microsoft Entra sign-in page and are not auto-accelerated to a federated IDP because of domain hints; the claim's first sentence restates that (it omits the migration purpose, which is not an overreach). Line 242: logic runs on each incoming request containing a domain hint, using the domain in the hint and the client ID, and Respect takes precedence over Ignore. Line 244: none of the four sections referencing the app or domain means the rest of the HRD policy is evaluated. Line 245: a Respect entry for the app or domain means auto-accelerate to the federated IDP. Line 246: an Ignore match not covered by Respect means no auto-acceleration and the user stays at the Entra sign-in page to give a username. Line 248: then managed credentials, or the federated IDP if they choose not to or have none registered. Every claim sentence and the title are covered.\nStatus words re-read: always visit, not auto-accelerated, each request, none of the four sections, Respect, Ignore only, stays at the sign-in page, managed credentials, none registered all match lines 15 and 242-248.\nCaveat check: the property-name mismatch is accurate (IgnoreDomainHintsForApps and IgnoreDomainHintsForDomains at line 246 versus IgnoreDomainHintForApps and IgnoreDomainHintForDomains at lines 235-238); the pointer to the wildcard record exists in the same PR; multi-policy behaviour is correctly left Not yet known (line 244 only links to the priority section). Stated by docs, not tested is kept. A Microsoft Learn source is cited.\nNot yet known items preserved: yes, behaviour with several HRD policies assigned."
+    },
+    {
+      "record": "knowledge/entra-auth-hrd-domain-hint-sample-json-shape-docs-disagree",
+      "recordSha256": "254f957e8a455ec31722257536bd136d66d35e57c5cdd867eb320319b7fafb26",
+      "judgment": "ok",
+      "recommendedLabel": "unverified",
+      "reasoning": "Sources: lines 15, 46-55, 58, 88, 117, 146, 177, 180, 190-193, 206 and 219 of the frozen page, read with the whole page. All four PowerShell samples (definitions starting at 47, 77, 106, 135) nest the four sections inside DomainHintPolicy under HomeRealmDiscoveryPolicy (46-55 shown in full). All three Graph definitions (177, 190, 203, 216) place the four sections directly under HomeRealmDiscoveryPolicy with no DomainHintPolicy object. isOrganizationDefault is $true in every PowerShell sample (58, 88, 117, 146); in the Graph samples it is true at 180, 206 and 219 and false at 193, where the displayName at 192 ends in 6. Line 15 supports the sentence about the domainHintPolicy section keeping federated users from being auto-accelerated. Wording 'the Graph first step sets true and the later steps true' is clumsy but correct (steps one, three and four; step two false).\nStatus words re-read: nests, directly under, no DomainHintPolicy object, sets false, ending in 6, always true all match.\nCaveat check: the disagreement line references (46-55 versus 177; 193 versus 180, 206, 219) are accurate; Not yet known (accepted JSON shape, effect of false in step two) and Not tested are kept. A Microsoft Learn source is cited.\nNot yet known items preserved: yes."
+    }
+  ]
+}

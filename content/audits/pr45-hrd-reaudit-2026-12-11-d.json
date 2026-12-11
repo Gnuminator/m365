@@ -1,0 +1,31 @@
+{
+  "schema": "audit/1",
+  "type": "audit",
+  "id": "pr45-hrd-reaudit-2026-12-11-d",
+  "batch": "Independent re-audit D of 2 home realm discovery domain hint records in PR 45 at head 844f10b",
+  "auditor": {
+    "kind": "agent",
+    "ref": "audit session 2f544431-d035-5e68-80a8-b3ce5aca7155"
+  },
+  "date": "2026-12-11",
+  "commit": "844f10b00285a3905e9f8e163c2d90349361585d",
+  "sampleRule": "Both records in the PR re-audited at their current hash, each claim sentence read against its cited frozen lines, worked alone from the other auditor.",
+  "batchSize": 2,
+  "note": "Frozen page read from the m365-docs snapshot of entra-docs (pin entra-docs-670712f0). Records were not edited. The auditor wrote no part of either record. Not checked live (no Learn access from this session).",
+  "records": [
+    {
+      "record": "knowledge/entra-auth-hrd-domain-hint-sample-json-shape-docs-disagree",
+      "recordSha256": "254f957e8a455ec31722257536bd136d66d35e57c5cdd867eb320319b7fafb26",
+      "judgment": "ok",
+      "recommendedLabel": "unverified",
+      "reasoning": "Source: frozen docs/identity/enterprise-apps/prevent-domain-hints-with-home-realm-discovery.md, each claim sentence read against its cited lines. Line 15 says the domainHintPolicy section of the HRD policy is used to help migrate federated users by ensuring they always visit the Entra sign-in page and are not auto-accelerated to a federated IDP because of domain hints; the record's sentence on it matches. Lines 46-55 (PowerShell) nest the four sections inside DomainHintPolicy under HomeRealmDiscoveryPolicy. Line 177 (Graph, and the same shape at 190 and 203) puts the four sections directly under HomeRealmDiscoveryPolicy. isOrganizationDefault: line 180 true (first Graph step), line 193 false with display name ending Policy6 (line 192, second Graph step), lines 206 and 219 true (later steps); the PowerShell samples at lines 58, 88, 117 and 146 are all true, and no other isOrganizationDefault line exists on the page.\nStatus words re-read: nests, directly under, no DomainHintPolicy object, sets true, sets false, always true, all match the lines. The phrase 'keeps federated users from being auto-accelerated' is slightly stronger than the page's 'helps migrate ... by ensuring', but is the page's stated purpose of the section and is attributed with 'The page says'.\nCaveat check: the line pairs in the caveat (46-55 vs 177, 193 vs 180/206/219) are correct. Stated as not tested and Not yet known which shape is accepted and whether false in step two blocks the tenant-wide policy. Nothing hidden that the page says next to these lines.\nNot yet known items preserved: yes, accepted JSON shape and effect of isOrganizationDefault false."
+    },
+    {
+      "record": "knowledge/entra-auth-hrd-domain-hint-policy-respect-overrides-ignore",
+      "recordSha256": "aababd86bc13c54c11185d09b754951f37e7a4a1028dff63f60f5d6c9e1bad83",
+      "judgment": "ok",
+      "recommendedLabel": "unverified",
+      "reasoning": "Source: frozen prevent-domain-hints-with-home-realm-discovery.md line 15 and lines 242-248. Line 15 backs the first sentence (domainHintPolicy used so federated users always visit the Entra sign-in page and are not auto-accelerated because of domain hints). Line 242 backs 'evaluated on each request with a domain hint, using the domain and the client ID' and that Respect takes precedence over Ignore (title). Line 244 backs the rest of the HRD policy being evaluated when no section references the app or domain. Line 245 backs Respect entries auto-accelerating to the federated IDP. Line 246 backs an Ignore-only match leaving the user at the Entra sign-in page to give a username. Line 248 backs managed credentials afterwards, or the federated IDP if they choose not to or have none registered.\nStatus words re-read: always, not auto-accelerated, takes precedence, remains at the sign-in page, none registered, all match the lines.\nCaveat check: property name mismatch is real (line 246 IgnoreDomainHintsFor* vs table IgnoreDomainHintFor*), the pointer to the wildcard record exists in the PR, and multi-policy priority is kept as Not yet known (line 244 links to the priority page). Claim adds nothing beyond the cited lines.\nNot yet known items preserved: yes, behaviour with several HRD policies."
+    }
+  ]
+}
