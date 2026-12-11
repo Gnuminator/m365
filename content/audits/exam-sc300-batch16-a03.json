@@ -1,0 +1,31 @@
+{
+  "schema": "audit/1",
+  "type": "audit",
+  "id": "exam-sc300-batch16-a03",
+  "batch": "Full caveat re-audit 2026-12-08, packet F56 (offline, nothing pushed)",
+  "auditor": {
+    "kind": "agent",
+    "ref": "helper subagent full-reaudit-F56 spawned by thread Sample re-audit of old-format audits (no own session id)"
+  },
+  "date": "2026-12-08",
+  "commit": "df767ab0f82a61563f9dcad4b7a883021c6ca3d7",
+  "sampleRule": "One record at a time under AUDIT-RULES-ADDENDUM.md; minor nits recorded as ok with a note.",
+  "batchSize": 2,
+  "records": [
+    {
+      "record": "knowledge/entra-mto-xts-scope-assigned-users-and-one-user-needed",
+      "recordSha256": "c4482f85e8ce8ac95fedf05a7468c6f5df747a3cb41518b2b65d8b519c44dc1e",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/multi-tenant-organizations/cross-tenant-synchronization-configure.md 299-304, 319-331, 339, 353, 373-377 recommends Sync only assigned users for performance (L321), needs at least one internal assigned user (L331), says groups need the assigned users and groups scope (L324), only direct members count and no cascade to nested groups (L339), filters work whichever scope (L353) and saving a filter triggers a resync that may take long (L375); overview.md 191-193 answers Yes to soft delete when out of scope. Status words re-read: recommended, at least one, must, only direct members, static or dynamic, doesn't cascade, regardless, may take a long time, Yes, same-cloud, all match. Caveat check: 5 limitation signals in source section (at least one internal user L331, must select assigned users and groups L324, direct members only L339, resync long L375, groups toggle default No L384), 4 kept and the group-mapping toggle is missing. Not yet known items preserved: yes (what the resync does to out-of-scope users). Non-blocking nit: cross-tenant-synchronization-configure.md lines 382-384 say that to synchronize groups the Provision Microsoft Entra ID Groups mapping must be set to Enabled, and 'By default, this toggle is set to No'; the claim says groups need scope Sync only assigned users and groups (L324) but does not say the toggle is also needed and defaults to off. Lines 307-308 also add an IMPORTANT note on role-assignable groups for same-cloud setups.",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-mto-xts-auto-redemption-needed-in-both-tenants",
+      "recordSha256": "2906be58e746193d9a90b9ba5706fdff7b5fece61759148117291582e25179c7",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/multi-tenant-organizations/cross-tenant-synchronization-configure.md 181-229 says auto redemption lets users avoid the consent prompt and 'must be checked in both the source tenant (outbound) and target tenant (inbound)' (L193), selecting Yes on the Enable cross-tenant sync and auto-redemption dialog redeems invitations in the target (L183-185, box might already be checked L199), and L630-653 gives the AzureActiveDirectoryCrossTenantSyncPolicyCheckFailure test-connection errors with cause 'policy to automatically redeem ... in the source and / or target tenants wasn't set up' (L649); overview.md 91 says users get no email or consent prompt. Status words re-read: must be checked, both, outbound, inbound, Yes, might already be checked, not set up, and / or, don't receive an email, all match. Caveat check: 3 limitation signals in source section (both sides required L193, dialog Yes only covers target L185, error text starts with invalid credentials L636 and L642), all kept. Not yet known items preserved: yes (default policy versus per-tenant setting).",
+      "recommendedLabel": "checked-against-docs"
+    }
+  ],
+  "note": "Converted from jsonl by the thread; helper agent ids are not recoverable as session ids. Entries whose record hash changed after the audit were dropped. Filtered for a promotion PR: only entries for records in that PR, hash matched, judgment ok."
+}
