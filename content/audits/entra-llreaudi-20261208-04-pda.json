@@ -1,0 +1,38 @@
+{
+  "schema": "audit/1",
+  "type": "audit",
+  "id": "entra-llreaudi-20261208-04-pda",
+  "batch": "Converted offline entra audit ledger entries, auditor helpersubage, dated 2026-12-08, part 4. Only current ok entries (record hash matches). Source files are listed in converter-manifest.json.",
+  "auditor": {
+    "kind": "agent",
+    "ref": "helper subagent full-reaudit-F43 spawned by thread Sample re-audit of old-format audits (no own session id)"
+  },
+  "date": "2026-12-08",
+  "commit": "df767ab0f82a61563f9dcad4b7a883021c6ca3d7",
+  "sampleRule": "Every record in this file was audited one by one in the offline drafting process (procedure section 4). Entries were converted from the offline ledger, reasoning kept as written.",
+  "batchSize": 3,
+  "records": [
+    {
+      "record": "knowledge/entra-auth-sspr-admin-two-gate-policy-cannot-be-changed",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/concept-sspr-policy.md 64-118, 143-149: line 66 says admin accounts are enabled for SSPR by default with a two-gate policy that can't be changed and may differ from the user policy, line 68 says two pieces of authentication data, no security questions, and no office or mobile voice calls for trial or free, line 70 says it doesn't depend on the Authentication methods policy (third-party tokens only for SSPR), lines 76-103 list 78 roles in three columns of 26, lines 105-113 give the three triggers for two-gate, line 115 gives AllowedToUseSspr false with up to 60 minutes, line 118 says excluded admins from user policy to avoid the registration message, and lines 143-149 give the one-gate exceptions.; Status words re-read: by default, can't be changed, two pieces, prohibited, only for SSPR, 30 days, 60 minutes, one-gate, 78 roles, all match; Caveat check: 5 limitation signals in source section (can't be changed, voice call ban for trial or free, independent of methods policy, 60 minute delay, admins still prompted unless excluded), all kept; Not yet known items preserved: yes (new roles added automatically)",
+      "recordSha256": "d3bdbfff210278241d5a21f8e84b13f0e535f074d79ede3fa4090a91522fe7d2",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-sspr-writeback-min-password-age-must-be-zero-for-repeat",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/tutorial-enable-sspr-writeback.md 90-95 say Minimum password age must be 0 for password writeback to work most efficiently, gpupdate /force after editing, and 0 is required to allow more than one change or reset per day; tutorial-enable-cloud-sync-sspr-writeback.md 140-144 say 0 is needed when testing more than one reset per day and with age above zero writeback won't work after on-premises policies are evaluated; troubleshoot-sspr-writeback.md 206 says event 6329 occurs for a recent change inside the minimum age window, with age and history set to 0 for testing, complexity, filters and PASSWD_CANT_CHANGE. Status words re-read: must be 0, most efficiently, more than once per day, won't work, for testing purposes, all match. Caveat check: 4 limitation signals in source section (must be 0, won't work when above zero, testing-only advice in the troubleshooting page, replication wait), all kept. Not yet known items preserved: yes (minimum age accepted outside testing).",
+      "recordSha256": "c4f64bef0197e940f22ae4ba0bc0d40f0f57c188675db8109038eeb4c8e7d0df",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-upn-length-and-character-limits",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/concept-sspr-policy.md 19-27 say every account needs a unique UPN, in hybrid setups the Entra UPN defaults to the on-premises UPN, and the username table for both synced and cloud-only accounts allows A-Z a-z 0-9 and ' . - _ ! # ^ ~, forbids any @ not separating name from domain and a period right before @, and sets total length at most 113 with up to 64 before and 48 after the @ (I also read 8-50).; Status words re-read: unique, must not exceed 113, up to 64, up to 48, can't contain a period immediately preceding @, by default, both synced and cloud-only, all match; Caveat check: 3 limitation signals in source section (line 26 characters not allowed, line 27 length limits, line 19 'by default' on-premises UPN), all kept; the password policy table at 39-47 is a separate topic; Not yet known items preserved: none in record (the caveat only notes escaped characters in the source table).",
+      "recordSha256": "51e6226d38eb7abba70e2202a5ba1700b4d5007ce312f5aedab2f3b7f1ef282e",
+      "recommendedLabel": "checked-against-docs"
+    }
+  ],
+  "note": "Converted from the offline audit ledger by convert_audits.py. recordSha256 is record_hash of the draft at conversion time. Original file and entry index per record: converter-manifest.json. Filtered for a record PR: only entries for records in that PR, hash-matched, judgment ok."
+}
