@@ -1,0 +1,31 @@
+{
+  "schema": "audit/1",
+  "type": "audit",
+  "id": "pr45-hrd-reaudit-2026-12-11-a",
+  "batch": "Re-audit of 2 home realm discovery records in PR 45 after the line 229 cite was dropped, auditor A",
+  "auditor": {
+    "kind": "agent",
+    "ref": "audit session session_01SuueLMFaWpDYhzPprctih6"
+  },
+  "date": "2026-12-11",
+  "commit": "8237761518e49500e2ea05044933812a510ed786",
+  "sampleRule": "One record at a time under AUDIT-RULES-ADDENDUM.md at the current record hash, frozen page read whole; no helpers. Live page not reachable from this session, so the drift reason in the caveats was not re-checked live.",
+  "batchSize": 2,
+  "note": "Verdicts: ok or needs-fix only. Records were not edited.",
+  "records": [
+    {
+      "record": "knowledge/entra-auth-hrd-domain-hint-policy-respect-overrides-ignore",
+      "recordSha256": "150f34a1c522325bb41b902b19d7304cae306d73213d7d42a46a7dcf6e245084",
+      "judgment": "needs-fix",
+      "recommendedLabel": "unverified",
+      "reasoning": "Source: docs/identity/enterprise-apps/prevent-domain-hints-with-home-realm-discovery.md lines 242-248, read with the whole page. Lines 242-248 support everything in the claim from 'evaluated on each request' onward: evaluation per request with a domain hint on domain and client ID (242), no matching section falls to the rest of the HRD policy (244), Respect entries auto-accelerate to the federated IdP (245), an Ignore-only match leaves the user at the Entra sign-in page to give a username (246), then managed credentials, or the federated IdP if they choose not to or have none registered (248).\nStatus words re-read: each incoming request, takes precedence, none of the four sections, auto-accelerated, remains at the sign-in page, managed credentials, none registered, all match lines 242-248.\nCaveat check: the property name mismatch (IgnoreDomainHintsFor* at 246 versus IgnoreDomainHintFor* in the table at 235-238) and Not yet known multi-policy priority are kept. Finding: the first claim sentence (DomainHintPolicy makes the sign-in page behave as if domain_hint was not present) is supported only by line 229, which is no longer cited. The caveat discloses this, but the claim still states it as 'The page says' with no cited line, so a reader cannot trace the lead sentence. The stated reason (live wording 'domain hint' versus frozen domain_hint) is a cosmetic difference and was not verified live by me. Fix: either re-cite line 229 with the drift noted, or drop that sentence from the claim.\nNot yet known items preserved: yes, behaviour with several HRD policies."
+    },
+    {
+      "record": "knowledge/entra-auth-hrd-domain-hint-sample-json-shape-docs-disagree",
+      "recordSha256": "5e8268eb4888992623e89b55bd361b3b88ff4c5c76f133d9b988d2c5dbfdee0e",
+      "judgment": "ok",
+      "recommendedLabel": "unverified",
+      "reasoning": "Source: same page, lines 46-55, 58, 88, 117, 146, 177, 180, 190-193, 206 and 219, read with the whole page. Lines 46-55 show the four sections inside a DomainHintPolicy object under HomeRealmDiscoveryPolicy in the PowerShell sample; line 177 shows them directly under HomeRealmDiscoveryPolicy in the Graph sample; isOrganizationDefault is true at 180, 206 and 219 and false at 193, where the displayName at 192 ends in 6; all four PowerShell samples use $true (58, 88, 117, 146), and no other isOrganizationDefault value exists on the page.\nStatus words re-read: nests, directly under, no DomainHintPolicy object, sets false, ending in 6, always true, all match.\nCaveat check: the disagreement lines named in the caveat are accurate, and Not yet known (accepted shape, effect of false in step two) and Not tested are kept. Nit only: the claim sentence that the text says the DomainHintPolicy section controls this rests on line 229, now uncited; the caveat discloses it and line 15 of the page names the domainHintPolicy section in similar terms, so this is minor and does not affect the sample comparison.\nNot yet known items preserved: yes."
+    }
+  ]
+}
