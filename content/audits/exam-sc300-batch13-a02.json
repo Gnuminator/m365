@@ -1,0 +1,31 @@
+{
+  "schema": "audit/1",
+  "type": "audit",
+  "id": "exam-sc300-batch13-a02",
+  "batch": "Full caveat re-audit 2026-12-08, packet F41 (offline, nothing pushed)",
+  "auditor": {
+    "kind": "agent",
+    "ref": "helper subagent full-reaudit-F41 spawned by thread Sample re-audit of old-format audits (no own session id)"
+  },
+  "date": "2026-12-08",
+  "commit": "df767ab0f82a61563f9dcad4b7a883021c6ca3d7",
+  "sampleRule": "One record at a time under AUDIT-RULES-ADDENDUM.md; minor nits recorded as ok with a note.",
+  "batchSize": 2,
+  "records": [
+    {
+      "record": "knowledge/entra-connect-phs-smartcard-scril-reenable-old-password-fix-2-4-18",
+      "recordSha256": "ab3a1019f93a053fe88d1954e2dd5018534cc9e872bd4a3f979fc66bee03d01d",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/hybrid/connect/how-to-connect-password-hash-synchronization.md 204-208 and 211-218 say SCRIL makes the domain controller randomize the AD password which PHS syncs, that before Connect Sync 2.4.18.0 a re-enabled SCRIL user could still use the old password in Entra ID, that 2.4.18.0 syncs the new random password, and that admins should do a full password hash sync, scramble an individual user, or rotate SCRIL passwords periodically.\nStatus words re-read: SCRIL, 2.4.18.0, previously still able, now cannot be used, we recommend any of three actions, eventually all scrambled, all match\nCaveat check: 3 limitation signals in source section (213 previously old password worked, 215 recommend actions for existing SCRIL users, 218 rotation only eventually scrambles), all kept\nNot yet known items preserved: yes (whether pre-upgrade scrambled passwords stay usable until an action is performed; exposure window)",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-connect-phs-cloud-policy-flag-keeps-disablepasswordexpiration",
+      "recordSha256": "115771ddf7fe1218e4c073eeb4ade885379b5559d980bf75eb76453e22c248e4",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/hybrid/connect/how-to-connect-password-hash-synchronization.md 99, 125, 128, 141, 150 and 157-158 say the flag is disabled by default and Connect then sets DisablePasswordExpiration on each hash sync, enabling the flag does not clear it and it is removed only at the next hash sync after the user's next on-premises password change, new users get no PasswordPolicies, enable the flag before PHS, service accounts need DisablePasswordExpiration set explicitly, Update-MgUser and Update-MgDomain don't work on federated domains, and with Domain Services a full hash sync clears PasswordPolicies for all synced users.\nStatus words re-read: disabled (default), only removed, next password change, will not have PasswordPolicies set, recommended before enabling PHS, must explicitly add, don't work on federated domains by design, full sync clears for all, all match\nCaveat check: 6 limitation signals in source section (99 default disabled, 125 only on next change, 141 federated domains, 150 service accounts, 157-158 Domain Services full sync, 128 enable first), all kept\nNot yet known items preserved: yes (detecting a full sync; fate of cleared service accounts)",
+      "recommendedLabel": "checked-against-docs"
+    }
+  ],
+  "note": "Converted from jsonl by the thread; helper agent ids are not recoverable as session ids. Entries whose record hash changed after the audit were dropped. Filtered for a promotion PR: only entries for records in that PR, hash matched, judgment ok."
+}
