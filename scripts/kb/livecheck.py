@@ -259,7 +259,8 @@ def read_lines(text, spec):
 
 
 ALLOWED_REPOS = {"MicrosoftDocs/azure-docs", "MicrosoftDocs/azure-docs-cli", "MicrosoftDocs/azure-docs-powershell",
-                 "MicrosoftDocs/entra-docs", "MicrosoftDocs/powershell-docs", "merill/memdocs",
+                 "MicrosoftDocs/entra-docs", "MicrosoftDocs/powershell-docs", "MicrosoftDocs/windowsserverdocs",
+                 "merill/memdocs",
                  "microsoftgraph/microsoft-graph-devx-content", "microsoftgraph/msgraph-metadata"}
 ID_OK = re.compile(r"[A-Za-z0-9._-]{1,120}")
 
