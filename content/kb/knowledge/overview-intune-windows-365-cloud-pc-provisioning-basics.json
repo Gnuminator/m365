@@ -1,0 +1,161 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-windows-365-cloud-pc-provisioning-basics",
+  "kind": "overview",
+  "title": "Windows 365 Cloud PC provisioning basics: provisioning policy, join type and network, image, assignment",
+  "services": [
+    "intune",
+    "entra"
+  ],
+  "claim": "A Windows 365 Cloud PC is created automatically. An admin does not build it by hand. You create a provisioning policy in the Intune admin center (Devices, Provision Cloud PCs, Provisioning policies, Create policy) that says which network and join type to use (Microsoft Entra join on a Microsoft hosted network, Entra join on your own Azure network connection, or hybrid Entra join on an Azure network connection), which image to use (a gallery image or a custom image), and which Microsoft Entra user groups it is assigned to. When a user in that group also has a Windows 365 licence, provisioning starts. For Windows 365 Enterprise only the first assigned policy is used for a given licence. Provisioning retries twice and then marks the Cloud PC Failed. Changing a policy later does not change existing Cloud PCs. Only new or reprovisioned Cloud PCs get the new settings. Reprovisioning deletes the Cloud PC and its user data and builds a new one. For Enterprise, removing a policy assignment puts Cloud PCs into a grace period before they are deleted. Flex in Shared mode and Reserve have no grace period.",
+  "caveat": "Live-only source: no frozen copy of the Windows 365 docs exists. Based on live Learn pages read 2026-12-09 on the owner's PC and kept verbatim in the project file live-w365-2026-12-09.md. Line numbers below refer to that text file, not to a docs repo. Not tested in a tenant. Pages that were not found (404): provisioning-policy, azure-network-connection (singular), microsoft-hosted-network and licensing under /windows-365/enterprise/. So the Microsoft hosted network page, the licensing page and the Azure network connection health check list were not read. The create policy page also covers Windows 365 Flex and Reserve; this record is about Enterprise and mentions Flex and Reserve only where the page does. Not yet known: the Flex and Reserve license types are newer and may keep changing, so check the live page before publishing.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "Live Learn pages under https://learn.microsoft.com/en-us/windows-365/enterprise/ : overview (ms.date 2026-02-10), create-provisioning-policy (2026-10-15), provisioning (2026-10-15), device-images (2026-10-21), requirements (2026-10-15), azure-network-connections (2026-11-11), identity-authentication (2026-07-30). All read 2026-12-09. Live-only source, no frozen copy.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "The cited text is the live pages themselves, read 2026-12-09 on the owner's PC. Pages that 404'd and pages the live pages link to were not read."
+      }
+    },
+    "docsDisagree": [
+      "None found between the pages read. One thing to note: the overview page (lines 6 to 52) describes Windows 365 Enterprise with a 1:1 Cloud PC per user, while the create policy page (lines 61 to 172) and the provisioning page (lines 720 to 806) now also cover Flex (shared and dedicated) and Reserve, where rules differ (for example Flex users can be in several policies, Enterprise and Reserve use only the first assigned policy, lines 76 and 770 to 772). Different products on the same pages, not a conflict. Small tension: the overview says that by default Cloud PCs are joined to your Active Directory domain (line 43), while the create policy page also offers Microsoft Entra join on a Microsoft hosted network (lines 103 to 108)."
+    ],
+    "whatItIs": "Windows 365 Enterprise gives each licensed user their own Windows virtual machine, a Cloud PC, hosted by the Windows 365 service and managed in Microsoft Intune like any other Windows device (overview, lines 8 to 33). Identity is Microsoft Entra ID and remote connection uses Azure Virtual Desktop. The Cloud PC is created when a Windows 365 licence is assigned to a user in a group that a provisioning policy targets (lines 36 to 40). The provisioning policy is the object that holds the rules: network and join type, image, optional settings, assignment (provisioning page, lines 741 to 757). The Cloud PC is enrolled into Intune as part of provisioning (lines 19 to 20 and 830 to 834).",
+    "whenToUse": [
+      "You want users to get a dedicated Windows desktop that you manage with Intune but do not have to build, image or ship: assign Windows 365 licences and a provisioning policy (live text lines 36 to 40).",
+      "You want Cloud PCs reachable only in the cloud with no connection to your datacentre: use Microsoft Entra join with a Microsoft hosted network (lines 103 to 108).",
+      "You need the Cloud PC to reach on-premises resources or a domain: use an Azure network connection (ANC) in your own Azure virtual network, with Microsoft Entra join or hybrid Entra join (lines 109 to 110, 114 to 122 and 812 to 826).",
+      "You want your own apps and settings baked in: upload a custom image (up to 20, lines 330 to 332) and pick it in the policy.",
+      "Not for: Windows 365 Business sign-up flows (separate docs, line 48), or Microsoft Entra Domain Services domains, which are not supported for hybrid join (line 390)."
+    ],
+    "alternatives": [
+      {
+        "name": "Azure Virtual Desktop (pooled or personal host pools)",
+        "useWhen": "[Advice, not in source: AVD detail is not in the pages read] You want to run and size the session hosts yourself in your own Azure subscription. By contrast Windows 365 is per user per month with Microsoft running the service (billing, lines 41 to 43)."
+      },
+      {
+        "name": "Physical Windows devices enrolled with Autopilot",
+        "useWhen": "Users need local hardware. Autopilot Device Preparation (labelled Preview on the page) can also target Cloud PCs (line 147)."
+      }
+    ],
+    "steps": [
+      "Check the requirements: an Intune and Microsoft Entra tenant, the default enrolment restrictions allow Windows (MDM) for corporate enrolment, and users hold licences for Windows E3, Intune, Microsoft Entra ID P1 and Windows 365 (lines 386 to 390 and 399 to 400).",
+      "If you need your own network: create an Azure network connection first. It needs an Azure subscription with the Reader role plus the Windows365 network interface contributor and network user roles for the resource group and virtual network. Hybrid join also needs a domain, OU and an account allowed to join computers (lines 373 to 395 and 856 to 862). Wait for the first health check to pass before you can assign it to a policy (lines 839 to 844).",
+      "Choose or upload an image. Gallery images are Windows Enterprise images updated monthly. Custom images must be generation 2, generalized, single session, never joined to AD or Entra or enrolled in Intune (lines 185 to 200 and 202 to 210).",
+      "Create the policy: Devices, Provision Cloud PCs, Provisioning policies, Create policy. Name it, choose licence type Enterprise, join type, network, image, language, optional device name template and Autopatch, scope tags, then assign groups (lines 87 to 162).",
+      "Assign the policy to Microsoft Entra user groups (nested groups are not supported, line 154). Choose Create. With hybrid join the creation can take up to 60 minutes depending on the last Entra Connect sync (line 164).",
+      "Provisioning starts for licensed users in the group. If it fails twice it retries automatically, then the Cloud PC is marked Failed and you retry by hand after fixing the cause (lines 775 to 780)."
+    ],
+    "prerequisites": [
+      "Windows 365 Enterprise licence per user, plus Windows E3, Intune and Microsoft Entra ID P1 licences (live text lines 399 to 400).",
+      "Admin role: Intune Administrator in Microsoft Entra ID or Windows 365 Administrator (line 407).",
+      "Intune default enrolment restrictions must allow the Windows (MDM) platform for corporate enrolment (line 388).",
+      "For hybrid Entra join: users synced to both Active Directory and Microsoft Entra ID, infrastructure that hybrid joins domain joined devices, an existing valid OU if you name one, and an account allowed to join computers (lines 389 to 396).",
+      "For your own network: an Azure subscription with the roles listed on the requirements page, and enough free private IP addresses in the subnet for the Cloud PCs you plan, plus reprovisioning and disaster recovery (lines 373 to 378 and 836)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Only the first assigned provisioning policy is used for each Enterprise licence. If a user sits in two groups with two policies, the others are ignored. Avoid overlapping assignments (lines 76 and 770 to 772)."
+      },
+      {
+        "text": "Editing a policy does not change Cloud PCs that already exist. New or reprovisioned Cloud PCs get the new settings. Policy name changes do not rename the Cloud PC (lines 754 to 758). Some settings (experience type, licence type, Flex type) cannot be changed after creation (line 759)."
+      },
+      {
+        "text": "Reprovisioning deletes the Cloud PC and all user data, apps and customisations, and builds a new one from the current policy (lines 781 to 788). Changing ANC settings on an existing Cloud PC also needs a reprovision (lines 863 to 865)."
+      },
+      {
+        "text": "Grace period: for Enterprise, removing the policy assignment puts the Cloud PCs into a grace period before they are deleted (lines 761 to 762). Removing a single user from the group is stated to start a grace period only for Flex in Dedicated mode (line 79). The page does not say it for Enterprise. Flex in Shared mode and Reserve have no grace period (lines 81, 82 and 762). Not yet known: how long the grace period is, it is not on these pages. A policy can only be deleted when it has no assignment (line 760). If all licences are tied up by Cloud PCs in grace, new provisioning can be blocked until the grace ends or you deprovision in grace by hand (line 734)."
+      },
+      {
+        "text": "Nested groups are not supported in policy assignments (line 154)."
+      },
+      {
+        "text": "Custom image rules are checked when you upload the image: generation 2 only for new images, no FSLogix components, no data disks, no more than 3,000 Start menu apps, no N or LTSC editions, no multi-session, no disk encryption sets, and the image must never have been joined or Intune enrolled (lines 185 to 200 and 330 to 336)."
+      },
+      {
+        "text": "Device name template: 5 to 15 characters, letters, numbers and hyphens, and it must contain the %RAND:Y% macro with Y of 5 or more. Prefix 10 characters or fewer (lines 132 to 139)."
+      },
+      {
+        "text": "Choosing Windows Autopatch in the policy replaces an existing Autopatch policy for those Cloud PCs and can disturb dynamic distribution you already configured (lines 142 to 145)."
+      },
+      {
+        "text": "For a hybrid or ANC based Cloud PC, sign-in depends on your network. Cached Windows credentials do not work over the remote desktop channel, so domain controller or Entra ID reachability is critical (lines 875 to 877)."
+      },
+      {
+        "text": "Hybrid Microsoft Entra join needs an Azure subscription and an Azure virtual network with line of sight to the domain controller. The identity and authentication page lists both as Required for hybrid join and Optional for Microsoft Entra join (lines 632 to 637), and says the join type decides whether the device needs line of sight to a domain controller (line 591). The hybrid ANC routes sign-in to your domain controllers, and the page suggests a stable network or a domain controller on the same subnet as the Cloud PCs (line 876). Hybrid join supports hybrid users only for login, while Entra join also allows cloud-only users and external identities (lines 638 to 640). [Inference] How the network link is built (VPN, ExpressRoute or similar) is not described in the lines read, so do not state one."
+      },
+      {
+        "text": "Failed provisioning is cleaned up about three hours after the failure. On-premises computer accounts are disabled, not deleted, because Windows 365 cannot delete them, so plan a regular clean up (lines 791 to 798)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-intune-windows-subscription-activation-pro-to-enterprise",
+    "knowledge/overview-autopilot-device-preparation-setup-groups-apps-and-scripts"
+  ],
+  "sources": [
+    {
+      "pin": "live-w365-2026-12-09",
+      "path": "live-w365-2026-12-09.md",
+      "lines": "6-52",
+      "url": "https://learn.microsoft.com/windows-365/enterprise/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-w365-2026-12-09",
+      "path": "live-w365-2026-12-09.md",
+      "lines": "61-172",
+      "url": "https://learn.microsoft.com/windows-365/enterprise/create-provisioning-policy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-w365-2026-12-09",
+      "path": "live-w365-2026-12-09.md",
+      "lines": "176-350",
+      "url": "https://learn.microsoft.com/windows-365/enterprise/device-images",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-w365-2026-12-09",
+      "path": "live-w365-2026-12-09.md",
+      "lines": "364-570",
+      "url": "https://learn.microsoft.com/windows-365/enterprise/requirements",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-w365-2026-12-09",
+      "path": "live-w365-2026-12-09.md",
+      "lines": "720-806",
+      "url": "https://learn.microsoft.com/windows-365/enterprise/provisioning",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-w365-2026-12-09",
+      "path": "live-w365-2026-12-09.md",
+      "lines": "810-884",
+      "url": "https://learn.microsoft.com/windows-365/enterprise/azure-network-connections",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-w365-2026-12-09",
+      "path": "live-w365-2026-12-09.md",
+      "lines": "585-645",
+      "url": "https://learn.microsoft.com/windows-365/enterprise/identity-authentication",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Cover Windows 365, USMT and other unsourced topics thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

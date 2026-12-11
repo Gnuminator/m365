@@ -1,0 +1,120 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-microsoft-365-apps-admin-center-inventory-and-cloud-update",
+  "kind": "overview",
+  "title": "Microsoft 365 Apps admin center: roles, inventory, cloud update profiles and switching update channels",
+  "services": [
+    "intune",
+    "entra"
+  ],
+  "claim": "The Microsoft 365 Apps admin center is the cloud portal for managing Microsoft 365 Apps on devices. Its parts are Cloud Policy, the Office Customization Tool, Inventory, Security update status, Update Recovery, Cloud update and OneDrive sync health (page text lines 1370 to 1390). The recommended admin role is Office Apps Administrator. Security Administrator and Global Administrator also work. Global Reader is supported but not for cloud update or the Modern App Settings page (lines 1325 to 1332). Inventory shows builds, channels, architecture, add-ins, macros and the last signed-in user for devices where a user has launched an Office app, and devices need no manual onboarding (lines 1683 to 1684 and 1909). Cloud update is the recommended update management path: profiles for Current Channel and Monthly Enterprise Channel set the update settings and rollout plan, and channels are assigned by profile (lines 1608 and 1623 to 1630). From July 2026 profile assignment replaces the Switch device update channel control in Inventory (line 1885).",
+  "caveat": "Based on three live Learn pages read from the PC capture on 2026-12-09, in plain-live-text-exam-gaps-part1-2026-12-09.md (line numbers refer to that file): the admin center overview (ms.date 2026-12-01), cloud update (the servicing-profile URL redirected here, ms.date 2026-06-26) and inventory (ms.date 2024-08-02, so older than the other two). The cloud update page says the new experience is rolling out gradually and might not be in every tenant (lines 1607 and 1619). Not tested in a tenant. Not yet known: the Office Customization Tool, security update status and Update Recovery details, which were only read as one-paragraph summaries.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "Live Learn pages https://learn.microsoft.com/en-us/microsoft-365-apps/admin-center/overview (ms.date 2026-12-01), .../admin-center/servicing-profile which redirected to .../admin-center/cloud-update (2026-06-26) and .../admin-center/inventory (2024-08-02), all fetched 2026-12-09 from the owner's PC. Live-only source, no frozen copy.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "done from the capture: the cited text is the live pages themselves, read 2026-12-09. Linked pages (Cloud Policy, Office Customization Tool, security update status, Update Recovery, onboarding, OneDrive sync reports, data sent to Microsoft for inventory) were not read."
+      }
+    },
+    "docsDisagree": [
+      "The inventory page (ms.date 2024-08-02) still describes Switch device update channel as a public preview feature (line 1882) in the same file where it also says that from July 2026 profile assignment replaces it (line 1885). The cloud update page (2026-06-26) says channel management is now done by profile (lines 1616 and 1630). [Inference] The July 2026 note is newer than the preview note, so treat Switch device update channel as replaced where the new profile experience has reached your tenant."
+    ],
+    "whatItIs": "A web portal for admins who deploy and manage Microsoft 365 Apps in the enterprise (line 1317). It covers three jobs: policy (Cloud Policy, which enforces settings on a user's device even if the device is not domain joined or managed, lines 1373), deployment files (the Office Customization Tool, which builds the configuration files for the Office Deployment Tool, lines 1376 to 1380), and monitoring and servicing (Inventory, Security update status, Update Recovery, Cloud update and OneDrive sync health, lines 1382 to 1390). Cloud update takes priority over other management tools and can manage devices signed in by an Entra user from your tenant regardless of directory membership or management type, including BYOD (lines 1612 to 1613).",
+    "whenToUse": [
+      "You need to see which Office builds, channels, architectures and add-ins you have, or find devices on an unsupported build: Inventory (lines 1683, 1768 to 1775).",
+      "You want Microsoft to orchestrate monthly Office updates without on-premises infrastructure and including unmanaged devices: Cloud update with a profile (lines 1608 to 1614).",
+      "You want to move users or devices between channels: assign Entra groups to a channel profile, or use built-in channel groups to migrate in bulk (line 1616).",
+      "You need a configuration.xml to feed the Office Deployment Tool: the Office Customization Tool, which works without signing in to the admin center (lines 1376 to 1378).",
+      "Enforce Office policy settings for cloud users: Cloud Policy, which supports only user objects because its policies apply at user level (lines 1369 and 1373)."
+    ],
+    "alternatives": [
+      {
+        "name": "Intune policy and Windows Update for Business or Configuration Manager for Office updates",
+        "useWhen": "[Inference] You already manage Office updates with another tool. The cloud update page says cloud update takes priority over other management tools to avoid conflicts (line 1613), so plan which tool owns updates rather than running two."
+      }
+    ],
+    "steps": [
+      "Give admins the least privileged role that works: Office Apps Administrator is the recommended role (lines 1321 to 1326).",
+      "Open Inventory in the navigation pane and complete the one-step setup if you are new to it. Devices where users have launched Word or Excel appear within an hour (lines 1763 to 1765).",
+      "Use the Cloud update feature set: profiles (Current and Monthly Enterprise), channel management, update progress and health, and exclusions are available on both channels. Rollout waves, exclusion windows, pause and rollback are listed for Monthly Enterprise only (lines 1620 to 1654).",
+      "To change channel with the older control: Inventory, Devices, Show all devices, Switch device update channel, pick the channel, then give device names or Entra groups and select Move devices. The change can take up to 24 hours and automatically enables cloud update for Current Channel and Monthly Enterprise Channel profiles (lines 1886 to 1897).",
+      "Export inventory to .csv from the Devices view with the Export button. Export is available once per day and downloads can be repeated. The Cloud Update Status, Update Status and Wave columns are not yet included in the export (lines 1899 to 1903)."
+    ],
+    "prerequisites": [
+      "A supported Microsoft 365 Apps version, a supported Windows 10 or 11 or Windows Server version, and access to login.live.com, *.office.com, *.office.net, *.config.office.com and *.config.office.net in commercial and GCC (lines 1334 to 1349).",
+      "For Inventory, the user must hold one of Microsoft 365 A3, A5, Business Standard, Business Premium, Office 365 E3 or E5, or Microsoft 365 E3 or E5. Microsoft 365 operated by 21Vianet, GCC, GCC High and DoD are listed as not supported (lines 1703 to 1724).",
+      "Entra groups for channel and profile assignment: users and devices can be in the same group, devices must be Entra joined or hybrid joined, users must have a supported licence, a group should hold no more than 20,000 objects and nesting is supported three levels deep (lines 1362 to 1367 and 1754 to 1760)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Inventory reports the update channel from the build installed. If a channel change has not finished on the device, inventory still shows the previous channel (line 1860)."
+      },
+      {
+        "text": "A channel switch is a point-in-time action based on current group membership. Rerun it after adding members, and devices already moved are ignored (line 1896)."
+      },
+      {
+        "text": "Devices send a heartbeat once a day. A device silent for 30 days is removed from inventory and added again when it returns. The 30 days can be extended in Settings (line 1905)."
+      },
+      {
+        "text": "Add-ins that are part of Microsoft 365 Apps for enterprise are not listed in the add-in table, and the device flyout list excludes them too (lines 1855 and 1878)."
+      },
+      {
+        "text": "Global Reader cannot use cloud update or the Modern App Settings page (line 1332)."
+      },
+      {
+        "text": "Some cloud update features, for example rollout waves, pause, rollback and exclusion windows, are listed for Monthly Enterprise only, not Current Channel (lines 1631 to 1650)."
+      },
+      {
+        "text": "Cloud update status values in inventory: Eligible for, Managed by, Not eligible for profiles (the device is not on a channel cloud update supports), Onboarding to and Excluded from (lines 1806 to 1815)."
+      }
+    ],
+    "troubleshooting": [
+      "Devices missing from Inventory: devices are onboarded automatically once a user launches Office on a supported device. Check the minimum requirements (Office version, Windows, network). To be sure managed devices are included, the Office Deployment Tool can be used during new and existing deployments (lines 1907 to 1913).",
+      "A device that is not eligible for cloud update is not on a channel that cloud update supports (line 1811). [Inference] That points at Current Channel and Monthly Enterprise Channel only, as the page says cloud update delivers to those two (line 1388)."
+    ]
+  },
+  "related": [
+    "knowledge/overview-intune-microsoft-365-apps-update-channels-names-and-where-to-set-them",
+    "knowledge/overview-intune-microsoft-365-apps-cloud-policy-service",
+    "knowledge/overview-intune-microsoft-365-apps-deployment-windows-and-macos",
+    "knowledge/overview-intune-office-deployment-tool-configuration-xml-and-modes"
+  ],
+  "sources": [
+    {
+      "pin": "live-plain-exam-gaps-part1-2026-12-09",
+      "path": "plain-live-text-exam-gaps-part1-2026-12-09.md",
+      "lines": "1305-1395",
+      "url": "https://learn.microsoft.com/en-us/microsoft-365-apps/admin-center/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-exam-gaps-part1-2026-12-09",
+      "path": "plain-live-text-exam-gaps-part1-2026-12-09.md",
+      "lines": "1594-1668",
+      "url": "https://learn.microsoft.com/en-us/microsoft-365-apps/admin-center/servicing-profile",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-exam-gaps-part1-2026-12-09",
+      "path": "plain-live-text-exam-gaps-part1-2026-12-09.md",
+      "lines": "1671-1918",
+      "url": "https://learn.microsoft.com/en-us/microsoft-365-apps/admin-center/inventory",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "MD-102 from PC captures thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

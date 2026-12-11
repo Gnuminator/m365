@@ -1,0 +1,112 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-windows-365-device-images-gallery-custom-and-compute-gallery",
+  "kind": "overview",
+  "title": "Windows 365 device images: gallery images, custom image rules, and adding one from a managed image or an Azure Compute Gallery",
+  "services": [
+    "intune"
+  ],
+  "claim": "Windows 365 builds Cloud PCs from either a gallery image that Microsoft keeps updated, or a custom image you upload. Every image must be a supported Windows 10 or 11 Enterprise version, generation 2, generalized, single session, never joined to Active Directory or Entra ID, never Intune enrolled or co-managed, with no recovery partition, no data disks, no FSLogix components and no more than 3,000 Start menu apps (page text lines 1002 to 1014). You can upload up to 20 custom images (line 1150). A custom image is added in the Intune admin center under Devices, Provision Cloud PCs, Custom images, Add, either as a Managed image or as an Azure Compute Gallery image (lines 1196 and 1217). A managed image source must come from a VM created with the Standard security type, while an Azure Compute Gallery image definition must be x64, Windows and Trusted Launch (lines 1189 and 1226 to 1229). An image used in a provisioning policy cannot be deleted (line 1235).",
+  "caveat": "Based on two live Learn pages read from the PC capture on 2026-12-09, device-images (ms.date 2026-10-21) and add-device-images (2026-10-22), in plain-live-text-exam-gaps-part1-2026-12-09.md (line numbers refer to that file). Not tested in a tenant. The two pages seem to disagree on Trusted Launch for the stored image, see docsDisagree. The monthly tool versions in the developer image table change every month and are not repeated here.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "Live Learn pages https://learn.microsoft.com/en-us/windows-365/enterprise/device-images (ms.date 2026-10-21) and https://learn.microsoft.com/en-us/windows-365/enterprise/add-device-images (ms.date 2026-10-22), both fetched 2026-12-09 from the owner's PC. Live-only source, no frozen copy.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "done from the capture: the cited text is the live pages themselves, read 2026-12-09. Linked pages (managed image of a generalized VM, Teams custom image, restore, Sysprep MDM page) were not read."
+      }
+    },
+    "docsDisagree": [
+      "The device images page (line 1017) says a custom image is stored as a managed image in Azure or in an Azure Compute Gallery with security type Trusted Launch. The add images page (line 1189) says managed images do not support Trusted Launch VMs, so you must pick the Standard security type when creating the VM, and only the Compute Gallery image definition should have Trusted Launch (lines 1189 and 1229). [Inference] Read together: Trusted Launch applies to the Compute Gallery image definition, not to the VM behind a managed image. Check the live pages before relying on this."
+    ],
+    "whatItIs": "Images are the operating system template for a Cloud PC. The gallery is built into the provisioning policy creation flow in Intune (line 1000). Gallery images are Windows Enterprise images with preset audit policies, replicated to all Azure regions and updated monthly with optimizations and security updates (lines 1022 to 1025). Three sets exist: with Microsoft 365 Apps pre-installed (plus Teams optimizations, Edge settings and Outlook first-run settings), with no pre-installed applications, and a developer configuration image with Microsoft 365 Apps and developer tools (lines 1026 to 1044). Custom images are your own, for when no gallery image fits, and you can start from a gallery image and add apps (lines 1149 to 1152).",
+    "whenToUse": [
+      "Standard desktop, no special software: pick a gallery image, with or without Microsoft 365 Apps (lines 1027 to 1034).",
+      "Developers: the developer configuration gallery image gives PowerShell 7, Visual Studio Code and other tools preinstalled (lines 1035 to 1044).",
+      "Your own apps or settings baked in: build a custom image, ideally starting from a gallery image (lines 1019 and 1152).",
+      "Your images live in an Azure Compute Gallery: import from there, after granting the Windows 365 service principal the Compute Gallery Image Reader role on the gallery (lines 1205 to 1209)."
+    ],
+    "alternatives": [
+      {
+        "name": "Gallery image plus Intune policy and app deployment",
+        "useWhen": "[Advice, not in source] You only need a few apps or settings. Fewer custom images means less to maintain. The pages say to use a gallery image as the starting template for best results (line 1019)."
+      }
+    ],
+    "steps": [
+      "Check the image rules: Windows 10 or 11 Enterprise, generation 2, generalized, single session, never joined or enrolled, no recovery partition, no data disks, no FSLogix, at most 3,000 Start menu apps, no N or LTSC editions, no Azure Virtual Desktop agent components, no multi-session (lines 1002 to 1014, 1019 and 1188).",
+      "Store the image in Azure in the subscription you will import from, as a managed image or in an Azure Compute Gallery (lines 1016 to 1017).",
+      "Managed image route: Intune admin center, Devices, Provision Cloud PCs, Custom images, Add, Managed image. Give an image name, a version in Major.Minor.Patch form such as 0.0.1, the subscription and the source image, then select Add (lines 1195 to 1202).",
+      "Azure Compute Gallery route: first give the Windows 365 service principal (application ID 0af06dc6-e4b5-4f28-818e-e78e62d137a5, sometimes named Cloud PC) the Compute Gallery Image Reader role on the gallery, signed in as Owner, User Access Administrator or Role Based Access Control Administrator. Then Custom images, Add, Azure Compute Gallery image, and choose subscription, gallery, image definition and image version, with an optional scope tag (lines 1206 to 1225).",
+      "After the upload the image shows when you pick an image in a provisioning policy (line 1203). Windows 365 copies the image to a temporary subscription, checks the requirements, and deploys a VM to be sure it can boot and provision as a Cloud PC (lines 1157 to 1161).",
+      "Replication: with a hybrid Entra join connection the image is replicated to all Azure regions where you have an ANC. With an Entra join connection it is replicated to the provisioned region during provisioning (lines 1162 to 1163).",
+      "To get a newer gallery image on an existing Cloud PC, reprovision it. New Cloud PCs use the latest image automatically (line 1148)."
+    ],
+    "prerequisites": [
+      "An Azure subscription holding the image (line 1016).",
+      "For the Compute Gallery route: an account that can create role assignments on the gallery, and an image definition that is x64, Windows and Trusted Launch (lines 1208 and 1226 to 1229).",
+      "Storing a managed image in Azure costs storage. You can delete the managed image from Azure after it has uploaded successfully as a custom image (line 1020)."
+    ],
+    "pitfalls": [
+      {
+        "text": "New custom images must be generation 2. Existing custom images uploaded as generation 1 stay active (lines 1005 to 1006)."
+      },
+      {
+        "text": "An image that was ever Active Directory joined, Entra joined, Intune enrolled or co-managed is rejected. The page points to the Sysprep and MDM enrollment problem as the reason (line 1007)."
+      },
+      {
+        "text": "Multi-session images, images with disk encryption sets, images with data disks, N and LTSC editions and images with Azure Virtual Desktop components are not supported (lines 1009, 1012, 1019, 1155 and 1188)."
+      },
+      {
+        "text": "Gallery images are updated monthly, around the middle of the month after the Windows security release, and appear in Intune around the end of the third week. Apps pre-installed are the version available at the start of the second Tuesday of that month (lines 1140 and 1147). Existing Cloud PCs only get an update by reprovisioning (line 1148)."
+      },
+      {
+        "text": "The OS disk is 64 GB by default and is adjusted to the size in the Windows 365 licence SKU description (line 1011)."
+      },
+      {
+        "text": "You can delete a custom image in Devices, Provision Cloud PCs, Custom images, but not while a provisioning policy uses it. Delete the policy first (lines 1232 to 1235)."
+      },
+      {
+        "text": "Custom images with Teams need the extra Teams optimization steps from the linked page, which was not read (line 1154). Not yet known: those steps."
+      }
+    ],
+    "troubleshooting": [
+      "Image upload fails validation: the service checks all the image requirements and boots a test VM (lines 1159 to 1161). Compare the image against the requirement list in lines 1002 to 1014 first, since these are the stated checks. [Inference] The pages do not list the error messages."
+    ]
+  },
+  "related": [
+    "knowledge/overview-intune-windows-365-cloud-pc-provisioning-basics",
+    "knowledge/overview-intune-windows-365-azure-network-connection-requirements-create",
+    "knowledge/overview-intune-windows-365-roles-cloud-pc-admin-reader-scope-groups-and-tags",
+    "knowledge/overview-windows-sysprep-generalize-oobe-audit-options-and-limits"
+  ],
+  "sources": [
+    {
+      "pin": "live-plain-exam-gaps-part1-2026-12-09",
+      "path": "plain-live-text-exam-gaps-part1-2026-12-09.md",
+      "lines": "988-1172",
+      "url": "https://learn.microsoft.com/en-us/windows-365/enterprise/device-images",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-exam-gaps-part1-2026-12-09",
+      "path": "plain-live-text-exam-gaps-part1-2026-12-09.md",
+      "lines": "1175-1243",
+      "url": "https://learn.microsoft.com/en-us/windows-365/enterprise/add-device-images",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "MD-102 from PC captures thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

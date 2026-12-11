@@ -1,0 +1,240 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-windows-driver-update-policies",
+  "kind": "overview",
+  "title": "Windows driver and firmware updates with Intune driver update policies",
+  "services": [
+    "intune"
+  ],
+  "claim": "A Windows driver update policy in Intune lets you see the driver and firmware updates that Windows Update can offer to your devices and decide which ones install. You pick one approval style: manual (every new update waits for you) or automatic (new recommended drivers are approved and installed after a 0 to 30 day deferral you set, everything else still waits for you). Approved drivers install at the device's next Windows Update scan, and you can pause an approved driver later. There is no rollback. The feature is built on Windows Autopatch cloud orchestration and needs the Autopatch licence entitlement on top of Intune Plan 1.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. The driver list can take up to 24 hours to fill after a policy is assigned. Pause is described as best effort. The Windows Autopatch licence wording and supported editions change, so check the live pages. The three driver reports are described in this record (step 8 and troubleshooting); the other Windows update reports are in overview-intune-windows-update-reports-and-error-codes.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 6 of 19 frozen sentences with no close live match, not read in plain text and not confirmed (they may be rewording or moved text); treat the record as unconfirmed against the live page until that is read. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "How strongly pause stops a driver: configure-driver-update-policy.md line 55 says pausing stops deployment to new devices, and line 249 says pausing can stop an active install, while driver-updates-faq.yml lines 126 to 131 say pause is best effort and an install that finishes before the next scan stays installed. The FAQ is the more cautious statement.",
+      "Several policies on one device: configure-driver-update-policy.md lines 28 and 90 to 93 recommend a single policy per device, and the FAQ (driver-updates-faq.yml lines 34 to 38) says multiple policies per device are supported but not recommended, yet lines 48 to 50 highly recommend using multiple driver policies with different deferrals as deployment rings, with each device in only one policy. These are consistent if each device sits in one policy, but the wording can read as a contradiction. [Inference]",
+      "Quality deadline for drivers: driver-updates-faq.yml lines 39 to 47 say the quality update deadline and grace period settings apply to drivers, while lines 48 to 52 say the quality update deferral does not. Both are on the same FAQ page and are about different settings."
+    ],
+    "whatItIs": "A policy type under Devices, Windows updates, Driver updates, Create profile (configure-driver-update-policy.md lines 61 to 62). Intune sends the policy, approved drivers and pause commands to Windows Autopatch; Autopatch configures Windows Update; Windows Update decides which drivers apply and installs only approved ones at regular scans (manage-driver-updates.md lines 33 to 38). The policy has a driver list in two tabs. Recommended drivers are the best match for the required updates Windows Update can identify, meaning the OEM marked the update as required and it is the latest required version (configure-driver-update-policy.md lines 149 to 153). Other drivers include older recommended versions, firmware and optional updates (lines 155 to 162). Each update has a status of Needs review, Approved, Declined or Paused (lines 184 to 191). The driver list is not an inventory of installed drivers and Intune does not collect installed driver inventory (lines 146 to 147).",
+    "whenToUse": [
+      "You want controlled driver and firmware updates from OEMs through Windows Update, with review and a pause button.",
+      "You want to ring-deploy drivers by using several policies with different deferrals, each device in one policy (driver-updates-faq.yml lines 48 to 50).",
+      "Not for: rolling a driver back (not supported; use manual methods such as PowerShell, driver-updates-faq.yml lines 139 to 141), targeting with assignment filters (not supported; line 31 to 33), or driver updates during Autopilot (not supported; lines 60 to 62)."
+    ],
+    "alternatives": [
+      {
+        "name": "Update ring Windows drivers setting",
+        "useWhen": "[Advice, not in source] You only want drivers on or off with the normal update ring; the Windows driver setting must be Allow for driver policies to work (configure-driver-update-policy.md line 18)."
+      },
+      {
+        "name": "OEM tools (vendor update apps)",
+        "useWhen": "[Advice, not in source] You prefer the hardware vendor's own app for scanning and installing drivers. The FAQ says any delay between the vendor's app and Windows Update depends on the vendor, and that driver updates might become available through Windows Update before they are available through the vendor's tools (driver-updates-faq.yml lines 148 to 150)."
+      }
+    ],
+    "steps": [
+      "Check update ring and settings catalog policies for settings that block drivers: Windows driver set to Allow in the ring, and Exclude WU Drivers in Quality Update set to Allow Windows Update drivers in the settings catalog (configure-driver-update-policy.md lines 17 to 19).",
+      "Plan who approves, how you will phase deployments, and that each device gets only one driver policy (lines 21 to 30).",
+      "Create the policy: Devices, Windows updates, Driver updates, Create profile; choose Manually approve and deploy driver updates, or Automatically approve all recommended driver updates and set Make updates available after (days) from 0 to 30 (lines 61 to 87).",
+      "Select scope tags and assign groups; devices must be assigned and the policy saved before Autopatch can add applicable drivers to the list (lines 89 to 90).",
+      "Wait for the driver list to fill; inventory can take up to 24 hours because each device must run its daily scan (driver-updates-faq.yml lines 123 to 125).",
+      "Review the Drivers to review column and set each new update to Approved or Declined; for manual approval you can set a Make available in Windows Update date (configure-driver-update-policy.md lines 118 to 135 and 242 to 247).",
+      "For many updates at once use Bulk actions: Approve, Pause or Decline, up to 100 drivers per run and one action at a time (lines 265 to 290).",
+      "Watch the reports and pause a problem driver in the other rings (driver-updates-faq.yml lines 143 to 144). The three driver reports are listed in troubleshooting below.",
+      "To reduce restarts, review drivers regularly and set the approval available date for manual approvals to an event such as Patch Tuesday; the FAQ says Microsoft is evaluating changes to reduce this manual coordination (driver-updates-faq.yml lines 107 to 114)."
+    ],
+    "prerequisites": [
+      "Licences: Microsoft Intune Plan 1 and a Windows licence that includes the Autopatch entitlement (includes/prerequisites-licensing.md lines 12 to 14).",
+      "Windows editions Pro, Pro Education, Enterprise and Education; LTSC is not supported (includes/prerequisites-platform.md lines 12 to 19).",
+      "Devices managed by Intune and Microsoft Entra joined or hybrid joined, telemetry at Required or higher, and the wlidsvc service enabled and running (includes/prerequisites-device-configuration.md lines 12 to 20).",
+      "Network access to the Intune, Windows Update and Windows Autopatch endpoints, public cloud or GCC, and allowing Intune to use Windows diagnostic data for reporting (includes/prerequisites-network.md lines 12 to 16; prerequisites-cloud.md lines 12 to 14; prerequisites-tenant.md lines 12 to 14).",
+      "Role: Policy and Profile manager, or a custom role with the Device configurations permissions; to view reports use Endpoint Security Manager, Read Only Operator, Help Desk Operator or a custom role (includes/prerequisites-rbac.md lines 12 to 24)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Ring and settings catalog settings can block drivers. Check Windows driver in the update ring and Exclude WU Drivers in Quality Update in the settings catalog (configure-driver-update-policy.md lines 17 to 19).",
+        "record": "knowledge/intune-wufb-driver-policy-ring-and-settings-catalog-settings-can-block-drivers"
+      },
+      {
+        "text": "The approval type cannot be changed after the policy is created; only the 0 to 30 day deferral of an automatic policy can be edited, and the deferral starts when the update is added to the policy, not when the OEM published it (configure-driver-update-policy.md lines 80 to 87).",
+        "record": "knowledge/intune-wufb-driver-policy-approval-type-fixed-deferral-0-to-30-days"
+      },
+      {
+        "text": "Automatic approval covers only new recommended drivers. Firmware, optional and older versions go to Other drivers and need your review (configure-driver-update-policy.md lines 74 to 78 and 103 to 110).",
+        "record": "knowledge/intune-wufb-driver-policy-automatic-approval-covers-recommended-drivers-only"
+      },
+      {
+        "text": "The Make available in Windows Update date applies to every manual approval, including re-approving a paused update in an automatic policy (configure-driver-update-policy.md lines 242 to 247).",
+        "record": "knowledge/intune-wufb-driver-policy-manual-approval-date-applies-to-every-manual-approval"
+      },
+      {
+        "text": "Approved can never become Declined; you can only pause. Pause does not roll back an install, and policies do not support rollback (configure-driver-update-policy.md lines 93, 212 to 218 and 249 to 251).",
+        "record": "knowledge/intune-wufb-driver-policy-status-rules-approved-never-declined-pause-no-rollback"
+      },
+      {
+        "text": "Pausing the newest approved version falls back to an older approved version for the same driver, and pause is best effort (configure-driver-update-policy.md lines 249 to 259; driver-updates-faq.yml lines 126 to 131).",
+        "record": "knowledge/intune-wufb-driver-pause-falls-back-to-older-approved-version-and-is-best-effort"
+      },
+      {
+        "text": "Give each device a single driver policy. If two policies disagree, Approved wins over Paused (configure-driver-update-policy.md lines 90 to 93; driver-updates-faq.yml lines 34 to 38).",
+        "record": "knowledge/intune-wufb-driver-policy-one-policy-per-device-approved-status-wins"
+      },
+      {
+        "text": "The deferral in an update ring does not apply to drivers; set the deferral in the driver policy. The deadline and user experience settings do apply (driver-updates-faq.yml lines 39 to 56).",
+        "record": "knowledge/intune-wufb-driver-quality-ring-deferral-not-applied-deadlines-and-ux-are"
+      },
+      {
+        "text": "Driver policies ignore OEM Computer Hardware ID targeting, so devices can get a newer recommended driver instead of a CHID-targeted one (configure-driver-update-policy.md lines 36 to 37).",
+        "record": "knowledge/intune-wufb-driver-policy-ignores-oem-chid-targeting"
+      },
+      {
+        "text": "No assignment filters and no driver rollback (driver-updates-faq.yml lines 31 to 33 and 139 to 144).",
+        "record": "knowledge/intune-wufb-driver-policy-no-assignment-filters-and-no-driver-rollback"
+      },
+      {
+        "text": "Driver updates are not supported during Autopilot, but Windows still applies critical updates there, which can include critical drivers you have not approved (driver-updates-faq.yml lines 60 to 64).",
+        "record": "knowledge/intune-wufb-driver-updates-not-supported-during-autopilot-critical-still-apply"
+      },
+      {
+        "text": "The driver list is not installed-driver inventory, and the first fill can take up to 24 hours (configure-driver-update-policy.md lines 146 to 147; driver-updates-faq.yml lines 123 to 125).",
+        "record": "knowledge/intune-wufb-driver-list-not-installed-inventory-takes-up-to-24h"
+      },
+      {
+        "text": "Optional drivers are hidden from users once a device is in a policy, and some drivers installed on devices come from extension drivers or Plug and Play outside the policy (driver-updates-faq.yml lines 25 to 27 and 132 to 136).",
+        "record": "knowledge/intune-wufb-driver-optional-hidden-from-users-extension-drivers-outside-policy"
+      },
+      {
+        "text": "Bulk actions handle up to 100 drivers and one action per run (configure-driver-update-policy.md lines 265 to 290). If you select more than 100 drivers and then select Save, the admin center shows an error message instead of saving (line 284). [Advice, not in source] Filter the driver list down or work in batches of 100 or fewer.",
+        "record": "knowledge/intune-wufb-driver-bulk-actions-100-driver-limit-and-one-action-at-a-time"
+      },
+      {
+        "text": "With Configuration Manager, leave the Windows Update workload on Configuration Manager and use a domain group policy to set Windows Update as the driver source; this procedure is supported for Windows 11 devices. For Windows 10 devices the FAQ recommends moving the Windows Update workload to Intune, or setting the workload to Pilot with a collection of the in-scope Windows 10 devices (driver-updates-faq.yml lines 65 to 97, note at lines 69 to 72). As history: Windows 10 reached end of support on 14 October 2025, so this mostly matters for devices that are still on it.",
+        "record": "knowledge/intune-wufb-driver-configmgr-co-management-windows-11-only-gpo-source-needed"
+      }
+    ],
+    "troubleshooting": [
+      "No drivers in the list: wait up to 24 hours after assignment, and check the prerequisites such as telemetry, wlidsvc and the Autopatch licence (driver-updates-faq.yml lines 123 to 125; includes/prerequisites-device-configuration.md lines 12 to 20).",
+      "A driver disappeared from the list: an older driver that is not newer than what every device already has is removed from the policy (driver-updates-faq.yml lines 115 to 120).",
+      "Intune to Windows Autopatch sync runs daily and you can run Sync on demand; devices sync when they run a Windows Update scan (driver-updates-faq.yml lines 99 to 103).",
+      "Driver reports, summary: Reports, Windows Updates, Summary tab, Windows Driver updates section. It shows each policy with device counts, and each device is counted once under its worst status, ranked from best to worst: Success, In progress, Paused, Error, Cancelled, NeedsReview. It does not let you drill into devices, drivers or policy details (monitor-driver-updates.md lines 28 to 51).",
+      "Driver reports, per driver: Reports, Windows Updates, Reports tab, Windows Driver Update Report tile. You pick one driver update and see where it applies across all policies, with an Update State per device (Cancelled, Offering, Installed, Needs attention), the policy that approved it and the last scan time, which helps explain why an approved update has not installed (monitor-driver-updates.md lines 53 to 86).",
+      "Driver reports, failures: Devices, Monitor, Driver update policies with alerts. It lists policies with a count of devices that have at least one driver update error; open a policy to see device name, driver name, class, alert message, deployment error code, UPN and Intune device ID (monitor-driver-updates.md lines 88 to 105). The other Windows update reports and agent error codes are in overview-intune-windows-update-reports-and-error-codes.",
+      "Downgrade risk: the policy page says Windows Update installs a driver only if its version is newer than the one on the device, so a policy should not install an older driver (configure-driver-update-policy.md line 234)."
+    ]
+  },
+  "related": [
+    "knowledge/intune-wufb-driver-policy-ring-and-settings-catalog-settings-can-block-drivers",
+    "knowledge/intune-wufb-driver-policy-approval-type-fixed-deferral-0-to-30-days",
+    "knowledge/intune-wufb-driver-policy-automatic-approval-covers-recommended-drivers-only",
+    "knowledge/intune-wufb-driver-policy-manual-approval-date-applies-to-every-manual-approval",
+    "knowledge/intune-wufb-driver-policy-status-rules-approved-never-declined-pause-no-rollback",
+    "knowledge/intune-wufb-driver-pause-falls-back-to-older-approved-version-and-is-best-effort",
+    "knowledge/intune-wufb-driver-policy-one-policy-per-device-approved-status-wins",
+    "knowledge/intune-wufb-driver-quality-ring-deferral-not-applied-deadlines-and-ux-are",
+    "knowledge/intune-wufb-driver-policy-ignores-oem-chid-targeting",
+    "knowledge/intune-wufb-driver-policy-no-assignment-filters-and-no-driver-rollback",
+    "knowledge/intune-wufb-driver-updates-not-supported-during-autopilot-critical-still-apply",
+    "knowledge/intune-wufb-driver-list-not-installed-inventory-takes-up-to-24h",
+    "knowledge/intune-wufb-driver-optional-hidden-from-users-extension-drivers-outside-policy",
+    "knowledge/intune-wufb-driver-bulk-actions-100-driver-limit-and-one-action-at-a-time",
+    "knowledge/intune-wufb-driver-configmgr-co-management-windows-11-only-gpo-source-needed"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/windows/manage-driver-updates.md",
+      "lines": "11-38",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/manage-driver-updates",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/windows/configure-driver-update-policy.md",
+      "lines": "11-298",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/configure-driver-update-policy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/windows/driver-updates-faq.yml",
+      "lines": "16-150",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/driver-updates-faq",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/windows/monitor-driver-updates.md",
+      "lines": "11-105",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/monitor-driver-updates",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/windows/includes/prerequisites-licensing.md",
+      "lines": "6-16",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/manage-driver-updates",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/windows/includes/prerequisites-platform.md",
+      "lines": "6-21",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/manage-driver-updates",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/windows/includes/prerequisites-device-configuration.md",
+      "lines": "6-23",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/manage-driver-updates",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/windows/includes/prerequisites-network.md",
+      "lines": "6-19",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/manage-driver-updates",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/windows/includes/prerequisites-cloud.md",
+      "lines": "6-16",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/manage-driver-updates",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/windows/includes/prerequisites-tenant.md",
+      "lines": "6-16",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/manage-driver-updates",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/windows/includes/prerequisites-rbac.md",
+      "lines": "6-26",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/manage-driver-updates",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Overview batch 10 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-10"
+}

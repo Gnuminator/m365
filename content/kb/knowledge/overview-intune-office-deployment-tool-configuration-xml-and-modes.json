@@ -1,0 +1,132 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-office-deployment-tool-configuration-xml-and-modes",
+  "kind": "overview",
+  "title": "Office Deployment Tool (ODT): download, configure and customize modes, and the configuration.xml options that matter",
+  "services": [
+    "intune"
+  ],
+  "claim": "The Office Deployment Tool is a command-line tool made of two files, setup.exe and configuration.xml, for downloading and deploying Microsoft 365 Apps. You edit configuration.xml and then run setup.exe in one of three modes: /download fetches installation files, /configure installs, removes or updates Office, and /customize applies only application preferences to a device that already has Office (page text lines 1941 to 1948). The recommended way to build the XML is the Office Customization Tool (lines 1944 and 5533). The Add element holds SourcePath, Version, OfficeClientEdition (32 or 64), Channel (default Current when nothing is installed), DownloadPath (needs a Version), AllowCdnFallback, MigrateArch and OfficeMgmtCOM (part 2 lines 5590 to 5673). Display Level None with AcceptEULA TRUE gives a silent install (lines 1994 and 1996).",
+  "caveat": "Based on two live Learn pages read from the PC capture on 2026-12-09: the ODT overview (ms.date 2026-07-19, lines in plain-live-text-exam-gaps-part1-2026-12-09.md) and the ODT configuration options page (ms.date 2026-09-28, lines in plain-live-text-exam-gaps-part2-2026-12-09.md, marked as 'part 2 line' when cited). Neither page mentions Windows Autopilot or the Enrollment Status Page. Not yet known: how to use the ODT inside an Autopilot deployment. The existing Microsoft 365 Apps deployment record in this series covers the Intune Win32 route and ESP tracking. Not tested.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "Live Learn pages https://learn.microsoft.com/en-us/microsoft-365-apps/deploy/overview-office-deployment-tool (ms.date 2026-07-19) and https://learn.microsoft.com/en-us/microsoft-365-apps/deploy/office-deployment-tool-configuration-options (2026-09-28), fetched 2026-12-09 from the owner's PC. The first guessed path for the options page (configuration-options-for-the-office-2016-deployment-tool) was a 404; the real page was found by a link. Live-only source, no frozen copy.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "done from the capture: the cited text is the live pages themselves, read 2026-12-09. Linked pages (Office Customization Tool, product IDs, MigrateArch, languages, shared computer activation) were not read."
+      }
+    },
+    "docsDisagree": [
+      "SourcePath and DownloadPath read as reversed: the options page says SourcePath defines the location of the installation files and, in download mode, where to save the files (part 2 lines 5590 to 5592), while DownloadPath defines where the installation files are downloaded from in download mode (part 2 lines 5631 to 5637). Its example has SourcePath on serverb and DownloadPath on servera, so the files are fetched from servera and saved to serverb. The two page sections do not contradict each other, but the names suggest the opposite, and the page also says network connectivity is required in download mode even with DownloadPath. Not yet known: how a plain install (not download mode) reads SourcePath beyond that text; test before relying on it.",
+      "The pages disagree on the ExcludeApp ID for OneDrive. The options page note says to use Groove for OneDrive (part 2 line 5818), but the same ID list also contains OneDrive (part 2 line 5809) and the overview example uses ExcludeApp ID=\"OneDrive\" (line 2034). Not yet known which ID is correct; do not treat Groove as the only ID.",
+      "Also to note: the options page lists Channel values BetaChannel, CurrentPreview, Current, MonthlyEnterprise, SemiAnnualPreview and SemiAnnual, and says older channel names still work (part 2 lines 5618 to 5626)."
+    ],
+    "whatItIs": "A download from the Microsoft Download Center that unpacks to setup.exe and a sample configuration.xml (lines 1936 to 1937). It gives control over which products and languages are installed, how they are updated, and whether the install experience is shown (line 1933). You pass the XML and the mode on the command line: download mode, configure mode, customize mode or help mode (lines 1945 to 1949).",
+    "whenToUse": [
+      "Pre-stage installation files on a network share: setup.exe /download downloadconfig.xml (lines 1946, 1966 to 1968).",
+      "Install Microsoft 365 Apps silently from a share or from the CDN: setup.exe /configure installconfig.xml with Display Level None and AcceptEULA TRUE, run with local administrator rights (lines 1994 to 2001).",
+      "Remove an app or a language: ExcludeApp in an install file, or a Remove element (lines 2012 to 2027).",
+      "Change where devices get updates: run configure mode with an Updates element such as UpdatePath pointing at a share (lines 2008 to 2009).",
+      "Push only app preferences, for example VBA macro warnings, to existing installs: setup.exe /customize (lines 2065 to 2069)."
+    ],
+    "alternatives": [
+      {
+        "name": "Intune Microsoft 365 Apps app type, or a Win32 app that wraps the ODT",
+        "useWhen": "[Inference] You want Intune to deploy and track the install. See the Microsoft 365 Apps deployment record in this series. Whether the ODT pages recommend one over the other is not stated in the pages read."
+      },
+      {
+        "name": "Office Customization Tool",
+        "useWhen": "You want to build configuration.xml in a web interface. The pages recommend it over hand-written XML (lines 1944 and 5533)."
+      }
+    ],
+    "steps": [
+      "Download the ODT, run the self-extracting file and get the latest version before using it (lines 1936 to 1938).",
+      "Create configuration.xml: start from an example and edit the elements. A common file sets Add (SourcePath, OfficeClientEdition, Channel), one Product per app with its Language entries, Updates and Display (part 2 lines 5534 to 5573).",
+      "Download: setup.exe /download downloadconfig.xml, then check the Office folder at the download location. Logs are in the %temp% folder (lines 1966 to 1970).",
+      "Install: setup.exe /configure installconfig.xml. On success the command prompt shows Products configured successfully (lines 1998 to 2003). For a network share, pass the full network path of both setup.exe and the configuration file (line 2001).",
+      "To update from your own location, run configure mode again with Updates Enabled TRUE and UpdatePath. By default clients update from the Office CDN (lines 2007 to 2009)."
+    ],
+    "prerequisites": [
+      "Local administrator permissions on the client computer (line 2001 and 2069).",
+      "Network connectivity is required in download mode, even if the files come from a DownloadPath (part 2 line 5634).",
+      "A Microsoft 365 Apps licence for the user. [Inference] The pages read do not describe licensing."
+    ],
+    "pitfalls": [
+      {
+        "text": "DownloadPath requires a Version attribute (line 1981 and part 2 line 5635)."
+      },
+      {
+        "text": "If you use Version, include the Channel attribute too. Without Channel the default channel is used, which might not match the version (part 2 line 5600). Version MatchInstalled needs Channel (part 2 line 5601)."
+      },
+      {
+        "text": "Channel in the Add element decides the channel at install, even if the Updates element or Group Policy names another. A different channel there leads to a switch after install, at the next update cycle (part 2 line 5616)."
+      },
+      {
+        "text": "If you do not set OfficeClientEdition and Office is not installed, the ODT picks 64-bit, but picks 32-bit when Windows is 32-bit or the device has less than 4 GB RAM (part 2 line 5607)."
+      },
+      {
+        "text": "The first language listed sets the shell UI culture. Changing it after install means uninstalling and reinstalling Microsoft 365 Apps (part 2 line 5724). Languages must be supported by the product, otherwise the installation fails (part 2 line 5748)."
+      },
+      {
+        "text": "OneDrive installs with Microsoft 365 Apps unless you exclude it, and the pages give two IDs for excluding it: the overview example uses OneDrive (line 2034) while the options page note says to use Groove (part 2 line 5818). See docsDisagree."
+      },
+      {
+        "text": "ExcludeApp on a device that already has Office: if the file lists all installed languages its ExcludeApp setting replaces the earlier one, otherwise the two are combined (part 2 lines 5798 to 5800)."
+      },
+      {
+        "text": "OfficeMgmtCOM must be True if Configuration Manager manages Office updates. It also disables the Update Now option (part 2 line 5669)."
+      },
+      {
+        "text": "Product order matters: the first Product sets the context for the Microsoft Office First Run Experience (part 2 line 5684). Use RemoveMSI to remove old MSI-based Office, with IgnoreProduct to keep some (part 2 lines 5987 to 5996)."
+      },
+      {
+        "text": "TenantAssociationKey, available from ODT version 16.0.19929.20062, ties a device to your tenant in Inventory of the Microsoft 365 Apps admin center (part 2 lines 5897 to 5901)."
+      },
+      {
+        "text": "FORCEAPPSHUTDOWN TRUE closes apps that block the install and can cause data loss (part 2 line 5846)."
+      },
+      {
+        "text": "Download from a local source: the page says to include DownloadPath in the configuration file, defines it as where the installation files are downloaded from, and says that when you use DownloadPath you must specify a Version. Its example has SourcePath=\"\\\\serverb\\share\" and DownloadPath=\"\\\\servera\\share\", Version 16.0.6741.2056, 32-bit, O365ProPlusRetail, en-us (part 1 lines 1973 to 1981). Run setup.exe /download with that file, then check the download location for an Office folder. Per the options page, SourcePath in download mode is where the files are saved, so in that example servera is the source and serverb the save location (part 2 lines 5590 to 5592). The names read reversed, see docsDisagree."
+      }
+    ],
+    "troubleshooting": [
+      "Download or install fails: use the newest ODT version and read the log files in the %temp% folder (lines 1970 and 2003)."
+    ]
+  },
+  "related": [
+    "knowledge/overview-intune-microsoft-365-apps-deployment-windows-and-macos",
+    "knowledge/overview-intune-microsoft-365-apps-admin-center-inventory-and-cloud-update",
+    "knowledge/overview-intune-microsoft-365-apps-update-channels-names-and-where-to-set-them",
+    "knowledge/overview-intune-enrollment-status-page-esp"
+  ],
+  "sources": [
+    {
+      "pin": "live-plain-exam-gaps-part1-2026-12-09",
+      "path": "plain-live-text-exam-gaps-part1-2026-12-09.md",
+      "lines": "1921-2076",
+      "url": "https://learn.microsoft.com/en-us/microsoft-365-apps/deploy/overview-office-deployment-tool",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-exam-gaps-part2-2026-12-09",
+      "path": "plain-live-text-exam-gaps-part2-2026-12-09.md",
+      "lines": "5519-6018",
+      "url": "https://learn.microsoft.com/en-us/microsoft-365-apps/deploy/office-deployment-tool-configuration-options",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "MD-102 from PC captures thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

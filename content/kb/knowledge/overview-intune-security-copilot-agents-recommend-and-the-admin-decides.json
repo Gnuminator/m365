@@ -1,0 +1,166 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-security-copilot-agents-recommend-and-the-admin-decides",
+  "kind": "overview",
+  "title": "Security Copilot agents in Intune: the agent recommends, the admin reviews and applies (Policy Configuration, Change Review, Vulnerability Remediation)",
+  "services": [
+    "intune"
+  ],
+  "claim": "The common pattern for Security Copilot agents in Intune is that the agent analyzes and recommends, and an administrator reviews and decides before anything changes. The agents overview describes agents as observing, reasoning and acting with oversight and review from your administrators. The Policy Configuration Agent turned a document or a list of requirements into a draft settings catalog policy, and its documented step 5 was Admin review and confirmation: before anything is applied, you review the output, drill into each setting, remove ones you do not want and acknowledge unsupported items, and the created policy is not enforced until you assign it. The Change Review Agent gave an Approve, Reject or Needs more info recommendation for Multi Admin Approval requests, and said that the approval or rejection remains with an Intune administrator. The Vulnerability Remediation Agent gives prioritized suggestions and guidance, and when an admin marks a suggestion as applied that only records the admin's attestation: the agent takes no action on devices. History: the Policy Configuration Agent and Change Review Agent were announced to be unavailable in the admin center after August 31, 2026, and the live agents overview of 2026-12-01 lists only the Vulnerability Remediation Agent.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; policy-configuration-agent.md is dated 11/18/2025, change-review-agent.md 11/10/2025, the Vulnerability Remediation Agent pages 05/28/2026) plus the live agents overview page (live ms.date 2026-12-01, PC capture, 2026-12-09). The Policy Configuration Agent and Change Review Agent steps are labelled history: those agents are no longer listed on the live overview and their pages redirect to it, but no page says they were removed. Do not build a process on them. Not tested in a tenant. Not yet known: whether the Vulnerability Remediation Agent is still in preview today (the frozen page says public preview, the live overview does not state it), and whether other agents will return.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-09). Live: agents overview ms.date 2026-12-01 (PC capture, 2026-12-09).",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Re-run 2026-12-10 (sentence comparison and address check, no new plain text): the Policy Configuration Agent, manage Policy Configuration Agent and Change Review Agent addresses still redirect to the agents overview, and the agent deprecation include still returns 404 (expected for an include); the agents overview now reads its sign-in step without the abbreviation (live ms.date 2026-11-16). Nothing in the history labels needs to change. Earlier stamp: Partly done 2026-12-09: the live agents overview was read (plain text capture lines 455 to 497). The agent pages cited from the frozen copy were not read live. The Policy Configuration Agent and Change Review Agent URLs redirect to the agents overview on the live site (capture note, line 455)."
+      }
+    },
+    "docsDisagree": [
+      "Where the Policy Configuration Agent and Change Review Agent stand: the frozen agent pages describe them in the present tense, with a banner that they will no longer be available in the admin center after August 31, 2026 (agents/includes/agent-deprecation.md lines 8-16), while the live agents overview of 2026-12-01 lists only the Vulnerability Remediation Agent. The live pages do not say the two agents were removed. That date is before today, so [Inference] they are probably gone. The existing Copilot in Intune record carries the same history."
+    ],
+    "whatItIs": "A shared design across the Intune agents: the agent does the analysis, the administrator keeps the decision. The overview says agents observe, reason and act with oversight and review from your administrators, are tailored to one use case each, operate inside the Intune admin center and use role based access controls (live agents overview, capture line 465; frozen agents/index.md line 13).",
+    "whenToUse": [
+      "You are asked what an Intune agent will do on its own. Answer: the documented agents recommend and guide; the Vulnerability Remediation Agent takes no action on devices, and the policy and change review agents left the final action to the admin.",
+      "You want to know the review step for a Security Copilot policy suggestion. This is labelled history: the Policy Configuration Agent had an Admin review and confirmation step (steps below).",
+      "Not for: tasks outside agents. See the Copilot in Intune record for Copilot itself."
+    ],
+    "alternatives": [
+      {
+        "name": "Copilot in Intune (the chat experience)",
+        "useWhen": "You want to ask questions or summarize a policy rather than run an agent. See the Copilot in Intune record."
+      }
+    ],
+    "steps": [
+      "History, Policy Configuration Agent (retired after August 31, 2026 per the earlier docs): 1 input ingestion (a document or direct text such as a requirement list), 2 parsing with Security Copilot, 3 mapping each rule to a settings catalog setting and value, 4 a draft policy of suggestions, 5 Admin review and confirmation, 6 policy creation, 7 deploy and monitor (policy-configuration-agent.md lines 138-166).",
+      "History, step 5 in detail: before anything is applied you review the output. You can View Details on each setting, Remove or Exclude suggestions you do not want when you tell the agent to create the policy, and Acknowledge Unsupported Items that Intune cannot enforce (policy-configuration-agent.md lines 154-160). Step 6: after you confirm, you choose to create a new configuration profile. The settings catalog policy is not enforced until you assign it, like any Intune policy you create by hand (line 162).",
+      "History, Change Review Agent: it aggregates signals from Defender Vulnerability Management, Entra ID and Intune, evaluates PowerShell scripts in Multi Admin Approval requests, and gives recommendations for at most 10 requests per run. Possible actions are Approve (low risk), Reject (high risk) and Needs more info. The page says suggestions are suggestions only and the approval or rejection of a request remains with an Intune administrator (change-review-agent.md lines 142-165).",
+      "Current, Vulnerability Remediation Agent: an admin starts the agent manually. It collects CVE data from Defender Vulnerability Management, prioritizes by factors like CVSS score, exposure impact and device count, and gives step by step remediation guidance (vulnerability-remediation-agent.md lines 155-165). The admin reviews the suggestions, drills into one, and can mark it as applied (manage-vulnerability-remediation-agent.md line 69)."
+    ],
+    "prerequisites": [
+      "Security compute units available and a review of the Security Copilot privacy and data security page, as listed on the live agents overview (capture lines 474 and 475).",
+      "For the Vulnerability Remediation Agent: the roles and permissions on its page. The agent runs under an Entra agentic identity (vulnerability-remediation-agent.md lines 167-175). The history agents ran under the identity of the admin who set them up (policy-configuration-agent.md lines 168-170; change-review-agent.md lines 167-169)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Mark as applied only confirms that an admin attests to having completed the remediation steps. The Vulnerability Remediation Agent takes no action on devices (manage-vulnerability-remediation-agent.md line 69)."
+      },
+      {
+        "text": "Once the Vulnerability Remediation Agent is started there is no option to stop or pause it, and it does not support scope tags in public preview (vulnerability-remediation-agent.md lines 232-238, earlier docs copy)."
+      },
+      {
+        "text": "History, Policy Configuration Agent: the page says to review and confirm every mapping, especially low confidence ones, and that the status values on suggestions are for your tracking only (manage-policy-configuration-agent.md lines 120-128)."
+      },
+      {
+        "text": "History, Policy Configuration Agent: a policy created from suggestions is a normal Intune policy and does nothing until assigned (policy-configuration-agent.md line 162). [Inference] That is why review comes before create and assignment comes after."
+      },
+      {
+        "text": "History: the Change Review Agent is limited to 10 requests per run, only one agent instance per tenant and user context, and an admin must start it manually (change-review-agent.md lines 140, 152 and 178-179)."
+      },
+      {
+        "text": "Do not rely on the Policy Configuration Agent or Change Review Agent today. The earlier docs announced they would no longer be accessible after August 31, 2026 (agents/includes/agent-deprecation.md lines 8-16). The live overview (2026-12-01) no longer lists them."
+      },
+      {
+        "text": "History, Policy Configuration Agent (page dated 11/18/2025, announced for removal after August 31, 2026): to enable and configure the agent the account needed the Security Copilot role Copilot owner plus Read only operator (or a custom role with Device configurations Read). To use it, generate suggestions and get policy recommendations, it needed Copilot Contributor plus Read only operator (or the same custom role). To also create policies from the suggestions it needed Copilot Contributor plus Policy and Profile manager, or a custom role with Device configurations Create and Update (policy-configuration-agent.md lines 97 to 129). For a knowledge source you could upload one file at a time and text files up to 25 KB, and the page warned that very large documents might challenge the agent (manage-policy-configuration-agent.md lines 30 to 32). Do not build a process on it."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-intune-security-copilot-in-intune-and-agents",
+    "knowledge/overview-intune-multi-admin-approval",
+    "knowledge/overview-intune-copilot-device-troubleshooting-prompts-and-device-query"
+  ],
+  "sources": [
+    {
+      "pin": "live-plain-2026-12-09",
+      "path": "plain-live-text-2026-12-09.md",
+      "lines": "455-497",
+      "url": "https://learn.microsoft.com/intune/copilot/agents/index",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/copilot/agents/index.md",
+      "lines": "11-16",
+      "url": "https://learn.microsoft.com/intune/copilot/agents",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/copilot/agents/policy-configuration-agent.md",
+      "lines": "138-170",
+      "url": "https://learn.microsoft.com/intune/copilot/agents/policy-configuration-agent",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/copilot/agents/manage-policy-configuration-agent.md",
+      "lines": "118-130",
+      "url": "https://learn.microsoft.com/intune/copilot/agents/manage-policy-configuration-agent",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/copilot/agents/policy-configuration-agent.md",
+      "lines": "97-129",
+      "url": "https://learn.microsoft.com/intune/copilot/agents/policy-configuration-agent",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/copilot/agents/manage-policy-configuration-agent.md",
+      "lines": "30-32",
+      "url": "https://learn.microsoft.com/intune/copilot/agents/manage-policy-configuration-agent",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/copilot/agents/change-review-agent.md",
+      "lines": "138-182",
+      "url": "https://learn.microsoft.com/intune/copilot/agents/change-review-agent",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/copilot/agents/vulnerability-remediation-agent.md",
+      "lines": "155-175",
+      "url": "https://learn.microsoft.com/intune/copilot/agents/vulnerability-remediation-agent",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/copilot/agents/vulnerability-remediation-agent.md",
+      "lines": "230-238",
+      "url": "https://learn.microsoft.com/intune/copilot/agents/vulnerability-remediation-agent",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/copilot/agents/manage-vulnerability-remediation-agent.md",
+      "lines": "62-70",
+      "url": "https://learn.microsoft.com/intune/copilot/agents/manage-vulnerability-remediation-agent",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/copilot/agents/includes/agent-deprecation.md",
+      "lines": "6-22",
+      "url": "https://learn.microsoft.com/intune/copilot/agents/includes/agent-deprecation",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "MD-102 round 3 gaps thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

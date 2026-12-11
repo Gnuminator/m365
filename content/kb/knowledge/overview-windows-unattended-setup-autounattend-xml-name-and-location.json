@@ -1,0 +1,112 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-windows-unattended-setup-autounattend-xml-name-and-location",
+  "kind": "overview",
+  "title": "Unattended Windows Setup: Autounattend.xml, where Setup finds it and the answer file search order",
+  "services": [
+    "windows-client"
+  ],
+  "claim": "To automate a Windows installation from removable media, save an answer file named Autounattend.xml at the root of a USB flash drive, put that drive in the new PC together with the Windows installation media, and boot. When no other answer file is selected, Windows Setup searches for that file (live text lines 585 to 586 and 707 to 708). You create the file with Windows System Image Manager (Windows SIM) (lines 584 and 706). To pick a specific file instead, boot to Windows PE and run Setup with the /unattend:<filename> option (lines 588 and 710). In search location 6 only, the file must be named Autounattend.xml for the windowsPE and offlineServicing configuration passes, and Unattend.xml for the other passes (lines 774 to 782). Other locations have their own name rules (lines 737 to 794).",
+  "caveat": "Based on live Learn pages read on 2026-12-09 on the owner's PC (kept verbatim in plain-live-text-batch5-2026-12-09.md, line numbers refer to that file). Both pages are old (ms.date 2021-10-29 and 2021-10-01). Not tested. The Setupconfig.ini, Windows Deployment Services and individual Setup page settings are only summarised. Not yet known: whether Windows 11 25H2 or later changes any of the search locations, because the pages do not say.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "Live Learn pages under https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/ : automate-windows-setup (ms.date 2021-10-29) and windows-setup-automation-overview (2021-10-01). Both fetched 2026-12-09. Live-only source, no frozen copy.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "done from the capture: the cited text is the live pages themselves, read 2026-12-09 on the owner's PC. Related pages the live pages link to were not read."
+      }
+    },
+    "docsDisagree": [
+      "The page is inconsistent about file names on removable media. Lines 765 and 772 say an answer file on removable media must be named Autounattend.xml, but the example at lines 824 to 827 puts an Unattend.xml on removable media and calls it available in one of the implicit search paths. See the [Inference] in the first pitfall. Otherwise the two pages repeat the same Autounattend.xml instructions with small wording differences: one says insert a Windows installation USB flash drive (line 586), the other says put in the Windows product DVD (line 708)."
+    ],
+    "whatItIs": "An answer file is an XML file that gives Windows Setup the settings it would otherwise ask for. When a setting for a Setup page is configured, Windows Setup skips that page (line 590). By default Setup shows its UI if any required setting is wrong or empty (line 580). The name of the file matters. Autounattend.xml is the name Setup looks for automatically on removable media and in some other places. Unattend.xml is the name used in other locations and in later configuration passes (lines 748, 765, 772, 781 to 782 and 788). Setup searches for answer files at the start of each configuration pass and uses the one with the highest precedence (lines 730 to 731).",
+    "whenToUse": [
+      "You install Windows from a USB stick and want no questions asked: put Autounattend.xml at the root of a second USB flash drive (lines 585 to 586).",
+      "You boot WinPE yourself and want to choose the file: run setup with /unattend:<filename> (line 588).",
+      "You want to change what an image does at first boot: replace \\Windows\\Panther\\unattend.xml in a mounted image, commit and test on a new PC without specifying an answer file (lines 717 to 728).",
+      "You need to understand why Setup ignored or used an unexpected answer file: check the implicit search order (lines 729 to 794)."
+    ],
+    "alternatives": [
+      {
+        "name": "Setupconfig.ini",
+        "useWhen": "You only need to pass Setup command-line options. It starts with a [SetupConfig] header and its parameters are equivalent to the Setup command line. For media or an ISO use setup.exe /ConfigFile <path>. If a parameter is on the command line and in the file, the file wins (lines 680 to 700)."
+      },
+      {
+        "name": "Windows Autopilot",
+        "useWhen": "You prefer cloud configuration over building install media. [Inference] The pages read do not mention Autopilot, so this is a pointer to the Autopilot records in this series."
+      }
+    ],
+    "steps": [
+      "Create the answer file with Windows SIM, or start from a sample (lines 584 and 706).",
+      "Save it as Autounattend.xml on the root of a USB flash drive, not in a folder (lines 585 and 707, and 765).",
+      "On the new PC insert the Windows installation media and the flash drive, then boot. When no other answer file is selected, Setup finds the file (lines 586 and 708).",
+      "Add settings for each Setup page you want skipped, for example language, product key, accept EULA and where to install Windows (lines 590 to 633). If you want the PC treated as an upgrade, set Microsoft-Windows-Setup UpgradeData Upgrade, because by default an answer file makes it a new installation (lines 615 to 619).",
+      "Before you hand over a computer, delete the cached answer file in %WINDIR%\\Panther. A command in Setupcomplete.cmd can do it (lines 797 and 802)."
+    ],
+    "prerequisites": [
+      "A product key that matches the Windows edition you install, if you set one (line 601).",
+      "To pick a specific image from a multi-image WIM, use Microsoft-Windows-Setup ImageInstall OSImage InstallFrom MetaData Key and Value, and get the image information with DISM /Get-ImageInfo (lines 606 to 608)."
+    ],
+    "pitfalls": [
+      {
+        "text": "The file on removable media must be named Autounattend.xml and sit at the root of the drive, both for read/write and read-only removable media (lines 765 and 772). [Inference] A file named Unattend.xml at the root of a USB stick is therefore not found by that removable media search, but the page lists Unattend.xml as valid for location 8, the drive Setup runs from (line 794), so it may be found there."
+      },
+      {
+        "text": "Search order matters. The order is: registry pointer HKLM\\System\\Setup\\UnattendFile, then %WINDIR%\\Panther\\Unattend, then %WINDIR%\\Panther, then removable read/write media, then removable read-only media, then \\Sources (windowsPE and offlineServicing passes) or %WINDIR%\\System32\\Sysprep (other passes), then %SYSTEMDRIVE%, then the drive Setup runs from (lines 737 to 794)."
+      },
+      {
+        "text": "%WINDIR%\\Panther\\Unattend is searched only on downlevel installations, not when Setup starts from Windows PE (line 750)."
+      },
+      {
+        "text": "A cached answer file in %WINDIR%\\Panther can beat a newer file in the Sysprep folder. To use the new file, copy it to a higher precedence location or pass /unattend, for example sysprep /generalize /unattend:C:\\MyAnswerFile.xml (lines 820 to 822)."
+      },
+      {
+        "text": "An answer file with no settings for the current configuration pass is ignored, even if it is in a valid search path (lines 823 to 827)."
+      },
+      {
+        "text": "Answer files persist on the computer between reboots in the cache, and may hold domain passwords or product keys. Delete the cached copy in %WINDIR%\\Panther before delivery (line 797)."
+      },
+      {
+        "text": "With an implicit Autounattend.xml search the language selection page is not displayed, even if the file has no language settings (line 599)."
+      }
+    ],
+    "troubleshooting": [
+      "If Setup does not use your file, check the name (Autounattend.xml for removable media), the location (root of the drive), and that the file contains settings for the current configuration pass (lines 765 and 825 to 827).",
+      "If a later pass seems to ignore your edits, an annotated cached answer file in %WINDIR%\\Panther may be winning. After a configuration pass is processed Setup annotates the cached file, and processed settings are not run again (lines 804 and 820)."
+    ]
+  },
+  "related": [
+    "knowledge/overview-windows-sysprep-generalize-oobe-audit-options-and-limits",
+    "knowledge/overview-windows-dism-image-management-capture-apply-mount-export"
+  ],
+  "sources": [
+    {
+      "pin": "live-plain-batch5-2026-12-09",
+      "path": "plain-live-text-batch5-2026-12-09.md",
+      "lines": "578-664",
+      "url": "https://learn.microsoft.com/windows-hardware/manufacture/desktop/automate-windows-setup",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-batch5-2026-12-09",
+      "path": "plain-live-text-batch5-2026-12-09.md",
+      "lines": "677-845",
+      "url": "https://learn.microsoft.com/windows-hardware/manufacture/desktop/windows-setup-automation-overview",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "MD-102 split-roles gap thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

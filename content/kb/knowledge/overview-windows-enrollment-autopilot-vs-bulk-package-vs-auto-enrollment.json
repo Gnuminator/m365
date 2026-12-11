@@ -1,0 +1,136 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-windows-enrollment-autopilot-vs-bulk-package-vs-auto-enrollment",
+  "kind": "overview",
+  "title": "Enrolling Windows PCs in Intune: Autopilot, provisioning package or automatic enrollment",
+  "services": [
+    "intune",
+    "autopilot"
+  ],
+  "claim": "There are three main ways to get a Windows PC into Intune. Windows Autopilot is for organisation-owned devices bought from an OEM or partner that is registered with the Autopilot service, and it needs no wipe or custom image. A bulk enrollment provisioning package is a file you build with the Windows Configuration Designer app and run on the device from a USB drive or share, which joins it to Entra and enrols it. Windows automatic enrollment (Access school or work, or a group policy on hybrid devices) is, in our reading [Advice, not in source], the simplest route, and the only one of the three the docs describe as usable for personal devices.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. The docs table gives the choice per feature but does not rank the three; the short guidance in 'whenToUse' is our reading of that table. Not yet known: how the pages read after Sep 2026.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-08 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 18 frozen sentences differed, 1 with no close live match; the ones read were wording changes, no changed claim found. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read. One condition to note: guide.md line 169 says that for existing devices, Autopilot (updating existing desktops running older Windows) also uses Microsoft Configuration Manager."
+    ],
+    "whatItIs": "The three routes differ in who prepares the device and how it learns about your tenant. Autopilot: you register the device hardware ID with the Autopilot service, assign a deployment profile, and the user signs in at first start. Provisioning package: an admin or user runs a package file that holds a bulk enrollment token. Automatic enrollment: the user (or a group policy) starts MDM enrollment from an already running Windows.",
+    "whenToUse": [
+      "Autopilot: you buy new corporate devices from an OEM or Cloud Solution Partner reseller, want users to unbox and sign in, and have Entra ID P1 or P2 (automatic enrollment is required).",
+      "[Advice, our reading] Provisioning package: corporate devices you cannot register in Autopilot, handed over on a USB drive or share, where the admin or a confident user can run the file. Conditional Access works on devices enrolled this way.",
+      "Automatic enrollment: personal (BYOD) devices, existing devices, or hybrid joined devices with the group policy; the docs say a few or many devices are both fine."
+    ],
+    "alternatives": [
+      {
+        "name": "Autopilot",
+        "useWhen": "Corporate devices only. The docs say it is not for personal or BYOD devices and that device enrollment manager (DEM) accounts do not apply."
+      },
+      {
+        "name": "Bulk enrollment provisioning package",
+        "useWhen": "Corporate devices only, not personal or BYOD."
+      },
+      {
+        "name": "Automatic enrollment",
+        "useWhen": "The docs table marks personal devices as supported, except when you use group policy, where it is corporate-owned only."
+      }
+    ],
+    "steps": [
+      "Autopilot: check the devices run a supported Windows version, register the devices in Autopilot, create a deployment profile, assign it to Entra security groups (you can exclude groups), then the user starts the device and signs in.",
+      "Provisioning package: enable Windows automatic enrollment in Intune, make sure the Microsoft.Azure.SyncFabric service principal exists in your tenant, download Windows Configuration Designer from the Microsoft Store, choose to enroll in Entra ID to build the package, then run it on each device with an account that holds an allowed Entra role.",
+      "Automatic enrollment: enable automatic MDM enrollment for the users or devices, then the user signs in under Settings, Accounts, Access school or work. For hybrid joined devices, create the group policy 'Enable automatic MDM enrollment using default Microsoft Entra credentials'."
+    ],
+    "prerequisites": [
+      "Entra ID P1 or P2 for automatic enrollment, which both Autopilot and the other two routes rely on (Autopilot and automatic enrollment are stated in the docs table; the provisioning package route lists 'Enable Windows automatic enrollment' as a requirement).",
+      "Provisioning package: the token is made by an account with the Cloud Device Administrator, Intune Administrator or Password Administrator Entra role, and that account must not be scoped to an administrative unit.",
+      "Autopilot: devices running a currently supported version of Windows (guide.md line 182); for existing devices Autopilot also uses Microsoft Configuration Manager (guide.md line 169); an OEM or CSP that supports the Autopilot service for new devices."
+    ],
+    "pitfalls": [
+      {
+        "text": "Mixing a provisioning package with Autopilot on the same device is not recommended by the docs (known issue).",
+        "record": "knowledge/autopilot-ki-provisioning-package-with-autopilot-not-recommended"
+      },
+      {
+        "text": "The bulk enrollment token lasts 180 days (create-bulk-package.md line 85) and needs the listed roles and the SyncFabric service principal.",
+        "record": "knowledge/intune-bulk-enrollment-token-180-days-needs-listed-roles-and-service-principal"
+      },
+      {
+        "text": "Bulk enrollment has a userless-device default restriction and Wi-Fi or certificate details to check; read the linked record before you rely on it.",
+        "record": "knowledge/intune-bulk-enrollment-userless-default-restriction-and-wifi-certs"
+      },
+      {
+        "text": "Scripts inside a provisioning package run as SYSTEM.",
+        "record": "knowledge/intune-bulk-enrollment-provisioning-package-scripts-run-as-system"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/autopilot-ki-provisioning-package-with-autopilot-not-recommended",
+    "knowledge/intune-bulk-enrollment-token-180-days-needs-listed-roles-and-service-principal",
+    "knowledge/intune-bulk-enrollment-userless-default-restriction-and-wifi-certs",
+    "knowledge/intune-bulk-enrollment-provisioning-package-scripts-run-as-system"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/windows/guide.md",
+      "lines": "36-60",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/windows/guide",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/windows/guide.md",
+      "lines": "95-99",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/windows/guide",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/windows/guide.md",
+      "lines": "153-194",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/windows/guide",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/windows/create-bulk-package.md",
+      "lines": "9-11",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/windows/create-bulk-package",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/windows/create-bulk-package.md",
+      "lines": "85-85",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/windows/create-bulk-package",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/windows/create-bulk-package.md",
+      "lines": "36-57",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/windows/create-bulk-package",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Trial overview records thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

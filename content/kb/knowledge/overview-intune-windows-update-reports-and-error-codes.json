@@ -1,0 +1,216 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-windows-update-reports-and-error-codes",
+  "kind": "overview",
+  "title": "Windows update reports in Intune and how to read update errors",
+  "services": [
+    "intune"
+  ],
+  "claim": "Intune has separate reports for each Windows update policy type: update rings, feature updates, expedited quality updates, drivers, and a tenant-wide quality update distribution report that works even with no update policy. Most live under Reports, Windows updates, and the failure and alert reports live under Devices, Monitor. Feature update data comes from two sources with different delays (under an hour from the service, every eight hours from devices), reports are cached and must be generated again, and an alert message such as DiskFull or InstallIssue comes with a suggested fix. For raw agent errors the Intune update agent error code table maps codes such as 0x80cf0016 to a meaning (the table also holds 0x00cf and 0x80af codes).",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. Menu paths and report names in the admin center move around, so verify them in the live portal. The error code page is a long reference table (about 200 codes) that was only sampled, and the feature failure alert list was read but not every row is repeated here. The driver reports are described in overview-intune-windows-driver-update-policies and the expedite reports in overview-intune-expedited-quality-updates-and-hotpatch; only pointers are given here.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict changed): 168 of 186 frozen sentences with no close live match, not read in plain text and not confirmed (they may be rewording or moved text); treat the record as unconfirmed against the live page until that is read. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "Menu paths differ between pages: monitor-update-rings.md lines 15 to 17 say Devices, Windows, Manage updates, Windows updates, Update rings, while configure-expedite-policy.md line 83 and configure-driver-update-policy.md line 61 say Devices, Windows updates. Both describe the same Windows updates area. [Inference] The label has changed over time; use the live portal.",
+      "Alert Details column: monitor-feature-updates.md line 60 says the Alert Details column in the Feature update report is not in use, while line 59 says the Alert Type column shows the most recent alert message. Not a conflict, but read alert text from Alert Type and the failures report instead.",
+      "Update type D wording: monitor-quality-updates.md line 46 says D (non-security) updates are released in the 4th week of the month, while configure-expedite-policy.md line 101 says D updates are those released since the latest patch Tuesday security update. Small wording difference between pages; not a conflict about what D means."
+    ],
+    "whatItIs": "A set of read-only views. (1) Update ring reports: on a ring policy, Device and user check-in status shows Succeeded, Error, Conflict and Not applicable, the View report button adds In progress, and two tiles show Device assignment status and Per setting status (monitor-update-rings.md lines 22 to 52). (2) Windows update distribution report: devices per quality update level for the current month and the last three months, plus Older releases and Windows insider or other releases, under Reports, Windows updates, Reports tab (monitor-quality-updates.md lines 20 to 55). (3) Feature update reports: the organizational Windows Feature Update Report and the operational Feature update failures report (monitor-feature-updates.md lines 30 to 31). (4) Expedite and driver reports: not described here; driver reports (summary, per driver report and the failures list under Devices, Monitor, Driver update policies with alerts) are in overview-intune-windows-driver-update-policies, and expedite reports in overview-intune-expedited-quality-updates-and-hotpatch. (5) Windows Update for Business reports in the Azure portal, included with Windows licences, for Entra joined devices (monitor-update-rings.md lines 54 to 60). The Intune update agent error code table lists codes such as 0x00cf0005 (restart required) and 0x80cf0016 (install not allowed, another install running or a mandatory restart pending) (ref-agent-error-codes.md lines 12 to 40).",
+    "whenToUse": [
+      "You need to know how many devices are on which quality update level, even without any update policy (monitor-quality-updates.md lines 11 to 18).",
+      "A feature update rollout shows errors and you need the cause and a fix suggestion (monitor-feature-updates.md lines 110 to 190).",
+      "An update ring shows Conflict or Error and you need to find the setting (monitor-update-rings.md lines 22 to 52).",
+      "A device log or report contains an 0x80cf error code and you need the agent meaning (ref-agent-error-codes.md lines 12 to 14)."
+    ],
+    "alternatives": [
+      {
+        "name": "Windows Update for Business reports (Azure portal)",
+        "useWhen": "You want cloud reporting about compliance of Entra joined devices with updates; it is included in the Windows licences (monitor-update-rings.md lines 54 to 60)."
+      },
+      {
+        "name": "Windows update error code list on support.microsoft.com",
+        "useWhen": "The code is not in the Intune update agent table; the page itself points there (ref-agent-error-codes.md line 12)."
+      }
+    ],
+    "steps": [
+      "Quality update coverage: Reports, Windows updates, Reports tab, Windows Update Distribution Report; select scope tags, then follow the links from a quality update to the per feature version view and the device list, and export CSV from the device version report (monitor-quality-updates.md lines 20 to 33, 52 to 55 and 83 to 84).",
+      "Feature updates: Reports, Windows updates, Windows Feature Update Report; select a profile, Generate report, and filter by update state and ownership (monitor-feature-updates.md lines 41 to 48).",
+      "Feature update failures: Devices, Monitor, Software updates, Feature update failures; open a profile, then an alert message for details and a recommendation (lines 118 to 136).",
+      "Update ring status: Devices, Windows updates (or Windows, Manage updates), Update rings; open the ring, review the check-in status, then View report to drill into devices and settings (monitor-update-rings.md lines 15 to 40).",
+      "Expedite: see the reports in overview-intune-expedited-quality-updates-and-hotpatch (configure-expedite-policy.md lines 176 to 195). Drivers: see overview-intune-windows-driver-update-policies, which describes the three driver reports (monitor-driver-updates.md lines 28 to 105).",
+      "Look the error code up in the Intune update agent table, or the Windows Update error code list if it is missing (ref-agent-error-codes.md line 12)."
+    ],
+    "prerequisites": [
+      "Reporting for the update policies needs Intune to be allowed to use Windows diagnostic data from enrolled devices (device-updates/windows/includes/prerequisites-tenant.md lines 12 to 14).",
+      "Roles to view the reports: Endpoint Security Manager, Read Only Operator, Help Desk Operator, or a custom role with Managed devices View Reports (includes/prerequisites-rbac.md lines 19 to 24).",
+      "For feature update reports, client-side data needs data collection configured on the devices (monitor-feature-updates.md lines 22 to 24)."
+    ],
+    "pitfalls": [
+      {
+        "text": "The distribution report works with update rings or with no update policies, covers co-managed devices and is based on the OS version updated at every check-in (monitor-quality-updates.md lines 11 to 18).",
+        "record": "knowledge/intune-wufb-distribution-report-works-without-update-policies-covers-comanaged"
+      },
+      {
+        "text": "The distribution report shows only the current month plus the last three months; older quality levels collapse into Older releases, and devices that cannot be mapped (for example insider builds) go to Windows insider or other releases (monitor-quality-updates.md lines 37 to 55).",
+        "record": "knowledge/intune-wufb-distribution-report-last-three-months-older-and-insider-buckets"
+      },
+      {
+        "text": "In the per feature version view the Devices on this update column is hidden by default, and unsupported or unknown devices are grouped as Not applicable (monitor-quality-updates.md lines 63 to 79).",
+        "record": "knowledge/intune-wufb-distribution-per-feature-version-not-applicable-and-hidden-column"
+      },
+      {
+        "text": "These reports are cached and expire after three days; select Generate Again to get fresh data (monitor-quality-updates.md line 104)."
+      },
+      {
+        "text": "Feature update data has two speeds: service data in under an hour, and client data in eight hour batches only after you configure data collection (monitor-feature-updates.md lines 20 to 24).",
+        "record": "knowledge/intune-wufb-feature-reports-latency-service-under-an-hour-client-every-8-hours"
+      },
+      {
+        "text": "Update State starts as service-side data and is replaced by client-side data when available. Service Cancelled can mean end of service reached or superseded content, and Not Supported means the device cannot be found in Entra (monitor-feature-updates.md lines 56 and 64 to 79).",
+        "record": "knowledge/intune-wufb-feature-report-update-state-client-data-replaces-service-data"
+      },
+      {
+        "text": "The service cancelled, superseded and not supported states mean different things and need different fixes (monitor-feature-updates.md lines 73 to 79).",
+        "record": "knowledge/intune-wufb-feature-report-service-cancelled-superseded-not-supported-meanings"
+      },
+      {
+        "text": "Disk and file corruption alerts: DamagedMedia suggests Chkdsk /F, and InstallIssue, WUComponentMissing and WUDamaged suggest dism /online /cleanup-image /restorehealth, run as administrator (monitor-feature-updates.md lines 143, 167, 183 and 184).",
+        "record": "knowledge/intune-wufb-feature-failure-alerts-disk-corruption-and-repair-commands"
+      },
+      {
+        "text": "RollbackInitiated suggests SetupDiag and not retrying until the impact is understood. SafeguardHold points you to the Deployment Error Code column for the hold ID (RollbackInitiated is line 177 and SafeguardHold line 178). Device registration and deployment conflict alerts have their own recommendations (monitor-feature-updates.md lines 144 to 148).",
+        "record": "knowledge/intune-wufb-feature-failure-alerts-rollback-postrestart-end-of-service-actions"
+      },
+      {
+        "text": "The feature update failures report lists devices that tried to install and have an alert; it is under Devices, Monitor, Software updates (monitor-feature-updates.md lines 110 to 126).",
+        "record": "knowledge/intune-wufb-feature-failure-report-registration-conflict-safeguard-alerts"
+      },
+      {
+        "text": "The update ring report default view shows four statuses and In progress only appears in the detailed View report view (monitor-update-rings.md lines 24 to 30).",
+        "record": "knowledge/intune-wufb-update-ring-reports-four-statuses-in-progress-only-in-detail-view"
+      },
+      {
+        "text": "Windows Update for Business reports are in the Azure portal and are for Entra joined devices (monitor-update-rings.md lines 54 to 60).",
+        "record": "knowledge/intune-wufb-update-ring-wufb-reports-azure-portal-entra-joined-devices"
+      }
+    ],
+    "troubleshooting": [
+      "Feature update alert such as DiskFull: free space on the Windows partition and retry; DownloadCredentialsIssue points to BITS and a proxy needing credentials (monitor-feature-updates.md lines 149 and 152).",
+      "InstallAccessDenied or InstallFileLocked: an antivirus, antimalware or backup program may be scanning or locking files. For InstallAccessDenied, retry (line 164). For InstallFileLocked, check the files under %SystemDrive%\\$Windows.~bt, then retry (line 166) (monitor-feature-updates.md).",
+      "Agent error 0x80cf0016 means another install is in progress or a mandatory restart is pending; 0x80cf0025 means Group Policy prevented access to Windows Update; 0x80cf0021 means a timeout (ref-agent-error-codes.md lines 40, 49 and 52).",
+      "Ring conflicts: drill from View report into a device, then a setting, to see which profiles manage that setting (monitor-update-rings.md line 40)."
+    ]
+  },
+  "related": [
+    "knowledge/intune-wufb-distribution-report-works-without-update-policies-covers-comanaged",
+    "knowledge/intune-wufb-distribution-report-last-three-months-older-and-insider-buckets",
+    "knowledge/intune-wufb-distribution-per-feature-version-not-applicable-and-hidden-column",
+    "knowledge/intune-wufb-feature-reports-latency-service-under-an-hour-client-every-8-hours",
+    "knowledge/intune-wufb-feature-report-update-state-client-data-replaces-service-data",
+    "knowledge/intune-wufb-feature-report-service-cancelled-superseded-not-supported-meanings",
+    "knowledge/intune-wufb-feature-failure-alerts-disk-corruption-and-repair-commands",
+    "knowledge/intune-wufb-feature-failure-alerts-rollback-postrestart-end-of-service-actions",
+    "knowledge/intune-wufb-feature-failure-report-registration-conflict-safeguard-alerts",
+    "knowledge/intune-wufb-update-ring-reports-four-statuses-in-progress-only-in-detail-view",
+    "knowledge/intune-wufb-update-ring-wufb-reports-azure-portal-entra-joined-devices"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/windows/monitor-quality-updates.md",
+      "lines": "11-104",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/monitor-quality-updates",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/windows/monitor-update-rings.md",
+      "lines": "11-60",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/monitor-update-rings",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/windows/monitor-feature-updates.md",
+      "lines": "11-190",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/monitor-feature-updates",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/windows/ref-agent-error-codes.md",
+      "lines": "12-223",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/ref-agent-error-codes",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/windows/configure-expedite-policy.md",
+      "lines": "83-83",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/configure-expedite-policy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/windows/configure-expedite-policy.md",
+      "lines": "101-101",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/configure-expedite-policy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/windows/configure-expedite-policy.md",
+      "lines": "176-195",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/configure-expedite-policy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/windows/configure-driver-update-policy.md",
+      "lines": "61-62",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/configure-driver-update-policy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/windows/monitor-driver-updates.md",
+      "lines": "28-105",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/monitor-driver-updates",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/windows/includes/prerequisites-tenant.md",
+      "lines": "6-16",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/monitor-feature-updates",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-updates/windows/includes/prerequisites-rbac.md",
+      "lines": "6-26",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/monitor-feature-updates",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Overview batch 10 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-08"
+}

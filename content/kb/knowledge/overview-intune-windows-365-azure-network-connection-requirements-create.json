@@ -1,0 +1,100 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-windows-365-azure-network-connection-requirements-create",
+  "kind": "overview",
+  "title": "Windows 365 Azure network connection (ANC): requirements, the Azure roles it grants, and how to create one",
+  "services": [
+    "intune",
+    "entra"
+  ],
+  "claim": "An Azure network connection (ANC) lets Windows 365 attach Cloud PCs to an Azure virtual network that you manage. You can have up to 50 ANCs per tenant (page text line 1259). Creating one needs the Intune Administrator or Windows 365 Administrator role, and for the first ANC the Subscription Owner or User Administrator role in the subscription holding the virtual network (the page then says only Subscription Reader is needed for later ones) (lines 1266 and 1268). The connection needs Reader permission on the Azure subscription (line 1261), Windows 365 Network Interface Contributor on the resource group and Windows 365 Network User on the virtual network (lines 1261 to 1263). Create it in Devices, Provision Cloud PCs, Azure network connection, Create, then choose Microsoft Entra Join or Hybrid Microsoft Entra Join (lines 1275 to 1276). A hybrid join ANC additionally needs an AD domain name, an optional OU that syncs with Entra Connect, and a service account allowed to join computers (lines 1285 to 1293).",
+  "caveat": "Based on one live Learn page, windows-365/enterprise/create-azure-network-connection (ms.date 2026-06-03), read from the PC capture on 2026-12-09 in plain-live-text-exam-gaps-part1-2026-12-09.md (line numbers refer to that file). Not tested in a tenant. The role wording on the page mixes Subscription Owner, User Administrator and User Access Administrator, see docsDisagree. Not yet known: the endpoint list the page says must be allowed (line 1283), because the page does not list the endpoints.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "Live Learn page https://learn.microsoft.com/en-us/windows-365/enterprise/create-azure-network-connection, ms.date 2026-06-03, fetched 2026-12-09 from the owner's PC. Live-only source, no frozen copy.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "done from the capture: the cited text is the live page itself, read 2026-12-09. Linked pages (Edit and Delete Azure network connection, Set up tenants for Windows 365 Government, Set-ExecutionPolicy) were not read."
+      }
+    },
+    "docsDisagree": [
+      "Inside the one page: line 1268 says the first ANC needs the Subscription Owner or User Administrator role, while the Windows 365 role-based access page (a different page, covered in the roles record of this series) names Subscription Owner or User Access Administrator. [Inference] User Administrator on this page may be a shortened name for User Access Administrator, since User Access Administrator is the Azure role that can assign roles. Not confirmed. Check the live pages before relying on either."
+    ],
+    "whatItIs": "The ANC is the object that links Windows 365 to your own virtual network. Cloud PCs provisioned with it sit in your vNet and subnet, so they can reach what your vNet reaches (line 1258). [Inference] Without one you can use a Microsoft hosted network with Entra join (see the provisioning basics record; this page does not say so). Connection types are Microsoft Entra Join and Hybrid Microsoft Entra Join (line 1276). The service needs three Azure permissions to work, granted as part of the connection process (lines 1260 to 1263).",
+    "whenToUse": [
+      "The Cloud PC must reach on-premises resources or a domain, over your own Azure network: create an ANC (lines 1258 and 1282).",
+      "You need hybrid Microsoft Entra join: choose Hybrid Microsoft Entra Join and give the domain details (lines 1276 and 1285 to 1293).",
+      "You want a stable network placement near your users: pick the vNet in the region closest to the Windows 365 users (line 1280)."
+    ],
+    "alternatives": [
+      {
+        "name": "Microsoft hosted network with Microsoft Entra join",
+        "useWhen": "[Inference] The Cloud PC needs no access to your own network. The provisioning basics record in this series describes it; this page does not cover it."
+      }
+    ],
+    "steps": [
+      "Check you hold the Intune Administrator or Windows 365 Administrator role, and for the first ANC the Subscription Owner or User Administrator role on the subscription with the vNet (lines 1266 and 1268).",
+      "Make sure PowerShell execution policy allows RemoteSigned scripts. If Group Policy sets it, the GPO on the OU defined in the ANC must allow RemoteSigned too (line 1272).",
+      "Intune admin center, Devices, Provision Cloud PCs, Azure network connection, Create. Choose Microsoft Entra Join or Hybrid Microsoft Entra Join (lines 1275 to 1276).",
+      "Network details: a name unique in the tenant, then subscription and resource group. Create a new resource group for the Cloud PC resources, or pick an existing one, which also grants Windows 365 permissions on it. Without a healthy ANC you cannot proceed (lines 1277 to 1278).",
+      "Pick the virtual network and subnet: closest region to users, enough free IP addresses including growth and resizing, line of sight to a domain controller (needed for provisioning and sign-in of hybrid joined Cloud PCs), and all required endpoints allowed through firewalls and proxies (lines 1279 to 1283).",
+      "Hybrid only, AD domain page: the AD domain DNS name (the specific child domain if you have several), an optional OU that is enabled to sync with Entra Connect, and a domain join account in UPN format with the right to join computers to the domain and OU (lines 1285 to 1293).",
+      "Review and create (line 1295)."
+    ],
+    "prerequisites": [
+      "Roles listed above (lines 1266 and 1268).",
+      "For hybrid join: an Active Directory account that can join computers to the domain and OU (line 1267).",
+      "For disaster recovery, at least 50 percent of the subnet's IP addresses free, and enough new addresses for each Cloud PC if you reprovision for DR (line 1269).",
+      "For ExpressRoute as the on-premises link, a gateway SKU sized for the number of Cloud PCs in the vNet, since exceeding the limit can cause unstable connectivity (line 1273).",
+      "For Windows 365 Government GCC (not GCC-High), the script options in Set up tenants for Windows 365 Government (line 1271). The page only names it, so the script options are Not yet known here."
+    ],
+    "pitfalls": [
+      {
+        "text": "Do not tie firewall or access rules to a Cloud PC's private IP. Addresses are assigned dynamically from the subnet by a service-managed vNIC and can change on reprovision, resize, region or single sign-on changes, or service maintenance (line 1270)."
+      },
+      {
+        "text": "If the OU you name does not sync with Microsoft Entra Connect, provisioning fails (line 1289)."
+      },
+      {
+        "text": "An ANC that is in use cannot be deleted, and certain settings cannot be edited (line 1296). Not yet known: which settings, the page links to the Edit page."
+      },
+      {
+        "text": "The domain you enter is the domain every Cloud PC on the ANC joins, so choose the right child domain in a multi-domain forest (lines 1288 and 1293)."
+      },
+      {
+        "text": "[Inference] Changing the service account password later is a separate action: the custom role permission list on the role-based access page has Azure Network Connections/UpdateAdDomainPassword (from the roles record in this series, which cites the capture's part 2, not cited in this record's sources), but this page does not describe the steps."
+      }
+    ],
+    "troubleshooting": [
+      "Cannot proceed past the resource group step: the page says that if you do not have a healthy ANC you cannot proceed (line 1278). [Inference] The wording is unclear about which ANC it means. Not yet known: the individual health checks, because the page does not list them."
+    ]
+  },
+  "related": [
+    "knowledge/overview-intune-windows-365-cloud-pc-provisioning-basics",
+    "knowledge/overview-intune-windows-365-roles-cloud-pc-admin-reader-scope-groups-and-tags",
+    "knowledge/overview-intune-windows-365-device-images-gallery-custom-and-compute-gallery"
+  ],
+  "sources": [
+    {
+      "pin": "live-plain-exam-gaps-part1-2026-12-09",
+      "path": "plain-live-text-exam-gaps-part1-2026-12-09.md",
+      "lines": "1246-1302",
+      "url": "https://learn.microsoft.com/en-us/windows-365/enterprise/create-azure-network-connection",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "MD-102 from PC captures thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

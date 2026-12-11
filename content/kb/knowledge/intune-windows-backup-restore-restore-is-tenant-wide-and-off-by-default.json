@@ -1,0 +1,63 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "intune-windows-backup-restore-restore-is-tenant-wide-and-off-by-default",
+  "kind": "behaviour",
+  "title": "Windows Backup for Organizations restore is a tenant-wide switch that is off by default",
+  "services": [
+    "intune"
+  ],
+  "claim": "The restore setting (Devices, Enrollment, Windows tab, Windows Backup and Restore, Show restore page) applies to all Windows devices in the tenant. The default is Not configured, which turns it off. Backup is set separately with the 'Enable Windows backup' setting in a settings catalog policy under Sync your settings. The page says backup settings must be set up in the settings catalog before a user can restore (line 114), and the user needs at least one backup profile (line 83). Setting restore needs Intune Service Administrator permissions.",
+  "caveat": "Stated by the docs from a frozen copy (Sep 2026), not tested in a tenant. Because restore is tenant-wide, scoping it to a pilot group is not possible through this setting (our reading, from the page's tenant-wide statement). Which devices can actually restore: they must be Microsoft Entra joined and be on the August 2025 cumulative update or on Windows 11 22H2 build 22621.3958, 23H2 build 22631.3958 or 24H2 build 26100.1301 or later (source lines 45-49); and if Autopilot is used, the Autopilot profile must use user-driven mode, not self-deploying mode (source line 84). Known issues on the same page (enable-backup-restore.md lines 139-177) block restore even when the version and join rules are met: not supported in the Government cloud or 21Vianet (line 142); not for shared or userless devices (line 144); restore is not supported with Hybrid Azure AD Join, Workplace Join, self-deployment mode, the Autopilot pre-provisioning technician flow, the Autopilot reset flow, manual enrollment through Windows Settings, enrollment through Group Policy, or Configuration Manager co-management (lines 153-162); when corporate accounts are used on Hyper-V virtual machines with phishing-resistant MFA enforced, security keys and smart cards cannot pass through, so users cannot complete authentication, especially when they first sign in with a weaker method and phishing-resistant MFA is enforced afterwards (lines 148-151); and not on the Cloud, CloudN, Holographic, IoT Core, IoT Core Commercial and TeamOS SKUs (lines 164-174). For builds older than July 2025 the 'Install Windows quality updates' setting must be set in the enrollment status page profile (line 73).",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/windows/enable-backup-restore.md",
+      "lines": "139-177",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/windows/enable-backup-restore",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/windows/enable-backup-restore.md",
+      "lines": "19-84",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/windows/enable-backup-restore",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/windows/enable-backup-restore.md",
+      "lines": "61-61",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/windows/enable-backup-restore",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/windows/enable-backup-restore.md",
+      "lines": "86-87",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/windows/enable-backup-restore",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/windows/enable-backup-restore.md",
+      "lines": "93-118",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/windows/enable-backup-restore",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Intune offline drafting thread, cse_01SuueLQDCUkANheq7QfMBLr"
+    }
+  ],
+  "created": "2026-12-06",
+  "updated": "2026-12-09"
+}
