@@ -1,0 +1,159 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-powershell-scripts-and-macos-shell-scripts",
+  "kind": "overview",
+  "title": "Running PowerShell scripts on Windows and shell scripts on macOS through Intune",
+  "services": [
+    "intune"
+  ],
+  "claim": "Platform scripts let you push a script to managed devices and see per-device results. On Windows the Intune management extension (IME) runs PowerShell scripts, once per assignment or change, with retries on failure. On macOS the Intune management agent runs shell scripts, optionally on a repeat schedule. Both are run-once style tools, not a continuous compliance engine: a script that has run does not run again unless you change it, set a frequency (macOS), or the device gets a new user (Windows device scripts).",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. The docs give 8 hours for the IME and macOS agent check-in in some places, and show hourly check-ins in the Windows retry example. Not yet known: the exact current check-in interval. Windows script size limit (200 KB) and macOS (1 MB) were read in the copy and may have changed.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-03)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC: run-powershell-scripts-windows live 2026-11-13 and management-extension-windows live 2026-11-11 read in plain text (changes applied: multi-session exception removed, script order clarified); run-shell-scripts-macos live 2026-11-02, differences found are wording only (not read in plain text)."
+      }
+    },
+    "docsDisagree": [
+      "Windows check-in timing: the retry example in run-powershell-scripts-windows.md lines 94 to 124 shows check-ins one hour apart (8 AM, 9 AM, 10 AM, 11 AM), and line 25 says the IME checks after every reboot, but line 202 of the same page and management-extension-windows.md line 94 say the IME usually checks in every 8 hours. The example is probably illustrative only [Inference]. Not yet known which interval is current.",
+      "macOS status reporting: run-shell-scripts-macos.md line 71 says status is reported only when it changes, while line 198 opens with script run status being reported as soon as the run completes (and then says periodic scripts report only the first time). Not yet known how these fit together.",
+      "When Windows scripts run: line 27 says scripts assigned to the device run for every new user that signs in (the earlier docs copy added 'except multi-session SKUs'; the live page, ms.date 2026-11-13, no longer has that exception), but lines 147 to 150 say scripts do not run at every sign in, only when assigned or changed. These can both be true (new user versus same user again) but the page does not reconcile them."
+    ],
+    "whatItIs": "Two platform features with the same idea. Windows: upload a .ps1 file under Devices, Scripts and remediations, Platform scripts, Add, Windows 10 and later. Settings: run as the signed-in user or as system, enforce signature check, 32 or 64-bit PowerShell host. macOS: upload a shell script under Devices, By platform, macOS, Manage devices, Scripts, Add. Settings: run as signed-in user or root, hide notifications, frequency, and max retries. Results show in Device status and User status reports. macOS also has custom attributes: a shell script whose output (string, integer or date) is reported back as a device property every 8 hours.",
+    "whenToUse": [
+      "A one-time or occasional change that no policy covers: a registry change, a file drop, installing Rosetta 2 on Apple Silicon Macs (the macOS page suggests a shell script for that).",
+      "You need a quick check or setup on managed devices and want per-device success or failure.",
+      "You want to report a value from Macs back to Intune: use a custom attribute script.",
+      "Not for: recurring detect-and-fix logic on Windows, which is the job of Remediations (see the Remediations record in this series, record 65), and not for secrets: the page says never to put passwords or personal data in scripts (run-powershell-scripts-windows.md lines 33 to 38)."
+    ],
+    "alternatives": [
+      {
+        "name": "Remediations (Windows)",
+        "useWhen": "[Advice, not in source] You want a script to detect a problem and fix it on a schedule, not just run once. See record 65."
+      },
+      {
+        "name": "Configuration profile or settings catalog",
+        "useWhen": "[Advice, not in source] The setting already exists as a policy setting. A policy is easier to report and does not depend on script check-ins."
+      },
+      {
+        "name": "Win32 app with a PowerShell installer",
+        "useWhen": "[Inference] The script is part of installing software; the Win32 app docs describe a PowerShell script installer with its own limits (50 KB)."
+      }
+    ],
+    "steps": [
+      "Windows: confirm devices are Entra joined (registered-only devices do not receive scripts) and that no Windows in S mode or Surface Hub devices are in scope (run-powershell-scripts-windows.md lines 155 to 157).",
+      "Windows: in the admin center go to Devices, Scripts and remediations, Platform scripts, Add, Windows 10 and later. Upload the script (under 200 KB), choose whether to run with the logged on credentials, enforce signature check and 64-bit host, add scope tags, assign groups, and create (lines 49 to 92).",
+      "macOS: make sure the Intune management agent is installed (it deploys with the first script), devices run macOS 12 or later and are connected directly to the Internet (no proxy). Scripts must start with #! (run-shell-scripts-macos.md lines 19 to 31).",
+      "macOS: go to Devices, By platform, macOS, Manage devices, Scripts, Add. Upload the script (under 1 MB), choose signed-in user or root, notifications, frequency and max retries, assign and create (lines 39 to 59).",
+      "Watch Device status and User status in the script's Monitor section (Windows lines 126 to 135, macOS lines 63 to 76).",
+      "If it fails, check logs: Windows AgentExecutor.log (script runs) in the IME logs folder; macOS Collect logs from the device status (up to 60 MB or 25 files, paths separated by a semicolon) (macOS lines 78 to 122, management-extension-windows.md lines 165 to 187)."
+    ],
+    "prerequisites": [
+      "Windows: IME installs automatically when a script is assigned. Devices must be Entra joined ([Inference] hybrid joined devices count as joined; the page does not name them); registered-only devices do not get scripts. The system clock must not be months or years out of date, or scripts fail to run (run-powershell-scripts-windows.md lines 44 to 47 and 155).",
+      "macOS: macOS 12.0 or later, Intune managed, direct Internet access, valid interpreters installed (run-shell-scripts-macos.md lines 23 to 27).",
+      "An Intune role with Device configurations permissions to create, assign, update or read shell scripts (macOS page line 206). [Not yet known] The Windows page names no role.",
+      "Users do not need to sign in for Windows scripts. On macOS a script run as signed-in user needs someone signed in (Windows line 23, macOS line 34)."
+    ],
+    "pitfalls": [
+      {
+        "text": "A Windows script runs once. It does not run again unless the script or policy changes, apart from retries. If it fails, the IME retries three times for the next three check-ins and then stops until something changes (run-powershell-scripts-windows.md lines 25 and 94 to 124)."
+      },
+      {
+        "text": "Windows scripts time out after 30 minutes. macOS scripts that run longer than 60 minutes are stopped and reported as failed (Windows line 31, macOS line 37)."
+      },
+      {
+        "text": "Windows platform script setting defaults and size cap: Run this script using the logged on credentials defaults to Yes, Enforce script signature check defaults to Yes (the script must be signed by a trusted publisher; choose No if there is no signing requirement), and Run script in 64-bit PowerShell host defaults to No. The script file must be under 200 KB and the page says ASCII (run-powershell-scripts-windows.md lines 60 to 63). [Inference] Because the signature check defaults to Yes, an unsigned script left on the defaults would not be accepted until you choose No or sign the script; the page does not spell out the failure."
+      },
+      {
+        "text": "Windows scripts default to a 32-bit PowerShell host. Choose Run script in 64-bit PowerShell host if you need 64-bit. Changing this on an existing policy script behaves differently from a new script (Windows lines 63 to 70)."
+      },
+      {
+        "text": "At startup the Intune management extension processes PowerShell scripts first, then starts Win32 app processing in the same flow, but this does not guarantee that a script finishes before any Win32 app processing starts, and other triggers such as check-ins can start app processing on their own. If a Win32 app needs a script or other prerequisite to finish first, include that prerequisite in the Win32 app deployment instead of relying on the order (live page, ms.date 2026-11-13). History: the earlier docs copy only said scripts run before Win32 apps (Windows line 29)."
+      },
+      {
+        "text": "macOS script status is only reported when it changes. If it stays the same across runs, only the timestamp refreshes every 7 days. With a frequency set, only the first run reports status (macOS lines 71 and 198)."
+      },
+      {
+        "text": "macOS scripts run as separate parallel processes. A script that runs as the signed-in user runs for every currently signed-in user at that time (macOS lines 32 to 35)."
+      },
+      {
+        "text": "macOS Run script as signed-in user: the default No runs the script as the root user, and Yes runs it with the user's credentials (macOS line 48). A signed-in-user script needs a user to be signed in to the Mac (line 34), and root rights are needed if the script changes something a standard user account cannot (line 35). [Inference] So a script that must change something only root can change should stay on No, and a script that must read or write inside one user's own folders should run as that user (Yes), because root and the user are different accounts with different file access. The page does not mention home folders or folder permissions by name, so for a failure that looks like a file permission problem, checking this setting first is [Advice, not in source]."
+      },
+      {
+        "text": "If you no longer manage a Windows device, the IME is not removed at once. Locally stored scripts could still run until the next IME check-in (usually 8 hours), and the IME removes itself after up to 24 hours of failed check-ins (Windows line 202)."
+      },
+      {
+        "text": "Workplace joined (WPJ) Windows devices only receive scripts targeted to device groups. User targeting is ignored for them (Windows lines 84 to 86)."
+      }
+    ],
+    "troubleshooting": [
+      "Windows: confirm the IME is installed at %ProgramFiles(x86)%\\Microsoft Intune Management Extension and the service is not set to Manual. Test with a script that writes to C:\\Scripts, or run the script as system with psexec -i -s (run-powershell-scripts-windows.md lines 147 to 174).",
+      "Windows: if a script says it succeeded but did not, antivirus may be sandboxing AgentExecutor. The page offers a test script that should always report failure (lines 176 to 184).",
+      "macOS: check the agent is at /Library/Intune/Microsoft Intune Agent.app and the device checked in (about every 8 hours). The end user can open Company Portal and select Check settings to speed it up (macOS lines 188 to 194).",
+      "macOS known issue: if the device goes offline before it reports status, no run status shows in the admin center (line 210)."
+    ]
+  },
+  "related": [
+    "knowledge/overview-intune-macos-collect-logs-from-a-script-device-limits-paths-and-errors"
+  ],
+  "sources": [
+    {
+      "pin": "live-plain-2026-12-09",
+      "path": "plain-live-text-2026-12-09.md",
+      "lines": "7-17",
+      "url": "https://learn.microsoft.com/intune/device-management/tools/run-powershell-scripts-windows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-2026-12-09",
+      "path": "plain-live-text-2026-12-09.md",
+      "lines": "18-48",
+      "url": "https://learn.microsoft.com/intune/device-management/tools/management-extension-windows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/tools/run-powershell-scripts-windows.md",
+      "lines": "14-202",
+      "url": "https://learn.microsoft.com/intune/device-management/tools/run-powershell-scripts-windows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/tools/run-shell-scripts-macos.md",
+      "lines": "14-214",
+      "url": "https://learn.microsoft.com/intune/device-management/tools/run-shell-scripts-macos",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/tools/management-extension-windows.md",
+      "lines": "94-94",
+      "url": "https://learn.microsoft.com/intune/device-management/tools/management-extension-windows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/tools/management-extension-windows.md",
+      "lines": "165-187",
+      "url": "https://learn.microsoft.com/intune/device-management/tools/management-extension-windows",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Overview batch 6 thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-08",
+  "updated": "2026-12-10"
+}

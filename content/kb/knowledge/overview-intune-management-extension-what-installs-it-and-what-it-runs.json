@@ -1,0 +1,101 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-management-extension-what-installs-it-and-what-it-runs",
+  "kind": "overview",
+  "title": "Intune Management Extension: the Windows agent that runs PowerShell scripts and Win32 apps",
+  "services": [
+    "intune"
+  ],
+  "claim": "The Intune Management Extension (IME) is an agent that supplements the standard Windows MDM channel and adds advanced management, most importantly PowerShell scripts and Win32 apps. It installs by itself once the prerequisites are met and you assign one of these to the user or device: a PowerShell script, a Win32 app, a Microsoft Store app, a custom compliance policy setting or a remediation (management-extension-windows.md lines 15 and 24 to 31). The longer feature list on the same page also names endpoint analytics, Remote Help, managed installers and BIOS update policy (lines 75 to 84). It is not for Windows Home or Windows in S mode (lines 22 and 42). It checks in with Intune every 8 hours, independent of the MDM check-in (line 94).",
+  "caveat": "Based on a frozen docs copy (Sep 2026). The page is dated 04/07/2026. The two lists of what installs the IME differ slightly (lines 24 to 31 versus 75 to 84), see docsDisagree. Not tested in a tenant. Not yet known: how the IME is rolled out between Intune service releases (the page points to a servicing page that was not read for this record).",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-09). Page date: management-extension-windows 04/07/2026.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited page, script verdict changed by date only; page text not captured, so not a read of the whole page): the live page ms.date is 2026-11-11 against 2026-04-07 in the copy, and every cited sentence was found live, so no change of meaning was seen. Not confirmed for sentences added since April 2026. See LIVECHECK-FIXES-2026-12-09.md."
+      }
+    },
+    "docsDisagree": [
+      "The note at the top of management-extension-windows.md lists five things that install the IME: PowerShell script, Win32 app, Microsoft Store app, custom compliance policy setting and proactive remediation (lines 24 to 31). The section further down lists eight features: PowerShell scripts, remediations, discovery scripts for custom compliance, Win32 apps, endpoint analytics, Remote Help, managed installers and the BIOS update policy (lines 75 to 84). The second list has no Microsoft Store app and the first has no endpoint analytics, Remote Help, managed installers or BIOS. Both are on the same page, and the page does not say which is complete. Treat the union as the working list."
+    ],
+    "whatItIs": "An installer agent for Windows that extends Windows MDM (management-extension-windows.md line 15). Intune can push PowerShell scripts and Win32 app installs through it, and also run remediations, custom compliance discovery scripts, endpoint analytics collection and more (lines 24 to 31 and 75 to 84). It installs in the background, does not show in the Start menu and appears as the service IntuneManagementExtension in Task Manager (line 89). The page says IME logs are typically under C:\\ProgramData\\Microsoft\\IntuneManagementExtension\\Logs (line 167). It silently authenticates to Intune before it checks in, and checks for new or changed installations every 8 hours (lines 93 to 94). The PowerShell scripts part has its own page, summarised in the PowerShell scripts record in this series (line 18).",
+    "whenToUse": [
+      "You need to run a PowerShell script on Windows devices, or deploy a Win32 app (.intunewin). Both depend on the IME (management-extension-windows.md lines 27 to 28).",
+      "A script or Win32 app is not arriving and you need to check the agent: is it installed, can it check in, is the device in S mode (lines 122 to 131).",
+      "You want to force a check-in while testing: use Sync in the Company Portal, or restart the IntuneManagementExtension service (lines 97 to 101)."
+    ],
+    "alternatives": [
+      {
+        "name": "Standard Windows MDM policy (CSPs, settings catalog)",
+        "useWhen": "A setting can be delivered as policy. Those do not need the IME, which only adds capabilities beyond the standard MDM feature (line 15). [Inference] The page does not say which policy types skip the IME."
+      }
+    ],
+    "steps": [
+      "Check the prerequisites: a supported Windows version, not Home and not S mode (lines 22 and 42), joined or registered with Microsoft Entra ID (lines 44 to 48), enrolled in Intune (lines 50 to 62), and the Intune endpoints reachable through any firewall or proxy (line 68).",
+      "Assign a PowerShell script, Win32 app or one of the other listed features to a user or device group. The IME installs automatically on devices that meet the prerequisites (lines 40 and 75).",
+      "To test sooner, on the device open Company Portal, Settings, Sync, which starts both an MDM check-in and an IME check-in. Or restart the IntuneManagementExtension service in Task Manager (lines 99 to 101).",
+      "To read what happened, open the logs in C:\\ProgramData\\Microsoft\\IntuneManagementExtension\\Logs with CMTrace. IntuneManagementExtension.log is the main log of the agent itself (check-ins, policy requests, policy processing and reporting), AgentExecutor.log tracks PowerShell script runs and AppWorkload.log tracks Win32 app deployment, so [Inference] for a Win32 app that did not install start with AppWorkload.log (lines 167 to 180). See the record on which IME log to open first by symptom."
+    ],
+    "prerequisites": [
+      "IME version 1.58.103.0 or later. Older versions do not receive configurations or updates that depend on the IME, including Win32 apps, PowerShell scripts and remediations. The IME updates itself, so devices must be able to sync with Intune (line 38).",
+      "Windows joined to Microsoft Entra ID. That includes Entra hybrid joined and Entra registered (workplace joined) devices (lines 44 to 48).",
+      "Enrolled in Intune. That can be by group policy enrollment, manual enrollment, or co-managed (lines 50 to 62). For co-managed devices, set the Apps workload to Pilot Intune or Intune to install Win32 apps. PowerShell scripts run even if the Apps workload is set to Configuration Manager (line 62).",
+      "Network access to Intune. For devices behind firewalls and proxies, enable communication for Intune (line 68)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Windows in S mode and Windows Home are not supported. The page excludes Windows Home (line 22). It does not support Windows in S mode, because S mode does not allow running nonstore apps (lines 22 and 42)."
+      },
+      {
+        "text": "Co-managed devices: Win32 apps need the Apps workload set to Pilot Intune or Intune, but PowerShell scripts run even when the workload stays with Configuration Manager (line 62)."
+      },
+      {
+        "text": "The IME can be removed again. It is removed when PowerShell scripts are no longer assigned to the device, when the device is no longer managed, or when the IME has been in an irrecoverable state for over 24 hours of device-awake time (lines 114 to 118)."
+      },
+      {
+        "text": "Installing the IME by hand, by script or by repackaging is not supported. The only supported method is the automatic install as the device syncs (line 131)."
+      },
+      {
+        "text": "If the proxy is set only for the user and not machine-wide, a user must be signed in for the IME to download. Alternatively use bitsadmin /util /setieproxy to set the proxy for BITS (line 132)."
+      },
+      {
+        "text": "The Microsoft Intune Windows Agent Entra app can get disabled again and again, which stops user targeted payloads. The page's fix is to delete the service principal with Graph Explorer, and says it should be done by someone familiar with Graph Explorer (lines 144 to 163)."
+      }
+    ],
+    "troubleshooting": [
+      "IME does not download: confirm the device is joined to Entra ID, a script or Win32 app is assigned, the device can check in and reach WNS, it is not in S mode, and the IME config file has not been altered (lines 126 to 131).",
+      "To check automatic enrollment: Settings, Accounts, Access work or school, the joined account, Info, Create Report under Advanced Diagnostic Report, then search the MDMDiagReport for MDMDeviceWithAAD. If it is there, the device is automatically enrolled (lines 134 to 140).",
+      "Log file guide: IntuneManagementExtension.log (check-ins and policy), AgentExecutor.log (PowerShell runs), AppActionProcessor.log (app detection and applicability), AppWorkload.log (Win32 deployments), HealthScripts.log (remediations), Sensor.log (endpoint analytics) (lines 177 to 186)."
+    ]
+  },
+  "related": [
+    "knowledge/overview-intune-powershell-scripts-and-macos-shell-scripts",
+    "knowledge/overview-intune-troubleshooting-app-installs-win32-and-ime-logs",
+    "knowledge/overview-intune-co-management-and-tenant-attach",
+    "knowledge/overview-intune-ime-logs-which-log-to-open-first-by-symptom"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/tools/management-extension-windows.md",
+      "lines": "13-187",
+      "url": "https://learn.microsoft.com/intune/device-management/tools/management-extension-windows",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "MD-102 split-roles gap thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

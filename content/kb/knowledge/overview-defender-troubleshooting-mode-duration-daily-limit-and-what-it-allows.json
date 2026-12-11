@@ -1,0 +1,89 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-defender-troubleshooting-mode-duration-daily-limit-and-what-it-allows",
+  "kind": "overview",
+  "title": "Defender for Endpoint troubleshooting mode on Windows: 4 hours per session, 8 hours per day, and what it allows",
+  "services": [
+    "defender-endpoint"
+  ],
+  "claim": "Troubleshooting mode lets an admin temporarily change Microsoft Defender Antivirus settings on one device even when the device is managed by policy or tamper protection is on. It is off by default and you turn it on in the Microsoft Defender portal for a device (the page also says for a group of devices, but only the device page flow is described). A session lasts 4 hours and then turns off by itself; each device is limited to 8 hours of troubleshooting mode per day, which cannot be changed, and the 8 hour quota resets 24 hours after troubleshooting mode was first enabled. It can take up to 15 minutes from the command in the portal until it is active on the device. When it ends, policy-managed configuration becomes read-only again and reverts to how the device was configured before.",
+  "caveat": "Based on a frozen docs copy (Sep 2026; the page is dated 10/27/2025), not tested in a tenant. This record covers Windows only; the Mac page (mac-troubleshoot-mode.md) was not read, so do not copy these limits to Mac. Unconfirmed: the page moved to the new address troubleshooting-mode-enable and the sentences were not compared there, so 4 hours and 8 hours per day are Not yet known on the current page. The same 4 hours and 8 hours per day figures may also appear in the Intune diagnostics record; that record is not the source here.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-08 (frozen defender-docs fork commit 3d56088, pin defender-docs-3d560885; copy read 2026-12-10)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-10 on the owner's PC (sentence comparison, not a full read of the page): the page moved. The old address redirects to https://learn.microsoft.com/en-us/defender-endpoint/troubleshooting-mode-enable and the URL below is updated. The comparison script does not compare redirected pages, so the sentences of lines 25 to 177 were NOT compared with the new page. The 4 hour session limit, the 8 hours per day limit, the prerequisites and the hunting queries are therefore unconfirmed on the live page. The live text was not read in plain text. See LIVECHECK-FIXES-2026-12-10.md."
+      }
+    },
+    "docsDisagree": [
+      "Scope: the page says troubleshooting mode is turned on for a device and/or a group of devices (enable-troubleshooting-mode.md line 27), but the steps only describe the device page (line 105). How to turn it on for a group is Not yet known from this page.",
+      "Permission name: the page says administrators need Manage Security settings permissions (line 44) and, in the steps, Manage security settings in Security Center permissions (line 105). Both read as the same permission, but the page does not say so."
+    ],
+    "whatItIs": "A time-limited device state, started from the device page in the Defender portal, in which a local administrator can change Defender Antivirus configuration that is normally locked by policy, for example while tamper protection is on. Local administrators still cannot turn off Microsoft Defender Antivirus or uninstall it; they can configure the other security settings of the antivirus suite, such as cloud protection and tamper protection (enable-troubleshooting-mode.md lines 25 to 27 and 42). During the mode you can use Set-MPPreference -DisableTamperProtection $true, or on client operating systems the Security Center app, to temporarily turn off tamper protection on that device (lines 32 and 38).",
+    "whenToUse": [
+      "You need to check whether Defender Antivirus causes a performance or compatibility problem or a false positive on one device, and policy or tamper protection stops you changing the settings (enable-troubleshooting-mode.md lines 40 to 42).",
+      "Not for: a permanent change to a protected setting. Policy-managed configuration reverts when the mode ends (line 58), and changes made by policy while in the mode only take effect when it expires (line 69).",
+      "Not for: Mac devices, which have their own page (line 29)."
+    ],
+    "alternatives": [
+      {
+        "name": "Turn tamper protection off for the tenant or a group",
+        "useWhen": "[Advice, not in source] Only if a long-lived change is truly needed. Troubleshooting mode is the documented temporary route, see the tamper protection record."
+      }
+    ],
+    "steps": [
+      "Check the prerequisites: a supported OS (Windows 10 version 19044.1618 or later, Windows 11, Windows Server 2019 and later, Azure Stack HCI OS 23H2 and later, or Server 2012 R2 and 2016 with the modern unified solution and the listed component versions), Defender for Endpoint tenant-enrolled and active on the device, and Microsoft Defender Antivirus running at 4.18.2203 or later (lines 71 to 97).",
+      "Make sure your account has the Manage security settings permission for Defender for Endpoint, then in the Defender portal open the device page and select Turn on troubleshooting mode and confirm (lines 44 and 103 to 116). The option is shown on all devices, even those that do not meet the prerequisites (line 110).",
+      "Make your changes on the device within the 4 hours. Users get a notification when it starts, a warning when it is ending soon and a notification when it ends. The start and end also show in the Device Timeline on the device page (lines 58 and 64).",
+      "Afterwards collect the data: a snapshot of MpPreference is taken before and just before the mode expires, together with operational logs, and an admin can collect them with Collect investigation package on the device page. The data stays on the device until it is collected. The changes also show in Event Viewer under Windows Defender Operational (events such as 5000, 5001, 5004 and 5007) (lines 46 to 56)."
+    ],
+    "prerequisites": [
+      "Manage security settings permission for Defender for Endpoint, and access to the Microsoft Defender portal. Troubleshooting mode is an enterprise feature (enable-troubleshooting-mode.md lines 27 and 44).",
+      "The device is onboarded and active in Defender for Endpoint with a supported OS and antivirus platform version (lines 71 to 97)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Time limits: one session lasts 4 hours, and each device is limited to 8 hours per day, which cannot be changed. The 8 hour quota resets 24 hours after troubleshooting mode was first enabled, not at midnight (enable-troubleshooting-mode.md lines 58 to 60)."
+      },
+      {
+        "text": "Policy changes sent during the mode are applied to the device but do not take effect until troubleshooting mode expires. Microsoft Defender Antivirus platform updates are not applied during the mode and come with a Windows update when it ends (line 69)."
+      },
+      {
+        "text": "It can take up to 15 minutes after you select the option in the portal before the device actually enters troubleshooting mode (line 62), so do not assume it is active at once."
+      },
+      {
+        "text": "All changes you made to policy-managed configuration revert when the mode expires, [Advice, not in source] so note down what you learned before the 4 hours are up (line 58). [Inference] For a fix that must last, change the policy or exclusion itself, not the local setting."
+      }
+    ],
+    "troubleshooting": [
+      "To see which devices are or were in troubleshooting mode, use advanced hunting on DeviceEvents with ActionType AntivirusTroubleshootModeEvent. The page has queries for events of one device, devices currently in the mode (looking back 3 hours because the mode turns off after 4), the count per device over a period, and the total count of sessions in a time range with a filter for more than five (lines 120 to 177). You can turn these queries into custom detection rules to alert when a device enters the mode (line 122)."
+    ]
+  },
+  "related": [
+    "knowledge/edr-troubleshooting-mode-is-the-way-to-change-tamper-protected-settings"
+  ],
+  "sources": [
+    {
+      "pin": "defender-docs-3d560885",
+      "path": "defender-endpoint/enable-troubleshooting-mode.md",
+      "lines": "25-177",
+      "url": "https://learn.microsoft.com/defender-endpoint/troubleshooting-mode-enable",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Thread 'Fix MD-102 and SC-300 test misses' (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-10",
+  "updated": "2026-12-10"
+}

@@ -1,0 +1,115 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-win32-app-return-codes-restart-behavior-and-grace-period",
+  "kind": "overview",
+  "title": "Win32 app return codes in Intune: the five code types, restart behavior options and the restart grace period",
+  "services": [
+    "intune"
+  ],
+  "claim": "In an Intune Win32 app, the Program step has a return codes table with five code types: Success, Failed, Hard reboot, Soft reboot and Retry (page text lines 4526 to 4532). A hard reboot code does not allow the next Win32 app to install without a reboot. A soft reboot code allows the next app to install and a reboot is only needed to finish the current one. A retry code makes the agent try three times with five minutes between attempts (lines 4529 to 4531). Entries are added by default when the app is created and you can add or change them (line 4526). The page does not list the default numbers, so this record cannot say which exit codes map to which type (Not yet known). The Device restart behavior setting decides what happens: use return codes, no specific action (suppresses restarts for MSI apps), app install may force a restart, or Intune will force a mandatory restart (lines 4521 to 4525). The restart grace period on the assignment works only with the return codes option or the forced restart option (lines 4752 to 4754 and 4788 to 4791).",
+  "caveat": "Based on two live Learn pages read from the PC capture on 2026-12-09 in plain-live-text-exam-gaps-part1-2026-12-09.md: Add, assign and monitor a Win32 app (ms.date 2026-11-11) and the Win32 app management overview (ms.date 2026-04-14). Not tested. Not yet known: the default return code numbers, such as whether 1707, 3010, 1641 and 1618 are in the default table. An earlier note in this project says the frozen 1618 table is a Configuration Manager one, not Intune. These pages do not settle it. Check the Intune admin center table on a live Win32 app before writing numbers into any record.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "Live Learn pages https://learn.microsoft.com/en-us/intune/app-management/deployment/add-win32 (ms.date 2026-11-11) and https://learn.microsoft.com/en-us/intune/app-management/deployment/win32 (ms.date 2026-04-14), fetched 2026-12-09 from the owner's PC. Live-only source for these two pages, no frozen copy.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "done from the capture: the cited text is the live pages themselves, read 2026-12-09. Linked pages (Prepare Win32 app content, dependencies, supersedence) were not read."
+      }
+    },
+    "docsDisagree": [
+      "None found. The restart grace period conditions are stated twice with the same options (lines 4752 to 4754 and 4788 to 4791)."
+    ],
+    "whatItIs": "Return codes are the exit codes of the install command. Intune maps each to a behavior: success, failure, retry, or a soft or hard reboot (lines 4526 to 4532). For a PowerShell script installer, the script's return code decides the result shown in the admin center (lines 4499 and 4713 to 4717). Restart behavior is a separate setting in the Program step and works together with the codes (lines 4521 to 4525).",
+    "whenToUse": [
+      "An installer returns a nonzero code that still means success, for example one that means reboot needed: add or change the entry in the return codes table (lines 4526 to 4533).",
+      "An installer sometimes fails because another install is running: use the Retry type, which tries three times, five minutes apart (line 4531). [Inference] The page does not say which numeric code is the busy code.",
+      "You must control restarts: pick the Device restart behavior that fits (lines 4521 to 4525), then set a restart grace period on the assignment if needed (lines 4782 to 4787)."
+    ],
+    "alternatives": [
+      {
+        "name": "PowerShell script installer",
+        "useWhen": "You need prerequisite checks or conditional logic. The script replaces the install command, runs in the same context, is limited to 50 KB and its return code sets the result (lines 4499 and 4707 to 4727)."
+      }
+    ],
+    "steps": [
+      "In the Win32 app, open the Program step. Check the default return code rows and add or edit rows. Set each Code type to Failed, Hard reboot, Soft reboot, Retry or Success (lines 4526 to 4533).",
+      "Choose Device restart behavior: Determine behavior based on return codes (hard reboot restarts immediately, soft reboot only notifies), No specific action (suppress restarts for MSI apps), App install may force a device restart (a hard reboot code notifies the user that a restart will happen in 120 minutes), or Intune will force a mandatory device restart after a successful install (lines 4521 to 4525).",
+      "On the assignment, enable the restart grace period if you want a countdown. Defaults: grace period 1,440 minutes (24 hours), maximum 2 weeks, countdown dialog 15 minutes before restart, snooze 240 minutes, and the snooze cannot exceed the grace period (lines 4782 to 4787).",
+      "Set availability and installation deadline. A deadline app downloads at the start time but installs at the deadline. The Company Portal shows Installing from the download and cannot show the wait (lines 4748 and 4776 to 4781)."
+    ],
+    "prerequisites": [
+      "Windows Enterprise, Pro or Education, and devices enrolled in Intune and Entra registered, joined or hybrid joined. App size up to 30 GB (lines 4446 and 4700 to 4704).",
+      "The Intune management extension, which installs automatically when a Win32 app or PowerShell script is assigned and checks every hour for new assignments (line 4706)."
+    ],
+    "pitfalls": [
+      {
+        "text": "The restart grace period setting only appears when Device restart behavior is Determine behavior based on return codes or Intune will force a mandatory device restart (lines 4752 to 4754)."
+      },
+      {
+        "text": "With the return codes option, a code mapped to Soft reboot only gives a notification, and the grace period settings are not applied (line 4753)."
+      },
+      {
+        "text": "Default installation time is 60 minutes and the maximum is 1,440 minutes. If the app takes longer than the set time the install fails (line 4511)."
+      },
+      {
+        "text": "Calling powershell.exe in the install or uninstall command starts a 32-bit PowerShell. For 64-bit use the Sysnative path (lines 4504 to 4505). Environment variables are not expanded in the Uninstall command, so use a wrapper script (line 4510)."
+      },
+      {
+        "text": "Install behavior System runs for all users and should be chosen when the device is Entra registered. User context installs run only for a particular user (lines 4515 to 4518)."
+      },
+      {
+        "text": "Apps installed by Intune are not removed when the device is unenrolled. An app assigned as Available is not reinstalled by Intune after it is uninstalled (lines 4755 and 4766)."
+      },
+      {
+        "text": "The same retry logic, three tries five minutes apart, applies to each Win32 dependency, together with the global re-evaluation that runs on a 24 hour cadence (line 4630)."
+      }
+    ],
+    "troubleshooting": [
+      "The app reports an install failure although it installed: compare the installer's exit code with the return codes table and add a Success or reboot entry for it (lines 4526 to 4533).",
+      "An install keeps getting retried: a Retry type code makes the agent attempt three installs five minutes apart (line 4531)."
+    ]
+  },
+  "related": [
+    "knowledge/overview-intune-win32-apps-packaging-detection-requirements",
+    "knowledge/overview-intune-troubleshooting-app-installs-win32-and-ime-logs",
+    "knowledge/overview-intune-win32-dependencies-and-supersedence",
+    "knowledge/overview-intune-management-extension-what-installs-it-and-what-it-runs"
+  ],
+  "sources": [
+    {
+      "pin": "live-plain-exam-gaps-part1-2026-12-09",
+      "path": "plain-live-text-exam-gaps-part1-2026-12-09.md",
+      "lines": "4429-4560",
+      "url": "https://learn.microsoft.com/en-us/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-exam-gaps-part1-2026-12-09",
+      "path": "plain-live-text-exam-gaps-part1-2026-12-09.md",
+      "lines": "4625-4630",
+      "url": "https://learn.microsoft.com/en-us/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "live-plain-exam-gaps-part1-2026-12-09",
+      "path": "plain-live-text-exam-gaps-part1-2026-12-09.md",
+      "lines": "4670-4815",
+      "url": "https://learn.microsoft.com/en-us/intune/app-management/deployment/win32",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "MD-102 from PC captures thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

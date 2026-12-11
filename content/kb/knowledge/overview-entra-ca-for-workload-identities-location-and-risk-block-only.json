@@ -1,0 +1,81 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-entra-ca-for-workload-identities-location-and-risk-block-only",
+  "kind": "overview",
+  "title": "Conditional Access for workload identities: location and risk policies, Block access is the only grant",
+  "services": [
+    "entra"
+  ],
+  "claim": "Conditional Access for workload identities applies only to single-tenant service principals registered in your tenant. You can block them from outside known IP ranges (location condition) or based on ID Protection service principal risk. For both kinds of policy, Block access is the only available grant control, and the page notes workload identities cannot perform MFA ([Inference] so Require MFA does not apply). Creating or changing these policies needs Workload Identities Premium licences.",
+  "caveat": "Based on a frozen docs copy (entra-docs, retrieved 2026-12-03; the page date in the copy is 03/24/2026), not tested in a tenant. Not yet known: current licence names on the live page.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, retrieved 2026-12-03; copy read 2026-12-10)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. The frozen page was not compared with the live Learn page. Not yet known: licence wording and scope on the live page."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read. The single page cited (workload-identity.md lines 12-77) gives the same Block access only rule for the location policy (line 53) and the risk policy (line 75), and no other page was compared."
+    ],
+    "whatItIs": "An extension of Conditional Access to service principals owned by your organization. Workload identities cannot do multifactor authentication, often have no formal lifecycle and must store their credentials somewhere, which makes them riskier (workload-identity.md lines 12-20). The capability blocks service principals from outside known public IP ranges, based on ID Protection risk, and in combination with authentication contexts (lines 32-36).",
+    "whenToUse": [
+      "You want to restrict a service principal to your own network ranges.",
+      "You want to block a service principal automatically when ID Protection marks it risky.",
+      "Not for managed identities, Microsoft or third-party SaaS apps, or multitenant apps: they are not covered. Managed identities can be put in an access review instead (line 27)."
+    ],
+    "alternatives": [
+      {
+        "name": "Risky workload identities in ID Protection",
+        "useWhen": "You need detections and remediation, not only the block policy.",
+        "record": "knowledge/overview-entra-risky-workload-identities-detections-ca-policy-and-remediation"
+      }
+    ],
+    "steps": [
+      "Location policy: sign in as at least Conditional Access Administrator, create a new policy, choose Workload identities under Users or workload identities, select the service principals, set Target resources to All resources, include Any location and exclude the locations you allow, and set Grant to Block access (lines 44-53).",
+      "Risk policy: same assignment and target, but set Conditions > Service principal risk to Yes with the risk levels, and Grant is again Block access (lines 63-75).",
+      "Save in Report-only mode to estimate effects, or turn the policy On (lines 54 and 76)."
+    ],
+    "prerequisites": [
+      "Workload Identities Premium licences are required to create or modify these policies. In a directory without them, existing policies keep working but cannot be changed (lines 22-24)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Block access is the only option for both the location policy and the risk-based policy (lines 53 and 75). The page says workload identities cannot perform MFA (line 16). [Inference] That is why Require MFA does not apply; the page does not list Require compliant device or other grants as unavailable, it only says Block access is the only option."
+      },
+      {
+        "text": "A policy assigned to a group that contains a service principal is not enforced for that service principal. Assign the service principal directly to the policy as a workload identity (line 30)."
+      },
+      {
+        "text": "The policy applies only when a service principal requests a token (lines 51 and 70)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-entra-risky-workload-identities-detections-ca-policy-and-remediation"
+  ],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/workload-identity.md",
+      "lines": "12-77",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/workload-identity",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Thread 'Close MD-102 r5 and SC-300 r4 gaps' (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-10",
+  "updated": "2026-12-10"
+}

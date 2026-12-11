@@ -1,0 +1,156 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-win32-app-limits-30-gb-50-kb-100-dependencies-10-supersedence",
+  "kind": "overview",
+  "title": "Intune Win32 app limits: 30 GB per app, 50 KB install script, 100 app dependency graph, 10 supersedence apps, restart grace 1,440 minutes up to 2 weeks",
+  "services": [
+    "intune"
+  ],
+  "claim": "The Intune Win32 app pages hold several numbers. Size: a Windows app can be at most 30 GB per app (win32 page lines 44 and 93, add page line 27). Install script: a PowerShell script used as the install command can be at most 50 KB, and it runs in the same context as the app installer (add page line 110, win32 page lines 63 to 64). Dependencies: a Win32 app can have at most 100 dependencies counting the dependencies of included dependencies and the app itself, so an app with 100 dependencies has a graph size of 101 and the graph from several parents is summed, with a shared app counted once (add page lines 270 and 304 to 306). Dependencies must also be Win32 apps (add page line 272), and apps cannot be deleted while in a dependency relationship (add page line 286). Supersedence: at most 10 updated or replaced apps including references to other apps, because the whole graph counts, and at most 10 nodes in a supersedence relationship (add page lines 321 and 327); supersedence applies to Win32 apps only (supersedence page line 25) and cannot be used to swap an app with a dependency (line 17). Restart behaviour: the device restart grace period defaults to 1,440 minutes (24 hours) and can be at most 2 weeks, the countdown dialog default is 15 minutes, and the snooze default is 240 minutes (4 hours) and cannot exceed the grace period (win32 page lines 173 to 176).",
+  "caveat": "Source is the frozen memdocs copy: the Win32 overview page (ms.date 2026-02-06), the add Win32 page (ms.date 2026-04-14) and the supersedence page. Not live-checked. Not yet known: whether the 100 dependency limit is a hard block at upload or at assignment. The older Win32 gotcha records in the knowledge base are not replaced.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "Frozen memdocs copy (commit 4b5429df, taken 2026-09-02): intune/app-management/deployment/win32.md (ms.date 2026-02-06), add-win32.md (ms.date 2026-04-14) and configure-win32-supersedence.md.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not done. Learn is not reachable from the cloud session, a live check on the owner's PC is needed before publishing."
+      }
+    },
+    "docsDisagree": [
+      "The 30 GB size cap appears in both the win32 and add-win32 pages and agrees. Supersedence has a conflict on the node count. The add page says a maximum of 10 updated or replaced apps and 10 nodes in a relationship (add page lines 321 and 327), and the supersedence page says 10 nodes in a relationship (supersedence page line 47) and 10 related nodes in a chain (line 126). But one sentence in the supersedence page limitations, about a 'single supersedence graph', says a maximum of 11 nodes, counting the superseding app, the superseded apps and all subsequent related apps (line 147). So a relationship or chain question matches 10, and a question using the words 'single supersedence graph' matches 11. Not yet known which number the product enforces."
+    ],
+    "whatItIs": "A grouped list of the hard numbers an admin meets when packaging and deploying Win32 apps with Intune: package size, script size, dependency and supersedence graph sizes and restart timers.",
+    "whenToUse": [
+      "A question asks the maximum Win32 app size (30 GB) or script size (50 KB) (win32 page lines 44 and 63).",
+      "An app with many dependencies stops being addable: count the whole graph against 100 (add page lines 270 and 304 to 306).",
+      "Designing app update chains: no more than 10 apps in the supersedence graph (add page lines 321 and 327).",
+      "Setting the restart experience after an install: grace period, countdown and snooze values (win32 page lines 173 to 176)."
+    ],
+    "alternatives": [
+      {
+        "name": "Troubleshooting Win32 installs and IME logs record",
+        "useWhen": "The problem is a failed install, not a limit."
+      }
+    ],
+    "steps": [
+      "Package the app with the Win32 content prep tool and check that the package stays under 30 GB (win32 page line 44).",
+      "Add dependencies only after the app has been uploaded, and count the whole graph, not just direct children (add page lines 270 and 304).",
+      "Add supersedence relationships and decide for each whether to uninstall the previous version (add page line 321).",
+      "Set the restart grace period if the install needs a restart (win32 page lines 173 to 176)."
+    ],
+    "prerequisites": [
+      "Windows Enterprise, Pro or Education, device Entra joined, registered or hybrid joined and enrolled in Intune (win32 page lines 40 to 46).",
+      "A Mobile apps Relate permission to create dependency and supersedence relationships (supersedence page line 27)."
+    ],
+    "pitfalls": [
+      {
+        "text": "The 100 dependency limit counts the parent app and sub-dependencies, and a shared dependency in several graphs is summed once (add page lines 304 to 306)."
+      },
+      {
+        "text": "Win32 apps in a dependency relationship cannot be deleted until the relationship is removed, for both parent and child (add page line 286)."
+      },
+      {
+        "text": "The snooze value cannot exceed the restart grace period (win32 page line 176)."
+      },
+      {
+        "text": "Supersedence and dependency are different relationships and cannot be interchanged (supersedence page line 17)."
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-intune-troubleshooting-app-installs-win32-and-ime-logs"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/win32.md",
+      "lines": "40-64",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/win32.md",
+      "lines": "93-93",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/win32.md",
+      "lines": "173-176",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "27-27",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "110-110",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "270-306",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "321-327",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/configure-win32-supersedence.md",
+      "lines": "14-27",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/configure-win32-supersedence",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/configure-win32-supersedence.md",
+      "lines": "47-47",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/configure-win32-supersedence",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/configure-win32-supersedence.md",
+      "lines": "126-126",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/configure-win32-supersedence",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/app-management/deployment/configure-win32-supersedence.md",
+      "lines": "147-150",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/configure-win32-supersedence",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 30,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Exam limits and error-code records thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-10",
+  "updated": "2026-12-10"
+}

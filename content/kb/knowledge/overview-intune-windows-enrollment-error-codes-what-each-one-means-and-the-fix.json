@@ -1,0 +1,103 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-windows-enrollment-error-codes-what-each-one-means-and-the-fix",
+  "kind": "overview",
+  "title": "Windows enrollment error codes in Intune: 0x8007064c, 8018000a, 80180014, 80180026, 0x8018002b, 0x80180022, 0x801C03EA, 0x800705b4, 80070774 and ESP timeouts",
+  "services": [
+    "intune",
+    "entra"
+  ],
+  "claim": "The Intune Windows enrollment errors page maps each error to one cause and one fix. 0x8007064c, machine is already enrolled: a cloned or previously enrolled computer, fix by deleting the old Intune certificate issued by Sc_Online_Issuing and the OnlineManagement registry key (page text lines 17 to 32). 8018000a, device already enrolled: another user enrolled or joined the device, remove that work account in Settings first (lines 36 to 45). 80180014 and the wording your organization does not support this version of Windows: Windows (MDM) enrollment is disabled, set Allow for Windows (MDM) in the device type restriction (lines 92 to 99). 0x8018002b Auto MDM Enroll failed: a non-routable UPN such as .local, or MDM user scope None (lines 109 to 136). 0x80180022: the device runs Windows Home, update to Pro or higher (lines 149 to 152). 0x800705b4 in self-deploying mode: needs a physical TPM 2.0, virtual TPMs and TPM 1.2 do not work (lines 159 to 170). 80070774 in a hybrid Autopilot deployment: the Assign user feature or a deleted Entra device object, or ODJ connector permission problems on the OU (lines 172 to 217).",
+  "caveat": "Based on one live Learn page, Troubleshooting Windows device enrollment errors in Intune (ms.date 2026-03-30), read from the PC capture on 2026-12-09 in plain-live-text-exam-gaps-part2-2026-12-09.md (line numbers refer to that file). This page covers Windows only. Per-platform failure codes for Apple and Android are Not yet known from this capture. Several error messages on the page mention older product names (Windows 10, the Intune PC client, admin.manage.microsoft.com). Not tested.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "Live Learn page https://learn.microsoft.com/en-us/troubleshoot/mem/intune/device-enrollment/troubleshoot-windows-enrollment-errors, ms.date 2026-03-30, fetched 2026-12-09 from the owner's PC. Live-only source for this record.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "done from the capture: the cited text is the live page itself, read 2026-12-09. Linked pages (general enrollment troubleshooting, networking requirements, kiosk with Autopilot) were not read."
+      }
+    },
+    "docsDisagree": [
+      "Error 80070774 is explained differently on two pages. This page says the most common cause is the Assign user feature in a hybrid Autopilot profile, which does a Microsoft Entra join at the first sign-in screen and leaves the device unable to join the on-premises domain, and names a deleted Autopilot Entra object as another cause (lines 174 to 176). The Autopilot troubleshooting FAQ, covered in the Autopilot error codes record in this series, says it is a domain mismatch between where the Intune Connector for Active Directory is installed and where devices are configured. [Inference] Both can be true. Check the Assign user setting first, then the connector domain and the OU permissions."
+    ],
+    "whatItIs": "A page of error message to cause to solution entries for enrolling Windows devices in Intune (line 16). It sits alongside the general enrollment troubleshooting page. HoloLens, being a Windows device, uses the same restrictions and licensing checks (see the HoloLens 2 enrollment record in this series).",
+    "whenToUse": [
+      "A device will not enroll and shows a hex code: find the code below and follow the fix.",
+      "A message says Looks like we can't connect to the URL for your organization's MDM terms of use: the user has no valid Intune or Microsoft 365 licence, or the MDM terms of use URL in Entra is blank or wrong. Fix by assigning a licence, or in Entra, Mobility (MDM and MAM), Microsoft Intune, Restore default MDM URLs and check the terms of use URL is https://portal.manage.microsoft.com/TermsofUse.aspx (lines 50 to 64).",
+      "This account is not allowed on this phone: the user has no valid Intune licence (lines 46 to 49).",
+      "A setup failure during bulk enrollment with a provisioning package: the Entra accounts created for the package may not be allowed to join devices. Set Users may join devices to Microsoft Entra ID to All or Selected and add those accounts (lines 100 to 107)."
+    ],
+    "alternatives": [
+      {
+        "name": "Autopilot troubleshooting FAQ",
+        "useWhen": "The failure happens in an Autopilot flow. See the Autopilot error codes record in this series for 0x80180014 unblock steps, event IDs and policy conflicts."
+      }
+    ],
+    "steps": [
+      "0x8007064c: in MMC add Certificates for the Local Computer account, delete the Intune certificate issued by Sc_Online_Issuing from Personal, delete HKLM\\SOFTWARE\\Microsoft\\OnlineManagement and its sub keys, then retry. If it still fails delete the Installer Products key named on the page and retry. Back up the registry first (lines 24 to 35).",
+      "8018000a: sign in as the other account, go to Settings, Accounts, Work Access, remove the work or school account, sign in as yourself and enroll or join again (lines 41 to 45).",
+      "80180026: caused by MDM automatic enrollment enabled in Azure and the old Intune PC client installed on the device. Set MDM user scope to None in Entra, Mobility (MDM and MAM), Microsoft Intune, or uninstall the Intune PC client (lines 66 to 77).",
+      "0x8018002b (event 76 Auto MDM Enroll: Failed, in the DeviceManagement-Enterprise-Diagnostics-Provider Admin log): fix the UPN suffix to a verified routable domain and run a delta sync with Start-ADSyncSyncCycle -PolicyType Delta, or set MDM user scope to All or Some and MAM user scope to None (lines 109 to 136).",
+      "Autopilot profile creation error: the device name template is wrong. Use 15 characters or fewer, letters, numbers and hyphens, not all numbers, no spaces, and uppercase %SERIAL% or %RAND:n% (lines 137 to 144).",
+      "OOBEIDPS: a proxy, firewall or network device blocks the Identity Provider. Open the Autopilot network requirements (lines 145 to 148).",
+      "0x801C03EA: a TPM that supports 2.0 but is not upgraded to 2.0. Upgrade it, and check the device is not in two groups with different Autopilot profiles (lines 153 to 157).",
+      "Hybrid 80070774: use Unassign user on the device, confirm the hybrid profile is assigned, then retry. If it persists check ODJ Connector Service log Event ID 30132 on the connector server and delegate Full Control for computer objects on the OU to the connector computer (lines 177 to 217)."
+    ],
+    "prerequisites": [
+      "A valid Intune, EMS or Microsoft 365 licence for the enrolling user (lines 46 to 59).",
+      "Windows (MDM) set to Allow in every device type restriction that targets the device (lines 92 to 99).",
+      "Self-deploying mode: physical TPM 2.0, Windows 10 build 1709 or later, and 1809 or later for hybrid join (lines 164 to 168)."
+    ],
+    "pitfalls": [
+      {
+        "text": "0x80cf4017 appears twice for different messages, The software cannot be installed and The account certificate is not valid and may be expired. Both are about an out of date client software and refer to the old Intune PC client download (lines 78 to 91). [Inference] This is an older scenario that may not apply to MDM enrolled devices."
+      },
+      {
+        "text": "The ESP can time out before the sign-in screen when it tracks Microsoft Store for Business apps and a Conditional Access policy requires a compliant device for All cloud apps on Windows. Target compliance policies to devices, or use offline licensing for store apps (lines 218 to 227)."
+      },
+      {
+        "text": "The device name template check is case sensitive for macros: %serial% in lowercase is rejected (line 138)."
+      },
+      {
+        "text": "Windows Home edition cannot enroll through Autopilot, error 0x80180022 (lines 149 to 152)."
+      },
+      {
+        "text": "If the same device is in two assigned groups with different Autopilot profiles, remove one assignment (line 157)."
+      }
+    ],
+    "troubleshooting": [
+      "Always read the exact code on the screen. The page lists codes with and without the 0x prefix, for example 8018000a and 0x8018002b (lines 36 and 111).",
+      "For Auto MDM Enroll failures started by Group Policy, look in Task Scheduler under Microsoft, Windows, EnterpriseMgmt for the last run result (line 111)."
+    ]
+  },
+  "related": [
+    "knowledge/overview-autopilot-error-codes-event-ids-and-policy-conflicts-from-the-faq",
+    "knowledge/overview-intune-windows-mdm-diagnostic-report-and-diagnostics-provider-admin-log",
+    "knowledge/overview-intune-enrollment-restrictions",
+    "knowledge/overview-intune-windows-automatic-enrollment-mdm-user-scope-and-wip-scope",
+    "knowledge/overview-autopilot-failures-where-to-look"
+  ],
+  "sources": [
+    {
+      "pin": "live-plain-exam-gaps-part2-2026-12-09",
+      "path": "plain-live-text-exam-gaps-part2-2026-12-09.md",
+      "lines": "4-232",
+      "url": "https://learn.microsoft.com/en-us/troubleshoot/mem/intune/device-enrollment/troubleshoot-windows-enrollment-errors",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "MD-102 from PC captures thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

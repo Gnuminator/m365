@@ -1,0 +1,116 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-windows-mdm-diagnostic-report-and-diagnostics-provider-admin-log",
+  "kind": "overview",
+  "title": "Windows MDM diagnostics on the device: the Advanced Diagnostic Report and the DeviceManagement-Enterprise-Diagnostics-Provider Admin log",
+  "services": [
+    "intune"
+  ],
+  "claim": "On a Windows device managed by Intune there are two local places to look when a setting or enrollment goes wrong. One is the built-in MDM diagnostic information report: Settings, Accounts, Access work or school, select the account, Info, Advanced Diagnostic Report, Create report, then Export (monitor-baselines.md lines 207 to 213). The other is the Event Viewer log at Applications and Services Logs, Microsoft, Windows, DeviceManagement-Enterprise-Diagnostics-Provider, Admin, which the docs say may include error information on a problem setting (line 224). The frozen Intune docs use the Admin log only as a tip for a failing security baseline setting. They do not describe it for enrollment failures, which is Not yet known here.",
+  "caveat": "Based on a frozen docs copy (Sep 2026). The security baseline monitoring page is dated 08/22/2024, so it is old. Not tested on a device. Not yet known: whether the Admin log is the documented first place to read Windows MDM enrollment errors and what its event IDs mean. That detail is on Windows client management and Intune enrollment troubleshooting pages that are not in the frozen copy (see the capture list in the README). Do not rely on this record for enrollment error code meanings.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-09). Page date: monitor-baselines 08/22/2024, management-extension-windows 04/07/2026.",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Not yet done. Cloud threads cannot reach learn.microsoft.com."
+      }
+    },
+    "docsDisagree": [
+      "None found in the pages read. The linked Autopilot failure record (overview-autopilot-failures-where-to-look, which cites autopilot/troubleshooting-faq.yml, not read again here) names a different Event Viewer log, ModernDeployment-Diagnostics-Provider, for Autopilot events, and the bulk enrollment page names Provisioning-Diagnostics-Provider for provisioning packages (create-bulk-package.md line 130). These are different logs for different jobs, not a conflict."
+    ],
+    "whatItIs": "Two on-device diagnostics for Windows MDM. The MDM diagnostic information report lists default values, current values, the policy, and whether it is deployed to the device or the user (monitor-baselines.md line 207). The DeviceManagement-Enterprise-Diagnostics-Provider Admin log is an Event Viewer log that the page says may include some error information on a problem setting (line 224). The page does not say what the log is for beyond that.",
+    "whenToUse": [
+      "A security baseline shows Error or Conflict for one setting in Intune and you need to see why on the device (the page is about baselines; [Inference] the same steps may help for other profiles): create the Advanced Diagnostic Report, export it and look in the Enrolled configuration sources and target resources section or the Unmanaged policies section (monitor-baselines.md lines 215 to 217).",
+      "You want to read error text for a problem setting on the device: open the Admin log in Event Viewer (line 224).",
+      "You want to check whether a device was automatically enrolled: create the report and search for the MDMDeviceWithAAD property (management-extension-windows.md lines 134 to 140)."
+    ],
+    "alternatives": [
+      {
+        "name": "Collect diagnostics remote action",
+        "useWhen": "You want Intune to pull logs from the device for you. The page lists the event logs and files the action collects, and the DeviceManagement-Enterprise-Diagnostics-Provider log is not in the Event Viewer list on the page (collect-diagnostics.md lines 283 to 302). See the linked record."
+      },
+      {
+        "name": "Autopilot diagnostics page and ModernDeployment log",
+        "useWhen": "The failure happens during Autopilot OOBE. See the linked Autopilot record."
+      }
+    ],
+    "steps": [
+      "On the device open Settings, Accounts, Access work or school, select the work or school account, then Info (monitor-baselines.md line 211).",
+      "Under Advanced Diagnostic Report select Create report, then choose Export and open the generated file (lines 211 to 213). The enrollment check page names the file MDMDiagReport and says to open it in a web browser (management-extension-windows.md line 139).",
+      "Look for the setting that failed. Some settings also list a GUID that you can search for in the registry (monitor-baselines.md line 223).",
+      "Open Event Viewer, Applications and Services Logs, Microsoft, Windows, DeviceManagement-Enterprise-Diagnostics-Provider, Admin and read the entries around the time of the failure (line 224)."
+    ],
+    "prerequisites": [
+      "Local access to the device, or a way to run these steps on it. [Inference] Reading Event Viewer on a managed device normally needs a local account that may open event logs; the page does not name a permission."
+    ],
+    "pitfalls": [
+      {
+        "text": "The Admin log tip on the baseline page says the log may include some error information on the problematic setting (line 224). It does not say the log lists every enrollment failure, so an empty or unclear log does not prove there is no problem. [Inference]"
+      },
+      {
+        "text": "Do not confuse this log with the other Windows logs the docs name: ModernDeployment-Diagnostics-Provider for Autopilot (stated in the linked Autopilot failure record, not on a page read for this record), Provisioning-Diagnostics-Provider for provisioning packages (create-bulk-package.md line 130), and the IntuneManagementExtension logs for scripts and Win32 apps (management-extension-windows.md lines 167 to 180)."
+      },
+      {
+        "text": "The report path in the Settings app is the one shown on both pages (monitor-baselines.md line 211, management-extension-windows.md lines 136 to 138). Menu names change between Windows versions, so use the Windows Settings search if the path differs. [Advice, not in source]"
+      }
+    ]
+  },
+  "related": [
+    "knowledge/overview-intune-collect-diagnostics-and-device-details",
+    "knowledge/overview-autopilot-failures-where-to-look",
+    "knowledge/overview-intune-management-extension-what-installs-it-and-what-it-runs",
+    "knowledge/overview-intune-which-policy-applied-conflicts-and-how-to-find-them"
+  ],
+  "sources": [
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-security/security-baselines/monitor-baselines.md",
+      "lines": "193-224",
+      "url": "https://learn.microsoft.com/intune/device-security/security-baselines/monitor-baselines",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/tools/management-extension-windows.md",
+      "lines": "134-140",
+      "url": "https://learn.microsoft.com/intune/device-management/tools/management-extension-windows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/tools/management-extension-windows.md",
+      "lines": "167-180",
+      "url": "https://learn.microsoft.com/intune/device-management/tools/management-extension-windows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/actions/collect-diagnostics.md",
+      "lines": "283-302",
+      "url": "https://learn.microsoft.com/intune/device-management/actions/collect-diagnostics",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-enrollment/windows/create-bulk-package.md",
+      "lines": "130-130",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/windows/create-bulk-package",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "MD-102 round 2 gaps thread (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-09",
+  "updated": "2026-12-09"
+}

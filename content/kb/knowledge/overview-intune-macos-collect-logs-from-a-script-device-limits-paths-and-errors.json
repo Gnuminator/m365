@@ -1,0 +1,107 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "overview-intune-macos-collect-logs-from-a-script-device-limits-paths-and-errors",
+  "kind": "overview",
+  "title": "macOS Collect logs from the shell script device status: paths, 60 MB or 25 files, next check-in and errors",
+  "services": [
+    "intune"
+  ],
+  "claim": "For macOS shell script problems you can ask Intune to collect log files from the device: open the shell script, open Device status or User status, select a device, select Collect logs, enter the full absolute paths of the log files separated only by a semicolon, and select OK. The logs are collected the next time the Intune management agent on the Mac checks in, which usually happens about every 8 hours. The upload is limited to 60 MB compressed or 25 files, whichever is reached first, and only these file types are allowed: log, zip, gz, tar, txt, xml, crash and rtf. Collected logs are encrypted on the device, sent to Azure storage and kept for 30 days, and the Intune management agent's own logs are collected too.",
+  "caveat": "Based on a frozen docs copy (Sep 2026), not tested in a tenant. The page says the check-in 'usually' happens every 8 hours, and elsewhere says the agent check-in occurs every 8 hours (line 192), so treat 8 hours as typical, not exact (the platform scripts record notes a wider check-in timing disagreement). Not yet known: the Intune role needed for Collect logs.",
+  "overview": {
+    "asOf": {
+      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-10)",
+      "liveCheck": {
+        "status": "not-yet-done",
+        "note": "Partly done 2026-12-10 on the owner's PC (sentence comparison of the macOS shell scripts page, not a full read): live ms.date 2026-11-09 per the plain text read below, the earlier sentence comparison showed 2026-11-02 (frozen 2024-08-08). The log collection statements all have matching live sentences: paths separated by only a semicolon, no spaces, commas, periods, newlines or quotation marks (those cause a log collection error), a maximum of 60 MB compressed or 25 files whichever comes first, the allowed file types (log, zip, gz, tar, txt, xml, crash, rtf), logs collected at the next check in (usually every 8 hours), and collected logs encrypted and stored in Azure storage for 30 days. The 9 frozen sentences that the comparison could not match (the full absolute path sentence, the LogCollectionInfo.txt sentence, the agent logs folders sentence and the error table rows) were then read in plain text on 2026-12-10 (plain-live-text-livecheck-fixes-2026-12-10-20261210T134915-7190.md lines 1783 to 1841) and all match, including every error code. Done for the log collection section; the rest of the page was not read."
+      }
+    },
+    "docsDisagree": [
+      "Error code table: the code 0X87D300D1 is listed twice with different decimal codes and messages, 2016214834 for the 60 MB limit (run-shell-scripts-macos.md line 115) and 2016214831 for a missing path or the system user folder (line 116). The page does not say whether the same hex code really covers both errors. Not yet known.",
+      "Paths: the requirements say to specify the full absolute log file path (line 86), while the steps say to provide folder paths of log files (line 96). The example in line 96 uses file paths. Whether a folder path works is Not yet known.",
+      "Check-in timing: the log collection steps say the agent check-in usually occurs every 8 hours (line 101), while the troubleshooting list on the same page says the check-in occurs every 8 hours without the word usually (line 192). Treat 8 hours as typical, not exact."
+    ],
+    "whatItIs": "A remote log pull for Macs that run Intune shell scripts. It is a troubleshooting feature of the shell script Device status and User status reports (run-shell-scripts-macos.md lines 78 to 80 and 91 to 96). [Inference] It is separate from the general Collect diagnostics device action; the page does not compare the two.",
+    "whenToUse": [
+      "You need to troubleshoot a macOS shell script problem and want the script's own log or other logs from the Mac (run-shell-scripts-macos.md lines 78 to 80).",
+      "Not for: Windows devices. Windows script troubleshooting uses the IME logs, see the platform scripts record."
+    ],
+    "alternatives": [
+      {
+        "name": "Ask the user to open Company Portal and select Check settings",
+        "useWhen": "The agent has not checked in. The page suggests this to speed up the agent check-in, which is separate from the MDM check-in (run-shell-scripts-macos.md line 192)."
+      }
+    ],
+    "steps": [
+      "Sign in to the Intune admin center, go to Devices, Manage devices, Scripts and remediations, Platform scripts and select the macOS shell script (run-shell-scripts-macos.md lines 93 to 94).",
+      "Open the Device status or User status report and select a device (line 95).",
+      "Select Collect logs and enter the full absolute path of each file, separated only by a semicolon with no spaces or newlines, for example /Path/to/logfile1.zip;/Path/to/logfile2.log. Select OK (lines 96 to 101).",
+      "Wait for the next agent check-in, usually every 8 hours, then download the logs from the admin center (lines 101 and 105)."
+    ],
+    "prerequisites": [
+      "The full absolute path of every file you want. Separate paths with a semicolon only (lines 86 and 87).",
+      "Allowed file types: .log, .zip, .gz, .tar, .txt, .xml, .crash and .rtf (line 89).",
+      "Total upload no more than 60 MB compressed or 25 files, whichever occurs first (line 88)."
+    ],
+    "pitfalls": [
+      {
+        "text": "Separators other than a semicolon fail. Commas, periods, newlines or quotation marks, with or without spaces, give a log collection error, and spaces are not allowed between paths (run-shell-scripts-macos.md line 99)."
+      },
+      {
+        "text": "If an admin-specified file is missing or has the wrong file extension, its name is listed in LogCollectionInfo.txt (line 107). [Inference] Such a file is not collected. (Live page read in plain text 2026-12-10: the LogCollectionInfo.txt sentence, the full absolute path requirement and the agent log folders are all still there.)"
+      },
+      {
+        "text": "The collection only happens at the next agent check-in, so nothing arrives immediately after you select OK (line 101). The agent check-in is separate from the MDM check-in, and the device must be awake and online (line 192)."
+      },
+      {
+        "text": "The Intune management agent logs are added automatically from /Library/Logs/Microsoft/Intune and ~/Library/Logs/Microsoft/Intune (files IntuneMDMDaemon and IntuneMDMAgent with date and time), so you do not need to list them (line 106). Collected logs are stored for 30 days (line 105)."
+      }
+    ],
+    "troubleshooting": [
+      "(Live error table read in plain text 2026-12-10: every code below matches the live table.)",
+      "Error 0X87D300D1 (2016214834) Log file size cannot exceed 60 MB: make sure the compressed logs are below 60 MB. Same code 2016214831: the path must exist, and the system user folder is an invalid location (run-shell-scripts-macos.md lines 115 and 116).",
+      "Error 2016214828: more than 25 log files, collect at most 25 at a time (line 119).",
+      "Errors 0X87D300D2 (upload URL expired), 0X87D300D3, 0X87D300D5 and 0X87D300D7 (encryption failure), 0X87D300D6 (zip error), 2016214740 (compressed logs not found) and 2016214739 (logs collected but not stored): retry Collect logs (lines 117 to 122)."
+    ]
+  },
+  "related": [
+    "knowledge/overview-intune-powershell-scripts-and-macos-shell-scripts"
+  ],
+  "sources": [
+    {
+      "pin": "live-plain-livecheck-fixes-2026-12-10",
+      "path": "plain-live-text-livecheck-fixes-2026-12-10-20261210T134915-7190.md",
+      "lines": "1783-1841",
+      "url": "https://learn.microsoft.com/intune/device-management/tools/run-shell-scripts-macos",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/tools/run-shell-scripts-macos.md",
+      "lines": "78-122",
+      "url": "https://learn.microsoft.com/intune/device-management/tools/run-shell-scripts-macos",
+      "changes": "reworded"
+    },
+    {
+      "pin": "memdocs-4b5429df",
+      "path": "intune/device-management/tools/run-shell-scripts-macos.md",
+      "lines": "192-192",
+      "url": "https://learn.microsoft.com/intune/device-management/tools/run-shell-scripts-macos",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "Thread 'Fix MD-102 and SC-300 test misses' (Sonnet 5.5), session id not known to the author"
+    }
+  ],
+  "created": "2026-12-10",
+  "updated": "2026-12-10"
+}
