@@ -1,0 +1,38 @@
+{
+  "schema": "audit/1",
+  "type": "audit",
+  "id": "exam-b-b3-a07",
+  "batch": "Full caveat re-audit 2026-12-08, packet F52 (offline, nothing pushed)",
+  "auditor": {
+    "kind": "agent",
+    "ref": "helper subagent full-reaudit-F52 spawned by thread Sample re-audit of old-format audits (no own session id)"
+  },
+  "date": "2026-12-08",
+  "commit": "df767ab0f82a61563f9dcad4b7a883021c6ca3d7",
+  "sampleRule": "One record at a time under AUDIT-RULES-ADDENDUM.md; minor nits recorded as ok with a note.",
+  "batchSize": 3,
+  "records": [
+    {
+      "record": "knowledge/entra-connect-dup-attr-resiliency-default-on-cannot-disable",
+      "recordSha256": "da029a03e8e69eb6e2391452662e0f8980977daeee8e3acd28cc70741538fd94",
+      "judgment": "ok",
+      "reasoning": "Source: how-to-connect-syncservice-duplicate-attribute-resiliency.md 42-45 and 47-54 say the feature is on by default for tenants that first enabled sync on 22 August 2016 or later, older tenants were batched from September 2016 with an email, it cannot be disabled once on, the Get cmdlets check it and Set-EntraDirSyncFeature cannot enable it early so testing needs a new tenant; how-to-connect-syncservice-features.md 46-47 and 57 hold the sample False output and the August 24 date (I also read 25-70 and 30-65).; Status words re-read: default, on, cannot be disabled, cannot proactively enable, 22 August 2016 vs 24 August 2016, September 2016, all match; Caveat check: 4 limitation signals in source section (cannot be disabled, cannot pre-enable, handles only UPN and SMTP ProxyAddress at line 30, batch rollout for older tenants), the first two and the rollout are kept, the UPN/ProxyAddress-only scope is outside this record's claim; Not yet known items preserved: yes (which date is right, whether the sample False output reflects a real tenant).",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-connect-ports-ad-side-dns-kerberos-ldap-rpc",
+      "recordSha256": "b5a14847115db7a81a9bcd07f3f3f686a6cadc082aece4dfa57a54b6a32a99df",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/hybrid/connect/reference-connect-ports.md 23-29 lists DNS 53, Kerberos 88, MS-RPC 135 (wizard bind and password sync), LDAP 389 (Kerberos sign and seal), SMB 445 (Seamless SSO and password writeback), LDAP/SSL 636 only if using TLS, and RPC 49152-65535 with the open-that-port advice if the dynamic range changed (I also read 8-60).; Status words re-read: only if using TLS, required, TCP/UDP, 135 TCP, 445 TCP, 49152-65535, must open if dynamic port changed, all match; Caveat check: 4 limitation signals in source section (636 only with TLS, dynamic port changed, line 30-31 WinRM/9389 only for gMSA AD FS, line 32 3268 used by Seamless SSO), first two kept, 445 handled, 3268 not mentioned; Not yet known items preserved: yes (which dynamic RPC ports DCs use, whether current Connect versions still need 135 and the high range). Non-blocking nit: reference-connect-ports.md line 32 lists Global Catalog 3268 (TCP) used by Seamless SSO before creating a computer account, and lines 30-31 list WinRM 5985 and 9389 only for AD FS gMSA install; the record lists the Seamless SSO SMB 445 row but omits the 3268 row from the same AD-side table (WinRM/9389 have their own record). A reader building a firewall list from this record would miss 3268 for Seamless SSO.",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-connect-ports-adfs-gmsa-install-needs-winrm-5985-and-9389",
+      "recordSha256": "a95199ca25bae54f3ff1e02aff8b483106e0a2b5168233f9c157ad66cdbf5ff7",
+      "judgment": "ok",
+      "reasoning": "Source: reference-connect-ports.md 30-31 say WinRM 5985 (TCP) and AD DS Web Services 9389 (TCP) are only used if installing AD FS with gMSA by the Connect wizard, and 53-55 (Table 3, Connect to AD FS federation servers/WAP) list HTTP 80 for CRLs, HTTPS 443 for syncing with Entra ID and WinRM 5985 as the WinRM listener (I also read 8-60 and re-read 28-34, 46-56).; Status words re-read: only used if, TCP 5985, TCP 9389, HTTP 80, HTTPS 443, WinRM listener, all match; Caveat check: 2 limitation signals in source section (lines 30-31 'only used if you are installing AD FS with gMSA', table 3 intro lines 49 describes ports required between Connect and AD FS/WAP), both kept; Not yet known items preserved: yes (whether 5985 on the AD FS side is needed after installation; other management protocols on non-default settings).",
+      "recommendedLabel": "checked-against-docs"
+    }
+  ],
+  "note": "Converted from jsonl by the thread; helper agent ids are not recoverable as session ids. Entries whose record hash changed after the audit were dropped. Filtered for a record PR: only entries for records in that PR, hash-matched, judgment ok."
+}
