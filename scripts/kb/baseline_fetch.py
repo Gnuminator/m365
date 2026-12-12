@@ -147,8 +147,10 @@ def http_get(url, headers):
         return Response("error:" + type(e).__name__, {}, b"", url)
 
 
-def run(urls, out, fetch=http_get, delay=1.0, sleep=time.sleep, now=today, limit=None):
-    """Fetch every url. Returns the report dict. `fetch` and `sleep` can be replaced in tests."""
+def run(urls, out, fetch=http_get, delay=1.0, sleep=time.sleep, now=today, limit=None, full=False):
+    """Fetch every url. Returns the report dict. `fetch` and `sleep` can be replaced in tests.
+    full=True sends no ETag, so every page is read again in full and compared by hash. This is the
+    weekly safety net for a silent edit that a 304 would hide."""
     report = {"new": [], "changed": [], "unchanged": [], "gone": [], "moved": [], "rejected": [], "errors": [],
               "stopped": "", "requests": 0}
     checked_p, gone_p = os.path.join(out, "_state", "checked.json"), os.path.join(out, "_state", "gone.json")
@@ -162,7 +164,7 @@ def run(urls, out, fetch=http_get, delay=1.0, sleep=time.sleep, now=today, limit
         path = file_for(url, out)
         old = read_header(path)
         headers = {"Accept": "text/markdown"}
-        if old.get("etag"):
+        if old.get("etag") and not full:
             headers["If-None-Match"] = old["etag"]
         report["requests"] += 1
         r = fetch(url, headers)
@@ -250,13 +252,14 @@ def main():
     ap.add_argument("--report", help="write the report as JSON here")
     ap.add_argument("--delay", type=float, default=1.0, help="seconds between requests, never below 1.0")
     ap.add_argument("--limit", type=int, help="only the first N urls (for a trial)")
+    ap.add_argument("--full", action="store_true", help="full check: no ETag sent, every page read and compared by hash")
     a = ap.parse_args()
     if a.urls:
         with open(a.urls, encoding="utf-8") as f:
             urls = [l.strip() for l in f if l.strip() and not l.startswith("#")]
     else:
         urls = urls_from_records(a.records)
-    rep = run(urls, a.out, delay=max(a.delay, 1.0), limit=a.limit)
+    rep = run(urls, a.out, delay=max(a.delay, 1.0), limit=a.limit, full=a.full)
     if a.report:
         save_json(a.report, rep)
     print("baseline fetch: %s" % json.dumps({k: (len(v) if isinstance(v, list) else v) for k, v in rep.items()}, sort_keys=True))

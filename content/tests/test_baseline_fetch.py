@@ -74,6 +74,14 @@ class Fetching(unittest.TestCase):
             self.assertEqual(fake.calls[0][1]["Accept"], "text/markdown")
             self.assertEqual(before, open(os.path.join(d, "intune/device-management/x.md"), encoding="utf-8").read())
 
+    def test_full_check_sends_no_etag_and_catches_a_silent_edit(self):
+        with tempfile.TemporaryDirectory() as d:
+            run([URL], d, Fake(md()))
+            fake = Fake(md(PAGE.replace("Some text.", "Silently edited."), etag='"e1"'))  # same ETag, new text
+            rep = run([URL], d, fake, full=True)
+            self.assertNotIn("If-None-Match", fake.calls[0][1])
+            self.assertEqual(rep["changed"], [URL])
+
     def test_new_etag_same_text_is_not_a_change(self):
         with tempfile.TemporaryDirectory() as d:
             run([URL], d, Fake(md()))
