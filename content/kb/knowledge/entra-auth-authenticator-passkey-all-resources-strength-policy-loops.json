@@ -1,0 +1,45 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "entra-auth-authenticator-passkey-all-resources-strength-policy-loops",
+  "kind": "gotcha",
+  "title": "A Conditional Access policy requiring a passkey for All resources creates a loop when users try to register a passkey in Authenticator",
+  "services": [
+    "entra"
+  ],
+  "claim": "If a policy targets All resources with a grant of authentication strength requiring a passkey in Authenticator, then the Authenticator app itself is covered, so a user trying to add a passkey in Authenticator is asked to use a passkey and gets stuck in a loop. Workarounds listed: scope the policy to specific applications using application filters; or use two policies, one for desktop OS (require passkey in Authenticator, mobile excluded) and one for mobile OS (Android and iOS: require a TAP, a phishing-resistant credential or other allowed method), where the mobile grant must match the policy for registering Security info; or exclude the Microsoft Authenticator Credential Registration resource. The page says that resource will be available in Jan 2027, and before you can exclude it a Cloud Application Administrator or Application Administrator must provision its enterprise application in the tenant (app ID 6aa00308-ea33-4caa-90d6-ae905d8cb51b). A Conditional Access Administrator must also opt users in through a Microsoft Graph beta call to conditionalAccess/settings (authenticatorPasskeyRegistrationResourceMapping) and then exclude the resource from the All resources policies. This workaround requires Microsoft Authenticator 6.2607.4697 or later on Android and 6.8.56 or later on iOS. Whatever the workaround, users must still satisfy any policy that targets Register security info, and any other conditions on the All resources policies. A TAP limits the time to register and can be accepted only on mobile platforms where registration is allowed.",
+  "caveat": "Stated by the docs, not tested in a tenant. The page's table says desktop users who cannot use a passkey are sent to My Sign-ins wizard mode and then asked to sign in to Authenticator on mobile. Not yet verified in a tenant. The page words the Credential Registration resource availability as Jan 2027, a future date as of this record's update (2026-12-07); Not yet known whether it is available in a given tenant today. High-impact: enforcement policies can strand users and admins.",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/how-to-enable-authenticator-passkey.md",
+      "lines": "166-234",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/how-to-enable-authenticator-passkey",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/how-to-enable-authenticator-passkey.md",
+      "lines": "236-237",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/how-to-enable-authenticator-passkey",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 60,
+  "related": [
+    "knowledge/ca-admin-phish-resistant-mfa-lockout-risk"
+  ],
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "offline drafting thread, session cse_01SuueLLdHTiw9KLhrCLDprN"
+    }
+  ],
+  "created": "2026-12-06",
+  "updated": "2026-12-07"
+}

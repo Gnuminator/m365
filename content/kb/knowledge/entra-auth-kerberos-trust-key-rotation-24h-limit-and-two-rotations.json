@@ -1,0 +1,50 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "entra-auth-kerberos-trust-key-rotation-24h-limit-and-two-rotations",
+  "kind": "gotcha",
+  "title": "Rotating the Entra Kerberos server key: use Set-AzureADKerberosServer only, once per 24 hours unless forced, and rotate twice to retire old keys",
+  "services": [
+    "entra"
+  ],
+  "claim": "The page says Microsoft does not mandate a rotation interval and suggests aligning with krbtgt rotation, maintenance windows and any suspected compromise. A dual-key model keeps the previous key as secondary so rotation does not interrupt access. A warning says other tools can rotate krbtgt keys but the Entra Kerberos server must be rotated with Set-AzureADKerberosServer so both AD and Entra are updated. After rotating, allow several hours for propagation, so the page says the key can be rotated once within 24 hours. To fully retire older keys, the page says rotate twice after the original primary and secondary keys and their tickets have expired. To rotate again inside 24 hours, add -Force, which the page says also applies configuration without confirmation prompts and suits repair, automation and recovery from partial failure. Remove-AzureADKerberosServer removes both the service account and the TDO. Remove-AzureADKerberosServerTrustedDomainObject removes only the TDO; the page says that if the domain supports FIDO2 security key authentication you can remove the TDO while keeping the Entra service account that this authentication service requires. Our inference: removing the service account as well could affect FIDO2 key sign-in, which the page does not state.",
+  "caveat": "Stated by the docs, not tested in a tenant. Not yet known the ticket lifetime that sets how long to wait before the second rotation; the page gives no figure. Our inference: the FIDO2 effect of removing the service account is our reading, not stated.",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/configure-microsoft-entra-kerberos-trust.md",
+      "lines": "215-259",
+      "url": "https://learn.microsoft.com/entra/identity/identity/configure-microsoft-entra-kerberos-trust",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/configure-microsoft-entra-kerberos-trust.md",
+      "lines": "261-291",
+      "url": "https://learn.microsoft.com/entra/identity/identity/configure-microsoft-entra-kerberos-trust",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/configure-microsoft-entra-kerberos-trust.md",
+      "lines": "292-302",
+      "url": "https://learn.microsoft.com/entra/identity/identity/configure-microsoft-entra-kerberos-trust",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 60,
+  "related": [],
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "offline drafting thread, session cse_01SuueLLdHTiw9KLhrCLDprN"
+    }
+  ],
+  "created": "2026-12-06",
+  "updated": "2026-12-07"
+}

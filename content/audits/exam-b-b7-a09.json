@@ -1,0 +1,31 @@
+{
+  "schema": "audit/1",
+  "type": "audit",
+  "id": "exam-b-b7-a09",
+  "batch": "Full caveat re-audit 2026-12-08, packet F43 (offline, nothing pushed)",
+  "auditor": {
+    "kind": "agent",
+    "ref": "helper subagent full-reaudit-F43 spawned by thread Sample re-audit of old-format audits (no own session id)"
+  },
+  "date": "2026-12-08",
+  "commit": "df767ab0f82a61563f9dcad4b7a883021c6ca3d7",
+  "sampleRule": "One record at a time under AUDIT-RULES-ADDENDUM.md; minor nits recorded as ok with a note.",
+  "batchSize": 2,
+  "records": [
+    {
+      "record": "knowledge/entra-auth-authenticator-passkey-all-resources-strength-policy-loops",
+      "recordSha256": "5b3bc3e3037d3d95afaeeda26c36fe9d0f20d743b43f3a3c90a9785c2158dfd2",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/how-to-enable-authenticator-passkey.md 166-237 lines 168-174 say an All resources policy requiring a passkey in Authenticator makes users loop when adding a passkey; line 178 offers application filters; lines 179-199 give the two-policy desktop and mobile workaround with TAP, the footnote that the mobile grant must match the Register security info policy, and line 186 that TAP limits registration time and is accepted only on allowed mobile platforms; lines 201-204 say excluding the Credential Registration resource needs users opted in and the resource will be available in Jan 2027 after provisioning the enterprise application; lines 206-209 give app ID 6aa00308-ea33-4caa-90d6-ae905d8cb51b and the Cloud Application Administrator or Application Administrator role; lines 219-234 give the Conditional Access Administrator opt-in, Authenticator versions 6.2607.4697 (Android) and 6.8.56 (iOS), and exclusion; line 237 says users must still satisfy Register security info policies and other All resources conditions.\nStatus words re-read: All resources, will be available in Jan 2027, must provision, must opt in, requires version 6.2607.4697 or later and 6.8.56 or later, must match, can accept only on mobile platforms, all match.\nCaveat check: 9 limitation signals in source section, 8 kept; line 230 replace-list behaviour and the required Graph permission are missing (see defect).\nNot yet known items preserved: yes, whether the Credential Registration resource is available in a given tenant today; desktop-to-mobile wizard flow not verified. Non-blocking nit: Line 230 says 'To opt in selected users instead, replace \"All\" with their tenant user object IDs. Updating includeUsers replaces the existing list.' and line 219 names the Policy.ReadWrite.ConditionalAccess permission for the PATCH; the record mentions the opt-in call but neither the replace-the-list behaviour (a later PATCH can drop earlier opted-in users and bring the loop back) nor the permission.",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-kerberos-channel-binding-tls-inspection-and-firefox-gaps",
+      "recordSha256": "0460f7767013fb74f9b9d97665b2e7d597ec113b0d5fbb640ad6c6704c8ac312",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/kerberos-channel-binding.md 29, 54-59, 78-95, 268-278 line 29 says a mismatch between client and endpoint channel-binding information makes authentication fail; line 54 says Kerberos support alone doesn't guarantee CBT support and clients without CBT can still authenticate but might get a sign-in prompt; line 59 says the Seamless SSO quickstart browser configuration isn't a CBT compatibility matrix; line 80 says Firefox doesn't currently support CBT; lines 88-91 list the four failure conditions (TLS inspection substitution, no CBT, invalid or mismatched CBT, EPA suppressed); line 93 says a proxy alone doesn't prove failure and each path should be tested; line 95 says a rejected request can fall back to cloud authentication; line 270 says Edge and Chrome provide CBT and Firefox doesn't.\nStatus words re-read: needs a valid binding, doesn't currently support, can still authenticate, might be prompted, alone doesn't establish, can fall back, isn't a compatibility matrix, all match.\nCaveat check: 6 limitation signals in source section (four failure conditions, fallback, Firefox gap, authoring comment at lines 18-25 about missing engineering-approved version guidance), all kept; the unverified Graph beta details at line 61 are outside this claim.\nNot yet known items preserved: yes, minimum OS or browser versions that send a valid CBT and other affected browsers or apps.",
+      "recommendedLabel": "checked-against-docs"
+    }
+  ],
+  "note": "Converted from jsonl by the thread; helper agent ids are not recoverable as session ids. Entries whose record hash changed after the audit were dropped. Filtered for a record PR: only entries for records in that PR, hash-matched, judgment ok."
+}
