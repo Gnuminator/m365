@@ -1,0 +1,31 @@
+{
+  "schema": "audit/1",
+  "type": "audit",
+  "id": "exam-c-7-a07",
+  "batch": "Full caveat re-audit 2026-12-08, packet F47 (offline, nothing pushed)",
+  "auditor": {
+    "kind": "agent",
+    "ref": "helper subagent full-reaudit-F47 spawned by thread Sample re-audit of old-format audits (no own session id)"
+  },
+  "date": "2026-12-08",
+  "commit": "df767ab0f82a61563f9dcad4b7a883021c6ca3d7",
+  "sampleRule": "One record at a time under AUDIT-RULES-ADDENDUM.md; minor nits recorded as ok with a note.",
+  "batchSize": 2,
+  "records": [
+    {
+      "record": "knowledge/entra-connect-fed-adfs-signing-algorithm-sha256-supported-and-recommended",
+      "recordSha256": "b8d796763377f6a0ea88a63001bc3b381d5b0b42be1287b6147b5df6073db3f2",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/hybrid/connect/how-to-connect-fed-sha256-guidance.md 14-20, 35 (plus how-to-connect-fed-saml-idp.md 53, 63): AD FS signs tokens with SHA1 or SHA256, Entra supports SHA256 and Microsoft recommends it, SHA1 remains a supported option (17), setting via console Advanced tab or Set-AdfsRelyingPartyTrust -SignatureAlgorithm rsa-sha256 (35) has no impact on access (20); SAML IdP page says only sha1 digest accepted (53) and SHA-1 deprecated (63).\nStatus words re-read: SHA1 or SHA256, now supports, recommended, more secure, still remains a supported option, no extra configuration, no impact, only sha1 digest (53), deprecated (63), 04/09/2025 date not claimed, all match\nCaveat check: 3 limitation signals in section (SHA1 still supported 17, AD FS server admin PowerShell 32, SAML IdP contradiction 53/63), all kept\nNot yet known items preserved: yes (whether any federated tenants have trouble after the switch)",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-connect-sync-string-attributes-448-char-limit-use-left",
+      "recordSha256": "da5c6999fc2fe5a013c8b7666f80538e222bbdc7e3356a0e930144a4812de392",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/hybrid/connect/how-to-connect-sync-change-the-configuration.md 125-127, 137-141: string attributes are indexable by default with max length 448 characters, so use attributeName <- Left([attributeName],448) for possibly longer values; description example uses IIF/Item/Trim/Left 448 to turn a multi-valued AD attribute into single value.\nStatus words re-read: indexable by default, maximum 448 characters, might contain more, multi-valued in the schema though single-valued looking, Item Trim Left, all match; the 256-char directory extension claim is checked against how-to-connect-sync-feature-directory-extensions.md line 38 and holds\nCaveat check: 2 limitation signals in section (maximum length 126, multi-value schema note 138), all kept; page gives no failure behaviour\nNot yet known items preserved: yes (failure behaviour when a longer value is not truncated)",
+      "recommendedLabel": "checked-against-docs"
+    }
+  ],
+  "note": "Converted from jsonl by the thread; helper agent ids are not recoverable as session ids. Entries whose record hash changed after the audit were dropped. Filtered for a record PR: only entries for records in that PR, hash-matched, judgment ok."
+}
