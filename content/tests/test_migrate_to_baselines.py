@@ -116,15 +116,27 @@ class Migrate(unittest.TestCase):
         rec = {"type": "knowledge", "id": "rec-4", "sources": [
             {"pin": "memdocs-1", "path": "intune/a.md", "lines": "6", "url": url, "changes": "reworded"},
             {"pin": "memdocs-1", "path": "intune/a.md", "lines": "8", "url": url, "changes": "reworded"}]}
-        for run in (1, 2):
+        # A page is migrated as a whole: the matching source is held back because its neighbour on the page drifted,
+        # so live-check keeps checking both frozen sources and the drift stays visible.
+        for _ in (1, 2):
             res, did = M.migrate_record(rec, self.pins, self.pins["m365-baselines-x"], self.frozen, self.base, {})
-            verdicts = [r["verdict"] for r in res]
-            if run == 1:
-                self.assertEqual(verdicts, ["migrate", "drift"])
-                self.assertTrue(did)
-            else:
-                self.assertEqual(verdicts, ["already", "drift"])  # the drift is not hidden by the migrated source
-                self.assertFalse(did)
+            self.assertEqual([r["verdict"] for r in res], ["held", "drift"])
+            self.assertFalse(did)
+            self.assertEqual(len(rec["sources"]), 2)
+
+    def test_two_sources_on_one_page_both_match_and_both_migrate(self):
+        open(os.path.join(self.base, "intune", "a.md"), "w").write(HEADER + "# Title\n\n" + S1 + "\n\n" + S2 + "\n")
+        url = "https://learn.microsoft.com/intune/a"
+        rec = {"type": "knowledge", "id": "rec-5", "sources": [
+            {"pin": "memdocs-1", "path": "intune/a.md", "lines": "6", "url": url, "changes": "reworded"},
+            {"pin": "memdocs-1", "path": "intune/a.md", "lines": "8", "url": url, "changes": "reworded"}]}
+        res, did = M.migrate_record(rec, self.pins, self.pins["m365-baselines-x"], self.frozen, self.base, {})
+        self.assertEqual([r["verdict"] for r in res], ["migrate", "migrate"])
+        self.assertTrue(did)
+        self.assertEqual([s["pin"] for s in rec["sources"]], ["memdocs-1", "memdocs-1", "m365-baselines-x", "m365-baselines-x"])
+        res2, did2 = M.migrate_record(rec, self.pins, self.pins["m365-baselines-x"], self.frozen, self.base, {})
+        self.assertEqual([r["verdict"] for r in res2], ["already", "already"])
+        self.assertFalse(did2)
 
     def test_second_run_does_nothing(self):
         rec, res, did = self.run_one("# Title\n\n" + S1 + "\n\n" + S2 + "\n")
