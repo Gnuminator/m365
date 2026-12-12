@@ -1,0 +1,53 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "xdr-custom-detection-evaluates-ingestion-time-so-older-events-can-match",
+  "kind": "gotcha",
+  "title": "Custom detections evaluate ingestion time, so events older than the lookback can still match, and Timestamp filters are not needed",
+  "services": [
+    "defender-xdr"
+  ],
+  "claim": "Custom detections evaluate ingestion_time() rather than the event timestamp, to allow for ingestion delay. Because of that, events whose Timestamp or TimeGenerated is older than the configured lookback can still be part of a rule run. The page says the service already prefilters the data for custom detections by the lookback, so you should avoid filtering on Timestamp or TimeGenerated in the query unless you want to narrow the evaluated window further. When the lookback is longer than the run frequency the same events can be seen twice; custom detections group and deduplicate them automatically. A rule that runs twice over an event with the same entities, custom details and dynamic details creates one alert, and this alert deduplication is separate from alert-to-incident grouping.",
+  "caveat": "Stated in the docs, not tested in a tenant. Not yet known how the service decides two events are the same when entities differ slightly.",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "m365-baselines-94e475d0",
+      "path": "defender-xdr/custom-detection-rules.md",
+      "lines": "115-117",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
+      "changes": "reworded",
+      "quote": "The service prefilters data for custom detections based on the detection lookback."
+    },
+    {
+      "pin": "m365-baselines-94e475d0",
+      "path": "defender-xdr/custom-detection-rules.md",
+      "lines": "242-244",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
+      "changes": "reworded",
+      "quote": "When the lookback period is longer than the frequency, duplicate events might occur."
+    },
+    {
+      "pin": "m365-baselines-94e475d0",
+      "path": "defender-xdr/custom-detection-rules.md",
+      "lines": "490-492",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
+      "changes": "reworded",
+      "quote": "This event-to-alert deduplication is separate from alert-to-incident grouping."
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 60,
+  "related": [],
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "SC-200 writing thread, session of 2026-12-12, from fresh baselines"
+    }
+  ],
+  "created": "2026-12-12",
+  "updated": "2026-12-12"
+}
