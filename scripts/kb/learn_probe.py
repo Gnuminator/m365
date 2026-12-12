@@ -178,6 +178,78 @@ def probe_markdown():
             "starts_with": clean(r["body"][:60].decode("utf-8", "replace"), 60)}
 
 
+PRIOR_ETAGS = {  # seen in round 1, to see whether the same ETag comes back from another runner and later
+    PAGES[0]: '"4ypCJDcydf53MnvgXGWY9znqxzo="',
+    PAGES[18]: '"4WtNwemWjfZILJPjMWQLwqdVit8="',
+    PAGES[8]: '"4/o7wL6KA0imTmxVP54qobR4+pE="',
+}
+MD_PAGES = [PAGES[0], PAGES[9], PAGES[6]]
+
+
+def words(s):
+    return set(re.findall(r"[a-z0-9]{4,}", s.lower()))
+
+
+def probe_round2():
+    out = {}
+    idx = get(HOST + "/_sitemaps/sitemapindex.xml")
+    locs = re.findall(r"<loc>\s*([^<\s]+)\s*</loc>", idx["body"].decode("utf-8", "replace"))
+    names = [l.rsplit("/", 1)[-1] for l in locs]
+    prefixes = {}
+    for n in names:
+        p = re.sub(r"_\d+\.xml$", "", n)
+        prefixes[p] = prefixes.get(p, 0) + 1
+    want = [p for p in prefixes if p.endswith("_en-us") and re.search(r"entra|intune|defender|windows|mem", p)]
+    out["index"] = {"status": idx["status"], "names": len(names), "en_us_prefix_count": sum(1 for p in prefixes if p.endswith("_en-us")),
+                    "matching_prefixes": [clean(p, 80) + ":" + str(prefixes[p]) for p in sorted(want)][:40]}
+    leafs = []
+    for p in sorted(want)[:2]:
+        leafs.append(HOST + "/_sitemaps/" + p + "_1.xml")
+    out["leaf"] = []
+    for u in leafs:
+        r = get(u)
+        t = r["body"].decode("utf-8", "replace")
+        ents = re.findall(r"<url>\s*<loc>\s*([^<\s]+)\s*</loc>(?:\s*<lastmod>\s*([^<\s]+)\s*</lastmod>)?", t)
+        known = {}
+        for pg in PAGES:
+            tail = pg.replace(HOST + "/", "").rstrip("/")
+            for loc, lm in ents:
+                if loc.endswith("/" + tail):
+                    known[clean(tail, 90)] = lm
+        out["leaf"].append({"url": clean(u, 120), "status": r["status"], "bytes": len(r["body"]), "entries": len(ents),
+                            "with_lastmod": sum(1 for _, lm in ents if lm), "sample": [(clean(a, 100), b) for a, b in ents[:3]],
+                            "known_pages_found": known})
+    et = []
+    for u, old in PRIOR_ETAGS.items():
+        r = get(u)
+        et.append({"url": clean(u, 100), "same_etag_as_round1": r["headers"].get("etag") == old,
+                   "etag_now": clean(r["headers"].get("etag", ""), 60), "last_modified": clean(r["headers"].get("last-modified", ""), 40)})
+    out["etag_stability"] = et
+    md = []
+    for u in MD_PAGES:
+        r = get(u, headers={"Accept": "text/markdown"})
+        t = r["body"].decode("utf-8", "replace")
+        front = re.match(r"---\s*\n(.*?)\n---", t, re.S)
+        keys = re.findall(r"(?m)^([A-Za-z0-9_.-]+):", front.group(1)) if front else []
+        h = get(u)
+        hw = words(re.sub(r"<[^>]+>", " ", html.unescape(h["body"].decode("utf-8", "replace"))))
+        mw = words(t)
+        item = {"url": clean(u, 100), "status": r["status"], "content_type": clean(r["headers"].get("content-type", ""), 60),
+                "bytes": len(r["body"]), "etag": clean(r["headers"].get("etag", ""), 60),
+                "last_modified": clean(r["headers"].get("last-modified", ""), 40),
+                "front_matter_keys": [clean(k, 30) for k in keys[:30]],
+                "headings": len(re.findall(r"(?m)^#{1,6} ", t)), "table_lines": len(re.findall(r"(?m)^\|", t)),
+                "include_tags": t.count("[!INCLUDE"), "alert_tags": len(re.findall(r"\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]", t)),
+                "tab_tags": t.count("#tab/"), "words_in_html_share": round(len(mw & hw) / max(1, len(mw)), 3),
+                "first_body_chars": clean(t[front.end():front.end() + 300] if front else t[:300], 300).replace("\n", " ")}
+        if r["headers"].get("etag"):
+            c = get(u, headers={"Accept": "text/markdown", "If-None-Match": r["headers"]["etag"]})
+            item["conditional_status"] = c["status"]
+        md.append(item)
+    out["markdown"] = md
+    return out
+
+
 def esc(s):
     return s.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
 
@@ -186,7 +258,20 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
     ap.add_argument("--github", action="store_true", help="print annotations for the Checks API")
+    ap.add_argument("--round", type=int, default=1)
     args = ap.parse_args()
+    if args.round == 2:
+        import os
+        rep = probe_round2()
+        rep["requests_made"], rep["stopped_early"] = count["n"], stop["why"]
+        os.makedirs(args.out, exist_ok=True)
+        full = json.dumps(rep, sort_keys=True)
+        print("round 2 requests: %d" % count["n"])
+        if args.github:
+            chunks = [full[i:i + 3000] for i in range(0, len(full), 3000)]
+            for i, c in enumerate(chunks):
+                print("::notice title=%s::%s" % ("learnprobe2-%d-of-%d" % (i + 1, len(chunks)), esc(c)))
+        return 0
     rep = {"ua": UA, "pages": []}
     rep["robots"] = probe_robots()
     rep["sitemaps"] = probe_sitemaps(rep["robots"]["sitemaps"])
