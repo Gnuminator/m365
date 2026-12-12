@@ -1,0 +1,77 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "entra-hybrid-pta-agent-auto-update-hourly-signed-msi-localsystem",
+  "kind": "behaviour",
+  "title": "Pass-through authentication agents auto-update through a separate Updater that checks hourly and runs as Local System",
+  "services": [
+    "entra"
+  ],
+  "claim": "Installing an agent adds two programs: the agent itself, which runs as NetworkService, and an Updater, which runs as LocalSystem and handles no password validation. The Updater asks Entra ID every hour whether a new version exists, over a mutually authenticated HTTPS channel using the agent's registration certificate. The new version is delivered as a Microsoft Authenticode signed MSI (SHA-256 digest); the Updater checks the signature, stops the agent service, installs the update and restarts the service. Only a Hybrid Identity Administrator account can install an agent.",
+  "caveat": "Stated by the docs, not tested in a tenant. Not yet known: whether updates can be paused or scheduled, and how a failed update is handled. The Updater and agent share the one certificate in the machine store.",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "m365-baselines-94e475d0",
+      "path": "entra/identity/hybrid/connect/how-to-connect-pta-security-deep-dive.md",
+      "lines": "66-71",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-pta-security-deep-dive",
+      "changes": "reworded",
+      "quote": "Only a Hybrid Identity Administrator account can install an authentication agent (by using Microsoft Entra Connect or a standalone instance) on an on-premises server."
+    },
+    {
+      "pin": "m365-baselines-94e475d0",
+      "path": "entra/identity/hybrid/connect/how-to-connect-pta-security-deep-dive.md",
+      "lines": "75",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-pta-security-deep-dive",
+      "changes": "reworded",
+      "quote": "From a security standpoint, administrators should treat the server running the pass-through authentication agent as if it were a domain controller. The pass-through authentication agent agent servers should be hardened as outlined in [Secure domain controllers against attack](/en-us/windows-server/i"
+    },
+    {
+      "pin": "m365-baselines-94e475d0",
+      "path": "entra/identity/hybrid/connect/how-to-connect-pta-security-deep-dive.md",
+      "lines": "191-193",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-pta-security-deep-dive",
+      "changes": "reworded",
+      "quote": "The Updater application automatically updates the authentication agent when a new version (with bug fixes or performance enhancements) is released. The Updater application doesn't handle any password validation requests for your tenant."
+    },
+    {
+      "pin": "m365-baselines-94e475d0",
+      "path": "entra/identity/hybrid/connect/how-to-connect-pta-security-deep-dive.md",
+      "lines": "197-202",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-pta-security-deep-dive",
+      "changes": "reworded",
+      "quote": "To auto update an authentication agent:"
+    },
+    {
+      "pin": "m365-baselines-94e475d0",
+      "path": "entra/identity/hybrid/connect/how-to-connect-pta-security-deep-dive.md",
+      "lines": "206-210",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-pta-security-deep-dive",
+      "changes": "reworded",
+      "quote": "The Updater runs with [Local System](/en-us/windows/win32/services/localsystem-account) privileges."
+    },
+    {
+      "pin": "m365-baselines-94e475d0",
+      "path": "entra/identity/hybrid/connect/how-to-connect-pta-security-deep-dive.md",
+      "lines": "214",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-pta-security-deep-dive",
+      "changes": "reworded",
+      "quote": "If you have multiple authentication agents registered on your tenant, Microsoft Entra ID doesn't renew their certificates or update them at the same time. Instead, Microsoft Entra ID renews the certificates one at a time to ensure high availability for sign-in requests."
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "related": [],
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "thread Reword SC-300 leftovers from fresh baselines, session cse_01SuueLQKJM16t1N35t1JXEn"
+    }
+  ],
+  "created": "2026-12-12",
+  "updated": "2026-12-12"
+}
