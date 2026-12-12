@@ -1,0 +1,105 @@
+"""Tests for scripts/kb/migrate_to_baselines.py. No network: frozen text comes from a cache folder, the baselines
+from a temp folder. Run: python3 -m unittest discover -s content/tests
+"""
+import json
+import os
+import sys
+import tempfile
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(ROOT, "scripts", "kb"))
+import migrate_to_baselines as M  # noqa: E402
+
+S1 = "You can assign up to 10 profiles to a single group of users in the tenant at one time."
+S2 = "Devices are removed from the group when the rule evaluates to false for the device."
+HEADER = "---\nsource: https://learn.microsoft.com/intune/a\nread_on: 2026-12-12\n---\n"
+
+
+def frozen_text():
+    return "---\nms.date: 05/29/2025\n---\n# Title\n\n" + S1 + "\n\n" + S2 + "\n"
+
+
+class Pieces(unittest.TestCase):
+    def test_page_path(self):
+        self.assertEqual(M.page_path("https://learn.microsoft.com/en-us/intune/a/b?view=x#c"), "intune/a/b.md")
+        self.assertEqual(M.page_path("https://learn.microsoft.com/intune/a/"), "intune/a.md")
+        self.assertIsNone(M.page_path("https://example.com/intune/a"))
+        self.assertIsNone(M.page_path("https://learn.microsoft.com/intune/../x"))
+
+    def test_quote_is_exact_and_short(self):
+        line = "word " * 100
+        q = M.cut_quote(line)
+        self.assertLessEqual(len(q), 300)
+        self.assertIn(q, line)
+
+    def test_text_edit_keeps_everything_else(self):
+        new = {"pin": "p", "path": "a.md", "lines": "1", "quote": "x", "url": "https://learn.microsoft.com/a", "changes": "reworded"}
+        spread = ('{\n  "type": "knowledge",\n  "tags": ["a", "b"],\n  "sources": [\n    {\n      "pin": "o",\n      "path": "a.md",\n'
+                  '      "url": "https://learn.microsoft.com/a",\n      "changes": "reworded"\n    }\n  ],\n  "z": 1\n}\n')
+        compact = ('{\n  "type": "knowledge",\n  "sources": [\n    {"pin": "o", "path": "a.md", "url": "https://learn.microsoft.com/a", '
+                   '"changes": "reworded"}\n  ],\n  "z": [1, 2]\n}\n')
+        for raw in (spread, compact):
+            out = M.append_sources_text(raw, [new])
+            before, after = json.loads(raw), json.loads(out)
+            self.assertEqual(after["sources"], before["sources"] + [new])
+            before["sources"] = after["sources"] = None
+            self.assertEqual(before, after)
+            self.assertTrue(out.endswith("  ],\n  \"z\": 1\n}\n") or out.endswith('  "z": [1, 2]\n}\n'))
+
+
+class Migrate(unittest.TestCase):
+    def setUp(self):
+        self.t = tempfile.mkdtemp()
+        self.addCleanup(lambda: __import__("shutil").rmtree(self.t))
+        self.base = os.path.join(self.t, "base")
+        os.makedirs(os.path.join(self.base, "intune"))
+        self.cache = os.path.join(self.t, "cache")
+        os.makedirs(os.path.join(self.cache, "memdocs-1", "intune"))
+        open(os.path.join(self.cache, "memdocs-1", "intune", "a.md"), "w").write(frozen_text())
+        self.pins = {"memdocs-1": {"id": "memdocs-1", "repo": "merill/memdocs", "commit": "c" * 40},
+                     "m365-baselines-x": {"id": "m365-baselines-x", "repo": "Gnuminator/m365-baselines", "commit": "d" * 40}}
+        self.frozen = M.Frozen(self.cache, offline=True)
+
+    def run_one(self, baseline_body, lines="6-9"):
+        open(os.path.join(self.base, "intune", "a.md"), "w").write(HEADER + baseline_body)
+        rec = {"type": "knowledge", "id": "rec-1", "sources": [
+            {"pin": "memdocs-1", "path": "intune/a.md", "lines": lines, "url": "https://learn.microsoft.com/intune/a", "changes": "reworded"}]}
+        res, did = M.migrate_record(rec, self.pins, self.pins["m365-baselines-x"], self.frozen, self.base, {})
+        return rec, res, did
+
+    def test_same_text_migrates_with_new_line_numbers_and_quote(self):
+        rec, res, did = self.run_one("# Title\n\nNew intro line that was added above the passage on the page.\n\n" + S1 + "\n\n" + S2 + "\n")
+        self.assertTrue(did)
+        self.assertEqual(res[0]["verdict"], "migrate")
+        new = rec["sources"][-1]
+        self.assertEqual(new["pin"], "m365-baselines-x")
+        self.assertEqual(new["path"], "intune/a.md")
+        self.assertEqual(new["lines"], "9-11")  # 4 header lines, then title, blank, intro, blank: S1 is line 9, S2 line 11
+        self.assertIn(new["quote"], S1 + " " + S2 + "\n")
+        self.assertEqual(rec["sources"][0]["pin"], "memdocs-1")  # old source is kept
+
+    def test_changed_sentence_is_drift_and_writes_nothing(self):
+        rec, res, did = self.run_one("# Title\n\n" + S1.replace("10 profiles", "11 profiles") + "\n\n" + S2 + "\n")
+        self.assertFalse(did)
+        self.assertEqual(res[0]["verdict"], "drift")
+        self.assertEqual(len(rec["sources"]), 1)
+        self.assertTrue(res[0]["missing"])
+
+    def test_missing_baseline_page(self):
+        rec = {"type": "knowledge", "id": "rec-2", "sources": [
+            {"pin": "memdocs-1", "path": "intune/a.md", "lines": "6-9", "url": "https://learn.microsoft.com/intune/zzz", "changes": "reworded"}]}
+        res, did = M.migrate_record(rec, self.pins, self.pins["m365-baselines-x"], self.frozen, self.base, {})
+        self.assertEqual(res[0]["verdict"], "no-baseline")
+        self.assertFalse(did)
+
+    def test_second_run_does_nothing(self):
+        rec, res, did = self.run_one("# Title\n\n" + S1 + "\n\n" + S2 + "\n")
+        self.assertTrue(did)
+        res2, did2 = M.migrate_record(rec, self.pins, self.pins["m365-baselines-x"], self.frozen, self.base, {})
+        self.assertFalse(did2)
+        self.assertEqual({r["verdict"] for r in res2}, {"already"})
+
+
+if __name__ == "__main__":
+    unittest.main()
