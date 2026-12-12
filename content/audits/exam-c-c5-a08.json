@@ -1,0 +1,31 @@
+{
+  "schema": "audit/1",
+  "type": "audit",
+  "id": "exam-c-c5-a08",
+  "batch": "Full caveat re-audit 2026-12-08, packet F43 (offline, nothing pushed)",
+  "auditor": {
+    "kind": "agent",
+    "ref": "helper subagent full-reaudit-F43 spawned by thread Sample re-audit of old-format audits (no own session id)"
+  },
+  "date": "2026-12-08",
+  "commit": "df767ab0f82a61563f9dcad4b7a883021c6ca3d7",
+  "sampleRule": "One record at a time under AUDIT-RULES-ADDENDUM.md; minor nits recorded as ok with a note.",
+  "batchSize": 2,
+  "records": [
+    {
+      "record": "knowledge/entra-connect-perf-single-thread-group-change-resyncs-all-members",
+      "recordSha256": "d138135d4aa033b6a68e5070dfaf2e1adf58abd2bb596560d64db66a9682a444",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/hybrid/connect/plan-connect-performance-factors.md 87, 93-97 line 93 says sync is single threaded with no parallel processing of run profiles, objects or attributes; line 94 says import time grows linearly (10,000 objects in 10 minutes, 20,000 in about 20); line 95 says export is also linear; line 96 says sync grows exponentially with objects that reference other objects, mainly group memberships and nested groups; line 97 says changing one member re-evaluates all members, with a 50-K member example resyncing all 50-K; line 87 says bulk updates slow the delta import even when they don't affect sync, such as assigning licenses to many users in Entra ID.\nStatus words re-read: single threaded, doesn't do any parallel processing, linearly, exponentially, all group members, bulk updates, all match.\nCaveat check: 2 limitation signals in source section (descriptive, not measured, scaling language 'approximately' on the example), kept; the filtering guidance after line 99 is a different heading.\nNot yet known items preserved: yes, measured numbers beyond the linear and exponential descriptions and the 50,000 example.",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-connect-signin-change-method-temporary-phs-do-not-convert",
+      "recordSha256": "d6f9c07a113e9fec9edfbadb11a34daaeb9bc099a9ff3a8c854124052821d079",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/hybrid/connect/plan-connect-user-signin.md 175, 187-188 line 175 says you can change the sign-in method from federation, PHS or PTA after initial setup by rerunning the wizard and selecting Change user sign-in; line 188 says for a temporary switch to password hash synchronization select Do not convert user accounts, and not checking it will convert each user to federated and can take several hours.\nStatus words re-read: only making a temporary switch, select, will convert, to federated, several hours, all match (the page text reads 'convert each user to federated' and the record quotes it with a flag that the wording reads backwards).\nCaveat check: 2 limitation signals in source section (temporary-switch condition, hours-long conversion), both kept; the source leaves the wording unexplained and the record says so.\nNot yet known items preserved: yes, whether the page means converting to managed type, and how to undo the conversion.",
+      "recommendedLabel": "checked-against-docs"
+    }
+  ],
+  "note": "Converted from jsonl by the thread; helper agent ids are not recoverable as session ids. Entries whose record hash changed after the audit were dropped. Filtered for a record PR: only entries for records in that PR, hash-matched, judgment ok."
+}
