@@ -1,0 +1,31 @@
+{
+  "schema": "audit/1",
+  "type": "audit",
+  "id": "exam-sc3i-a08",
+  "batch": "Full caveat re-audit 2026-12-08, packet G05 (offline, nothing pushed)",
+  "auditor": {
+    "kind": "agent",
+    "ref": "helper subagent full-reaudit-G05 spawned by thread Sample re-audit of old-format audits (no own session id)"
+  },
+  "date": "2026-12-08",
+  "commit": "df767ab0f82a61563f9dcad4b7a883021c6ca3d7",
+  "sampleRule": "One record at a time under AUDIT-RULES-ADDENDUM.md; minor nits recorded as ok with a note.",
+  "batchSize": 2,
+  "records": [
+    {
+      "record": "knowledge/entra-hybrid-pwprot-dsrm-and-demotion-weak-passwords-are-rejected",
+      "recordSha256": "30cb3e1afc624b31d5c8f9931eaedc3bda84e0e310d7090b41badec7c4a49d23",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/howto-password-ban-bad-on-premises-troubleshoot.md 97-128 and 132-135 say AD always validates a new DSRM password and calls filter DLLs such as Password Protection (99), ntdsutil fails with WIN32 0xa91 (108), replica promotion fails prerequisite verification (119), demotion validates the new local Administrator password and the agent goes passive after reboot (126-128), events lack a user name because DSRM is a local account (112), and booting into DSRM disables validation and logs a 10023 warning (132); operations.md 43 and 47 say audit mode logs and still processes bad passwords while enforced mode rejects them.\nStatus words re-read: always validates, 0xa91, fails, still running the DC agent, passive mode, empty user name, Enforced, Audit, disables all validation regardless of policy, 10023, all match; the 'accepted in Audit mode' phrase in the caveat is stretched as noted.\nCaveat check: 5 limitation signals in section (99 always validated, 126 agent enforces during demotion, 128 passive after reboot, 132 DSRM boot disables enforcement, operations 43 audit mode only logs), all kept.\nNot yet known items preserved: yes (specific demotion error code) Non-blocking nit: The caveat says 'in Audit mode a weak DSRM or local Administrator password is accepted and only logged', but troubleshoot.md line 99 says Active Directory always validates a new DSRM password against the domain's password complexity requirements, and operations.md line 43 only says Password Protection 'bad' passwords are processed in audit mode. So a DSRM password that fails plain AD complexity is still rejected in Audit mode; only passwords blocked by Password Protection itself are let through. The wording 'weak' blurs the two.",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-hybrid-pwprot-upgrade-from-1-1-10-3-needs-clean-reinstall",
+      "recordSha256": "9b9ca03cd8abaac3f9bb3835a1f830b4b6da14f93fe9ce8678a61e2f40ba42cf",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/howto-password-ban-bad-on-premises-agent-versions.md 134-152 and 158-162 say release 1.2.10.0 (August 17, 2018) states in-place upgrade from 1.1.10.3 is not supported and gives an installation error, you must completely uninstall the DC agent and proxy and install from scratch, proxy re-registration is required but forest re-registration is not (149), both installers support in-place upgrade to future versions (146), DC agent in-place upgrades need a reboot (152), and 1.1.10.3 (June 15, 2018) is the initial public preview release (162); line 12-14 shows 1.2.177.1 dated March 28, 2022 as the newest entry.\nStatus words re-read: not supported, installation error, must completely uninstall, required, not required, will require a reboot, initial public preview, August 17, 2018, June 15, 2018, March 28, 2022, all match.\nCaveat check: 3 limitation signals in section (149 not supported, 149 re-registration of proxy required, 152 reboot), all kept; the historic scope is stated.\nNot yet known items preserved: yes (current agent version)",
+      "recommendedLabel": "checked-against-docs"
+    }
+  ],
+  "note": "Converted from jsonl by the thread; helper agent ids are not recoverable as session ids. Entries whose record hash changed after the audit were dropped. Filtered for a record PR: only entries for records in that PR, hash-matched, judgment ok."
+}
