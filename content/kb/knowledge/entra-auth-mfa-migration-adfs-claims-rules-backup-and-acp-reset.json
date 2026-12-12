@@ -1,0 +1,71 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "entra-auth-mfa-migration-adfs-claims-rules-backup-and-acp-reset",
+  "kind": "gotcha",
+  "title": "AD FS migration: back up additional authentication rules, and moving off access control policies uses Set-AdfsRelyingPartyTrust with a null policy name",
+  "services": [
+    "entra"
+  ],
+  "claim": "The page makes it a step to upgrade the AD FS farm to AD FS 2019 and the farm behavior level to 4 first. It says AD FS 2019 added the ability to pick an additional authentication provider per relying party by group membership, which lets Entra MFA be adopted while keeping other authentication intact. It tells admins to back up claims rules before changing them, since they will be restored during cleanup, and shows reading global rules with Get-AdfsAdditionalAuthenticationRule and per-trust rules from the AdditionalAuthenticationRules property. The page says access control policies cannot be configured to invoke a provider based on group membership, and that running Set-AdfsRelyingPartyTrust with AccessControlPolicyName set to null for each relying party trust using the MFA Server provider moves the logic of the access control policy into additional authentication rules. The new rules call AzureMfaAuthentication for members of a group SID and AzureMfaServerAuthentication for non-members, appended to the existing rules (the page says that, depending on configuration, you may need to copy the existing rule and append the new rules), which the page's example assumes prompt for MFA outside the corporate network. The claims rules need an on-premises security group, and you need the group SID.",
+  "caveat": "Stated by the docs, not tested in a tenant. Not yet known: whether the null-policy command can be reversed other than by restoring the backed-up rules; the page says to restore the rules during cleanup. Our inference: the sample uses Set-AdfsAdditionalAuthenticationRule, so rule text that leaves out the existing rules could replace them; the page only says you may need to copy and append. Our inference: skipping the backup makes rollback of an access control policy hard; the page tells you to back up but does not state that.",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/how-to-migrate-mfa-server-to-mfa-user-authentication.md",
+      "lines": "77-82",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/how-to-migrate-mfa-server-to-mfa-user-authentication",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/how-to-migrate-mfa-server-to-mfa-user-authentication.md",
+      "lines": "88-123",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/how-to-migrate-mfa-server-to-mfa-user-authentication",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/how-to-migrate-mfa-server-to-mfa-user-authentication.md",
+      "lines": "127-128",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/how-to-migrate-mfa-server-to-mfa-user-authentication",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/how-to-migrate-mfa-server-to-mfa-user-authentication.md",
+      "lines": "138-144",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/how-to-migrate-mfa-server-to-mfa-user-authentication",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/how-to-migrate-mfa-server-to-mfa-user-authentication.md",
+      "lines": "155-164",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/how-to-migrate-mfa-server-to-mfa-user-authentication",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/how-to-migrate-mfa-server-to-mfa-user-authentication.md",
+      "lines": "167-168",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/how-to-migrate-mfa-server-to-mfa-user-authentication",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 60,
+  "related": [],
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "offline drafting thread, session cse_01SuueLLdHTiw9KLhrCLDprN"
+    }
+  ],
+  "created": "2026-12-06",
+  "updated": "2026-12-07"
+}
