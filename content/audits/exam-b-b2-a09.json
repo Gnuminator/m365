@@ -1,0 +1,31 @@
+{
+  "schema": "audit/1",
+  "type": "audit",
+  "id": "exam-b-b2-a09",
+  "batch": "Full caveat re-audit 2026-12-08, packet F41 (offline, nothing pushed)",
+  "auditor": {
+    "kind": "agent",
+    "ref": "helper subagent full-reaudit-F41 spawned by thread Sample re-audit of old-format audits (no own session id)"
+  },
+  "date": "2026-12-08",
+  "commit": "df767ab0f82a61563f9dcad4b7a883021c6ca3d7",
+  "sampleRule": "One record at a time under AUDIT-RULES-ADDENDUM.md; minor nits recorded as ok with a note.",
+  "batchSize": 2,
+  "records": [
+    {
+      "record": "knowledge/entra-connect-ad-ds-connector-password-change-no-start-credentials",
+      "recordSha256": "f7a27ab74e1731a062ea92d2788bf0f3a067ad6fc96c48802876f7a5b08d7234",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/hybrid/connect/how-to-connect-sync-change-addsacct-pass.md 13-17 and 23-38 say that after changing the AD DS connector account password in AD you must update it in Synchronization Service Manager (Connectors, Properties, Connect to Active Directory Forest) and restart the Microsoft Entra ID Sync service, otherwise imports and exports fail with no-start-credentials and event 6000 appears.\nStatus words re-read: must, no-start-credentials, Event ID 6000, credentials were invalid, restart, memory cache, import or export fails, all match\nCaveat check: 2 limitation signals in source section (13 otherwise sync can no longer synchronize correctly, 38 restart so old password leaves cache), all kept; the sync-stops sentence is marked as inference\nNot yet known items preserved: yes (newer builds offering another way; inference about sync stopping)",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-cba-federation-crl-20mb-10s-limit-and-missing-url",
+      "recordSha256": "1111e6a21a569d703606bd93e233c0171f6b72fc87e5fca89b7ac001bc120f03",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/certificate-based-authentication-federation-get-started.md 32, 38-39, 71 and 75 say each CA must have a CRL at an internet-facing URL, the maximum CRL Entra can download and cache is 20MB within 10 seconds or CBA with that CA's certificates fails, advice to keep lifetimes reasonable and clean up expired certificates, the portal path Entra ID > Identity Secure Score > Certificate authorities, and that if the CRL URL isn't set authentication with revoked certificates won't fail.\nStatus words re-read: must, 20MB, 10 seconds, must not exceed, will fail, won't fail, internet-facing, only supported for federated environments (line 30, not in claim), Global Administrator (line 70, not in claim), all cited ones match\nCaveat check: 5 limitation signals in source section (30 federated only, 32 must have CRL, 39 limits and failure, 70 Global Administrator, 75 URL not set revoked certificates won't fail); missing: Global Administrator role at line 70 and federated-only scope at line 30\nNot yet known items preserved: yes (limits for non-federated CBA; odd portal path; inference on revoked certificates labelled) Non-blocking nit: The record describes the CA upload step (line 71-75) but omits that line 70 requires signing in as a Global Administrator for it; the claim also does not say line 30 limits federated CBA to federated environments (EAS excepted). Neither changes the CRL limit claim.",
+      "recommendedLabel": "checked-against-docs"
+    }
+  ],
+  "note": "Converted from jsonl by the thread; helper agent ids are not recoverable as session ids. Entries whose record hash changed after the audit were dropped. Filtered for a record PR: only entries for records in that PR, hash-matched, judgment ok."
+}
