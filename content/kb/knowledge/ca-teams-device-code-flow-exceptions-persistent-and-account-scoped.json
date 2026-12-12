@@ -1,0 +1,71 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "ca-teams-device-code-flow-exceptions-persistent-and-account-scoped",
+  "kind": "gotcha",
+  "title": "Device code flow exceptions for Teams resource accounts are persistent and cover any app, not just Teams",
+  "services": [
+    "entra"
+  ],
+  "claim": "The page says Teams devices need device code flow for initial sign-in and for reauthentication after events like password changes or Conditional Access policy changes, so the exception is persistent, not time-boxed. Passwordless Teams resource accounts need it only at initial provisioning but should stay in the group so reprovisioning is not blocked. The exception is account-scoped: there is no way to limit it to one resource or scenario, and an excluded account can use device code flow for any app or resource in scope. Membership should be limited to genuine resource accounts, monitored and owner-approved, and personal Teams device scenarios should avoid broad user exclusions. Retiring a device means removing the account from the group and disabling or deleting it. The group exception works together with a second one: the page says the Device Registration Service resource must be excluded under Target resources so device registration through device code flow is not blocked, and calls this exclusion required. Our inference: a policy with only the group exclusion would still block device registration for accounts in the group.",
+  "caveat": "Stated by the docs, not tested in a tenant. Both exceptions are needed: the group of resource accounts and the Device Registration Service resource exclusion, which the page calls required. Our inference, not stated: building only the group exclusion would leave device registration blocked. Not yet known how often membership should be reviewed; the page only says regularly. Our inference: a compromised excluded account could be used for any device code flow attack, which follows from the any-resource statement but is not stated.",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/policy-teams-devices-device-code-flow.md",
+      "lines": "46-47",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-teams-devices-device-code-flow",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/policy-teams-devices-device-code-flow.md",
+      "lines": "86",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-teams-devices-device-code-flow",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/policy-teams-devices-device-code-flow.md",
+      "lines": "64-66",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-teams-devices-device-code-flow",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/policy-teams-devices-device-code-flow.md",
+      "lines": "97-111",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-teams-devices-device-code-flow",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/policy-teams-devices-device-code-flow.md",
+      "lines": "151-153",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-teams-devices-device-code-flow",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/policy-teams-devices-device-code-flow.md",
+      "lines": "167-167",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/policy-teams-devices-device-code-flow",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 60,
+  "related": [],
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "offline drafting thread, session cse_01SuueLLdHTiw9KLhrCLDprN"
+    }
+  ],
+  "created": "2026-12-06",
+  "updated": "2026-12-07"
+}
