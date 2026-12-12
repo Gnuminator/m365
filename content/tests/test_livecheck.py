@@ -180,6 +180,31 @@ class EndToEnd(unittest.TestCase):
             self.assertTrue(os.path.exists(os.path.join(t, "out", "diffs", "rec-1__2.txt")))
             self.assertIn("rec-1", md)
 
+    def test_baseline_pin_derives_the_page_address_from_the_path(self):
+        header = ("---\nsource: https://learn.microsoft.com/entra/identity/x\nread_on: 2026-12-12\n"
+                  "learn_updated_at: 2026-12-10T00:00:00.0000000Z\nsha256: abc\n---\n")
+        sentence = "You can assign up to 10 profiles to a single group of users in the tenant at one time."
+        baseline = header + "# Title\n\n" + sentence + "\n"
+        url = "https://learn.microsoft.com/entra/identity/x"
+        live = '<html><head></head><body><p>%s</p></body></html>' % sentence
+        with tempfile.TemporaryDirectory() as t:
+            fx = os.path.join(t, "fx")
+            os.makedirs(os.path.join(fx, "raw"))
+            os.makedirs(os.path.join(fx, "live"))
+            pins = {"b-1": {"id": "b-1", "repo": "Gnuminator/m365-baselines", "commit": "d" * 40}}
+            raw = "%s/Gnuminator/m365-baselines/%s/%s" % (L.RAW, "d" * 40, "entra/identity/x.md")
+            open(os.path.join(fx, "raw", fname(raw)), "w").write(baseline)
+            open(os.path.join(fx, "live", fname(url)), "w").write(live)
+            rec = {"type": "knowledge", "id": "rec-b", "sources": [
+                {"pin": "b-1", "path": "entra/identity/x.md", "lines": "9", "url": url},
+                {"pin": "b-1", "path": "entra/identity/x.md", "lines": "9", "url": "https://learn.microsoft.com/entra/identity/other"}]}
+            rf = os.path.join(t, "rec-b.json")
+            json.dump(rec, open(rf, "w"))
+            rep, _ = L.run([rf], pins, os.path.join(t, "out"), fixtures=fx)
+            self.assertEqual(rep["sources"][0]["verdict"], "unchanged")
+            self.assertNotIn("urlNote", rep["sources"][0])
+            self.assertIn("urlNote", rep["sources"][1])
+
 
 if __name__ == "__main__":
     unittest.main()

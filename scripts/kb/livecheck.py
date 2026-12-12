@@ -260,8 +260,9 @@ def read_lines(text, spec):
 
 ALLOWED_REPOS = {"MicrosoftDocs/azure-docs", "MicrosoftDocs/azure-docs-cli", "MicrosoftDocs/azure-docs-powershell",
                  "MicrosoftDocs/entra-docs", "MicrosoftDocs/powershell-docs", "MicrosoftDocs/windowsserverdocs",
-                 "merill/memdocs",
+                 "merill/memdocs", "Gnuminator/m365-baselines",
                  "microsoftgraph/microsoft-graph-devx-content", "microsoftgraph/msgraph-metadata"}
+BASELINES_REPO = "Gnuminator/m365-baselines"
 ID_OK = re.compile(r"[A-Za-z0-9._-]{1,120}")
 
 
@@ -296,6 +297,9 @@ def _check_source(rec_id, idx, src, pins, http_raw, http_live, outdir):
         out.update(verdict="skipped-capture", note="baseline text is private, check on a trusted machine")
         return out
     derived = derive_url(src["path"])
+    if pin.get("repo") == BASELINES_REPO:
+        # Baseline files mirror the Learn address: <service>/<page>.md is learn.microsoft.com/<service>/<page>.
+        derived = None if "/includes/" in src["path"] else LEARN + "/" + re.sub(r"\.md$", "", src["path"])
     if derived and out["liveUrl"] and norm_url(derived) != norm_url(out["liveUrl"]):
         out["urlNote"] = "record url and path-derived url differ: " + derived
     if not out["liveUrl"]:
