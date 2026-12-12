@@ -1,0 +1,29 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "entra-windows-sign-in-mfa-errors-and-excluding-vm-sign-in-app",
+  "kind": "gotcha",
+  "title": "MFA policies can break Entra RDP sign-in; the docs offer removing per-user MFA or excluding the VM Sign-in app, which weakens protection",
+  "services": ["entra"],
+  "claim": "For Entra RDP sign-in to Azure Windows VMs and Arc-enabled Windows servers, the pages say that when a Conditional Access policy requires MFA, the connecting device must use strong authentication such as Windows Hello, otherwise the user can see 'The sign-in method you're trying to use isn't allowed'. A legacy per-user Enabled or Enforced Entra MFA setting can produce the 'Your credentials didn't work' error, and the page says removing the per-user MFA setting resolves it. If Windows Hello for Business is not an option, the page says to configure a Conditional Access policy that excludes the Microsoft Azure Windows Virtual Machine Sign-in app. The Windows VM page states Windows Hello for Business with RDP conditions on the trust model, and gives two different statements: one note says it is available only for certificate trust and not key trust, while the later section says certificate trust or key trust. Our inference: that exclusion removes the MFA requirement for sign-in to those VMs for everyone the policy would have covered, so it is a security trade-off, not a neutral fix.",
+  "caveat": "Stated by the docs, not tested in a tenant. Docs disagree on Windows Hello for Business with RDP: line 238 of the Windows VM page says certificate trust only, not key trust, while line 407 says certificate trust or key trust. Not yet known whether key trust deployments can use it.The page presents the exclusion as a fix and does not warn about the trade-off; the trade-off is our inference. Not yet known whether an authentication strength policy that allows other methods could be used instead.",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/devices/howto-vm-sign-in-azure-ad-windows.md",
+      "lines": "238",
+      "url": "https://learn.microsoft.com/entra/identity/devices/howto-vm-sign-in-azure-ad-windows",
+      "changes": "reworded"
+    },
+    {"pin": "entra-docs-670712f0", "path": "docs/identity/devices/howto-vm-sign-in-azure-ad-windows.md", "lines": "391-407", "url": "https://learn.microsoft.com/entra/identity/devices/howto-vm-sign-in-azure-ad-windows", "changes": "reworded"},
+    {"pin": "entra-docs-670712f0", "path": "docs/identity/devices/howto-arc-sign-in-windows.md", "lines": "354-370", "url": "https://learn.microsoft.com/entra/identity/devices/howto-arc-sign-in-windows", "changes": "reworded"}
+  ],
+  "trust": {"label": "unverified"},
+  "status": "draft",
+  "reviewEveryDays": 60,
+  "related": [],
+  "authors": [{"kind": "agent", "ref": "offline drafting thread, session cse_01SuueLLdHTiw9KLhrCLDprN"}],
+  "created": "2026-12-06",
+  "updated": "2026-12-07"
+}
