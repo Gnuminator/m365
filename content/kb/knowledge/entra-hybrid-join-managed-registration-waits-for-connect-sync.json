@@ -1,0 +1,39 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "entra-hybrid-join-managed-registration-waits-for-connect-sync",
+  "kind": "behaviour",
+  "title": "In a managed tenant, hybrid join registers a self-signed certificate in AD, and the device object appears only after Entra Connect syncs it",
+  "services": [
+    "entra"
+  ],
+  "claim": "The registration page says the Automatic Device Join task starts at domain join, is triggered by user sign in, and is retried every hour; it does not depend only on sign in. The task reads the keywords attribute of the service connection point in the AD configuration partition to decide whether registration goes to Azure DRS or an enterprise registration service on premises. In a managed environment it creates a self-signed certificate and writes it to the userCertificate attribute of the computer object. The computer cannot authenticate to Azure DRS until a device object with that certificate exists in Entra ID. Entra Connect notices the change and at its next synchronisation cycle sends the certificate, object GUID and computer SID to Azure DRS, which creates the device object. The task then authenticates with the private key, gets an ID token, creates the TPM-bound device and transport keys, and sends the registration request. The device ID and certificate are saved, with the certificate placed in the computer Personal store, and the task exits.",
+  "caveat": "Stated by the docs, not tested in a tenant. Not yet known how long a sync cycle is in the page's setting. Our inference: until the sync has run, the device shows as pending, which matches the Pending state described on the manage devices page, but this page does not use that word.",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/devices/device-registration-how-it-works.md",
+      "lines": "56-63",
+      "url": "https://learn.microsoft.com/entra/identity/devices/device-registration-how-it-works",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "related": [
+    "knowledge/entra-device-overview-counts-lag-and-hybrid-owner-search",
+    "knowledge/entra-hybrid-join-line-of-sight"
+  ],
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "offline drafting thread, session cse_01SuueLLshsyAYkfjuo3WTAP"
+    }
+  ],
+  "created": "2026-12-06",
+  "updated": "2026-12-06"
+}

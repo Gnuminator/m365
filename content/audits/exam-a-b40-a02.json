@@ -1,0 +1,24 @@
+{
+  "schema": "audit/1",
+  "type": "audit",
+  "id": "exam-a-b40-a02",
+  "batch": "Full caveat re-audit 2026-12-08, packet F32 (offline, nothing pushed)",
+  "auditor": {
+    "kind": "agent",
+    "ref": "helper subagent full-reaudit-F32 spawned by thread Sample re-audit of old-format audits (no own session id)"
+  },
+  "date": "2026-12-08",
+  "commit": "df767ab0f82a61563f9dcad4b7a883021c6ca3d7",
+  "sampleRule": "One record at a time under AUDIT-RULES-ADDENDUM.md; minor nits recorded as ok with a note.",
+  "batchSize": 1,
+  "records": [
+    {
+      "record": "knowledge/entra-hybrid-join-managed-registration-waits-for-connect-sync",
+      "recordSha256": "96d2a77244cfefd1f7ff9e280c76db26dd080a68fe3c8a056bb17b3af84d6398",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/devices/device-registration-how-it-works.md 56-63 say the Automatic Device Join task triggers on domain join and user sign-in and retries every hour, reads the keywords attribute of the service connection point, in a managed environment writes a self-signed certificate to userCertificate, the computer cannot authenticate to Azure DRS until a device object with that certificate exists, Connect sends userCertificate, object GUID and computer SID on its next synchronization cycle, then ID token, keys, registration request, device ID saved and certificate placed in the Personal store, and the task exits. Read 50-80 including the federated flow.; Status words re-read: retried every hour, doesn't solely depend, can't authenticate until, next synchronization cycle, TPM bound (preferred), Windows 10 or newer, all match except preferred dropped; Caveat check: 3 limitation signals in source section (computer cannot authenticate until device object exists, next sync cycle timing, TPM preferred only), 2 kept and the preferred wording is lost; Not yet known items preserved: yes (sync cycle length; pending-state inference flagged) Non-blocking nit: Line 61 says the task creates a TPM bound (preferred) RSA 2048 bit key pair. The claim says the task creates the TPM-bound device and transport keys, dropping preferred and so making TPM binding sound unconditional. Line 56 also scopes the flow to a domain joined Windows 10 or newer computer, which the claim does not state.",
+      "recommendedLabel": "checked-against-docs"
+    }
+  ],
+  "note": "Converted from jsonl by the thread; helper agent ids are not recoverable as session ids. Entries whose record hash changed after the audit were dropped. Filtered for a record PR: only entries for records in that PR, hash-matched, judgment ok."
+}

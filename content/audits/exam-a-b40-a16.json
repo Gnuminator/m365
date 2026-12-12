@@ -1,0 +1,38 @@
+{
+  "schema": "audit/1",
+  "type": "audit",
+  "id": "exam-a-b40-a16",
+  "batch": "Full caveat re-audit 2026-12-08, packet H13 (offline, nothing pushed)",
+  "auditor": {
+    "kind": "agent",
+    "ref": "helper subagent sample-reaudit-H13 spawned by thread Sample re-audit of old-format audits (no own session id)"
+  },
+  "date": "2026-12-08",
+  "commit": "df767ab0f82a61563f9dcad4b7a883021c6ca3d7",
+  "sampleRule": "One record at a time under AUDIT-RULES-ADDENDUM.md; minor nits recorded as ok with a note.",
+  "batchSize": 3,
+  "records": [
+    {
+      "record": "knowledge/entra-csync-keep-cloud-only-hybrid-identity-admin-to-avoid-lockout",
+      "recordSha256": "c35ea9b32560ff9245175882a114482847ff55f22a89abc435711bd19f2c425c",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/hybrid/cloud-sync/tutorial-existing-forest.md 25; line 25 says to create a cloud-only Hybrid Identity Administrator account so the tenant can be managed if on-premises services fail, and that completing the step is critical to avoid being locked out. Status words re-read: cloud-only, Hybrid Identity Administrator, critical, locked out, first prerequisite (item 1 under In the Microsoft Entra admin center), all match. Caveat check: 1 limitation signal in the prerequisites section (the lockout warning itself; on-premises firewall and host prerequisites at lines 30-45 are out of scope), kept. Not yet known items preserved: yes (monitoring/policy exemption, role sufficiency).",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-hybrid-join-federated-registration-and-device-writeback",
+      "recordSha256": "124ffd3f6cff7595f8297f32af2e9642ecfabb1f05a2b7421d671fb0d3448cd0",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/devices/device-registration-how-it-works.md 73-79; line 75 says in federated environments the computer authenticates to the enterprise registration endpoint with Windows Integrated Authentication and gets a token with object GUID, computer SID and domain joined claims, line 77 the enterprise PRT from the on-premises STS validated by Windows Server 2016 AD FS, line 79 if device writeback is enabled Connect writes the device object to AD at the next sync cycle and writeback is required for hybrid deployment using certificate trust. Status words re-read: if enabled, required, Windows Integrated Authentication, Windows Server 2016, next synchronization cycle, all match. Caveat check: 3 limitation signals (writeback conditional, certificate trust requirement, Server 2016 naming), all kept. Not yet known items preserved: yes (later AD FS versions, failure when writeback is off).",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-hybrid-pta-agents-auto-update-and-need-port-80",
+      "recordSha256": "bd6a2a325f366ebe2351f6695cf92e34eb8a10eae661678bd1d5a3ebae2bcf1c",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/hybrid/connect/reference-connect-pta-version-history.md 13 and reference-connect-ports.md 79; line 13 says PTA agents are updated automatically when a new version is released, line 79 says HTTP 80 downloads CRLs and is also needed for the connector auto-update capability to function properly. Status words re-read: automatically, also needed, function properly, all match; the 'blocking port 80 stops updates but not sign-ins' is labelled an inference and kept out of the source claim. Caveat check: 2 limitation signals (port 80 dependence, table scope Connect with SSO line 73), the table scope is missing. Not yet known items preserved: yes (how long an old agent stays supported). Non-blocking nit: reference-connect-ports.md lines 72-75 head the port 80 row (line 79) as 'Table 6a - Pass-through Authentication with SSO', described at line 73 as ports 'required for communication between the Microsoft Entra Connect and Microsoft Entra ID'. The record presents it as a requirement for the PTA agents without saying it comes from the Connect-with-SSO table, so a reader could take it as a standalone PTA agent firewall rule.",
+      "recommendedLabel": "checked-against-docs"
+    }
+  ],
+  "note": "Converted from jsonl by the thread; helper agent ids are not recoverable as session ids. Entries whose record hash changed after the audit were dropped. Filtered for a record PR: only entries for records in that PR, hash-matched, judgment ok."
+}
