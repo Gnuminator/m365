@@ -93,6 +93,39 @@ class Migrate(unittest.TestCase):
         self.assertEqual(res[0]["verdict"], "no-baseline")
         self.assertFalse(did)
 
+    def test_frozen_path_cannot_leave_the_cache_folder(self):
+        online = M.Frozen(self.cache, offline=False)  # a bad path must be refused before any network or file access
+        pin = self.pins["memdocs-1"]
+        for bad in ("../../evil.md", "/etc/passwd", "a/../../b.md", "a//b.md", "a\nb.md"):
+            self.assertIsNone(online.get(pin, bad), bad)
+        self.assertIsNone(online.get({"id": "../x", "repo": "merill/memdocs", "commit": "c" * 40}, "intune/a.md"))
+        self.assertFalse(os.path.exists(os.path.join(self.t, "evil.md")))
+
+    def test_a_source_that_is_not_an_object_does_not_crash(self):
+        open(os.path.join(self.base, "intune", "a.md"), "w").write(HEADER + "# Title\n\n" + S1 + "\n\n" + S2 + "\n")
+        rec = {"type": "knowledge", "id": "rec-3", "sources": ["text", None, 5, {
+            "pin": "memdocs-1", "path": "intune/a.md", "lines": "6", "url": "https://learn.microsoft.com/intune/a", "changes": "reworded"}]}
+        res, did = M.migrate_record(rec, self.pins, self.pins["m365-baselines-x"], self.frozen, self.base, {})
+        self.assertTrue(did)
+        self.assertEqual([r["verdict"] for r in res], ["migrate"])
+
+    def test_two_sources_on_one_page_one_migrates_one_drifts_and_stays_visible(self):
+        open(os.path.join(self.base, "intune", "a.md"), "w").write(
+            HEADER + "# Title\n\n" + S1 + "\n\n" + S2.replace("false", "true") + "\n")
+        url = "https://learn.microsoft.com/intune/a"
+        rec = {"type": "knowledge", "id": "rec-4", "sources": [
+            {"pin": "memdocs-1", "path": "intune/a.md", "lines": "6", "url": url, "changes": "reworded"},
+            {"pin": "memdocs-1", "path": "intune/a.md", "lines": "8", "url": url, "changes": "reworded"}]}
+        for run in (1, 2):
+            res, did = M.migrate_record(rec, self.pins, self.pins["m365-baselines-x"], self.frozen, self.base, {})
+            verdicts = [r["verdict"] for r in res]
+            if run == 1:
+                self.assertEqual(verdicts, ["migrate", "drift"])
+                self.assertTrue(did)
+            else:
+                self.assertEqual(verdicts, ["already", "drift"])  # the drift is not hidden by the migrated source
+                self.assertFalse(did)
+
     def test_second_run_does_nothing(self):
         rec, res, did = self.run_one("# Title\n\n" + S1 + "\n\n" + S2 + "\n")
         self.assertTrue(did)

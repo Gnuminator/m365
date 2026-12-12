@@ -4,8 +4,9 @@
 For every source that cites a frozen repo pin (entra-docs, memdocs, defender-docs and so on), this finds the
 same sentences in the baseline file for the same Learn page (Gnuminator/m365-baselines), and adds a NEW source
 that cites the baseline pin with the matching line range and a short exact quote. The old frozen source stays in
-the record, because the record text refers to its file names and line numbers. The old source is history: when a
-record has a baseline source for the same page, live-check ignores the frozen one (see livecheck.py).
+the record, because the record text refers to its file names and line numbers. The old source is history. Today live-check
+still checks both sources; a later change to livecheck.py will ignore a frozen source once the record cites the
+baselines for the same page.
 
 Rules:
 - A source is migrated only when every checkable sentence of the old passage is found in the baseline lines it
@@ -52,6 +53,13 @@ def page_path(url):
     return path + ".md"
 
 
+def plain_path(path):
+    """True for a relative path of plain characters with no .. part, the same test livecheck applies."""
+    p = str(path or "")
+    return bool(re.fullmatch(r"[A-Za-z0-9_./ -]+", p)) and not p.startswith("/") \
+        and ".." not in p.split("/") and "" not in p.split("/")
+
+
 class Frozen:
     """Frozen file text from a cache folder, fetched with a plain GET when missing."""
 
@@ -59,6 +67,9 @@ class Frozen:
         self.cache, self.delay, self.offline, self.last = cache, delay, offline, 0.0
 
     def get(self, pin, path):
+        # Record and pin text is data from a pull request: only a plain relative path may reach the file system.
+        if not plain_path(path) or not re.fullmatch(r"[A-Za-z0-9._-]{1,120}", str(pin.get("id", ""))):
+            return None
         key = os.path.join(self.cache, pin["id"], *path.split("/"))
         if os.path.exists(key):
             return open(key, encoding="utf-8", newline="").read().replace("\r\n", "\n")
@@ -150,23 +161,20 @@ def map_passage(passage, base_lines, grams):
 def migrate_record(rec, pins, new_pin, frozen, baselines_dir, cache_lines):
     """List of results, one per frozen source. Adds new sources to rec in place when migrating (rec is a copy)."""
     results, added = [], []
-    # Pages that already have a baseline source from before this run. Several old sources on one page each
-    # get their own new source (different passages), so only these count as already migrated.
-    have = {(s.get("pin"), L.norm_url(str(s.get("url") or ""))) for s in rec.get("sources", [])
+    # Baseline sources the record already has (page, file and lines). A frozen source whose passage maps to
+    # one of these is already migrated. A passage that drifted is still reported as drift.
+    have = {(L.norm_url(str(s.get("url") or "")), s.get("path"), s.get("lines")) for s in rec.get("sources", [])
             if isinstance(s, dict) and s.get("pin") == new_pin["id"]}
     for idx, s in enumerate(list(rec.get("sources", [])), 1):
+        if not isinstance(s, dict):
+            continue
         out = {"record": rec.get("id"), "n": idx, "pin": s.get("pin"), "path": s.get("path"), "lines": s.get("lines")}
         pin = pins.get(s.get("pin"))
-        if not isinstance(s, dict) or not pin or pin.get("pinKind") == "live-capture" or not s.get("path") \
+        if not pin or pin.get("pinKind") == "live-capture" or not s.get("path") \
                 or s.get("external") or pin.get("repo") == new_pin.get("repo"):
             continue
         if not s.get("lines") or not s.get("url"):
             out.update(verdict="skipped", note="no lines or no url")
-            results.append(out)
-            continue
-        key = (new_pin["id"], L.norm_url(s["url"]))
-        if key in have:
-            out.update(verdict="already", note="record already cites the baseline for this page")
             results.append(out)
             continue
         bpath = page_path(s["url"])
@@ -191,7 +199,10 @@ def migrate_record(rec, pins, new_pin, frozen, baselines_dir, cache_lines):
         base_lines, grams = cache_lines[bfile]
         r = map_passage(passage, base_lines, grams)
         out.update(r)
-        if r["verdict"] == "migrate":
+        if r["verdict"] == "migrate" and (L.norm_url(s["url"]), bpath, r["lines"]) in have:
+            out.update(verdict="already", note="record already cites these baseline lines")
+        elif r["verdict"] == "migrate":
+            have.add((L.norm_url(s["url"]), bpath, r["lines"]))
             new = {"pin": new_pin["id"], "path": bpath, "lines": r["lines"], "quote": r["quote"],
                    "url": s["url"], "changes": s.get("changes", "reworded")}
             added.append((idx, new))
