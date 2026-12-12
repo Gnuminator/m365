@@ -1,0 +1,27 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "ca-managed-policy-user-risk-remediation-group-and-skip-rule",
+  "kind": "behaviour",
+  "title": "The managed user-risk remediation policy skips tenants that already have an enabled user-risk policy and scopes to a P2-capped group",
+  "services": ["entra"],
+  "claim": "The managed policy 'Require remediation for high-risk users' needs P2 and targets tenants without an enabled customer-managed user-risk policy. Microsoft skips tenants that already have an enabled customer-managed Conditional Access policy targeting user risk. Existing user-risk policies in Report-only or Off do not prevent creation, and the check is specific to user-risk policies. A new security group 'Conditional Access: User Risk remediation' is created alongside it and filled with eligible active users registered for MFA, up to the tenant's P2 licence count. The policy remediates user risk, not sign-in risk, and is not supported for external and guest users. Precedence if a user is under several risk policies: Require risk remediation overrides Require password change, and Block overrides all others. Authentication strength and sign-in frequency (every time) are applied automatically. Hybrid tenants: eligible tenants have password hash sync so users can self-remediate by password change after MFA. If left in Report-only, Microsoft enables it on the schedule communicated to the tenant. A separate 'Block access for high-risk users' managed policy also exists, for P2 tenants without security defaults.",
+  "caveat": "Stated by the docs, not tested in a tenant. Our inference: a tenant with both a customer risk policy in Report-only and this one could see two policies evaluate; the page does not describe the combined result beyond the precedence rule. Not yet known: the enforcement schedule date (the page refers to a schedule communicated to your tenant but gives none). Not yet known whether users beyond the P2-capped group are left unprotected.",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/managed-policies.md",
+      "lines": "147-177",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/managed-policies",
+      "changes": "restructured"
+    }
+  ],
+  "trust": { "label": "unverified" },
+  "status": "draft",
+  "reviewEveryDays": 60,
+  "related": ["knowledge/ca-user-risk-policy-settings"],
+  "authors": [{ "kind": "agent", "ref": "offline drafting thread, session cse_01SuueLLdHTiw9KLhrCLDprN" }],
+  "created": "2026-12-06",
+  "updated": "2026-12-07"
+}
