@@ -1,0 +1,50 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "entra-connect-topology-multi-tenant-writeback-forest-level-limits",
+  "kind": "gotcha",
+  "title": "With several tenants, only one may write back to AD, and forest-wide features such as Seamless SSO overwrite each other",
+  "services": [
+    "entra"
+  ],
+  "claim": "For one AD synced to several Entra tenants, the page says only one tenant's sync can be configured to write back to Active Directory for the same object. That covers device writeback, group writeback and Hybrid Exchange configuration; the exception is password writeback. Password hash sync from one AD to several tenants for the same user is supported, and if it is on, password writeback can be on in several tenants: a change in one tenant is written back to AD and password hash sync updates the other tenants. Hybrid experiences that use forest-level configuration in AD, such as Seamless SSO and Entra hybrid join (non-targeted approach), are not supported with more than one tenant, because doing so would overwrite the other tenant's configuration and make it unusable. GAL synchronization is not done automatically in this topology and needs an additional custom MIM implementation so each tenant has a full GAL in Exchange Online and Skype for Business Online.",
+  "caveat": "Stated by the docs, not tested in a tenant. Not yet known whether the targeted hybrid join approach can be used with several tenants; the page's wording restricts only the non-targeted approach and does not say more. Not yet known how to recover a tenant whose configuration was overwritten; the page only warns that it becomes unusable.",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/plan-connect-topologies.md",
+      "lines": "153-154",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/plan-connect-topologies",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/plan-connect-topologies.md",
+      "lines": "156",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/plan-connect-topologies",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/plan-connect-topologies.md",
+      "lines": "161",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/plan-connect-topologies",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 60,
+  "related": [],
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "offline drafting thread, session cse_01SuueLLdHTiw9KLhrCLDprN"
+    }
+  ],
+  "created": "2026-12-07",
+  "updated": "2026-12-07"
+}
