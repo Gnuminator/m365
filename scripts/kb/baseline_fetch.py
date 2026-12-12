@@ -17,8 +17,9 @@ Header values come from the server, so they are cut to printable ASCII and bound
 Change test: a 304 means nothing changed. A 200 is compared by sha256 of the normalised body, so a
 new ETag with the same text is not reported as a change. Learn's ms.date is never trusted.
 
-Politeness: one connection, one request per second by default, an identified user agent, two retries
-with backoff on 5xx, and the whole run stops at the first 429 or after three failures in a row.
+Politeness: one connection, one request per second at most (the delay cannot be set lower), an
+identified user agent, no retries, and the whole run stops at the first 429 or 503 (throttling) or
+after three other failures in a row.
 Only https://learn.microsoft.com is ever contacted. Nothing is deleted: a page that disappears is
 recorded in gone.json and its old file stays (labelled history, never silently dropped).
 
@@ -166,11 +167,14 @@ def run(urls, out, fetch=http_get, delay=1.0, sleep=time.sleep, now=today, limit
         report["requests"] += 1
         r = fetch(url, headers)
         sleep(delay)
-        if r.status == 429:
-            report["stopped"] = "429 from Learn, stopped the run (try again later, slower)"
+        if r.status in (429, 503):
+            ra = clean(r.headers.get("retry-after", ""), 40)
+            report["stopped"] = "%s from Learn, stopped the run at once (try again later)%s" % (
+                r.status, ", Retry-After: " + ra if ra else "")
             break
         if r.status == 304:
             checked[url] = date
+            gone.pop(url, None)
             report["unchanged"].append(url)
             fails = 0
             continue
@@ -201,6 +205,7 @@ def run(urls, out, fetch=http_get, delay=1.0, sleep=time.sleep, now=today, limit
         sha = hashlib.sha256(body.encode("utf-8")).hexdigest()
         etag, lm = r.headers.get("etag", ""), r.headers.get("last-modified", "")
         checked[url] = date
+        gone.pop(url, None)
         if old.get("sha256") == sha:
             # same text, maybe a new ETag: keep the file but remember the ETag so the next check is a 304
             if old.get("etag") != clean(etag):
@@ -243,7 +248,7 @@ def main():
     g.add_argument("--records", help="folder of knowledge records; all cited URLs are fetched")
     ap.add_argument("--out", required=True, help="working copy of the baselines repo")
     ap.add_argument("--report", help="write the report as JSON here")
-    ap.add_argument("--delay", type=float, default=1.0)
+    ap.add_argument("--delay", type=float, default=1.0, help="seconds between requests, never below 1.0")
     ap.add_argument("--limit", type=int, help="only the first N urls (for a trial)")
     a = ap.parse_args()
     if a.urls:
@@ -251,7 +256,7 @@ def main():
             urls = [l.strip() for l in f if l.strip() and not l.startswith("#")]
     else:
         urls = urls_from_records(a.records)
-    rep = run(urls, a.out, delay=max(a.delay, 0.5), limit=a.limit)
+    rep = run(urls, a.out, delay=max(a.delay, 1.0), limit=a.limit)
     if a.report:
         save_json(a.report, rep)
     print("baseline fetch: %s" % json.dumps({k: (len(v) if isinstance(v, list) else v) for k, v in rep.items()}, sort_keys=True))

@@ -106,10 +106,37 @@ class Fetching(unittest.TestCase):
             self.assertIn("429", rep["stopped"])
             self.assertEqual(len(fake.calls), 1)
 
+    def test_one_503_stops_the_run_and_keeps_retry_after(self):
+        with tempfile.TemporaryDirectory() as d:
+            urls = [URL + str(i) for i in range(5)]
+            fake = Fake(B.Response(503, {"retry-after": "120"}))
+            rep = run(urls, d, fake)
+            self.assertIn("503", rep["stopped"])
+            self.assertIn("Retry-After: 120", rep["stopped"])
+            self.assertEqual(len(fake.calls), 1)
+
+    def test_503_between_successes_still_stops(self):
+        with tempfile.TemporaryDirectory() as d:
+            fake = Fake(md(), B.Response(503), md())
+            rep = run([URL, URL + "b", URL + "c"], d, fake)
+            self.assertEqual(len(fake.calls), 2)
+            self.assertTrue(rep["stopped"])
+
+    def test_gone_entry_is_cleared_when_page_is_back_unchanged(self):
+        with tempfile.TemporaryDirectory() as d:
+            run([URL], d, Fake(md()))
+            run([URL], d, Fake(B.Response(404)))
+            run([URL], d, Fake(B.Response(304, {}, b"", URL)))
+            self.assertEqual(json.load(open(os.path.join(d, "_state/gone.json"))), {})
+
+    def test_delay_cannot_go_below_one_second(self):
+        import inspect
+        self.assertIn("max(a.delay, 1.0)", inspect.getsource(B.main))
+
     def test_three_failures_in_a_row_stop_the_run(self):
         with tempfile.TemporaryDirectory() as d:
             urls = [URL + str(i) for i in range(6)]
-            fake = Fake(B.Response(503))
+            fake = Fake(B.Response(500))
             rep = run(urls, d, fake)
             self.assertIn("three failures", rep["stopped"])
             self.assertEqual(len(fake.calls), 3)
