@@ -205,6 +205,37 @@ class EndToEnd(unittest.TestCase):
             self.assertNotIn("urlNote", rep["sources"][0])
             self.assertIn("urlNote", rep["sources"][1])
 
+    def test_frozen_source_is_history_once_the_record_cites_the_baseline_for_that_page(self):
+        sentence = "You can assign up to 10 profiles to a single group of users in the tenant at one time."
+        frozen = "---\nms.date: 05/29/2025\n---\n# Title\n\n" + sentence + "\n"
+        baseline = "---\nsource: x\n---\n# Title\n\n" + sentence + "\n"
+        url = "https://learn.microsoft.com/intune/a"
+        url_other = "https://learn.microsoft.com/intune/b"
+        live_ok = '<html><head><meta name="ms.date" content="06/01/2025"></head><body><p>%s</p></body></html>' % sentence
+        with tempfile.TemporaryDirectory() as t:
+            fx = os.path.join(t, "fx")
+            os.makedirs(os.path.join(fx, "raw"))
+            os.makedirs(os.path.join(fx, "live"))
+            pins = {"memdocs-1": {"id": "memdocs-1", "repo": "merill/memdocs", "commit": "c" * 40},
+                    "b-1": {"id": "b-1", "repo": "Gnuminator/m365-baselines", "commit": "d" * 40},
+                    "live-plain-x": {"id": "live-plain-x", "pinKind": "live-capture"}}
+            for path in ("intune/a.md", "intune/b.md"):
+                open(os.path.join(fx, "raw", fname("%s/merill/memdocs/%s/%s" % (L.RAW, "c" * 40, path))), "w").write(frozen)
+            open(os.path.join(fx, "raw", fname("%s/Gnuminator/m365-baselines/%s/intune/a.md" % (L.RAW, "d" * 40))), "w").write(baseline)
+            for u in (url, url_other):
+                open(os.path.join(fx, "live", fname(u)), "w").write(live_ok)
+            rec = {"type": "knowledge", "id": "rec-s", "sources": [
+                {"pin": "memdocs-1", "path": "intune/a.md", "lines": "6", "url": url},       # date differs, would be "changed"
+                {"pin": "b-1", "path": "intune/a.md", "lines": "6", "url": url},
+                {"pin": "memdocs-1", "path": "intune/b.md", "lines": "6", "url": url_other},  # other page: still checked
+                {"pin": "live-plain-x", "path": "x.md", "lines": "1", "url": url}]}          # a capture is not touched
+            rf = os.path.join(t, "rec-s.json")
+            json.dump(rec, open(rf, "w"))
+            rep, _ = L.run([rf], pins, os.path.join(t, "out"), fixtures=fx)
+            self.assertEqual([s["verdict"] for s in rep["sources"]],
+                             ["superseded", "unchanged", "changed", "skipped-capture"])
+            self.assertEqual(rep["records"][0]["scriptVerdict"], "changed")  # driven by the other page only
+
 
 if __name__ == "__main__":
     unittest.main()
