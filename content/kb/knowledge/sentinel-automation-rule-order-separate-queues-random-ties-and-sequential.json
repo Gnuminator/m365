@@ -1,0 +1,53 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "sentinel-automation-rule-order-separate-queues-random-ties-and-sequential",
+  "kind": "precedence",
+  "title": "Sentinel automation rule order: separate queue per trigger, create runs before update, same order number is random, always sequential",
+  "services": [
+    "sentinel"
+  ],
+  "claim": "Automation rules run in order of their order number, sequentially and never in parallel. Each trigger type has its own queue, and for incident triggers all applicable create-trigger rules run first and only then the update-trigger rules. A later rule sees the incident as an earlier rule left it: if the first rule lowers severity from Medium to Low, a second rule set to run only on Medium or higher does not run. In the Azure portal the order field is filled in automatically with the next number after the highest one used by rules of that trigger type, but for rules created by command line or API you must assign it yourself. Nothing prevents duplicate order numbers, and rules of the same trigger type with the same number run in a randomly chosen order. The order of rules that add incident tasks decides the order of the tasks in the incident. After onboarding to the Defender portal, several changes to one incident within 5 to 10 minutes are sent to Sentinel as one update with only the most recent change, so intermediate updates are lost.",
+  "caveat": "Stated in the docs, not tested in a tenant. The 5 to 10 minute window is the page's figure and its exact behaviour is Not yet known.",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "azure/sentinel/automate-incident-handling-with-automation-rules.md",
+      "lines": "216-220",
+      "url": "https://learn.microsoft.com/azure/sentinel/automate-incident-handling-with-automation-rules",
+      "changes": "reworded",
+      "quote": "For rules of the same trigger type with the same order number, the execution engine randomly selects which rules run in which order."
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "azure/sentinel/automate-incident-handling-with-automation-rules.md",
+      "lines": "220",
+      "url": "https://learn.microsoft.com/azure/sentinel/automate-incident-handling-with-automation-rules",
+      "changes": "reworded",
+      "quote": "Rules always run sequentially, never in parallel."
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "azure/sentinel/automate-incident-handling-with-automation-rules.md",
+      "lines": "224",
+      "url": "https://learn.microsoft.com/azure/sentinel/automate-incident-handling-with-automation-rules",
+      "changes": "reworded",
+      "quote": "Intermediate updates are lost, which can impact workflows that depend on processing sequential incident state changes."
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 60,
+  "related": [],
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "SC-200 writing thread, session of 2026-12-12, from fresh baselines"
+    }
+  ],
+  "created": "2026-12-12",
+  "updated": "2026-12-12"
+}
