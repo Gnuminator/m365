@@ -1,0 +1,43 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "entra-hybrid-pwprot-removal-order-and-leftover-scp-and-sysvol-state",
+  "kind": "gotcha",
+  "title": "Removing Password Protection must follow an order or the services re-create connection points and sysvol state",
+  "services": [
+    "entra"
+  ],
+  "claim": "To fully remove it, the page says to do the steps in order: uninstall the proxy from all machines, which needs no reboot; uninstall the DC agent from all DCs, which needs a reboot; then delete leftovers by hand. The reason given: a proxy left running re-creates its serviceConnectionPoint, and a DC agent left running re-creates its serviceConnectionPoint and the sysvol state. Manual cleanup covers proxy and DC agent serviceConnectionPoint objects found by keyword GUID with a trailing asterisk, the forest-level container under CN=Services in the configuration naming context, and the AzureADPasswordProtection folder under sysvol.",
+  "caveat": "Stated by the docs, not tested in a tenant. Not yet known whether Active Directory replication delays make a re-run needed after removal; the page does not say. Docs disagree: line 165 of the deploy page (howto-password-ban-bad-on-premises-deploy) says removing the proxy through Add or remove programs needs no manual cleanup of the state it maintains, while the removal steps (line 209 of the troubleshoot page) tell you to delete proxy serviceConnectionPoint objects by hand. Not yet known which applies.",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/howto-password-ban-bad-on-premises-troubleshoot.md",
+      "lines": "200-248",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-password-ban-bad-on-premises-troubleshoot",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/howto-password-ban-bad-on-premises-deploy.md",
+      "lines": "165",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-password-ban-bad-on-premises-deploy",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "related": [],
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "offline drafting thread, session cse_01SuueLLdHTiw9KLhrCLDprN"
+    }
+  ],
+  "created": "2026-12-06",
+  "updated": "2026-12-06"
+}
