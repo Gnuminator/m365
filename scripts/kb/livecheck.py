@@ -411,8 +411,17 @@ def run(record_files, pins, out, delay=1.0, raw_delay=0.15, fixtures=None, max_p
         verdicts = []
         # Pages the record cites from the fresh baselines. A frozen source on such a page is history: the
         # migration tool adds the baseline source only when every frozen source on that page was found in it.
-        fresh_pages = {norm_url(str(s.get("url") or "")) for s in d["sources"]
-                       if isinstance(s, dict) and (pins.get(s.get("pin")) or {}).get("repo") == BASELINES_REPO}
+        # A baseline source counts only when the page its file path points to is the page its url names, so a
+        # baseline source for another page can never silence a frozen source.
+        fresh_pages = set()
+        for s in d["sources"]:
+            if isinstance(s, dict) and (pins.get(s.get("pin")) or {}).get("repo") == BASELINES_REPO:
+                bpath = str(s.get("path") or "")
+                if re.fullmatch(r"[A-Za-z0-9_./ -]+", bpath) and ".." not in bpath.split("/") \
+                        and not bpath.startswith("/") and "/includes/" not in bpath:
+                    derived = LEARN + "/" + re.sub(r"\.md$", "", bpath)
+                    if norm_url(derived) == norm_url(str(s.get("url") or "")):
+                        fresh_pages.add(norm_url(derived))
         for i, s in enumerate(d["sources"], 1):
             key = norm_url(str(s.get("url") or ""))
             if max_pages and key not in pages and len(pages) >= max_pages:
