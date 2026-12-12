@@ -1,0 +1,55 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "ca-token-protection-status-code-1003-differs-by-platform",
+  "kind": "gotcha",
+  "title": "Token Protection status code 1003 is a self-fix on Apple but can mean an unsupported device type on Windows",
+  "services": ["entra"],
+  "claim": "The sign-in log field tokenProtectionStatusDetails shows bound or unbound plus a status code. The Apple guide says codes 1003 (legacy registration) and 1004 (registration not hardware-backed) are fixed by a one-time registration upgrade at the next sign-in, so those users are eligible for enforcement. The Windows guide describes 1003 differently: the device state does not satisfy the policy, possibly because of an unsupported registration type or because the device was not registered with fresh sign-in credentials. It also says blocked requests from unsupported registration types carry 1003. The Windows code list shows 1002, 1003, 1005, 1006 and 1008 only, with no 1004 or 1007. The web apps guide splits it: on Windows 1003 may be an unsupported registration type, on macOS it is self-remediable, and 1004 is macOS only. Our reading: do not treat every 1003 as safe to enforce on Windows.",
+  "caveat": "Stated by the docs, not tested in a tenant. Docs disagree on how to read 1003 for Windows: the Apple guide (lines 168 and 175-185) calls 1003 and 1004 users eligible for enforcement, the Windows guide (lines 78 and 175) ties 1003 to unsupported registration types, and the web apps guide (lines 158-159 and 167-168) limits self-remediation to macOS. Not yet known: whether a Windows device with 1003 can ever self-upgrade. The 'do not treat every 1003 as safe' advice is our reading of the combined pages. Other codes: 1002 no device state, 1005 unspecified, 1006 unsupported OS, 1007 not hardware-backed and user is not the registered owner, 1008 client does not use a broker. Preview status: Token Protection for web applications is Preview; the web apps guide title is marked (Preview) and says 'Token Protection for web applications is currently in preview' (deployment-guide-token-protection-web-apps.md lines 2 and 20), so the web apps reading of code 1003 is a Preview behaviour. The Apple and Windows guides carry no Preview label.",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/deployment-guide-token-protection-apple.md",
+      "lines": "158-188",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/deployment-guide-token-protection-apple",
+      "changes": "restructured"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/deployment-guide-token-protection-windows.md",
+      "lines": "78-79",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/deployment-guide-token-protection-windows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/deployment-guide-token-protection-windows.md",
+      "lines": "171-178",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/deployment-guide-token-protection-windows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/deployment-guide-token-protection-web-apps.md",
+      "lines": "158-159",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/deployment-guide-token-protection-web-apps",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/conditional-access/deployment-guide-token-protection-web-apps.md",
+      "lines": "160-172",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/deployment-guide-token-protection-web-apps",
+      "changes": "reworded"
+    }
+  ],
+  "trust": { "label": "unverified" },
+  "status": "draft",
+  "reviewEveryDays": 60,
+  "related": [],
+  "authors": [{ "kind": "agent", "ref": "offline drafting thread, session cse_01SuueLLdHTiw9KLhrCLDprN" }],
+  "created": "2026-12-06",
+  "updated": "2026-12-07"
+}
