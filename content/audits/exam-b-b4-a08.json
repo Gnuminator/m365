@@ -1,0 +1,45 @@
+{
+  "schema": "audit/1",
+  "type": "audit",
+  "id": "exam-b-b4-a08",
+  "batch": "Full caveat re-audit 2026-12-08, packet F47 (offline, nothing pushed)",
+  "auditor": {
+    "kind": "agent",
+    "ref": "helper subagent full-reaudit-F47 spawned by thread Sample re-audit of old-format audits (no own session id)"
+  },
+  "date": "2026-12-08",
+  "commit": "df767ab0f82a61563f9dcad4b7a883021c6ca3d7",
+  "sampleRule": "One record at a time under AUDIT-RULES-ADDENDUM.md; minor nits recorded as ok with a note.",
+  "batchSize": 4,
+  "records": [
+    {
+      "record": "knowledge/entra-connect-fed-cert-entra-polls-metadata-35-days-before-expiry",
+      "recordSha256": "0fb15d96ae5b1abafa2097f5ca66f7e04f1fb6b00c74b2b91bf7ee2368075ce7",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/hybrid/connect/how-to-connect-fed-o365-certs.md 29, 33, 37-40, 44-48, 199: default AD FS certificates are self-signed, one year, AutoCertificateRollover, Entra polls federation metadata 35 days before expiry, no email on success and an email if metadata is unreachable or rollover is off (40), daily monitoring afterwards and Get-MgDomainFederationConfiguration check (199), known notification issue (33), and the IMPORTANT note on KB2955164 and KB3094446 updates (46-48).\nStatus words re-read: usually self-signed, one year, by default, AD FS 2.0 or later, Thirty-five days, no email, not reachable, not enabled, daily intervals, aware of a possible issue, 2012 R2 vs 2008 R2/2012 KB mapping, all match\nCaveat check: 4 limitation signals in section (metadata unreachable or rollover not enabled 40, scope cases without WAP or non-default config at lines 20-22, proxy update IMPORTANT 44-48, notification issue 33), all kept or covered by the record's error branch\nNot yet known items preserved: yes (frequency of the notification issue and whether fixed)",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-connect-source-anchor-install-policy-read-override-and-risks",
+      "recordSha256": "936bd496ae175486cff77b8b774becc6aad2dba45cab18c748cc9df03c313298",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/hybrid/connect/tshoot-connect-source-anchor.md 21, 23, 26, 30, 32, 35, 38: custom install reads the Entra source anchor policy and applies it unless overridden with a wizard warning (21), unexpected policy needs manual override (23, 26), express install has no manual override and needs a custom-mode reinstall (30, 35), proceed only if certain else contact support because changing it can break on-premises user association (26, 35), invalid anchor in sync engine most likely a product issue and the install fails (38).\nStatus words re-read: unless the customer overrides, warns, no option for a manual override, must reinstall in custom mode, if and only if you're certain, can break the association, most likely a product issue, installation fails, all match\nCaveat check: 4 limitation signals in section (no express override 30, certainty warning 26/35, break association 26/35, product issue 38), all kept\nNot yet known items preserved: yes (what makes the policy unexpected)",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-auth-cba-crl-must-match-ski-aki-and-crl-number-increases",
+      "recordSha256": "6ffbce7645f12008c3bc78d1c6b6ff02d81e41fe15c6afcdc23a3c3e77475f1e",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/authentication/concept-certificate-based-authentication-certificate-revocation-list.md 47, 55-59, 251-260: Entra uses SubjectKeyIdentifier not SubjectName to build the chain and CRL-enabled PKI configs need SKI and AKI values (47), base-only CRL is cached until Next Update and auth fails if expired and not refreshable, new CRL Number must be higher (55-57), base plus delta needs both valid and accessible else validation fails per RFC 5280 (59), AADSTS2205015 failed signature validation is fixed by matching CA SKI to CRL AKI (251-253).\nStatus words re-read: instead of SubjectName, must include, until the Next Update, fails if expired, must be higher, both must be valid and accessible, either missing or expired, CA Issuer SKI == CRL AKI, all match; 'not signed by the CA' is a paraphrase of 'failed signature validation' (251)\nCaveat check: 6 limitation signals in section (size/time limits 45, skipped CRL means no checks 53, base CRL expiry 55, both CRLs needed 59, single point of failure 61, caching delays revocation 72), size/time limit and cache delay not in record\nNot yet known items preserved: yes (CRL Number reset after a CA rebuild) Non-blocking nit: Cited lines 47 and 55-59 are matched accurately, but the same numbered procedure has the line 45 IMPORTANT (CRL download limit 20 MB public / 45 MB US Gov and 10 seconds, failure makes CBA fail) and line 72 ('Token revocation for a revoked certificate isn't immediate because of CRL caching'), which bear on the 'caches it until Next Update' statement and are not in the record. Narrow scope makes this a minor nit.",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-apps-agent-saml-only-apps-need-agent-user-and-helper-registration",
+      "recordSha256": "ed80bdfa269f812d7811571a660ddeb32468f6dae71d76208b3297b0bf5549b2",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/enterprise-apps/assign-agent-identities-to-applications.md 5, 62-67, 69-86, 90: for SAML-only apps the agent is augmented with agent users, agent users can optionally also be provisioned via SCIM (62), confirm with the app developer that the agent interaction pattern is supported (65), an extra SAML helper registration is needed for an on-behalf-of flow returning a SAML assertion (67), tenant artifacts blueprint and principal, helper, enterprise app, OAuth2PermissionGrant helper to enterprise app with entity ID plus /.default (71-77), per agent identity an agent user, role assignment and grant to the helper (81-86), consent once at the blueprint and inherit (90), page dated 11/19/2025 (5).\nStatus words re-read: only supports SAML, extra application registration, need to exist, optionally also provisioned via SCIM, Confirm with the application developer, can be used to grant consent once, 11/19/2025, all match\nCaveat check: 3 limitation signals in section (developer confirmation 65, SCIM optional and 'if required by the application' 62, SCIM outbound supports users and groups only at 40 belongs to the app-role section), all kept for scope; token request steps (94-105) not summarised, stated in caveat\nNot yet known items preserved: yes (preview status or licensing of agent identity features)",
+      "recommendedLabel": "checked-against-docs"
+    }
+  ],
+  "note": "Converted from jsonl by the thread; helper agent ids are not recoverable as session ids. Entries whose record hash changed after the audit were dropped. Filtered for a record PR: only entries for records in that PR, hash-matched, judgment ok."
+}

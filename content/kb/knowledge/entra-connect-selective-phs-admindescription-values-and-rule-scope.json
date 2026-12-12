@@ -1,0 +1,106 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "entra-connect-selective-phs-admindescription-values-and-rule-scope",
+  "kind": "gotcha",
+  "title": "Selective password hash sync keys off adminDescription (PHSFiltered or PHSIncluded) and the page's scope statement is hard to square with its rules",
+  "services": [
+    "entra"
+  ],
+  "claim": "Selective password hash sync works by setting the adminDescription attribute on users: PHSFiltered when fewer users are excluded than included, PHSIncluded when more are excluded than included, and the two options are mutually exclusive. In the exclude option, the first custom rule has password sync off and a scoping filter of adminDescription EQUAL PHSFiltered, and the second has password sync on with adminDescription NOTEQUAL PHSFiltered. In the include option, the first rule has password sync off with adminDescription NOTEQUAL PHSIncluded, and the second has it on with EQUAL PHSIncluded. Our inference: with the exclude option, users with no adminDescription value keep syncing hashes; with the include option, users with no value stop having hashes synced. The page also states that the steps only affect user objects whose adminDescription holds the specific value and that other users are not affected by the rules. The page says that whichever option you choose, a required Full Sync runs automatically over the next sync cycle, that selective password hash sync needs Microsoft Entra Connect 1.6.2.4 or later, and that it directly affects password writeback: password changes or resets started in Microsoft Entra ID write back to on-premises Active Directory only if the user is in scope for password hash sync.",
+  "caveat": "Stated by the docs, not tested in a tenant. Excluding a user from password hash sync also stops writeback of their cloud-initiated password changes and resets, so check this before excluding accounts that rely on self-service reset. Docs disagree with themselves: lines 73-76 and 149-152 say the rules do not apply to users without the value, but the NOTEQUAL filters in lines 104 and 167 do match those users. Our inference above resolves this by following the filters. Not yet known which reading Microsoft intends; test with a pilot user before relying on it. Not yet known: what happens to hashes already in Entra ID for users who become excluded. The page also says Microsoft does not support operating Connect Sync outside documented configurations.",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/how-to-connect-selective-password-hash-synchronization.md",
+      "lines": "16-17",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-selective-password-hash-synchronization",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/how-to-connect-selective-password-hash-synchronization.md",
+      "lines": "21-23",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-selective-password-hash-synchronization",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/how-to-connect-selective-password-hash-synchronization.md",
+      "lines": "34-41",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-selective-password-hash-synchronization",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/how-to-connect-selective-password-hash-synchronization.md",
+      "lines": "68-69",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-selective-password-hash-synchronization",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/how-to-connect-selective-password-hash-synchronization.md",
+      "lines": "73-76",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-selective-password-hash-synchronization",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/how-to-connect-selective-password-hash-synchronization.md",
+      "lines": "91",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-selective-password-hash-synchronization",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/how-to-connect-selective-password-hash-synchronization.md",
+      "lines": "104",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-selective-password-hash-synchronization",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/how-to-connect-selective-password-hash-synchronization.md",
+      "lines": "144-152",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-selective-password-hash-synchronization",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/how-to-connect-selective-password-hash-synchronization.md",
+      "lines": "167",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-selective-password-hash-synchronization",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/how-to-connect-selective-password-hash-synchronization.md",
+      "lines": "180",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-selective-password-hash-synchronization",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/connect/how-to-connect-selective-password-hash-synchronization.md",
+      "lines": "25-32",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-selective-password-hash-synchronization",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 60,
+  "related": [],
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "offline drafting thread, session cse_01SuueLLdHTiw9KLhrCLDprN"
+    }
+  ],
+  "created": "2026-12-07",
+  "updated": "2026-12-07"
+}

@@ -1,0 +1,45 @@
+{
+  "schema": "audit/1",
+  "type": "audit",
+  "id": "exam-b-b4-a10",
+  "batch": "Full caveat re-audit 2026-12-08, packet F52 (offline, nothing pushed)",
+  "auditor": {
+    "kind": "agent",
+    "ref": "helper subagent full-reaudit-F52 spawned by thread Sample re-audit of old-format audits (no own session id)"
+  },
+  "date": "2026-12-08",
+  "commit": "df767ab0f82a61563f9dcad4b7a883021c6ca3d7",
+  "sampleRule": "One record at a time under AUDIT-RULES-ADDENDUM.md; minor nits recorded as ok with a note.",
+  "batchSize": 4,
+  "records": [
+    {
+      "record": "knowledge/entra-connect-shadow-attributes-upn-unverified-domain-fixes-itself",
+      "recordSha256": "f700a94898736432499f4e0d00329db414e5377b6864fbe2cf0eea340e8753aa",
+      "judgment": "ok",
+      "reasoning": "Source: how-to-connect-syncservice-shadow-attributes.md 15-16, 20-33 and 90 say UPN and proxyAddress have an on-premises and a calculated shadow value that admin center and PowerShell cannot show, and that for a user in the unverified fabrikam.com domain the cloud UPN is fabrikam.onmicrosoft.com until verifying the domain makes Entra ID update it from shadowUserPrincipalName with no sync needed; line 90 says shadow attributes are also used for quarantined duplicates (I also read 1-14 and 35-94).; Status words re-read: cannot see, no change needing to be synchronized, unverified domain, two representations, verified, all match; Caveat check: 3 limitation signals in source section (line 36 proxyAddresses verified-domain check only for mailbox users, line 84 ProxyCalc asynchronous and may take time, line 87 internal logic not fully documented), these concern proxyAddresses/ProxyCalc which the claim only names as a common shadow attribute and does not assert a fix for, so they are out of scope; Not yet known items preserved: yes (time for Entra ID to apply the UPN change after verification; line 84 gives a timing remark only for ProxyCalc, not UPN).",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-connect-selective-phs-affects-password-writeback-and-needs-1-6-2-4",
+      "recordSha256": "5a4c1ab64101962bdd5ece759812d2e2d6dcff3b02cc3b8bdb5d606ada3507cb",
+      "judgment": "ok",
+      "reasoning": "Source: how-to-connect-selective-password-hash-synchronization.md 25-32 say either configuration option triggers an automatic Full Sync over the next sync cycle, selective PHS directly influences password writeback so Entra-initiated changes and resets write back to on-premises AD only if the user is in scope for PHS, and selective PHS is supported in Connect 1.6.2.4 or later with an upgrade advised for lower versions (I also read 8-75, including the adminDescription PHSFiltered/PHSIncluded setup and the unsupported-modification IMPORTANT at 16-17).; Status words re-read: only if the user is in scope, supported in 1.6.2.4 or later, automatically, Full Sync, next sync cycle, all match; Caveat check: 3 limitation signals in source section (line 17 unsupported outside documented configuration, line 29 writeback only for in-scope users, line 32 minimum version), the second and third kept, line 17 is a generic support statement; Not yet known items preserved: yes (experience of an excluded user on cloud password reset; inference labelled).",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-connect-settings-import-leaves-advanced-settings-unapplied",
+      "recordSha256": "0cc787fba605a3ef2d4752292c62fd53363fa78574b2424bdd987de13427c602",
+      "judgment": "ok",
+      "reasoning": "Source: how-to-connect-import-export-config.md 98-100 (compare the imported settings file with the new server's exported file; advanced settings aren't currently captured in this release) and 104-110 (custom rule precedence must be 0 to 99 or may shift, modified standard rules discouraged, device writeback cataloged but not applied so configure manually, object types, selected attributes, custom run profiles and provisioning hierarchy not supported via settings and must be reapplied, AD FS and PingFederate sign-on preselected with other parameters supplied interactively); I also read 60-117.; Status words re-read: must be in 0 to 99, might be shifted, discouraged, aren't currently applied, isn't currently supported, must manually reapply, preselected, currently and this release, all match; Caveat check: 8 limitation signals in source section (the 6 bulleted limits at 104-110, 'currently' and 'this release' at 100), all kept; Not yet known items preserved: yes (whether limitations still apply in current builds, which other settings are missed).",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-connect-scheduler-modified-interval-needs-sync-every-7-days",
+      "recordSha256": "5410e53197fa9bff11913b22a28cc2d87abeb8cb7f60fee4cd317eaf4d83f6aa",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/hybrid/connect/how-to-connect-sync-feature-scheduler.md 29-34 say a cycle runs every 30 minutes by default, if modified a cycle must run at least once every 7 days, a delta sync needs to happen within 7 days of the last delta sync, a delta sync following a full sync within 7 days of when the last full sync completed, failure may cause sync issues requiring a full sync, and this also applies to servers in Staging mode (I also read 12-60).; Status words re-read: default 30 minutes, must at least every 7 days, within 7 days, may cause, also applies to staging mode, all match; Caveat check: 4 limitation signals in source section (line 29 modified cycle needs 7-day guarantee, lines 31-32 two rules, line 34 failure may need full sync and staging servers included), all kept; Not yet known items preserved: yes (which symptoms appear, whether a manually started cycle counts).",
+      "recommendedLabel": "checked-against-docs"
+    }
+  ],
+  "note": "Converted from jsonl by the thread; helper agent ids are not recoverable as session ids. Entries whose record hash changed after the audit were dropped. Filtered for a record PR: only entries for records in that PR, hash-matched, judgment ok."
+}
