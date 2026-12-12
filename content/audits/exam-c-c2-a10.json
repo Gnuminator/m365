@@ -1,0 +1,45 @@
+{
+  "schema": "audit/1",
+  "type": "audit",
+  "id": "exam-c-c2-a10",
+  "batch": "Full caveat re-audit 2026-12-08, packet F51 (offline, nothing pushed)",
+  "auditor": {
+    "kind": "agent",
+    "ref": "helper subagent full-reaudit-F51 spawned by thread Sample re-audit of old-format audits (no own session id)"
+  },
+  "date": "2026-12-08",
+  "commit": "df767ab0f82a61563f9dcad4b7a883021c6ca3d7",
+  "sampleRule": "One record at a time under AUDIT-RULES-ADDENDUM.md; minor nits recorded as ok with a note.",
+  "batchSize": 4,
+  "records": [
+    {
+      "record": "knowledge/entra-token-types-lifetimes-and-revocability",
+      "recordSha256": "8f9f6e80372a31dd66a8c943ec2d872648f91479608fd353a5bf5c947130d13f",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/devices/concept-tokens-microsoft-entra-id.md 26-54 and 20 give the two token families, the table rows (PRT and refresh token 90 days rolling, access token variable 60-90 minutes revocable only if CAE capable, app auth cookie set by the app) and line 20 says topics are generalized, public clients only, confidential clients out of scope.\nStatus words re-read: 90 days rolling, 60-90 minutes, Yes if CAE capable, not renewable, typically not revocable, weeks or months, public clients only, out of scope, all match.\nCaveat check: 4 limitation signals in source section (lines 20, 43, 45, 54 asterisk), all kept; the 28-hour CAE contrast is from another page and flagged by the author.\nNot yet known items preserved: none in record (it records a disagreement rather than a Not yet known).",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-apps-risk-based-step-up-disable-needs-pra-graph-beta-and-full-values",
+      "recordSha256": "e98cd8b3f4ce4080637da1e1e22736d4df3b9b228e73a9f969bf3cfcc039b168",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/enterprise-apps/configure-risk-based-step-up-consent.md 12, 27, 31-34, 90 and 92-116 say you need a Privileged Role Administrator, use the Microsoft Graph PowerShell beta module (IMPORTANT to use Beta cmdlets), BlockUserConsentForRiskyApps is a Boolean flag for blocking user consent when a risky request is detected, and the Update-MgBetaDirectorySetting sample sets it to False while also listing ConstrainGroupSpecificConsentToMembersOfGroupId <groupId>, EnableAdminConsentRequests and EnableGroupSpecificConsent.\nStatus words re-read: Privileged Role Administrator, beta module, True blocks, False, other three values, enabled by default (line 14), placeholder <groupId>, all match; the update-replaces-all inference is labelled as ours.\nCaveat check: 4 limitation signals in source section (lines 14 default and user-consent condition, 34 beta only, 45 scope, 63/104 placeholder), scope and user-consent condition not kept.\nNot yet known items preserved: yes (group ID placeholder). Non-blocking nit: Line 45 in the same section ('Connect-MgGraph -Scopes \"Directory.ReadWrite.All\"') gives the Graph permission scope needed for the change; the record lists role and beta module but not the scope. Line 14 also says the step-up 'results in a behavior change only when user consent is enabled', not mentioned. Core claim matches lines 27, 31-34, 90, 92-116.",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-users-convert-external-usertype-does-not-change-authentication",
+      "recordSha256": "4f5a6745d4450dba1e27694204ccfaecd7f6277277a13f60160aa4bb614883c3",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/users/convert-external-users-internal.md 20-21, 27 and 50-55 say internal users authenticate with the local tenant and external users via a method not managed by the host (another org's Entra, Google, Microsoft account), userType member/guest only sets permission level and updating it alone doesn't change external versus internal state, member-type external users could also be eligible, test with accounts whose loss wouldn't disrupt, conversion needs at least User Administrator, and only users with an external authentication method are eligible.\nStatus words re-read: only defines the level of permissions, doesn't change, at least user administrator, only users configured with external method are eligible, could also be eligible, all match.\nCaveat check: 4 limitation signals in source section (lines 21 no formal relation, 27 alone doesn't change, 50 test accounts, 55 only eligible), all kept; per-type conversion rules at lines 36-46 (cloud UPN and password, PHS and federation blocks) are in other sections and out of this record's scope.\nNot yet known items preserved: yes (whether conversion can be undone).",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-rbac-enterprise-app-saml-permission-sets",
+      "recordSha256": "751f3d8bc1f0b4085b62900c3a88d9b2f8506e0b659d164f58a13d5497be21f5",
+      "judgment": "ok",
+      "reasoning": "Source: docs/identity/role-based-access-control/custom-enterprise-app-permissions.md 22-70 list the SAML SSO permission sets (appRoleAssignedTo/update at 26, applicationTemplates/instantiate at 32, authentication/update pair at 38-39, credentials/update at 45, four notification-email permissions at 51-54, and the same three for token signature/algorithm at 60-62 and claims at 68-70), and docs/includes/entra-p1-license.md 9 says using the feature requires Microsoft Entra ID P1 licenses.\nStatus words re-read: needs, requires P1, four permissions, three permissions each, custom role definitions, no bullet on line 45, all match.\nCaveat check: 2 limitation signals in source sections (P1 licence at include line 9 and permissions-required wording), all kept; the provisioning read-permission note at lines 74-76 belongs to the provisioning section and is out of scope.\nNot yet known items preserved: yes (whether each set is sufficient in practice).",
+      "recommendedLabel": "checked-against-docs"
+    }
+  ],
+  "note": "Converted from jsonl by the thread; helper agent ids are not recoverable as session ids. Entries whose record hash changed after the audit were dropped. Filtered for a record PR: only entries for records in that PR, hash-matched, judgment ok."
+}
