@@ -1,0 +1,64 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "entra-auth-mfa-server-migration-upgrade-backup-and-rollback",
+  "kind": "gotcha",
+  "title": "Before upgrading MFA Server for migration, back up PhoneFactor.pfdata, expect Unhandled SB log noise on secondaries, and know rollback loses later changes",
+  "services": [
+    "entra"
+  ],
+  "claim": "The page says to back up the MFA Server data file (default location under Multi-Factor Authentication Server\\Data\\PhoneFactor.pfdata) on the primary server and keep the installer of the current version for rollback. The data file can become outdated quickly, and changes made to MFA Server or by end users in the portal after the backup are not restored on rollback. Before upgrading a server it should be removed from load balancing, and the installer does an in-place upgrade. After upgrading the primary, secondary servers may log Unhandled SB entries from schema changes they do not recognize; these are expected, and in environments of 10,000 users or more the log volume can grow, which can be mitigated by raising the log file size or upgrading the secondaries. Rollback is: uninstall MFA Server 8.1, restore the backed-up PhoneFactor.pfdata, run the previous installer such as 8.0.x.x, set federatedIdpMfaBehavior to enforceMfaByFederatedIdp, and then set Staged Rollout for Entra multifactor authentication to Off so users are redirected to the on-premises federation server for MFA again. If the MFA Server is tied to an MFA Provider with no tenant reference, the tenant's default MFA settings (such as custom greetings) should be updated to match the provider before migrating users. The page also says the utility's setup script needs an Application Administrator, creates an MFA Server Migration Utility app, requires admin consent, and for government cloud the script's .com entries must be changed to .us.",
+  "caveat": "Stated by the docs, not tested in a tenant. Not yet known: whether MFA Server 8.1 is still the build named in current releases. The page says to contact Customer Support Services if no installer copy exists.",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/how-to-mfa-server-migration-utility.md",
+      "lines": "164-172",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/how-to-mfa-server-migration-utility",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/how-to-mfa-server-migration-utility.md",
+      "lines": "175-186",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/how-to-mfa-server-migration-utility",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/how-to-mfa-server-migration-utility.md",
+      "lines": "197",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/how-to-mfa-server-migration-utility",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/how-to-mfa-server-migration-utility.md",
+      "lines": "501-510",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/how-to-mfa-server-migration-utility",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/authentication/how-to-mfa-server-migration-utility.md",
+      "lines": "561",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/how-to-mfa-server-migration-utility",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "related": [],
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "offline drafting thread, session cse_01SuueLLdHTiw9KLhrCLDprN"
+    }
+  ],
+  "created": "2026-12-06",
+  "updated": "2026-12-07"
+}
