@@ -135,6 +135,18 @@ class KbTests(unittest.TestCase):
         self.t.write("facts", "graph-list-managed-devices", rec)
         self.assert_error("outside the pin's pathScope")
 
+    def test_source_quote_is_optional_and_capped_at_300_characters(self):
+        rec = self.t.read("facts", "graph-list-managed-devices")
+        rec["source"]["quote"] = "A short exact sentence from the pinned file."
+        self.t.write("facts", "graph-list-managed-devices", rec)
+        self.assertEqual(self.t.errors(), [])
+        rec["source"]["quote"] = "x" * 301
+        self.t.write("facts", "graph-list-managed-devices", rec)
+        self.assertTrue(self.t.errors(), "a quote over 300 characters must be rejected")
+        rec["source"]["quote"] = ""
+        self.t.write("facts", "graph-list-managed-devices", rec)
+        self.assertTrue(self.t.errors(), "an empty quote must be rejected")
+
     def test_fact_cannot_use_external_source(self):
         rec = self.t.read("facts", "graph-list-managed-devices")
         rec["source"] = {
