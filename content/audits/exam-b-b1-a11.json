@@ -1,0 +1,31 @@
+{
+  "schema": "audit/1",
+  "type": "audit",
+  "id": "exam-b-b1-a11",
+  "batch": "Full caveat re-audit 2026-12-08, packet F52 (offline, nothing pushed)",
+  "auditor": {
+    "kind": "agent",
+    "ref": "helper subagent full-reaudit-F52 spawned by thread Sample re-audit of old-format audits (no own session id)"
+  },
+  "date": "2026-12-08",
+  "commit": "df767ab0f82a61563f9dcad4b7a883021c6ca3d7",
+  "sampleRule": "One record at a time under AUDIT-RULES-ADDENDUM.md; minor nits recorded as ok with a note.",
+  "batchSize": 2,
+  "records": [
+    {
+      "record": "knowledge/entra-apps-f5-signout-not-seen-without-webtop-session-can-be-reinstated",
+      "recordSha256": "71e64dcca870717e6523c70cd0cea10a522e8d77b7f019692cb91b511ef288c6",
+      "judgment": "ok",
+      "reasoning": "Source: f5-big-ip-forms-advanced.md 377-383, f5-big-ip-header-advanced.md 368-372, f5-big-ip-kerberos-advanced.md 419-424 and f5-big-ip-headers-easy-button.md 294-296 say that without a BIG-IP web portal/webtop users can't instruct the APM to sign out, an app sign-out is invisible to BIG-IP (oblivious) so the session can be reinstated through SSO (forms, header, Kerberos pages), the fix is an SLO function on the app Sign out button redirecting to the Entra SAML sign-out endpoint under App Registrations > Endpoints or, if the app can't change, BIG-IP listening for the sign-out call and triggering SLO, and IdP-initiated sign-out from MyApps ends the BIG-IP session when a single logout URI is defined (I also read each page's surrounding session-management section, about 25 lines each).; Status words re-read: can't instruct, oblivious, can be reinstated (kerberos page 'could be'), single logout URI, IdP-initiated, SP-initiated, can't change the app, all match; Caveat check: 3 limitation signals in source section (no web portal needed condition, 'could be reinstated' hedge on Kerberos page line 419, F5 KB articles K42052145 and K12056 carry the listener steps), all kept; Not yet known items preserved: yes (how long the reinstated session can last; steps for listener approach are in F5 KB articles).",
+      "recommendedLabel": "checked-against-docs"
+    },
+    {
+      "record": "knowledge/entra-apps-single-user-consent-sample-high-privilege-scopes-docs-differ",
+      "recordSha256": "e4d1a09885031c983ddb6feea68e708a87aa13448dfe0254ddd5c3a67497dd74",
+      "judgment": "ok",
+      "reasoning": "Source: grant-consent-single-user.md 27 (roles Privileged Role Administrator, Application Administrator or Cloud Application Administrator), 59-66 (PowerShell Connect-MgGraph scopes User.ReadBasic.All, Application.ReadWrite.All, DelegatedPermissionGrant.ReadWrite.All, AppRoleAssignment.ReadWrite.All with WARNING: These are high-privilege permissions), 75-78 (assumes no existing delegated grant, otherwise update the existing grant), 113 (Graph Explorer: Application.ReadWrite.All, Directory.ReadWrite.All, DelegatedPermissionGrant.ReadWrite.All) and 123-124 (CAUTION: programmatic grants not subject to review or confirmation, take effect immediately); I also read 14-135.; Status words re-read: high-privilege, assumes does not already exist, at least Cloud Application Administrator (lines 40 and 111), take effect immediately, not subject to review, all match; Caveat check: 4 limitation signals in source section (line 63 warning, line 76-78 existing grant assumption, line 90-94 user-assignable app roles block the default assignment, line 124 caution), the first, second and fourth are kept, the app-role warning at 90-94 concerns Step 3 assignment and is outside the scope-list claim; Not yet known items preserved: yes (which scope set is minimal).",
+      "recommendedLabel": "checked-against-docs"
+    }
+  ],
+  "note": "Converted from jsonl by the thread; helper agent ids are not recoverable as session ids. Entries whose record hash changed after the audit were dropped. Filtered for a record PR: only entries for records in that PR, hash-matched, judgment ok."
+}
