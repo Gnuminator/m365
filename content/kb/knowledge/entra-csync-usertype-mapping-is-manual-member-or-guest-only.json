@@ -1,0 +1,57 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "entra-csync-usertype-mapping-is-manual-member-or-guest-only",
+  "kind": "gotcha",
+  "title": "Cloud sync does not map UserType by default: Entra accepts only Member or Guest, and unmapped users become Member",
+  "services": [
+    "entra"
+  ],
+  "claim": "The UserType page says cloud sync can synchronize UserType for user objects, but it is not enabled by default because on-premises Active Directory has no matching attribute, so you add the mapping yourself. Microsoft Entra accepts only the values Member and Guest, and if UserType is not mapped, users created through directory synchronization get UserType Member. A common approach is to pick an unused AD attribute such as extensionAttribute1 (a single-valued string holding Member or Guest) and, before enabling the mapping, make sure it is populated correctly for every existing synced user. The mapping can be direct, an expression such as IIF(InStr([userPrincipalName], \"@partners\") > 0,\"Guest\",\"Member\"), or a constant, for example making all users Guest.",
+  "caveat": "Stated by the docs, not tested in a tenant. Our inference: a wrong or empty source value on existing users could change their type when the mapping is enabled; the page only says to populate the attribute first. Not yet known what happens for a value other than Member or Guest. Docs disagree, in part: the attribute mapping page lists UserType as a Direct mapping added with agent 1.1.359.0, while this page says the mapping must be added manually (see entra-csync-new-default-mappings-not-added-to-existing-installs).",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/cloud-sync/how-to-map-usertype.md",
+      "lines": "14-17",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/how-to-map-usertype",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/cloud-sync/how-to-map-usertype.md",
+      "lines": "21-22",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/how-to-map-usertype",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/cloud-sync/how-to-map-usertype.md",
+      "lines": "36-39",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/how-to-map-usertype",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/cloud-sync/how-to-attribute-mapping.md",
+      "lines": "44-48",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/how-to-attribute-mapping",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "related": [],
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "offline drafting thread, session cse_01SuueLLdHTiw9KLhrCLDprN"
+    }
+  ],
+  "created": "2026-12-07",
+  "updated": "2026-12-07"
+}

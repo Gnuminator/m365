@@ -1,0 +1,57 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "entra-hybrid-group-soa-rollback-remove-cloud-references-first",
+  "kind": "gotcha",
+  "title": "Before rolling a group SOA back to AD DS, remove cloud users and access package assignments, and expect two steps",
+  "services": [
+    "entra"
+  ],
+  "claim": "The page says to make sure groups you roll back have no cloud references: remove cloud users from SOA-converted groups and remove the groups from access packages before rolling back to AD DS, because the sync client takes over the object in the next sync cycle. Roll back with a Graph PATCH setting isCloudManaged to false. A note says that this lets an in-scope AD DS object be taken over by Connect Sync the next time it runs, that until then the object can still be edited in the cloud, and that the rollback is finished only after both the API call and the next scheduled or forced Connect Sync run. In the sync client the cloud object then shows Awaiting Export Confirmation and blockOnPremisesSync false. The how-it-works page says the group becomes read-only in Microsoft Entra ID after takeover and that AD DS takes control in the next cycle.",
+  "caveat": "Stated by the docs, not tested in a tenant. Docs disagree inside one paragraph of the how-it-works page: line 31 says this method retains any changes made while the group was cloud-managed and in the next sentences that any cloud modifications are overridden after takeover. Not yet known which is right, so do not assume cloud-made membership changes survive. The page also gives a script to find cloud members, described as an example and not official guidance. Not yet known what happens to cloud-only members (users with no AD account) if you skip the removal step; our inference is they would be lost from the group on takeover, but the page does not say.",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/how-to-group-source-of-authority-configure.md",
+      "lines": "373-390",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/how-to-group-source-of-authority-configure",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/how-to-group-source-of-authority-configure.md",
+      "lines": "404-406",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/how-to-group-source-of-authority-configure",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/concept-group-source-of-authority-how-it-works.md",
+      "lines": "27-31",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/concept-group-source-of-authority-how-it-works",
+      "changes": "reworded"
+    },
+    {
+      "pin": "entra-docs-670712f0",
+      "path": "docs/identity/hybrid/how-to-group-source-of-authority-configure.md",
+      "lines": "570",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/how-to-group-source-of-authority-configure",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 60,
+  "related": [],
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "offline drafting thread, session cse_01SuueLLdHTiw9KLhrCLDprN"
+    }
+  ],
+  "created": "2026-12-06",
+  "updated": "2026-12-06"
+}
