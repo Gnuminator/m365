@@ -1,0 +1,53 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "sentinel-syslog-cef-ama-port-28330-tables-and-timegenerated-vs-eventtime",
+  "kind": "behaviour",
+  "title": "Syslog and CEF via AMA: AMA 1.28.11 and later listens on TCP 28330, CEF lands in CommonSecurityLog, and TimeGenerated can differ from EventTime",
+  "services": [
+    "sentinel"
+  ],
+  "claim": "The Syslog via AMA and Common Event Format (CEF) via AMA connectors install the Azure Monitor Agent on Linux machines and ingest Syslog messages from them or from network and security devices. AMA accepts Syslog in RFC 3164 (BSD) and RFC 5424 (IETF) formats. Devices send to a local Syslog daemon (rsyslog or syslog-ng) on TCP or UDP port 514 or another chosen port, and the daemon passes logs on to AMA: versions 1.28.11 and above receive on TCP port 28330, earlier versions through a Unix domain socket. If you use a port other than 514, the daemon must match the port the sending application uses. For many devices you set up a dedicated Linux log forwarder (on premises, in Azure or another cloud) that devices send to instead of their own local daemon. Syslog messages land in the Syslog table and CEF messages in the CommonSecurityLog table. Behind a log forwarder, TimeGenerated (UTC time the forwarder processed the message) and EventTime (taken from the syslog header, which has no time zone, converted using the forwarder's local offset) can differ when the forwarder and the device are in different time zones. Setup is by installing the Syslog or CEF solution from the Content hub, then creating a data collection rule and installing AMA.",
+  "caveat": "Stated in the docs, not tested in a tenant. Not yet known whether rsyslog and syslog-ng behave the same for all of the options described.",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "azure/sentinel/cef-syslog-ama-overview.md",
+      "lines": "43-44",
+      "url": "https://learn.microsoft.com/azure/sentinel/cef-syslog-ama-overview",
+      "changes": "reworded",
+      "quote": "Earlier versions of AMA receive logs via Unix domain socket."
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "azure/sentinel/cef-syslog-ama-overview.md",
+      "lines": "67",
+      "url": "https://learn.microsoft.com/azure/sentinel/cef-syslog-ama-overview",
+      "changes": "reworded",
+      "quote": "There you can query the logs and perform analytics on them to detect and respond to security threats."
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "azure/sentinel/cef-syslog-ama-overview.md",
+      "lines": "78",
+      "url": "https://learn.microsoft.com/azure/sentinel/cef-syslog-ama-overview",
+      "changes": "reworded",
+      "quote": "This can lead to differences between the two fields when the forwarder/collector and the device generating the log are in different time zones."
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 60,
+  "related": [],
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "SC-200 writing thread, session of 2026-12-12, from fresh baselines"
+    }
+  ],
+  "created": "2026-12-12",
+  "updated": "2026-12-12"
+}

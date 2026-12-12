@@ -1,0 +1,53 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "sentinel-windows-ama-connectors-arc-first-wef-lands-in-windowsevent-xpath-1",
+  "kind": "gotcha",
+  "title": "Windows AMA connectors: non-Azure machines need Arc first, forwarded events land in WindowsEvent not SecurityEvent, XPath 1.0 only",
+  "services": [
+    "sentinel"
+  ],
+  "claim": "Windows agent-based Sentinel connectors use the Azure Monitor Agent with data collection rules, which can be defined once and reused and which filter events at the source to cut ingestion cost. You need read and write permission on the Sentinel workspace. Any machine that is not an Azure VM, such as physical servers, on-premises VMs or VMs in other clouds, must have Azure Arc installed and enabled before you enable the AMA-based connector. For the Windows Forwarded Events connector, Windows Event Collection must be running with AMA installed on the WEC machine. Events collected through Windows Event Forwarding go to the WindowsEvent table, including forwarded Security log events, and are not written to SecurityEvent. Many built-in Windows Security Events analytics rules, including some NRT rules, query SecurityEvent and do not match data stored only in WindowsEvent, so use the Windows Security Events via AMA connector for those rules or adapt the queries. The collect step offers All events or Custom (XPath filtering), the Windows Security Events connector also has Common and Minimal presets, and AMA supports XPath 1.0 only. The DCR can live in a different resource group or subscription than the machines if it is in the same tenant.",
+  "caveat": "Stated in the docs, not tested in a tenant. Some AMA connectors are in preview per the page.",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "azure/sentinel/connect-services-windows-based.md",
+      "lines": "33",
+      "url": "https://learn.microsoft.com/azure/sentinel/connect-services-windows-based",
+      "changes": "reworded",
+      "quote": "installed and enabled"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "azure/sentinel/connect-services-windows-based.md",
+      "lines": "44",
+      "url": "https://learn.microsoft.com/azure/sentinel/connect-services-windows-based",
+      "changes": "reworded",
+      "quote": "including events forwarded from the Windows Security log."
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "azure/sentinel/connect-services-windows-based.md",
+      "lines": "68",
+      "url": "https://learn.microsoft.com/azure/sentinel/connect-services-windows-based",
+      "changes": "reworded",
+      "quote": "The Azure Monitor Agent supports XPath queries for"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 60,
+  "related": [],
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "SC-200 writing thread, session of 2026-12-12, from fresh baselines"
+    }
+  ],
+  "created": "2026-12-12",
+  "updated": "2026-12-12"
+}
