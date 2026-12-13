@@ -3,6 +3,14 @@
 Status: DECIDED on 2026-12-05 (the owner, tapped "B plus light cap" on a decision card)
 Tier: ask-first
 
+## Settled on 2026-12-13 (the owner, decision cards "Remove the cap", then "Keep private, cap only there")
+
+The cap is removed where the repos are public: m365, claude-workspace and m365-baselines (checked on 13 Dec 2026, all three are public). In m365 the two settings lines are gone and the foundations check no longer has a minutes cap claim.
+
+One repo is still private and still runs CI: `m365-board`. The owner chose to keep it private, so the cap stays there, in that repo's own copy of the settings file and scripts. This repo's cap code (`scripts/autopilot/minutes-cap.mjs` and its lines in `tick.mjs`) stays in place but switched off: with both settings lines missing, "no cap" is the designed behaviour. The autopilot has been off since 4 Dec 2026, so nothing reads it. Deleting that code belongs with removing the whole autopilot, a separate guardrail PR.
+
+Not yet known: whether `m365-board` still needs the cap now that the autopilot is off. Its only CI use is the merge bot and preflight.
+
 ## Decision
 While the repos are private, the autopilot starts no new work once 80 percent of the 2,000 monthly Actions minutes are used. Plain words: before the free minutes run out, the system stops taking on new tasks, so the merge bot and CI keep working until the month ends.
 
