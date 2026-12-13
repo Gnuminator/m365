@@ -86,6 +86,43 @@ class Migrate(unittest.TestCase):
         self.assertIn(new["quote"], S1 + " " + S2 + "\n")
         self.assertEqual(rec["sources"][0]["pin"], "memdocs-1")  # old source is kept
 
+    def test_split_mode_gives_each_sentence_its_own_line_and_exact_quote(self):
+        open(os.path.join(self.base, "intune", "a.md"), "w").write(
+            HEADER + "# Title\n\n- **" + S1 + "** See [more](x).\n\nOther text.\n\n" + S2 + "\n")
+        rec = {"type": "knowledge", "id": "rec-s", "sources": [
+            {"pin": "memdocs-1", "path": "intune/a.md", "lines": "6-9", "url": "https://learn.microsoft.com/intune/a", "changes": "reworded"}]}
+        res, did = M.migrate_record(rec, self.pins, self.pins["m365-baselines-x"], self.frozen, self.base, {}, True)
+        self.assertTrue(did)
+        new = rec["sources"][1:]
+        self.assertEqual(len(new), 2)
+        self.assertEqual([n["lines"] for n in new], ["7", "11"])
+        lines = (HEADER + "# Title\n\n- **" + S1 + "** See [more](x).\n\nOther text.\n\n" + S2 + "\n").split("\n")
+        for n in new:
+            self.assertIn(n["quote"], lines[int(n["lines"]) - 1])
+        self.assertIn(S1, new[0]["quote"])
+        self.assertEqual(new[1]["quote"], S2)
+
+    def test_split_mode_two_sentences_on_one_line_give_two_sources_and_a_second_run_adds_none(self):
+        open(os.path.join(self.base, "intune", "a.md"), "w").write(HEADER + "# Title\n\n" + S1 + " " + S2 + "\n")
+        rec = {"type": "knowledge", "id": "rec-o", "sources": [
+            {"pin": "memdocs-1", "path": "intune/a.md", "lines": "6-9", "url": "https://learn.microsoft.com/intune/a", "changes": "reworded"}]}
+        res, did = M.migrate_record(rec, self.pins, self.pins["m365-baselines-x"], self.frozen, self.base, {}, True)
+        self.assertTrue(did)
+        self.assertEqual([n["quote"] for n in rec["sources"][1:]], [S1, S2])
+        res2, did2 = M.migrate_record(rec, self.pins, self.pins["m365-baselines-x"], self.frozen, self.base, {}, True)
+        self.assertFalse(did2)
+
+    def test_split_mode_leaves_a_sentence_that_wraps_two_lines_alone(self):
+        words = S1.split()
+        wrapped = " ".join(words[:8]) + "\n" + " ".join(words[8:])
+        open(os.path.join(self.base, "intune", "a.md"), "w").write(HEADER + "# Title\n\n" + wrapped + "\n\n" + S2 + "\n")
+        rec = {"type": "knowledge", "id": "rec-w", "sources": [
+            {"pin": "memdocs-1", "path": "intune/a.md", "lines": "6-9", "url": "https://learn.microsoft.com/intune/a", "changes": "reworded"}]}
+        res, did = M.migrate_record(rec, self.pins, self.pins["m365-baselines-x"], self.frozen, self.base, {}, True)
+        self.assertFalse(did)
+        self.assertEqual(res[0]["verdict"], "drift")
+        self.assertEqual(len(rec["sources"]), 1)
+
     def test_changed_sentence_is_drift_and_writes_nothing(self):
         rec, res, did = self.run_one("# Title\n\n" + S1.replace("10 profiles", "11 profiles") + "\n\n" + S2 + "\n")
         self.assertFalse(did)
