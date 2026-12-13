@@ -72,11 +72,12 @@ jobs:
             [ -f "$f" ] && echo "$f"
           done > "$RUNNER_TEMP/records.txt" || true
           # A pull request that changes only the checker or this workflow has no records of its own,
-          # so it gets three fixed canary records (one Entra, two Intune, one with a private capture pin)
-          # to show the checker works from a runner.
+          # so it gets four fixed canary records (one Entra, two Intune, one with a private capture pin)
+          # to show the checker works from a runner. Chosen on 12 Dec 2026 because they were unchanged on
+          # main then. Live pages drift, so replace a canary that turns red on main too.
           if [ ! -s "$RUNNER_TEMP/records.txt" ] && [ -n "${PR:-}" ] \
              && grep -qE '^(scripts/kb/livecheck\.py|\.github/workflows/live-check\.yml)$' "$RUNNER_TEMP/changed.txt"; then
-            for n in overview-entra-administrative-units overview-intune-delivery-optimization overview-intune-co-management-and-tenant-attach; do
+            for n in ca-roles-policy-built-in-roles-only overview-intune-delivery-optimization overview-intune-app-inventory-and-discovered-apps overview-intune-endpoint-analytics-work-from-anywhere-and-app-reliability; do
               echo "content/kb/knowledge/$n.json"
             done > "$RUNNER_TEMP/records.txt"
             echo "checker or workflow changed: using the canary records"
