@@ -1,0 +1,45 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "entra-hybrid-pwprot-two-proxies-and-cached-policy-keep-enforcing",
+  "kind": "behaviour",
+  "title": "Two proxies are enough for most forests, and DC agents keep enforcing cached policy if all proxies are down",
+  "services": [
+    "entra"
+  ],
+  "claim": "The page says each DC agent picks a proxy round-robin and skips ones that do not respond. For most fully connected AD deployments with healthy directory and sysvol replication, two proxy servers are enough, and it recommends at least two per forest. The DC agent keeps a local cache of the last downloaded policy, so if every registered proxy is unavailable the agents still enforce the cached policy. The page says a reasonable policy update frequency in a large deployment is usually days, so short proxy outages do not matter much. A DC isolated from the proxies can still get policy files through sysvol replication from other DCs that did download them.",
+  "caveat": "Stated by the docs, not tested in a tenant. Not yet known how long cached policy stays valid if no proxy is ever reachable; the page gives no limit.",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "m365-baselines-94e475d0",
+      "path": "entra/identity/authentication/howto-password-ban-bad-on-premises-deploy.md",
+      "lines": "63-69",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-password-ban-bad-on-premises-deploy",
+      "changes": "reworded",
+      "quote": "The main concern for password protection is the availability of Microsoft Entra Password Protection proxy servers when the DCs in a forest try to download new policies or other data from Azure. Each Microsoft Entra Password Protection DC agent uses a simple round-robin-style algorithm when deciding "
+    },
+    {
+      "pin": "m365-baselines-94e475d0",
+      "path": "entra/identity/authentication/howto-password-ban-bad-on-premises-troubleshoot.md",
+      "lines": "27",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-password-ban-bad-on-premises-troubleshoot",
+      "changes": "reworded",
+      "quote": "- The DC agent is located in an isolated portion of the network that doesn't allow network connectivity to the registered proxy(s). This problem may be benign as long as other DC agents can communicate with the proxy(s) in order to download password policies from Azure. Once downloaded, those polici"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 60,
+  "related": [],
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "thread Reword SC-300 leftovers from fresh baselines, session cse_01SuueLQKJM16t1N35t1JXEn"
+    }
+  ],
+  "created": "2026-12-12",
+  "updated": "2026-12-12"
+}
