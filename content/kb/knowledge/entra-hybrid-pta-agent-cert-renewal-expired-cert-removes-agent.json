@@ -1,0 +1,85 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "entra-hybrid-pta-agent-cert-renewal-expired-cert-removes-agent",
+  "kind": "gotcha",
+  "title": "Pass-through authentication agent certificate renewal: an expired certificate removes the agent and needs a manual reinstall",
+  "services": [
+    "entra"
+  ],
+  "claim": "Entra ID triggers renewal of agent certificates, not the agents themselves. The agent checks every few hours whether renewal is due, and the certificate renews 30 days before it expires. If the existing certificate is still valid, a new one is issued; if it has expired, Entra ID deletes the agent from the tenant's list and a Hybrid Identity Administrator must install and register a new agent by hand. With several agents, Entra ID renews and updates them one at a time to keep sign-ins available.",
+  "caveat": "Stated by the docs, not tested in a tenant. Not yet known: how long a certificate lives (the PTA overview page says only 'every few months'), and how long an agent server can stay offline before the 30-day window is missed. Docs partly differ in detail: the overview says certificates renew 'every few months' while the deep dive gives 30 days before expiry; these are not contradictory.",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "m365-baselines-94e475d0",
+      "path": "entra/identity/hybrid/connect/how-to-connect-pta-security-deep-dive.md",
+      "lines": "161",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-pta-security-deep-dive",
+      "changes": "reworded",
+      "quote": "To ensure that pass-through authentication remains operationally secure, Microsoft Entra ID periodically renews authentication agent certificates. Microsoft Entra ID triggers the renewals. The renewals aren't governed by the authentication agents themselves."
+    },
+    {
+      "pin": "m365-baselines-94e475d0",
+      "path": "entra/identity/hybrid/connect/how-to-connect-pta-security-deep-dive.md",
+      "lines": "165-169",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-pta-security-deep-dive",
+      "changes": "reworded",
+      "quote": "To renew an authentication agent's trust with Microsoft Entra ID:"
+    },
+    {
+      "pin": "m365-baselines-94e475d0",
+      "path": "entra/identity/hybrid/connect/how-to-connect-pta-security-deep-dive.md",
+      "lines": "175-177",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-pta-security-deep-dive",
+      "changes": "reworded",
+      "quote": "4. Microsoft Entra ID validates the existing certificate in the certificate renewal request. Then it verifies that the request came from an authentication agent that's registered on your tenant."
+    },
+    {
+      "pin": "m365-baselines-94e475d0",
+      "path": "entra/identity/hybrid/connect/how-to-connect-pta-security-deep-dive.md",
+      "lines": "183",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-pta-security-deep-dive",
+      "changes": "reworded",
+      "quote": "Because the trust renewal procedure happens non-interactively (without the presence of the Hybrid Identity Administrator), the authentication agent no longer has access to update the existing certificate in the CERT\\_SYSTEM\\_STORE\\_LOCAL\\_MACHINE location."
+    },
+    {
+      "pin": "m365-baselines-94e475d0",
+      "path": "entra/identity/hybrid/connect/how-to-connect-pta-security-deep-dive.md",
+      "lines": "187",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-pta-security-deep-dive",
+      "changes": "reworded",
+      "quote": "This procedure does not remove the certificate itself from the CERT\\_SYSTEM\\_STORE\\_LOCAL\\_MACHINE location. 9. From this point, the new certificate is used for authentication. Every subsequent renewal of the certificate replaces the certificate in the CERT\\_SYSTEM\\_STORE\\_LOCAL\\_MACHINE location."
+    },
+    {
+      "pin": "m365-baselines-94e475d0",
+      "path": "entra/identity/hybrid/connect/how-to-connect-pta-security-deep-dive.md",
+      "lines": "214",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-pta-security-deep-dive",
+      "changes": "reworded",
+      "quote": "If you have multiple authentication agents registered on your tenant, Microsoft Entra ID doesn't renew their certificates or update them at the same time. Instead, Microsoft Entra ID renews the certificates one at a time to ensure high availability for sign-in requests."
+    },
+    {
+      "pin": "m365-baselines-94e475d0",
+      "path": "entra/identity/hybrid/connect/how-to-connect-pta.md",
+      "lines": "39",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-pta",
+      "changes": "reworded",
+      "quote": "- The communication between an agent and Microsoft Entra ID is secured using certificate-based authentication. These certificates are automatically renewed every few months by Microsoft Entra ID."
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 60,
+  "related": [],
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "thread Reword SC-300 leftovers from fresh baselines, session cse_01SuueLQKJM16t1N35t1JXEn"
+    }
+  ],
+  "created": "2026-12-12",
+  "updated": "2026-12-12"
+}
