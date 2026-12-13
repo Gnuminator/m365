@@ -1,0 +1,45 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "entra-connect-adsynctools-hybrid-join-cert-filter-deletes-devices",
+  "kind": "gotcha",
+  "title": "Connect 1.4 and later cloud-filters computers without a valid hybrid join certificate and deletes their Entra device objects",
+  "services": [
+    "entra"
+  ],
+  "claim": "The ADSyncTools reference says Export-ADSyncToolsHybridAadJoinReport checks the certificates in the UserCertificate property of AD computer objects and, for each non-expired certificate, checks whether it was issued for Microsoft Entra hybrid join, meaning its subject name is CN={ObjectGUID}. Before Connect version 1.4 Connect synchronized any computer that held at least one certificate. In version 1.4 and later the sync engine identifies hybrid join certificates and excludes (\"cloudfilters\") the computer object from syncing unless a valid hybrid join certificate is present. It says Entra device objects already synchronized that lack a valid hybrid join certificate are deleted from Microsoft Entra ID (CloudFiltered=TRUE) by Connect.",
+  "caveat": "Stated by the docs, not tested in a tenant. The sentence about devices \"already synchronized to AD\" appears to mean from AD; Assumption: it means devices previously synced from AD. Not yet known what counts as a valid certificate beyond non-expired with the CN={ObjectGUID} subject. The page does not mention Conditional Access; Not yet known whether the removed device objects affect device-based policies.",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/hybrid/connect/reference-connect-adsynctools.md",
+      "lines": "596",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/reference-connect-adsynctools",
+      "changes": "reworded",
+      "quote": "Generates a report of certificates stored in Active Directory Computer objects, specifically, certificates issued by the Microsoft Entra hybrid join feature."
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/hybrid/connect/reference-connect-adsynctools.md",
+      "lines": "614",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/reference-connect-adsynctools",
+      "changes": "reworded",
+      "quote": "This tool checks for all certificates present in UserCertificate property of a Computer object in AD and, for each non-expired certificate present, validates if the certificate was issued for the Microsoft Entra hybrid join feature (that is, Subject Name is CN={ObjectGUID}). Before version 1.4, Micr"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 60,
+  "related": [],
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "thread Reword SC-300 leftovers from fresh baselines, session cse_01SuueLQKJM16t1N35t1JXEn"
+    }
+  ],
+  "created": "2026-12-12",
+  "updated": "2026-12-12"
+}
