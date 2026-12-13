@@ -33,6 +33,13 @@ class Pieces(unittest.TestCase):
         self.assertLessEqual(len(q), 300)
         self.assertIn(q, line)
 
+    def test_quote_never_contains_an_em_or_en_dash(self):
+        en, em = chr(0x2013), chr(0x2014)
+        q = M.cut_quote("Use the policy to block legacy sign in " + en + " it is not recommended for new tenants of any size.")
+        self.assertEqual(q, "Use the policy to block legacy sign in")
+        self.assertIsNone(M.cut_quote("Short " + em + " text"))
+        self.assertIsNone(M.cut_quote("| 2. Egress " + en + " table row |"))
+
     def test_text_edit_keeps_everything_else(self):
         new = {"pin": "p", "path": "a.md", "lines": "1", "quote": "x", "url": "https://learn.microsoft.com/a", "changes": "reworded"}
         spread = ('{\n  "type": "knowledge",\n  "tags": ["a", "b"],\n  "sources": [\n    {\n      "pin": "o",\n      "path": "a.md",\n'
@@ -137,6 +144,15 @@ class Migrate(unittest.TestCase):
         res2, did2 = M.migrate_record(rec, self.pins, self.pins["m365-baselines-x"], self.frozen, self.base, {})
         self.assertEqual([r["verdict"] for r in res2], ["already", "already"])
         self.assertFalse(did2)
+
+    def test_verified_record_is_left_alone(self):
+        open(os.path.join(self.base, "intune", "a.md"), "w").write(HEADER + "# Title\n\n" + S1 + "\n\n" + S2 + "\n")
+        rec = {"type": "knowledge", "id": "rec-v", "trust": {"label": "checked-against-docs"}, "sources": [
+            {"pin": "memdocs-1", "path": "intune/a.md", "lines": "6", "url": "https://learn.microsoft.com/intune/a", "changes": "reworded"}]}
+        res, did = M.migrate_record(rec, self.pins, self.pins["m365-baselines-x"], self.frozen, self.base, {})
+        self.assertEqual([r["verdict"] for r in res], ["verified-skip"])
+        self.assertFalse(did)
+        self.assertEqual(len(rec["sources"]), 1)
 
     def test_second_run_does_nothing(self):
         rec, res, did = self.run_one("# Title\n\n" + S1 + "\n\n" + S2 + "\n")

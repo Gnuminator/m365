@@ -127,11 +127,18 @@ def find_chunk(chunk, grams):
 def cut_quote(line):
     """A short exact piece of the line: the line itself when short, else cut at a space before 300 characters."""
     s = line.strip()
-    if len(s) <= QUOTE_MAX:
-        return s
-    cut = s[:QUOTE_MAX]
-    k = cut.rfind(" ")
-    return cut[:k].rstrip() if k > QUOTE_MAX // 2 else cut
+    if len(s) > QUOTE_MAX:
+        cut = s[:QUOTE_MAX]
+        k = cut.rfind(" ")
+        s = cut[:k].rstrip() if k > QUOTE_MAX // 2 else cut
+    # The repository bans em and en dashes in files. Learn text has them, so the quote stops before the first one
+    # (still an exact piece of the line), or is left out when too little remains.
+    m = re.search("[" + chr(0x2013) + chr(0x2014) + "]", s)
+    if m:
+        s = s[:m.start()].rstrip()
+        if len(s) < 30:
+            return None
+    return s
 
 
 def map_passage(passage, base_lines, grams):
@@ -168,6 +175,8 @@ def migrate_record(rec, pins, new_pin, frozen, baselines_dir, cache_lines):
     # one of these is already migrated. A passage that drifted is still reported as drift.
     have = {(L.norm_url(str(s.get("url") or "")), s.get("path"), s.get("lines")) for s in rec.get("sources", [])
             if isinstance(s, dict) and s.get("pin") == new_pin["id"]}
+    trust = rec.get("trust") if isinstance(rec.get("trust"), dict) else {}
+    verified = trust.get("label") not in (None, "unverified")
     for idx, s in enumerate(list(rec.get("sources", [])), 1):
         if not isinstance(s, dict):
             continue
@@ -176,6 +185,11 @@ def migrate_record(rec, pins, new_pin, frozen, baselines_dir, cache_lines):
         pin = pins.get(s.get("pin"))
         if not pin or pin.get("pinKind") == "live-capture" or not s.get("path") \
                 or s.get("external") or pin.get("repo") == new_pin.get("repo"):
+            continue
+        if verified:
+            out.update(verdict="verified-skip", note="record carries a verified label; its audit hash covers the sources, "
+                       "so it needs a new audit and is left alone here")
+            results.append(out)
             continue
         if not s.get("lines") or not s.get("url"):
             out.update(verdict="skipped", note="no lines or no url")
@@ -207,8 +221,10 @@ def migrate_record(rec, pins, new_pin, frozen, baselines_dir, cache_lines):
             out.update(verdict="already", note="record already cites these baseline lines")
         elif r["verdict"] == "migrate":
             have.add((L.norm_url(s["url"]), bpath, r["lines"]))
-            new = {"pin": new_pin["id"], "path": bpath, "lines": r["lines"], "quote": r["quote"],
-                   "url": s["url"], "changes": s.get("changes", "reworded")}
+            new = {"pin": new_pin["id"], "path": bpath, "lines": r["lines"]}
+            if r.get("quote"):
+                new["quote"] = r["quote"]
+            new.update({"url": s["url"], "changes": s.get("changes", "reworded")})
             added.append((idx, new))
         results.append(out)
     # A page is migrated as a whole or not at all. Live-check treats every frozen source on a page as history once
