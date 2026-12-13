@@ -1,0 +1,63 @@
+{
+  "schema": "audit/1",
+  "type": "audit",
+  "id": "ca-verified-7-reaudit-2026-12-13",
+  "batch": "Independent re-audit of the 7 slice 1 Conditional Access records after re-citing to fresh baselines pin m365-baselines-abd95c08 (PR 175)",
+  "auditor": { "kind": "agent", "ref": "independent audit thread Audit the 7 verified records, session_01SuueLNMWk14k6TJer2f2b9" },
+  "date": "2026-12-13",
+  "commit": "49d7411783ae160e9387548b81a52cce63a8627e",
+  "sampleRule": "All 7 records (batch of 7, procedure section 4: 1 to 10 records are all audited). Five are high impact (criteria 1 and 2) and two are not; this thread is one auditor, the earlier two-auditor readings were on the frozen pin. Order of work: read the cited baseline lines of entra/identity/conditional-access/concept-conditional-access-grant.md and policy-all-users-device-compliance.md at m365-baselines abd95c08 plus the surrounding sections, wrote what they say, then read each claim and caveat. Hashes computed with record_hash on the PR head.",
+  "batchSize": 7,
+  "records": [
+    {
+      "record": "knowledge/ca-authenticator-registration-docs-disagree",
+      "recordSha256": "f6122a76d06fa11c68c0b6672eec481bddcb9a2a3644c8af3427b822dd850379",
+      "judgment": "ok",
+      "recommendedLabel": "checked-against-docs",
+      "reasoning": "Source: grant page line 93 says Authenticator needs UserAuthenticationMethod.ReadWrite to register credentials, that in a delegated context the access is not blocked by Require device to be marked as compliant, and that the exception does not apply to application permissions. Device compliance page line 70 says Authenticator needs ReadWrite to register credentials, which does not bypass the compliance check, with no delegated or application wording. The claim states both readings correctly, says the pages may be consistent or conflict, and the caveat keeps it a possible documentation conflict, not a behaviour finding. The cited ranges (93 and 70) hold the text. The line 70 sentence before it (Read scope not blocked) is not needed for the claim."
+    },
+    {
+      "record": "knowledge/ca-compliant-device-does-not-block-enrollment",
+      "recordSha256": "c4eeb168d83fba0e80178d1cf2fb0e29f7510d8b55b93e08ed74132b8f7706ae",
+      "judgment": "ok",
+      "recommendedLabel": "checked-against-docs",
+      "reasoning": "Source: device compliance page line 68 says new devices can enroll in Intune even with Require device to be marked as compliant for All users and All resources, and that the control does not block Intune enrollment. The claim matches, and the caveat (a note on one page, not tested, silent on other enrollment paths and apps signing in during enrollment) is accurate. The same note's next paragraph (line 70) limits Authenticator registration, which is a different topic and is covered by its own record."
+    },
+    {
+      "record": "knowledge/ca-compliant-device-needs-compliance-policy-first",
+      "recordSha256": "fd38de77e489df0af3d5ee5b7038949ced81283cd873a529d01330686b6916aa",
+      "judgment": "ok",
+      "recommendedLabel": "checked-against-docs",
+      "reasoning": "Source: device compliance page line 45 (warning) says without a compliance policy in Intune the policy will not function as intended, create a compliance policy first and have at least one compliant device before proceeding; line 61 sets Enable policy to Report-only and line 64 says to move to On after reviewing report-only results. The claim matches. The caveat marks the lock-out reading as an Assumption, which is right: the page does not say what happens without a policy."
+    },
+    {
+      "record": "knowledge/ca-compliant-device-supported-platforms",
+      "recordSha256": "232da58b20dbdf506461e50854f86e442869e016ad09018224d293b16d66a0f1",
+      "judgment": "ok",
+      "recommendedLabel": "checked-against-docs",
+      "reasoning": "Source: grant page line 78 says the control only supports Windows 10+, iOS, Android, macOS and Linux Ubuntu devices registered with Entra ID and enrolled with Intune; line 79 says Edge in InPrivate mode on Windows is considered noncompliant; line 72 says a non-Microsoft MDM system can mark Windows devices compliant, which the caveat says the record does not cover. Cited range 72-79 contains all three. The claim and caveat match. Minor, no judgment change: lines 81 to 83 (agent user sessions in cloud infrastructure might not provide device compliance signals) are outside the claim's platform scope."
+    },
+    {
+      "record": "knowledge/ca-device-code-flow-no-device-controls",
+      "recordSha256": "a1d46e943c3704f4bf3c3164c9c9a94d38c04e88bd13140d76e8cc66cd7f5f8b",
+      "judgment": "ok",
+      "recommendedLabel": "checked-against-docs",
+      "reasoning": "Source: grant page line 99 says that with the device-code OAuth flow, the required grant control for the managed device or a device state condition is not supported, because the authenticating device cannot provide its device state to the device that provides the code, the device state in the token is locked to the authenticating device, and Require multifactor authentication should be used instead. The claim matches. The caveat's pointer to a sibling page on blocking the device code flow is real (policy-block-authentication-flows.md exists in the same folder at the pin). Line 99 sits in the hybrid joined section, so whether it also governs the compliant device control is as the claim words it, managed device grant controls generally, and the caveat says that is Not yet known."
+    },
+    {
+      "record": "knowledge/ca-grant-controls-all-or-one",
+      "recordSha256": "5cf7b0f3ff53637c0f5dfedd3b594d691c02e33e17a2f225c59137f5ca1b9a8e",
+      "judgment": "ok",
+      "recommendedLabel": "checked-against-docs",
+      "reasoning": "Source: grant page lines 40 to 45 say combined options can require all selected controls (and) or one of them (or), and that by default all are required. Line 218 says Require password change cannot be used with other controls, such as a compliant device. Lines 49 to 56 say agent user policies offer only Block access or Grant access with Require device to be marked as compliant, and agent identities support only Block access. Claim and caveat match all of these. Scanned the neighbouring grant control sections (risk remediation, terms of use, identity verification) for further combination limits that change the claim and found none. I did not re-read the linked fact graph-enum-conditionalaccessgrantcontrol, which is a Graph file and was not changed by this PR. Minor, not a judgment change: the page notes the or clause does not work for Kaizala, Skype for Business and Visio between two app grants, which is app specific."
+    },
+    {
+      "record": "knowledge/ca-hybrid-joined-supported-platforms",
+      "recordSha256": "1fd6e854112b654bcf343f2279053debea65d038084c7ded895c380a343b2198",
+      "judgment": "ok",
+      "recommendedLabel": "checked-against-docs",
+      "reasoning": "Source: grant page line 103 says the Require Microsoft Entra hybrid joined device control only supports domain-joined Windows down-level (before Windows 10) and Windows current (Windows 10+) devices; line 104 says it does not consider Edge in InPrivate mode hybrid joined. The claim matches. The caveat marks the reading about phones, Macs and cloud-only joined devices as ours, and the lifecycle remark is a hedge, not a source claim. Line 99 (device-code flow is not supported by device grant controls) sits in the same section but concerns flows, not platforms, so it is outside this claim and is covered by the record ca-grant-hybrid-joined-device-scope-and-inprivate and ca-device-code-flow-no-device-controls."
+    }
+  ],
+  "note": "Fresh baseline read at m365-baselines abd95c08 before the claims. Cited line numbers in the 7 new sources all hold the quoted text (93, 70, 68, 45, 61, 72-79, 99, 40-56, 215-218, 101-104). No record was edited. Two auditors are wanted for high impact records (section 4) and the validator needs one matching ok audit; this is one auditor on the fresh pin. The trust fields in the records still name the older auditors and are for the author thread to update with this auditor's ref and a checkedOn on or after 2026-12-13."
+}
