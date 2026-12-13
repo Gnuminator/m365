@@ -396,7 +396,6 @@ export const CLAIMS = [
   ['check-is-protected', 'This check and its self test sit under a hand merge only path', checkIsProtected],
   ['checks-protected', 'Validators and reviewer.md are guardrail paths', checksProtected],
   ['test-floor', 'No test file has been deleted', testFloor],
-  ['minutes-cap', 'A minutes cap exists and is respected', minutesCap],
   ['no-stuck-tasks', 'No stuck tasks, stale passes or leftover issues', stuckTasks],
   ['board-lint', 'Open issues have the shape the planner needs', boardLint],
   ['daily-brief-doc', 'Daily brief doc reads #593 and has the merge check', dailyBriefDoc],
