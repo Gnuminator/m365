@@ -141,7 +141,44 @@ def cut_quote(line):
     return s
 
 
-def map_passage(passage, base_lines, grams):
+DASHES = "[" + chr(0x2013) + chr(0x2014) + "]"
+
+
+def split_sentences(cs, hits, base_lines):
+    """Split mode. Every sentence of the old passage was found on the baseline page, but not together in one
+    line range. Returns one {lines, quote} per sentence, or None unless EVERY sentence can be given its own
+    single line and its own exact quote that fully supports it (one line, 300 characters or fewer, no dash).
+    A sentence that wraps over two lines, has no clean quote or is not fully inside its quote makes the whole
+    passage stay as it is (None)."""
+    out, seen = [], set()
+    for c, (_, (a, b)) in zip(cs, hits):
+        if a != b:
+            return None
+        cg = L.ngrams(c.split())
+        need = NEED_LONG if len(c.split()) >= 10 else NEED_SHORT
+        best = None
+        for piece in re.split(r"(?<=[.!?])\s+", base_lines[a]):
+            q = piece.strip()
+            if not q:
+                continue
+            score = len(cg & L.ngrams(L.words(L.md_to_text(q)))) / len(cg) if cg else 0
+            if score >= need and (best is None or score > best[0]):
+                best = (score, q)
+        if best is None:
+            return None
+        q = best[1]
+        if len(q) > QUOTE_MAX or re.search(DASHES, q):
+            return None
+        cov, miss = L.compare_passage(c, L.md_to_text(q))
+        if miss:
+            return None
+        if (a, q) not in seen:
+            seen.add((a, q))
+            out.append({"lines": str(a + 1), "quote": q})
+    return out or None
+
+
+def map_passage(passage, base_lines, grams, split=False):
     """Find the passage in the baseline. Returns dict with verdict migrate|drift|uncheckable."""
     text = L.md_to_text(passage)
     cs = L.chunks(text)
@@ -160,6 +197,15 @@ def map_passage(passage, base_lines, grams):
     last = max(m[1] for _, m in hits)
     # Verify the way live-check will: every sentence is found in the cited baseline lines.
     cov, miss = L.compare_passage(text, "\n".join(base_lines[first:last + 1]))
+    if split and len(cs) > 1:
+        # Split mode: a passage with several sentences is only migrated as one source per sentence, each with its
+        # own line and exact quote. Otherwise it stays as it is, so one short quote never stands for a whole passage.
+        parts = split_sentences(cs, hits, base_lines)
+        if parts:
+            return {"verdict": "migrate", "lines": "%d-%d" % (first + 1, last + 1) if last > first else str(first + 1),
+                    "split": parts, "sentences": len(cs)}
+        return {"verdict": "drift", "found": len(cs), "total": len(cs), "missing": [],
+                "note": "cannot give every sentence its own line and quote"}
     if miss:
         return {"verdict": "drift", "found": len(cs) - len(miss), "total": len(cs), "missing": miss[:12],
                 "note": "sentences are spread over the page"}
@@ -168,13 +214,16 @@ def map_passage(passage, base_lines, grams):
             "quote": cut_quote(base_lines[longest]), "sentences": len(cs)}
 
 
-def migrate_record(rec, pins, new_pin, frozen, baselines_dir, cache_lines):
+def migrate_record(rec, pins, new_pin, frozen, baselines_dir, cache_lines, split=False):
     """List of results, one per frozen source. Adds new sources to rec in place when migrating (rec is a copy)."""
     results, added = [], []
     # Baseline sources the record already has (page, file and lines). A frozen source whose passage maps to
     # one of these is already migrated. A passage that drifted is still reported as drift.
     have = {(L.norm_url(str(s.get("url") or "")), s.get("path"), s.get("lines")) for s in rec.get("sources", [])
             if isinstance(s, dict) and s.get("pin") == new_pin["id"]}
+    # Split mode adds several sources on one line, one per quote, so it also compares the quote.
+    have_q = {(L.norm_url(str(s.get("url") or "")), s.get("path"), s.get("lines"), s.get("quote")) for s in
+              rec.get("sources", []) if isinstance(s, dict) and s.get("pin") == new_pin["id"]}
     trust = rec.get("trust") if isinstance(rec.get("trust"), dict) else {}
     verified = trust.get("label") not in (None, "unverified")
     for idx, s in enumerate(list(rec.get("sources", [])), 1):
@@ -215,9 +264,18 @@ def migrate_record(rec, pins, new_pin, frozen, baselines_dir, cache_lines):
             lines = open(bfile, encoding="utf-8").read().split("\n")
             cache_lines[bfile] = (lines, line_grams(lines))
         base_lines, grams = cache_lines[bfile]
-        r = map_passage(passage, base_lines, grams)
+        r = map_passage(passage, base_lines, grams, split)
         out.update(r)
-        if r["verdict"] == "migrate" and (L.norm_url(s["url"]), bpath, r["lines"]) in have:
+        if r["verdict"] == "migrate" and r.get("split"):
+            for part in r["split"]:
+                key = (L.norm_url(s["url"]), bpath, part["lines"], part["quote"])
+                if key in have_q:
+                    continue
+                have_q.add(key)
+                new = {"pin": new_pin["id"], "path": bpath, "lines": part["lines"], "quote": part["quote"],
+                       "url": s["url"], "changes": s.get("changes", "reworded")}
+                added.append((idx, new))
+        elif r["verdict"] == "migrate" and (L.norm_url(s["url"]), bpath, r["lines"]) in have:
             out.update(verdict="already", note="record already cites these baseline lines")
         elif r["verdict"] == "migrate":
             have.add((L.norm_url(s["url"]), bpath, r["lines"]))
@@ -309,6 +367,9 @@ def main(argv=None):
     ap.add_argument("--cache", required=True, help="folder for frozen file text")
     ap.add_argument("--out", help="write the report as JSON here")
     ap.add_argument("--apply", action="store_true", help="write the records (default is a dry run)")
+    ap.add_argument("--split", action="store_true",
+                    help="when every sentence is on the page but not together in one line range, add one source per "
+                         "sentence (own line, own exact quote); a passage that cannot be split cleanly stays as it is")
     ap.add_argument("--offline", action="store_true", help="use only the cache, no network")
     ap.add_argument("--skip-head-check", action="store_true", help="tests only")
     a = ap.parse_args(argv)
@@ -326,7 +387,7 @@ def main(argv=None):
         if rec.get("type") != "knowledge":
             continue
         before = len(rec.get("sources", []))
-        res, did = migrate_record(rec, pins, new_pin, frozen, a.baselines, cache_lines)
+        res, did = migrate_record(rec, pins, new_pin, frozen, a.baselines, cache_lines, a.split)
         report.extend(res)
         if did and a.apply:
             new_text = append_sources_text(raw, rec["sources"][before:])
