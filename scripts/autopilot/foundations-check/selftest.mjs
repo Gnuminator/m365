@@ -323,13 +323,16 @@ test('minutes-cap reads the planner cache (issue 745) instead of recounting the 
   try {
     assert.equal(await buildContext({ root: REAL_ROOT, api, now }).minutesUsed(), 1090, 'the override variable is ignored by the proof');
   } finally { if (had === undefined) delete process.env.AUTOPILOT_MINUTES_USED; else process.env.AUTOPILOT_MINUTES_USED = had; }
-  const named = await C.minutesCap({ root: REAL_ROOT, minutesUsed: async () => 100, minutesSource: 'from the issue 745 cache plus runs since X' });
+  // The real settings file no longer carries the cap lines (decision 0025, settled 2026-12-13), so the claim function is tried on a temporary root that has them.
+  const capRoot = tmpRoot({ 'docs/autopilot/settings.yml': 'actions_minutes_plan: 2000\nactions_minutes_cap_percent: 80\n' });
+  const named = await C.minutesCap({ root: capRoot, minutesUsed: async () => 100, minutesSource: 'from the issue 745 cache plus runs since X' });
   assert.match(named.detail, /issue 745 cache/, 'the PASS line says where the number came from');
   // a cache that cannot be read falls back to the full recount, which here tries the api list and fails: the claim then FAILS rather than passes
   const bad = buildContext({ root: REAL_ROOT, api: { get: () => { throw new Error('no'); }, list: () => { throw new Error('recount attempted'); } }, now });
   await assert.rejects(() => bad.minutesUsed(), /recount attempted|no/);
-  const r = await C.minutesCap({ root: REAL_ROOT, minutesUsed: () => bad.minutesUsed() }).catch(() => ({ status: 'FAIL' }));
+  const r = await C.minutesCap({ root: capRoot, minutesUsed: () => bad.minutesUsed() }).catch(() => ({ status: 'FAIL' }));
   assert.equal(r.status, 'FAIL', 'an unreadable cache and a failed recount is a FAIL');
+  rmSync(capRoot, { recursive: true, force: true });
 });
 
 // ---------- claims 9 to 12 ----------
