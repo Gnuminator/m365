@@ -1,7 +1,11 @@
 # 0019: Safety lines move to a file, pausing needs no edit by the owner
 
-Status: DECIDED on 2026-12-03 (the owner, 22:41 UTC, in the project thread)
+Status: SUPERSEDED, retired on 2026-12-13 (the owner, decision card in the project thread, "Retire it"). Originally DECIDED on 2026-12-03 (the owner, 22:41 UTC, in the project thread)
 Tier: ask-first (it touches guardrail paths, so the owner hand merges the change)
+
+## Retired (13 Dec 2026)
+
+Reason: the autopilot has been off since 4 Dec 2026 (all scheduled tasks disabled), and the work plan issue #593 that carried the pause labels and status comments no longer exists. The design below is kept as history and is no longer in force. What changed with the retirement: `docs/autopilot/settings.yml` is marked as retired history with `autopilot: off`, and the claude-workspace daily brief no longer reads autopilot status. The file stays at its path because the foundations check still reads `schedule_token_expires` from it (decision 0027) and tests still read it. The autopilot scripts, playbooks and tests stay for now. Removing them is a separate guardrail PR, not decided here.
 
 Date: 3 Dec 2026. Decided by: the owner, in the M365 project thread. His words (22:41 UTC, relayed by the coordinator): "I want to remove issue #99, and have another way built." Earlier (22:40 UTC): "I didnt ask as a security measure. I just wanted to avoid having to edit it myself." The design below is ours, written to answer that.
 
