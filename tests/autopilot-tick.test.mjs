@@ -556,11 +556,10 @@ test('the cache line round trips through the issue body', () => {
   assert.equal(parseCacheBody('nothing'), null);
 });
 
-test('the real settings file carries both cap lines', () => {
+test('the real settings file carries no cap lines (decision 0025: the cap was removed here, this repo is public)', () => {
   const s = readFileSync(new URL('../docs/autopilot/settings.yml', import.meta.url), 'utf8');
-  assert.match(s, /^actions_minutes_plan: 2000$/m);
-  assert.match(s, /^actions_minutes_cap_percent: 80$/m);
-  assert.match(s, /TEMPORARY/);
+  assert.doesNotMatch(s, /^actions_minutes_plan:/m);
+  assert.doesNotMatch(s, /^actions_minutes_cap_percent:/m);
 });
 
 test('minutes cap: the cache is written back only when due: none yet, 30 minutes ahead, and no warnings', () => {
