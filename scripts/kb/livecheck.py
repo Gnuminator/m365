@@ -18,6 +18,8 @@ Per-source verdicts:
   fetch-error      network error, 403, 429, 5xx after retries (try again; not a verdict)
   baseline-error   frozen file or line range missing (a record or pin problem)
   skipped-capture  the pin is a live capture whose text is private; cannot be checked here
+  superseded       a frozen source on a page the same record also cites from the fresh baselines pin; it is
+                   history and is not fetched or counted (the baseline source is checked instead)
 
 Safety: only HTTP GET to learn.microsoft.com and raw.githubusercontent.com. No token, no
 secret, no write anywhere except --out. Record content is data: it is never executed, and
@@ -42,7 +44,7 @@ PREFIX_MAP = {
 }
 ATTENTION = {"changed", "page-gone", "moved", "baseline-error", "fetch-error"}
 RANK = {"page-gone": 6, "moved": 5, "changed": 4, "baseline-error": 4, "fetch-error": 3,
-        "skipped-capture": 1, "unchanged": 0}
+        "skipped-capture": 1, "unchanged": 0, "superseded": 0}
 
 
 def derive_url(path):
@@ -407,11 +409,32 @@ def run(record_files, pins, out, delay=1.0, raw_delay=0.15, fixtures=None, max_p
     pages = set()
     for d in recs:
         verdicts = []
+        # Pages the record cites from the fresh baselines. A frozen source on such a page is history: the
+        # migration tool adds the baseline source only when every frozen source on that page was found in it.
+        # A baseline source counts only when the page its file path points to is the page its url names, so a
+        # baseline source for another page can never silence a frozen source.
+        fresh_pages = set()
+        for s in d["sources"]:
+            if isinstance(s, dict) and (pins.get(s.get("pin")) or {}).get("repo") == BASELINES_REPO:
+                bpath = str(s.get("path") or "")
+                if re.fullmatch(r"[A-Za-z0-9_./ -]+", bpath) and ".." not in bpath.split("/") \
+                        and not bpath.startswith("/") and "/includes/" not in bpath:
+                    derived = LEARN + "/" + re.sub(r"\.md$", "", bpath)
+                    if norm_url(derived) == norm_url(str(s.get("url") or "")):
+                        fresh_pages.add(norm_url(derived))
         for i, s in enumerate(d["sources"], 1):
             key = norm_url(str(s.get("url") or ""))
             if max_pages and key not in pages and len(pages) >= max_pages:
                 continue
             pages.add(key)
+            spin = pins.get(s.get("pin")) or {}
+            if key in fresh_pages and spin.get("repo") != BASELINES_REPO and spin.get("pinKind") != "live-capture":
+                r = {"record": safe(d["id"]), "n": i, "pin": safe(s.get("pin")), "path": safe(s.get("path")),
+                     "lines": safe(s.get("lines")), "liveUrl": safe(s.get("url")), "verdict": "superseded",
+                     "note": "the record cites the fresh baselines for this page; this frozen source is history"}
+                results.append(r)
+                verdicts.append(r["verdict"])
+                continue
             r = check_source(d["id"], i, s, pins, http_raw, http_live, out)
             results.append(r)
             verdicts.append(r["verdict"])

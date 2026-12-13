@@ -11,6 +11,9 @@ baselines for the same page.
 Rules:
 - A source is migrated only when every checkable sentence of the old passage is found in the baseline lines it
   points to. Otherwise the source is reported as drift (with the missing sentences) and nothing is written.
+- A page is migrated as a whole: if any frozen source of the record on that page does not match, none of the
+  sources on that page are migrated (verdict held), because live-check treats all frozen sources on a page as
+  history once the record cites the baselines for it.
 - Records are never reworded. Only a source is added.
 - Default is a dry run. --apply writes the records.
 - No network write. Frozen text is read with a plain GET from raw.githubusercontent.com (allow-listed repos only)
@@ -168,7 +171,8 @@ def migrate_record(rec, pins, new_pin, frozen, baselines_dir, cache_lines):
     for idx, s in enumerate(list(rec.get("sources", [])), 1):
         if not isinstance(s, dict):
             continue
-        out = {"record": rec.get("id"), "n": idx, "pin": s.get("pin"), "path": s.get("path"), "lines": s.get("lines")}
+        out = {"record": rec.get("id"), "n": idx, "pin": s.get("pin"), "path": s.get("path"), "lines": s.get("lines"),
+               "url": s.get("url")}
         pin = pins.get(s.get("pin"))
         if not pin or pin.get("pinKind") == "live-capture" or not s.get("path") \
                 or s.get("external") or pin.get("repo") == new_pin.get("repo"):
@@ -207,11 +211,24 @@ def migrate_record(rec, pins, new_pin, frozen, baselines_dir, cache_lines):
                    "url": s["url"], "changes": s.get("changes", "reworded")}
             added.append((idx, new))
         results.append(out)
-    # Put each new source right after the source it replaces in the reading order, after all old ones keeps
-    # the old numbering stable (record text refers to the old sources by file and line, not by position).
-    for _, new in added:
+    # A page is migrated as a whole or not at all. Live-check treats every frozen source on a page as history once
+    # the record cites the baselines for that page, so a drifted or unreadable source on the page would be hidden.
+    held = {L.norm_url(str(r["url"])) for r in results
+            if r.get("url") and r["verdict"] not in ("migrate", "already")}
+    kept = []
+    for idx, new in added:
+        if L.norm_url(new["url"]) in held:
+            for r in results:
+                if r["n"] == idx and r["verdict"] == "migrate":
+                    r["verdict"] = "held"
+                    r["note"] = "another source of this record on the same page did not match, so the page is not migrated"
+        else:
+            kept.append(new)
+    # New sources go after all old ones, which keeps the old numbering stable (record text refers to the old
+    # sources by file and line, not by position).
+    for new in kept:
         rec["sources"].append(new)
-    return results, bool(added)
+    return results, bool(kept)
 
 
 def append_sources_text(raw, new_sources):
