@@ -152,7 +152,7 @@ class OverviewKindTests(unittest.TestCase):
         enum = set(sch["$defs"]["services"]["items"]["enum"])
         vocab = json.load(open(os.path.join(os.path.dirname(__file__), "..", "vocab", "services.json"), encoding="utf-8"))
         self.assertLessEqual(enum, {s["id"] for s in vocab["services"]})
-        for sid in ("windows-client", "windows-update", "defender-xdr", "defender-office-365", "defender-cloud-apps", "m365-apps", "onedrive"):
+        for sid in ("windows-client", "windows-update", "defender-xdr", "defender-office-365", "defender-cloud-apps", "m365-apps", "onedrive", "sentinel"):
             self.assertIn(sid, enum)
 
     def publish_with(self, stamp):
