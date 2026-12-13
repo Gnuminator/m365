@@ -1,0 +1,117 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "entra-wid-gitlab-immutable-project-id-subject",
+  "kind": "behaviour",
+  "title": "GitLab builds the sub claim from the project path by default; setting the sub claim components to lead with project_id makes it immutable",
+  "services": [
+    "entra"
+  ],
+  "claim": "The page says GitLab by default builds sub from the project path (for example project_path:group/project:ref_type:branch:ref:main), which can be renamed, transferred or reclaimed. It says GitLab blocks CI ID token issuance when a namespace path previously belonged to a different project that was deleted or renamed. It also says a project can present an immutable subject by setting ci_id_token_sub_claim_components, for example to project_id, ref_type, ref, through the GitLab Projects API, so the subject leads with project_id. A GitLab subject leads with either project_path or project_id, never both, and project_id is assigned once and never reused. After a project presents the immutable subject, the Entra credential should be anchored to it, for example with a flexible federated credential using a matches expression such as project_id:<id>:*.",
+  "caveat": "Stated by the docs, not tested in a tenant. A sub matches expression alone is not a complete GitLab credential: the page says a flexible federated credential for GitLab must match the sub claim and one or more of the claims project_id, namespace_id or user_id, and that these additional claims are required whether sub starts with project_path or project_id. The GitLab-side behaviour is described by the Entra page; Not yet known whether it matches current GitLab documentation, and the page gives no GitLab version or tier. The page says GitLab 'historically' produced a mutable subject; no date is given. Flexible credentials are in preview per the flexible credentials page.",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/workload-id/workload-identities-flexible-federated-identity-credentials.md",
+      "lines": "137",
+      "url": "https://learn.microsoft.com/entra/workload-id/workload-identities-flexible-federated-identity-credentials",
+      "changes": "reworded",
+      "quote": "## Flexible federated identity credential properties"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/workload-id/workload-identities-federated-credential-mutable-subjects.md",
+      "lines": "66-68",
+      "url": "https://learn.microsoft.com/entra/workload-id/workload-identities-federated-credential-mutable-subjects",
+      "changes": "reworded",
+      "quote": "## GitLab: use an immutable subject"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/workload-id/workload-identities-federated-credential-mutable-subjects.md",
+      "lines": "73",
+      "url": "https://learn.microsoft.com/entra/workload-id/workload-identities-federated-credential-mutable-subjects",
+      "changes": "reworded",
+      "quote": "\"sub\": \"project_path:acme-group/billing-service:ref_type:branch:ref:main\""
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/workload-id/workload-identities-federated-credential-mutable-subjects.md",
+      "lines": "77",
+      "url": "https://learn.microsoft.com/entra/workload-id/workload-identities-federated-credential-mutable-subjects",
+      "changes": "reworded",
+      "quote": "Because a group or project path can be renamed, transferred, or reclaimed, a subject that leads with `project_path` is exposed to subject recycling."
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/workload-id/workload-identities-federated-credential-mutable-subjects.md",
+      "lines": "79-82",
+      "url": "https://learn.microsoft.com/entra/workload-id/workload-identities-federated-credential-mutable-subjects",
+      "changes": "reworded",
+      "quote": "GitLab reduces this risk in two ways:"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/workload-id/workload-identities-federated-credential-mutable-subjects.md",
+      "lines": "87",
+      "url": "https://learn.microsoft.com/entra/workload-id/workload-identities-federated-credential-mutable-subjects",
+      "changes": "reworded",
+      "quote": "\"sub\": \"project_id:57382910:ref_type:branch:ref:main\""
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/workload-id/workload-identities-federated-credential-mutable-subjects.md",
+      "lines": "91",
+      "url": "https://learn.microsoft.com/entra/workload-id/workload-identities-federated-credential-mutable-subjects",
+      "changes": "reworded",
+      "quote": "A GitLab subject leads with either `project_path` or `project_id`, never both. Because `project_id` is assigned once and never reused, a subject that leads with it stays bound to the original project even if the path is later renamed or reclaimed."
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/workload-id/workload-identities-federated-credential-mutable-subjects.md",
+      "lines": "93",
+      "url": "https://learn.microsoft.com/entra/workload-id/workload-identities-federated-credential-mutable-subjects",
+      "changes": "reworded",
+      "quote": "After a project presents the immutable subject, anchor your Microsoft Entra trust to it. A flexible federated identity credential can match the immutable subject and use a wildcard to cover every branch and tag:"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/workload-id/workload-identities-federated-credential-mutable-subjects.md",
+      "lines": "97-100",
+      "url": "https://learn.microsoft.com/entra/workload-id/workload-identities-federated-credential-mutable-subjects",
+      "changes": "reworded",
+      "quote": "\"name\": \"gitlab-billing-service-immutable\","
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/workload-id/workload-identities-federated-credential-mutable-subjects.md",
+      "lines": "103",
+      "url": "https://learn.microsoft.com/entra/workload-id/workload-identities-federated-credential-mutable-subjects",
+      "changes": "reworded",
+      "quote": "\"audiences\": [\"api://AzureADTokenExchange\"]"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/workload-id/workload-identities-federated-credential-mutable-subjects.md",
+      "lines": "107-115",
+      "url": "https://learn.microsoft.com/entra/workload-id/workload-identities-federated-credential-mutable-subjects",
+      "changes": "reworded",
+      "quote": "### GitLab: add required immutable claims to a flexible federated identity credential"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 60,
+  "related": [],
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "thread Reword SC-300 leftovers from fresh baselines, session cse_01SuueLQKJM16t1N35t1JXEn"
+    }
+  ],
+  "created": "2026-12-12",
+  "updated": "2026-12-12"
+}
