@@ -7,8 +7,8 @@
   "services": [
     "entra"
   ],
-  "claim": "Entra Cloud Sync error codes and what they mean. TimeOut: a request to the hybrid identity service timed out, the timeout is 10 minutes (cloud sync page line 20). HybridIdentityServiceNoAgentsAssigned: no agent is running for the domain, probably because agents were removed, so register a new agent (line 22). HybridIdentityServiceNoActiveAgents: agents are not listening to the Service Bus endpoint, for example because they sit behind a firewall that blocks Service Bus, and the service Microsoft Entra Connect cloud sync agent should be checked on the server (line 23). HybridIdentityServiceInvalidResource: re-register the agent on the on-premises domain and restart the configuration from the portal (line 24). HybridIdentityServiceAgentSignalingError: Service Bus cannot send a message to the agent, which may be an outage or an unresponsive agent (line 25). AzureDirectoryServiceServerBusy (error code 81): Entra ID is busy and the operation retries automatically, contact support if it lasts more than 24 hours (line 26). HybridSynchronizationActiveDirectoryUnexpectedDuplicateEntriesFound: an AD query returned several objects when one was expected, and for group provisioning to Active Directory in quarantine the fix is to find groups with the same value starting with Group_ in msDS-ExternalDirectoryObjectId and clean up duplicates (lines 28 to 47). Separately, the pass-through authentication limitations page lists what is not supported: detection of users with leaked credentials, tenants using only pass-through where Entra Domain Services is needed (it needs password hash sync), integration with Entra Connect Health, and sign-in to Entra joined devices with a temporary or expired password, which shows 'the sign-in method you're trying to use isn't allowed' (PTA page lines 29 to 32). The workaround for these unsupported scenarios is to enable password hash synchronisation, except for the Entra Connect Health gap, which password hash sync does not fix (PTA page lines 34 to 36), and the failover from pass-through to hash sync is not automatic and must be switched manually in Entra Connect (PTA page lines 34 to 38).",
-  "caveat": "Sources are the frozen Entra docs copy of the Cloud Sync error codes page (ms.date 2026-08-21) and the pass-through authentication current limitations page (ms.date 2025-04-09, older). Not live-checked, not tested in a tenant. Not yet known: whether the PTA limitation about Connect Health is still true, the page is from April 2025. [Inference] If the Connect server is down, the page says Microsoft Support is needed to turn off pass-through authentication, so plan password hash sync before relying on PTA.",
+  "claim": "| TimeOut | Error Message: We've detected a request timeout error when contacting the on-premises agent and synchronizing your configuration. Current Timeout value is 10 minutes. | HybridIdentityServiceNoAgentsAssigned | Error Message: We're unable to find an active agent for the domain you're trying to sync. Please check to see if the agents have been removed. If so, re-install the agent again. | HybridIdentityServiceNoActiveAgents | Error Message: We're unable to find an active agent for the domain you're trying to sync. Please check to see if the agent is running by going to the server, where the agent is installed, and check to see if **Microsoft Entra Connect cloud sync agent** under Services is running. | \"Agents aren't listening to the ServiceBus endpoint. | HybridIdentityServiceInvalidResource | Error Message: We were unable to process this request at this point. Please re-register your cloud sync agent on your on-premises AD domain and restart configuration from portal. | HybridIdentityServiceAgentSignalingError | Error Message: We were unable to process this request at this point. | Service Bus isn't able to send a message to the agent. Could be an outage in service bus, or the agent isn't responsive. | AzureDirectoryServiceServerBusy | Error Message: An error occurred. Error Description: Microsoft Entra ID is currently busy. This operation will be retried automatically. If this issue persists for more than 24 hours, contact Technical Support. | HybridSynchronizationActiveDirectoryUnexpectedDuplicateEntriesFound | Error Message: An Active Directory query returned multiple objects when one was expected. Clean up duplicate objects in your directory to resolve this issue. Find groups in Active Directory that have the same value starting with \"Group\\_\" in the attribute *msDS-ExternalDirectoryObjectId*. For each set of groups that have the same value, remove the duplicate groups. The following scenarios *aren't* supported: - Detection of users with [leaked credentials](../../../id-protection/overview-identity-protection). - Microsoft Entra Domain Services needs Password Hash Synchronization to be enabled on the tenant. Therefore tenants that use Pass-through Authentication *only* don't work for scenarios that need Microsoft Entra Domain Services. - Pass-through Authentication isn't integrated with [Microsoft Entra Connect Health](whatis-azure-ad-connect). - Signing in to Microsoft Entra joined (AADJ) devices with a temporary or expired password isn't supported for Pass-through authentication users. The error \"the sign-in method you're trying to use isn't allowed\" will appear. These users must sign in to a browser to update their temporary password. As a workaround for unsupported scenarios *only* (except Microsoft Entra Connect Health integration), enable Password Hash Synchronization on the [Optional features](how-to-connect-install-custom#optional-features) page in the Microsoft Entra Connect wizard. This failover from Pass-through Authentication to Password Hash Synchronization isn't automatic. You'll need to switch the sign-in method manually using Microsoft Entra Connect. If the server running Microsoft Entra Connect goes down, you'll require help from Microsoft Support to turn off Pass-through Authentication.",
+  "caveat": "Text read from the fresh Learn baseline captured 2026-12-13 for the Cloud Sync error codes page and the pass-through authentication current limitations page, not tested in a tenant. Not yet known: whether the PTA limitation about Connect Health is still true in the product, because the page carries an older ms.date. [Inference] If the Connect server is down, the page says Microsoft Support is needed to turn off pass-through authentication, so plan password hash sync before relying on PTA.",
   "overview": {
     "asOf": {
       "sourceSnapshot": "Frozen entra-docs copy (commit 670712f0, taken 2026-12-03): docs/identity/hybrid/cloud-sync/reference-error-codes.md (ms.date 2026-08-21) and docs/identity/hybrid/connect/how-to-connect-pta-current-limitations.md (ms.date 2025-04-09).",
@@ -76,6 +76,518 @@
       "pin": "entra-docs-670712f0",
       "path": "docs/identity/hybrid/connect/how-to-connect-pta-current-limitations.md",
       "lines": "15-38",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-pta-current-limitations",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/cloud-sync/reference-error-codes.md",
+      "lines": "21",
+      "quote": "| TimeOut | Error Message: We've detected a request timeout error when contacting the on-premises agent and synchronizing your configuration.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/reference-error-codes",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/cloud-sync/reference-error-codes.md",
+      "lines": "21",
+      "quote": "For additional issues related to your cloud sync agent, please see our troubleshooting guidance.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/reference-error-codes",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/cloud-sync/reference-error-codes.md",
+      "lines": "21",
+      "quote": "Current Timeout value is 10 minutes.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/reference-error-codes",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/cloud-sync/reference-error-codes.md",
+      "lines": "22",
+      "quote": "| HybridSynchronizationActiveDirectoryInternalServerError | Error Message: We were unable to process this request at this point.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/reference-error-codes",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/cloud-sync/reference-error-codes.md",
+      "lines": "22",
+      "quote": "If this issue persists, please contact support and provide the following job identifier: AD2AADProvisioning.30b500eaf9c643b2b78804e80c1421fe.5c291d3c-d29f-4570-9d6b-f0c2fa3d5926.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/reference-error-codes",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/cloud-sync/reference-error-codes.md",
+      "lines": "22",
+      "quote": "Additional details: Processing of the HTTP request resulted in an exception.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/reference-error-codes",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/cloud-sync/reference-error-codes.md",
+      "lines": "22",
+      "quote": "| Couldn't process the parameters received in SCIM request to a Search request.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/reference-error-codes",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/cloud-sync/reference-error-codes.md",
+      "lines": "22",
+      "quote": "| Please see the HTTP response returned by the 'Response' property of this exception for details.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/reference-error-codes",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/cloud-sync/reference-error-codes.md",
+      "lines": "23",
+      "quote": "| HybridIdentityServiceNoAgentsAssigned | Error Message: We're unable to find an active agent for the domain you're trying to sync.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/reference-error-codes",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/cloud-sync/reference-error-codes.md",
+      "lines": "23",
+      "quote": "Please check to see if the agents have been removed.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/reference-error-codes",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/cloud-sync/reference-error-codes.md",
+      "lines": "23",
+      "quote": "If so, re-install the agent again.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/reference-error-codes",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/cloud-sync/reference-error-codes.md",
+      "lines": "23",
+      "quote": "| \"In this case, you won't see any agent assigned to the domain in portal.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/reference-error-codes",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/cloud-sync/reference-error-codes.md",
+      "lines": "24",
+      "quote": "| HybridIdentityServiceNoActiveAgents | Error Message: We're unable to find an active agent for the domain you're trying to sync.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/reference-error-codes",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/cloud-sync/reference-error-codes.md",
+      "lines": "24",
+      "quote": "Please check to see if the agent is running by going to the server, where the agent is installed, and check to see if **Microsoft Entra Connect cloud sync agent** under Services is running.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/reference-error-codes",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/cloud-sync/reference-error-codes.md",
+      "lines": "24",
+      "quote": "| \"Agents aren't listening to the ServiceBus endpoint.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/reference-error-codes",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/cloud-sync/reference-error-codes.md",
+      "lines": "24",
+      "quote": "[The agent is behind a firewall that doesn't allow connections to service bus](../../app-proxy/application-proxy-configure-connectors-with-proxy-servers#use-the-outbound-proxy-server) |  |",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/reference-error-codes",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/cloud-sync/reference-error-codes.md",
+      "lines": "25",
+      "quote": "| HybridIdentityServiceInvalidResource | Error Message: We were unable to process this request at this point.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/reference-error-codes",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/cloud-sync/reference-error-codes.md",
+      "lines": "25",
+      "quote": "If this issue persists, please contact support and provide the following job identifier: AD2AADProvisioning.3a2a0d8418f34f54a03da5b70b1f7b0c.d583d090-9cd3-4d0a-aee6-8d666658c3e9.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/reference-error-codes",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/cloud-sync/reference-error-codes.md",
+      "lines": "25",
+      "quote": "Additional details: There seems to be an issue with your cloud sync setup.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/reference-error-codes",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/cloud-sync/reference-error-codes.md",
+      "lines": "25",
+      "quote": "Please re-register your cloud sync agent on your on-premises AD domain and restart configuration from portal.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/reference-error-codes",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/cloud-sync/reference-error-codes.md",
+      "lines": "25",
+      "quote": "| The resource name must be set so HIS knows which agent to contact.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/reference-error-codes",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/cloud-sync/reference-error-codes.md",
+      "lines": "26",
+      "quote": "| HybridIdentityServiceAgentSignalingError | Error Message: We were unable to process this request at this point.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/reference-error-codes",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/cloud-sync/reference-error-codes.md",
+      "lines": "26",
+      "quote": "If this issue persists, please contact support and provide the following job identifier: AD2AADProvisioning.92d2e8750f37407fa2301c9e52ad7e9b.efb835ef-62e8-42e3-b495-18d5272eb3f9.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/reference-error-codes",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/cloud-sync/reference-error-codes.md",
+      "lines": "26",
+      "quote": "Additional details: We were unable to process this request at this point.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/reference-error-codes",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/cloud-sync/reference-error-codes.md",
+      "lines": "26",
+      "quote": "If this issue persists, please contact support with Job ID (from status pane of your configuration).",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/reference-error-codes",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/cloud-sync/reference-error-codes.md",
+      "lines": "26",
+      "quote": "| Service Bus isn't able to send a message to the agent.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/reference-error-codes",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/cloud-sync/reference-error-codes.md",
+      "lines": "26",
+      "quote": "Could be an outage in service bus, or the agent isn't responsive.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/reference-error-codes",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/cloud-sync/reference-error-codes.md",
+      "lines": "27",
+      "quote": "| AzureDirectoryServiceServerBusy | Error Message: An error occurred.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/reference-error-codes",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/cloud-sync/reference-error-codes.md",
+      "lines": "27",
+      "quote": "Error Description: Microsoft Entra ID is currently busy.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/reference-error-codes",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/cloud-sync/reference-error-codes.md",
+      "lines": "27",
+      "quote": "This operation will be retried automatically.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/reference-error-codes",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/cloud-sync/reference-error-codes.md",
+      "lines": "27",
+      "quote": "If this issue persists for more than 24 hours, contact Technical Support.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/reference-error-codes",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/cloud-sync/reference-error-codes.md",
+      "lines": "27",
+      "quote": "Tracking ID: 8a4ab3b5-3664-4278-ab64-9cff37fd3f4f Server Name: | Microsoft Entra ID is currently busy.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/reference-error-codes",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/cloud-sync/reference-error-codes.md",
+      "lines": "28",
+      "quote": "| AzureActiveDirectoryAuthenticationFailed | Error Message: We were unable to process this request at this point.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/reference-error-codes",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/cloud-sync/reference-error-codes.md",
+      "lines": "28",
+      "quote": "If this issue persists, please contact support and provide the following job identifier: AD2AADProvisioning.60b943e88f234db2b887f8cb91dee87c.707be0d2-c6a9-405d-a3b9-de87761dc3ac.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/reference-error-codes",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/cloud-sync/reference-error-codes.md",
+      "lines": "29",
+      "quote": "| HybridSynchronizationActiveDirectoryUnexpectedDuplicateEntriesFound | Error Message: An Active Directory query returned multiple objects when one was expected.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/reference-error-codes",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/cloud-sync/reference-error-codes.md",
+      "lines": "29",
+      "quote": "Clean up duplicate objects in your directory to resolve this issue.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/reference-error-codes",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/cloud-sync/reference-error-codes.md",
+      "lines": "29",
+      "quote": "| Provisioning is unable to associate the Entra object with a unique object in Active Directory as the LDAP search query returned multiple objects.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/reference-error-codes",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/cloud-sync/reference-error-codes.md",
+      "lines": "29",
+      "quote": "| If the Group Provisioning to Active Directory job is in quarantine:1.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/reference-error-codes",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/cloud-sync/reference-error-codes.md",
+      "lines": "29",
+      "quote": "Find groups in Active Directory that have the same value starting with \"Group\\_\" in the attribute *msDS-ExternalDirectoryObjectId*.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/reference-error-codes",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/cloud-sync/reference-error-codes.md",
+      "lines": "29",
+      "quote": "You can use the PowerShell script after this table to find the groups:2.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/reference-error-codes",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/cloud-sync/reference-error-codes.md",
+      "lines": "29",
+      "quote": "For each set of groups that have the same value, remove the duplicate groups.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/reference-error-codes",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/cloud-sync/reference-error-codes.md",
+      "lines": "31",
+      "quote": "To find groups in Active Directory that have the same value starting with \"Group\\_\" in the attribute *msDS-ExternalDirectoryObjectId*, run the following PowerShell script:",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/reference-error-codes",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/cloud-sync/reference-error-codes.md",
+      "lines": "36",
+      "quote": "$allGroups = Get-ADGroup -LDAPFilter \"($attributeName=$prefix*)\" -Properties $attributeName",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/reference-error-codes",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/cloud-sync/reference-error-codes.md",
+      "lines": "42",
+      "quote": "Write-Host \"Value: $($group.Name) (Count: $($group.Count))\"",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/reference-error-codes",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/cloud-sync/reference-error-codes.md",
+      "lines": "43",
+      "quote": "$group.Group | Select-Object Name, DistinguishedName, msDS-ExternalDirectoryObjectId | Format-Table -AutoSize",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/reference-error-codes",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/cloud-sync/reference-error-codes.md",
+      "lines": "47",
+      "quote": "Write-Host \"No duplicate groups found\"",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/reference-error-codes",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/connect/how-to-connect-pta-current-limitations.md",
+      "lines": "19",
+      "quote": "- User sign-ins to web browser-based applications.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-pta-current-limitations",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/connect/how-to-connect-pta-current-limitations.md",
+      "lines": "20",
+      "quote": "- User sign-ins to legacy Office client applications and Office applications that support [modern authentication](https://www.microsoft.com/en-us/microsoft-365/blog/2015/11/19/updated-office-365-modern-authentication-public-preview): Office 2013 and 2016 versions.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-pta-current-limitations",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/connect/how-to-connect-pta-current-limitations.md",
+      "lines": "21",
+      "quote": "- User sign-ins to legacy protocol applications such as PowerShell version 1.0 and others.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-pta-current-limitations",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/connect/how-to-connect-pta-current-limitations.md",
+      "lines": "22",
+      "quote": "- Microsoft Entra joins for Windows 10 and later devices.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-pta-current-limitations",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/connect/how-to-connect-pta-current-limitations.md",
+      "lines": "23",
+      "quote": "- Hybrid Microsoft Entra joins for Windows 10 and later devices.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-pta-current-limitations",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/connect/how-to-connect-pta-current-limitations.md",
+      "lines": "27",
+      "quote": "The following scenarios *aren't* supported:",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-pta-current-limitations",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/connect/how-to-connect-pta-current-limitations.md",
+      "lines": "29",
+      "quote": "- Detection of users with [leaked credentials](../../../id-protection/overview-identity-protection).",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-pta-current-limitations",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/connect/how-to-connect-pta-current-limitations.md",
+      "lines": "30",
+      "quote": "- Microsoft Entra Domain Services needs Password Hash Synchronization to be enabled on the tenant.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-pta-current-limitations",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/connect/how-to-connect-pta-current-limitations.md",
+      "lines": "30",
+      "quote": "Therefore tenants that use Pass-through Authentication *only* don't work for scenarios that need Microsoft Entra Domain Services.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-pta-current-limitations",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/connect/how-to-connect-pta-current-limitations.md",
+      "lines": "31",
+      "quote": "- Pass-through Authentication isn't integrated with [Microsoft Entra Connect Health](whatis-azure-ad-connect).",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-pta-current-limitations",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/connect/how-to-connect-pta-current-limitations.md",
+      "lines": "32",
+      "quote": "- Signing in to Microsoft Entra joined (AADJ) devices with a temporary or expired password isn't supported for Pass-through authentication users.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-pta-current-limitations",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/connect/how-to-connect-pta-current-limitations.md",
+      "lines": "32",
+      "quote": "The error \"the sign-in method you're trying to use isn't allowed\" will appear.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-pta-current-limitations",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/connect/how-to-connect-pta-current-limitations.md",
+      "lines": "32",
+      "quote": "These users must sign in to a browser to update their temporary password.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-pta-current-limitations",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/connect/how-to-connect-pta-current-limitations.md",
+      "lines": "36",
+      "quote": "As a workaround for unsupported scenarios *only* (except Microsoft Entra Connect Health integration), enable Password Hash Synchronization on the [Optional features](how-to-connect-install-custom#optional-features) page in the Microsoft Entra Connect wizard.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-pta-current-limitations",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/connect/how-to-connect-pta-current-limitations.md",
+      "lines": "40",
+      "quote": "Enabling Password Hash Synchronization gives you the option to failover authentication if your on-premises infrastructure is disrupted.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-pta-current-limitations",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/connect/how-to-connect-pta-current-limitations.md",
+      "lines": "40",
+      "quote": "This failover from Pass-through Authentication to Password Hash Synchronization isn't automatic.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-pta-current-limitations",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/connect/how-to-connect-pta-current-limitations.md",
+      "lines": "40",
+      "quote": "You'll need to switch the sign-in method manually using Microsoft Entra Connect.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-pta-current-limitations",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/hybrid/connect/how-to-connect-pta-current-limitations.md",
+      "lines": "40",
+      "quote": "If the server running Microsoft Entra Connect goes down, you'll require help from Microsoft Support to turn off Pass-through Authentication.",
       "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-pta-current-limitations",
       "changes": "reworded"
     }
