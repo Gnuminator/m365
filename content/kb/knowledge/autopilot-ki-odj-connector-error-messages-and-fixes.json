@@ -8,35 +8,143 @@
     "autopilot",
     "intune"
   ],
-  "claim": "Known connector problems: 'MSA account is not valid' at sign in (replication delay or user in another domain) is resolved in build 6.2504.2001.8; 'Cannot start service ODJConnectorSvc... logon failure' means the service cannot run as the MSA, often because policy restricts Log on as a service; the 0x8007202F constraint violation points to the troubleshooting FAQ, and 'Element not found' has no mitigation given on the page. Using your own gMSA can fail with a SeLogonAsServicePrivilege error because the privilege has not propagated yet, and build 6.2604.2000.3 adds the opt-in appSettings key SkipByoMsaPrivilegeCheck (default false). Behind a proxy the ODJConnectorSvc service can leak memory and a restart of the service is the workaround. Inactive connectors disappear after 30 days.",
-  "caveat": "Stated by the docs from a frozen copy (Sep 2026), not tested in a tenant. Known-issue entries age quickly, so check the live page. Microsoft recommends against new hybrid joined devices. The memory leak entry is dated February 2022 and may be fixed (our guess, not on the page). Scope: the page files the MSA not valid, Element not found, logon failure and 0x8007202F entries under Known issues with the Intune Connector for AD version 6.2501.2000.5 (source line 111, entry dated April 2025) and says these issues are under active investigation (source line 116). Our reading: check your connector build before assuming these entries apply.",
+  "claim": "The following issues are under active investigation, under the heading for Intune Connector for AD version 6.2501.2000.5. The error MSA account <accountName> is not valid when signing in occurs when the connector successfully creates the MSA but fails to retrieve the data from the domain controller, for example because of replication delays between domain controllers in a single domain or a user account in a different domain than the connector machine. This issue is resolved in build 6.2504.2001.8. The Cannot start service ODJConnectorSvc error (a logon failure) after the MSA is created occurs when the service can't run as the MSA, which can be caused by group or local policy restricting Log on as a service privileges; for mitigation, see the Troubleshooting FAQ. For the 0x8007202F constraint violation error the page also points to the Troubleshooting FAQ, and for the Failed to create a managed service account - Element not found error it gives no mitigation. When you configure the connector to use your own gMSA, configuration can fail with a SeLogonAsServicePrivilege error, which occurs when the Log on as a service privilege is assigned to the gMSA but hasn't yet propagated to the connector host when the pre-enrollment validation runs. Build 6.2604.2000.3 adds the opt-in appSettings key SkipByoMsaPrivilegeCheck, and its default value is false. When a proxy server is used with the ODJConnector service, the memory file can get too large and the current workaround is to restart the ODJConnectSvc.exe service. Inactive connectors are automatically cleaned up after 30 days of inactivity without admin interaction.",
+  "caveat": "Stated by the docs, not tested in a tenant. Text read from the fresh Learn baseline captured 2026-12-12. Known-issue entries age quickly, so check the live page. The memory leak entry is dated February 19, 2022 and the page does not say whether it was fixed (Not yet known). The page files the MSA not valid, Element not found, logon failure and 0x8007202F entries under the heading for connector version 6.2501.2000.5 (added April 8, 2025), so check your connector build before assuming they apply. Microsoft recommends against deploying new devices as Microsoft Entra hybrid join.",
   "basedOn": [],
   "sources": [
     {
-      "pin": "memdocs-4b5429df",
+      "pin": "m365-baselines-4622bcaf",
       "path": "autopilot/known-issues.md",
-      "lines": "47-59",
+      "lines": "125",
+      "quote": "The following issues are under active investigation:",
       "url": "https://learn.microsoft.com/autopilot/known-issues",
       "changes": "reworded"
     },
     {
-      "pin": "memdocs-4b5429df",
+      "pin": "m365-baselines-4622bcaf",
       "path": "autopilot/known-issues.md",
-      "lines": "111-132",
+      "lines": "127",
+      "quote": "**Error `MSA account <accountName> is not valid` when signing in.**",
       "url": "https://learn.microsoft.com/autopilot/known-issues",
       "changes": "reworded"
     },
     {
-      "pin": "memdocs-4b5429df",
+      "pin": "m365-baselines-4622bcaf",
       "path": "autopilot/known-issues.md",
-      "lines": "365-369",
+      "lines": "129",
+      "quote": "This error occurs when the connector successfully creates the MSA but fails to retrieve the data from the domain controller.",
       "url": "https://learn.microsoft.com/autopilot/known-issues",
       "changes": "reworded"
     },
     {
-      "pin": "memdocs-4b5429df",
+      "pin": "m365-baselines-4622bcaf",
       "path": "autopilot/known-issues.md",
-      "lines": "410-412",
+      "lines": "129",
+      "quote": "Various issues can cause the error, including replication delays between domain controllers in single domain, or when the user account exists in a different domain to the connector machine.",
+      "url": "https://learn.microsoft.com/autopilot/known-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-4622bcaf",
+      "path": "autopilot/known-issues.md",
+      "lines": "131",
+      "quote": "This issue is resolved in build **6.2504.2001.8.**",
+      "url": "https://learn.microsoft.com/autopilot/known-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-4622bcaf",
+      "path": "autopilot/known-issues.md",
+      "lines": "135",
+      "quote": "This error occurs when the service can't run as the MSA.",
+      "url": "https://learn.microsoft.com/autopilot/known-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-4622bcaf",
+      "path": "autopilot/known-issues.md",
+      "lines": "135",
+      "quote": "The service not being able to run as the MSA can be caused by various issues, including group or local policy restricting **Log on as a service** privileges.",
+      "url": "https://learn.microsoft.com/autopilot/known-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-4622bcaf",
+      "path": "autopilot/known-issues.md",
+      "lines": "135",
+      "quote": "For more information on how to mitigate this error, see [Troubleshooting FAQ]",
+      "url": "https://learn.microsoft.com/autopilot/known-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-4622bcaf",
+      "path": "autopilot/known-issues.md",
+      "lines": "132",
+      "quote": "**Error `Failed to create a managed service account - Element not found`.**",
+      "url": "https://learn.microsoft.com/autopilot/known-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-4622bcaf",
+      "path": "autopilot/known-issues.md",
+      "lines": "136",
+      "quote": "**Error `System.DirectoryServices.DirectoryServicesCOMException (0x8007202F): A constraint violation occurred.`**",
+      "url": "https://learn.microsoft.com/autopilot/known-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-4622bcaf",
+      "path": "autopilot/known-issues.md",
+      "lines": "138",
+      "quote": "For information on how to mitigate this error, see [Troubleshooting FAQ]",
+      "url": "https://learn.microsoft.com/autopilot/known-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-4622bcaf",
+      "path": "autopilot/known-issues.md",
+      "lines": "65",
+      "quote": "This error occurs when the *Log on as a service* privilege (`SeLogonAsServicePrivilege`) is assigned to the gMSA but hasn't yet propagated to the connector host when the pre-enrollment validation runs.",
+      "url": "https://learn.microsoft.com/autopilot/known-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-4622bcaf",
+      "path": "autopilot/known-issues.md",
+      "lines": "67",
+      "quote": "The issue is resolved in build 6.2604.2000.3, which adds the opt-in `<appSettings>` key `SkipByoMsaPrivilegeCheck`.",
+      "url": "https://learn.microsoft.com/autopilot/known-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-4622bcaf",
+      "path": "autopilot/known-issues.md",
+      "lines": "69",
+      "quote": "The default value is `false`, so the pre-check continues to run unless you explicitly add the key.",
+      "url": "https://learn.microsoft.com/autopilot/known-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-4622bcaf",
+      "path": "autopilot/known-issues.md",
+      "lines": "363",
+      "quote": "When a proxy server is used with the Intune Connector for Active Directory (ODJConnector) service, the memory file can get too large when processing requests resulting in impacts to performance.",
+      "url": "https://learn.microsoft.com/autopilot/known-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-4622bcaf",
+      "path": "autopilot/known-issues.md",
+      "lines": "363",
+      "quote": "The current workaround for this issue is to restart the ODJConnectSvc.exe service.",
+      "url": "https://learn.microsoft.com/autopilot/known-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-4622bcaf",
+      "path": "autopilot/known-issues.md",
+      "lines": "406",
+      "quote": "Inactive Intune Connectors for Active Directory will be automatically cleaned up after 30 days of inactivity without admin interaction.",
       "url": "https://learn.microsoft.com/autopilot/known-issues",
       "changes": "reworded"
     }
@@ -56,5 +164,5 @@
     }
   ],
   "created": "2026-12-06",
-  "updated": "2026-12-08"
+  "updated": "2026-12-14"
 }
