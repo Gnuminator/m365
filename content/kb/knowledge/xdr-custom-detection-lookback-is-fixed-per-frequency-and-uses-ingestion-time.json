@@ -7,8 +7,8 @@
   "services": [
     "defender-endpoint"
   ],
-  "claim": "The custom detection page says a new rule runs at once over the past 30 days and then at its chosen frequency: every 24 hours, 12 hours, 3 hours, hour, Continuous (NRT), or Custom (Sentinel-only data). For Defender XDR data the lookback is fixed: 30 days for every 24 hours, 48 hours for every 12 hours, 12 hours for every three hours, and four hours for hourly. For Sentinel-only rules the lookback can be set from five minutes up to 14 or 30 days depending on frequency, and a custom frequency can be 5 minutes to 14 days. Rules evaluate ingestion_time() rather than event timestamps, so events older than the lookback can be included, and when lookback exceeds frequency duplicates occur but are grouped and deduplicated into one alert. The page warns against filtering on Timestamp or TimeGenerated unless you want to narrow the window, and says the configured frequency is not 100 percent accurate. For Sentinel-only rules the page gives three lookback bands: for frequencies higher (more frequent) than one hour the lookback is limited to less than 48 hours, for frequencies higher than one day up to 14 days, and for frequencies of one day or less up to 30 days. For a custom frequency Defender fetches your data from Microsoft Sentinel, so you must have the data in Sentinel, and Defender data doesn't support scoping because Sentinel doesn't support scoping.",
-  "caveat": "Stated in the docs, not tested. The 30-day first run and long lookbacks mean a new rule can fire a burst of alerts on old data; that burst is our inference, not a page claim, though the 150-alert cap per run is stated in the sibling record. The rule frequency uses the event timestamp, per the page, while the lookback uses ingestion time; the two statements together are as written and we do not explain them further (line 188 says frequency uses the event timestamp, line 254 says ingestion_time() is evaluated; our reading is that these concern run timing versus evaluation, which the page does not state). The page's wording for the three Sentinel-only bands is ambiguous: line 249 says 'higher (more frequent) than one hour' while lines 250 and 251 say 'higher than one day' and 'one day or less', so which frequencies each band covers is Not yet known.",
+  "claim": "The custom detection page says a new rule runs at once over the past 30 days and then at its chosen frequency: every 24 hours, 12 hours, 3 hours, hour, Continuous (NRT), or Custom (Sentinel-only data). For Defender XDR data the lookback is fixed: 30 days for every 24 hours, 48 hours for every 12 hours, 12 hours for every three hours, and four hours for hourly. For Sentinel-only rules the lookback can be set from five minutes up to 14 or 30 days depending on frequency, and a custom frequency can be 5 minutes to 14 days. Custom detections evaluate the ingestion time to account for ingestion delays. Custom detections evaluate the ingestion time instead of event timestamps, events with Timestamp or TimeGenerated values older than the configured lookback period might still be included in the rule evaluation. When the lookback period is longer than the frequency, duplicate events might occur. However, custom detections group and deduplicate them automatically to reduce alert noise and fatigue. Avoid filtering custom detections by using the Timestamp or TimeGenerated column. Filter the results by Timestamp or TimeGenerated columns only if you want to add additional filtering to ensure a specific sunset of the lookback window is evaluated. The rule frequency is based on the event timestamp and not the ingestion time. Small delays might occur in specific runs, so the configured frequency isn't 100% accurate. For Sentinel-only rules the page gives three lookback bands: for frequencies higher (more frequent) than one hour the lookback is limited to less than 48 hours, for frequencies higher than one day up to 14 days, and for frequencies of one day or less up to 30 days. For a custom frequency Defender fetches your data from Microsoft Sentinel, so you must have the data in Sentinel, and Defender data doesn't support scoping because Sentinel doesn't support scoping.",
+  "caveat": "Text read from the fresh Learn baseline captured 2026-12-13. Stated in the docs, not tested. The 30-day first run and long lookbacks mean a new rule can fire a burst of alerts on old data; that burst is our inference, not a page claim, though the 150-alert cap per run is stated in the sibling record. The rule frequency uses the event timestamp, per the page, while the lookback uses ingestion time; the two statements together are as written and we do not explain them further (our reading is that these concern run timing versus evaluation, which the page does not state). The page's wording for the three Sentinel-only bands is ambiguous: the first band says 'higher (more frequent) than one hour' while the next two say 'higher than one day' and 'one day or less', so which frequencies each band covers is Not yet known.",
   "basedOn": [],
   "sources": [
     {
@@ -50,6 +50,294 @@
       "pin": "defender-docs-3d560885",
       "path": "defender-xdr/custom-detection-rules.md",
       "lines": "230-236",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "defender-xdr/custom-detection-rules.md",
+      "lines": "158",
+      "quote": "When you save a new rule, it runs and checks for matches from the past 30 days of data.",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "defender-xdr/custom-detection-rules.md",
+      "lines": "158",
+      "quote": "The rule then runs again at fixed intervals, applying a lookback period based on the frequency you choose:",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "defender-xdr/custom-detection-rules.md",
+      "lines": "164",
+      "quote": "- **Continuous (NRT)** - Runs continuously, checking data from events as they're collected and processed in near real-time (NRT).",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "defender-xdr/custom-detection-rules.md",
+      "lines": "164",
+      "quote": "For more information, see [Continuous (NRT) frequency](custom-detection-rules#continuous-nrt-frequency).",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "defender-xdr/custom-detection-rules.md",
+      "lines": "165",
+      "quote": "- **Custom** - Runs according to the frequency you selected.",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "defender-xdr/custom-detection-rules.md",
+      "lines": "165",
+      "quote": "This option is available if the rule is based only on data that is ingested to Microsoft Sentinel.",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "defender-xdr/custom-detection-rules.md",
+      "lines": "165",
+      "quote": "For more information, see Custom frequency for Microsoft Sentinel data.",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "defender-xdr/custom-detection-rules.md",
+      "lines": "169",
+      "quote": "Match the time filters in your query with the lookback period.",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "defender-xdr/custom-detection-rules.md",
+      "lines": "169",
+      "quote": "Results outside of the lookback period are ignored.",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "defender-xdr/custom-detection-rules.md",
+      "lines": "171",
+      "quote": "When you edit a rule, the next run time scheduled according to the frequency you set applies the changes.",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "defender-xdr/custom-detection-rules.md",
+      "lines": "171",
+      "quote": "The rule frequency is based on the event timestamp and not the ingestion time.",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "defender-xdr/custom-detection-rules.md",
+      "lines": "171",
+      "quote": "Small delays might occur in specific runs, so the configured frequency isn't 100% accurate.",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "defender-xdr/custom-detection-rules.md",
+      "lines": "225",
+      "quote": "The lookback period of your custom detections can range from five minutes to 30 days, depending on the target data and frequency of your query.",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "defender-xdr/custom-detection-rules.md",
+      "lines": "227",
+      "quote": "If your custom detections include Defender XDR data, a fixed lookback period is applied depending on the rule frequency that you choose:",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "defender-xdr/custom-detection-rules.md",
+      "lines": "229",
+      "quote": "- For detections set to run **every 24 hours**, the lookback period is **30 days**.",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "defender-xdr/custom-detection-rules.md",
+      "lines": "230",
+      "quote": "- For detections set to run **every 12 hours**, the lookback period is **48 hours**.",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "defender-xdr/custom-detection-rules.md",
+      "lines": "231",
+      "quote": "- For detections set to run **every three hours**, the lookback period is **12 hours**.",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "defender-xdr/custom-detection-rules.md",
+      "lines": "232",
+      "quote": "- For detections set to run **hourly**, the lookback period is **four hours**.",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "defender-xdr/custom-detection-rules.md",
+      "lines": "234",
+      "quote": "If your custom detections target Microsoft Sentinel data only, you can customize the lookback period depending on the rule frequency that you set:",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "defender-xdr/custom-detection-rules.md",
+      "lines": "236",
+      "quote": "- For detections set to run in frequencies **higher (more frequent) than one hour**, the lookback period is limited to **less than 48 hours**.",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "defender-xdr/custom-detection-rules.md",
+      "lines": "237",
+      "quote": "- For detections set to run in frequencies **higher than one day**, the lookback can be set **up to 14 days**.",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "defender-xdr/custom-detection-rules.md",
+      "lines": "238",
+      "quote": "- For detections set to run in frequencies of **one day or less**, the lookback can be set **up to 30 days**.",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "defender-xdr/custom-detection-rules.md",
+      "lines": "242",
+      "quote": "to account for ingestion delays.",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "defender-xdr/custom-detection-rules.md",
+      "lines": "242",
+      "quote": "instead of event timestamps, events with `Timestamp` or `TimeGenerated` values older than the configured lookback period might still be included in the rule evaluation.",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "defender-xdr/custom-detection-rules.md",
+      "lines": "244",
+      "quote": "When the lookback period is longer than the frequency, duplicate events might occur.",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "defender-xdr/custom-detection-rules.md",
+      "lines": "244",
+      "quote": "However, custom detections group and deduplicate them automatically to reduce alert noise and fatigue.",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "defender-xdr/custom-detection-rules.md",
+      "lines": "210",
+      "quote": "Microsoft Sentinel customers who onboard to Microsoft Defender can select **Custom** frequency when the rule is based only on data that Microsoft Sentinel ingests.",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "defender-xdr/custom-detection-rules.md",
+      "lines": "212",
+      "quote": "When you select this frequency option, the **Run query every input** component appears.",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "defender-xdr/custom-detection-rules.md",
+      "lines": "212",
+      "quote": "Type the desired frequency for the rule and use the dropdown to select the units: minutes, hours, or days.",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "defender-xdr/custom-detection-rules.md",
+      "lines": "212",
+      "quote": "The supported range is any value from 5 minutes to 14 days.",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "defender-xdr/custom-detection-rules.md",
+      "lines": "218",
+      "quote": "When you select a custom frequency, Defender fetches your data from Microsoft Sentinel.",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "defender-xdr/custom-detection-rules.md",
+      "lines": "220",
+      "quote": "You must have data available in Microsoft Sentinel.",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "defender-xdr/custom-detection-rules.md",
+      "lines": "221",
+      "quote": "Defender data doesn't support scoping, since Microsoft Sentinel doesn't support scoping.",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "defender-xdr/custom-detection-rules.md",
+      "lines": "117",
+      "quote": "Avoid filtering custom detections by using the `Timestamp` or `TimeGenerated` column.",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "defender-xdr/custom-detection-rules.md",
+      "lines": "117",
+      "quote": "The service prefilters data for custom detections based on the detection lookback.",
+      "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "defender-xdr/custom-detection-rules.md",
+      "lines": "117",
+      "quote": "Filter the results by `Timestamp` or `TimeGenerated` columns only if you want to add additional filtering to ensure a specific sunset of the lookback window is evaluated.",
       "url": "https://learn.microsoft.com/defender-xdr/custom-detection-rules",
       "changes": "reworded"
     }
