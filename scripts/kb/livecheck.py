@@ -74,6 +74,11 @@ def norm_text(s):
 
 def md_to_text(md):
     md = re.sub(r"(?m)^\s*\[!INCLUDE[^\n]*\]\s*$", " ", md)
+    # Inside code the live page shows <UPN> as the visible word UPN, so angle brackets there are not
+    # HTML tags to drop. Real tags outside code are still removed further down.
+    md = re.sub(r"(?ms)^[ \t]*```[^\n]*\n(.*?)^[ \t]*```",
+                lambda m: m.group(1).replace("<", " ").replace(">", " "), md)
+    md = re.sub(r"`([^`\n]+)`", lambda m: m.group(1).replace("<", " ").replace(">", " "), md)
     md = re.sub(r":::image\b[^\n]*?:::", " ", md)                   # inline icons in tables
     md = re.sub(r"(?<![\w:]):[a-z][a-z0-9_]*:(?![\w:])", " ", md)  # emoji shortcodes such as :x: and :white_check_mark:
     md = re.sub(r"(?m)^\s*:::[^\n]*$", " ", md)
