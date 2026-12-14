@@ -8,8 +8,8 @@
     "intune",
     "entra"
   ],
-  "claim": "The device preparation troubleshooting FAQ lists these fixes. Export of device link information timed out during OOBE: the USB drive is FAT32 or has FAT32 and NTFS partitions, use one NTFS partition (lines 22 to 28). Device not added to the device group: the Intune Provisioning Client must own the group, the right group must be in the policy, 'Microsoft Entra roles can be assigned to the group' must be No, and the admin needs the Enrollment time device membership assignment RBAC permission (lines 33 to 39). Priority column grayed out: policies in automatic mode do not honour priority because they are assigned in the Cloud PC provisioning policy (line 44). Experience never starts in OOBE: check the minimum Windows version and update, that no Windows Autopilot profile or registration exists because profiles take precedence over device preparation policies, that the user is in the policy's user group, that a device group is selected, that a corporate identifier exists if used, that automatic Intune enrollment is configured and that users may join devices to Entra ID (lines 49 to 72). Device preparation does not use the Enrollment Status Page, so an ESP showing means it is not a device preparation deployment (lines 55 to 58). Apps or scripts not installed: if the deployment report shows Skipped, assign them to the policy's device group, and set them to install in the System context because nobody is signed in during OOBE (lines 77 to 79). Device group will not save: the owner must be the service principal with AppID f1346770-5b25-470b-88bd-d5744ab7952c, called Intune Provisioning Client or in some tenants Intune Autopilot ConfidentialClient, and if it is missing it must be added with PowerShell; the error messages begin 'There was a problem with the device security group' and the policy shows 0 groups assigned (lines 84 to 99). Wrong policy: the policy with the highest priority wins, which is the one with the smallest number in the Priority column, and priority is changed by dragging (line 104).",
-  "caveat": "Source is the frozen memdocs copy of the Autopilot device preparation troubleshooting FAQ, ms.date 2026-08-28; the device preparation setup record in this series already holds the AppID and group owner facts, this record adds the full FAQ list. Not live-checked, not tested in a tenant. Not yet known: the minimum Windows version and update, the FAQ refers to the software requirements page, which this record does not read.",
+  "claim": "When exporting device information for device association during OOBE, the export might fail with Export of device link information timed out. This issue can occur when the USB drive is formatted as FAT32 or contains both FAT32 and NTFS partitions. Use a separate USB drive that contains a single partition formatted with the NTFS file system, and then try the export again. If a device isn't being added to the device group specified in the policy, verify that Intune Provisioning Client is set as the owner for the device group, that the correct device group is specified in the policy, that the Microsoft Entra roles can be assigned to the group setting in the device group is No, and that the admin creating the policy has the Enrollment time device membership assignment RBAC permission. The Priority column in the list of device preparation policies is grayed out because policies in automatic mode don't honor priority, as they're assigned directly in the Cloud PC provisioning policy. If the device preparation experience never launches during OOBE, verify that you're using the minimum version of Windows, including the minimum required update installed before starting the device for the first time. Windows Autopilot device preparation doesn't use the Enrollment Status Page (ESP), so if the ESP displays during the deployment, the device isn't running a device preparation deployment, and instead the device might be a Windows Autopilot registered device or have a Windows Autopilot profile assigned. Windows Autopilot profiles take precedence over Windows Autopilot device preparation policies. Also verify that the user signing in during OOBE is a member of the user group specified in the policy, that a device group is selected in the policy, that a corporate identifier is added for the device if you use corporate identifiers in Intune, that Windows automatic Intune enrollment is configured, and that users are allowed to join devices to Microsoft Entra ID. If applications or PowerShell scripts display as Skipped in the deployment report, verify that they're assigned to the device group specified in the policy. Also verify that the application or script is configured to install in the System context, because during OOBE applications are installed and scripts run when no user is signed in. If the device security group isn't saving in the policy, the issue usually occurs if Intune Provisioning Client with AppID f1346770-5b25-470b-88bd-d5744ab7952c isn't the owner of the device group, and Device group in the policy shows 0 groups assigned. To fix it, add the Intune Provisioning Client service principal with that AppID as the owner of the device security group. In some tenants the service principal might have the name Intune Autopilot ConfidentialClient instead of Intune Provisioning Client, and as long as the AppID is f1346770-5b25-470b-88bd-d5744ab7952c, it's the correct service principal. If the service principal doesn't exist in the tenant, it must be added via PowerShell commands.",
+  "caveat": "Stated by the docs, not tested in a tenant. Text read from the fresh Learn baseline captured 2026-12-12. The FAQ also covers Company Portal desktop onboarding and which policy applies when several are assigned; those entries are not in this record. Not yet known: the minimum Windows version and update, which the FAQ links to the requirements page.",
   "overview": {
     "asOf": {
       "sourceSnapshot": "Frozen memdocs copy (commit 4b5429df, taken 2026-09-02): autopilot/device-preparation/troubleshooting-faq.yml, ms.date 2026-08-28.",
@@ -68,9 +68,258 @@
   ],
   "sources": [
     {
-      "pin": "memdocs-4b5429df",
-      "path": "autopilot/device-preparation/troubleshooting-faq.yml",
-      "lines": "9-104",
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/device-preparation/troubleshooting-faq.md",
+      "lines": "43",
+      "quote": "Export device information fails with \"Export of device link information timed out. Please try again.\"",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/troubleshooting-faq",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/device-preparation/troubleshooting-faq.md",
+      "lines": "49",
+      "quote": "This issue can occur when the USB drive is formatted as FAT32 or contains both FAT32 and NTFS partitions.",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/troubleshooting-faq",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/device-preparation/troubleshooting-faq.md",
+      "lines": "49",
+      "quote": "Use a separate USB drive that contains a single partition formatted with the NTFS file system, and then try the export again.",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/troubleshooting-faq",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/device-preparation/troubleshooting-faq.md",
+      "lines": "51",
+      "quote": "## Device isn't being added to the device group specified in the Windows Autopilot device preparation policy.",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/troubleshooting-faq",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/device-preparation/troubleshooting-faq.md",
+      "lines": "53",
+      "quote": "Verify that **Intune Provisioning Client** is set as the owner for the device group specified in the Windows Autopilot device preparation policy.",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/troubleshooting-faq",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/device-preparation/troubleshooting-faq.md",
+      "lines": "54",
+      "quote": "Verify that the correct device group is specified in the Windows Autopilot device preparation policy.",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/troubleshooting-faq",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/device-preparation/troubleshooting-faq.md",
+      "lines": "55",
+      "quote": "Verify that **Microsoft Entra roles can be assigned to the group** setting in the device group is **No**.",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/troubleshooting-faq",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/device-preparation/troubleshooting-faq.md",
+      "lines": "56",
+      "quote": "Verify that the admin creating the Windows Autopilot device preparation policy has the **Enrollment time device membership assignment** RBAC permission.",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/troubleshooting-faq",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/device-preparation/troubleshooting-faq.md",
+      "lines": "58",
+      "quote": "## Priority column in the list of device preparation policies is grayed out.",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/troubleshooting-faq",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/device-preparation/troubleshooting-faq.md",
+      "lines": "60",
+      "quote": "Device preparation policies in automatic mode don't honor priority because they're assigned directly in the Cloud PC provisioning policy.",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/troubleshooting-faq",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/device-preparation/troubleshooting-faq.md",
+      "lines": "62",
+      "quote": "## Windows Autopilot device preparation experience never launches during the out-of-box experience (OOBE).",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/troubleshooting-faq",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/device-preparation/troubleshooting-faq.md",
+      "lines": "64",
+      "quote": "Verify that you're using the minimum version of Windows.",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/troubleshooting-faq",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/device-preparation/troubleshooting-faq.md",
+      "lines": "64",
+      "quote": "This requirement includes that the minimum required update is installed before starting the device for the first time:",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/troubleshooting-faq",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/device-preparation/troubleshooting-faq.md",
+      "lines": "68",
+      "quote": "Windows Autopilot device preparation doesn't use the Enrollment Status Page (ESP).",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/troubleshooting-faq",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/device-preparation/troubleshooting-faq.md",
+      "lines": "68",
+      "quote": "If the ESP displays during the deployment, the device isn't running a Windows Autopilot device preparation deployment.",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/troubleshooting-faq",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/device-preparation/troubleshooting-faq.md",
+      "lines": "70",
+      "quote": "A Windows Autopilot registered device.",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/troubleshooting-faq",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/device-preparation/troubleshooting-faq.md",
+      "lines": "71",
+      "quote": "A Windows Autopilot profile is assigned to the device.",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/troubleshooting-faq",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/device-preparation/troubleshooting-faq.md",
+      "lines": "73",
+      "quote": "Windows Autopilot profiles take precedence over Windows Autopilot device preparation policies.",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/troubleshooting-faq",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/device-preparation/troubleshooting-faq.md",
+      "lines": "76",
+      "quote": "Verify that the user signing into the device during OOBE is a member of the user group specified in the Windows Autopilot device preparation policy.",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/troubleshooting-faq",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/device-preparation/troubleshooting-faq.md",
+      "lines": "77",
+      "quote": "Verify that a device group is selected in the Windows Autopilot device preparation policy.",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/troubleshooting-faq",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/device-preparation/troubleshooting-faq.md",
+      "lines": "78",
+      "quote": "If you use corporate identifiers in Intune, make sure that a corporate identifier is added for the device.",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/troubleshooting-faq",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/device-preparation/troubleshooting-faq.md",
+      "lines": "79",
+      "quote": "Verify that Windows automatic Intune enrollment is configured.",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/troubleshooting-faq",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/device-preparation/troubleshooting-faq.md",
+      "lines": "80",
+      "quote": "Verify that users are allowed to join device to Microsoft Entra ID.",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/troubleshooting-faq",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/device-preparation/troubleshooting-faq.md",
+      "lines": "84",
+      "quote": "If the applications or PowerShell scripts display as **Skipped** in the details of the Windows Autopilot device preparation deployment report, verify that they're assigned to the device group specified in the Windows Autopilot device preparation policy.",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/troubleshooting-faq",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/device-preparation/troubleshooting-faq.md",
+      "lines": "85",
+      "quote": "Verify that the application or PowerShell script is configured to install in the **System** context.",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/troubleshooting-faq",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/device-preparation/troubleshooting-faq.md",
+      "lines": "85",
+      "quote": "During OOBE, applications are installed and PowerShell scripts run when no user is signed in.",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/troubleshooting-faq",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/device-preparation/troubleshooting-faq.md",
+      "lines": "89",
+      "quote": "This issue usually occurs if **Intune Provisioning Client** with AppID of **f1346770-5b25-470b-88bd-d5744ab7952c** isn't the owner of the device group specified in the Windows Autopilot device preparation policy.",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/troubleshooting-faq",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/device-preparation/troubleshooting-faq.md",
+      "lines": "94",
+      "quote": "Additionally, **Device group** in the Windows Autopilot device preparation policy shows **0 groups assigned**.",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/troubleshooting-faq",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/device-preparation/troubleshooting-faq.md",
+      "lines": "96",
+      "quote": "To fix the issue, add the **Intune Provisioning Client** service principal with AppID of **f1346770-5b25-470b-88bd-d5744ab7952c** as the owner of the device security group specified in the Windows Autopilot device preparation policy.",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/troubleshooting-faq",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/device-preparation/troubleshooting-faq.md",
+      "lines": "100",
+      "quote": "In some tenants, the service principal might have the name of **Intune Autopilot ConfidentialClient** instead of **Intune Provisioning Client**.",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/troubleshooting-faq",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/device-preparation/troubleshooting-faq.md",
+      "lines": "100",
+      "quote": "As long as the AppID of the service principal is **f1346770-5b25-470b-88bd-d5744ab7952c**, it's the correct service principal.",
+      "url": "https://learn.microsoft.com/autopilot/device-preparation/troubleshooting-faq",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/device-preparation/troubleshooting-faq.md",
+      "lines": "101",
+      "quote": "doesn't exist in the tenant, it must be added via PowerShell commands.",
       "url": "https://learn.microsoft.com/autopilot/device-preparation/troubleshooting-faq",
       "changes": "reworded"
     }
@@ -87,5 +336,5 @@
     }
   ],
   "created": "2026-12-10",
-  "updated": "2026-12-10"
+  "updated": "2026-12-14"
 }
