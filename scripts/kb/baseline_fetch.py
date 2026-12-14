@@ -165,8 +165,11 @@ _CLOSE_RX = dict(_OPEN_RX, a=r"\]\([^)\s]*\)")
 _ENTITY_RX = {">": "(?:>|&gt;)", "<": "(?:<|&lt;)", "&": "(?:&|&amp;)"}
 
 
+_ESCAPABLE = "_*[]()#|~`"  # markdown may write these with a backslash in front (LOG\_ERR)
+
+
 def _rx(text):
-    return "".join(_ENTITY_RX.get(c) or re.escape(c) for c in text)
+    return "".join(_ENTITY_RX.get(c) or (r"\\?" + re.escape(c) if c in _ESCAPABLE else re.escape(c)) for c in text)
 
 
 class _Joins(html.parser.HTMLParser):
@@ -279,7 +282,13 @@ def restore_spaces(md_body, html_text):
         m = next((c for c in re.compile(rx).finditer(out, pos)
                   if not any(a <= c.start("at") < b for a, b in fenced)), None)
         if not m:
-            stats["unmatched"] += 1
+            # Learn's markdown sometimes shows no markup at all here (a link or bold dropped). If the
+            # two words are already apart in the markdown, there is nothing to repair.
+            plain = re.compile(_rx(tail) + r"\s+" + _rx(head))
+            if any(not any(a <= c.start() < b for a, b in fenced) for c in plain.finditer(out, pos)):
+                stats["already_ok"] += 1
+            else:
+                stats["unmatched"] += 1
             continue
         if re.search(r"\s", out[m.end("s"):m.start("e")]):
             stats["already_ok"] += 1
