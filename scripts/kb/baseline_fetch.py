@@ -175,7 +175,7 @@ class _Joins(html.parser.HTMLParser):
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
-        self.joins, self.on, self.skip, self.depth = [], False, 0, 0
+        self.joins, self.on, self.skip, self.depth, self.seen_text = [], False, 0, 0, False
         self._reset()
 
     def _reset(self):
@@ -229,6 +229,7 @@ class _Joins(html.parser.HTMLParser):
             if data and self.last:
                 self.ws = True
             return
+        self.seen_text = True
         if self.last and self.ws | data[0].isspace() and (self.closes or self.opens or self.br):
             tail = re.split(r"\s", self.last.rstrip())[-1][-12:]
             head = re.split(r"\s", data.lstrip())[0][:12]
@@ -238,15 +239,34 @@ class _Joins(html.parser.HTMLParser):
         self.ws, self.closes, self.opens, self.br = data[-1].isspace(), [], [], False
 
 
+def _fenced_spans(text):
+    """(start, end) offsets of fenced code blocks (lines starting with three backticks). The HTML
+    side skips <pre>, so a match inside a fence can never be the place the HTML meant."""
+    spans, start = [], None
+    for m in re.finditer(r"^[ \t]*```.*$\n?", text, re.M):
+        if start is None:
+            start = m.start()
+        else:
+            spans.append((start, m.end()))
+            start = None
+    if start is not None:
+        spans.append((start, len(text)))
+    return spans
+
+
 def restore_spaces(md_body, html_text):
-    """Return (markdown with the lost spaces put back, stats). Only spaces are ever added."""
+    """Return (markdown with the lost spaces put back, stats). Only spaces are ever added.
+    stats["error"] is set when the HTML could not be used (parse failure, or no article text found,
+    for example a changed page layout or an interstitial). The caller must then not write the page."""
     parser = _Joins()
     try:
         parser.feed(html_text)
         parser.close()
     except Exception:  # odd HTML is a result, never a crash
         return md_body, {"sites": 0, "fixed": 0, "already_ok": 0, "unmatched": 0, "error": "html parse"}
-    stats = {"sites": len(parser.joins), "fixed": 0, "already_ok": 0, "unmatched": 0}
+    if not parser.seen_text:
+        return md_body, {"sites": 0, "fixed": 0, "already_ok": 0, "unmatched": 0, "error": "no article text in html"}
+    stats = {"sites": len(parser.joins), "fixed": 0, "already_ok": 0, "unmatched": 0, "error": ""}
     out, pos = md_body, 0
     for tail, head, closes, opens in parser.joins:
         if any(t not in _OPEN_RX for t in closes + opens):
@@ -255,7 +275,9 @@ def restore_spaces(md_body, html_text):
         ws = r"[ \t]*"
         rx = (_rx(tail) + "(?P<s>)" + "".join(ws + _CLOSE_RX[t] for t in closes) + "(?P<at>)"
               + "".join(ws + _OPEN_RX[t] for t in opens) + ws + "(?P<e>)" + _rx(head))
-        m = re.compile(rx).search(out, pos)
+        fenced = _fenced_spans(out)
+        m = next((c for c in re.compile(rx).finditer(out, pos)
+                  if not any(a <= c.start("at") < b for a, b in fenced)), None)
         if not m:
             stats["unmatched"] += 1
             continue
@@ -315,7 +337,6 @@ def run(urls, out, fetch=http_get, delay=1.0, sleep=time.sleep, now=today, limit
                 report["stopped"] = "three failures in a row, stopped the run"
                 break
             continue
-        fails = 0
         ctype = r.headers.get("content-type", "")
         if "markdown" not in ctype:
             report["errors"].append("%s not markdown (%s)" % (url, clean(ctype, 60)))
@@ -345,6 +366,14 @@ def run(urls, out, fetch=http_get, delay=1.0, sleep=time.sleep, now=today, limit
                 break
             continue
         body, st = restore_spaces(body, hr.body.decode("utf-8", "replace"))
+        if st["error"]:
+            report["errors"].append("%s HTML form not usable (%s)" % (url, clean(st["error"], 60)))
+            fails += 1
+            if fails >= 3:
+                report["stopped"] = "three failures in a row, stopped the run"
+                break
+            continue
+        fails = 0
         report["spaces_restored"] += st["fixed"]
         report["spaces_unmatched"] += st["unmatched"]
         sha = hashlib.sha256(body.encode("utf-8")).hexdigest()

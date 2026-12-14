@@ -190,6 +190,38 @@ class Fetching(unittest.TestCase):
                 self.assertEqual(len(rep["errors"]), 1)
                 self.assertFalse(os.path.exists(os.path.join(d, "intune")))
 
+    def test_html_without_the_article_is_not_written(self):
+        # a 200 text/html answer that is not the article: layout change, consent page, error page
+        other = B.Response(200, {"content-type": "text/html"}, b"<html><body><main><p>Please accept cookies</p></main></body></html>", URL)
+        with tempfile.TemporaryDirectory() as d:
+            rep = run([URL], d, Fake(md(), html=other))
+            self.assertEqual(rep["new"], [])
+            self.assertEqual(len(rep["errors"]), 1)
+            self.assertIn("no article text", rep["errors"][0])
+            self.assertFalse(os.path.exists(os.path.join(d, "intune")))
+
+    def test_html_parser_crash_is_not_written(self):
+        original = B._Joins.feed
+
+        def boom(self, data):
+            raise RuntimeError("boom")
+        B._Joins.feed = boom
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                rep = run([URL], d, Fake(md()))
+                self.assertEqual(rep["new"], [])
+                self.assertIn("html parse", rep["errors"][0])
+                self.assertFalse(os.path.exists(os.path.join(d, "intune")))
+        finally:
+            B._Joins.feed = original
+
+    def test_three_unusable_html_forms_in_a_row_stop_the_run(self):
+        with tempfile.TemporaryDirectory() as d:
+            urls = [URL + str(i) for i in range(5)]
+            rep = run(urls, d, Fake(md(), html=html_page("", status=500)))
+            self.assertEqual(len(rep["errors"]), 3)
+            self.assertIn("three failures", rep["stopped"])
+
     def test_throttling_on_the_html_request_stops_the_run(self):
         with tempfile.TemporaryDirectory() as d:
             rep = run([URL, URL + "2"], d, Fake(md(), html=B.Response(429)))
@@ -284,6 +316,17 @@ class RestoreSpaces(unittest.TestCase):
         out, st = B.restore_spaces("top **Menu**item a**x**y", html)
         self.assertEqual(out, "top **Menu**item a**x**y")
         self.assertEqual(st["sites"], 0)
+
+    def test_glued_text_inside_a_fenced_block_is_never_touched(self):
+        text = "```\nexpand **Monitor**and then\n```\n\nexpand **Monitor**and then"
+        out, st = fix(text, "<p>expand <strong>Monitor</strong> and then</p>")
+        self.assertEqual(out, "```\nexpand **Monitor**and then\n```\n\nexpand **Monitor** and then")
+        self.assertEqual(st["fixed"], 1)
+
+    def test_error_stat_when_the_article_is_missing(self):
+        out, st = B.restore_spaces("abc", "<html><main><p>x</p></main></html>")
+        self.assertEqual(out, "abc")
+        self.assertTrue(st["error"])
 
     def test_broken_html_does_not_crash(self):
         out, _ = fix("abc", "<p><strong>unclosed <a href=")
