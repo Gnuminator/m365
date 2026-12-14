@@ -75,6 +75,28 @@ class Compare(unittest.TestCase):
         self.assertNotIn(":x:", t)
         self.assertIn("10:30:45", t)
 
+    def test_placeholders_in_code_match_the_live_page(self):
+        md = ("For example, a prompt that says `For user <UPN>, baseline their sign-in events over 90 days to find anomalies` "
+              "is far better than a prompt that says `What is risky about <UPN>?`.")
+        live = ("For example, a prompt that says For user <UPN>, baseline their sign-in events over 90 days to find anomalies "
+                "is far better than a prompt that says What is risky about <UPN>?.")
+        _, miss = L.compare_passage(L.md_to_text(md), live)
+        self.assertEqual(miss, [])
+        fenced = "Run this query for the user in the workspace today:\n```kusto\nSigninLogs | where UserPrincipalName == \"<UPN>\"\n```\n"
+        self.assertIn("UPN", L.md_to_text(fenced))
+
+    def test_html_tags_outside_code_are_still_dropped(self):
+        t = L.md_to_text("First line<br>second line with <strong>bold</strong> words and a `<UPN>` name.")
+        self.assertNotIn("br", t.split())
+        self.assertNotIn("strong", t)
+        self.assertIn("UPN", t)
+
+    def test_placeholder_fix_does_not_hide_real_changes(self):
+        md = "A prompt that says `For user <UPN>, baseline sign-in events over 90 days` is better than a vague prompt."
+        live = "A prompt that says For user <UPN>, baseline sign-in events over 30 days is better than a vague prompt."
+        _, miss = L.compare_passage(L.md_to_text(md), live)
+        self.assertTrue(miss)
+
     def test_underscore_names_match_the_live_page(self):
         cases = [
             ("Set the `jwt_key_type` property to `RS256` when you create the issuer in the tenant.",
