@@ -34,7 +34,7 @@ jobs:
       (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'pull_request') ||
       (github.event_name == 'issue_comment' && github.event.issue.pull_request && contains(github.event.comment.body, 'Review by ') && contains(github.event.comment.body, ': pass at ') && contains(github.event.issue.labels.*.name, 'ready-to-merge')) ||
       (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main')
-    uses: Gnuminator/claude-workspace/.github/workflows/merge-bot.yml@a57ec14810e061480b1dfad61ced4548f4f053ca  # claude-workspace PR 10 merge (decision 0014: batch merging of record-only PRs), as of 2026-12-13; bump deliberately, in its own PR
+    uses: Gnuminator/claude-workspace/.github/workflows/merge-bot.yml@c9e5e9c6e07d1c241a542432729f5d18ffc55986  # claude-workspace PR 12 merge (decision 0015: snapshot pins of a listed repo, ceiling 300), as of 2026-12-14; bump deliberately, in its own PR
     with:
       # Decision 0010 (claude-workspace): live-check goes red on purpose when Learn drifted. The reviewer reads it; the bot must not block on it. Exact check name. preflight still blocks.
       informational-checks: |
@@ -50,11 +50,17 @@ jobs:
       # Decision 0014 (claude-workspace, m365 decision 0028): record-only PRs (every file under content/kb/knowledge/) do not wait for the
       # main run after each merge. One main run starts per batch, and at most batch-max merges may sit on main with no green run behind them.
       # Trial 13 to 15 Dec 2026, judged Tuesday morning. To switch it off, empty batch-paths. Never list a guardrail folder here.
+      # Decision 0031: snapshot pin PRs (a pin file plus NOTICE) batch like records, so record lanes cannot starve them.
       batch-paths: |
         content/kb/knowledge/
+        content/kb/pins/
+        NOTICE
       batch-max: 5
       # Decision 0009 (claude-workspace): pin files are merged by the bot only for path additions to an existing pin and live-capture pins. Never also list this folder in protected-paths.
       pin-dir: content/kb/pins/
+      # Decision 0015 (claude-workspace, m365 decision 0029): a new snapshot pin of this repo goes through the bot when code confirms the same repo, licence and pathScope, and a commit on main newer than every old pin. Widening pathScope stays a hand merge. To switch off, empty this input.
+      auto-pin-repos: |
+        Gnuminator/m365-baselines
       protected-paths: |
         .github/workflows/
         .github/actions/
