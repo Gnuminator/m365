@@ -7,8 +7,8 @@
   "services": [
     "entra"
   ],
-  "claim": "The page orders the work like this. Step 2: put the Connect Sync server in staging mode and disable the scheduler with Set-ADSyncScheduler -SyncCycleEnabled $false. Steps 3 and 4: create the inbound and outbound rules. Step 5: run a full cycle (Start-ADSyncSyncCycle -PolicyType Initial), disable Group Writeback v2, run a full cycle again and re-enable the scheduler. Step 6: take the server out of staging mode. Step 7: configure Cloud Sync to take over group provisioning, and before decommissioning Connect Group Writeback, verify that Cloud Sync provisions the groups and maintains their memberships in AD. The disable step is flagged as irreversible: after Group Writeback v2 is disabled, all Microsoft 365 groups are written back to Active Directory independently of the Writeback Enabled setting in the Entra admin center. The page also warns not to remove the written-back groups, the Group Writeback target OU or related referenced objects from Connect Sync scope until Cloud Sync is configured and validated to provision those groups, because doing so can make Connect drop references or deprovision on-premises group objects unexpectedly. The JoinNoFlow rule is not a full staging mode: it blocks object adds, deletes and non-reference attribute updates, but reference updates such as group membership can still flow.",
-  "caveat": "Stated by the docs, not tested in a tenant. Scope limit (source lines 14-19): the process is only for customers using Microsoft Entra Connect Group Writeback v2, and is supported only for cloud-created security groups written back to Active Directory with universal scope; mail-enabled groups and distribution lists revert to Group Writeback v1 behaviour (line 28). The record's order starts at Step 2, but the page has a Step 1 before it (lines 72-82): copy each group's adminDescription value to the msDS-ExternalDirectoryObjectID attribute in ADSI Edit, because Cloud Sync must query the global catalog for that attribute to validate group membership references (line 74). The page also lists prerequisites (lines 30-44): at least a Hybrid Identity administrator role, an on-premises AD account with at least domain administrator permissions, Windows Server 2016, 2019 or 2022 domain controllers, provisioning agent build 1.1.1367.0 or later, and agent access to domain controllers on TCP 389 and 3268. Not yet known how long to wait between Step 6 and decommissioning; the page gives no time. The page does not say what to do if the Step 7 verification fails after the irreversible Step 5 change.",
+  "claim": "Step 2: Place the Microsoft Entra Connect Sync server in staging mode and disable the sync scheduler. Disable the sync scheduler: Set-ADSyncScheduler -SyncCycleEnabled $false. Step 3: create an inbound sync rule that targets cloud-created groups that are currently mastered in Microsoft Entra ID and have a NULL mail attribute. Step 4: You also need an outbound sync rule with a link type of JoinNoFlow and a scoping filter that selects groups where cloudNoFlow is set to True. Step 5: Run a full sync cycle: Start-ADSyncSyncCycle -PolicyType Initial. Disable the Group Writeback feature for the tenant. Run a full sync cycle again. Reenable the sync scheduler. Step 6: Remove the Microsoft Entra Connect Sync server from staging mode. Step 7: configure Cloud Sync to take over group provisioning, and before decommissioning Connect Group Writeback, verify that Cloud Sync provisions the groups and maintains their memberships in AD. The disable step is flagged as irreversible: after Group Writeback v2 is disabled, all Microsoft 365 groups are written back to Active Directory independently of the Writeback Enabled setting in the Entra admin center. The page also warns not to remove the written-back groups, the Group Writeback target OU or related referenced objects from Connect Sync scope until Cloud Sync is configured and validated to provision those groups, because doing so can make Connect drop references or deprovision on-premises group objects unexpectedly. The JoinNoFlow rule is not a full staging mode: it blocks object adds, deletes and non-reference attribute updates, but reference updates such as group membership can still flow.",
+  "caveat": "Text read from the fresh Learn baseline captured 2026-12-13. Stated by the docs, not tested in a tenant. Scope limit: the process is only for customers using Microsoft Entra Connect Group Writeback v2, and is supported only for cloud-created security groups written back to Active Directory with universal scope; mail-enabled groups and distribution lists revert to Group Writeback v1 behaviour. The record's order starts at Step 2, but the page has a Step 1 before it: copy each group's adminDescription value to the msDS-ExternalDirectoryObjectID attribute in ADSI Edit, because Cloud Sync must query the global catalog for that attribute to validate group membership references. The page also lists prerequisites: at least a Hybrid Identity administrator role, an on-premises AD account with at least domain administrator permissions, Windows Server 2016, 2019 or 2022 domain controllers, provisioning agent build 1.1.1367.0 or later, and agent access to domain controllers on TCP 389 and 3268. Not yet known how long to wait between Step 6 and decommissioning; the page gives no time. The page does not say what to do if the Step 7 verification fails after the irreversible Step 5 change.",
   "basedOn": [],
   "sources": [
     {
@@ -43,6 +43,390 @@
       "pin": "entra-docs-670712f0",
       "path": "docs/identity/hybrid/cloud-sync/migrate-group-writeback.md",
       "lines": "72-82",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/migrate-group-writeback",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/cloud-sync/migrate-group-writeback.md",
+      "lines": "132",
+      "quote": "## Step 2: Place the Microsoft Entra Connect Sync server in staging mode and disable the sync scheduler",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/migrate-group-writeback",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/cloud-sync/migrate-group-writeback.md",
+      "lines": "134",
+      "quote": "Start the Microsoft Entra Connect Sync wizard.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/migrate-group-writeback",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/cloud-sync/migrate-group-writeback.md",
+      "lines": "136",
+      "quote": "Select **Configure staging mode** and select **Next**.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/migrate-group-writeback",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/cloud-sync/migrate-group-writeback.md",
+      "lines": "138",
+      "quote": "Select the **Enable staging mode** checkbox and select **Next**.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/migrate-group-writeback",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/cloud-sync/migrate-group-writeback.md",
+      "lines": "145",
+      "quote": "On your Microsoft Entra Connect server, open a PowerShell prompt as an administrator.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/migrate-group-writeback",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/cloud-sync/migrate-group-writeback.md",
+      "lines": "351",
+      "quote": "Disable the Group Writeback feature for the tenant.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/migrate-group-writeback",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/cloud-sync/migrate-group-writeback.md",
+      "lines": "42",
+      "quote": "In this scenario, after you disable Group Writeback v2, all Microsoft 365 groups are written back to Active Directory independently of the **Writeback Enabled** setting in the Microsoft Entra admin center.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/migrate-group-writeback",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/cloud-sync/migrate-group-writeback.md",
+      "lines": "360",
+      "quote": "Run a full sync cycle again:",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/migrate-group-writeback",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/cloud-sync/migrate-group-writeback.md",
+      "lines": "373",
+      "quote": "## Step 6: Remove the Microsoft Entra Connect Sync server from staging mode",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/migrate-group-writeback",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/cloud-sync/migrate-group-writeback.md",
+      "lines": "379",
+      "quote": "Clear the **Enable staging mode** checkbox and select **Next**.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/migrate-group-writeback",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/cloud-sync/migrate-group-writeback.md",
+      "lines": "383",
+      "quote": "## Step 7: Configure Microsoft Entra Cloud Sync",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/migrate-group-writeback",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/cloud-sync/migrate-group-writeback.md",
+      "lines": "385",
+      "quote": "Now that Microsoft Entra Connect Sync has the no-flow rules configured for the existing written-back groups, set up and configure Microsoft Entra Cloud Sync to take over provisioning of the security groups to Active Directory.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/migrate-group-writeback",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/cloud-sync/migrate-group-writeback.md",
+      "lines": "385",
+      "quote": "For more information, see [Provision groups to Active Directory by using Microsoft Entra Cloud Sync](how-to-configure-entra-to-active-directory).",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/migrate-group-writeback",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/cloud-sync/migrate-group-writeback.md",
+      "lines": "387",
+      "quote": "Before you decommission Microsoft Entra Connect Sync Group Writeback, verify that Microsoft Entra Cloud Sync provisions the groups and maintains their memberships in Active Directory.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/migrate-group-writeback",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/cloud-sync/migrate-group-writeback.md",
+      "lines": "27",
+      "quote": "This article describes how to migrate Group Writeback by using Microsoft Entra Connect Sync (formerly Azure Active Directory Connect) to Microsoft Entra Cloud Sync.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/migrate-group-writeback",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/cloud-sync/migrate-group-writeback.md",
+      "lines": "27",
+      "quote": "This scenario is *only* for customers who are currently using Microsoft Entra Connect Group Writeback v2.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/migrate-group-writeback",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/cloud-sync/migrate-group-writeback.md",
+      "lines": "27",
+      "quote": "The process outlined in this article pertains only to cloud-created security groups that are written back with a universal scope.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/migrate-group-writeback",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/cloud-sync/migrate-group-writeback.md",
+      "lines": "29",
+      "quote": "This scenario is only supported for:",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/migrate-group-writeback",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/cloud-sync/migrate-group-writeback.md",
+      "lines": "32",
+      "quote": "- Groups written back to Active Directory with the scope of [universal](/en-us/windows-server/identity/ad-ds/manage/understand-security-groups#group-scope).",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/migrate-group-writeback",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/cloud-sync/migrate-group-writeback.md",
+      "lines": "36",
+      "quote": "During migration, don't remove written-back groups, the Group Writeback target OU, or related referenced objects from Microsoft Entra Connect Sync scope until Microsoft Entra Cloud Sync is configured and validated to provision those groups to Active Directory.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/migrate-group-writeback",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/cloud-sync/migrate-group-writeback.md",
+      "lines": "38",
+      "quote": "The supported coexistence model is to keep Microsoft Entra Connect Sync aware of the existing written-back groups and use the `cloudNoFlow` and `JoinNoFlow` rules in this article to preserve the join relationship while Microsoft Entra Cloud Sync takes over group provisioning.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/migrate-group-writeback",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/cloud-sync/migrate-group-writeback.md",
+      "lines": "40",
+      "quote": "`JoinNoFlow` isn't a full staging (read-only) mode.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/migrate-group-writeback",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/cloud-sync/migrate-group-writeback.md",
+      "lines": "40",
+      "quote": "It prevents object adds, object deletes, and non-reference attribute updates.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/migrate-group-writeback",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/cloud-sync/migrate-group-writeback.md",
+      "lines": "40",
+      "quote": "However, reference attribute updates, such as group membership references, can still flow for reference resolution.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/migrate-group-writeback",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/cloud-sync/migrate-group-writeback.md",
+      "lines": "40",
+      "quote": "Removing groups or referenced objects from Microsoft Entra Connect Sync scope before cutover can cause Microsoft Entra Connect Sync to drop references or deprovision on-premises group objects unexpectedly.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/migrate-group-writeback",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/cloud-sync/migrate-group-writeback.md",
+      "lines": "42",
+      "quote": "Mail-enabled groups and distribution lists written back to Active Directory continue to work with Microsoft Entra Connect Group Writeback but revert to the behavior of Group Writeback v1.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/migrate-group-writeback",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/cloud-sync/migrate-group-writeback.md",
+      "lines": "42",
+      "quote": "For more information, see [Provision to Active Directory with Microsoft Entra Cloud Sync FAQ](reference-provision-to-active-directory-faq).",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/migrate-group-writeback",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/cloud-sync/migrate-group-writeback.md",
+      "lines": "46",
+      "quote": "- A Microsoft Entra account with at least a [Hybrid Identity administrator](../../role-based-access-control/permissions-reference#hybrid-identity-administrator) role.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/migrate-group-writeback",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/cloud-sync/migrate-group-writeback.md",
+      "lines": "47",
+      "quote": "- An on-premises Active Directory account with at least domain administrator permissions.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/migrate-group-writeback",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/cloud-sync/migrate-group-writeback.md",
+      "lines": "49",
+      "quote": "Required to access the `adminDescription` attribute and copy it to the `msDS-ExternalDirectoryObjectId` attribute.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/migrate-group-writeback",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/cloud-sync/migrate-group-writeback.md",
+      "lines": "50",
+      "quote": "- On-premises Active Directory Domain Services environment that runs Windows Server 2022, Windows Server 2019, or Windows Server 2016.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/migrate-group-writeback",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/cloud-sync/migrate-group-writeback.md",
+      "lines": "52",
+      "quote": "Required for the Active Directory Schema attribute `msDS-ExternalDirectoryObjectId`.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/migrate-group-writeback",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/cloud-sync/migrate-group-writeback.md",
+      "lines": "53",
+      "quote": "- Provisioning agent with build version [1.1.1367.0](reference-version-history#) or later.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/migrate-group-writeback",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/cloud-sync/migrate-group-writeback.md",
+      "lines": "54",
+      "quote": "- The provisioning agent must be able to communicate with the domain controllers on ports TCP/389 (LDAP) and TCP/3268 (global catalog).",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/migrate-group-writeback",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/cloud-sync/migrate-group-writeback.md",
+      "lines": "56",
+      "quote": "Required for global catalog lookup to filter out invalid membership references.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/migrate-group-writeback",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/cloud-sync/migrate-group-writeback.md",
+      "lines": "83",
+      "quote": "## Step 1: Copy adminDescription to msDS-ExternalDirectoryObjectID",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/migrate-group-writeback",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/cloud-sync/migrate-group-writeback.md",
+      "lines": "85",
+      "quote": "To validate group membership references, Microsoft Entra Cloud Sync must query the Active Directory global catalog for the `msDS-ExternalDirectoryObjectID` attribute.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/migrate-group-writeback",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/cloud-sync/migrate-group-writeback.md",
+      "lines": "85",
+      "quote": "This indexed attribute replicates across all global catalogs within the Active Directory forest.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/migrate-group-writeback",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/cloud-sync/migrate-group-writeback.md",
+      "lines": "87",
+      "quote": "In your on-premises environment, open **ADSI Edit**.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/migrate-group-writeback",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/cloud-sync/migrate-group-writeback.md",
+      "lines": "88",
+      "quote": "Copy the value that's in the group's `adminDescription` attribute.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/migrate-group-writeback",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/cloud-sync/migrate-group-writeback.md",
+      "lines": "91",
+      "quote": "Paste the value in the `msDS-ExternalDirectoryObjectID` attribute.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/migrate-group-writeback",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/cloud-sync/migrate-group-writeback.md",
+      "lines": "146",
+      "quote": "Disable the sync scheduler:",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/migrate-group-writeback",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/cloud-sync/migrate-group-writeback.md",
+      "lines": "149",
+      "quote": "Set-ADSyncScheduler -SyncCycleEnabled $false",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/migrate-group-writeback",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/cloud-sync/migrate-group-writeback.md",
+      "lines": "154",
+      "quote": "create an inbound sync rule that targets cloud-created groups that are currently mastered in Microsoft Entra ID and have a `NULL` mail attribute.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/migrate-group-writeback",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/cloud-sync/migrate-group-writeback.md",
+      "lines": "255",
+      "quote": "You also need an outbound sync rule with a link type of `JoinNoFlow` and a scoping filter that selects groups where `cloudNoFlow` is set to `True`.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/migrate-group-writeback",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/cloud-sync/migrate-group-writeback.md",
+      "lines": "346",
+      "quote": "Run a full sync cycle:",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/migrate-group-writeback",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/cloud-sync/migrate-group-writeback.md",
+      "lines": "349",
+      "quote": "Start-ADSyncSyncCycle -PolicyType Initial",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/migrate-group-writeback",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/cloud-sync/migrate-group-writeback.md",
+      "lines": "365",
+      "quote": "Reenable the sync scheduler:",
       "url": "https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/migrate-group-writeback",
       "changes": "reworded"
     }
