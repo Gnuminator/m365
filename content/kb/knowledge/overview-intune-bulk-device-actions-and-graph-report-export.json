@@ -7,8 +7,8 @@
   "services": [
     "intune"
   ],
-  "claim": "Two ways to work at scale in Intune. Bulk device actions let you run one action (such as Sync, Restart, Wipe, Retire, Delete or Rename) on up to 100 devices of one platform from Devices > All devices > Bulk device actions. The reports export API (Microsoft Graph exportJobs) lets you pull Intune report data as CSV or JSON by naming a report, choosing columns and polling until the file is ready. Wipe, Retire and Delete are also limited per tenant per day, across bulk, single and Graph requests.",
-  "caveat": "Based on a frozen docs copy (Sep 2026; actions index page and reports pages carry different dates, export API page dated 02/28/2025 with sample dates from 2020). Which reports exist and which bulk actions are offered per platform change often; check the live list. Not yet known: whether v1.0 exportJobs supports every reportName that beta does. Not tested in a tenant, no call was made to Graph.",
+  "claim": "Microsoft Intune supports bulk device actions, so IT admins can perform tasks on up to 100 devices at the same time. Bulk Wipe, Retire, and Delete requests count toward the daily tenant limit for each action. On the Basics page you select an OS and Device action from the dropdowns. On the Devices page you select up to the maximum number of devices that the action supports. Intune limits the number of Wipe, Retire, and Delete device actions that can be submitted in a tenant each day. The daily limit per tenant is 500 for Wipe, 1,000 for Retire and 1,000 for Delete. The limit for each action is cumulative across all submission methods, including actions for individual devices, bulk device actions, and Microsoft Graph API requests. You can export all reports that are migrated to the Intune reporting infrastructure from a single top-level export API. Include a reportName parameter in the request body that corresponds to the report you want to export. By default, the data is output in csv format, and you specify json to output the file in JSON format. You continue calling the status URL until you get a response with a status: completed attribute, and then you can directly download the compressed CSV from the url field. Do not build automation around default columns of any report export, and build your automation to explicitly select relevant columns. The APIs will support up to 100 requests per tenant per minute.",
+  "caveat": "Stated by the docs, not tested in a tenant. Text read from the fresh Learn baseline captured 2026-12-12. The export page lists both a beta and a v1.0 exportJobs endpoint, and the page does not say whether every report name works on v1.0. The request example asks for format json while the sample response shows format csv, so set format explicitly. Not yet known: how bulk actions differ in the available options on each platform beyond the lists on the actions page.",
   "overview": {
     "asOf": {
       "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-08)",
@@ -86,31 +86,139 @@
   "related": [],
   "sources": [
     {
-      "pin": "memdocs-4b5429df",
-      "path": "intune/device-management/actions/index.md",
-      "lines": "141-250",
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/device-management/actions.md",
+      "lines": "171",
+      "quote": "Microsoft Intune supports bulk device actions, so IT admins can perform tasks on up to 100 devices at the same time.",
       "url": "https://learn.microsoft.com/intune/device-management/actions",
       "changes": "reworded"
     },
     {
-      "pin": "memdocs-4b5429df",
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/device-management/actions.md",
+      "lines": "175",
+      "quote": "Bulk Wipe, Retire, and Delete requests count toward the daily tenant limit for each action.",
+      "url": "https://learn.microsoft.com/intune/device-management/actions",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/device-management/actions.md",
+      "lines": "239",
+      "quote": "On the **Basics** page, select an **OS** and **Device action** from the dropdowns.",
+      "url": "https://learn.microsoft.com/intune/device-management/actions",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/device-management/actions.md",
+      "lines": "240",
+      "quote": "On the **Devices** page, select up to the maximum number of devices that the action supports.",
+      "url": "https://learn.microsoft.com/intune/device-management/actions",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/device-management/actions.md",
+      "lines": "151",
+      "quote": "Intune limits the number of Wipe, Retire, and Delete device actions that can be submitted in a tenant each day.",
+      "url": "https://learn.microsoft.com/intune/device-management/actions",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/device-management/actions.md",
+      "lines": "153",
+      "quote": "Device action | Daily limit per tenant",
+      "url": "https://learn.microsoft.com/intune/device-management/actions",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/device-management/actions.md",
+      "lines": "155",
+      "quote": "Wipe | 500",
+      "url": "https://learn.microsoft.com/intune/device-management/actions",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/device-management/actions.md",
+      "lines": "156",
+      "quote": "Retire | 1,000",
+      "url": "https://learn.microsoft.com/intune/device-management/actions",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/device-management/actions.md",
+      "lines": "157",
+      "quote": "Delete | 1,000",
+      "url": "https://learn.microsoft.com/intune/device-management/actions",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/device-management/actions.md",
+      "lines": "159",
+      "quote": "The limit for each action is cumulative across all submission methods, including actions for individual devices, bulk device actions, and Microsoft Graph API requests.",
+      "url": "https://learn.microsoft.com/intune/device-management/actions",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-aa1157ed",
       "path": "intune/device-management/reports/export-graph-apis.md",
-      "lines": "11-184",
+      "lines": "15",
+      "quote": "You can export all reports that are migrated to the Intune reporting infrastructure from a single top-level export API.",
       "url": "https://learn.microsoft.com/intune/device-management/reports/export-graph-apis",
       "changes": "reworded"
     },
     {
-      "pin": "memdocs-4b5429df",
-      "path": "intune/device-management/reports/ref-graph-available-reports.md",
-      "lines": "12-60",
-      "url": "https://learn.microsoft.com/intune/device-management/reports/ref-graph-available-reports",
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/device-management/reports/export-graph-apis.md",
+      "lines": "30",
+      "quote": "include a `reportName` parameter in the request body that corresponds to the report you want to export.",
+      "url": "https://learn.microsoft.com/intune/device-management/reports/export-graph-apis",
       "changes": "reworded"
     },
     {
-      "pin": "memdocs-4b5429df",
-      "path": "intune/device-management/reports/overview.md",
-      "lines": "11-36",
-      "url": "https://learn.microsoft.com/intune/device-management/reports/overview",
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/device-management/reports/export-graph-apis.md",
+      "lines": "133",
+      "quote": "By default, the data is output in `csv` format. Specify `json` to output the file in JSON format.",
+      "url": "https://learn.microsoft.com/intune/device-management/reports/export-graph-apis",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/device-management/reports/export-graph-apis.md",
+      "lines": "95",
+      "quote": "You need to continue calling this URL until you get a response with a `status: completed` attribute.",
+      "url": "https://learn.microsoft.com/intune/device-management/reports/export-graph-apis",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/device-management/reports/export-graph-apis.md",
+      "lines": "124",
+      "quote": "You can then directly download the compressed CSV from the `url` field.",
+      "url": "https://learn.microsoft.com/intune/device-management/reports/export-graph-apis",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/device-management/reports/export-graph-apis.md",
+      "lines": "58",
+      "quote": "Don't build automation around default columns of any report export. Build your automation to explicitly select relevant columns.",
+      "url": "https://learn.microsoft.com/intune/device-management/reports/export-graph-apis",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/device-management/reports/export-graph-apis.md",
+      "lines": "183",
+      "quote": "The APIs will support up to 100 requests per tenant per minute",
+      "url": "https://learn.microsoft.com/intune/device-management/reports/export-graph-apis",
       "changes": "reworded"
     }
   ],
@@ -126,5 +234,5 @@
     }
   ],
   "created": "2026-12-08",
-  "updated": "2026-12-08"
+  "updated": "2026-12-14"
 }
