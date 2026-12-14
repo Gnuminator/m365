@@ -7,8 +7,8 @@
   "services": [
     "entra"
   ],
-  "claim": "A web app that calls a web API on another origin fails with a CORS error when both are published separately through Application Proxy, because each gets its own msappproxy.net domain and the AJAX call becomes cross-origin. Origin means scheme, host and port, so a different domain, port, scheme or subdomain is cross-origin. Fixes: (1) a custom domain so both publish under the same origin, (2) publish the common parent directory, (3) add an Access-Control-Allow-Origin response header on the web service (for IIS in IIS Manager), (4) change the app code to send that header, (5) extend access token lifetime when the call fails because the token expired and the app redirects to login.microsoftonline.com, (6) a complex application when preflight OPTIONS requests are used.",
-  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, page date 03/25/2026 or earlier, read 2026-12-11). Not tested in a tenant.",
+  "claim": "The page's example app CORSWebClient works on-premises but fails or shows an error when published through application proxy: if CORSWebClient and CORSWebService are published as separate apps, they're hosted on different domains, and the different domains make AJAX requests from CORSWebClient to CORSWebService cross-origin. Two URLs have the same origin if they have identical schemes, hosts, and ports; a different port, scheme or subdomain gives a different origin. The page lists these solutions: option 1, a custom domain to publish from the same origin; option 2, publish the parent directory of both apps; option 3, add a custom HTTP response header on the web service (IIS sites use IIS Manager); option 4, change the application to add the Access-Control-Allow-Origin header; option 5, extend the lifetime of the access token when the application redirects to login.microsoftonline.com and the token expires; option 6, for applications that contain multiple individual web applications where preflight (OPTIONS) requests are used, a complex application.",
+  "caveat": "Stated by the docs, not tested in a tenant.",
   "overview": {
     "asOf": {
       "sourceSnapshot": "entra-docs commit 670712f0 (pin entra-docs-670712f0, read 2026-12-11)",
@@ -50,6 +50,494 @@
       "pin": "entra-docs-670712f0",
       "path": "docs/identity/app-proxy/application-proxy-understand-cors-issues.md",
       "lines": "15-113",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "17",
+      "quote": "[Cross-origin resource sharing (CORS)](https://www.w3.org/TR/cors/) can present challenges for the apps and APIs you publish through Microsoft Entra application proxy.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "17",
+      "quote": "This article discusses Microsoft Entra application proxy CORS issues and solutions.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "19",
+      "quote": "Browser security usually prevents a webpage from making requests to another domain.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "19",
+      "quote": "This restriction is called the *same-origin policy*.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "19",
+      "quote": "The policy prevents a malicious site from reading sensitive data from another site.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "19",
+      "quote": "However, sometimes you might want to let other sites call your web API.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "19",
+      "quote": "CORS is a W3C standard that directs a server to allow some cross-origin requests and reject others.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "23",
+      "quote": "Two URLs have the same origin if they have identical schemes, hosts, and ports ([Request For Comments (RFC) 6454](https://tools.ietf.org/html/rfc6454)), such as in this example:",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "28",
+      "quote": "These URLs have different origins than the previous two:",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "31",
+      "quote": "- `http://contoso.com:9000/foo.html`: Different port",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "32",
+      "quote": "- `https://contoso.com/foo.html`: Different scheme",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "33",
+      "quote": "- `http://www.contoso.com/foo.html`: Different subdomain",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "35",
+      "quote": "Same-origin policy prevents apps from accessing resources from other origins unless they use the correct access control headers.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "35",
+      "quote": "If the CORS headers are absent or incorrect, cross-origin requests fail.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "37",
+      "quote": "You can identify CORS issues by using browser debug tools:",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "39",
+      "quote": "Open the browser and go to the web app.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "40",
+      "quote": "Select the **F12** key to open the debug console in DevTools.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "41",
+      "quote": "Try to reproduce the transaction, and review the console message.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "41",
+      "quote": "A CORS violation produces a console error about origin.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "43",
+      "quote": "In the following screenshot, selecting the **Try It** button caused a CORS error message that `https://corswebclient-contoso.msappproxy.net` wasn't found in the `Access-Control-Allow-Origin` header.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "49",
+      "quote": "The following example shows a typical Microsoft Entra application proxy CORS scenario.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "49",
+      "quote": "The internal server hosts a *CORSWebService* web API controller, and a *CORSWebClient* that calls *CORSWebService*.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "49",
+      "quote": "An Asynchronous JavaScript and XML (AJAX) request is made from *CORSWebClient* to *CORSWebService*.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "53",
+      "quote": "The *CORSWebClient* app works on-premises but fails or shows an error when published through Microsoft Entra application proxy.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "53",
+      "quote": "If *CORSWebClient* and *CORSWebService* are published as separate apps, they're hosted on different domains.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "53",
+      "quote": "The different domains make AJAX requests from *CORSWebClient* to *CORSWebService* cross-origin, causing them to fail.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "57",
+      "quote": "## Solutions for application proxy CORS issues",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "59",
+      "quote": "You can resolve the preceding CORS issue in several ways.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "61",
+      "quote": "### Option 1: Set up a custom domain",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "63",
+      "quote": "Use a Microsoft Entra application proxy [custom domain](how-to-configure-custom-domain) to publish from the same origin, without making any changes to app origins, code, or headers.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "65",
+      "quote": "### Option 2: Publish the parent directory",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "67",
+      "quote": "Publish the parent directory of both apps.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "67",
+      "quote": "This solution works especially well if you have only two apps on the web server.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "67",
+      "quote": "Instead of publishing each app separately, you can publish the common parent directory, which results in the same origin.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "69",
+      "quote": "The following examples show the Microsoft Entra application proxy pages for the *CORSWebClient* app.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "69",
+      "quote": "When the internal URL is set to `contoso.com/CORSWebClient`, the app can't make successful requests to the `contoso.com/CORSWebService` directory, because they're cross-origin.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "73",
+      "quote": "Instead, set the value for **Internal URL** to publish the parent directory, which includes both the `CORSWebClient` and `CORSWebService` directories:",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "77",
+      "quote": "The resulting app URLs effectively resolve the CORS issue:",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "79",
+      "quote": "- `https://corswebclient-contoso.msappproxy.net/CORSWebService`",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "80",
+      "quote": "- `https://corswebclient-contoso.msappproxy.net/CORSWebClient`",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "84",
+      "quote": "To match the origin request, add a custom HTTP response header on the web service.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "84",
+      "quote": "Websites running in Internet Information Services (IIS) use IIS Manager to modify the header.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "88",
+      "quote": "The modification doesn't require any code changes.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "88",
+      "quote": "You can verify it in a Fiddler trace.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "95",
+      "quote": "Content-Type: text/plain; charset=utf-8\\",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "98",
+      "quote": "Server: Microsoft-IIS/8.5 Microsoft-HTTPAPI/2.0\\",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "99",
+      "quote": "**Access-Control-Allow-Origin: https://corswebclient-contoso.msappproxy.net**\\",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "100",
+      "quote": "X-AspNet-Version: 4.0.30319\\",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "107",
+      "quote": "You can change your application to support CORS by adding the `Access-Control-Allow-Origin` header, with appropriate values.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "107",
+      "quote": "The way to add the header depends on the application's code language.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "107",
+      "quote": "Changing the code requires the most effort.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "109",
+      "quote": "### Option 5: Extend the lifetime of the access token",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "82",
+      "quote": "### Option 3: Update HTTP headers",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "105",
+      "quote": "### Option 4: Modify the application",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "113",
+      "quote": "### Option 6: Complex application",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "111",
+      "quote": "Some CORS issues can't be resolved.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "111",
+      "quote": "For example, your application redirects to `login.microsoftonline.com` to authenticate, and the access token expires.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "111",
+      "quote": "A workaround for this scenario is to extend the lifetime of the access token, to prevent it from expiring during a user’s session.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "111",
+      "quote": "For more information, see [Configurable token lifetimes in Microsoft Entra ID](../../identity-platform/configurable-token-lifetimes).",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "115",
+      "quote": "For applications that contain multiple individual web applications where preflight (`OPTIONS`) requests are used, you can publish the apps by using the complex application feature.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "entra/identity/app-proxy/application-proxy-understand-cors-issues.md",
+      "lines": "115",
+      "quote": "For more information, see [Understand complex applications in Microsoft Entra application proxy](application-proxy-configure-complex-application).",
       "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-understand-cors-issues",
       "changes": "reworded"
     }
