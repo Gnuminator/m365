@@ -7,8 +7,8 @@
   "services": [
     "intune"
   ],
-  "claim": "Detail facts for Wi-Fi profiles on Android Enterprise in Intune. On the corporate-owned tab (fully managed, dedicated, corporate-owned work profile) you cannot target two Wi-Fi profiles with the same SSID to the same device, so new profiles need a different SSID. On that tab, before you change the trusted root certificate of a Wi-Fi profile the device must have another internet connection, because Intune does not yet support several trusted roots in one profile. The personally owned tab says \"one or more\" root certificates. Basic profiles support Open, WEP and WPA pre-shared key (WEP is deprecated by Google from Android 12). Enterprise profiles support EAP-TLS, EAP-TTLS and PEAP. A Radius server name may be needed on Android 11 and newer, and on Android 14 and newer the total length of all Radius server names must not exceed 256 characters or include special characters. MAC address randomization (Android 13 and later) has three options. The personally owned work profile has fewer settings than the corporate-owned profile types.",
-  "caveat": "Based on the frozen memdocs copy (pin memdocs-4b5429df, page ms.date 06/17/2025, read 2026-12-09), not tested in a tenant, not read live. Not yet known: whether Intune now supports several trusted root certificates in a Wi-Fi profile (the page says no ETA).",
+  "claim": "On the Corporate-owned tab of the Android Enterprise Wi-Fi settings, you can't target two Wi-Fi profiles with the same SSID to the same device, so make sure any new Wi-Fi profiles use a different SSID. If you plan to change the Trusted Root Certificate of a Wi-Fi profile, before you change the certificate, make sure the device connects to another internet connection, because the backup internet connection allows the Wi-Fi profile with the updated certificate to be assigned. In a future update (no ETA), Intune will support multiple trusted root certificates in Wi-Fi profile, and then a second internet connection isn't needed. EAP-TLS uses a digital certificate on the server, and a digital certificate on the client. EAP-TTLS uses a digital certificate on the server. PEAP encrypts and authenticates using a protected tunnel. For the Radius server name, the Radius Server presents a certificate during client authentication to the Wi-Fi access point, and you enter the DNS name of this certificate. If you have multiple Radius servers with the same DNS suffix in their fully qualified domain name, you can enter only the suffix. For Android 11 and newer, new Wi-Fi profiles might require the Radius server name setting to be configured, otherwise the devices might not connect to your Wi-Fi network. For Android 14 and newer, Google doesn't allow the total content length of all the Radius servers to be greater than 256 characters or to include special characters. On Android 12 and later, Google deprecated support for WEP pre-shared keys (PSK) in Wi-Fi configuration profiles, and the page says it's possible WEP might still work, but it's not recommended and is considered obsolete, and to use WPA pre-shared keys instead. MAC address randomization lets you use random MAC addresses when needed, such as for network access control (NAC) support, and users can change this setting. With Use device default, Intune doesn't change or update the setting. With Use randomized MAC, if the user changes this value on their device, it resets to Use randomized MAC on the next Intune sync. With Use device MAC, devices present their actual Wi-Fi MAC address, devices are tracked by their MAC address, and you should only use this value when necessary, such as for NAC support. On the personally owned tab, when using any EAP type (EAP-TLS, PEAP, or EAP-TTLS) and certificates for authentication, it's required to include the user principal name (UPN) in the Subject Alternative Name (SAN) for user and device certificates, and if the UPN isn't present in the SAN, the Wi-Fi profile deployment fails.",
+  "caveat": "Stated by the docs, not tested in a tenant. Text read from the fresh Learn baseline captured 2026-12-12. Not yet known: whether Intune now supports several trusted root certificates in a Wi-Fi profile, because the page gives no ETA. The corporate-owned EAP-TLS root certificate setting selects a single existing trusted root certificate profile, while the EAP-TTLS, PEAP and personally owned settings say one or more.",
   "overview": {
     "asOf": {
       "sourceSnapshot": "memdocs fork commit 4b5429d (pin memdocs-4b5429df, frozen copy read 2026-12-09)",
@@ -60,23 +60,234 @@
   ],
   "sources": [
     {
-      "pin": "memdocs-4b5429df",
+      "pin": "m365-baselines-627a699e",
       "path": "intune/device-configuration/templates/ref-wifi-settings-android-enterprise.md",
-      "lines": "11-146",
+      "lines": "55",
+      "quote": "You can't target two Wi-Fi profiles with the same SSID to the same device. So, make sure any new Wi-Fi profiles use a different SSID.",
       "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-wifi-settings-android-enterprise",
       "changes": "reworded"
     },
     {
-      "pin": "memdocs-4b5429df",
+      "pin": "m365-baselines-627a699e",
       "path": "intune/device-configuration/templates/ref-wifi-settings-android-enterprise.md",
-      "lines": "150-178",
+      "lines": "56",
+      "quote": "If you plan to change the Trusted Root Certificate of a Wi-Fi profile, before you change the certificate, make sure the device connects to another internet connection.",
       "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-wifi-settings-android-enterprise",
       "changes": "reworded"
     },
     {
-      "pin": "memdocs-4b5429df",
+      "pin": "m365-baselines-627a699e",
       "path": "intune/device-configuration/templates/ref-wifi-settings-android-enterprise.md",
-      "lines": "245-341",
+      "lines": "56",
+      "quote": "The backup internet connection allows the Wi-Fi profile with the updated certificate to be assigned.",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-wifi-settings-android-enterprise",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "intune/device-configuration/templates/ref-wifi-settings-android-enterprise.md",
+      "lines": "56",
+      "quote": "In a future update (no ETA), Intune will support multiple trusted root certificates in Wi-Fi profile.",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-wifi-settings-android-enterprise",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "intune/device-configuration/templates/ref-wifi-settings-android-enterprise.md",
+      "lines": "56",
+      "quote": "Then, a second internet connection isn't needed.",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-wifi-settings-android-enterprise",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "intune/device-configuration/templates/ref-wifi-settings-android-enterprise.md",
+      "lines": "118",
+      "quote": "**EAP-TLS**: To authenticate, the Extensible Authentication Protocol (EAP) Transport Layer Security (TLS) uses a digital certificate on the server, and a digital certificate on the client.",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-wifi-settings-android-enterprise",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "intune/device-configuration/templates/ref-wifi-settings-android-enterprise.md",
+      "lines": "142",
+      "quote": "**EAP-TTLS**: To authenticate, the Extensible Authentication Protocol (EAP) Tunneled Transport Layer Security (TTLS) uses a digital certificate on the server.",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-wifi-settings-android-enterprise",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "intune/device-configuration/templates/ref-wifi-settings-android-enterprise.md",
+      "lines": "167",
+      "quote": "**PEAP**: Protected Extensible Authentication Protocol (PEAP) encrypts and authenticates using a protected tunnel.",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-wifi-settings-android-enterprise",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "intune/device-configuration/templates/ref-wifi-settings-android-enterprise.md",
+      "lines": "122",
+      "quote": "**Radius server name**: During client authentication to the Wi-Fi access point, the Radius Server presents a certificate.",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-wifi-settings-android-enterprise",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "intune/device-configuration/templates/ref-wifi-settings-android-enterprise.md",
+      "lines": "122",
+      "quote": "Enter the DNS name of this certificate.",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-wifi-settings-android-enterprise",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "intune/device-configuration/templates/ref-wifi-settings-android-enterprise.md",
+      "lines": "124",
+      "quote": "If you have multiple Radius servers with the same DNS suffix in their fully qualified domain name, then you can enter only the suffix.",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-wifi-settings-android-enterprise",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "intune/device-configuration/templates/ref-wifi-settings-android-enterprise.md",
+      "lines": "128",
+      "quote": "**Android 11 and newer**: New Wi-Fi profiles might require this setting be configured.",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-wifi-settings-android-enterprise",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "intune/device-configuration/templates/ref-wifi-settings-android-enterprise.md",
+      "lines": "128",
+      "quote": "Otherwise, the devices might not connect to your Wi-Fi network.",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-wifi-settings-android-enterprise",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "intune/device-configuration/templates/ref-wifi-settings-android-enterprise.md",
+      "lines": "129",
+      "quote": "**Android 14 and newer**: Google doesn't allow the total content length of all the Radius servers to be greater than 256 characters or to include special characters.",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-wifi-settings-android-enterprise",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "intune/device-configuration/templates/ref-wifi-settings-android-enterprise.md",
+      "lines": "68",
+      "quote": "On Android 12 and later, Google deprecated support for WEP pre-shared keys (PSK) in Wi-Fi configuration profiles.",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-wifi-settings-android-enterprise",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "intune/device-configuration/templates/ref-wifi-settings-android-enterprise.md",
+      "lines": "68",
+      "quote": "It's possible WEP might still work.",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-wifi-settings-android-enterprise",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "intune/device-configuration/templates/ref-wifi-settings-android-enterprise.md",
+      "lines": "68",
+      "quote": "But, it's not recommended and is considered obsolete.",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-wifi-settings-android-enterprise",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "intune/device-configuration/templates/ref-wifi-settings-android-enterprise.md",
+      "lines": "68",
+      "quote": "Instead, use WPA pre-shared keys (PSK) in your Wi-Fi configuration profiles.",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-wifi-settings-android-enterprise",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "intune/device-configuration/templates/ref-wifi-settings-android-enterprise.md",
+      "lines": "91",
+      "quote": "**MAC address randomization**: Use random MAC addresses when needed, such as for network access control (NAC) support.",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-wifi-settings-android-enterprise",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "intune/device-configuration/templates/ref-wifi-settings-android-enterprise.md",
+      "lines": "91",
+      "quote": "Users can change this setting.",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-wifi-settings-android-enterprise",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "intune/device-configuration/templates/ref-wifi-settings-android-enterprise.md",
+      "lines": "95",
+      "quote": "**Use device default**: Intune doesn't change or update this setting.",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-wifi-settings-android-enterprise",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "intune/device-configuration/templates/ref-wifi-settings-android-enterprise.md",
+      "lines": "96",
+      "quote": "If the user changes this value on their device, it resets to **Use randomized MAC** on the next Intune sync.",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-wifi-settings-android-enterprise",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "intune/device-configuration/templates/ref-wifi-settings-android-enterprise.md",
+      "lines": "97",
+      "quote": "**Use device MAC**: Forces devices to present their actual Wi-Fi MAC address instead of a random MAC address.",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-wifi-settings-android-enterprise",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "intune/device-configuration/templates/ref-wifi-settings-android-enterprise.md",
+      "lines": "97",
+      "quote": "With this setting, devices are tracked by their MAC address.",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-wifi-settings-android-enterprise",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "intune/device-configuration/templates/ref-wifi-settings-android-enterprise.md",
+      "lines": "97",
+      "quote": "Only use this value when necessary, such as for network access control (NAC) support.",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-wifi-settings-android-enterprise",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "intune/device-configuration/templates/ref-wifi-settings-android-enterprise.md",
+      "lines": "261",
+      "quote": "When using any EAP type (EAP-TLS, PEAP, or EAP-TTLS) and certificates for authentication, it's required to include the user principal name (UPN) in the Subject Alternative Name (SAN) for user and device certificates.",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-wifi-settings-android-enterprise",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "intune/device-configuration/templates/ref-wifi-settings-android-enterprise.md",
+      "lines": "261",
+      "quote": "If the UPN isn't present in the SAN, the Wi-Fi profile deployment fails.",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-wifi-settings-android-enterprise",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "intune/device-configuration/templates/ref-wifi-settings-android-enterprise.md",
+      "lines": "40",
+      "quote": "# [Corporate-owned](#tab/aecorporate)",
+      "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-wifi-settings-android-enterprise",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "intune/device-configuration/templates/ref-wifi-settings-android-enterprise.md",
+      "lines": "224",
+      "quote": "# [Personally owned](#tab/aepersonal)",
       "url": "https://learn.microsoft.com/intune/device-configuration/templates/ref-wifi-settings-android-enterprise",
       "changes": "reworded"
     }
@@ -93,5 +304,5 @@
     }
   ],
   "created": "2026-12-09",
-  "updated": "2026-12-09"
+  "updated": "2026-12-14"
 }
