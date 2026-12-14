@@ -1,4 +1,4 @@
-# 0029: Hold back records on old frozen pages from the export
+# 0030: Hold back records on old frozen pages from the export
 
 Status: DECIDED on 2026-12-14 (the owner, card "Hide, then rewrite by priority"; method chosen by the coordinator on his behalf, see Reason)
 Tier: tell-after

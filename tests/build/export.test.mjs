@@ -49,7 +49,7 @@ test("manifest counts match the validator's count", () => {
   const m = /all (\d+) knowledge base records valid/.exec(out);
   assert.ok(m, out);
   // The validator counts example records too. The bundle leaves them out and reports how many.
-  // Knowledge records on old frozen pages are held back (decision 0029) and reported as heldBack.
+  // Knowledge records on old frozen pages are held back (decision 0030) and reported as heldBack.
   assert.equal(manifest.counts.total + manifest.counts.samplesExcluded + manifest.counts.heldBack, Number(m[1]));
   const byTypeSum = Object.values(manifest.counts.byType).reduce((x, y) => x + y, 0);
   assert.equal(byTypeSum, manifest.counts.total);

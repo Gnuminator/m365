@@ -61,7 +61,7 @@ function readRecords(dir, folder, type) {
   return records;
 }
 
-// Decision 0029: a knowledge record that cites no fresh m365-baselines pin rests on an old frozen copy
+// Decision 0030: a knowledge record that cites no fresh m365-baselines pin rests on an old frozen copy
 // of the docs, so it is held back from the bundle (the files stay in the repo, nothing is deleted).
 // It comes back by itself once a rewrite cites a fresh pin. Retired records are held back too.
 export const FRESH_PIN_PREFIX = "m365-baselines";
