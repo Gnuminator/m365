@@ -75,6 +75,30 @@ class Compare(unittest.TestCase):
         self.assertNotIn(":x:", t)
         self.assertIn("10:30:45", t)
 
+    def test_underscore_names_match_the_live_page(self):
+        cases = [
+            ("Set the `jwt_key_type` property to `RS256` when you create the issuer in the tenant.",
+             "Set the jwt_key_type property to RS256 when you create the issuer in the tenant."),
+            ("Call `data_provider.save_as_table` to write the dataframe into the lake tier of the workspace.",
+             "Call data_provider.save_as_table to write the dataframe into the lake tier of the workspace."),
+            ("The results are written to the `stored_query_results` table for the next seven days in the workspace.",
+             "The results are written to the stored_query_results table for the next seven days in the workspace."),
+        ]
+        for md, live in cases:
+            with self.subTest(md=md):
+                _, miss = L.compare_passage(L.md_to_text(md), live)
+                self.assertEqual(miss, [])
+
+    def test_emphasis_underscores_are_still_removed(self):
+        self.assertEqual(L.md_to_text("this is _very_ and __really__ clear"), "this is very and really clear")
+        self.assertIn("jwt_key_type", L.md_to_text("`jwt_key_type`"))
+
+    def test_underscore_fix_does_not_hide_real_changes(self):
+        md = "Set the `jwt_key_type` property to `RS256` when you create the issuer in the tenant."
+        live = "Set the jwt_key_type property to ES256 when you create the issuer in the tenant."
+        _, miss = L.compare_passage(L.md_to_text(md), live)
+        self.assertTrue(miss)
+
     def test_line_ranges_with_commas(self):
         text = "\n".join("line %d" % i for i in range(1, 21))
         got, _ = L.read_lines(text, "2-3, 10")
