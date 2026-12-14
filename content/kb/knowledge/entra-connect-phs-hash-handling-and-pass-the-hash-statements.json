@@ -7,8 +7,8 @@
   "services": [
     "entra"
   ],
-  "claim": "The agent requests password hashes (unicodePwd) from a domain controller over the MS-DRSR replication protocol, and the AD connector account needs Replicate Directory Changes and Replicate Directory Changes All permissions, granted by default on install. It adds a per-user 10-byte salt and runs PBKDF2 with 1,000 iterations of HMAC-SHA256 on the hash before sending it over TLS. The page says the original MD4 hash is not transmitted, only a SHA256-derived hash, so a hash obtained from Entra ID cannot be used in an on-premises pass-the-hash attack. It also says the password hash value is never stored in SQL and is only processed in memory before being sent. The page says plain-text passwords are not exposed to the sync feature, Entra ID or related services.",
-  "caveat": "Stated by the docs, not tested in a tenant. Not yet known: independent verification of these security claims; the page cites a whitepaper not read here.",
+  "claim": "The agent requests password hashes (unicodePwd) from a domain controller over the MS-DRSR replication protocol, and the AD connector account needs Replicate Directory Changes and Replicate Directory Changes All permissions, granted by default on install. The password hash synchronization agent adds a per user salt, consisting of a 10-byte length salt, to the 64-byte binary to further protect the original hash. 1,000 iterations of the HMAC-SHA256 keyed hashing algorithm are used. The resulting string is transmitted from Microsoft Entra Connect to Microsoft Entra ID over TLS. The original MD4 hash isn't transmitted to Microsoft Entra ID. Instead, the SHA256 hash of the original MD4 hash is transmitted. As a result, if the hash stored in Microsoft Entra ID is obtained, it can't be used in an on-premises pass-the-hash attack. The password hash value is NEVER stored in SQL. These values are only processed in memory prior to being sent to Microsoft Entra ID. When synchronizing passwords, the plain-text version of your password isn't exposed to the password hash synchronization feature, to Microsoft Entra ID, or any of the associated services.",
+  "caveat": "Text read from the fresh Learn baseline captured 2026-12-13. Stated by the docs, not tested in a tenant. Not yet known: independent verification of these security claims; the page cites a whitepaper not read here.",
   "basedOn": [],
   "sources": [
     {
@@ -43,6 +43,142 @@
       "pin": "entra-docs-670712f0",
       "path": "docs/identity/hybrid/connect/how-to-connect-password-hash-synchronization.md",
       "lines": "66-68",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-password-hash-synchronization",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/connect/how-to-connect-password-hash-synchronization.md",
+      "lines": "52",
+      "quote": "Every two minutes, the password hash synchronization agent on the AD Connect server requests stored password hashes (the unicodePwd attribute) from a DC.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-password-hash-synchronization",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/connect/how-to-connect-password-hash-synchronization.md",
+      "lines": "52",
+      "quote": "This request is via the standard [MS-DRSR](/en-us/openspecs/windows_protocols/ms-drsr/f977faaa-673e-4f66-b9bf-48c640241d47) replication protocol used to synchronize data between DCs.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-password-hash-synchronization",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/connect/how-to-connect-password-hash-synchronization.md",
+      "lines": "52",
+      "quote": "The Active Directory Domain Services (ADDS) Connector account must have Replicate Directory Changes and Replicate Directory Changes All AD permissions (granted by default on installation) to obtain the password hashes.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-password-hash-synchronization",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/connect/how-to-connect-password-hash-synchronization.md",
+      "lines": "56",
+      "quote": "The password hash synchronization agent adds a per user salt, consisting of a 10-byte length salt, to the 64-byte binary to further protect the original hash.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-password-hash-synchronization",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/connect/how-to-connect-password-hash-synchronization.md",
+      "lines": "57",
+      "quote": "The password hash synchronization agent then combines the MD4 hash plus the per user salt, and inputs it into the [PBKDF2](https://www.ietf.org/rfc/rfc2898.txt) function.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-password-hash-synchronization",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/connect/how-to-connect-password-hash-synchronization.md",
+      "lines": "57",
+      "quote": "1,000 iterations of the [HMAC-SHA256](/en-us/dotnet/api/system.security.cryptography.hmacsha256) keyed hashing algorithm are used.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-password-hash-synchronization",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/connect/how-to-connect-password-hash-synchronization.md",
+      "lines": "57",
+      "quote": "For more details, refer to the [Microsoft Entra Whitepaper](https://aka.ms/aaddatawhitepaper).",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-password-hash-synchronization",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/connect/how-to-connect-password-hash-synchronization.md",
+      "lines": "58",
+      "quote": "The password hash synchronization agent takes the resulting 32-byte hash, concatenates both the per user salt and the number of SHA256 iterations to it (for use by Microsoft Entra ID), then transmits the string from Microsoft Entra Connect to Microsoft Entra ID over TLS.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-password-hash-synchronization",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/connect/how-to-connect-password-hash-synchronization.md",
+      "lines": "63",
+      "quote": "The original MD4 hash isn't transmitted to Microsoft Entra ID.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-password-hash-synchronization",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/connect/how-to-connect-password-hash-synchronization.md",
+      "lines": "63",
+      "quote": "Instead, the SHA256 hash of the original MD4 hash is transmitted.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-password-hash-synchronization",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/connect/how-to-connect-password-hash-synchronization.md",
+      "lines": "63",
+      "quote": "As a result, if the hash stored in Microsoft Entra ID is obtained, it can't be used in an on-premises pass-the-hash attack.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-password-hash-synchronization",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/connect/how-to-connect-password-hash-synchronization.md",
+      "lines": "67",
+      "quote": "The password hash value is **NEVER** stored in SQL.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-password-hash-synchronization",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/connect/how-to-connect-password-hash-synchronization.md",
+      "lines": "67",
+      "quote": "These values are only processed in memory prior to being sent to Microsoft Entra ID.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-password-hash-synchronization",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/connect/how-to-connect-password-hash-synchronization.md",
+      "lines": "71",
+      "quote": "When synchronizing passwords, the plain-text version of your password isn't exposed to the password hash synchronization feature, to Microsoft Entra ID, or any of the associated services.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-password-hash-synchronization",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/connect/how-to-connect-password-hash-synchronization.md",
+      "lines": "73",
+      "quote": "User authentication takes place against Microsoft Entra rather than against the organization's own Active Directory instance.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-password-hash-synchronization",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/connect/how-to-connect-password-hash-synchronization.md",
+      "lines": "73",
+      "quote": "The SHA256 password data stored in Microsoft Entra ID (a hash of the original MD4 hash) is more secure than what is stored in Active Directory.",
+      "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-password-hash-synchronization",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/hybrid/connect/how-to-connect-password-hash-synchronization.md",
+      "lines": "73",
+      "quote": "Further, because this SHA256 hash can't be decrypted, it can't be brought back to the organization's Active Directory environment and presented as a valid user password in a pass-the-hash attack.",
       "url": "https://learn.microsoft.com/entra/identity/hybrid/connect/how-to-connect-password-hash-synchronization",
       "changes": "reworded"
     }
