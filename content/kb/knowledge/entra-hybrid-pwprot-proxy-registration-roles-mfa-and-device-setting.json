@@ -7,8 +7,8 @@
   "services": [
     "entra"
   ],
-  "claim": "Registering the first proxy in a tenant needs Global Administrator. Later proxy registrations in that tenant, same or different proxies, can use Security Administrator. Forest registration needs Global Administrator or Security Administrator on the Azure side, plus Active Directory Enterprise Administrator and local administrator rights on the machine, and it runs once per forest. Both register cmdlets have three modes: interactive, device-code, and silent password-based. The first two support MFA and the silent mode fails if MFA is required. Interactive does not work on Server Core and may fail if Internet Explorer Enhanced Security Configuration is on. The page says MFA can also be demanded if Azure Device Registration, used under the covers, is set to require MFA globally. Workarounds are a different account with an MFA-capable mode, or temporarily setting Require multifactor authentication to join devices to No under Entra ID, Devices, Device Settings, then setting it back to Yes. The page recommends bypassing MFA for test purposes only.",
-  "caveat": "Stated by the docs, not tested in a tenant. Not yet known whether the device setting change is tenant-wide in effect while it is off; the page says only to restore it after registration. The page does not say whether turning that setting off affects other device joins during the window. Assumption: it applies tenant-wide while off. The forest registration examples only succeed if the signed-in user is also an Active Directory domain administrator for the root domain; otherwise you can supply other domain credentials with the -ForestCredential parameter (source line 300). Forest registration also needs at least one domain controller running Windows Server 2012 or later in the proxy server's domain (source line 304).",
+  "claim": "A Global Administrator is required to register the Microsoft Entra Password Protection proxy service for the first time in a given tenant. Subsequent proxy and forest registrations with Microsoft Entra ID may use an account with at least the Security Administrator role. The cmdlet requires either Global Administrator or Security Administrator credentials for your Azure tenant. It also requires on-premises Active Directory Enterprise Administrator privileges. You must also run this cmdlet using an account with local administrator privileges. This step is run once per forest. The Register-AzureADPasswordProtectionProxy cmdlet supports the following three authentication modes. Interactive authentication mode. Device-code authentication mode. Silent (password-based) authentication mode. The first two modes support Microsoft Entra multifactor authentication but the third mode doesn't. This mode fails if Microsoft Entra multifactor authentication is required for your account. The interactive mode doesn't work on Server Core operating systems. Also, this mode might fail if Internet Explorer Enhanced Security Configuration is enabled. You may also see MFA required if Azure Device Registration (which is used under the covers by Microsoft Entra Password Protection) has been configured to globally require MFA. To workaround this requirement you may use a different account that supports MFA with one of the previous two authentication modes, or you may also temporarily relax the Azure Device Registration MFA requirement. Under Devices > Device Settings, set Require multifactor authentication to join devices to No. Be sure to reconfigure this setting back to Yes once registration is complete. We recommend that MFA requirements be bypassed for test purposes only.",
+  "caveat": "Text read from the fresh Learn baseline captured 2026-12-13. Stated by the docs, not tested in a tenant. Not yet known whether the device setting change is tenant-wide in effect while it is off; the page says only to restore it after registration. The page does not say whether turning that setting off affects other device joins during the window. Assumption: it applies tenant-wide while off. The forest registration examples only succeed if the signed-in user is also an Active Directory domain administrator for the root domain; otherwise you can supply other domain credentials with the -ForestCredential parameter. Forest registration also needs at least one domain controller running Windows Server 2012 or later in the proxy server's domain.",
   "basedOn": [],
   "sources": [
     {
@@ -50,6 +50,302 @@
       "pin": "entra-docs-670712f0",
       "path": "docs/identity/authentication/howto-password-ban-bad-on-premises-deploy.md",
       "lines": "291-304",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-password-ban-bad-on-premises-deploy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/authentication/howto-password-ban-bad-on-premises-deploy.md",
+      "lines": "130",
+      "quote": "- A [Global Administrator](../role-based-access-control/permissions-reference#global-administrator) is required to register the Microsoft Entra Password Protection proxy service for the first time in a given tenant.",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-password-ban-bad-on-premises-deploy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/authentication/howto-password-ban-bad-on-premises-deploy.md",
+      "lines": "130",
+      "quote": "Subsequent proxy and forest registrations with Microsoft Entra ID may use an account with at least the [Security Administrator](../role-based-access-control/permissions-reference#security-administrator) role.",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-password-ban-bad-on-premises-deploy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/authentication/howto-password-ban-bad-on-premises-deploy.md",
+      "lines": "204",
+      "quote": "The proxy service is running on the machine, but doesn't have credentials to communicate with Microsoft Entra ID.",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-password-ban-bad-on-premises-deploy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/authentication/howto-password-ban-bad-on-premises-deploy.md",
+      "lines": "204",
+      "quote": "Register the Microsoft Entra Password Protection proxy server with Microsoft Entra ID using the `Register-AzureADPasswordProtectionProxy` cmdlet.",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-password-ban-bad-on-premises-deploy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/authentication/howto-password-ban-bad-on-premises-deploy.md",
+      "lines": "206",
+      "quote": "This cmdlet requires *Global Administrator* credentials the first time any proxy is registered for a given tenant.",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-password-ban-bad-on-premises-deploy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/authentication/howto-password-ban-bad-on-premises-deploy.md",
+      "lines": "206",
+      "quote": "Subsequent proxy registrations in that tenant, whether for the same or different proxies, may use *Security Administrator* credentials.",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-password-ban-bad-on-premises-deploy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/authentication/howto-password-ban-bad-on-premises-deploy.md",
+      "lines": "208",
+      "quote": "After this command succeeds once, additional invocations will also succeed but are unnecessary.",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-password-ban-bad-on-premises-deploy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/authentication/howto-password-ban-bad-on-premises-deploy.md",
+      "lines": "210",
+      "quote": "The `Register-AzureADPasswordProtectionProxy` cmdlet supports the following three authentication modes.",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-password-ban-bad-on-premises-deploy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/authentication/howto-password-ban-bad-on-premises-deploy.md",
+      "lines": "210",
+      "quote": "The first two modes support Microsoft Entra multifactor authentication but the third mode doesn't.",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-password-ban-bad-on-premises-deploy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/authentication/howto-password-ban-bad-on-premises-deploy.md",
+      "lines": "224",
+      "quote": "This mode doesn't work on Server Core operating systems.",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-password-ban-bad-on-premises-deploy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/authentication/howto-password-ban-bad-on-premises-deploy.md",
+      "lines": "224",
+      "quote": "Instead, use one of the following authentication modes.",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-password-ban-bad-on-premises-deploy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/authentication/howto-password-ban-bad-on-premises-deploy.md",
+      "lines": "224",
+      "quote": "Also, this mode might fail if Internet Explorer Enhanced Security Configuration is enabled.",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-password-ban-bad-on-premises-deploy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/authentication/howto-password-ban-bad-on-premises-deploy.md",
+      "lines": "224",
+      "quote": "The workaround is to disable that Configuration, register the proxy, and then re-enable it.",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-password-ban-bad-on-premises-deploy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/authentication/howto-password-ban-bad-on-premises-deploy.md",
+      "lines": "241",
+      "quote": "This mode fails if Microsoft Entra multifactor authentication is required for your account.",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-password-ban-bad-on-premises-deploy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/authentication/howto-password-ban-bad-on-premises-deploy.md",
+      "lines": "241",
+      "quote": "In that case, use one of the previous two authentication modes, or instead use a different account that does not require MFA.",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-password-ban-bad-on-premises-deploy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/authentication/howto-password-ban-bad-on-premises-deploy.md",
+      "lines": "243",
+      "quote": "You may also see MFA required if Azure Device Registration (which is used under the covers by Microsoft Entra Password Protection) has been configured to globally require MFA.",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-password-ban-bad-on-premises-deploy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/authentication/howto-password-ban-bad-on-premises-deploy.md",
+      "lines": "243",
+      "quote": "To workaround this requirement you may use a different account that supports MFA with one of the previous two authentication modes, or you may also temporarily relax the Azure Device Registration MFA requirement.",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-password-ban-bad-on-premises-deploy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/authentication/howto-password-ban-bad-on-premises-deploy.md",
+      "lines": "245",
+      "quote": "To make this change, select **Entra ID** in the [Microsoft Entra admin center](https://entra.microsoft.com), then select **Devices** &gt; **Device Settings**.",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-password-ban-bad-on-premises-deploy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/authentication/howto-password-ban-bad-on-premises-deploy.md",
+      "lines": "245",
+      "quote": "Set **Require multifactor authentication to join devices** to *No*.",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-password-ban-bad-on-premises-deploy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/authentication/howto-password-ban-bad-on-premises-deploy.md",
+      "lines": "245",
+      "quote": "Be sure to reconfigure this setting back to *Yes* once registration is complete.",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-password-ban-bad-on-premises-deploy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/authentication/howto-password-ban-bad-on-premises-deploy.md",
+      "lines": "247",
+      "quote": "We recommend that MFA requirements be bypassed for test purposes only.",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-password-ban-bad-on-premises-deploy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/authentication/howto-password-ban-bad-on-premises-deploy.md",
+      "lines": "259",
+      "quote": "The cmdlet requires either *Global Administrator* or *Security Administrator* credentials for your Azure tenant.",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-password-ban-bad-on-premises-deploy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/authentication/howto-password-ban-bad-on-premises-deploy.md",
+      "lines": "259",
+      "quote": "It also requires on-premises Active Directory Enterprise Administrator privileges.",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-password-ban-bad-on-premises-deploy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/authentication/howto-password-ban-bad-on-premises-deploy.md",
+      "lines": "259",
+      "quote": "You must also run this cmdlet using an account with local administrator privileges.",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-password-ban-bad-on-premises-deploy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/authentication/howto-password-ban-bad-on-premises-deploy.md",
+      "lines": "259",
+      "quote": "The Azure account that is used to register the forest may be different from the on-premises Active Directory account.",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-password-ban-bad-on-premises-deploy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/authentication/howto-password-ban-bad-on-premises-deploy.md",
+      "lines": "261",
+      "quote": "This step is run once per forest.",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-password-ban-bad-on-premises-deploy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/authentication/howto-password-ban-bad-on-premises-deploy.md",
+      "lines": "263",
+      "quote": "The `Register-AzureADPasswordProtectionForest` cmdlet supports the following three authentication modes.",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-password-ban-bad-on-premises-deploy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/authentication/howto-password-ban-bad-on-premises-deploy.md",
+      "lines": "302",
+      "quote": "These examples only succeed if the currently signed-in user is also an Active Directory domain administrator for the root domain.",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-password-ban-bad-on-premises-deploy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/authentication/howto-password-ban-bad-on-premises-deploy.md",
+      "lines": "302",
+      "quote": "If this isn't the case, you can supply alternative domain credentials via the *-ForestCredential* parameter.",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-password-ban-bad-on-premises-deploy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/authentication/howto-password-ban-bad-on-premises-deploy.md",
+      "lines": "304",
+      "quote": "Registration of the Active Directory forest is necessary only once in the lifetime of the forest.",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-password-ban-bad-on-premises-deploy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/authentication/howto-password-ban-bad-on-premises-deploy.md",
+      "lines": "304",
+      "quote": "After that, the Microsoft Entra Password Protection DC agents in the forest automatically perform any other necessary maintenance.",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-password-ban-bad-on-premises-deploy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/authentication/howto-password-ban-bad-on-premises-deploy.md",
+      "lines": "304",
+      "quote": "After `Register-AzureADPasswordProtectionForest` runs successfully for a forest, additional invocations of the cmdlet succeed, but are unnecessary.",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-password-ban-bad-on-premises-deploy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/authentication/howto-password-ban-bad-on-premises-deploy.md",
+      "lines": "306",
+      "quote": "For `Register-AzureADPasswordProtectionForest` to succeed, at least one DC running Windows Server 2012 or later must be available in the Microsoft Entra Password Protection proxy server's domain.",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-password-ban-bad-on-premises-deploy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/authentication/howto-password-ban-bad-on-premises-deploy.md",
+      "lines": "306",
+      "quote": "The Microsoft Entra Password Protection DC agent software doesn't have to be installed on any domain controllers prior to this step.",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-password-ban-bad-on-premises-deploy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/authentication/howto-password-ban-bad-on-premises-deploy.md",
+      "lines": "216",
+      "quote": "Interactive authentication mode:",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-password-ban-bad-on-premises-deploy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/authentication/howto-password-ban-bad-on-premises-deploy.md",
+      "lines": "225",
+      "quote": "Device-code authentication mode:",
+      "url": "https://learn.microsoft.com/entra/identity/authentication/howto-password-ban-bad-on-premises-deploy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/authentication/howto-password-ban-bad-on-premises-deploy.md",
+      "lines": "232",
+      "quote": "Silent (password-based) authentication mode:",
       "url": "https://learn.microsoft.com/entra/identity/authentication/howto-password-ban-bad-on-premises-deploy",
       "changes": "reworded"
     }
