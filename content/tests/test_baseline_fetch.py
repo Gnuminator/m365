@@ -21,12 +21,24 @@ def md(body=PAGE, etag='"e1"', status=200, ctype="text/markdown; charset=utf-8",
 
 
 class Fake:
-    def __init__(self, *responses):
-        self.responses, self.calls = list(responses), []
+    """Markdown answers come from the queue. The HTML form of the page (second request per page) comes
+    from `html` and is counted separately, so tests about the markdown requests stay simple."""
+
+    def __init__(self, *responses, html=None):
+        self.responses, self.calls, self.html_calls = list(responses), [], []
+        self.html = html if html is not None else html_page("<p>Some text.</p>")
 
     def __call__(self, url, headers):
+        if headers.get("Accept") == "text/html":
+            self.html_calls.append(url)
+            return self.html
         self.calls.append((url, dict(headers)))
         return self.responses.pop(0) if len(self.responses) > 1 else self.responses[0]
+
+
+def html_page(content, status=200, ctype="text/html; charset=utf-8"):
+    body = '<html><body><main><h1>T</h1><div class="content">%s</div></main></body></html>' % content
+    return B.Response(status, {"content-type": ctype}, body.encode("utf-8"), URL)
 
 
 def run(urls, out, fake, **kw):
@@ -156,6 +168,66 @@ class Fetching(unittest.TestCase):
             self.assertEqual(len(rep["errors"]), 1)
             self.assertFalse(os.path.exists(os.path.join(d, "intune")))
 
+    def test_lost_spaces_are_restored_from_the_html_form(self):
+        page = PAGE.replace("Some text.", "On the page, expand **Monitor**and then select.")
+        fake = Fake(md(page), html=html_page("<p>On the page, expand <strong>Monitor</strong> and then select.</p>"))
+        with tempfile.TemporaryDirectory() as d:
+            rep = run([URL], d, fake)
+            text = open(os.path.join(d, "intune/device-management/x.md"), encoding="utf-8").read()
+            self.assertIn("expand **Monitor** and then select.", text)
+            self.assertEqual(rep["spaces_restored"], 1)
+            self.assertEqual(len(fake.html_calls), 1)
+            # the stored hash is of the repaired text
+            body = text.split("---\n", 2)[2].lstrip("\n")
+            import hashlib
+            self.assertIn("sha256: " + hashlib.sha256(body.encode("utf-8")).hexdigest(), text)
+
+    def test_page_without_usable_html_is_not_written(self):
+        for bad in (html_page("", status=500), html_page("<p>x</p>", ctype="text/markdown")):
+            with tempfile.TemporaryDirectory() as d:
+                rep = run([URL], d, Fake(md(), html=bad))
+                self.assertEqual(rep["new"], [])
+                self.assertEqual(len(rep["errors"]), 1)
+                self.assertFalse(os.path.exists(os.path.join(d, "intune")))
+
+    def test_html_without_the_article_is_not_written(self):
+        # a 200 text/html answer that is not the article: layout change, consent page, error page
+        other = B.Response(200, {"content-type": "text/html"}, b"<html><body><main><p>Please accept cookies</p></main></body></html>", URL)
+        with tempfile.TemporaryDirectory() as d:
+            rep = run([URL], d, Fake(md(), html=other))
+            self.assertEqual(rep["new"], [])
+            self.assertEqual(len(rep["errors"]), 1)
+            self.assertIn("no article text", rep["errors"][0])
+            self.assertFalse(os.path.exists(os.path.join(d, "intune")))
+
+    def test_html_parser_crash_is_not_written(self):
+        original = B._Joins.feed
+
+        def boom(self, data):
+            raise RuntimeError("boom")
+        B._Joins.feed = boom
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                rep = run([URL], d, Fake(md()))
+                self.assertEqual(rep["new"], [])
+                self.assertIn("html parse", rep["errors"][0])
+                self.assertFalse(os.path.exists(os.path.join(d, "intune")))
+        finally:
+            B._Joins.feed = original
+
+    def test_three_unusable_html_forms_in_a_row_stop_the_run(self):
+        with tempfile.TemporaryDirectory() as d:
+            urls = [URL + str(i) for i in range(5)]
+            rep = run(urls, d, Fake(md(), html=html_page("", status=500)))
+            self.assertEqual(len(rep["errors"]), 3)
+            self.assertIn("three failures", rep["stopped"])
+
+    def test_throttling_on_the_html_request_stops_the_run(self):
+        with tempfile.TemporaryDirectory() as d:
+            rep = run([URL, URL + "2"], d, Fake(md(), html=B.Response(429)))
+            self.assertIn("429", rep["stopped"])
+            self.assertEqual(rep["new"], [])
+
     def test_rejected_url_never_hits_the_network(self):
         with tempfile.TemporaryDirectory() as d:
             fake = Fake(md())
@@ -174,6 +246,91 @@ class Fetching(unittest.TestCase):
             with open(os.path.join(d, "a.json"), "w") as f:
                 json.dump({"sources": [{"url": URL + "#h"}, {"url": "https://x.example/y"}]}, f)
             self.assertEqual(B.urls_from_records(d), [URL])
+
+
+def fix(md_text, content_html):
+    page = '<main><div class="content">%s</div></main>' % content_html
+    return B.restore_spaces(md_text, page)
+
+
+class RestoreSpaces(unittest.TestCase):
+    """The glue cases seen on real Learn pages on 2026-12-14."""
+
+    def test_space_after_closing_bold(self):
+        out, st = fix("expand **Monitor**and then", "<p>expand <strong>Monitor</strong> and then</p>")
+        self.assertEqual(out, "expand **Monitor** and then")
+        self.assertEqual(st["fixed"], 1)
+
+    def test_space_after_closing_link(self):
+        out, _ = fix("a [Custom role](../x#y)with the", '<p>a <a href="../x#y">Custom role</a> with the</p>')
+        self.assertEqual(out, "a [Custom role](../x#y) with the")
+
+    def test_space_before_opening_bold_goes_before_the_marker(self):
+        out, _ = fix("select the**Overview** page", "<p>select the <strong>Overview</strong> page</p>")
+        self.assertEqual(out, "select the **Overview** page")
+
+    def test_space_before_opening_link(self):
+        out, _ = fix("see[Defining variables](v)now", '<p>see <a href="v">Defining variables</a> now</p>')
+        self.assertEqual(out, "see [Defining variables](v) now")
+
+    def test_br_in_table_cell(self):
+        out, _ = fix("| customization of deploymentand OOBE | x |", "<table><tr><td>customization of deployment<br>and OOBE</td></tr></table>")
+        self.assertEqual(out, "| customization of deployment and OOBE | x |")
+
+    def test_br_before_a_bracket_keeps_the_bracket_attached(self):
+        out, _ = fix("Interface([DFCI](../d)) Management", '<td>Interface<br>(<a href="../d">DFCI</a>) Management</td>')
+        self.assertEqual(out, "Interface ([DFCI](../d)) Management")
+
+    def test_close_then_open_splits_between_the_markers(self):
+        out, _ = fix("*not set***Recommended**: 60", "<p><em>not set</em> <br><br><strong>Recommended</strong>: 60</p>")
+        self.assertEqual(out, "*not set* **Recommended**: 60")
+
+    def test_entities_in_markdown_still_match(self):
+        out, _ = fix("**Devices**&gt;**Monitor**and", "<p><strong>Devices</strong> &gt; <strong>Monitor</strong> and</p>")
+        self.assertIn("**Monitor** and", out)
+
+    def test_nothing_changes_when_the_space_is_already_there(self):
+        text = "expand **Monitor** and then, select **Reports** page"
+        out, st = fix(text, "<p>expand <strong>Monitor</strong> and then, select <strong>Reports</strong> page</p>")
+        self.assertEqual(out, text)
+        self.assertEqual(st["fixed"], 0)
+
+    def test_no_space_is_added_where_html_has_none(self):
+        text = "the **bold**, then x**y**z"
+        out, _ = fix(text, "<p>the <strong>bold</strong>, then x<strong>y</strong>z</p>")
+        self.assertEqual(out, text)
+
+    def test_only_spaces_are_ever_added(self):
+        text = "a **Monitor**and then [link](u)b <br> end"
+        out, _ = fix(text, '<p>a <strong>Monitor</strong> and then <a href="u">link</a> b</p>')
+        self.assertEqual(out.replace(" ", ""), text.replace(" ", ""))
+
+    def test_unmatched_site_is_left_alone_and_counted(self):
+        text = "something else entirely**x**y"
+        out, st = fix(text, "<p>gone fishing <strong>here</strong> again</p>")
+        self.assertEqual(out, text)
+        self.assertEqual(st["unmatched"], 2)  # one site before and one after the bold word
+
+    def test_text_outside_the_article_and_code_blocks_is_ignored(self):
+        html = '<nav><p>top <strong>Menu</strong> item</p></nav><main><div class="content"><pre>a <b>x</b> y</pre></div></main>'
+        out, st = B.restore_spaces("top **Menu**item a**x**y", html)
+        self.assertEqual(out, "top **Menu**item a**x**y")
+        self.assertEqual(st["sites"], 0)
+
+    def test_glued_text_inside_a_fenced_block_is_never_touched(self):
+        text = "```\nexpand **Monitor**and then\n```\n\nexpand **Monitor**and then"
+        out, st = fix(text, "<p>expand <strong>Monitor</strong> and then</p>")
+        self.assertEqual(out, "```\nexpand **Monitor**and then\n```\n\nexpand **Monitor** and then")
+        self.assertEqual(st["fixed"], 1)
+
+    def test_error_stat_when_the_article_is_missing(self):
+        out, st = B.restore_spaces("abc", "<html><main><p>x</p></main></html>")
+        self.assertEqual(out, "abc")
+        self.assertTrue(st["error"])
+
+    def test_broken_html_does_not_crash(self):
+        out, _ = fix("abc", "<p><strong>unclosed <a href=")
+        self.assertEqual(out, "abc")
 
 
 if __name__ == "__main__":
