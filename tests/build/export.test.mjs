@@ -49,7 +49,8 @@ test("manifest counts match the validator's count", () => {
   const m = /all (\d+) knowledge base records valid/.exec(out);
   assert.ok(m, out);
   // The validator counts example records too. The bundle leaves them out and reports how many.
-  assert.equal(manifest.counts.total + manifest.counts.samplesExcluded, Number(m[1]));
+  // Knowledge records on old frozen pages are held back (decision 0030) and reported as heldBack.
+  assert.equal(manifest.counts.total + manifest.counts.samplesExcluded + manifest.counts.heldBack, Number(m[1]));
   const byTypeSum = Object.values(manifest.counts.byType).reduce((x, y) => x + y, 0);
   assert.equal(byTypeSum, manifest.counts.total);
 });
@@ -103,6 +104,23 @@ test("samples are counted but not exported", () => {
   const { manifest, records } = buildBundle(root);
   assert.equal(records.length, 1);
   assert.equal(manifest.counts.samplesExcluded, 1);
+});
+
+test("knowledge records with no fresh baselines pin or retired are held back and counted", () => {
+  const k = (id, pin, status = "draft") => ({ schema: "knowledge/1", type: "knowledge", id, status, sources: [{ pin, path: "x.md" }] });
+  const root = makeTree({
+    "knowledge/fresh.json": k("fresh", "m365-baselines-6c13c412"),
+    "knowledge/mixed.json": { ...k("mixed", "memdocs-4b5429df"), sources: [{ pin: "memdocs-4b5429df" }, { pin: "m365-baselines-6c13c412" }] },
+    "knowledge/frozen.json": k("frozen", "memdocs-4b5429df"),
+    "knowledge/nosrc.json": { schema: "knowledge/1", type: "knowledge", id: "nosrc", status: "draft" },
+    "knowledge/gone.json": k("gone", "m365-baselines-6c13c412", "retired"),
+    "facts/f.json": { schema: "fact/1", type: "fact", id: "f", sources: [] },
+  });
+  const { manifest, records } = buildBundle(root);
+  assert.deepEqual(records.map((r) => r.id), ["f", "fresh", "mixed"]);
+  assert.equal(manifest.counts.heldBack, 3);
+  assert.equal(manifest.counts.total, 3);
+  assert.equal(manifest.counts.byType.knowledge, 2);
 });
 
 test("an empty tree gives an empty bundle", () => {

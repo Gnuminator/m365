@@ -7,8 +7,8 @@
   "services": [
     "entra"
   ],
-  "claim": "For a domain joined device that cannot hybrid join, dsregcmd runs tests that map to join phases. AD Connectivity errors likely cause pre-check errors. AD Configuration (checks the Service Connection Point) errors likely cause discover phase errors with code 0x801c001d. DRS Discovery errors likely cause discover phase errors. Token Acquisition errors (federated tenants) likely cause authentication phase errors. If authentication fails, sync-join is tried as a fallback unless the FallbackToSyncJoin DWORD under HKLM CurrentVersion CDJ is set to 0; with no key the fallback is enabled (Windows 10 1803 and later). The page's second sample shows a sync-join attempt failing with 'device object not found' (DirectoryError), described as expected until the Entra Connect sync job finishes.",
-  "caveat": "Stated by the docs, not tested in a tenant. Error phases named by the page: pre-check, discover, auth, join. Not yet known: which Windows builds before 1803 behave differently.",
+  "claim": "For a domain joined device that cannot hybrid join, dsregcmd runs tests that map to join phases. AD Connectivity errors likely cause pre-check errors. AD Configuration (checks the Service Connection Point) errors likely cause discover phase errors with code 0x801c001d. DRS Discovery errors likely cause discover phase errors. The Token Acquisition Test tries to get a Microsoft Entra authentication token if the user tenant is federated. Errors in this test would likely result in join errors in the authentication phase. If authentication fails, sync-join is attempted as fallback, unless fallback is explicitly disabled with the following registry key settings: Value: FallbackToSyncJoin. Value: 0x0 -> Disabled. Default (No Key): Enabled. This option is available from Windows 10 1803 and later. The diagnostics sample that follows shows a sync-join attempt with Server ErrorCode : DirectoryError. The following example shows that diagnostics tests are passing but the registration attempt failed with a directory error, which is expected for sync-join. After the Microsoft Entra Connect synchronization job finishes, the device is able to join.",
+  "caveat": "Text read from the fresh Learn baseline captured 2026-12-13. Stated by the docs, not tested in a tenant. Error phases named by the page: pre-check, discover, auth, join. Not yet known: which Windows builds before 1803 behave differently.",
   "basedOn": [],
   "sources": [
     {
@@ -29,6 +29,326 @@
       "pin": "entra-docs-670712f0",
       "path": "docs/identity/devices/troubleshoot-device-dsregcmd.md",
       "lines": "324-331",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-device-dsregcmd",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/troubleshoot-device-dsregcmd.md",
+      "lines": "257",
+      "quote": "This diagnostics section is displayed only if the device is domain-joined and unable to Microsoft Entra hybrid join.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-device-dsregcmd",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/troubleshoot-device-dsregcmd.md",
+      "lines": "259",
+      "quote": "This section performs various tests to help diagnose join failures.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-device-dsregcmd",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/troubleshoot-device-dsregcmd.md",
+      "lines": "259",
+      "quote": "The information includes the: error phase, error code, server request ID, server response HTTP status, and server response error message.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-device-dsregcmd",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/troubleshoot-device-dsregcmd.md",
+      "lines": "261",
+      "quote": "- **User Context**: The context in which the diagnostics are run.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-device-dsregcmd",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/troubleshoot-device-dsregcmd.md",
+      "lines": "261",
+      "quote": "Possible values: SYSTEM, UN-ELEVATED User, ELEVATED User.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-device-dsregcmd",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/troubleshoot-device-dsregcmd.md",
+      "lines": "265",
+      "quote": "Because the actual join is performed in SYSTEM context, running the diagnostics in SYSTEM context is closest to the actual join scenario.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-device-dsregcmd",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/troubleshoot-device-dsregcmd.md",
+      "lines": "265",
+      "quote": "To run diagnostics in SYSTEM context, the `dsregcmd /status` command must be run from an elevated command prompt.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-device-dsregcmd",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/troubleshoot-device-dsregcmd.md",
+      "lines": "266",
+      "quote": "- **Client Time**: The system time, in UTC.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-device-dsregcmd",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/troubleshoot-device-dsregcmd.md",
+      "lines": "267",
+      "quote": "- **AD Connectivity Test**: This test performs a connectivity test to the domain controller.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-device-dsregcmd",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/troubleshoot-device-dsregcmd.md",
+      "lines": "267",
+      "quote": "An error in this test likely results in join errors in the pre-check phase.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-device-dsregcmd",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/troubleshoot-device-dsregcmd.md",
+      "lines": "268",
+      "quote": "- **AD Configuration Test**: This test reads and verifies whether the Service Connection Point (SCP) object is configured properly in the on-premises Active Directory forest.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-device-dsregcmd",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/troubleshoot-device-dsregcmd.md",
+      "lines": "268",
+      "quote": "Errors in this test would likely result in join errors in the discover phase with the error code 0x801c001d.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-device-dsregcmd",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/troubleshoot-device-dsregcmd.md",
+      "lines": "269",
+      "quote": "- **DRS Discovery Test**: This test gets the DRS endpoints from discovery metadata endpoint and performs a user realm request.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-device-dsregcmd",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/troubleshoot-device-dsregcmd.md",
+      "lines": "270",
+      "quote": "- **DRS Connectivity Test**: This test performs a basic connectivity test to the DRS endpoint.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-device-dsregcmd",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/troubleshoot-device-dsregcmd.md",
+      "lines": "271",
+      "quote": "- **Token Acquisition Test**: This test tries to get a Microsoft Entra authentication token if the user tenant is federated.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-device-dsregcmd",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/troubleshoot-device-dsregcmd.md",
+      "lines": "271",
+      "quote": "Errors in this test would likely result in join errors in the authentication phase.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-device-dsregcmd",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/troubleshoot-device-dsregcmd.md",
+      "lines": "271",
+      "quote": "If authentication fails, sync-join is attempted as fallback, unless fallback is explicitly disabled with the following registry key settings:",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-device-dsregcmd",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/troubleshoot-device-dsregcmd.md",
+      "lines": "274",
+      "quote": "Keyname: Computer\\HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CDJ",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-device-dsregcmd",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/troubleshoot-device-dsregcmd.md",
+      "lines": "281",
+      "quote": "- **Fallback to Sync-Join**: Set the state to *Enabled* if the preceding registry key to prevent fallback to sync-join with authentication failures is *not* present.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-device-dsregcmd",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/troubleshoot-device-dsregcmd.md",
+      "lines": "281",
+      "quote": "This option is available from Windows 10 1803 and later.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-device-dsregcmd",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/troubleshoot-device-dsregcmd.md",
+      "lines": "282",
+      "quote": "- **Previous Registration**: The time when the previous join attempt occurred.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-device-dsregcmd",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/troubleshoot-device-dsregcmd.md",
+      "lines": "282",
+      "quote": "Only failed join attempts are logged.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-device-dsregcmd",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/troubleshoot-device-dsregcmd.md",
+      "lines": "283",
+      "quote": "- **Error Phase**: The stage of the join in which it was aborted.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-device-dsregcmd",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/troubleshoot-device-dsregcmd.md",
+      "lines": "283",
+      "quote": "Possible values are *pre-check*, *discover*, *auth*, and *join*.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-device-dsregcmd",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/troubleshoot-device-dsregcmd.md",
+      "lines": "284",
+      "quote": "- **Client ErrorCode**: The client error code returned (HRESULT).",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-device-dsregcmd",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/troubleshoot-device-dsregcmd.md",
+      "lines": "285",
+      "quote": "- **Server ErrorCode**: The server error code displayed if a request was sent to the server and the server responded with an error code.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-device-dsregcmd",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/troubleshoot-device-dsregcmd.md",
+      "lines": "286",
+      "quote": "- **Server Message**: The server message returned along with the error code.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-device-dsregcmd",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/troubleshoot-device-dsregcmd.md",
+      "lines": "287",
+      "quote": "- **Https Status**: The HTTP status returned by the server.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-device-dsregcmd",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/troubleshoot-device-dsregcmd.md",
+      "lines": "288",
+      "quote": "- **Request ID**: The client requestId sent to the server.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-device-dsregcmd",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/troubleshoot-device-dsregcmd.md",
+      "lines": "288",
+      "quote": "The request ID is useful to correlate with server-side logs.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-device-dsregcmd",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/troubleshoot-device-dsregcmd.md",
+      "lines": "316",
+      "quote": "The following example shows that diagnostics tests are passing but the registration attempt failed with a directory error, which is expected for sync-join.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-device-dsregcmd",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/troubleshoot-device-dsregcmd.md",
+      "lines": "316",
+      "quote": "After the Microsoft Entra Connect synchronization job finishes, the device is able to join.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-device-dsregcmd",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/troubleshoot-device-dsregcmd.md",
+      "lines": "333",
+      "quote": "Previous Registration : 2019-01-31 09:16:43.000 UTC",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-device-dsregcmd",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/troubleshoot-device-dsregcmd.md",
+      "lines": "338",
+      "quote": "Server Message : The device object by the given id (aaaaaaaa-0000-1111-2222-bbbbbbbbbbbb) isn't found.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-device-dsregcmd",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/troubleshoot-device-dsregcmd.md",
+      "lines": "340",
+      "quote": "Request Id : 6bff0bd9-820b-484b-ab20-2a4f7b76c58e",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-device-dsregcmd",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/troubleshoot-device-dsregcmd.md",
+      "lines": "275",
+      "quote": "Value: FallbackToSyncJoin",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-device-dsregcmd",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/troubleshoot-device-dsregcmd.md",
+      "lines": "277",
+      "quote": "Value: 0x0 -> Disabled",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-device-dsregcmd",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/troubleshoot-device-dsregcmd.md",
+      "lines": "279",
+      "quote": "Default (No Key): Enabled",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-device-dsregcmd",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/troubleshoot-device-dsregcmd.md",
+      "lines": "337",
+      "quote": "Server ErrorCode : DirectoryError",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-device-dsregcmd",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/troubleshoot-device-dsregcmd.md",
+      "lines": "269",
+      "quote": "Errors in this test would likely result in join errors in the discover phase.",
       "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-device-dsregcmd",
       "changes": "reworded"
     }
