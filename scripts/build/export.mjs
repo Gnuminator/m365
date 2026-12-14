@@ -61,14 +61,30 @@ function readRecords(dir, folder, type) {
   return records;
 }
 
+// Decision 0029: a knowledge record that cites no fresh m365-baselines pin rests on an old frozen copy
+// of the docs, so it is held back from the bundle (the files stay in the repo, nothing is deleted).
+// It comes back by itself once a rewrite cites a fresh pin. Retired records are held back too.
+export const FRESH_PIN_PREFIX = "m365-baselines";
+export function isHeldBack(rec) {
+  if (rec.status === "retired") return true;
+  const sources = Array.isArray(rec.sources) ? rec.sources : [];
+  return !sources.some((s) => s && typeof s.pin === "string" && s.pin.startsWith(FRESH_PIN_PREFIX));
+}
+
 // Builds the bundle object from <root>/content/kb. Pure: no clock, no randomness.
 export function buildBundle(root) {
   const kb = join(root, "content", "kb");
   const records = [];
   const byType = {};
   let samplesExcluded = 0;
+  let heldBack = 0;
   for (const [folder, type] of KINDS) {
-    const list = readRecords(join(kb, folder), folder, type);
+    let list = readRecords(join(kb, folder), folder, type);
+    if (type === "knowledge") {
+      const kept = list.filter((rec) => !isHeldBack(rec));
+      heldBack += list.length - kept.length;
+      list = kept;
+    }
     byType[type] = list.length;
     records.push(...list);
     samplesExcluded += jsonFiles(join(kb, "samples", folder)).length;
@@ -93,7 +109,7 @@ export function buildBundle(root) {
   const recordsText = JSON.stringify(sorted);
   const manifest = sortKeys({
     format: FORMAT,
-    counts: { total: sorted.length, byType, samplesExcluded },
+    counts: { total: sorted.length, byType, samplesExcluded, heldBack },
     schemaVersions,
     sourcePins,
     contentSha256: createHash("sha256").update(recordsText).digest("hex"),
