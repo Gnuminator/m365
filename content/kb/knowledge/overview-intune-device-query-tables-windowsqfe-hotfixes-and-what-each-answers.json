@@ -7,8 +7,8 @@
   "services": [
     "intune"
   ],
-  "claim": "Device query in Intune reads from named tables (the docs call them entities), and the table you pick decides what you can ask. For installed Windows updates and hotfixes the table is WindowsQfe: it has the update ID (HotFixId), a description, who installed it and the install date, and it works in single device query, in device query for multiple devices and in inventory. Other tables answer other questions: WindowsService for services, WindowsRegistry for registry values, WindowsEvent for event logs, Process for running processes, Tpm and EncryptableVolume for TPM and BitLocker state, OsVersion for the Windows version. Some tables work only on one device at a time. Queries use a subset of Kusto Query Language (KQL) and have hard limits: 15 queries a minute, 2048 characters per query and a 128 KB result.",
-  "caveat": "Based on a frozen docs copy (Sep 2026; device-query.md is dated 09/01/2026, ref-data-platform-schema.md 03/24/2026), not tested in a tenant. The live check has not been done for this record. The data platform schema page also lists Apple, Android and other tables that this record does not describe; this record names only the Windows tables that device query lists as supported (device-query.md lines 168-192). Not yet known: whether a table works on a device that has no matching data (for example Tpm on a VM). KQL syntax examples are from the schema page notes, not tested.",
+  "claim": "Device query allows you to quickly gain on-demand information about the state of your Windows devices. To run a query, enter a Kusto Query Language (KQL) query, and select Run. Device query supports only a subset of the operators supported in the Kusto Query Language (KQL). Device query supports entities including EncryptableVolume, OsVersion, Process, Tpm, WindowsEvent, WindowsQfe, WindowsRegistry and WindowsService. The WindowsQfe entity holds information about security patches on the device, and it is supported for Device query for multiple devices, Single device query on-demand and Inventory. The HotFixId property is the unique identifier associated with a particular update. Its InstalledByUserAccount property is the user account who installed the update, and it is empty if the value is unknown. Its InstalledDate property is the date that the update was installed, and it is empty if the value is unknown. The result string of any query is limited to 128kb characters, and if the result of your query is longer than 128kb characters, the result is truncated. You can only send 15 queries a minute, and if you run into a query limit exceeded error you wait for a minute and try again. Query inputs have a length limit of 2048 characters. The WindowsRegistry entity fails to return the RegistryKey for root, fails to return 64-bit shared registry keys, and fails to return binary ValueData. If TPM 2.0 is present on the device, then activated and enabled is always returned as TRUE.",
+  "caveat": "Stated by the docs, not tested in a tenant. Text read from the fresh Learn baseline captured 2026-12-12. The schema page also lists tables for other platforms that this record does not describe. Not yet known: how a table behaves on a device that has no matching data, for example Tpm on a virtual machine.",
   "overview": {
     "asOf": {
       "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-09). Page dates: device-query.md 09/01/2026, ref-data-platform-schema.md 03/24/2026.",
@@ -75,38 +75,187 @@
   ],
   "sources": [
     {
-      "pin": "memdocs-4b5429df",
+      "pin": "m365-baselines-aa1157ed",
       "path": "intune/advanced-analytics/device-query.md",
-      "lines": "11-76",
+      "lines": "15",
+      "quote": "Device query allows you to quickly gain on-demand information about the state of your Windows devices.",
       "url": "https://learn.microsoft.com/intune/advanced-analytics/device-query",
       "changes": "reworded"
     },
     {
-      "pin": "memdocs-4b5429df",
+      "pin": "m365-baselines-aa1157ed",
       "path": "intune/advanced-analytics/device-query.md",
-      "lines": "78-213",
+      "lines": "49",
+      "quote": "To run a query, enter a Kusto Query Language (KQL) query, and select **Run**.",
       "url": "https://learn.microsoft.com/intune/advanced-analytics/device-query",
       "changes": "reworded"
     },
     {
-      "pin": "memdocs-4b5429df",
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/advanced-analytics/device-query.md",
+      "lines": "72",
+      "quote": "Device query supports only a subset of the operators supported in the Kusto Query Language (KQL).",
+      "url": "https://learn.microsoft.com/intune/advanced-analytics/device-query",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/advanced-analytics/device-query.md",
+      "lines": "162",
+      "quote": "Device query supports the following entities.",
+      "url": "https://learn.microsoft.com/intune/advanced-analytics/device-query",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/advanced-analytics/device-query.md",
+      "lines": "168",
+      "quote": "`EncryptableVolume`",
+      "url": "https://learn.microsoft.com/intune/advanced-analytics/device-query",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/advanced-analytics/device-query.md",
+      "lines": "174",
+      "quote": "`OsVersion`",
+      "url": "https://learn.microsoft.com/intune/advanced-analytics/device-query",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/advanced-analytics/device-query.md",
+      "lines": "175",
+      "quote": "`Process`",
+      "url": "https://learn.microsoft.com/intune/advanced-analytics/device-query",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/advanced-analytics/device-query.md",
+      "lines": "178",
+      "quote": "`Tpm`",
+      "url": "https://learn.microsoft.com/intune/advanced-analytics/device-query",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/advanced-analytics/device-query.md",
+      "lines": "181",
+      "quote": "`WindowsEvent`",
+      "url": "https://learn.microsoft.com/intune/advanced-analytics/device-query",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/advanced-analytics/device-query.md",
+      "lines": "182",
+      "quote": "`WindowsQfe`",
+      "url": "https://learn.microsoft.com/intune/advanced-analytics/device-query",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/advanced-analytics/device-query.md",
+      "lines": "183",
+      "quote": "`WindowsRegistry`",
+      "url": "https://learn.microsoft.com/intune/advanced-analytics/device-query",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/advanced-analytics/device-query.md",
+      "lines": "184",
+      "quote": "`WindowsService`",
+      "url": "https://learn.microsoft.com/intune/advanced-analytics/device-query",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-aa1157ed",
       "path": "intune/advanced-analytics/ref-data-platform-schema.md",
-      "lines": "8-26",
+      "lines": "692",
+      "quote": "**Description**: Information about security patches on the device. **Supported platforms**: Windows **Supported for**: Device query for multiple devices, Single device query on-demand, Inventory.",
       "url": "https://learn.microsoft.com/intune/advanced-analytics/ref-data-platform-schema",
       "changes": "reworded"
     },
     {
-      "pin": "memdocs-4b5429df",
+      "pin": "m365-baselines-aa1157ed",
       "path": "intune/advanced-analytics/ref-data-platform-schema.md",
-      "lines": "94-621",
+      "lines": "696",
+      "quote": "Unique identifier associated with a particular update.",
       "url": "https://learn.microsoft.com/intune/advanced-analytics/ref-data-platform-schema",
       "changes": "reworded"
     },
     {
-      "pin": "memdocs-4b5429df",
-      "path": "intune/advanced-analytics/device-query-multiple-devices.md",
-      "lines": "44-52",
-      "url": "https://learn.microsoft.com/intune/advanced-analytics/device-query-multiple-devices",
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/advanced-analytics/ref-data-platform-schema.md",
+      "lines": "701",
+      "quote": "User account who installed the update. If this value is unknown, the property is empty.",
+      "url": "https://learn.microsoft.com/intune/advanced-analytics/ref-data-platform-schema",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/advanced-analytics/ref-data-platform-schema.md",
+      "lines": "702",
+      "quote": "Date that the update was installed. If this value is unknown, the property is empty.",
+      "url": "https://learn.microsoft.com/intune/advanced-analytics/ref-data-platform-schema",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/advanced-analytics/device-query.md",
+      "lines": "188",
+      "quote": "The result string of any query is limited to 128kb characters. If the result of your query is longer than 128kb characters, the result is truncated.",
+      "url": "https://learn.microsoft.com/intune/advanced-analytics/device-query",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/advanced-analytics/device-query.md",
+      "lines": "189",
+      "quote": "You can only send 15 queries a minute. If you run into a **query limit exceeded** error, wait for a minute and try again.",
+      "url": "https://learn.microsoft.com/intune/advanced-analytics/device-query",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/advanced-analytics/device-query.md",
+      "lines": "190",
+      "quote": "Query inputs have a length limit of 2048 characters.",
+      "url": "https://learn.microsoft.com/intune/advanced-analytics/device-query",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/advanced-analytics/device-query.md",
+      "lines": "199",
+      "quote": "The WindowsRegistry entity fails to return the RegistryKey for root.",
+      "url": "https://learn.microsoft.com/intune/advanced-analytics/device-query",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/advanced-analytics/device-query.md",
+      "lines": "200",
+      "quote": "The WindowsRegistry entity fails to return 64-bit shared registry keys.",
+      "url": "https://learn.microsoft.com/intune/advanced-analytics/device-query",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/advanced-analytics/device-query.md",
+      "lines": "201",
+      "quote": "The WindowsRegistry entity fails to return binary ValueData.",
+      "url": "https://learn.microsoft.com/intune/advanced-analytics/device-query",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/advanced-analytics/device-query.md",
+      "lines": "203",
+      "quote": "If TPM 2.0 is present on the device, then activated and enabled is always returned as TRUE.",
+      "url": "https://learn.microsoft.com/intune/advanced-analytics/device-query",
       "changes": "reworded"
     }
   ],
@@ -122,5 +271,5 @@
     }
   ],
   "created": "2026-12-09",
-  "updated": "2026-12-09"
+  "updated": "2026-12-14"
 }
