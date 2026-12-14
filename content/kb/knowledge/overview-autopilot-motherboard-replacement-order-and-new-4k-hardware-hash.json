@@ -7,8 +7,8 @@
   "services": [
     "intune"
   ],
-  "claim": "When the motherboard of a Windows Autopilot registered device is replaced, Microsoft recommends this order: 1) deregister the device from the Autopilot program, 2) replace the motherboard, 3) capture a new Autopilot device ID (the 4K hardware hash) from the device, 4) reregister the device with that new hash, 5) reset the device back to a pre-OOBE state, 6) return it to the customer. The page says Autopilot needs strict uniqueness at the hardware hash level for each device (line 17) and treats the repaired device as essentially new (line 173). [Inference] The reason for the order is that a new motherboard changes the hash, so the old registration no longer matches. The party that registered the device must deregister it (the IT admin through Intune or the Microsoft 365 admin center, or the OEM or CSP partner through Microsoft Partner Center). To capture the hash the technician needs to sign in to the repaired device, so without the customer's credentials the device has to be reimaged first.",
-  "caveat": "Based on a frozen docs copy (Sep 2026; the page is dated 08/13/2025), not tested in a tenant. The page says the repair scenarios were tested with Intune only, no other MDM. The live page (ms.date 2026-10-28) was read in plain text on 2026-12-10 and the order of steps, the reregister steps, the pre-OOBE reset and the scenario table match this record. This record is about the repair order and the hash; hardware hash capture methods in general and group tags are in the device registration record.",
+  "claim": "If a motherboard is replaced on a Windows Autopilot registered device, the page recommends this process: deregister the Windows Autopilot device from the Windows Autopilot program, replace the motherboard, capture a new Windows Autopilot device ID (4K HH) from the device, reregister the device with Windows Autopilot, reset the device, and return the device. Windows Autopilot requires strict uniqueness at the hardware hash level for each device to enable successful registration. Before the device arrives at the repair facility, the entity that registered the device must deregister it. If the IT Admin registered the device, they should deregister it from Intune or the Microsoft 365 admin center. If the OEM or CSP partner registered the device, they should deregister it from the Microsoft Partner Center, which also removes it from the customer IT Admin's Intune account. Before you deregister a device from Windows Autopilot in Intune, delete it from Intune. Deregistering in Microsoft Partner Center only deregisters the device from Windows Autopilot and doesn't unenroll the device from the MDM solution, such as Intune, or disjoin it from Microsoft Entra ID. Repair technicians must sign in to the repaired device to capture the new device ID, and if the technician doesn't have access to the customer's sign-in credentials, they have to reimage the device to gain access. The new device ID (4K HH) is captured off the device using either the OA3 Tool or the PowerShell script. To reregister from Intune, an IT admin goes to the Windows Autopilot Devices page and selects Import to upload a CSV file that contains the 4K HH. When a repaired device is reregistered through MPC, the uploaded CSV file must contain the 4K HH for the device, and not just the PKID or Tuple. The repair facility must reset the image to a pre-OOBE state before returning the device to the customer. You can register a device for Windows Autopilot before powering it on, but the device isn't actually deployed to Windows Autopilot until it goes through OOBE, so resetting the device back to a pre-OOBE state is a required step. If the profile status of a device shows Fix pending for an extended period of time and doesn't switch to Assigned, or if it switches to Attention required, manually deregister the device and then reregister it.",
+  "caveat": "Stated by the docs, not tested in a tenant. Text read from the fresh Learn baseline captured 2026-12-12. The page says the repair scenarios are written for Windows Autopilot with Microsoft partners; the scenario table later in the page is not covered here. Not yet known: whether MDM solutions other than Intune behave the same, because this record does not read the page's FAQ or specific repair scenarios sections.",
   "overview": {
     "asOf": {
       "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-10)",
@@ -70,16 +70,226 @@
   "related": [],
   "sources": [
     {
-      "pin": "live-plain-livecheck-fixes-2026-12-10",
-      "path": "plain-live-text-livecheck-fixes-2026-12-10-20261210T134915-7190.md",
-      "lines": "1907-2318",
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/autopilot-motherboard-replacement.md",
+      "lines": "19",
+      "quote": "If a motherboard is replaced on a Windows Autopilot registered device, we recommend the following process:",
       "url": "https://learn.microsoft.com/autopilot/autopilot-motherboard-replacement",
       "changes": "reworded"
     },
     {
-      "pin": "memdocs-4b5429df",
+      "pin": "m365-baselines-627a699e",
       "path": "autopilot/autopilot-motherboard-replacement.md",
-      "lines": "15-274",
+      "lines": "21",
+      "quote": "Deregister the Windows Autopilot device from the Windows Autopilot program.",
+      "url": "https://learn.microsoft.com/autopilot/autopilot-motherboard-replacement",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/autopilot-motherboard-replacement.md",
+      "lines": "22",
+      "quote": "Replace the motherboard.",
+      "url": "https://learn.microsoft.com/autopilot/autopilot-motherboard-replacement",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/autopilot-motherboard-replacement.md",
+      "lines": "23",
+      "quote": "Capture a new Windows Autopilot device ID (4K HH) from the device.",
+      "url": "https://learn.microsoft.com/autopilot/autopilot-motherboard-replacement",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/autopilot-motherboard-replacement.md",
+      "lines": "24",
+      "quote": "Reregister the device with Windows Autopilot.",
+      "url": "https://learn.microsoft.com/autopilot/autopilot-motherboard-replacement",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/autopilot-motherboard-replacement.md",
+      "lines": "25",
+      "quote": "Reset the device.",
+      "url": "https://learn.microsoft.com/autopilot/autopilot-motherboard-replacement",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/autopilot-motherboard-replacement.md",
+      "lines": "26",
+      "quote": "Return the device.",
+      "url": "https://learn.microsoft.com/autopilot/autopilot-motherboard-replacement",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/autopilot-motherboard-replacement.md",
+      "lines": "17",
+      "quote": "Windows Autopilot requires strict uniqueness at the hardware hash level for each device to enable successful registration.",
+      "url": "https://learn.microsoft.com/autopilot/autopilot-motherboard-replacement",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/autopilot-motherboard-replacement.md",
+      "lines": "32",
+      "quote": "Before the device arrives at the repair facility, the entity that registered the device must deregister it.",
+      "url": "https://learn.microsoft.com/autopilot/autopilot-motherboard-replacement",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/autopilot-motherboard-replacement.md",
+      "lines": "34",
+      "quote": "If the **IT Admin** registered the device, they likely used Intune",
+      "url": "https://learn.microsoft.com/autopilot/autopilot-motherboard-replacement",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/autopilot-motherboard-replacement.md",
+      "lines": "34",
+      "quote": "they should deregister the device from Intune or the",
+      "url": "https://learn.microsoft.com/autopilot/autopilot-motherboard-replacement",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/autopilot-motherboard-replacement.md",
+      "lines": "35",
+      "quote": "they should deregister the device from MPC, which also removes it from the customer IT Admin's Intune account.",
+      "url": "https://learn.microsoft.com/autopilot/autopilot-motherboard-replacement",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/autopilot-motherboard-replacement.md",
+      "lines": "51",
+      "quote": "Before you deregister a device from Windows Autopilot, delete it from Intune.",
+      "url": "https://learn.microsoft.com/autopilot/autopilot-motherboard-replacement",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/autopilot-motherboard-replacement.md",
+      "lines": "120",
+      "quote": "When partners deregister a device from Windows Autopilot in Microsoft Partner Center (MPC), they only deregister the device from Windows Autopilot.",
+      "url": "https://learn.microsoft.com/autopilot/autopilot-motherboard-replacement",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/autopilot-motherboard-replacement.md",
+      "lines": "122",
+      "quote": "Unenroll the device from the mobile device management (MDM) solution, such as Intune.",
+      "url": "https://learn.microsoft.com/autopilot/autopilot-motherboard-replacement",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/autopilot-motherboard-replacement.md",
+      "lines": "123",
+      "quote": "Disjoin the device from Microsoft Entra ID.",
+      "url": "https://learn.microsoft.com/autopilot/autopilot-motherboard-replacement",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/autopilot-motherboard-replacement.md",
+      "lines": "164",
+      "quote": "Repair technicians must sign in to the repaired device to capture the new device ID.",
+      "url": "https://learn.microsoft.com/autopilot/autopilot-motherboard-replacement",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/autopilot-motherboard-replacement.md",
+      "lines": "164",
+      "quote": "If the repair technician doesn't have access to the customer's sign-in credentials, they have to reimage the device to gain access:",
+      "url": "https://learn.microsoft.com/autopilot/autopilot-motherboard-replacement",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/autopilot-motherboard-replacement.md",
+      "lines": "172",
+      "quote": "captures the new device ID (4K HH) off the device using either the OA3 Tool or the PowerShell script.",
+      "url": "https://learn.microsoft.com/autopilot/autopilot-motherboard-replacement",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/autopilot-motherboard-replacement.md",
+      "lines": "234",
+      "quote": "select **Import** to upload a CSV file that contains the device ID of the device to reregister.",
+      "url": "https://learn.microsoft.com/autopilot/autopilot-motherboard-replacement",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/autopilot-motherboard-replacement.md",
+      "lines": "244",
+      "quote": "When a repaired device is reregistering through MPC, the uploaded CSV file must contain the 4K HH for the device, and not just the PKID or Tuple",
+      "url": "https://learn.microsoft.com/autopilot/autopilot-motherboard-replacement",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/autopilot-motherboard-replacement.md",
+      "lines": "252",
+      "quote": "The repair facility must reset the image to a pre-OOBE state before returning the device to the customer.",
+      "url": "https://learn.microsoft.com/autopilot/autopilot-motherboard-replacement",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/autopilot-motherboard-replacement.md",
+      "lines": "291",
+      "quote": "You can *register* a device for Windows Autopilot before powering it on.",
+      "url": "https://learn.microsoft.com/autopilot/autopilot-motherboard-replacement",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/autopilot-motherboard-replacement.md",
+      "lines": "291",
+      "quote": "The device isn't actually *deployed* to Windows Autopilot until it goes through OOBE.",
+      "url": "https://learn.microsoft.com/autopilot/autopilot-motherboard-replacement",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/autopilot-motherboard-replacement.md",
+      "lines": "291",
+      "quote": "Therefore, resetting the device back to a pre-OOBE state is a required step.",
+      "url": "https://learn.microsoft.com/autopilot/autopilot-motherboard-replacement",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/autopilot-motherboard-replacement.md",
+      "lines": "295",
+      "quote": "If the profile status of a device shows **Fix pending** for an extended period of time and doesn't switch to **Assigned**, or if the profile status of the device switches to **Attention required**:",
+      "url": "https://learn.microsoft.com/autopilot/autopilot-motherboard-replacement",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/autopilot-motherboard-replacement.md",
+      "lines": "297",
+      "quote": "Manually deregister the device by using the steps in Deregister a device.",
+      "url": "https://learn.microsoft.com/autopilot/autopilot-motherboard-replacement",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "autopilot/autopilot-motherboard-replacement.md",
+      "lines": "298",
+      "quote": "Reregister the device.",
       "url": "https://learn.microsoft.com/autopilot/autopilot-motherboard-replacement",
       "changes": "reworded"
     }
@@ -96,5 +306,5 @@
     }
   ],
   "created": "2026-12-10",
-  "updated": "2026-12-10"
+  "updated": "2026-12-14"
 }
