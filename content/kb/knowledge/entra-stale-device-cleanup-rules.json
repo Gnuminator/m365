@@ -5,8 +5,8 @@
   "kind": "gotcha",
   "title": "Before deleting stale Entra devices: check BitLocker keys, disable first, retire in Intune, and never delete Autopilot objects",
   "services": ["entra", "intune", "autopilot"],
-  "claim": "Microsoft's cleanup guidance for stale devices: first make sure BitLocker recovery keys are backed up or no longer needed, because deleting the device can lose them. Do not delete at once, disable the device for a grace period first, because, the page says, a deletion cannot be undone if you guessed wrong (the newer soft delete preview is an exception, see the related record). If a device is managed by Intune or another MDM, retire it in that system before disabling or deleting it. Do not delete system-managed devices such as Autopilot devices, which cannot be reprovisioned once deleted; Autopilot and Universal Print devices are cleaned up in their own admin portals. The account doing the cleanup needs Cloud Device Administrator or Intune Administrator. For hybrid joined Windows 10 or newer devices, disable or delete them in on-premises AD and let Entra Connect sync the change. Deleting a device object does not remove the registration on the client, it only stops the device being used as an identity, for example in Conditional Access.",
-  "caveat": "Stated by the docs, not tested. The page says a deletion cannot be undone, but the device soft delete page (preview) says deleted devices can be recovered for 30 days, see the related record. The soft delete page is newer (ms.date 04/05/2026 against 06/27/2025 here), so this page is probably out of date, but neither page says so. Windows 7 and 8 handling is also described on the page and is not covered here. The hybrid statement assumes Entra Connect synchronizes the Windows 10 or newer devices: if you do not use Entra Connect for them (such as only using AD FS for registration), you must manage their lifecycle like Windows 7/8 devices (source line 113). Deleting a Windows 10 or newer device only in Entra re-synchronizes it from on-premises as a new object in Pending state and it needs re-registration (source line 111), and removing the device from sync scope deletes the Entra device, with a new Pending object if it is added back (source line 112).",
+  "claim": "If your organization uses BitLocker drive encryption, you should ensure that BitLocker recovery keys are either backed up or no longer needed before deleting devices. Failure to do this may cause loss of data. It isn't advisable to immediately delete a device that appears to be stale because you can't undo a deletion if there's a false positive. As a best practice, disable a device for a grace period before deleting it. If your device is under control of Intune or any other Mobile Device Management (MDM) solution, retire the device in the management system before disabling or deleting it. Don't delete system-managed devices. These devices are generally devices such as Autopilot. Once deleted, these devices can't be reprovisioned. If you use features like Autopilot or Universal Print, those devices should be cleaned up in their respective admin portals. To update a device in Microsoft Entra ID, you need an account that has one of the following roles assigned: Cloud Device Administrator, Intune Administrator. Windows 10 or newer devices - Disable or delete Windows 10 or newer devices in your on-premises AD, and let Microsoft Entra Connect synchronize the changed device status to Microsoft Entra ID. Deleting devices in your on-premises Active Directory or Microsoft Entra ID does not remove registration on the client. It will only prevent access to resources using device as an identity (such as Conditional Access).",
+  "caveat": "Text read from the fresh Learn baseline captured 2026-12-13. Stated by the docs, not tested. The page says a deletion cannot be undone, but the device soft delete page (preview) said deleted devices can be recovered for 30 days, see the related record; that soft delete page is not in the fresh baselines, so Not yet known whether it is still current. Windows 7 and 8 handling is also described on the page and is not covered here. The hybrid statement assumes Entra Connect synchronizes the Windows 10 or newer devices: if you do not use Entra Connect for them (such as only using AD FS for registration), you must manage their lifecycle like Windows 7/8 devices. Deleting a Windows 10 or newer device only in Entra re-synchronizes it from on-premises as a new object in Pending state and it needs re-registration, and removing the device from sync scope deletes the Entra device, with a new Pending object if it is added back.",
   "basedOn": [],
   "sources": [
     {
@@ -20,6 +20,334 @@
       "pin": "entra-docs-670712f0",
       "path": "docs/identity/devices/manage-stale-devices.md",
       "lines": "73-113",
+      "url": "https://learn.microsoft.com/entra/identity/devices/manage-stale-devices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/manage-stale-devices.md",
+      "lines": "60",
+      "quote": "Before you clean up stale devices, confirm where each device is in its identity lifecycle.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/manage-stale-devices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/manage-stale-devices.md",
+      "lines": "60",
+      "quote": "A device identity can move through provisioning, registration, trust establishment, management attachment, steady-state use, recovery, retirement, and transition to another join model.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/manage-stale-devices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/manage-stale-devices.md",
+      "lines": "60",
+      "quote": "Stale Microsoft Entra device objects can appear when a device is rebuilt or recovered, when Microsoft Entra hybrid join trust is broken, or when registration doesn't complete.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/manage-stale-devices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/manage-stale-devices.md",
+      "lines": "64",
+      "quote": "- Duplicate device objects after an OS reinstall, reimage, or recovery.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/manage-stale-devices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/manage-stale-devices.md",
+      "lines": "65",
+      "quote": "- Device objects in the **Pending** state that require re-registration.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/manage-stale-devices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/manage-stale-devices.md",
+      "lines": "66",
+      "quote": "- Devices with no recent Microsoft Entra activity that still exist in on-premises AD or device management tools.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/manage-stale-devices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/manage-stale-devices.md",
+      "lines": "70",
+      "quote": "If your organization uses BitLocker drive encryption, you should ensure that BitLocker recovery keys are either backed up or no longer needed before deleting devices.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/manage-stale-devices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/manage-stale-devices.md",
+      "lines": "70",
+      "quote": "Failure to do this may cause loss of data.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/manage-stale-devices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/manage-stale-devices.md",
+      "lines": "72",
+      "quote": "If you use features like [Autopilot](/en-us/autopilot/registration-overview#deregister-from-autopilot-using-intune) or [Universal Print](/en-us/universal-print/reference/portal/register-unregister-printers), those devices should be cleaned up in their respective admin portals.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/manage-stale-devices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/manage-stale-devices.md",
+      "lines": "76",
+      "quote": "To update a device in Microsoft Entra ID, you need an account that has one of the following roles assigned:",
+      "url": "https://learn.microsoft.com/entra/identity/devices/manage-stale-devices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/manage-stale-devices.md",
+      "lines": "81",
+      "quote": "In your cleanup policy, select accounts that have the required roles assigned.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/manage-stale-devices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/manage-stale-devices.md",
+      "lines": "85",
+      "quote": "Define a timeframe that is your indicator for a stale device.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/manage-stale-devices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/manage-stale-devices.md",
+      "lines": "85",
+      "quote": "When defining your timeframe, factor the window noted for updating the activity timestamp into your value.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/manage-stale-devices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/manage-stale-devices.md",
+      "lines": "85",
+      "quote": "For example, you shouldn't consider a timestamp that is younger than 21 days (includes variance) as an indicator for a stale device.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/manage-stale-devices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/manage-stale-devices.md",
+      "lines": "85",
+      "quote": "There are scenarios that can make a device look like stale while it isn't.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/manage-stale-devices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/manage-stale-devices.md",
+      "lines": "85",
+      "quote": "For example, the owner of the affected device can be on vacation or on a sick leave that exceeds your timeframe for stale devices.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/manage-stale-devices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/manage-stale-devices.md",
+      "lines": "89",
+      "quote": "It isn't advisable to immediately delete a device that appears to be stale because you can't undo a deletion if there's a false positive.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/manage-stale-devices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/manage-stale-devices.md",
+      "lines": "89",
+      "quote": "As a best practice, disable a device for a grace period before deleting it.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/manage-stale-devices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/manage-stale-devices.md",
+      "lines": "89",
+      "quote": "In your policy, define a timeframe to disable a device before deleting it.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/manage-stale-devices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/manage-stale-devices.md",
+      "lines": "93",
+      "quote": "If your device is under control of Intune or any other Mobile Device Management (MDM) solution, retire the device in the management system before disabling or deleting it.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/manage-stale-devices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/manage-stale-devices.md",
+      "lines": "93",
+      "quote": "For more information, see the article [Remove devices by using wipe, retire, or manually unenrolling the device](/en-us/mem/intune/remote-actions/devices-wipe).",
+      "url": "https://learn.microsoft.com/entra/identity/devices/manage-stale-devices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/manage-stale-devices.md",
+      "lines": "97",
+      "quote": "Don't delete system-managed devices.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/manage-stale-devices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/manage-stale-devices.md",
+      "lines": "97",
+      "quote": "These devices are generally devices such as Autopilot.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/manage-stale-devices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/manage-stale-devices.md",
+      "lines": "97",
+      "quote": "Once deleted, these devices can't be reprovisioned.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/manage-stale-devices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/manage-stale-devices.md",
+      "lines": "101",
+      "quote": "Your Microsoft Entra hybrid joined devices should follow your policies for on-premises stale device management.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/manage-stale-devices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/manage-stale-devices.md",
+      "lines": "103",
+      "quote": "To clean up Microsoft Entra ID:",
+      "url": "https://learn.microsoft.com/entra/identity/devices/manage-stale-devices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/manage-stale-devices.md",
+      "lines": "105",
+      "quote": "- **Windows 10 or newer devices** - Disable or delete Windows 10 or newer devices in your on-premises AD, and let Microsoft Entra Connect synchronize the changed device status to Microsoft Entra ID.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/manage-stale-devices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/manage-stale-devices.md",
+      "lines": "106",
+      "quote": "- **Windows 7/8** - Disable or delete Windows 7/8 devices in your on-premises AD first.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/manage-stale-devices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/manage-stale-devices.md",
+      "lines": "106",
+      "quote": "You can't use Microsoft Entra Connect to disable or delete Windows 7/8 devices in Microsoft Entra ID.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/manage-stale-devices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/manage-stale-devices.md",
+      "lines": "106",
+      "quote": "Instead, when you make the change in your on-premises, you must disable/delete in Microsoft Entra ID.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/manage-stale-devices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/manage-stale-devices.md",
+      "lines": "110",
+      "quote": "- Deleting devices in your on-premises Active Directory or Microsoft Entra ID does not remove registration on the client.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/manage-stale-devices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/manage-stale-devices.md",
+      "lines": "110",
+      "quote": "It will only prevent access to resources using device as an identity (such as Conditional Access).",
+      "url": "https://learn.microsoft.com/entra/identity/devices/manage-stale-devices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/manage-stale-devices.md",
+      "lines": "110",
+      "quote": "Read additional information on how to [remove registration on the client](faq).",
+      "url": "https://learn.microsoft.com/entra/identity/devices/manage-stale-devices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/manage-stale-devices.md",
+      "lines": "111",
+      "quote": "- Deleting a Windows 10 or newer device only in Microsoft Entra ID will re-synchronize the device from your on-premises using Microsoft Entra Connect but as a new object in \"Pending\" state.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/manage-stale-devices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/manage-stale-devices.md",
+      "lines": "111",
+      "quote": "A re-registration is required on the device.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/manage-stale-devices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/manage-stale-devices.md",
+      "lines": "112",
+      "quote": "- Removing the device from sync scope for Windows 10 or newer /Server 2016 devices will delete the Microsoft Entra device.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/manage-stale-devices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/manage-stale-devices.md",
+      "lines": "112",
+      "quote": "Adding it back to sync scope will place a new object in \"Pending\" state.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/manage-stale-devices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/manage-stale-devices.md",
+      "lines": "112",
+      "quote": "A re-registration of the device is required.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/manage-stale-devices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/manage-stale-devices.md",
+      "lines": "113",
+      "quote": "- If you are not using Microsoft Entra Connect for Windows 10 or newer devices to synchronize (such as ONLY using AD FS for registration), you must manage lifecycle similar to Windows 7/8 devices.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/manage-stale-devices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/manage-stale-devices.md",
+      "lines": "78",
+      "quote": "[Cloud Device Administrator](../role-based-access-control/permissions-reference#cloud-device-administrator)",
+      "url": "https://learn.microsoft.com/entra/identity/devices/manage-stale-devices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6b6306b2",
+      "path": "entra/identity/devices/manage-stale-devices.md",
+      "lines": "79",
+      "quote": "[Intune Administrator](../role-based-access-control/permissions-reference#intune-administrator)",
       "url": "https://learn.microsoft.com/entra/identity/devices/manage-stale-devices",
       "changes": "reworded"
     }
