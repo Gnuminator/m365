@@ -289,6 +289,15 @@ class RestoreSpaces(unittest.TestCase):
         out, _ = fix("**Devices**&gt;**Monitor**and", "<p><strong>Devices</strong> &gt; <strong>Monitor</strong> and</p>")
         self.assertIn("**Monitor** and", out)
 
+    def test_backslash_escaped_underscore_in_markdown_still_matches(self):
+        out, _ = fix("select **LOG\\_ERR**and the", "<p>select <strong>LOG_ERR</strong> and the</p>")
+        self.assertEqual(out, "select **LOG\\_ERR** and the")
+
+    def test_words_already_apart_without_markup_count_as_fine_not_unmatched(self):
+        out, st = fix("please see the guide now", '<p>please see <a href="g">the guide</a> now</p>')
+        self.assertEqual(out, "please see the guide now")
+        self.assertEqual(st["unmatched"], 0)
+
     def test_nothing_changes_when_the_space_is_already_there(self):
         text = "expand **Monitor** and then, select **Reports** page"
         out, st = fix(text, "<p>expand <strong>Monitor</strong> and then, select <strong>Reports</strong> page</p>")
