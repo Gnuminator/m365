@@ -88,7 +88,10 @@ def md_to_text(md):
     md = re.sub(r"(?m)^\s{0,3}#{1,6}\s*", "", md)
     md = re.sub(r"(?m)^\s*>\s?", "", md)
     md = re.sub(r"(?m)^\s*(\d+\.|[-*+])\s+", "", md)
-    md = re.sub(r"[*_`]{1,3}", "", md)
+    # Emphasis marks and code ticks go. An underscore inside a name such as jwt_key_type is part of the
+    # text the live page shows, so only underscores at a word edge (emphasis) are removed.
+    md = re.sub(r"[*`]{1,3}", "", md)
+    md = re.sub(r"(?<![A-Za-z0-9])_{1,3}|_{1,3}(?![A-Za-z0-9])", "", md)
     md = re.sub(r"<[^>]+>", " ", md)
     md = re.sub(r"(?m)^\s*\|?[-: |]{3,}\|?\s*$", " ", md)
     return md.replace("|", " ")
