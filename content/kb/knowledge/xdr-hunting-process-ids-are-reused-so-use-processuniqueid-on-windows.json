@@ -7,8 +7,8 @@
   "services": [
     "defender"
   ],
-  "claim": "Process IDs are recycled on Windows, so a PID alone does not identify a process. The older approach combines the device, the process ID and the process creation time. Microsoft now recommends using ProcessUniqueId and InitiatingProcessUniqueId where available, which on Windows equal the Process Start Key, to link a parent to its child processes. The older combination is still valid, especially for non-Windows systems. For command lines the page advises matching on file names instead of the command line text, case-insensitive matches, and parsing with parse_command_line, because attackers vary quoting, order and spacing.",
-  "caveat": "Stated in the docs, not tested. Our reading: the docs sample filters with isnotempty on the unique ID columns (lines 221, 226), which suggests the columns can be empty for some events; the page does not say why or which data the empty ones are, and our inference that older or non-Windows rows need the fallback method is not stated.",
+  "claim": "Process IDs (PIDs) are recycled in Windows and reused for new processes, so on their own they can't serve as unique identifiers for specific processes. The older approach combines the device, the process ID and the process creation time. Microsoft now recommends using ProcessUniqueId and InitiatingProcessUniqueId where available, which on Windows equal the Process Start Key, to link a parent to its child processes. The older combination is still valid, especially for non-Windows systems. There are numerous ways to construct a command line, and an attacker could change the order of parameters or add multiple quotes and spaces. To create more durable queries the page says to identify known processes by matching on the file name fields instead of filtering on the command-line itself, to parse command-line sections with parse_command_line(), and to use =~, in~, and contains instead of ==, in, and contains_cs.",
+  "caveat": "Stated in the docs, not tested. Text read from the fresh Learn baseline captured 2026-12-13. Our reading: the docs sample filters with isnotempty on the unique ID columns (lines 206, 211), which suggests the columns can be empty for some events; the page does not say why or which data the empty ones are, and our inference that older or non-Windows rows need the fallback method is not stated.",
   "basedOn": [],
   "sources": [
     {
@@ -29,6 +29,246 @@
       "pin": "defender-docs-3d560885",
       "path": "defender-xdr/advanced-hunting-deviceprocessevents-table.md",
       "lines": "108-109",
+      "url": "https://learn.microsoft.com/defender-xdr/advanced-hunting-deviceprocessevents-table",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "defender-xdr/advanced-hunting-best-practices.md",
+      "lines": "180",
+      "quote": "### Identify unique processes with process IDs",
+      "url": "https://learn.microsoft.com/defender-xdr/advanced-hunting-best-practices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "defender-xdr/advanced-hunting-best-practices.md",
+      "lines": "182",
+      "quote": "Process IDs (PIDs) are recycled in Windows and reused for new processes.",
+      "url": "https://learn.microsoft.com/defender-xdr/advanced-hunting-best-practices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "defender-xdr/advanced-hunting-best-practices.md",
+      "lines": "182",
+      "quote": "On their own, they can't serve as unique identifiers for specific processes.",
+      "url": "https://learn.microsoft.com/defender-xdr/advanced-hunting-best-practices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "defender-xdr/advanced-hunting-best-practices.md",
+      "lines": "184",
+      "quote": "Typically, the only way to uniquely identify a process on a specific device was by combining its process ID with its process creation time, along with the device identifier (either `DeviceId` or `DeviceName`).",
+      "url": "https://learn.microsoft.com/defender-xdr/advanced-hunting-best-practices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "defender-xdr/advanced-hunting-best-practices.md",
+      "lines": "184",
+      "quote": "For instance, the following example query finds processes that access more than 10 IP addresses over port 445 (SMB), possibly scanning for file shares.",
+      "url": "https://learn.microsoft.com/defender-xdr/advanced-hunting-best-practices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "defender-xdr/advanced-hunting-best-practices.md",
+      "lines": "188",
+      "quote": "| where RemotePort == 445 and Timestamp > ago(12h) and InitiatingProcessId !in (0, 4)",
+      "url": "https://learn.microsoft.com/defender-xdr/advanced-hunting-best-practices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "defender-xdr/advanced-hunting-best-practices.md",
+      "lines": "189",
+      "quote": "| summarize RemoteIPCount=dcount(RemoteIP) by DeviceName, InitiatingProcessId, InitiatingProcessCreationTime, InitiatingProcessFileName",
+      "url": "https://learn.microsoft.com/defender-xdr/advanced-hunting-best-practices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "defender-xdr/advanced-hunting-best-practices.md",
+      "lines": "193",
+      "quote": "The above query summarizes by both `InitiatingProcessId` and `InitiatingProcessCreationTime` so that it looks at a single process, without mixing multiple processes with the same process ID.",
+      "url": "https://learn.microsoft.com/defender-xdr/advanced-hunting-best-practices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "defender-xdr/advanced-hunting-best-practices.md",
+      "lines": "195",
+      "quote": "This approach is still valid, especially for non-Windows systems.",
+      "url": "https://learn.microsoft.com/defender-xdr/advanced-hunting-best-practices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "defender-xdr/advanced-hunting-best-practices.md",
+      "lines": "195",
+      "quote": "However, in Windows, there’s a more direct method using the `ProcessUniqueId` field.",
+      "url": "https://learn.microsoft.com/defender-xdr/advanced-hunting-best-practices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "defender-xdr/advanced-hunting-best-practices.md",
+      "lines": "195",
+      "quote": "While both the previous method and the one discussed below yield unique process instances, as a best practice we recommend using `ProcessUniqueId` when available, as it simplifies queries and eliminates the need to handle PID reuse scenarios.",
+      "url": "https://learn.microsoft.com/defender-xdr/advanced-hunting-best-practices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "defender-xdr/advanced-hunting-best-practices.md",
+      "lines": "197",
+      "quote": "This query demonstrates how to use the `ProcessUniqueId` and `InitiatingProcessUniqueId` fields to link a specific parent process to its child processes.",
+      "url": "https://learn.microsoft.com/defender-xdr/advanced-hunting-best-practices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "defender-xdr/advanced-hunting-best-practices.md",
+      "lines": "197",
+      "quote": "By matching each child’s `InitiatingProcessUniqueId` to the parent’s `ProcessUniqueId`, it isolates only those child processes launched by that exact parent instance, even if process IDs get reused over time.",
+      "url": "https://learn.microsoft.com/defender-xdr/advanced-hunting-best-practices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "defender-xdr/advanced-hunting-best-practices.md",
+      "lines": "202",
+      "quote": "// Step 1: Select a specific parent process instance (for instance, powershell.exe).",
+      "url": "https://learn.microsoft.com/defender-xdr/advanced-hunting-best-practices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "defender-xdr/advanced-hunting-best-practices.md",
+      "lines": "205",
+      "quote": "| where FileName =~ \"powershell.exe\" // For your specific use case, consider modifying the FileName and adding more identifying properties to specify your query.",
+      "url": "https://learn.microsoft.com/defender-xdr/advanced-hunting-best-practices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "defender-xdr/advanced-hunting-best-practices.md",
+      "lines": "208",
+      "quote": "| project DeviceId, DeviceName, ParentProcessUniqueId = ProcessUniqueId, ParentFileName = FileName;",
+      "url": "https://learn.microsoft.com/defender-xdr/advanced-hunting-best-practices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "defender-xdr/advanced-hunting-best-practices.md",
+      "lines": "209",
+      "quote": "// Step 2: Find all child processes started by this unique parent.",
+      "url": "https://learn.microsoft.com/defender-xdr/advanced-hunting-best-practices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "defender-xdr/advanced-hunting-best-practices.md",
+      "lines": "232",
+      "quote": "There are numerous ways to construct a command line to accomplish a task.",
+      "url": "https://learn.microsoft.com/defender-xdr/advanced-hunting-best-practices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "defender-xdr/advanced-hunting-best-practices.md",
+      "lines": "232",
+      "quote": "For example, an attacker could reference an image file without a path, without a file extension, using environment variables, or with quotes.",
+      "url": "https://learn.microsoft.com/defender-xdr/advanced-hunting-best-practices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "defender-xdr/advanced-hunting-best-practices.md",
+      "lines": "232",
+      "quote": "The attacker could also change the order of parameters or add multiple quotes and spaces.",
+      "url": "https://learn.microsoft.com/defender-xdr/advanced-hunting-best-practices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "defender-xdr/advanced-hunting-best-practices.md",
+      "lines": "234",
+      "quote": "To create more durable queries around command lines, apply the following practices:",
+      "url": "https://learn.microsoft.com/defender-xdr/advanced-hunting-best-practices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "defender-xdr/advanced-hunting-best-practices.md",
+      "lines": "236",
+      "quote": "- Identify the known processes (such as *net.exe* or *psexec.exe*) by matching on the file name fields, instead of filtering on the command-line itself.",
+      "url": "https://learn.microsoft.com/defender-xdr/advanced-hunting-best-practices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "defender-xdr/advanced-hunting-best-practices.md",
+      "lines": "237",
+      "quote": "- Parse command-line sections using the [parse_command_line() function](/en-us/azure/data-explorer/kusto/query/parse-command-line)",
+      "url": "https://learn.microsoft.com/defender-xdr/advanced-hunting-best-practices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "defender-xdr/advanced-hunting-best-practices.md",
+      "lines": "238",
+      "quote": "- When querying for command-line arguments, don't look for an exact match on multiple unrelated arguments in a certain order.",
+      "url": "https://learn.microsoft.com/defender-xdr/advanced-hunting-best-practices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "defender-xdr/advanced-hunting-best-practices.md",
+      "lines": "238",
+      "quote": "Instead, use regular expressions or use multiple separate contains operators.",
+      "url": "https://learn.microsoft.com/defender-xdr/advanced-hunting-best-practices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "defender-xdr/advanced-hunting-best-practices.md",
+      "lines": "239",
+      "quote": "For example, use `=~`, `in~`, and `contains` instead of `==`, `in`, and `contains_cs`.",
+      "url": "https://learn.microsoft.com/defender-xdr/advanced-hunting-best-practices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "defender-xdr/advanced-hunting-best-practices.md",
+      "lines": "240",
+      "quote": "- To mitigate command-line obfuscation techniques, consider removing quotes, replacing commas with spaces, and replacing multiple consecutive spaces with a single space.",
+      "url": "https://learn.microsoft.com/defender-xdr/advanced-hunting-best-practices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "defender-xdr/advanced-hunting-best-practices.md",
+      "lines": "240",
+      "quote": "There are more complex obfuscation techniques that require other approaches, but these tweaks can help address common ones.",
+      "url": "https://learn.microsoft.com/defender-xdr/advanced-hunting-best-practices",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "defender-xdr/advanced-hunting-deviceprocessevents-table.md",
+      "lines": "97",
+      "quote": "| `ProcessUniqueId` | `string` | Unique identifier of the process; this is equal to the Process Start Key in Windows devices |",
+      "url": "https://learn.microsoft.com/defender-xdr/advanced-hunting-deviceprocessevents-table",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-abd95c08",
+      "path": "defender-xdr/advanced-hunting-deviceprocessevents-table.md",
+      "lines": "98",
+      "quote": "| `InitiatingProcessUniqueId` | `string` | Unique identifier of the initiating process; this is equal to the Process Start Key in Windows devices |",
       "url": "https://learn.microsoft.com/defender-xdr/advanced-hunting-deviceprocessevents-table",
       "changes": "reworded"
     }
