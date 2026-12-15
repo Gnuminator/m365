@@ -7,8 +7,8 @@
   "services": [
     "intune"
   ],
-  "claim": "The Intune Win32 app pages hold several numbers. Size: a Windows app can be at most 30 GB per app (win32 page lines 44 and 93, add page line 27). Install script: a PowerShell script used as the install command can be at most 50 KB, and it runs in the same context as the app installer (add page line 110, win32 page lines 63 to 64). Dependencies: a Win32 app can have at most 100 dependencies counting the dependencies of included dependencies and the app itself, so an app with 100 dependencies has a graph size of 101 and the graph from several parents is summed, with a shared app counted once (add page lines 270 and 304 to 306). Dependencies must also be Win32 apps (add page line 272), and apps cannot be deleted while in a dependency relationship (add page line 286). Supersedence: at most 10 updated or replaced apps including references to other apps, because the whole graph counts, and at most 10 nodes in a supersedence relationship (add page lines 321 and 327); supersedence applies to Win32 apps only (supersedence page line 25) and cannot be used to swap an app with a dependency (line 17). Restart behaviour: the device restart grace period defaults to 1,440 minutes (24 hours) and can be at most 2 weeks, the countdown dialog default is 15 minutes, and the snooze default is 240 minutes (4 hours) and cannot exceed the grace period (win32 page lines 173 to 176).",
-  "caveat": "Source is the frozen memdocs copy: the Win32 overview page (ms.date 2026-02-06), the add Win32 page (ms.date 2026-04-14) and the supersedence page. Not live-checked. Not yet known: whether the 100 dependency limit is a hard block at upload or at assignment. The older Win32 gotcha records in the knowledge base are not replaced.",
+  "claim": "- Windows application size must not be greater than 30 GB per app. Windows application size is limited to 30 GB per app. - Windows application size is capped at 30 GB per app. - Scripts are limited to 50 KB in size - Scripts run in the same context as the app installer (system or user context) For PowerShell script installations, select **PowerShell script** to upload your install script (maximum size 50 KB). Intune packages the script with the app content and runs it in the same context as the app installer. There's a maximum of 100 dependencies, which include the dependencies of any included dependencies, as well as the app itself. - If an app has 100 dependencies, then the app graph has a total size of 101 (100 dependency apps + 1 parent app). - If an app is a dependency for multiple app \"graphs\", meaning that the dependency is somewhere in the dependency chain for some app graph, then all apps from all the separate graphs are summed to calculate the dependency size. For example, if graph A has 23 apps, graph B has 62 apps, and graph C has 20 apps, and app X exist as a dependency app somewhere in the dependency chain in all 3 graphs, then the total size of the graph is 103 (app X is only counted once), which surpasses the 100 limit restriction. Any Win32 app dependency needs to also be a Win32 app. Win32 apps added to Intune can't be removed while they are in a dependency relationship. These apps can only be deleted after the dependency relationship is removed. This requirement is applied to both parent and child apps in a dependency relationship. There's a maximum of 10 updated or replaced apps, including references to other apps. All apps in the graph count toward the maximum value of 10. There can be a maximum of 10 nodes in a supersedence relationship in Intune. App supersedence can only be applied to Win32 apps. Supersedence, which enables you to update and replace a version of a Win32 app, doesn't currently allow you to interchange the Win32 app with an app dependency. - **Device restart grace period (minutes)**: The default value is 1,440 minutes (24 hours). This value can be a maximum of 2 weeks. - **Select when to display the restart countdown dialog box before the restart occurs (minutes)**: The default value is 15 minutes. - **Select the snooze duration (minutes)**: The default value is 240 minutes (4 hours). The snooze value can't be more than the reboot grace period.",
+  "caveat": "Text read from the fresh Learn baseline captured 2026-12-13 for the Win32 overview page, the add Win32 page and the supersedence page. Not tested in a tenant. The supersedence page also says there can only be a maximum of 11 nodes in a single supersedence graph, while the other lines say 10 nodes; Not yet known which is right. Not yet known: whether the 100 dependency limit is a hard block at upload or at assignment. The older Win32 gotcha records in the knowledge base are not replaced.",
   "overview": {
     "asOf": {
       "sourceSnapshot": "Frozen memdocs copy (commit 4b5429df, taken 2026-09-02): intune/app-management/deployment/win32.md (ms.date 2026-02-06), add-win32.md (ms.date 2026-04-14) and configure-win32-supersedence.md.",
@@ -136,6 +136,710 @@
       "pin": "memdocs-4b5429df",
       "path": "intune/app-management/deployment/configure-win32-supersedence.md",
       "lines": "147-150",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/configure-win32-supersedence",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/win32.md",
+      "lines": "45",
+      "quote": "- Devices must be enrolled in Intune and either:",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/win32.md",
+      "lines": "50",
+      "quote": "- Windows application size must not be greater than 30 GB per app.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/win32.md",
+      "lines": "54",
+      "quote": "The [Microsoft Intune management extension (IME)](../../device-management/tools/management-extension-windows) provides Intune's Win32 app type capabilities on managed clients.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/win32.md",
+      "lines": "54",
+      "quote": "It's installed automatically when a PowerShell script or Win32 app is assigned to the user or device.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/win32.md",
+      "lines": "54",
+      "quote": "Additionally, the Intune management extension agent checks every hour (or on service or device restart) for any new Win32 app assignments.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/win32.md",
+      "lines": "58",
+      "quote": "When adding a Win32 app, you can upload a PowerShell script to serve as the installer instead of specifying a command line.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/win32.md",
+      "lines": "58",
+      "quote": "Intune packages the script with the app content and runs it in the same context as the app installer.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/win32.md",
+      "lines": "58",
+      "quote": "This capability enables richer setup workflows, including:",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/win32.md",
+      "lines": "63",
+      "quote": "- Complex conditional logic based on device state",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/win32.md",
+      "lines": "65",
+      "quote": "The PowerShell script runs in place of the standard install command, and installation results appear in the Intune admin center based on the script's return code.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/win32.md",
+      "lines": "69",
+      "quote": "- Scripts are limited to 50 KB in size",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/win32.md",
+      "lines": "70",
+      "quote": "- Scripts run in the same context as the app installer (system or user context)",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/win32.md",
+      "lines": "101",
+      "quote": "Windows application size is limited to 30 GB per app.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/win32.md",
+      "lines": "186",
+      "quote": "- **Device restart grace period (minutes)**: The default value is 1,440 minutes (24 hours).",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/win32.md",
+      "lines": "186",
+      "quote": "This value can be a maximum of 2 weeks.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/win32.md",
+      "lines": "187",
+      "quote": "- **Select when to display the restart countdown dialog box before the restart occurs (minutes)**: The default value is 15 minutes.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/win32.md",
+      "lines": "188",
+      "quote": "- **Allow user to snooze the restart notification**: You can choose **Yes** or **No**.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/win32.md",
+      "lines": "189",
+      "quote": "- **Select the snooze duration (minutes)**: The default value is 240 minutes (4 hours).",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/win32.md",
+      "lines": "189",
+      "quote": "The snooze value can't be more than the reboot grace period.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "30",
+      "quote": "- Windows application size is capped at 30 GB per app.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "112",
+      "quote": "For PowerShell script installations, select **PowerShell script** to upload your install script (maximum size 50 KB).",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "112",
+      "quote": "The script replaces the standard install command and enables richer setup workflows like prerequisite checks, configuration changes, and post-install actions.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "112",
+      "quote": "Intune packages the script with the app content and runs it in the same context as the app installer.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "112",
+      "quote": "Installation results appear in the Intune admin center based on the script's return code.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "274",
+      "quote": "You can add Win32 app dependencies only after your Win32 app has been added and uploaded to Intune.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "274",
+      "quote": "After your Win32 app has been added, you'll see the **Dependencies** option on the pane for your Win32 app.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "274",
+      "quote": "There's a maximum of 100 dependencies, which include the dependencies of any included dependencies, as well as the app itself.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "276",
+      "quote": "Any Win32 app dependency needs to also be a Win32 app.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "276",
+      "quote": "It doesn't support depending on other app types, such as single MSI LOB apps or Microsoft Store apps.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "278",
+      "quote": "When you're adding an app dependency, you can search based on the app name and publisher.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "278",
+      "quote": "Additionally, you can sort your added dependencies based on app name and publisher.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "278",
+      "quote": "Previously added app dependencies can't be selected in the list of added app dependencies.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "280",
+      "quote": "You can choose whether or not to install each dependent app automatically.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "280",
+      "quote": "By default, the **Automatically install** option is set to **Yes** for each dependency.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "280",
+      "quote": "By automatically installing a dependent app, even if the dependent app isn't targeted to the user or device, Intune will install the app on the device to satisfy the defined dependency relationship.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "284",
+      "quote": "You do not have to assign dependent apps; Intune automatically targets and installs them based on the app relationships that you create.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "288",
+      "quote": "The install status of a dependent app will be displayed within Intune only if the app is targeted to the user or device.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "290",
+      "quote": "It's important to note that a dependency can have recursive sub-dependencies, and each sub-dependency will be evaluated before the main dependency is evaluated.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "290",
+      "quote": "Additionally, evaluation and installation of dependencies doesn't follow a specific order at a dependency level.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "292",
+      "quote": "Win32 apps added to Intune can't be removed while they are in a dependency relationship.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "292",
+      "quote": "These apps can only be deleted after the dependency relationship is removed.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "292",
+      "quote": "This requirement is applied to both parent and child apps in a dependency relationship.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "292",
+      "quote": "Also, this requirement ensures that dependencies are enforced properly and that dependency behavior is more predictable.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "296",
+      "quote": "On the **Dependencies** page, select applications that must be installed before your Win32 app can be installed:",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "298",
+      "quote": "Select **Add** to display the **Add dependency** pane.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "299",
+      "quote": "Add the dependent apps, and then click **Select**.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "300",
+      "quote": "Choose whether to automatically install the dependent apps by selecting **Yes** or **No** under the **Automatically Install** column.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "302",
+      "quote": "After you've selected dependencies, select **Next** to display the **Scope tags** page.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "306",
+      "quote": "The user will see Windows notifications indicating that dependent apps are being downloaded and installed as part of the Win32 app installation process.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "310",
+      "quote": "The following bulleted list provides additional clarity about dependency limitations:",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "312",
+      "quote": "- If an app has 100 dependencies, then the app graph has a total size of 101 (100 dependency apps + 1 parent app).",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "313",
+      "quote": "- If an app has 3 dependencies, and one of the dependency apps has 2 dependencies, then the app graph has a total size of 6 (1 parent app + 3 dependency app + 2 dependency apps that are from another dependency app).",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "314",
+      "quote": "- If an app is a dependency for multiple app \"graphs\", meaning that the dependency is somewhere in the dependency chain for some app graph, then all apps from all the separate graphs are summed to calculate the dependency size.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "314",
+      "quote": "For example, if graph A has 23 apps, graph B has 62 apps, and graph C has 20 apps, and app X exist as a dependency app somewhere in the dependency chain in all 3 graphs, then the total size of the graph is 103 (app X is only counted once), which surpasses the 100 limit restriction.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "330",
+      "quote": "When you supersede an application, you can specify which app will be updated or replaced.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "330",
+      "quote": "To update an app, disable the uninstall previous version option.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "330",
+      "quote": "To replace an app, enable the uninstall previous version option.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "330",
+      "quote": "There's a maximum of 10 updated or replaced apps, including references to other apps.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "330",
+      "quote": "For example, your app references another app.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "330",
+      "quote": "This other app references other apps, and so on.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "330",
+      "quote": "This scenario creates a graph of apps.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "330",
+      "quote": "All apps in the graph count toward the maximum value of 10.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "332",
+      "quote": "To add apps that the current app will supersede:",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "334",
+      "quote": "In the **Supersedence** step, click **Add** to choose apps that should be superseded.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/add-win32.md",
+      "lines": "338",
+      "quote": "There can be a maximum of 10 nodes in a supersedence relationship in Intune.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/configure-win32-supersedence.md",
+      "lines": "15",
+      "quote": "After you [add a Win32 app to Intune](add-win32), you can use Intune to create one or more supersedence relationships between apps.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/configure-win32-supersedence",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/configure-win32-supersedence.md",
+      "lines": "15",
+      "quote": "In general, supersedence is where you update or replace something.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/configure-win32-supersedence",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/configure-win32-supersedence.md",
+      "lines": "15",
+      "quote": "In Intune, supersedence enables you to update and replace existing Win32 apps with newer versions of the same app or an entirely different Win32 app.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/configure-win32-supersedence",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/configure-win32-supersedence.md",
+      "lines": "15",
+      "quote": "This article provides an overview of the supersedence feature.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/configure-win32-supersedence",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/configure-win32-supersedence.md",
+      "lines": "19",
+      "quote": "Supersedence, which enables you to update and replace a version of a Win32 app, doesn't currently allow you to interchange the Win32 app with an app dependency.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/configure-win32-supersedence",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/configure-win32-supersedence.md",
+      "lines": "19",
+      "quote": "For more information about app dependencies, see [Dependencies](add-win32#step-5-dependencies).",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/configure-win32-supersedence",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/configure-win32-supersedence.md",
+      "lines": "21",
+      "quote": "Supersedence relationships can be created when adding or modifying a Win32 app within Intune.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/configure-win32-supersedence",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/configure-win32-supersedence.md",
+      "lines": "21",
+      "quote": "The **Supersedence** step allows you to specify any supersedence relationships related to the Win32 app.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/configure-win32-supersedence",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/configure-win32-supersedence.md",
+      "lines": "27",
+      "quote": "App supersedence can only be applied to Win32 apps.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/configure-win32-supersedence",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/configure-win32-supersedence.md",
+      "lines": "27",
+      "quote": "For more information, see [Add a Win32 app](add-win32) to Intune.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/configure-win32-supersedence",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/configure-win32-supersedence.md",
+      "lines": "29",
+      "quote": "A Microsoft Intune permission is required to create and edit Win32 app supersedence and dependency relationships with other apps.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/configure-win32-supersedence",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/configure-win32-supersedence.md",
+      "lines": "29",
+      "quote": "The permission is available under the **Mobile apps** category by selecting **Relate**.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/configure-win32-supersedence",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/configure-win32-supersedence.md",
+      "lines": "29",
+      "quote": "Starting in the **2202** service release, Intune administrators need this permission to add supersedence and dependency apps when creating or editing a Win32 app in Microsoft Intune admin center.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/configure-win32-supersedence",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/configure-win32-supersedence.md",
+      "lines": "29",
+      "quote": "To find this permission in [Microsoft Intune admin center](https://go.microsoft.com/fwlink/?linkid=2109431), choose **Tenant administration** &gt; **Roles** &gt; **All roles** &gt; **Create**.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/configure-win32-supersedence",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/configure-win32-supersedence.md",
+      "lines": "51",
+      "quote": "There can be a maximum of 10 nodes in a supersedence relationship in Intune.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/configure-win32-supersedence",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/configure-win32-supersedence.md",
+      "lines": "131",
+      "quote": "Supersedence chains occur when multiple apps are part of a supersedence relationship.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/configure-win32-supersedence",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/configure-win32-supersedence.md",
+      "lines": "131",
+      "quote": "For example, an IT admin could configure App A to be superseded by App B, and then later configure App B to be superseded by App C.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/configure-win32-supersedence",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/configure-win32-supersedence.md",
+      "lines": "131",
+      "quote": "In this scenario, a supersedence chain is created between App A, B, and C (as shown in the first case below).",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/configure-win32-supersedence",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/configure-win32-supersedence.md",
+      "lines": "131",
+      "quote": "Supersedence chains can have a maximum of 10 related nodes in the chain.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/configure-win32-supersedence",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/configure-win32-supersedence.md",
+      "lines": "131",
+      "quote": "For more information about this maximum, see Supersedence limitations.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/configure-win32-supersedence",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/configure-win32-supersedence.md",
+      "lines": "154",
+      "quote": "There can only be a maximum of 11 nodes in a single supersedence graph.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/configure-win32-supersedence",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/configure-win32-supersedence.md",
+      "lines": "154",
+      "quote": "The nodes include the superseding app, the superseded apps, and all subsequent related apps.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/configure-win32-supersedence",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "intune/app-management/deployment/configure-win32-supersedence.md",
+      "lines": "154",
+      "quote": "In the following diagram, there are five nodes in total, so five more nodes could be created until the max node count is reached.",
       "url": "https://learn.microsoft.com/intune/app-management/deployment/configure-win32-supersedence",
       "changes": "reworded"
     }

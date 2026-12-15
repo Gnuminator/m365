@@ -7,8 +7,8 @@
   "services": [
     "entra"
   ],
-  "claim": "To add an external MFA provider you need P1 or P2, the Authentication Policy Administrator role (or Global Administrator), and Privileged Role Administrator to grant admin consent to the provider's app. You also need three items from the provider: application ID, client ID and an OIDC discovery URL. In the admin center (Protection > Authentication methods > Policies > Add external method) the Display Name cannot be changed after creation. If admin consent is not given at creation time, the method stays disabled until consent is granted. The guide suggests enabling it first only for a test group, with optional break-glass exclusions. The same configuration can be created through Microsoft Graph (beta, externalAuthenticationMethodConfiguration) or PowerShell. Admin-registered users are added from the user's Authentication methods page. A new Conditional Access policy can take up to a few hours to take effect because of caching and replication.",
-  "caveat": "Stated by the docs, not tested in a tenant. The Graph call uses the beta endpoint on this page, so it may change. Not yet known: whether the display name can be fixed by deleting and recreating the method (the page says only that it cannot be changed). The troubleshooting table also says an admin consent error can be fixed by a Global Admin or Privileged Role Admin, while the prerequisites name Privileged Role Administrator only; Docs disagree mildly on who can consent (lines 26 and 378).",
+  "claim": "To add an external MFA provider you need P1 or P2, the Authentication Policy Administrator role (or Global Administrator), and Privileged Role Administrator to grant admin consent to the provider's app. You also need three items from the provider: application ID, client ID and an OIDC discovery URL. In the admin center (Protection > Authentication methods > Policies > Add external method) the Display Name cannot be changed after creation. When prompted, grant admin consent for the external provider's application. If you don't consent immediately, the method remains disabled until consent is granted. - Initially, target only your test user group (not **All users**). - Optionally configure exclude targets for break-glass/emergency accounts. If you prefer automation, use the Microsoft Graph API: POST https://graph.microsoft.com/beta/policies/authenticationMethodsPolicy/authenticationMethodConfigurations If users need to be registered for the external authentication method, admins can register them in the Microsoft Entra admin center: Select the user who needs to be registered for external MFA. In the User menu, select **Authentication Methods**, then select **+ Add Authentication Method**. Select one or more external MFA methods, and select **Save**. A new Conditional Access policy can take up to a few hours to take effect because of caching and replication.",
+  "caveat": "Stated by the docs, not tested in a tenant. The Graph call uses the beta endpoint on this page, so it may change. Not yet known: whether the display name can be fixed by deleting and recreating the method (the page says only that it cannot be changed). The troubleshooting table also says an admin consent error can be fixed by a Global Admin or Privileged Role Admin, while the prerequisites name Privileged Role Administrator only; Docs disagree mildly on who can consent (prerequisites versus the troubleshooting table, read from the fresh baseline captured 2026-12-13).",
   "basedOn": [],
   "sources": [
     {
@@ -50,6 +50,262 @@
       "pin": "entra-docs-670712f0",
       "path": "docs/identity/conditional-access/how-to-migrate-custom-controls-external-mfa.md",
       "lines": "378",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa.md",
+      "lines": "25",
+      "quote": "Before you begin, ensure you have:",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa.md",
+      "lines": "27",
+      "quote": "- Microsoft Entra ID P1 or P2 license.",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa.md",
+      "lines": "28",
+      "quote": "- [Authentication Policy Administrator](../role-based-access-control/permissions-reference#authentication-policy-administrator) role (or Global Administrator).",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa.md",
+      "lines": "29",
+      "quote": "- [Privileged Role Administrator](../role-based-access-control/permissions-reference#privileged-role-administrator) role to grant admin consent for the provider's application.",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa.md",
+      "lines": "30",
+      "quote": "- Metadata from your external MFA provider:",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa.md",
+      "lines": "31",
+      "quote": "- **Application ID**: App Registration ID (typically multitenant).",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa.md",
+      "lines": "32",
+      "quote": "- **Client ID**: Identifies Microsoft Entra requests to the provider.",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa.md",
+      "lines": "33",
+      "quote": "- **Discovery URL**: OIDC metadata endpoint (for example, `https://provider.example.com/.well-known/openid-configuration`).",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa.md",
+      "lines": "34",
+      "quote": "- A test user group in Microsoft Entra ID for testing.",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa.md",
+      "lines": "35",
+      "quote": "- An inventory of all existing Conditional Access policies that use custom controls.",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa.md",
+      "lines": "97",
+      "quote": "This step registers your external MFA provider as a recognized authentication method in Microsoft Entra ID.",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa.md",
+      "lines": "97",
+      "quote": "We recommend configuring your external MFA provider in the Microsoft Entra admin center for better visibility and easier management, but you can also use the Microsoft Graph API and PowerShell.",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa.md",
+      "lines": "65",
+      "quote": "Sign in to the [Microsoft Entra admin center](https://entra.microsoft.com) as at least an [Authentication Policy Administrator](../role-based-access-control/permissions-reference#authentication-policy-administrator).",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa.md",
+      "lines": "101",
+      "quote": "Browse to **Protection** &gt; **Authentication methods** &gt; **Policies**.",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa.md",
+      "lines": "102",
+      "quote": "Select **Add external method** (or **Add method** &gt; **External Authentication Method**).",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa.md",
+      "lines": "104",
+      "quote": "- **Display Name**: A user-friendly name (for example, \"Contoso External MFA - Duo\").",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa.md",
+      "lines": "104",
+      "quote": "This value can't be changed after creation.",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa.md",
+      "lines": "105",
+      "quote": "- **Client ID**: The Client ID provided by your external MFA vendor.",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa.md",
+      "lines": "106",
+      "quote": "- **App ID**: The Application (registration) ID for the provider's app in Microsoft Entra ID.",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa.md",
+      "lines": "107",
+      "quote": "- **Discovery Endpoint**: The OIDC discovery URL from your provider.",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa.md",
+      "lines": "108",
+      "quote": "When prompted, grant admin consent for the external provider's application.",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa.md",
+      "lines": "108",
+      "quote": "If you don't consent immediately, the method remains disabled until consent is granted.",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa.md",
+      "lines": "111",
+      "quote": "- Initially, target only your test user group (not **All users**).",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa.md",
+      "lines": "112",
+      "quote": "- Optionally configure exclude targets for break-glass/emergency accounts.",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa.md",
+      "lines": "119",
+      "quote": "POST https://graph.microsoft.com/beta/policies/authenticationMethodsPolicy/authenticationMethodConfigurations",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa.md",
+      "lines": "187",
+      "quote": "If users need to be registered for the external authentication method, admins can register them in the Microsoft Entra admin center:",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa.md",
+      "lines": "190",
+      "quote": "Select the user who needs to be registered for external MFA.",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa.md",
+      "lines": "191",
+      "quote": "In the User menu, select **Authentication Methods**, then select **+ Add Authentication Method**.",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa.md",
+      "lines": "193",
+      "quote": "Select one or more external MFA methods, and select **Save**.",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa.md",
+      "lines": "232",
+      "quote": "Due to caching and replication, it might take up to a few hours for a new policy to take effect at authentication time.",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa.md",
+      "lines": "383",
+      "quote": "| Admin consent error | Insufficient privileges | Use a Global Admin or Privileged Role Admin to grant consent |",
+      "url": "https://learn.microsoft.com/entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa.md",
+      "lines": "116",
+      "quote": "If you prefer automation, use the Microsoft Graph API:",
       "url": "https://learn.microsoft.com/entra/identity/conditional-access/how-to-migrate-custom-controls-external-mfa",
       "changes": "reworded"
     }
