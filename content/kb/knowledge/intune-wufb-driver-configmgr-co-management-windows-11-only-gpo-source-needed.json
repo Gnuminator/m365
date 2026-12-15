@@ -3,54 +3,84 @@
   "type": "knowledge",
   "id": "intune-wufb-driver-configmgr-co-management-windows-11-only-gpo-source-needed",
   "kind": "gotcha",
-  "title": "Using Intune driver updates while Configuration Manager keeps the Windows Update workload is documented as supported for Windows 11 and needs a group policy source setting",
+  "title": "Using Intune driver updates while Configuration Manager keeps the Windows Update workload needs a group policy source setting, on Windows 11 or Windows 10 2004 and later",
   "services": [
     "intune"
   ],
-  "claim": "The preferred path is moving the Windows Update workload to Intune. If an organization is not ready, the FAQ describes keeping the Windows Update workload on Configuration Manager and using Intune driver management, which it says is supported for Windows 11 devices, while for Windows 10 devices it recommends moving the workload or setting it to Pilot for a collection of in scope devices. This needs cloud attach or co-management enabled first so devices enrol in Intune. The steps include configuring driver policies in Intune, setting a domain based group policy for Windows Update as the source for Driver Updates, and enabling data collection, with the diagnostic data submission step and the device name collection step marked optional. The FAQ warns that because Configuration Manager uses a local group policy for the update source, configuring the same settings through Intune or a CSP gives an undefined and unpredictable device state. Diagnostic data is allowed by default, disabling it prevents Windows Update reports for Intune from reporting update information, and configuring diagnostic data settings through Intune needs the Device Configuration co-management workload moved to Intune.",
-  "caveat": "Stated by the docs from a frozen copy (Sep 2026), not tested in a tenant. Prerequisites that apply to every driver update policy record (manage-driver-updates.md lines 17-25 and its include files): Windows Pro, Pro Education, Enterprise or Education, with Enterprise LTSC not supported; devices that are managed by Intune, Microsoft Entra joined or Microsoft Entra hybrid joined (the only join states the page lists as supported, source lines 12-16 of the device configuration include); telemetry at Required or higher and the wlidsvc service running; Intune Plan 1 plus a Windows licence with the Autopatch entitlement; public cloud and GCC only. Moving feature updates to the cloud needs a feature update policy plus the Feature Updates source group policy, and update ring policies for quality or feature updates need the Windows Update workload moved (lines 95-97).",
+  "claim": "The recommended and preferred path to embrace cloud based updates is to move the Windows Update workload to Intune. If your organization isn't ready for this, you can use the Driver and Firmware management capability in Intune without moving the workload. First, enable cloud attach or co-management in your Configuration Manager hierarchy to enroll your managed devices in Intune. The scan source policy used in this procedure requires Windows 11, or Windows 10, version 2004 and later, and isn't available on earlier Windows 10 versions or on Windows Server 2016 and Windows Server 2019. On Windows 10, confirm that the legacy Dual Scan policy (Do not allow update deferral policies to cause scans against Windows Update) isn't enabled, because if both that policy and the scan source policy are configured on Windows 10, the device doesn't receive updates from Windows Update. The procedure leaves the Windows Update workload set to Configuration Manager, configures driver policies in Intune, and sets a domain-based group policy to set Windows Update as the source for Driver Updates. On earlier Configuration Manager versions, configuring the same settings from Intune or a CSP conflicts with the values that Configuration Manager writes and results in an unpredictable device state. Using Intune to configure the diagnostic data settings requires that you move the Device Configuration co-management workload to Intune.",
+  "caveat": "Stated by the docs, not tested in a tenant. Text read from the fresh Learn baseline captured 2026-12-12. This replaces an older version of the record that said the path was documented for Windows 11 only: the fresh page lists Windows 11 and Windows 10 version 2004 and later. Not yet known: the exact Configuration Manager versions that stop writing the scan source policy beyond the two the page names.",
   "basedOn": [],
   "sources": [
     {
-      "pin": "memdocs-4b5429df",
-      "path": "intune/device-updates/windows/manage-driver-updates.md",
-      "lines": "17-25",
-      "url": "https://learn.microsoft.com/intune/device-updates/windows/manage-driver-updates",
-      "changes": "reworded"
-    },
-    {
-      "pin": "memdocs-4b5429df",
-      "path": "intune/device-updates/windows/driver-updates-faq.yml",
-      "lines": "65-97",
+      "pin": "m365-baselines-627a699e",
+      "path": "intune/device-updates/windows/driver-updates-faq.md",
+      "lines": "83",
+      "quote": "The recommended and preferred path to embrace cloud based updates is to move the",
       "url": "https://learn.microsoft.com/intune/device-updates/windows/driver-updates-faq",
       "changes": "reworded"
     },
     {
-      "pin": "memdocs-4b5429df",
-      "path": "intune/device-updates/windows/includes/prerequisites-platform.md",
-      "lines": "12-19",
-      "url": "https://learn.microsoft.com/intune/device-updates/windows/manage-driver-updates",
+      "pin": "m365-baselines-627a699e",
+      "path": "intune/device-updates/windows/driver-updates-faq.md",
+      "lines": "83",
+      "quote": "If your organization isn't ready for this, you can use the Driver and Firmware management capability in Intune without moving the workload by completing the following steps:",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/driver-updates-faq",
       "changes": "reworded"
     },
     {
-      "pin": "memdocs-4b5429df",
-      "path": "intune/device-updates/windows/includes/prerequisites-licensing.md",
-      "lines": "12-14",
-      "url": "https://learn.microsoft.com/intune/device-updates/windows/manage-driver-updates",
+      "pin": "m365-baselines-627a699e",
+      "path": "intune/device-updates/windows/driver-updates-faq.md",
+      "lines": "81",
+      "quote": "first, enable [cloud attach](../../configmgr/cloud-attach/overview) or co-management in your Configuration Manager hierarchy to enroll your managed devices in Intune.",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/driver-updates-faq",
       "changes": "reworded"
     },
     {
-      "pin": "memdocs-4b5429df",
-      "path": "intune/device-updates/windows/includes/prerequisites-device-configuration.md",
-      "lines": "12-20",
-      "url": "https://learn.microsoft.com/intune/device-updates/windows/manage-driver-updates",
+      "pin": "m365-baselines-627a699e",
+      "path": "intune/device-updates/windows/driver-updates-faq.md",
+      "lines": "87",
+      "quote": "The scan source policy used in this procedure requires Windows 11, or Windows 10, version 2004 and later. It isn't available on earlier Windows 10 versions, or on Windows Server 2016 and Windows Server 2019.",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/driver-updates-faq",
       "changes": "reworded"
     },
     {
-      "pin": "memdocs-4b5429df",
-      "path": "intune/device-updates/windows/includes/prerequisites-cloud.md",
-      "lines": "12-15",
-      "url": "https://learn.microsoft.com/intune/device-updates/windows/manage-driver-updates",
+      "pin": "m365-baselines-627a699e",
+      "path": "intune/device-updates/windows/driver-updates-faq.md",
+      "lines": "89",
+      "quote": "If both that policy and the scan source policy are configured on Windows 10, the device doesn't receive updates from Windows Update.",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/driver-updates-faq",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "intune/device-updates/windows/driver-updates-faq.md",
+      "lines": "93",
+      "quote": "Leave the [Windows Update]",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/driver-updates-faq",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "intune/device-updates/windows/driver-updates-faq.md",
+      "lines": "95",
+      "quote": "Configure a domain-based group policy to set **Windows Update** as the source for **Driver Updates**",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/driver-updates-faq",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "intune/device-updates/windows/driver-updates-faq.md",
+      "lines": "108",
+      "quote": "Configuring the same settings from Intune or a CSP conflicts with the values that Configuration Manager writes, and results in an unpredictable device state.",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/driver-updates-faq",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "intune/device-updates/windows/driver-updates-faq.md",
+      "lines": "124",
+      "quote": "Using Intune to configure any of the diagnostic data settings mentioned earlier requires that you move the",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/driver-updates-faq",
       "changes": "reworded"
     }
   ],
@@ -66,5 +96,5 @@
     }
   ],
   "created": "2026-12-06",
-  "updated": "2026-12-08"
+  "updated": "2026-12-14"
 }
