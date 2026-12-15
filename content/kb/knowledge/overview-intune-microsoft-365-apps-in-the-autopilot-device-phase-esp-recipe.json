@@ -7,8 +7,8 @@
   "services": [
     "intune"
   ],
-  "claim": "To have Microsoft 365 Apps installed before the user reaches the desktop during Windows Autopilot, the Enrollment Status Page (ESP) has to wait for the install, and the install has to be one the ESP can track in the device setup phase. The ESP tracks apps that are deployed in a device context and targeted to devices, so the app is assigned as Required to a device group, and it is added to the Selected blocking apps list in the ESP profile (with Block device use until all apps and profiles are installed set to Yes). The docs add one important warning: the built-in Microsoft 365 Apps app type is not installed by the Intune management extension, so while the ESP tracks it, it can collide with another tracked Win32 install and hang the ESP. The docs therefore recommend deploying Microsoft 365 Apps as a Win32 app when it is a tracked app in the ESP.",
-  "caveat": "Based on a frozen docs copy (Sep 2026; setup-status-page.md is dated 01/20/2026, add-microsoft-365-windows.md 04/23/2026, add-win32.md 04/14/2026), not tested in a tenant. The live check has not been done for this record. The docs do not give one complete recipe for this. The steps below combine three pages, and the combination is flagged as an Inference where it is the author's reading. Not yet known: how to package the Office Deployment Tool as a Win32 app for this case. The frozen pages recommend the Win32 type but do not show the packaging, and the ODT pages read for the ODT record do not mention Autopilot or the ESP. Not yet known: whether the same advice applies to Autopilot device preparation (it does not use the ESP).",
+  "claim": "The ESP tracks the installation of apps deployed in a device context and targeted to devices. If devices are provisioned using Windows Autopilot and you intend to deploy Microsoft 365 Apps as a tracked app during the enrollment status page (ESP) process, we recommend deploying Microsoft 365 Apps as a Win32 app. Unlike Win32 apps in Intune, the installation of the Microsoft 365 Apps app type isn't managed by the Intune Management Extension (IME). Installing a Microsoft 365 Apps app during ESP can create an installation concurrency issue, where the Microsoft 365 Apps app begins installing while there's an ongoing installation of a Win32 app (also tracked during ESP), which causes the ESP to fail. Choose Yes for Block device use until all apps and profiles are installed. Choose Selected for Block device use until these required apps are installed if they're assigned to the user/device. The apps in this list are used by Intune to filter the list that should be considered blocking. It doesn't specify what apps should be installed. To prevent the ESP from hanging during installation and causing a failed deployment, we recommend deploying Microsoft 365 Apps with Microsoft Intune by using the Win32 app type.",
+  "caveat": "Stated by the docs, not tested in a tenant. Text read from the fresh Learn baseline captured 2026-12-12. The Win32 app page was not re-read for this rewrite. Not yet known: whether the concurrency problem still applies on current Microsoft 365 Apps servicing.",
   "overview": {
     "asOf": {
       "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-09).",
@@ -79,59 +79,75 @@
   ],
   "sources": [
     {
-      "pin": "memdocs-4b5429df",
+      "pin": "m365-baselines-aa1157ed",
       "path": "intune/device-enrollment/windows/setup-status-page.md",
-      "lines": "10-15",
+      "lines": "291",
+      "quote": "The ESP tracks the installation of apps deployed in a device context and targeted to devices",
       "url": "https://learn.microsoft.com/intune/device-enrollment/windows/setup-status-page",
       "changes": "reworded"
     },
     {
-      "pin": "memdocs-4b5429df",
-      "path": "intune/device-enrollment/windows/setup-status-page.md",
-      "lines": "82-91",
-      "url": "https://learn.microsoft.com/intune/device-enrollment/windows/setup-status-page",
-      "changes": "reworded"
-    },
-    {
-      "pin": "memdocs-4b5429df",
-      "path": "intune/device-enrollment/windows/setup-status-page.md",
-      "lines": "198",
-      "url": "https://learn.microsoft.com/intune/device-enrollment/windows/setup-status-page",
-      "changes": "reworded"
-    },
-    {
-      "pin": "memdocs-4b5429df",
-      "path": "intune/device-enrollment/windows/setup-status-page.md",
-      "lines": "206-222",
-      "url": "https://learn.microsoft.com/intune/device-enrollment/windows/setup-status-page",
-      "changes": "reworded"
-    },
-    {
-      "pin": "memdocs-4b5429df",
-      "path": "intune/device-enrollment/windows/setup-status-page.md",
-      "lines": "285-298",
-      "url": "https://learn.microsoft.com/intune/device-enrollment/windows/setup-status-page",
-      "changes": "reworded"
-    },
-    {
-      "pin": "memdocs-4b5429df",
-      "path": "intune/device-enrollment/windows/setup-status-page.md",
-      "lines": "335-362",
-      "url": "https://learn.microsoft.com/intune/device-enrollment/windows/setup-status-page",
-      "changes": "reworded"
-    },
-    {
-      "pin": "memdocs-4b5429df",
+      "pin": "m365-baselines-aa1157ed",
       "path": "intune/app-management/deployment/add-microsoft-365-windows.md",
-      "lines": "20-38",
+      "lines": "39",
+      "quote": "If devices are provisioned using Windows Autopilot and you intend to deploy Microsoft 365 Apps as a tracked app during the enrollment status page (ESP) process, we recommend deploying Microsoft 365 Apps as a Win32 app.",
       "url": "https://learn.microsoft.com/intune/app-management/deployment/add-microsoft-365-windows",
       "changes": "reworded"
     },
     {
-      "pin": "memdocs-4b5429df",
-      "path": "intune/app-management/deployment/add-win32.md",
-      "lines": "138-145",
-      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-win32",
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/app-management/deployment/add-microsoft-365-windows.md",
+      "lines": "39",
+      "quote": "Unlike Win32 apps in Intune, the installation of the **Microsoft 365 Apps** app type isn't managed by the Intune Management Extension (IME).",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-microsoft-365-windows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/app-management/deployment/add-microsoft-365-windows.md",
+      "lines": "39",
+      "quote": "Installing a **Microsoft 365 Apps** app during ESP can create an installation concurrency issue, where the **Microsoft 365 Apps** app begins installing while there's an ongoing installation of a Win32 app (also tracked during ESP), which causes the ESP to fail.",
+      "url": "https://learn.microsoft.com/intune/app-management/deployment/add-microsoft-365-windows",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/device-enrollment/windows/setup-status-page.md",
+      "lines": "216",
+      "quote": "Choose **Yes** for **Block device use until all apps and profiles are installed**.",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/windows/setup-status-page",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/device-enrollment/windows/setup-status-page.md",
+      "lines": "217",
+      "quote": "Choose **Selected** for **Block device use until these required apps are installed if they're assigned to the user/device**.",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/windows/setup-status-page",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/device-enrollment/windows/setup-status-page.md",
+      "lines": "220",
+      "quote": "The apps in this list are used by Intune to filter the list that should be considered blocking.",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/windows/setup-status-page",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/device-enrollment/windows/setup-status-page.md",
+      "lines": "220",
+      "quote": "It doesn't specify what apps should be installed.",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/windows/setup-status-page",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/device-enrollment/windows/setup-status-page.md",
+      "lines": "376",
+      "quote": "To prevent the ESP from hanging during installation and causing a failed deployment, we recommend deploying Microsoft 365 Apps with Microsoft Intune by using the *Win32* app type.",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/windows/setup-status-page",
       "changes": "reworded"
     }
   ],
@@ -147,5 +163,5 @@
     }
   ],
   "created": "2026-12-09",
-  "updated": "2026-12-09"
+  "updated": "2026-12-14"
 }
