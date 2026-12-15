@@ -2,93 +2,126 @@
   "schema": "knowledge/1",
   "type": "knowledge",
   "id": "overview-intune-app-protection-monitor-validate-and-read-client-logs",
-  "kind": "overview",
-  "title": "App protection policies: monitor the status report, validate a pilot and read client logs",
+  "kind": "behaviour",
+  "title": "App protection policies: status report, validating a pilot and collecting client logs",
   "services": [
     "intune"
   ],
-  "claim": "Three Intune pages cover how to see whether app protection (MAM) policies actually work. The App protection status report (Apps, Monitor, App protection status) shows per user and app instance which policy applies and when the app last synced (monitor-policies.md lines 11 and 25 to 26). Validation is a pilot: the page says users are unlikely to report problems because a broken app protection setup just gives them unrestricted access, so you should pilot with a small group who deliberately test the restrictions (validate-policy-setup.md line 14). If behaviour is wrong, check the user's app protection and Microsoft 365 licences and whether each app shows Checked in or Not checked in (validate-policy-setup.md lines 18 to 22). The client logs page lists the settings recorded in the app protection logs, collected through Microsoft Edge on iOS/iPadOS and Android, or MDMDiag and event logs on Windows (troubleshoot-protection-logs.md lines 11 to 19).",
-  "caveat": "Based on a frozen docs copy (Sep 2026). Page dates: monitor-policies.md 06/16/2024, validate-policy-setup.md 01/06/2025, troubleshoot-protection-logs.md 10/23/2025. Not tested in a tenant. The portal pages may have changed since 2024. The full log setting tables (iOS and Android, roughly 100 rows) were not read in full and are not repeated here; use the page for a setting name lookup. Not yet known: how long the report takes to show a brand new user beyond the check-in times on the page.",
-  "overview": {
-    "asOf": {
-      "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-09). Page dates: monitor-policies.md 06/16/2024, validate-policy-setup.md 01/06/2025, troubleshoot-protection-logs.md 10/23/2025.",
-      "liveCheck": {
-        "status": "not-yet-done",
-        "note": "Partly done 2026-12-09 on the owner's PC (sentence comparison of the cited pages, script verdict unchanged: no cited sentence differed; page text not captured, so not a read of the whole pages). See LIVECHECK-FIXES-2026-12-09.md."
-      }
-    },
-    "docsDisagree": [
-      "None found in the pages read."
-    ],
-    "whatItIs": "The monitoring side of app protection. The report keeps app protection data for a minimum of 90 days, and every app instance that checked in within the past 90 days is in it (monitor-policies.md line 13). An app instance is a unique user plus app plus device that has checked in (monitor-policies.md line 33). Columns include user, email, app, app version, device type, management type (for example unmanaged, MDM or Android Enterprise), platform, policy name, last sync, compliance state and for iOS the SDK version (monitor-policies.md lines 28 to 48).",
-    "whenToUse": [
-      "You rolled out an app protection policy and need proof it reached users: open the status report and look for the user, app and policy name (monitor-policies.md lines 25 to 38).",
-      "A user can open a protected app with no restrictions, or no policy seems to apply: use the validation checks (validate-policy-setup.md lines 18 to 36).",
-      "You need to see which app protection settings the app actually received on the device: use the client logs (troubleshoot-protection-logs.md lines 11 to 24)."
-    ],
-    "alternatives": [
-      {
-        "name": "Other Intune reports",
-        "useWhen": "[Advice, not in source] You need device level rather than app instance level data. The monitor page links the Intune reports overview under See also (monitor-policies.md line 66)."
-      }
-    ],
-    "steps": [
-      "Open the report: Apps, Monitor, App protection status (monitor-policies.md line 26).",
-      "To check one user: choose the Assigned users tile, select Select user, pick the user, and read whether the user is licensed for app protection and Microsoft 365 and the app status for all the user's devices (validate-policy-setup.md lines 26 to 28).",
-      "Act on what you see: unlicensed for app protection, assign an Intune licence; unlicensed for Microsoft 365, get a licence; app Not checked in, check that an app protection policy is configured for that app (validate-policy-setup.md lines 33 to 35). Make sure these conditions hold for all users that should get app protection (line 36).",
-      "Collect logs when you need the received settings: on iOS/iPadOS and Android use Microsoft Edge to collect managed app logs, on Windows use MDMDiag and event logs (troubleshoot-protection-logs.md lines 13 to 19).",
-      "Pilot new policies with a small group of users who deliberately test the app protection restrictions (validate-policy-setup.md line 14). [Advice, not in source] Examples of what to try: copy, paste, save and the conditional launch rules."
-    ],
-    "prerequisites": [
-      "An admin role that can see the app protection reports. Not yet known: the exact role. Note the page says when you delete a policy, scoped admins stop seeing its app instances while Global Administrators still see the policy name listed as not available (monitor-policies.md line 17).",
-      "Users licensed for Intune app protection and Microsoft 365 for the checks (validate-policy-setup.md lines 20 to 21).",
-      "For logs: Intune Diagnostics enabled on the mobile client (troubleshoot-protection-logs.md line 11)."
-    ],
-    "pitfalls": [
-      {
-        "text": "Last sync is when Intune last saw the app instance, not when the user last used the app. The page says the exportable CSV report shows the newest time within 1 minute (minimum) to 30 minutes (maximum), while the in-console User status report shows it instantly, so the two can differ slightly. The page gives the check-in interval as usually 30 minutes for active usage (monitor-policies.md lines 51 to 56)."
-      },
-      {
-        "text": "For iOS 16 and later devices, Device Name in all app protection reports is a generic device name (monitor-policies.md line 21)."
-      },
-      {
-        "text": "A broken policy is silent. The user gets unrestricted access and does not know there is a problem, so absence of user complaints proves nothing (validate-policy-setup.md line 14)."
-      },
-      {
-        "text": "Licences are the first suspect: the page lists app protection licence, Microsoft 365 licence and Checked in status as the three things to check (validate-policy-setup.md lines 20 to 22).",
-        "record": "knowledge/intune-mam-apps-need-intune-license-targeted-group-and-the-app-in-the-policy"
-      },
-      {
-        "text": "On Android Fully Managed devices, the Intune Company Portal app may be visible under all apps in certain instances, when an app tied to an app protection policy is not installed or not launched (troubleshoot-protection-logs.md lines 21 to 22)."
-      }
-    ],
-    "troubleshooting": [
-      "Log setting names map to policy settings in the admin center: for example AccessRecheckOfflineTimeout is Offline grace period with action Block access (minutes), PINEnabled is PIN for access, MinOsVersion is Min OS version with action Block access. The page has a table for iOS/iPadOS (troubleshoot-protection-logs.md lines 28 to 95) and a separate table for Android further down the page, which this record did not read.",
-      "Some logged settings have no admin control or are not actively used by the Intune service, as marked in the tables (troubleshoot-protection-logs.md lines 40, 47, 48 and 77)."
-    ]
-  },
+  "claim": "You can monitor the status of the app protection policies that you applied to users from the Intune app protection pane in Intune. The App protection status report is under Apps, Monitor, App protection status, and its Last sync column is the timestamp of the last sync of the app with Microsoft Intune. App protection data is retained for a minimum of 90 days. To validate the setup, the validation page says users are unlikely to report issues since app protection is a data protection tool, because a problem with the app protection configuration leaves the user with unrestricted access, and recommends piloting your app protection policies with a small group of users who can deliberately test the app protection restrictions. If testing shows that behavior isn't as expected, check whether the users are licensed for app protection, whether the users are licensed for Microsoft 365, and whether the status of each of the users' app protection apps is Checked in or Not checked in. For logs, use Microsoft Edge for iOS/iPadOS to collect logs on iOS/iPadOS devices, use MDMDiag and event logs on Windows devices, and use Microsoft Edge for Android on Android devices.",
+  "caveat": "Stated by the docs, not tested in a tenant. Text read from the Learn pages on 2026-12-12 and 2026-12-14 (baselines pin m365-baselines-41cb71d9, retrieved 2026-12-15). Rewritten 2026-12-15 from the fresh Learn pages (How to monitor app protection policies, Validate your app protection policy setup, and Review app protection policy logs). This record was an overview with a longer block built on the older pages; that block was removed on 2026-12-15 because it was not backed by quotes from the fresh pages. The tables of logged settings on the log page and the per-column list of the status report are not repeated here. A fresh overview can be built later.",
   "related": [
     "knowledge/intune-mam-apps-need-intune-license-targeted-group-and-the-app-in-the-policy"
   ],
   "sources": [
     {
-      "pin": "memdocs-4b5429df",
+      "pin": "m365-baselines-41cb71d9",
       "path": "intune/app-management/protection/monitor-policies.md",
-      "lines": "11-66",
+      "lines": "15",
+      "quote": "You can monitor the status of the app protection policies that you applied to users from the Intune app protection pane in Intune.",
       "url": "https://learn.microsoft.com/intune/app-management/protection/monitor-policies",
       "changes": "reworded"
     },
     {
-      "pin": "memdocs-4b5429df",
+      "pin": "m365-baselines-41cb71d9",
+      "path": "intune/app-management/protection/monitor-policies.md",
+      "lines": "31",
+      "quote": "Select **Apps** &gt; **Monitor** &gt; **App protection status**.",
+      "url": "https://learn.microsoft.com/intune/app-management/protection/monitor-policies",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-41cb71d9",
+      "path": "intune/app-management/protection/monitor-policies.md",
+      "lines": "44",
+      "quote": "**Last sync**: The timestamp of the last sync of the app with Microsoft Intune.",
+      "url": "https://learn.microsoft.com/intune/app-management/protection/monitor-policies",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-41cb71d9",
+      "path": "intune/app-management/protection/monitor-policies.md",
+      "lines": "17",
+      "quote": "App protection data is retained for a minimum of 90 days.",
+      "url": "https://learn.microsoft.com/intune/app-management/protection/monitor-policies",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-41cb71d9",
       "path": "intune/app-management/protection/validate-policy-setup.md",
-      "lines": "11-44",
+      "lines": "19",
+      "quote": "Users are unlikely to report issues since app protection is a data protection tool.",
       "url": "https://learn.microsoft.com/intune/app-management/protection/validate-policy-setup",
       "changes": "reworded"
     },
     {
-      "pin": "memdocs-4b5429df",
+      "pin": "m365-baselines-41cb71d9",
+      "path": "intune/app-management/protection/validate-policy-setup.md",
+      "lines": "19",
+      "quote": "If there's a problem with the app protection configuration, the user will have unrestricted access",
+      "url": "https://learn.microsoft.com/intune/app-management/protection/validate-policy-setup",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-41cb71d9",
+      "path": "intune/app-management/protection/validate-policy-setup.md",
+      "lines": "19",
+      "quote": "we recommend you validate your app protection configuration by piloting your app protection policies with a small group of users who can deliberately test the app protection restrictions.",
+      "url": "https://learn.microsoft.com/intune/app-management/protection/validate-policy-setup",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-41cb71d9",
+      "path": "intune/app-management/protection/validate-policy-setup.md",
+      "lines": "23",
+      "quote": "If testing shows that your app protection policy behavior isn't functioning as expected, check these items:",
+      "url": "https://learn.microsoft.com/intune/app-management/protection/validate-policy-setup",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-41cb71d9",
+      "path": "intune/app-management/protection/validate-policy-setup.md",
+      "lines": "25",
+      "quote": "Are the users licensed for app protection?",
+      "url": "https://learn.microsoft.com/intune/app-management/protection/validate-policy-setup",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-41cb71d9",
+      "path": "intune/app-management/protection/validate-policy-setup.md",
+      "lines": "26",
+      "quote": "Are the users licensed for Microsoft 365?",
+      "url": "https://learn.microsoft.com/intune/app-management/protection/validate-policy-setup",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-41cb71d9",
+      "path": "intune/app-management/protection/validate-policy-setup.md",
+      "lines": "27",
+      "quote": "Is the status of each of the users' app protection apps as expected. The possible statuses for the apps are **Checked in** and **Not checked in**.",
+      "url": "https://learn.microsoft.com/intune/app-management/protection/validate-policy-setup",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-41cb71d9",
       "path": "intune/app-management/protection/troubleshoot-protection-logs.md",
-      "lines": "11-95",
+      "lines": "19",
+      "quote": "**iOS/iPadOS devices** - Use Microsoft Edge for iOS/iPadOS to collect logs.",
+      "url": "https://learn.microsoft.com/intune/app-management/protection/troubleshoot-protection-logs",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-41cb71d9",
+      "path": "intune/app-management/protection/troubleshoot-protection-logs.md",
+      "lines": "23",
+      "quote": "**Windows devices** - Use *MDMDiag* and event logs.",
+      "url": "https://learn.microsoft.com/intune/app-management/protection/troubleshoot-protection-logs",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-41cb71d9",
+      "path": "intune/app-management/protection/troubleshoot-protection-logs.md",
+      "lines": "24",
+      "quote": "**Android devices** - Use Microsoft Edge for Android to collect logs.",
       "url": "https://learn.microsoft.com/intune/app-management/protection/troubleshoot-protection-logs",
       "changes": "reworded"
     }
@@ -105,5 +138,5 @@
     }
   ],
   "created": "2026-12-09",
-  "updated": "2026-12-09"
+  "updated": "2026-12-14"
 }
