@@ -8,70 +8,143 @@
     "autopilot",
     "intune"
   ],
-  "claim": "Since the Intune 2411 release the Autopilot deployment report and the AutopilotEvents Graph API return 50 records at a time, use skipToken or the export API with reportName AutopilotV1DeploymentStatus to get all. The report does not currently support column sorting (added August 29, 2024; the page says it will be addressed in the future). The Enrolled date in the device lists shows the Autopilot registration date and not the enrollment date; query Graph for createdDateTime on devices with the ZTDID physical id. An older entry says the report changed In progress to Failed after 4 hours without a status, which could be wrong for powered-off devices; the page marks that issue as resolved (updated March 20, 2025). Deployments longer than one hour might not show updated status. Deployment duration includes the time a user takes to sign in at the lock screen when the ESP is set to show the Account setup phase and a reboot occurred during OOBE.",
-  "caveat": "Stated by the docs from a frozen copy (Sep 2026), not tested in a tenant. Known-issue entries age quickly, so check the live page. Some entries are marked resolved or old (2022 to 2024). The Windows Autopilot deployment report (preview) shows a failed status for any device with an initial deployment failure, and for later attempts through Try again or Continue to desktop the status does not update to reflect it, so a Failed row can be a retry that succeeded and a reset adds a new row (lines 288-290). Filtering Autopilot devices in Intune might not work, and the page points to Graph as the workaround (lines 245-247).",
+  "claim": "The Windows Autopilot deployment report and AutopilotEvents Graph API only returns 50 records at a time. In Intune's 2411 release, we've updated the backend infrastructure of the Windows Autopilot deployment report for consistency with other Intune reports. Use the `skipToken` parameter to get additional pages of data with the Windows AutopilotEvents Graph API. Use the export API with `reportName` **AutopilotV1DeploymentStatus** to get all records. The Windows Autopilot deployment report doesn't support sorting. The Windows Autopilot deployment report was updated to a new infrastructure that doesn't currently support column sorting. The issue will be addressed in the future. Enrolled date for Windows Autopilot device is incorrect. The **Enrolled date** in the **Devices | All devices** and **Windows | Windows devices** panes display the date the device was registered to Windows Autopilot instead of the date it was enrolled to Windows Autopilot. For a more accurate date for when the device enrolled to the tenant: Use the Intune Graph API to query the device: `devices?$filter=physicalIds/any(p: startswith(p, '[ZTDID]'))&$select=id,deviceId,displayName,physicalIds,createdDateTime`. Use the Windows Autopilot deployment report for recently deployed devices. Windows Autopilot deployments that take longer than one hour might display an incomplete deployment status in the deployment report. If the device successfully enrolls but doesn't complete provisioning after more than one hour, the device status might not be updated in the report. The deployment duration value in the Windows Autopilot report includes the time between enrollment and completion of the **Account setup** phase of the Enrollment status page (ESP). The time it takes for the user to sign in is going to be included in the total deployment duration.",
+  "caveat": "Stated by the docs, not tested in a tenant. Text read from the fresh Learn baseline captured 2026-12-12. Rewritten 2026-12-15 from the fresh Learn page (Windows Autopilot known issues). Known-issue entries age quickly, so check the live page. The page lists the 50-record entry as added December 4, 2024, the sorting entry as added August 29, 2024, and the Enrolled date entry as added November 1, 2023. Related entries that this record does not quote: the report that showed Failed after 4 hours without a status is marked 'This issue is resolved.' on the page, and the deployment report (preview) failed-status entry says a reset adds a new row. Not yet known: whether column sorting has been added since the page was read.",
   "basedOn": [],
   "sources": [
     {
-      "pin": "memdocs-4b5429df",
+      "pin": "m365-baselines-f20e73a3",
       "path": "autopilot/known-issues.md",
-      "lines": "90-94",
+      "lines": "160",
+      "quote": "Windows Autopilot deployment report and AutopilotEvents Graph API only returns 50 records at a time",
       "url": "https://learn.microsoft.com/autopilot/known-issues",
       "changes": "reworded"
     },
     {
-      "pin": "memdocs-4b5429df",
+      "pin": "m365-baselines-f20e73a3",
       "path": "autopilot/known-issues.md",
-      "lines": "141-149",
+      "lines": "164",
+      "quote": "In Intune's 2411 release, we've updated the backend infrastructure of the Windows Autopilot deployment report for consistency with other Intune reports.",
       "url": "https://learn.microsoft.com/autopilot/known-issues",
       "changes": "reworded"
     },
     {
-      "pin": "memdocs-4b5429df",
+      "pin": "m365-baselines-f20e73a3",
       "path": "autopilot/known-issues.md",
-      "lines": "156-163",
+      "lines": "166",
+      "quote": "Use the `skipToken` parameter to get additional pages of data with the Windows AutopilotEvents Graph API.",
       "url": "https://learn.microsoft.com/autopilot/known-issues",
       "changes": "reworded"
     },
     {
-      "pin": "memdocs-4b5429df",
+      "pin": "m365-baselines-f20e73a3",
       "path": "autopilot/known-issues.md",
-      "lines": "180-184",
+      "lines": "167",
+      "quote": "with `reportName` **AutopilotV1DeploymentStatus** to get all records.",
       "url": "https://learn.microsoft.com/autopilot/known-issues",
       "changes": "reworded"
     },
     {
-      "pin": "memdocs-4b5429df",
+      "pin": "m365-baselines-f20e73a3",
       "path": "autopilot/known-issues.md",
-      "lines": "229-241",
+      "lines": "183",
+      "quote": "Windows Autopilot deployment report doesn't support sorting",
       "url": "https://learn.microsoft.com/autopilot/known-issues",
       "changes": "reworded"
     },
     {
-      "pin": "memdocs-4b5429df",
+      "pin": "m365-baselines-f20e73a3",
       "path": "autopilot/known-issues.md",
-      "lines": "243-247",
+      "lines": "187",
+      "quote": "The Windows Autopilot deployment report was updated to a new infrastructure that doesn't currently support column sorting.",
       "url": "https://learn.microsoft.com/autopilot/known-issues",
       "changes": "reworded"
     },
     {
-      "pin": "memdocs-4b5429df",
+      "pin": "m365-baselines-f20e73a3",
       "path": "autopilot/known-issues.md",
-      "lines": "286-296",
+      "lines": "187",
+      "quote": "The issue will be addressed in the future.",
       "url": "https://learn.microsoft.com/autopilot/known-issues",
       "changes": "reworded"
     },
     {
-      "pin": "memdocs-4b5429df",
+      "pin": "m365-baselines-f20e73a3",
       "path": "autopilot/known-issues.md",
-      "lines": "245-247",
+      "lines": "226",
+      "quote": "Enrolled date for Windows Autopilot device is incorrect",
       "url": "https://learn.microsoft.com/autopilot/known-issues",
       "changes": "reworded"
     },
     {
-      "pin": "memdocs-4b5429df",
+      "pin": "m365-baselines-f20e73a3",
       "path": "autopilot/known-issues.md",
-      "lines": "288-290",
+      "lines": "230",
+      "quote": "The **Enrolled date** in the **Devices | All devices** and **Windows | Windows devices** panes display the date the device was registered to Windows Autopilot instead of the date it was enrolled to Windows Autopilot.",
+      "url": "https://learn.microsoft.com/autopilot/known-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-f20e73a3",
+      "path": "autopilot/known-issues.md",
+      "lines": "230",
+      "quote": "For a more accurate date for when the device enrolled to the tenant:",
+      "url": "https://learn.microsoft.com/autopilot/known-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-f20e73a3",
+      "path": "autopilot/known-issues.md",
+      "lines": "232",
+      "quote": "Use the Intune Graph API to query the device:",
+      "url": "https://learn.microsoft.com/autopilot/known-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-f20e73a3",
+      "path": "autopilot/known-issues.md",
+      "lines": "234",
+      "quote": "`devices?$filter=physicalIds/any(p: startswith(p, '[ZTDID]'))&$select=id,deviceId,displayName,physicalIds,createdDateTime`",
+      "url": "https://learn.microsoft.com/autopilot/known-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-f20e73a3",
+      "path": "autopilot/known-issues.md",
+      "lines": "237",
+      "quote": "Use the Windows Autopilot deployment report for recently deployed devices.",
+      "url": "https://learn.microsoft.com/autopilot/known-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-f20e73a3",
+      "path": "autopilot/known-issues.md",
+      "lines": "291",
+      "quote": "Windows Autopilot deployments that take longer than one hour might display an incomplete deployment status in the deployment report.",
+      "url": "https://learn.microsoft.com/autopilot/known-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-f20e73a3",
+      "path": "autopilot/known-issues.md",
+      "lines": "291",
+      "quote": "If the device successfully enrolls but doesn't complete provisioning after more than one hour, the device status might not be updated in the report.",
+      "url": "https://learn.microsoft.com/autopilot/known-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-f20e73a3",
+      "path": "autopilot/known-issues.md",
+      "lines": "105",
+      "quote": "The deployment duration value in the Windows Autopilot report includes the time between enrollment and completion of the **Account setup** phase of the Enrollment status page (ESP).",
+      "url": "https://learn.microsoft.com/autopilot/known-issues",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-f20e73a3",
+      "path": "autopilot/known-issues.md",
+      "lines": "105",
+      "quote": "The time it takes for the user to sign in is going to be included in the total deployment duration.",
       "url": "https://learn.microsoft.com/autopilot/known-issues",
       "changes": "reworded"
     }
@@ -88,5 +161,5 @@
     }
   ],
   "created": "2026-12-06",
-  "updated": "2026-12-06"
+  "updated": "2026-12-14"
 }
