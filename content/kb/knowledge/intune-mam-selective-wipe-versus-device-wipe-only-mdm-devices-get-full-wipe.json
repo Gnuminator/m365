@@ -3,47 +3,76 @@
   "type": "knowledge",
   "id": "intune-mam-selective-wipe-versus-device-wipe-only-mdm-devices-get-full-wipe",
   "kind": "limit",
-  "title": "Full device wipe and MDM retire need enrollment; unenrolled devices only get the MAM selective wipe",
+  "title": "Full device wipe and selective wipe for MDM need an Intune-enrolled device; MAM selective wipe removes company app data",
   "services": [
     "intune"
   ],
-  "claim": "Intune has three removal routes: full device wipe (factory reset, removes the device from Intune), selective wipe for MDM (retire), and MAM selective wipe of one user's corporate data in apps. The first two work only on devices enrolled in Intune MDM. App protection also lets a failed access check trigger a wipe as an action.",
-  "caveat": "Stated by the docs from a frozen copy (Sep 2026), not tested. For MAM selective wipe, the page says iOS/iPadOS, Android and Windows are the only platforms currently supported, the apps must include the Intune App SDK and have at least one enabled and licensed user account in your organization, and deploying Application Protection Policies is required to enable app selective wipe on Android and iOS (wipe-corporate-data.md source line 14). The wipe is not immediate: the next time the app runs on the device the company data is removed (wipe-corporate-data.md source line 19); if the user is in the app, the Intune SDK checks every 30 minutes for a request, and it also checks when the user launches the app for the first time and signs in with their work or school account (overview.md source line 334). Limit on completeness (wipe-corporate-data.md line 22): contacts synced directly from the app to the native address book are removed, but contacts synced from the native address book to another external source cannot be wiped (currently only Outlook). Lines 66-67 say the wipe can take up to 30 minutes after the request and the user must open the app.",
+  "claim": "Intune can wipe app data in three different ways: full device wipe, selective wipe for MDM, and MAM selective wipe. Full device wipe removes all user data and settings from the device by restoring the device to its factory default settings, and the device is removed from Intune. Full device wipe and selective wipe for MDM can only be achieved on devices enrolled with Intune mobile device management (MDM). Selective wipe for MAM removes company app data from an app. If the user is using the app when selective wipe is initiated, the Intune SDK checks every 30 minutes for a selective wipe request from the Intune MAM service.",
+  "caveat": "Stated by the docs, not tested in a tenant. Text read from the Learn page on 2026-12-12 (baselines pin m365-baselines-b23de6e7, retrieved 2026-12-15). Rewritten 2026-12-15 from the fresh Learn page (Intune app protection policies overview). The older line about a failed access check triggering a wipe is not repeated here because the fresh page was not re-read for it. Not yet known: the exact behavior of MAM selective wipe on unenrolled devices beyond what the page states.",
   "basedOn": [],
   "sources": [
     {
-      "pin": "memdocs-4b5429df",
+      "pin": "m365-baselines-b23de6e7",
       "path": "intune/app-management/protection/overview.md",
-      "lines": "312-336",
+      "lines": "310",
+      "quote": "Intune can wipe app data in three different ways:",
       "url": "https://learn.microsoft.com/intune/app-management/protection/overview",
       "changes": "reworded"
     },
     {
-      "pin": "memdocs-4b5429df",
+      "pin": "m365-baselines-b23de6e7",
       "path": "intune/app-management/protection/overview.md",
-      "lines": "362-362",
+      "lines": "312",
+      "quote": "Full device wipe",
       "url": "https://learn.microsoft.com/intune/app-management/protection/overview",
       "changes": "reworded"
     },
     {
-      "pin": "memdocs-4b5429df",
-      "path": "intune/app-management/protection/wipe-corporate-data.md",
-      "lines": "22",
-      "url": "https://learn.microsoft.com/intune/app-management/protection/wipe-corporate-data",
+      "pin": "m365-baselines-b23de6e7",
+      "path": "intune/app-management/protection/overview.md",
+      "lines": "313",
+      "quote": "Selective wipe for MDM",
+      "url": "https://learn.microsoft.com/intune/app-management/protection/overview",
       "changes": "reworded"
     },
     {
-      "pin": "memdocs-4b5429df",
-      "path": "intune/app-management/protection/wipe-corporate-data.md",
-      "lines": "66-67",
-      "url": "https://learn.microsoft.com/intune/app-management/protection/wipe-corporate-data",
+      "pin": "m365-baselines-b23de6e7",
+      "path": "intune/app-management/protection/overview.md",
+      "lines": "314",
+      "quote": "MAM selective wipe",
+      "url": "https://learn.microsoft.com/intune/app-management/protection/overview",
       "changes": "reworded"
     },
     {
-      "pin": "memdocs-4b5429df",
-      "path": "intune/app-management/protection/wipe-corporate-data.md",
-      "lines": "14-19",
-      "url": "https://learn.microsoft.com/intune/app-management/protection/wipe-corporate-data",
+      "pin": "m365-baselines-b23de6e7",
+      "path": "intune/app-management/protection/overview.md",
+      "lines": "318",
+      "quote": "removes all user data and settings from **the device** by restoring the device to its factory default settings. The device is removed from Intune.",
+      "url": "https://learn.microsoft.com/intune/app-management/protection/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-b23de6e7",
+      "path": "intune/app-management/protection/overview.md",
+      "lines": "322",
+      "quote": "Full device wipe, and selective wipe for MDM can only be achieved on devices enrolled with Intune mobile device management (MDM).",
+      "url": "https://learn.microsoft.com/intune/app-management/protection/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-b23de6e7",
+      "path": "intune/app-management/protection/overview.md",
+      "lines": "326",
+      "quote": "Selective wipe for MAM removes company app data from an app.",
+      "url": "https://learn.microsoft.com/intune/app-management/protection/overview",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-b23de6e7",
+      "path": "intune/app-management/protection/overview.md",
+      "lines": "328",
+      "quote": "If the user is using the app when selective wipe is initiated, the [Intune SDK](../../developer/app-sdk/) checks every 30 minutes for a selective wipe request from the Intune MAM service.",
+      "url": "https://learn.microsoft.com/intune/app-management/protection/overview",
       "changes": "reworded"
     }
   ],
@@ -59,5 +88,5 @@
     }
   ],
   "created": "2026-12-06",
-  "updated": "2026-12-09"
+  "updated": "2026-12-14"
 }
