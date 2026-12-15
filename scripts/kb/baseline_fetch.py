@@ -276,8 +276,12 @@ def restore_spaces(md_body, html_text):
             stats["unmatched"] += 1
             continue
         ws = r"[ \t]*"
-        rx = (_rx(tail) + "(?P<s>)" + "".join(ws + _CLOSE_RX[t] for t in closes) + "(?P<at>)"
-              + "".join(ws + _OPEN_RX[t] for t in opens) + ws + "(?P<e>)" + _rx(head))
+        # Learn's markdown sometimes drops a link's brackets but keeps the other markers, so the
+        # link markers (and only those) may be absent in the markdown.
+        def mark(t, table):
+            return ws + (r"(?:%s)?" % table[t] if t == "a" else table[t])
+        rx = (_rx(tail) + "(?P<s>)" + "".join(mark(t, _CLOSE_RX) for t in closes) + "(?P<at>)"
+              + "".join(mark(t, _OPEN_RX) for t in opens) + ws + "(?P<e>)" + _rx(head))
         fenced = _fenced_spans(out)
         m = next((c for c in re.compile(rx).finditer(out, pos)
                   if not any(a <= c.start("at") < b for a, b in fenced)), None)
