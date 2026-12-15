@@ -7,14 +7,63 @@
   "services": [
     "intune"
   ],
-  "claim": "After the NDES wizard, the template name (not the display name) goes into HKLM\\SOFTWARE\\Microsoft\\Cryptography\\MSCEP: SignatureTemplate for purpose Signature (Digital Signature in the SCEP profile), EncryptionTemplate for Encryption (Key Encipherment), and GeneralPurposeTemplate for both. The server must then be restarted, because iisreset does not complete the change. Browsing to the mscep.dll page checks it, and a 503 usually means the application pool stopped because the NDES service account lacks a permission.",
-  "caveat": "Stated by the docs from a frozen copy (Sep 2026), not tested in a tenant.",
+  "claim": "After you create the SCEP certificate template, the template name goes in the registry under HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Cryptography\\MSCEP\\. To update it, identify the certificate template's Purpose on the Request Handling tab, then replace the existing data of the corresponding registry entry with the name of the certificate template, not its display name. For example, if the Purpose of your template is Encryption, edit the EncryptionTemplate value to be the name of your certificate template. Then restart the server that hosts the NDES service; don't use iisreset because it doesn't complete the required changes. Browse to http://<Server_FQDN>/certsrv/mscep/mscep.dll to check that an NDES page appears. If the web address returns a 503 Service unavailable error, check the computer's event viewer; this error commonly occurs when the application pool stops due to a missing permission for the NDES service account.",
+  "caveat": "Stated by the docs, not tested in a tenant. Text read from the Learn page on 2026-12-14 (baselines pin m365-baselines-b23de6e7, retrieved 2026-12-15). Rewritten 2026-12-15 from the fresh Learn page (Use certificates with SCEP infrastructure). The page maps purpose to registry value in a table (Signature to SignatureTemplate, Encryption to EncryptionTemplate, Signature and encryption to GeneralPurposeTemplate); only the Encryption example is stated in prose, so only that is repeated here.",
   "basedOn": [],
   "sources": [
     {
-      "pin": "memdocs-4b5429df",
+      "pin": "m365-baselines-b23de6e7",
       "path": "intune/fundamentals/certificates/scep-infrastructure.md",
-      "lines": "328-350",
+      "lines": "327",
+      "quote": "`HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Cryptography\\MSCEP\\`",
+      "url": "https://learn.microsoft.com/intune/fundamentals/certificates/scep-infrastructure",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-b23de6e7",
+      "path": "intune/fundamentals/certificates/scep-infrastructure.md",
+      "lines": "329",
+      "quote": "To update this key, identify the certificate templates' **Purpose** on the **Request Handling** tab.",
+      "url": "https://learn.microsoft.com/intune/fundamentals/certificates/scep-infrastructure",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-b23de6e7",
+      "path": "intune/fundamentals/certificates/scep-infrastructure.md",
+      "lines": "329",
+      "quote": "Then, update the corresponding registry entry by replacing the existing data with the name of the certificate template, not the display name of the template, that you specified when you created the certificate template.",
+      "url": "https://learn.microsoft.com/intune/fundamentals/certificates/scep-infrastructure",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-b23de6e7",
+      "path": "intune/fundamentals/certificates/scep-infrastructure.md",
+      "lines": "339",
+      "quote": "For example, if the Purpose of your certificate template is **Encryption**, edit the **EncryptionTemplate** value to be the name of your certificate template.",
+      "url": "https://learn.microsoft.com/intune/fundamentals/certificates/scep-infrastructure",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-b23de6e7",
+      "path": "intune/fundamentals/certificates/scep-infrastructure.md",
+      "lines": "340",
+      "quote": "Restart the server that hosts the NDES service. Don't use **iisreset** because it doesn't complete the required changes.",
+      "url": "https://learn.microsoft.com/intune/fundamentals/certificates/scep-infrastructure",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-b23de6e7",
+      "path": "intune/fundamentals/certificates/scep-infrastructure.md",
+      "lines": "341",
+      "quote": "Browse to `http://<Server_FQDN>/certsrv/mscep/mscep.dll`.",
+      "url": "https://learn.microsoft.com/intune/fundamentals/certificates/scep-infrastructure",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-b23de6e7",
+      "path": "intune/fundamentals/certificates/scep-infrastructure.md",
+      "lines": "345",
+      "quote": "If the web address returns a **503 Service unavailable** error, check the computer's event viewer. This error commonly occurs when the application pool stops due to a missing permission for the NDES service account.",
       "url": "https://learn.microsoft.com/intune/fundamentals/certificates/scep-infrastructure",
       "changes": "reworded"
     }
@@ -31,5 +80,5 @@
     }
   ],
   "created": "2026-12-06",
-  "updated": "2026-12-06"
+  "updated": "2026-12-14"
 }
