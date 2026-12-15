@@ -223,7 +223,11 @@ def verify(db, root):
         sl = "\n".join(lines[s - 1:e])
         if hl:
             # a later table piece is two repeated header lines followed by the exact slice
-            if not text.endswith(sl) or text.count("\n") + 1 != hl + (e - s + 1):
+            t = s - 1  # 1 based first line of the table: walk up while lines are table rows
+            while t > 1 and lines[t - 2].startswith("|"):
+                t -= 1
+            want = "\n".join(lines[t - 1:t + 1] + lines[s - 1:e])
+            if text != want:
                 problems.append((cache[page_id], row_id, "table piece is not header plus slice"))
             continue
         if sl != text:

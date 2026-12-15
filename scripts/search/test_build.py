@@ -73,6 +73,19 @@ class BuildTest(unittest.TestCase):
         self.assertEqual(stats["table"] - 1, 3)  # 95 rows in pieces of 40: 3 pieces
         self.assertEqual(stats["row"] - 2, 95)
 
+    def test_grounding_check_catches_a_changed_repeated_header(self):
+        """Review note on PR 584: later table pieces must also have the exact header lines."""
+        rows = "\n".join("| item%d | v%d |" % (i, i) for i in range(95))
+        page = fixtures.HEADER.format(slug="big") + "# Big\n\n| Name | Value |\n| --- | --- |\n" + rows + "\n"
+        with open(os.path.join(self.root, "intune", "demo", "big.md"), "w", encoding="utf-8") as f:
+            f.write(page)
+        build.build(self.root, self.out, "x")
+        db = sqlite3.connect(self.out)
+        self.addCleanup(db.close)
+        db.execute("UPDATE passages SET text = replace(text, '| Name | Value |', '| Name | Other |') WHERE hdr_lines = 2")
+        db.commit()
+        self.assertTrue(build.verify(db, self.root))
+
     def test_rebuild_is_deterministic(self):
         build.build(self.root, self.out, "x")
         a = sqlite3.connect(self.out)
