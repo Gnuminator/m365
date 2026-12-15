@@ -3,39 +3,139 @@
   "type": "knowledge",
   "id": "intune-bulk-enrollment-token-180-days-needs-listed-roles-and-service-principal",
   "kind": "gotcha",
-  "title": "A bulk enrollment token lasts 180 days, needs one of three Entra roles, and fails if the SyncFabric service principal is missing",
+  "title": "A bulk enrollment token is valid for 90 days, needs one of three Entra roles, and fails if the SyncFabric service principal is missing",
   "services": [
     "intune"
   ],
-  "claim": "Windows bulk enrollment uses a provisioning package built with Windows Configuration Designer, and the token validity is 180 days. The account that requests the token must hold Cloud Device Administrator, Intune Administrator or Password Administrator, and must not be scoped to an administrative unit. The tenant also needs the service principal for Microsoft.Azure.SyncFabric (app ID 00000014-0000-0000-c000-000000000000), otherwise Windows Configuration Designer cannot retrieve the token. The page gives Get-MgServicePrincipal to check it and New-MgServicePrincipal to register it. Automatic enrollment must be enabled.",
-  "caveat": "Stated by the docs from a frozen copy (Sep 2026), not tested in a tenant. Without the service principal the page says the tool cannot retrieve the bulk enrollment token, which results in an error (line 37). More conditions for getting the token: tenants that use Conditional Access policies with MFA must set an exclusion or disable MFA for this process, because MFA is not supported for it (source line 90); sign in with password or certificate-based authentication, since other methods are not supported (source line 91); the account that requests the token must be in the MDM user scope, and removing it from a group tied to that scope stops bulk enrollment working (source line 95); and token retrieval does not work for federated user accounts enabled for staged rollouts (source line 96). A created package can be revoked early by removing its package_{GUID} user account from Microsoft Entra ID (source line 88).",
+  "claim": "Windows bulk enrollment uses a provisioning package built with the Windows Configuration Designer (WCD) app. When you select Enroll in Azure AD, enter a Bulk Token Expiry date and select Get Bulk Token, the page states the token validity period is 90 days. The account that requests the token must hold Cloud Device Administrator, Intune Administrator or Password Administrator, and must not be scoped to an administrative unit. The tenant also needs the service principal for Microsoft.Azure.SyncFabric (AppID 00000014-0000-0000-c000-000000000000), otherwise Windows Configuration Designer can't retrieve the bulk enrollment token, which results in an error; the page gives Get-MgServicePrincipal to check it and New-MgServicePrincipal to register it. Windows automatic enrollment must be enabled. Tenants that use Conditional Access policies with MFA must set an exclusion or disable MFA for the package_{GUID} user account process, because MFA isn't supported for this scenario. Authenticate with password or CBA, since other methods aren't supported for this operation. The account that requests the token must be in the MDM user scope, and removing it from a group tied to that scope stops bulk enrollment working. Token retrieval doesn't work for federated user accounts enabled for staged rollouts. A created package can be revoked before it expires by removing its package_{GUID} user account from Microsoft Entra ID.",
+  "caveat": "Stated by the docs, read from the fresh Learn baseline captured 2026-12-15 and checked against the live page the same day, not tested in a tenant. An earlier version of this record said 180 days, taken from a frozen copy; the current page says 90 days, and the record id still carries the old '180-days' text only because ids are kept stable. Another record, intune-windows-bulk-token-valid-90-days-revoke-by-deleting-package-user, agrees with 90.",
   "basedOn": [],
   "sources": [
     {
-      "pin": "memdocs-4b5429df",
+      "pin": "m365-baselines-f20e73a3",
       "path": "intune/device-enrollment/windows/create-bulk-package.md",
-      "lines": "9-9",
+      "lines": "15",
+      "quote": "create a provisioning package by using the Windows Configuration Designer (WCD) app",
       "url": "https://learn.microsoft.com/intune/device-enrollment/windows/create-bulk-package",
       "changes": "reworded"
     },
     {
-      "pin": "memdocs-4b5429df",
+      "pin": "m365-baselines-f20e73a3",
       "path": "intune/device-enrollment/windows/create-bulk-package.md",
-      "lines": "36-39",
+      "lines": "73",
+      "quote": "The token validity period is 90 days.",
       "url": "https://learn.microsoft.com/intune/device-enrollment/windows/create-bulk-package",
       "changes": "reworded"
     },
     {
-      "pin": "memdocs-4b5429df",
+      "pin": "m365-baselines-f20e73a3",
       "path": "intune/device-enrollment/windows/create-bulk-package.md",
-      "lines": "51-57",
+      "lines": "73",
+      "quote": "Select **Enroll in Azure AD**, enter a **Bulk Token Expiry** date, and then select **Get Bulk Token**.",
       "url": "https://learn.microsoft.com/intune/device-enrollment/windows/create-bulk-package",
       "changes": "reworded"
     },
     {
-      "pin": "memdocs-4b5429df",
+      "pin": "m365-baselines-f20e73a3",
       "path": "intune/device-enrollment/windows/create-bulk-package.md",
-      "lines": "85-96",
+      "lines": "43",
+      "quote": "> - Cloud Device Administrator",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/windows/create-bulk-package",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-f20e73a3",
+      "path": "intune/device-enrollment/windows/create-bulk-package.md",
+      "lines": "44",
+      "quote": "> - Intune Administrator",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/windows/create-bulk-package",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-f20e73a3",
+      "path": "intune/device-enrollment/windows/create-bulk-package.md",
+      "lines": "45",
+      "quote": "> - Password Administrator",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/windows/create-bulk-package",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-f20e73a3",
+      "path": "intune/device-enrollment/windows/create-bulk-package.md",
+      "lines": "41",
+      "quote": "The account must not be scoped to an administrative unit in Microsoft Entra ID",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/windows/create-bulk-package",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-f20e73a3",
+      "path": "intune/device-enrollment/windows/create-bulk-package.md",
+      "lines": "33",
+      "quote": "Ensure the service principal for Microsoft.Azure.SyncFabric (AppID 00000014-0000-0000-c000-000000000000) is present in your Microsoft Entra tenant.",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/windows/create-bulk-package",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-f20e73a3",
+      "path": "intune/device-enrollment/windows/create-bulk-package.md",
+      "lines": "33",
+      "quote": "Without the service principal, Windows Configuration Designer can't retrieve the bulk enrollment token, which results in an error.",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/windows/create-bulk-package",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-f20e73a3",
+      "path": "intune/device-enrollment/windows/create-bulk-package.md",
+      "lines": "32",
+      "quote": "Enable [Windows automatic enrollment]",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/windows/create-bulk-package",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-f20e73a3",
+      "path": "intune/device-enrollment/windows/create-bulk-package.md",
+      "lines": "35",
+      "quote": "use the `New-MgServicePrincipal -AppId \"00000014-0000-0000-c000-000000000000\"` command",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/windows/create-bulk-package",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-f20e73a3",
+      "path": "intune/device-enrollment/windows/create-bulk-package.md",
+      "lines": "79",
+      "quote": "tenants that use Conditional Access policies with MFA must set an exclusion or disable MFA for this process. MFA isn't supported for this scenario.",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/windows/create-bulk-package",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-f20e73a3",
+      "path": "intune/device-enrollment/windows/create-bulk-package.md",
+      "lines": "80",
+      "quote": "Ensure you authenticate by using password or CBA authentication, since the app doesn't support other methods of authentication for this operation.",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/windows/create-bulk-package",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-f20e73a3",
+      "path": "intune/device-enrollment/windows/create-bulk-package.md",
+      "lines": "86",
+      "quote": "If you remove this account from a group that's tied to the MDM user scope, bulk enrollment stops working.",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/windows/create-bulk-package",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-f20e73a3",
+      "path": "intune/device-enrollment/windows/create-bulk-package.md",
+      "lines": "87",
+      "quote": "Bulk token retrieval doesn't work for federated user accounts enabled for staged rollouts.",
+      "url": "https://learn.microsoft.com/intune/device-enrollment/windows/create-bulk-package",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-f20e73a3",
+      "path": "intune/device-enrollment/windows/create-bulk-package.md",
+      "lines": "77",
+      "quote": "you can revoke it before it expires by removing the associated `package_{GUID}` user account from Microsoft Entra ID.",
       "url": "https://learn.microsoft.com/intune/device-enrollment/windows/create-bulk-package",
       "changes": "reworded"
     }
@@ -45,12 +145,13 @@
   },
   "status": "draft",
   "reviewEveryDays": 90,
+  "related": [],
   "authors": [
     {
       "kind": "agent",
-      "ref": "Intune offline drafting thread, cse_01SuueLQDCUkANheq7QfMBLr"
+      "ref": "MD-102 domain 1 retest gaps thread 2, Sonnet 5.5, session id not known to the author"
     }
   ],
   "created": "2026-12-06",
-  "updated": "2026-12-08"
+  "updated": "2026-12-15"
 }
