@@ -7,8 +7,8 @@
   "services": [
     "intune"
   ],
-  "claim": "Each Endpoint Privilege Management (EPM) elevation rule has one elevation type, which says what happens when a user asks to run that file elevated. There are five: Deny, Support approved, User confirmed, Elevate as current user and Automatic. User confirmed is the default type in a new rule and it is the one that can ask for a business justification. The prompt can be set to require Windows authentication, a business justification (shown in reporting), or both. For the default response the page says that if neither is selected the user only selects continue; [Inference] the same probably holds for a User confirmed rule, which the rules page does not state. The same justification and authentication choices exist for the default elevation response in the elevation settings policy, which covers files that match no rule. Automatic is the opposite: no prompt, no sign that the file runs elevated.",
-  "caveat": "Based on a frozen docs copy (Sep 2026; create-elevation-rules.md is dated 10/20/2025 in the copy, manage-elevation-settings.md 09/10/2025), not tested in a tenant. The live check has not been done for this record. The existing EPM overview record had a partial live check on 2026-12-08 for other pages. Not yet known: the exact on-screen wording of the justification prompt, and whether the justification text has a length limit (the page says only that no format is required, for the default response). The reporting note about where justification text is stored comes from the settings page and depends on the reporting scope.",
+  "claim": "The elevation type identifies what happens when an elevation request is made for the file. By default, the elevation type is set to User confirmed. With the exception of Elevate as current user, EPM uses a virtual account to elevate processes. Deny rules prevent the identified file from being run in an elevated context. For Support approved, an administrator must approve the support-required elevation request before the application is allowed to run with elevated privileges. A User confirmed elevation always requires the user to select on a confirmation prompt to run the file. The confirmation can only be configured to require a user authentication, a business justification (visible in reporting), or both. Elevate as current user runs the elevated process under the signed-in user's own account, and this requires the user to enter their credentials for Windows Authentication. Because the elevated process inherits the user's full context, Elevate as current user introduces a broader attack surface and reduces isolation from user data. An automatic elevation happens invisibly to the user, and there's no prompt and no indication that the file is running in an elevated context. A file hash is required for automatic rules. For rules with an elevation type of User confirmed or Elevate as current user, you can choose to either use a certificate or a file hash, in which case the file hash becomes optional. For the default elevation response in the elevation settings policy, the Require user confirmation validation options include Business justification and Windows authentication. The Business justification option requires the user to enter a justification for running the file, there's no required format for it, and the user input is saved and can be reviewed through logs if the Reporting scope includes collection of endpoint elevations. For child processes, Require rule to elevate means child processes must meet their own rule requirements before they can run elevated, and Deny all means all child processes launch without elevated context.",
+  "caveat": "Stated by the docs, not tested in a tenant. Text read from the fresh Learn baseline captured 2026-12-12. Not yet known: whether a User confirmed rule with neither validation option selected shows only a continue prompt, because the rules page does not say.",
   "overview": {
     "asOf": {
       "sourceSnapshot": "2026-09-02 (date of the frozen memdocs fork commit 4b5429d; copy read 2026-12-09).",
@@ -78,17 +78,147 @@
   ],
   "sources": [
     {
-      "pin": "memdocs-4b5429df",
+      "pin": "m365-baselines-aa1157ed",
       "path": "intune/epm/create-elevation-rules.md",
-      "lines": "10-76",
+      "lines": "43",
+      "quote": "**Configure the files elevation type.** Elevation type identifies what happens when an elevation request is made for the file. By default, this option is set to *User confirmed*.",
       "url": "https://learn.microsoft.com/intune/epm/create-elevation-rules",
       "changes": "reworded"
     },
     {
-      "pin": "memdocs-4b5429df",
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/epm/create-elevation-rules.md",
+      "lines": "43",
+      "quote": "With the exception of *Elevate as current user*, EPM uses a *virtual account* to elevate processes.",
+      "url": "https://learn.microsoft.com/intune/epm/create-elevation-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/epm/create-elevation-rules.md",
+      "lines": "45",
+      "quote": "**Deny**: Deny rules prevent the identified file from being run in an elevated context.",
+      "url": "https://learn.microsoft.com/intune/epm/create-elevation-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/epm/create-elevation-rules.md",
+      "lines": "46",
+      "quote": "**Support approved**: An administrator must approve the [support-required elevation request](manage-support-approvals) before the application is allowed to run with elevated privileges.",
+      "url": "https://learn.microsoft.com/intune/epm/create-elevation-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/epm/create-elevation-rules.md",
+      "lines": "47",
+      "quote": "**User confirmed**: A user confirmed elevation always requires the user to select on a confirmation prompt to run the file. The confirmation can only be configured to require a user authentication, a business justification (visible in reporting), or both.",
+      "url": "https://learn.microsoft.com/intune/epm/create-elevation-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/epm/create-elevation-rules.md",
+      "lines": "48",
+      "quote": "**Elevate as current user**: This type of elevation runs the elevated process under the signed-in user's own account",
+      "url": "https://learn.microsoft.com/intune/epm/create-elevation-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/epm/create-elevation-rules.md",
+      "lines": "48",
+      "quote": "This requires the user to enter their credentials for Windows Authentication.",
+      "url": "https://learn.microsoft.com/intune/epm/create-elevation-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/epm/create-elevation-rules.md",
+      "lines": "50",
+      "quote": "However, because the elevated process inherits the user's full context, this mode introduces a broader attack surface and reduces isolation from user data.",
+      "url": "https://learn.microsoft.com/intune/epm/create-elevation-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/epm/create-elevation-rules.md",
+      "lines": "61",
+      "quote": "**Automatic**: An automatic elevation happens invisibly to the user. There's no prompt, and no indication that the file is running in an elevated context.",
+      "url": "https://learn.microsoft.com/intune/epm/create-elevation-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/epm/create-elevation-rules.md",
+      "lines": "40",
+      "quote": "*File hash.* A file hash is required for automatic rules. For rules with an elevation type of *User confirmed* or *Elevate as current user*, you can choose to either use a certificate or a file hash, in which case the file hash becomes optional.",
+      "url": "https://learn.microsoft.com/intune/epm/create-elevation-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-aa1157ed",
       "path": "intune/epm/manage-elevation-settings.md",
-      "lines": "28-97",
+      "lines": "97",
+      "quote": "**Require user confirmation**: The user receives a simple prompt to confirm their intent to run the file. You can also require more prompts that are available from the *Validation* dropdown list:",
       "url": "https://learn.microsoft.com/intune/epm/manage-elevation-settings",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/epm/manage-elevation-settings.md",
+      "lines": "99",
+      "quote": "**Business justification**: Require the user to enter a justification for running the file. There's no required format for this justification.",
+      "url": "https://learn.microsoft.com/intune/epm/manage-elevation-settings",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/epm/manage-elevation-settings.md",
+      "lines": "99",
+      "quote": "User input is saved and can be reviewed through logs if the *Reporting scope* includes collection of endpoint elevations.",
+      "url": "https://learn.microsoft.com/intune/epm/manage-elevation-settings",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/epm/manage-elevation-settings.md",
+      "lines": "100",
+      "quote": "**Windows authentication**: This option requires the user to authenticate using their organization credentials.",
+      "url": "https://learn.microsoft.com/intune/epm/manage-elevation-settings",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/epm/create-elevation-rules.md",
+      "lines": "64",
+      "quote": "**Require rule to elevate**",
+      "url": "https://learn.microsoft.com/intune/epm/create-elevation-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/epm/create-elevation-rules.md",
+      "lines": "64",
+      "quote": "Child processes must meet their own rule requirements before they can run elevated.",
+      "url": "https://learn.microsoft.com/intune/epm/create-elevation-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/epm/create-elevation-rules.md",
+      "lines": "65",
+      "quote": "**Deny all**",
+      "url": "https://learn.microsoft.com/intune/epm/create-elevation-rules",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-aa1157ed",
+      "path": "intune/epm/create-elevation-rules.md",
+      "lines": "65",
+      "quote": "All child processes launch without elevated context.",
+      "url": "https://learn.microsoft.com/intune/epm/create-elevation-rules",
       "changes": "reworded"
     }
   ],
@@ -104,5 +234,5 @@
     }
   ],
   "created": "2026-12-09",
-  "updated": "2026-12-09"
+  "updated": "2026-12-14"
 }
