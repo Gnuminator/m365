@@ -3,116 +3,75 @@
   "type": "knowledge",
   "id": "intune-wufb-expedite-bypasses-deferrals-security-updates-one-update-per-policy",
   "kind": "limit",
-  "title": "An expedite policy installs one chosen update as soon as possible, bypasses its deferral, and only supported security updates can be expedited",
+  "title": "An expedite policy installs one chosen update as soon as possible and bypasses its deferral, but not deferrals for other update versions",
   "services": [
     "intune"
   ],
-  "claim": "Expedited updates install as soon as possible and bypass deferral settings and normal deployment timing, without having to pause or change monthly update policies, and they do not change how future quality updates are deployed. Only supported Windows security updates can be expedited according to the overview, and each policy selects a single update, identified by its release date, so one policy covers multiple supported Windows versions. The drop-down shows the two most recent security updates including out-of-band ones, and non-security updates appear only when no newer security update exists. Non-security (D release) expedites apply to Windows 11 devices, and Windows 10 devices assigned to a policy with a D release are not expedited and show an alert in the reports. An expedite policy overrides the deferral for the specified update version but not deferrals in place for any other update version.",
-  "caveat": "Stated by the docs from a frozen copy (Sep 2026), not tested in a tenant. The page says only security updates can be expedited but also describes non-security D release expedites, so how those fit together is Not yet known. The policy does not always install exactly the chosen update: Windows Update might install a newer update than the one specified, for example when a newer update that includes the specified one becomes available before the device checks in (source lines 70-71 and 123-136), and a deferral policy that blocks a more recent update limits this to the most recent update that is not deferred (line 129). For Windows versions earlier than 24H2 the Update Health Tools are required on devices, while on Windows 11 24H2 and later you should not install them (lines 39 and 41). Preview builds, including the Beta and Dev channels, are not supported with expedited updates (line 25). Installing as soon as possible also depends on device settings: the page says some configurations can block installation of expedited updates, so Automatic update behavior should be Reset to default because settings that prevent scanning block the expedited scan (lines 21 and 26), and CorpWuURL, AutoUpdateCfg, DeferFeatureUpdates and Disable Dual Scan can interfere and should be restored to Not configured where group policy managed them (lines 31-35). Prerequisites from the Windows quality updates overview that line 20 points to (manage-quality-updates.md lines 19-27 and its include files): Windows Pro, Pro Education, Enterprise or Education, with Enterprise LTSC not supported; Intune Plan 1 plus a Windows licence with the Autopatch entitlement; public cloud and GCC only; devices managed by Intune and Microsoft Entra joined or hybrid joined, with telemetry at Required or higher and the wlidsvc service running; the network endpoints, the diagnostic data setting and the admin role described there. Not yet known: whether the include files have changed since the Sep 2026 copy.",
+  "claim": "Expedite policies let you accelerate the installation of specific Windows security and non-security updates on the devices you manage with Microsoft Intune. Expedited updates install as soon as possible, bypassing deferral settings and normal deployment timing, without requiring you to pause or modify your existing monthly update policies. Expedite policies don't change how future quality updates are deployed. You can select only one update per policy. The update is identified by its release date, which allows one policy to apply across multiple supported Windows versions without creating version-specific policies. The non-security expedited updates apply to Windows 11 devices, and if Windows 10 devices are assigned to an Expedite policy that sets a D release, those devices are not expedited and show an alert in the reports. While expedite update policies override an update deferral for the update version specified in the policy, they don't override deferrals that are in place for any other update version.",
+  "caveat": "Stated by the docs, not tested in a tenant. Text read from the fresh Learn baseline captured 2026-12-12. This replaces an older version of the record that said only security updates can be expedited: the fresh page says Windows security and non-security updates. The page also says only supported Windows security updates can be expedited in one overview sentence, which conflicts with the non-security text, so Not yet known: which statement is current.",
   "basedOn": [],
   "sources": [
     {
-      "pin": "memdocs-4b5429df",
-      "path": "intune/device-updates/windows/manage-quality-updates.md",
-      "lines": "19-27",
-      "url": "https://learn.microsoft.com/intune/device-updates/windows/manage-quality-updates",
-      "changes": "reworded"
-    },
-    {
-      "pin": "memdocs-4b5429df",
+      "pin": "m365-baselines-627a699e",
       "path": "intune/device-updates/windows/configure-expedite-policy.md",
-      "lines": "20-20",
+      "lines": "15",
+      "quote": "Expedite policies let you accelerate the installation of specific Windows security and non-security updates on the devices you manage with Microsoft Intune.",
       "url": "https://learn.microsoft.com/intune/device-updates/windows/configure-expedite-policy",
       "changes": "reworded"
     },
     {
-      "pin": "memdocs-4b5429df",
-      "path": "intune/device-updates/windows/includes/prerequisites-network.md",
-      "lines": "12-16",
-      "url": "https://learn.microsoft.com/intune/device-updates/windows/manage-quality-updates",
-      "changes": "reworded"
-    },
-    {
-      "pin": "memdocs-4b5429df",
-      "path": "intune/device-updates/windows/includes/prerequisites-cloud.md",
-      "lines": "12-15",
-      "url": "https://learn.microsoft.com/intune/device-updates/windows/manage-quality-updates",
-      "changes": "reworded"
-    },
-    {
-      "pin": "memdocs-4b5429df",
-      "path": "intune/device-updates/windows/includes/prerequisites-tenant.md",
-      "lines": "12-14",
-      "url": "https://learn.microsoft.com/intune/device-updates/windows/manage-quality-updates",
-      "changes": "reworded"
-    },
-    {
-      "pin": "memdocs-4b5429df",
-      "path": "intune/device-updates/windows/includes/prerequisites-licensing.md",
-      "lines": "12-14",
-      "url": "https://learn.microsoft.com/intune/device-updates/windows/manage-quality-updates",
-      "changes": "reworded"
-    },
-    {
-      "pin": "memdocs-4b5429df",
-      "path": "intune/device-updates/windows/includes/prerequisites-platform.md",
-      "lines": "12-19",
-      "url": "https://learn.microsoft.com/intune/device-updates/windows/manage-quality-updates",
-      "changes": "reworded"
-    },
-    {
-      "pin": "memdocs-4b5429df",
-      "path": "intune/device-updates/windows/includes/prerequisites-device-configuration.md",
-      "lines": "12-20",
-      "url": "https://learn.microsoft.com/intune/device-updates/windows/manage-quality-updates",
-      "changes": "reworded"
-    },
-    {
-      "pin": "memdocs-4b5429df",
-      "path": "intune/device-updates/windows/includes/prerequisites-rbac.md",
-      "lines": "12-24",
-      "url": "https://learn.microsoft.com/intune/device-updates/windows/manage-quality-updates",
-      "changes": "reworded"
-    },
-    {
-      "pin": "memdocs-4b5429df",
+      "pin": "m365-baselines-627a699e",
       "path": "intune/device-updates/windows/configure-expedite-policy.md",
-      "lines": "21-41",
+      "lines": "15",
+      "quote": "Expedited updates install as soon as possible, bypassing deferral settings and normal deployment timing, without requiring you to pause or modify your existing monthly update policies.",
       "url": "https://learn.microsoft.com/intune/device-updates/windows/configure-expedite-policy",
       "changes": "reworded"
     },
     {
-      "pin": "memdocs-4b5429df",
+      "pin": "m365-baselines-627a699e",
       "path": "intune/device-updates/windows/configure-expedite-policy.md",
-      "lines": "123-136",
+      "lines": "17",
+      "quote": "and don't change how future quality updates are deployed.",
       "url": "https://learn.microsoft.com/intune/device-updates/windows/configure-expedite-policy",
       "changes": "reworded"
     },
     {
-      "pin": "memdocs-4b5429df",
+      "pin": "m365-baselines-627a699e",
       "path": "intune/device-updates/windows/configure-expedite-policy.md",
-      "lines": "11-15",
+      "lines": "98",
+      "quote": "You can select only one update per policy.",
       "url": "https://learn.microsoft.com/intune/device-updates/windows/configure-expedite-policy",
       "changes": "reworded"
     },
     {
-      "pin": "memdocs-4b5429df",
+      "pin": "m365-baselines-627a699e",
       "path": "intune/device-updates/windows/configure-expedite-policy.md",
-      "lines": "61-72",
+      "lines": "64",
+      "quote": "The update is identified by its release date, which allows one policy to apply across multiple supported Windows versions without creating version‑specific policies.",
       "url": "https://learn.microsoft.com/intune/device-updates/windows/configure-expedite-policy",
       "changes": "reworded"
     },
     {
-      "pin": "memdocs-4b5429df",
+      "pin": "m365-baselines-627a699e",
       "path": "intune/device-updates/windows/configure-expedite-policy.md",
-      "lines": "92-107",
+      "lines": "111",
+      "quote": "The non-security expedited updates apply to Windows 11 devices.",
       "url": "https://learn.microsoft.com/intune/device-updates/windows/configure-expedite-policy",
       "changes": "reworded"
     },
     {
-      "pin": "memdocs-4b5429df",
+      "pin": "m365-baselines-627a699e",
       "path": "intune/device-updates/windows/configure-expedite-policy.md",
-      "lines": "138",
+      "lines": "111",
+      "quote": "If Windows 10 devices are assigned to an Expedite policy that sets a **D** release, then those devices are not expedited and show an alert in the following reports.",
+      "url": "https://learn.microsoft.com/intune/device-updates/windows/configure-expedite-policy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "intune/device-updates/windows/configure-expedite-policy.md",
+      "lines": "140",
+      "quote": "While expedite update policies will override an update deferral for the update version that's specified in the policy, they don't override deferrals that are in place for any other update version.",
       "url": "https://learn.microsoft.com/intune/device-updates/windows/configure-expedite-policy",
       "changes": "reworded"
     }
@@ -129,5 +88,5 @@
     }
   ],
   "created": "2026-12-06",
-  "updated": "2026-12-09"
+  "updated": "2026-12-14"
 }
