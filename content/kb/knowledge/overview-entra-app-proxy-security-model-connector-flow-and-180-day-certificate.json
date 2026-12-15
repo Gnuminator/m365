@@ -7,8 +7,8 @@
   "services": [
     "entra"
   ],
-  "claim": "Application Proxy security benefits: authenticated access (Entra STS handles all authentication; pre-authentication blocks many anonymous attacks, but not with Passthrough), Conditional Access (restrict by location, authentication strength and user risk; multifactor authentication; route apps to Defender for Cloud Apps for access and session policies), traffic termination in the cloud (a reverse proxy: back ends are not exposed to direct HTTP traffic), all access outbound (no inbound firewall ports, no perimeter network), cloud scale analytics through Entra ID Protection, remote access as a service (Microsoft patches the service) and DDoS protection in all datacenters. Application Proxy answers a web crawler's robots.txt request with User-agent: * Disallow: /. All connector to service communication is over TLS and always starts at the connector. The connector authenticates with a client certificate for nearly all calls, except initial setup. Install flow: the installer asks for Entra admin credentials, the token goes to the service, the service checks the user is at least an Application Administrator, the connector creates a certificate request, the service signs it, and the connector pulls its initial configuration. When the service updates configuration, the connector connects with its certificate, which is validated, receives the configuration (for example its connector group), and generates a new certificate request if the current certificate is more than 180 days old. For each user request the service authenticates the user (Conditional Access check, STS token, encrypted authentication cookie), queues the request for a connector, the connector fetches it, calls the back end and returns the response, and the service streams it to the user and translates headers or URLs.",
-  "caveat": "Based on the frozen entra-docs copy (pin entra-docs-670712f0, read 2026-12-10; the security page is dated 03/10/2026). Not tested in a tenant. Added to close SC-300 round 6 question 35 (180 days). Not yet known: the connector concept page says certificates are renewed automatically every couple of months while this page says a new certificate request is made when the certificate is older than 180 days; the two statements may be consistent (see docsDisagree, marked Inference) but neither gives a fixed schedule; a third page, the connector troubleshooting page, says a connector not connected for several months can have outdated certificates.",
+  "claim": "Application Proxy security benefits: authenticated access (Entra STS handles all authentication; pre-authentication blocks many anonymous attacks, but not with Passthrough), Conditional Access (restrict by location, authentication strength and user risk; multifactor authentication; route apps to Defender for Cloud Apps for access and session policies), traffic termination in the cloud (a reverse proxy: back ends are not exposed to direct HTTP traffic), all access outbound (no inbound firewall ports, no perimeter network), cloud scale analytics through Entra ID Protection, remote access as a service (Microsoft patches the service) and DDoS protection in all datacenters. Application Proxy answers a web crawler's robots.txt request with User-agent: * Disallow: /. All connector to service communication is over TLS and always starts at the connector. The connector uses a client certificate to authenticate to the application proxy service for nearly all calls. The only exception to this process is the initial setup step, where the client certificate is established. Install flow: the installer asks for Entra admin credentials, the token goes to the service, the service checks the user is at least an Application Administrator, the connector creates a certificate request, the service signs it, and the connector pulls its initial configuration. When the service updates configuration, the connector connects with its certificate, which is validated, receives the configuration (for example its connector group), and generates a new certificate request if the current certificate is more than 180 days old. For each user request the service authenticates the user (Conditional Access check, STS token, encrypted authentication cookie), queues the request for a connector, the connector fetches it, calls the back end and returns the response, and the service streams it to the user and translates headers or URLs.",
+  "caveat": "Text read from the fresh Learn baseline captured 2026-12-13. Not tested in a tenant. Added to close SC-300 round 6 question 35 (180 days). Not yet known: the connector concept page says certificates are renewed automatically every couple of months while this page says a new certificate request is made when the certificate is older than 180 days; the two statements may be consistent (see docsDisagree, marked Inference) but neither gives a fixed schedule; a third page, the connector troubleshooting page, says a connector not connected for several months can have outdated certificates.",
   "overview": {
     "docsDisagree": [
       "Certificate renewal timing: the connector concept page says the certificates are renewed automatically every couple of months (concept-connectors.md line 250), while the security page says the connector generates a new certificate request if the current certificate is more than 180 days old (application-proxy-security.md line 117). [Inference] Both can be true if the check runs every few months and renews once the certificate passes 180 days; the pages do not say. A third wording: a connector that is not connected to the service for several months can have outdated certificates and an expired trust certificate (troubleshoot-connectors.md line 107)."
@@ -94,6 +94,662 @@
       "path": "docs/global-secure-access/troubleshoot-connectors.md",
       "lines": "107-107",
       "url": "https://learn.microsoft.com/entra/global-secure-access/troubleshoot-connectors",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/global-secure-access/concept-connectors.md",
+      "lines": "256",
+      "quote": "The certificates are specific to the service.",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/concept-connectors",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/global-secure-access/concept-connectors.md",
+      "lines": "256",
+      "quote": "They're created during the initial registration and automatically renewed every couple of months.",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/concept-connectors",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "37",
+      "quote": "Only authenticated connections can access your network when you use Microsoft Entra preauthentication.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "39",
+      "quote": "Microsoft Entra application proxy relies on the Microsoft Entra security token service (STS) for all authentication.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "39",
+      "quote": "Preauthentication, by its very nature, blocks a significant number of anonymous attacks, because only authenticated identities can access the back-end application.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "41",
+      "quote": "If you choose passthrough as your preauthentication method, you don't get this benefit.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "45",
+      "quote": "Apply richer policy controls before connections to your network are established.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "47",
+      "quote": "With [Conditional Access](../conditional-access/concept-conditional-access-cloud-apps), you can define restrictions on how users are allowed to access your applications.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "47",
+      "quote": "You can create policies that restrict sign-ins based on location, strength of authentication, and user risk profile.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "49",
+      "quote": "You can also use Conditional Access to configure multifactor authentication policies, adding another layer of security to your user authentication.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "49",
+      "quote": "Your applications can also be routed to Microsoft Defender for Cloud Apps via Microsoft Entra Conditional Access to provide real-time monitoring and controls, through [access](/en-us/defender-cloud-apps/access-policy-aad) and [session](/en-us/defender-cloud-apps/session-policy-aad) policies.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "53",
+      "quote": "All traffic is terminated in the cloud.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "55",
+      "quote": "Because Microsoft Entra application proxy is a reverse-proxy, all traffic to back-end applications is terminated at the service.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "55",
+      "quote": "The service reestablishes the session only with the back-end server, which means that your back-end servers aren't exposed to direct HTTP traffic.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "55",
+      "quote": "This configuration means that you're better protected from targeted attacks.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "59",
+      "quote": "You don't need to open inbound connections to the corporate network.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "61",
+      "quote": "Private network connectors only use outbound connections to the Microsoft Entra application proxy service.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "61",
+      "quote": "There's no need to open firewall ports for incoming connections.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "61",
+      "quote": "Traditional proxies require a perimeter network (also known as *demilitarized zone (DMZ)*, or *screened subnet*) and allow unauthenticated connections at the network edge.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "61",
+      "quote": "With application proxy, you don't need a perimeter network because all connections are outbound and take place over a secure channel.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "63",
+      "quote": "For more information about connectors, see [Understand Microsoft Entra private network connectors](application-proxy-conceptual-connectors).",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "31",
+      "quote": "- Cloud scale analytics and machine learning",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "69",
+      "quote": "Because it's part of Microsoft Entra ID, application proxy uses [Microsoft Entra ID Protection](../../id-protection/overview-identity-protection), with data from the Microsoft Security Response Center and Digital Crimes Unit.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "69",
+      "quote": "Together they proactively identify compromised accounts and offer protection from high-risk sign-ins.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "69",
+      "quote": "Numerous factors determine which sign-in attempts are high risk.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "69",
+      "quote": "These factors include infected devices, anonymizing networks, and atypical or unlikely locations.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "71",
+      "quote": "Many of these reports and events are already available through an API for integration with your security information and event management (SIEM) systems.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "75",
+      "quote": "You don’t have to worry about maintaining and patching on-premises servers.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "77",
+      "quote": "Unpatched software still accounts for a large number of attacks.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "77",
+      "quote": "Microsoft Entra application proxy is an Internet-scale service that Microsoft owns, so you always get the latest security patches and upgrades.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "79",
+      "quote": "To improve the security of applications published by Microsoft Entra application proxy, application proxy blocks web crawler robots from indexing and archiving your applications.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "79",
+      "quote": "Each time a web crawler robot tries to retrieve the robot's settings for a published app, application proxy replies with a robots.txt file that includes `User-agent: * Disallow: /`.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "33",
+      "quote": "- Microsoft Distributed Denial of Service (DDoS) protection service",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "83",
+      "quote": "Applications published through application proxy are protected against Distributed Denial of Service (DDoS) attacks.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "83",
+      "quote": "Microsoft automatically enables this protection in all datacenters.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "83",
+      "quote": "The Microsoft DDoS protection service provides always-on traffic monitoring and real-time mitigation of common network-level attacks.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "87",
+      "quote": "Microsoft Entra application proxy consists of two parts:",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "108",
+      "quote": "The connector registers with the service during installation.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "108",
+      "quote": "The installer prompts users to enter their Microsoft Entra admin credentials.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "108",
+      "quote": "The token acquired from this authentication is then presented to the Microsoft Entra application proxy service.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "109",
+      "quote": "The application proxy service evaluates the token.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "109",
+      "quote": "It checks whether the user is at least an Application Administrator in the tenant.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "109",
+      "quote": "If the user isn't, the process terminates.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "110",
+      "quote": "The connector generates a client certificate request and passes it, along with the token, to the application proxy service.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "110",
+      "quote": "The service in turn verifies the token and signs the client certificate request.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "111",
+      "quote": "The connector uses the client certificate for future communication with the application proxy service.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "112",
+      "quote": "The connector performs an initial pull of the system configuration data from the service using its client certificate, and is ready to accept requests.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "116",
+      "quote": "Whenever the application proxy service updates the configuration settings, the following flow events take place:",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "118",
+      "quote": "The connector connects to the configuration endpoint within the application proxy service by using its client certificate.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "120",
+      "quote": "The application proxy service returns configuration data to the connector (for example, the connector group that the connector should be part of).",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "121",
+      "quote": "The connector generates a new certificate request if the current certificate is more than 180 days old.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "125",
+      "quote": "When users access a published application, the following events take place between the application proxy service and the private network connector:",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "127",
+      "quote": "The service authenticates the user for the app.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "128",
+      "quote": "The service places a request in the connector queue.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "129",
+      "quote": "A connector processes the request from the queue.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "141",
+      "quote": "Application proxy checks for Conditional Access policy requirements.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "141",
+      "quote": "This step ensures the user is assigned to the application.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "141",
+      "quote": "If two-step verification is required, the authentication sequence prompts the user for a second authentication method.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "142",
+      "quote": "The Microsoft Entra STS issues a signed token for the application and redirects the user back to the application proxy service.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "143",
+      "quote": "Application proxy verifies that the token was issued to the correct application, signed, and is valid.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "144",
+      "quote": "Application proxy sets an encrypted authentication cookie to indicate successful authentication to the application.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "144",
+      "quote": "The cookie includes an expiration timestamp based on the token from Microsoft Entra ID.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "144",
+      "quote": "The cookie also includes the user name that the authentication is based on.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "144",
+      "quote": "The cookie is encrypted with a private key known only to the application proxy service.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "145",
+      "quote": "Application proxy redirects the user back to the originally requested URL.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "147",
+      "quote": "If any part of the preauthentication steps fails, the user’s request is denied, and the user is shown a message indicating the source of the problem.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "151",
+      "quote": "Connectors keep an outbound connection open to the application proxy service.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "151",
+      "quote": "When a request comes in, the service queues up the request on one of the open connections for the connector to pick up.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "153",
+      "quote": "The request includes request headers, data from the encrypted cookie, the user making the request, and the request ID.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "153",
+      "quote": "Although data from the encrypted cookie is sent with the request, the authentication cookie itself isn't.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "155",
+      "quote": "The connector processes the request from the queue.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "157",
+      "quote": "Based on the request, application proxy performs one of the following actions:",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "159",
+      "quote": "- If the request is a simple operation (for example, there's no data within the body as is with a RESTful API `GET` request), the connector makes a connection to the target internal resource and then waits for a response.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "160",
+      "quote": "- If the request has data associated with it in the body (for example, a RESTful API `POST` operation), the connector makes an outbound connection by using the client certificate to the application proxy instance.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "160",
+      "quote": "It makes this connection to request the data and open a connection to the internal resource.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "160",
+      "quote": "After it receives the request from the connector, the application proxy service begins accepting content from the user and forwards data to the connector.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "160",
+      "quote": "The connector, in turn, forwards the data to the internal resource.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/global-secure-access/troubleshoot-connectors.md",
+      "lines": "111",
+      "quote": "If a connector isn't connected to the service for several months, its certificates could be outdated.",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/troubleshoot-connectors",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/global-secure-access/troubleshoot-connectors.md",
+      "lines": "111",
+      "quote": "The failure of the certificate renewal leads to an expired certificate.",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/troubleshoot-connectors",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/global-secure-access/troubleshoot-connectors.md",
+      "lines": "111",
+      "quote": "The expired certificate causes the connector service to stop working.",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/troubleshoot-connectors",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/global-secure-access/troubleshoot-connectors.md",
+      "lines": "111",
+      "quote": "The event 1000 is recorded in the admin log of the connector:",
+      "url": "https://learn.microsoft.com/entra/global-secure-access/troubleshoot-connectors",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-6c13c412",
+      "path": "entra/identity/app-proxy/application-proxy-security.md",
+      "lines": "102",
+      "quote": "The connector uses a client certificate to authenticate to the application proxy service for nearly all calls. The only exception to this process is the initial setup step, where the client certificate is established.",
+      "url": "https://learn.microsoft.com/entra/identity/app-proxy/application-proxy-security",
       "changes": "reworded"
     }
   ],

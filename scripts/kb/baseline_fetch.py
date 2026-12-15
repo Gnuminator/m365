@@ -165,8 +165,11 @@ _CLOSE_RX = dict(_OPEN_RX, a=r"\]\([^)\s]*\)")
 _ENTITY_RX = {">": "(?:>|&gt;)", "<": "(?:<|&lt;)", "&": "(?:&|&amp;)"}
 
 
+_ESCAPABLE = "_*[]()#|~`"  # markdown may write these with a backslash in front (LOG\_ERR)
+
+
 def _rx(text):
-    return "".join(_ENTITY_RX.get(c) or re.escape(c) for c in text)
+    return "".join(_ENTITY_RX.get(c) or (r"\\?" + re.escape(c) if c in _ESCAPABLE else re.escape(c)) for c in text)
 
 
 class _Joins(html.parser.HTMLParser):
@@ -273,13 +276,23 @@ def restore_spaces(md_body, html_text):
             stats["unmatched"] += 1
             continue
         ws = r"[ \t]*"
-        rx = (_rx(tail) + "(?P<s>)" + "".join(ws + _CLOSE_RX[t] for t in closes) + "(?P<at>)"
-              + "".join(ws + _OPEN_RX[t] for t in opens) + ws + "(?P<e>)" + _rx(head))
+        # Learn's markdown sometimes drops a link's brackets but keeps the other markers, so the
+        # link markers (and only those) may be absent in the markdown.
+        def mark(t, table):
+            return ws + (r"(?:%s)?" % table[t] if t == "a" else table[t])
+        rx = (_rx(tail) + "(?P<s>)" + "".join(mark(t, _CLOSE_RX) for t in closes) + "(?P<at>)"
+              + "".join(mark(t, _OPEN_RX) for t in opens) + ws + "(?P<e>)" + _rx(head))
         fenced = _fenced_spans(out)
         m = next((c for c in re.compile(rx).finditer(out, pos)
                   if not any(a <= c.start("at") < b for a, b in fenced)), None)
         if not m:
-            stats["unmatched"] += 1
+            # Learn's markdown sometimes shows no markup at all here (a link or bold dropped). If the
+            # two words are already apart in the markdown, there is nothing to repair.
+            plain = re.compile(_rx(tail) + r"\s+" + _rx(head))
+            if any(not any(a <= c.start() < b for a, b in fenced) for c in plain.finditer(out, pos)):
+                stats["already_ok"] += 1
+            else:
+                stats["unmatched"] += 1
             continue
         if re.search(r"\s", out[m.end("s"):m.start("e")]):
             stats["already_ok"] += 1

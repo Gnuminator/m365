@@ -8,8 +8,8 @@
     "entra",
     "intune"
   ],
-  "claim": "A dynamic device group in Entra ID fills itself from a rule on device attributes, and a device rule can use device attributes only, never the owner's user attributes. The attributes admins use most are deviceOSType, deviceOSVersion, deviceOwnership (set to Company, not Corporate), deviceTrustType (AzureAD means Entra joined, ServerAD hybrid joined, Workplace registered), enrollmentProfileName, deviceCategory, managementType and devicePhysicalIds for Autopilot. OS version is a string, so you compare it with operators such as -eq and -startsWith (for example device.deviceOSVersion -startsWith \"10.0.1\"). The page documents the less than and greater than operators (-le and -ge) only for the employeeHireDate user attribute. No Entra ID P1 licence is needed for devices in a device based dynamic group. For Intune app and policy targeting the page recommends assignment filters when they meet the need.",
-  "caveat": "Based on a frozen entra-docs copy (taken 2026-12-03), not tested in a tenant. The page carries ms.date 2026-11-16, which is before the snapshot date. Not yet known: whether OS version comparison with -ge or -le works in practice on deviceOSVersion. The page only documents those operators for employeeHireDate, so any claim that OS version supports numeric comparison is unconfirmed.",
+  "claim": "You can create a rule that selects device objects for membership in a group, and you can't have both users and devices as group members. You can't create a device membership group based on the user attributes of the device owner, and device membership rules can reference only device attributes. The device attributes include deviceCategory, deviceOSType, deviceOSVersion, deviceOwnership, devicePhysicalIds, deviceTrustType, enrollmentProfileName and managementType. When you use deviceOwnership to create dynamic membership groups for devices, you need to set the value equal to Company, and on Intune the device ownership is represented instead as Corporate. When you use deviceTrustType, you need to set the value equal to AzureAD to represent Microsoft Entra joined devices, ServerAD to represent Microsoft Entra hybrid joined devices, or Workplace to represent Microsoft Entra registered devices. devicePhysicalIds takes any string value that Windows Autopilot uses, such as all Windows Autopilot devices, OrderID, or PurchaseOrderID. For Windows 10, the correct format of the deviceOSVersion attribute is device.deviceOSVersion -startsWith \"10.0.1\", and you can validate the formatting by using the Get-MgDevice PowerShell cmdlet. You can use the less than (-le) or greater than (-ge) operator when you're using the employeeHireDate attribute in rules for dynamic membership groups. No license is required for devices that are members of a dynamic membership group based on a device. For Intune app and policy assignments, use assignment filters when they meet the targeting need. Use dynamic groups for non-Intune or cross-workload scenarios, such as Conditional Access, licensing, or Autopilot profile assignment.",
+  "caveat": "Stated by the docs, not tested in a tenant. Text read from the fresh Learn baseline captured 2026-12-12. Not yet known: whether OS version comparison with -ge or -le works in practice on deviceOSVersion. The page documents those operators only for the employeeHireDate attribute, so any claim that OS version supports numeric comparison is unconfirmed.",
   "related": [
     "knowledge/entra-users-dynamic-rule-3072-char-limit-and-five-expression-builder",
     "knowledge/autopilot-device-group-rules-use-autopilot-attributes-only",
@@ -18,37 +18,170 @@
   ],
   "sources": [
     {
-      "pin": "entra-docs-670712f0",
-      "path": "docs/identity/users/groups-dynamic-membership.md",
-      "lines": "25-50",
+      "pin": "m365-baselines-627a699e",
+      "path": "entra/identity/users/groups-dynamic-membership.md",
+      "lines": "477",
+      "quote": "You can create a rule that selects device objects for membership in a group.",
       "url": "https://learn.microsoft.com/entra/identity/users/groups-dynamic-membership",
       "changes": "reworded"
     },
     {
-      "pin": "entra-docs-670712f0",
-      "path": "docs/identity/users/groups-dynamic-membership.md",
-      "lines": "52-67",
+      "pin": "m365-baselines-627a699e",
+      "path": "entra/identity/users/groups-dynamic-membership.md",
+      "lines": "477",
+      "quote": "You can't have both users and devices as group members.",
       "url": "https://learn.microsoft.com/entra/identity/users/groups-dynamic-membership",
       "changes": "reworded"
     },
     {
-      "pin": "entra-docs-670712f0",
-      "path": "docs/identity/users/groups-create-rule.md",
-      "lines": "56-56",
-      "url": "https://learn.microsoft.com/entra/identity/users/groups-create-rule",
-      "changes": "reworded"
-    },
-    {
-      "pin": "entra-docs-670712f0",
-      "path": "docs/identity/users/groups-dynamic-membership.md",
-      "lines": "175-203",
+      "pin": "m365-baselines-627a699e",
+      "path": "entra/identity/users/groups-dynamic-membership.md",
+      "lines": "36",
+      "quote": "You can't create a device membership group based on the user attributes of the device owner. Device membership rules can reference only device attributes.",
       "url": "https://learn.microsoft.com/entra/identity/users/groups-dynamic-membership",
       "changes": "reworded"
     },
     {
-      "pin": "entra-docs-670712f0",
-      "path": "docs/identity/users/groups-dynamic-membership.md",
-      "lines": "468-537",
+      "pin": "m365-baselines-627a699e",
+      "path": "entra/identity/users/groups-dynamic-membership.md",
+      "lines": "496",
+      "quote": "`deviceCategory`",
+      "url": "https://learn.microsoft.com/entra/identity/users/groups-dynamic-membership",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "entra/identity/users/groups-dynamic-membership.md",
+      "lines": "502",
+      "quote": "`deviceOSType`",
+      "url": "https://learn.microsoft.com/entra/identity/users/groups-dynamic-membership",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "entra/identity/users/groups-dynamic-membership.md",
+      "lines": "503",
+      "quote": "`deviceOSVersion`",
+      "url": "https://learn.microsoft.com/entra/identity/users/groups-dynamic-membership",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "entra/identity/users/groups-dynamic-membership.md",
+      "lines": "504",
+      "quote": "`deviceOwnership`",
+      "url": "https://learn.microsoft.com/entra/identity/users/groups-dynamic-membership",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "entra/identity/users/groups-dynamic-membership.md",
+      "lines": "505",
+      "quote": "`devicePhysicalIds`",
+      "url": "https://learn.microsoft.com/entra/identity/users/groups-dynamic-membership",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "entra/identity/users/groups-dynamic-membership.md",
+      "lines": "506",
+      "quote": "`deviceTrustType`",
+      "url": "https://learn.microsoft.com/entra/identity/users/groups-dynamic-membership",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "entra/identity/users/groups-dynamic-membership.md",
+      "lines": "507",
+      "quote": "`enrollmentProfileName`",
+      "url": "https://learn.microsoft.com/entra/identity/users/groups-dynamic-membership",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "entra/identity/users/groups-dynamic-membership.md",
+      "lines": "524",
+      "quote": "`managementType`",
+      "url": "https://learn.microsoft.com/entra/identity/users/groups-dynamic-membership",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "entra/identity/users/groups-dynamic-membership.md",
+      "lines": "530",
+      "quote": "When you use `deviceOwnership` to create dynamic membership groups for devices, you need to set the value equal to `Company`.",
+      "url": "https://learn.microsoft.com/entra/identity/users/groups-dynamic-membership",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "entra/identity/users/groups-dynamic-membership.md",
+      "lines": "530",
+      "quote": "On Intune, the device ownership is represented instead as `Corporate`.",
+      "url": "https://learn.microsoft.com/entra/identity/users/groups-dynamic-membership",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "entra/identity/users/groups-dynamic-membership.md",
+      "lines": "532",
+      "quote": "you need to set the value equal to `AzureAD` to represent Microsoft Entra joined devices, `ServerAD` to represent Microsoft Entra hybrid joined devices, or `Workplace` to represent Microsoft Entra registered devices.",
+      "url": "https://learn.microsoft.com/entra/identity/users/groups-dynamic-membership",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "entra/identity/users/groups-dynamic-membership.md",
+      "lines": "505",
+      "quote": "`devicePhysicalIds` | Any string value that Windows Autopilot uses, such as all Windows Autopilot devices, `OrderID`, or `PurchaseOrderID`",
+      "url": "https://learn.microsoft.com/entra/identity/users/groups-dynamic-membership",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "entra/identity/users/groups-dynamic-membership.md",
+      "lines": "485",
+      "quote": "For Windows 10, the correct format of the `deviceOSVersion` attribute is `device.deviceOSVersion -startsWith \"10.0.1\"`.",
+      "url": "https://learn.microsoft.com/entra/identity/users/groups-dynamic-membership",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "entra/identity/users/groups-dynamic-membership.md",
+      "lines": "485",
+      "quote": "You can validate the formatting by using the `Get-MgDevice` PowerShell cmdlet:",
+      "url": "https://learn.microsoft.com/entra/identity/users/groups-dynamic-membership",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "entra/identity/users/groups-dynamic-membership.md",
+      "lines": "208",
+      "quote": "You can use the less than (`-le`) or greater than (`-ge`) operator when you're using the `employeeHireDate` attribute in rules for dynamic membership groups.",
+      "url": "https://learn.microsoft.com/entra/identity/users/groups-dynamic-membership",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "entra/identity/users/groups-dynamic-membership.md",
+      "lines": "59",
+      "quote": "No license is required for devices that are members of a dynamic membership group based on a device.",
+      "url": "https://learn.microsoft.com/entra/identity/users/groups-dynamic-membership",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "entra/identity/users/groups-dynamic-membership.md",
+      "lines": "477",
+      "quote": "For Intune app and policy assignments, use assignment filters when they meet the targeting need.",
+      "url": "https://learn.microsoft.com/entra/identity/users/groups-dynamic-membership",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-627a699e",
+      "path": "entra/identity/users/groups-dynamic-membership.md",
+      "lines": "477",
+      "quote": "Use dynamic groups for non-Intune or cross-workload scenarios, such as Conditional Access, licensing, or Autopilot profile assignment.",
       "url": "https://learn.microsoft.com/entra/identity/users/groups-dynamic-membership",
       "changes": "reworded"
     }
@@ -65,7 +198,7 @@
     }
   ],
   "created": "2026-12-09",
-  "updated": "2026-12-09",
+  "updated": "2026-12-14",
   "overview": {
     "asOf": {
       "sourceSnapshot": "Frozen entra-docs copy taken 2026-12-03, pin entra-docs-670712f0; the page carries ms.date 2026-11-16 in that copy. Copy read 2026-12-09.",
