@@ -1,0 +1,149 @@
+{
+  "schema": "knowledge/1",
+  "type": "knowledge",
+  "id": "entra-hybrid-join-join-phase-drs-errors-tpm-and-sync-join-timing",
+  "kind": "gotcha",
+  "title": "Hybrid join phase errors: DRS errors, TPM failures, expected sync-join errors",
+  "services": [
+    "entra"
+  ],
+  "claim": "In the hybrid join phase, the Registration Type in Previous Registration (Windows 10 1803 or later) or event ID 204 (earlier) shows the join type. TPM errors: 0x80090016 NTE_BAD_KEYSET means the keyset does not exist, which happens when the TPM is cleared or with a bad sysprep image, so avoid clearing the TPM. 0x80290407 (generic TPM error) and 0x80280036 (TPM in FIPS mode not supported) say to disable the TPM on the device; Windows 10 1809 and later detect TPM failures and complete hybrid join without the TPM. 0x80090031 means the TPM is locked out, which is transient: wait for the cool-down. Expected sync-join errors: 'The device object by the given ID isn't found' and the AuthenticationError on target computer SID verification both mean Entra Connect Sync has not finished, and the next join attempt after sync completes resolves them. A federated join DirectoryError 'Your request is throttled temporarily. Please try after 300 seconds' is expected after many registration requests in quick succession. AADSTS90002 tenant not found means the SCP tenant ID is wrong.",
+  "caveat": "Stated by the docs, not tested in a tenant. Text read from the fresh Learn baseline captured on the pinned baseline snapshot.",
+  "basedOn": [],
+  "sources": [
+    {
+      "pin": "m365-baselines-f20e73a3",
+      "path": "entra/identity/devices/troubleshoot-hybrid-join-windows-current.md",
+      "lines": "287",
+      "quote": "2. Look for event ID 204.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-hybrid-join-windows-current",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-f20e73a3",
+      "path": "entra/identity/devices/troubleshoot-hybrid-join-windows-current.md",
+      "lines": "303",
+      "quote": "(0x80090016/-2146893802) | The Trusted Platform Module (TPM) operation failed or was invalid. | This error indicates that the keyset doesn't exist. This error happens when the TPM is cleared on the systems, or when there's a bad sysprep image.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-hybrid-join-windows-current",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-f20e73a3",
+      "path": "entra/identity/devices/troubleshoot-hybrid-join-windows-current.md",
+      "lines": "304",
+      "quote": "(0x80290407/-2144795641) | Generic TPM error. | Disable TPM on devices with this error. Windows 10 versions 1809 and later automatically detect TPM failures and complete Microsoft Entra hybrid join without using the TPM.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-hybrid-join-windows-current",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-f20e73a3",
+      "path": "entra/identity/devices/troubleshoot-hybrid-join-windows-current.md",
+      "lines": "305",
+      "quote": "(0x80280036/-2144862154) | TPM in FIPS mode isn't currently supported.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-hybrid-join-windows-current",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-f20e73a3",
+      "path": "entra/identity/devices/troubleshoot-hybrid-join-windows-current.md",
+      "lines": "306",
+      "quote": "(0x80090031/-2146893775) | TPM is locked out. | Transient error. Wait for the cool-down period.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-hybrid-join-windows-current",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-f20e73a3",
+      "path": "entra/identity/devices/troubleshoot-hybrid-join-windows-current.md",
+      "lines": "326",
+      "quote": "| DirectoryError | Your request is throttled temporarily. Please try after 300 seconds. | This error is expected, possibly because multiple registration requests were made in quick succession. | Retry the join after the cool-down period |",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-hybrid-join-windows-current",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-f20e73a3",
+      "path": "entra/identity/devices/troubleshoot-hybrid-join-windows-current.md",
+      "lines": "333",
+      "quote": "| DirectoryError | The device object by the given ID isn't found. | This error is expected for sync-join. The device object hasn't synced from AD to Microsoft Entra ID | Wait for the Microsoft Entra Connect Sync to finish, and the next join attempt after sync completion will resolve the issue. |",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-hybrid-join-windows-current",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-f20e73a3",
+      "path": "entra/identity/devices/troubleshoot-hybrid-join-windows-current.md",
+      "lines": "334",
+      "quote": "This error ordinarily means that sync hasn't finished yet.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-hybrid-join-windows-current",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-f20e73a3",
+      "path": "entra/identity/devices/troubleshoot-hybrid-join-windows-current.md",
+      "lines": "332",
+      "quote": "| The tenant ID in the service connection point object is incorrect. |",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-hybrid-join-windows-current",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-f20e73a3",
+      "path": "entra/identity/devices/troubleshoot-hybrid-join-windows-current.md",
+      "lines": "299",
+      "quote": "**TPM errors**:",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-hybrid-join-windows-current",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-f20e73a3",
+      "path": "entra/identity/devices/troubleshoot-hybrid-join-windows-current.md",
+      "lines": "301",
+      "quote": "| Error code | Reason | Resolution |",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-hybrid-join-windows-current",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-f20e73a3",
+      "path": "entra/identity/devices/troubleshoot-hybrid-join-windows-current.md",
+      "lines": "322",
+      "quote": "**Federated join server errors**:",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-hybrid-join-windows-current",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-f20e73a3",
+      "path": "entra/identity/devices/troubleshoot-hybrid-join-windows-current.md",
+      "lines": "328",
+      "quote": "**Sync-join server errors**:",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-hybrid-join-windows-current",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-f20e73a3",
+      "path": "entra/identity/devices/troubleshoot-hybrid-join-windows-current.md",
+      "lines": "330",
+      "quote": "| Server error code | Server error message | Possible reasons | Resolution |",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-hybrid-join-windows-current",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-f20e73a3",
+      "path": "entra/identity/devices/troubleshoot-hybrid-join-windows-current.md",
+      "lines": "332",
+      "quote": "| DirectoryError | AADSTS90002: Tenant `UUID` not found.",
+      "url": "https://learn.microsoft.com/entra/identity/devices/troubleshoot-hybrid-join-windows-current",
+      "changes": "reworded"
+    }
+  ],
+  "trust": {
+    "label": "unverified"
+  },
+  "status": "draft",
+  "reviewEveryDays": 90,
+  "related": [],
+  "authors": [
+    {
+      "kind": "agent",
+      "ref": "MD-102 fresh baselines lane part 4 (domain 1), Sonnet 5.5 thread, session id not known to the author"
+    }
+  ],
+  "created": "2026-12-15",
+  "updated": "2026-12-15"
+}
