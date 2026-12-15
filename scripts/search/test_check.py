@@ -44,6 +44,26 @@ class CheckTest(unittest.TestCase):
         self.assertFalse(r["ok"])
         self.assertIn("NOT FOUND", r["reason"])
 
+    def test_quote_cut_inside_a_word_or_number_is_rejected(self):
+        """Review finding on PR 586: a truncated number must not pass."""
+        for q in ("Each user can enroll up to 1",
+                  "5 devices by default. The limit applies",
+                  "Each user can enroll up to 15 device",
+                  "ach user can enroll up to 15 devices"):
+            r = self.run_check(q)
+            self.assertFalse(r["ok"], q)
+
+    def test_quote_may_stop_before_or_start_after_punctuation(self):
+        self.assertTrue(self.run_check("Each user can enroll up to 15 devices by default")["ok"])
+        self.assertTrue(self.run_check("user can enroll up to 15 devices by default. The limit applies per user")["ok"])
+
+    def test_a_later_valid_occurrence_is_found_after_a_partial_one(self):
+        page = os.path.join(self.root, "intune", "demo", "limits.md")
+        with open(page, "a", encoding="utf-8") as f:
+            f.write("\nYou can set up to 150 devices here. You can set up to 15 devices here.\n")
+        self.assertTrue(self.run_check("You can set up to 15 devices here")["ok"])
+        self.assertFalse(self.run_check("You can set up to 1")["ok"])
+
     def test_reordered_words_are_rejected(self):
         self.assertFalse(self.run_check("By default each user can enroll up to 15 devices.")["ok"])
 

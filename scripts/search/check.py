@@ -24,7 +24,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common as C  # noqa: E402
 
 MIN_WORDS = 4
-ELLIPSIS = re.compile(r"\.\.\.|…|\[\s*(\.\.\.|…)?\s*\]")
+WORDCHAR = re.compile(r"[a-z0-9_]")
+ELLIPSIS =re.compile(r"\.\.\.|…|\[\s*(\.\.\.|…)?\s*\]")
 
 
 def page_path(root, url):
@@ -63,9 +64,20 @@ def locate(lines, body_start, folded_quote):
         parts.append(t)
         pos += len(t) + 1
     hay = " ".join(parts)
-    at = hay.find(folded_quote)
-    if at < 0:
-        return None
+    at = -1
+    start = 0
+    while True:
+        i = hay.find(folded_quote, start)
+        if i < 0:
+            return None
+        j = i + len(folded_quote)
+        # Both ends must sit on a word edge, or "up to 1" would pass for "up to 15".
+        before_ok = i == 0 or not WORDCHAR.match(hay[i - 1]) or not WORDCHAR.match(folded_quote[0])
+        after_ok = j >= len(hay) or not WORDCHAR.match(hay[j]) or not WORDCHAR.match(folded_quote[-1])
+        if before_ok and after_ok:
+            at = i
+            break
+        start = i + 1
     end = at + len(folded_quote) - 1
     first = last = None
     for a, b, ln in offsets:
