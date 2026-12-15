@@ -1,6 +1,6 @@
 # Free search layer over the saved Learn pages
 
-Status: in build (Dec 15 2026). Design: `design/free-search-layer-design-2026-12-15.md` in the project files. No AI and no paid API use anywhere in this tool. Standard library Python only.
+Status: built (Dec 15 2026), parts 1 to 3. How to answer with it, and the rules: `docs/search-answering.md`. Quote checker: `scripts/search/check.py`. Design: `design/free-search-layer-design-2026-12-15.md` in the project files. No AI and no paid API use anywhere in this tool. Standard library Python only.
 
 ## What it is
 
