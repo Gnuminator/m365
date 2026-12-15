@@ -8,8 +8,8 @@
     "intune",
     "entra"
   ],
-  "claim": "Legacy Microsoft LAPS (a Group Policy client side extension you install) is deprecated on Windows 11 23H2 and later, and Windows LAPS is built in. To migrate an existing device you have two documented approaches. Immediate transition: disable or remove the legacy policy and create and apply a Windows LAPS policy at nearly the same time, target the same local account, monitor that the password is updated, then remove the legacy software. Side by side: add a second local account, apply the Windows LAPS policy to it, confirm it works, then disable the legacy policy, remove the legacy software and delete the extra account. Both policies must never target the same account. A transitional option is legacy Microsoft LAPS emulation mode, where Windows LAPS honors your existing legacy Group Policy settings, but it only works for Active Directory, stores passwords in clear text and cannot be used if the legacy client side extension is installed or any Windows LAPS policy exists. When Intune delivers a Windows LAPS policy it takes precedence over, and overwrites, legacy and GPO LAPS settings, and the first time a Windows LAPS policy applies the device rotates the password immediately.",
-  "caveat": "Based on a frozen copy of the Windows Server docs LAPS folder (commit 4dc51609, project file windowsserverdocs-laps-4dc51609.tar.gz, CC BY 4.0) and the frozen Intune docs (Sep 2026). Not tested in a tenant. The migration and emulation pages are dated May 2025, the overview page Sep 2026. Live checked 2026-12-11 (rewording only). Not yet known: whether the Intune LAPS policy for a device that still has the legacy client side extension installed behaves exactly as the emulation page describes (the Intune pages only say Intune's policy takes precedence).",
+  "claim": "The legacy Microsoft LAPS product is deprecated as of Windows 11 23H2 and later. Newer OS versions block installation of the legacy Microsoft LAPS Microsoft Installer (MSI) package. Microsoft no longer considers code changes for the legacy Microsoft LAPS product. Microsoft recommends migrating from legacy LAPS to Windows LAPS on existing devices, with two basic approaches: an immediate transition, or a period of side-by-side coexistence followed by a final transition. Immediate transition: disable or remove the legacy LAPS policy, create and apply a Windows LAPS policy, monitor the managed device to confirm a successful transition, then remove the legacy LAPS software. The first two steps should be performed simultaneously, or as nearly so as possible. The easiest approach is to target the same account that was previously targeted in the legacy LAPS policy. When a Windows LAPS policy is first applied, the managed device performs an immediate rotation of the local account password. Side-by-side approach: configure the managed device with a second local account, create and apply a Windows LAPS policy, monitor the device, disable or remove the legacy LAPS policy, remove the legacy LAPS software, and remove the extra account. You need a second local account since having both a Windows LAPS policy and legacy LAPS policy targeting the same account isn't supported. Legacy Microsoft LAPS emulation mode lets Windows LAPS honor legacy Microsoft LAPS Group Policy settings, with restrictions. Emulation mode supports storage of passwords in Windows Server Active Directory only in clear-text form. No other Windows LAPS policies can be applied to the machine, and if a Windows LAPS policy is present, a legacy Microsoft LAPS policy is always ignored. Legacy Microsoft LAPS must not be installed on the machine. The CSP-based policy from Intune overrides all other sources of LAPS policy, such as from GPOs.",
+  "caveat": "Stated by the docs, not tested in a tenant. Text read from the fresh Learn baseline captured 2026-12-12. Rewritten 2026-12-15 from the fresh Learn page (Windows LAPS migration, legacy emulation mode, Windows LAPS overview, and Deploy Windows LAPS policy with Microsoft Intune). The Intune precedence sentence is quoted from the Intune page, and the Windows LAPS precedence sentence from the Windows Server page. Not yet known: whether the Intune LAPS policy for a device that still has the legacy client side extension installed behaves exactly as the emulation page describes.",
   "overview": {
     "asOf": {
       "sourceSnapshot": "Windows Server docs frozen copy, commit 4dc51609d4d3ff94d8152f20b73495d3d9789520 (pin windowsserverdocs-laps-4dc51609); Intune docs 2026-09-02 (pin memdocs-4b5429df). Copy read 2026-12-09.",
@@ -19,7 +19,10 @@
         "method": "actions-livecheck-v1",
         "verdict": "changed-still-true",
         "reportSha": "0c6e0e327d4b29d6549601687487e72a6073b2bd0d65008aea6462aaf1aa965c",
-        "checkedBy": { "kind": "agent", "ref": "session_01SuueLPikiGhkUmCtvJVnHY" },
+        "checkedBy": {
+          "kind": "agent",
+          "ref": "session_01SuueLPikiGhkUmCtvJVnHY"
+        },
         "sourcesChecked": 8,
         "note": "Sentence comparison of the cited pages, not a read of the whole page. The Intune LAPS overview and deploy-policy pages have newer ms.dates (2026-11-11, frozen 2025). The sentences not found live are rewording only, no number, role or behaviour differs. The cited windowsserverdocs LAPS pages had no differences. Report row: docs/research/livecheck-laps-migration-2026-12-11.json."
       }
@@ -94,59 +97,179 @@
   "related": [],
   "sources": [
     {
-      "pin": "windowsserverdocs-laps-4dc51609",
-      "path": "WindowsServerDocs/identity/laps/laps-scenarios-migration.md",
-      "lines": "10-87",
-      "url": "https://learn.microsoft.com/windows-server/identity/laps/laps-scenarios-migration",
-      "changes": "reworded"
-    },
-    {
-      "pin": "windowsserverdocs-laps-4dc51609",
-      "path": "WindowsServerDocs/identity/laps/laps-scenarios-legacy.md",
-      "lines": "11-97",
-      "url": "https://learn.microsoft.com/windows-server/identity/laps/laps-scenarios-legacy",
-      "changes": "reworded"
-    },
-    {
-      "pin": "windowsserverdocs-laps-4dc51609",
-      "path": "WindowsServerDocs/identity/laps/laps-overview.md",
-      "lines": "117-157",
+      "pin": "m365-baselines-f20e73a3",
+      "path": "windows-server/identity/laps/laps-overview.md",
+      "lines": "116",
+      "quote": "is deprecated as of Windows 11 23H2 and later.",
       "url": "https://learn.microsoft.com/windows-server/identity/laps/laps-overview",
       "changes": "reworded"
     },
     {
-      "pin": "windowsserverdocs-laps-4dc51609",
-      "path": "WindowsServerDocs/identity/laps/laps-concepts-overview.md",
-      "lines": "65-94",
-      "url": "https://learn.microsoft.com/windows-server/identity/laps/laps-concepts-overview",
+      "pin": "m365-baselines-f20e73a3",
+      "path": "windows-server/identity/laps/laps-overview.md",
+      "lines": "116",
+      "quote": "Microsoft no longer considers code changes for the legacy Microsoft LAPS product.",
+      "url": "https://learn.microsoft.com/windows-server/identity/laps/laps-overview",
       "changes": "reworded"
     },
     {
-      "pin": "windowsserverdocs-laps-4dc51609",
-      "path": "WindowsServerDocs/identity/laps/laps-concepts-overview.md",
-      "lines": "197-221",
-      "url": "https://learn.microsoft.com/windows-server/identity/laps/laps-concepts-overview",
+      "pin": "m365-baselines-f20e73a3",
+      "path": "windows-server/identity/laps/laps-overview.md",
+      "lines": "116",
+      "quote": "Newer OS versions block installation of the legacy Microsoft LAPS Microsoft Installer (MSI) package.",
+      "url": "https://learn.microsoft.com/windows-server/identity/laps/laps-overview",
       "changes": "reworded"
     },
     {
-      "pin": "memdocs-4b5429df",
+      "pin": "m365-baselines-f20e73a3",
+      "path": "windows-server/identity/laps/laps-scenarios-migration.md",
+      "lines": "25",
+      "quote": "Microsoft recommends migrating from legacy LAPS to Windows LAPS.",
+      "url": "https://learn.microsoft.com/windows-server/identity/laps/laps-scenarios-migration",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-f20e73a3",
+      "path": "windows-server/identity/laps/laps-scenarios-migration.md",
+      "lines": "27",
+      "quote": "There are two basic approaches that can be used. The first approach is an immediate transition, while the second approach uses a period of side-by-side coexistence followed by a final transition.",
+      "url": "https://learn.microsoft.com/windows-server/identity/laps/laps-scenarios-migration",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-f20e73a3",
+      "path": "windows-server/identity/laps/laps-scenarios-migration.md",
+      "lines": "33",
+      "quote": "Disable or remove the legacy LAPS policy.",
+      "url": "https://learn.microsoft.com/windows-server/identity/laps/laps-scenarios-migration",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-f20e73a3",
+      "path": "windows-server/identity/laps/laps-scenarios-migration.md",
+      "lines": "34",
+      "quote": "Create and apply a Windows LAPS policy.",
+      "url": "https://learn.microsoft.com/windows-server/identity/laps/laps-scenarios-migration",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-f20e73a3",
+      "path": "windows-server/identity/laps/laps-scenarios-migration.md",
+      "lines": "35",
+      "quote": "Monitor the managed device to confirm a successful transition.",
+      "url": "https://learn.microsoft.com/windows-server/identity/laps/laps-scenarios-migration",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-f20e73a3",
+      "path": "windows-server/identity/laps/laps-scenarios-migration.md",
+      "lines": "36",
+      "quote": "Remove the legacy LAPS software.",
+      "url": "https://learn.microsoft.com/windows-server/identity/laps/laps-scenarios-migration",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-f20e73a3",
+      "path": "windows-server/identity/laps/laps-scenarios-migration.md",
+      "lines": "38",
+      "quote": "The first two steps should be performed simultaneously (or as nearly so as possible).",
+      "url": "https://learn.microsoft.com/windows-server/identity/laps/laps-scenarios-migration",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-f20e73a3",
+      "path": "windows-server/identity/laps/laps-scenarios-migration.md",
+      "lines": "40",
+      "quote": "The easiest approach when configuring the Windows LAPS policy is to target the same account that was previously targeted in the legacy LAPS policy.",
+      "url": "https://learn.microsoft.com/windows-server/identity/laps/laps-scenarios-migration",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-f20e73a3",
+      "path": "windows-server/identity/laps/laps-scenarios-migration.md",
+      "lines": "44",
+      "quote": "When a Windows LAPS policy is first applied, the managed device performs an immediate rotation of the local account password.",
+      "url": "https://learn.microsoft.com/windows-server/identity/laps/laps-scenarios-migration",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-f20e73a3",
+      "path": "windows-server/identity/laps/laps-scenarios-migration.md",
+      "lines": "52",
+      "quote": "Configure the managed device with a second local account.",
+      "url": "https://learn.microsoft.com/windows-server/identity/laps/laps-scenarios-migration",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-f20e73a3",
+      "path": "windows-server/identity/laps/laps-scenarios-migration.md",
+      "lines": "54",
+      "quote": "Monitor the managed device to confirm a successful application of the Windows LAPS policy.",
+      "url": "https://learn.microsoft.com/windows-server/identity/laps/laps-scenarios-migration",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-f20e73a3",
+      "path": "windows-server/identity/laps/laps-scenarios-migration.md",
+      "lines": "57",
+      "quote": "Remove the extra account.",
+      "url": "https://learn.microsoft.com/windows-server/identity/laps/laps-scenarios-migration",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-f20e73a3",
+      "path": "windows-server/identity/laps/laps-scenarios-migration.md",
+      "lines": "59",
+      "quote": "you need to create a second local account since having both a Windows LAPS policy and legacy LAPS policy targeting the same account isn't supported.",
+      "url": "https://learn.microsoft.com/windows-server/identity/laps/laps-scenarios-migration",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-f20e73a3",
+      "path": "windows-server/identity/laps/laps-scenarios-legacy.md",
+      "lines": "15",
+      "quote": "You can set up Windows Local Administrator Password Solution (Windows LAPS) to honor legacy Microsoft LAPS Group Policy settings, but with some restrictions and limitations.",
+      "url": "https://learn.microsoft.com/windows-server/identity/laps/laps-scenarios-legacy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-f20e73a3",
+      "path": "windows-server/identity/laps/laps-scenarios-legacy.md",
+      "lines": "17",
+      "quote": "emulation mode supports storage of passwords in Windows Server Active Directory only in clear-text form.",
+      "url": "https://learn.microsoft.com/windows-server/identity/laps/laps-scenarios-legacy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-f20e73a3",
+      "path": "windows-server/identity/laps/laps-scenarios-legacy.md",
+      "lines": "36",
+      "quote": "No other Windows LAPS policies can be applied to the machine.",
+      "url": "https://learn.microsoft.com/windows-server/identity/laps/laps-scenarios-legacy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-f20e73a3",
+      "path": "windows-server/identity/laps/laps-scenarios-legacy.md",
+      "lines": "38",
+      "quote": "If a Windows LAPS policy is present, a legacy Microsoft LAPS policy is always ignored.",
+      "url": "https://learn.microsoft.com/windows-server/identity/laps/laps-scenarios-legacy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-f20e73a3",
+      "path": "windows-server/identity/laps/laps-scenarios-legacy.md",
+      "lines": "39",
+      "quote": "Legacy Microsoft LAPS must not be installed on the machine.",
+      "url": "https://learn.microsoft.com/windows-server/identity/laps/laps-scenarios-legacy",
+      "changes": "reworded"
+    },
+    {
+      "pin": "m365-baselines-f20e73a3",
       "path": "intune/device-security/laps/overview.md",
-      "lines": "25-28",
+      "lines": "144",
+      "quote": "The CSP-based policy from Intune overrides all other sources of LAPS policy, such as from GPOs",
       "url": "https://learn.microsoft.com/intune/device-security/laps/overview",
-      "changes": "reworded"
-    },
-    {
-      "pin": "memdocs-4b5429df",
-      "path": "intune/device-security/laps/overview.md",
-      "lines": "135-146",
-      "url": "https://learn.microsoft.com/intune/device-security/laps/overview",
-      "changes": "reworded"
-    },
-    {
-      "pin": "memdocs-4b5429df",
-      "path": "intune/device-security/laps/deploy-policy.md",
-      "lines": "37-41",
-      "url": "https://learn.microsoft.com/intune/device-security/laps/deploy-policy",
       "changes": "reworded"
     }
   ],
@@ -162,5 +285,5 @@
     }
   ],
   "created": "2026-12-09",
-  "updated": "2026-12-09"
+  "updated": "2026-12-14"
 }
