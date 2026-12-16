@@ -1,0 +1,30 @@
+# Practice exam driver
+
+Drives a Microsoft Learn practice assessment in your own Chrome, answers only from the saved Learn pages, and builds a gap list. Code: `scripts/exam-driver/drive.py` (browser) and `scripts/search/exam.py` (lookup and quote rules).
+
+## Why a local script
+
+It reads the page itself (the HTML), so it does not depend on screen pixels or key presses, and your sign-in stays in your own Chrome profile. Answers come from the claude CLI on your PC (your subscription, no API key). Assumption: the claude CLI is installed and signed in there.
+
+## What stays private
+
+Question text, options, passages and answers are written only to `--private-dir`, which must be outside every git repository (the script refuses otherwise). The public gap list has question numbers, letters, results, a fact in our own words and Learn links. Do not commit anything from the private folder.
+
+## One-time setup on the PC
+
+1. Clone `m365` and `m365-baselines` (public repos).
+2. `pip install playwright` (Chrome itself is used, no browser download needed).
+3. `python3 -I scripts/search/build.py PATH\m365-baselines C:\exam\index.sqlite`
+
+## Run
+
+1. `inspect`: opens Chrome, you open a question page, the script prints the page shape with text replaced by lengths. Paste it in the thread if reading fails.
+2. `run --limit 5 --dry-run`: reads and answers five questions without clicking. Check the output.
+3. `run --limit 5`, then the full run. A question the script cannot read or cannot answer from quotes stops and waits for you to answer by hand. It never guesses.
+4. After you submit, open the result review and run `review`. It reads each correct answer and writes the public gap list.
+
+## Rules enforced in code
+
+An answer is clicked only if every chosen option has an exact quote that passes `check.py` and the number of choices matches the question. Otherwise it is "not covered" and left to you.
+
+Not yet known: the real page structure (selectors are generic), ordering and drag and drop questions (not supported, left to you).
