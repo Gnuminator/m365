@@ -33,6 +33,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -96,7 +97,27 @@ SKELETON_JS = r"""
 def launch(profile, pw):
     exam.guard_output(profile)
     return pw.chromium.launch_persistent_context(profile, channel="chrome", headless=False,
-                                                 viewport=None, args=["--start-maximized"])
+                                                 viewport=None, args=["--start-maximized"],
+                                                 ignore_default_args=["--no-sandbox", "--enable-automation"])
+
+
+def wait_enter(ctx, prompt):
+    """Wait for Enter in the terminal while still serving the browser.
+
+    A plain input() blocks Playwright's event loop, so new tabs (such as the assessment popup) hang
+    on a blank page. Reading in a thread and pumping the loop here avoids that."""
+    done = threading.Event()
+
+    def reader():
+        try:
+            input(prompt)
+        finally:
+            done.set()
+
+    threading.Thread(target=reader, daemon=True).start()
+    while not done.is_set():
+        pages = ctx.pages
+        (pages[0] if pages else ctx.new_page()).wait_for_timeout(200)
 
 
 def pick_page(ctx):
@@ -209,7 +230,7 @@ def cmd_inspect(args):
     from playwright.sync_api import sync_playwright
     with sync_playwright() as pw:
         ctx = launch(args["--profile"], pw)
-        input("Open the assessment on a question page, then press Enter here... ")
+        wait_enter(ctx, "Open the assessment on a question page, then press Enter here... ")
         page = pick_page(ctx)
         print(page.evaluate(SKELETON_JS))
         data = page.evaluate(EXTRACT_JS)
@@ -219,10 +240,10 @@ def cmd_inspect(args):
     return 0
 
 
-def handover(n, why, dry):
+def handover(ctx, n, why, dry):
     print("Q%d: handing over (%s)." % (n, why))
     if not dry:
-        input("Answer it yourself in Chrome, then press Enter here... ")
+        wait_enter(ctx, "Answer it yourself in Chrome, then press Enter here... ")
 
 
 def cmd_run(args):
@@ -237,7 +258,7 @@ def cmd_run(args):
     prev_fp = None
     with sync_playwright() as pw:
         ctx = launch(args["--profile"], pw)
-        input("Sign in, open the assessment on question 1, then press Enter here... ")
+        wait_enter(ctx, "Sign in, open the assessment on question 1, then press Enter here... ")
         page = pick_page(ctx)
         while n < limit:
             data = page.evaluate(EXTRACT_JS)
@@ -255,13 +276,13 @@ def cmd_run(args):
                 with open(os.path.join(work, "q%03d.json" % n), "w", encoding="utf-8") as f:
                     json.dump({"question": {"id": n, "stem": data["stem"], "options": {}},
                                "result": {"status": "NOT COVERED", "answer": [], "why": why}}, f, indent=1)
-                handover(n, why, dry)
+                handover(ctx, n, why, dry)
             else:
                 res = answer_one(q, args["--index"], args["--baselines"], work)
                 if res["status"] != "ANSWERED":
-                    handover(n, "not covered: %s" % res["why"], dry)
+                    handover(ctx, n, "not covered: %s" % res["why"], dry)
                 elif res["confidence"] != "high":
-                    handover(n, "suggested %s but confidence is %s" % (",".join(res["answer"]), res["confidence"]), dry)
+                    handover(ctx, n, "suggested %s but confidence is %s" % (",".join(res["answer"]), res["confidence"]), dry)
                 else:
                     print("Q%d: %s (high)" % (n, ",".join(res["answer"])))
                     if not dry:
@@ -286,7 +307,7 @@ def cmd_run(args):
                 print("Next did not lead to a new question (an answer may be required). Stopping.")
                 break
         print("Stopped after %d questions. Private files: %s" % (n, work))
-        input("Press Enter to close Chrome... ")
+        wait_enter(ctx, "Press Enter to close Chrome... ")
         ctx.close()
     return 0
 
@@ -326,7 +347,7 @@ def cmd_review(args):
     rows = []
     with sync_playwright() as pw:
         ctx = launch(args["--profile"], pw)
-        input("Open the result review on its first question, then press Enter here... ")
+        wait_enter(ctx, "Open the result review on its first question, then press Enter here... ")
         page = pick_page(ctx)
         for n in sorted(ours):
             text = page.inner_text("body")
