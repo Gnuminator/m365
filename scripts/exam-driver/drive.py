@@ -97,7 +97,7 @@ SKELETON_JS = r"""
 def launch(profile, pw):
     exam.guard_output(profile)
     return pw.chromium.launch_persistent_context(profile, channel="chrome", headless=False,
-                                                 viewport=None, args=["--start-maximized"],
+                                                 no_viewport=True, args=["--window-position=0,0", "--window-size=1600,1000"],
                                                  ignore_default_args=["--no-sandbox", "--enable-automation"])
 
 
@@ -198,6 +198,12 @@ def fingerprint(data):
     return json.dumps([data["stem"], [o["text"] for o in data["options"]]])
 
 
+def qframe(page):
+    """The frame that holds the question. The Learn practice assessment renders it inside an iframe
+    named ElementDisplayFrame (seen in the first inspect run); otherwise the main page is used."""
+    return page.frame(name="ElementDisplayFrame") or page.main_frame
+
+
 def click_nav(page, pattern):
     btn = page.get_by_role("button", name=re.compile(pattern, re.I))
     if btn.count() == 0:
@@ -213,7 +219,10 @@ def wait_new_question(page, old_fp, seconds=10):
     end = time.time() + seconds
     while time.time() < end:
         time.sleep(1)
-        data = page.evaluate(EXTRACT_JS)
+        try:
+            data = qframe(page).evaluate(EXTRACT_JS)
+        except Exception:  # noqa: BLE001  (the frame is reloading)
+            continue
         if data["options"] and fingerprint(data) != old_fp:
             return True
     return False
@@ -232,8 +241,16 @@ def cmd_inspect(args):
         ctx = launch(args["--profile"], pw)
         wait_enter(ctx, "Open the assessment on a question page, then press Enter here... ")
         page = pick_page(ctx)
-        print(page.evaluate(SKELETON_JS))
-        data = page.evaluate(EXTRACT_JS)
+        frames = [f for f in page.frames if f != page.main_frame]
+        print("main page has %d frames: %s" % (len(frames), ", ".join(f.name or "(no name)" for f in frames)))
+        for f in frames:
+            try:
+                print("--- frame %s ---" % (f.name or "(no name)"))
+                print(f.evaluate(SKELETON_JS))
+            except Exception as e:  # noqa: BLE001
+                print("frame skeleton failed: %s" % e)
+        data = qframe(page).evaluate(EXTRACT_JS)
+        print("question frame: %s" % (qframe(page).name or "main page"))
         print("options found: %d, kind: %s, groups: %d, stem length: %d" % (
             len(data["options"]), data["kind"], data["groups"], len(data["stem"])))
         ctx.close()
@@ -261,7 +278,7 @@ def cmd_run(args):
         wait_enter(ctx, "Sign in, open the assessment on question 1, then press Enter here... ")
         page = pick_page(ctx)
         while n < limit:
-            data = page.evaluate(EXTRACT_JS)
+            data = qframe(page).evaluate(EXTRACT_JS)
             if not data["options"]:
                 print("No answer options found on this page. Stopping so you can check.")
                 break
@@ -288,13 +305,14 @@ def cmd_run(args):
                     if not dry:
                         want = {q_i for q_i, letter in enumerate(LETTERS[:len(data["options"])]) if letter in res["answer"]}
                         for k in sorted(want):
-                            target = page.locator('[data-exam-i="%d"]' % data["options"][k]["i"])
+                            target = qframe(page).locator('[data-exam-i="%d"]' % data["options"][k]["i"])
+                            target.scroll_into_view_if_needed()
                             if target.evaluate("e => e.tagName") == "INPUT":
                                 target.check(force=True)
                             else:
                                 target.click()
                         time.sleep(0.5)
-                        got = set(page.evaluate(CHECKED_JS))
+                        got = set(qframe(page).evaluate(CHECKED_JS))
                         if got != {data["options"][k]["i"] for k in want}:
                             print("Q%d: the click did not read back as expected. Stopping." % n)
                             break
@@ -350,7 +368,7 @@ def cmd_review(args):
         wait_enter(ctx, "Open the result review on its first question, then press Enter here... ")
         page = pick_page(ctx)
         for n in sorted(ours):
-            text = page.inner_text("body")
+            text = qframe(page).inner_text("body")
             with open(os.path.join(work, "review%03d.txt" % n), "w", encoding="utf-8") as f:
                 f.write(text)
             d = ours[n]
