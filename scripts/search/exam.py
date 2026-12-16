@@ -52,6 +52,7 @@ def in_git_tree(path):
 
 
 def guard_output(out_dir):
+    """Refuse a folder inside a git work tree (also used for the Chrome profile, which holds cookies)."""
     if in_git_tree(out_dir):
         raise SystemExit("refusing: %s is inside a git work tree. Exam content must stay outside every repo" % out_dir)
     os.makedirs(out_dir, exist_ok=True)
@@ -183,12 +184,9 @@ def finalize(qs, answers, baselines):
                 problems.append("quote for %s failed: %s" % (e["option"] or "?", e["reason"]))
         good = {e["option"] for e in ev if e["ok"]}
         need = set(ans) if q["type"] in ("multi", "order", "yesno") else set(ans[:1])
-        if q["type"] == "single" and not good:
-            problems.append("no passing quote")
-        elif q["type"] != "single":
-            miss = sorted(need - good)
-            if miss:
-                problems.append("no passing quote for %s" % ", ".join(miss))
+        miss = sorted(need - good)
+        if miss:
+            problems.append("no passing quote for %s" % ", ".join(miss))
         res["evidence"] = ev
         if problems:
             res["why"] = "; ".join(problems)

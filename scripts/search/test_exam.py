@@ -62,6 +62,12 @@ class ExamTest(unittest.TestCase):
         res = exam.finalize(self.qs, ans, self.root)
         self.assertEqual(res[1]["status"], "NOT COVERED")
 
+    def test_single_quote_must_belong_to_chosen_option(self):
+        ans = [{"id": 1, "status": "answered", "answer": ["A"], "evidence": [
+                {"option": "B", "url": self.url, "quote": QUOTE}]}]
+        res = exam.finalize(self.qs, ans, self.root)
+        self.assertEqual(res[0]["status"], "NOT COVERED")
+
     def test_refuses_output_in_git_tree(self):
         with self.assertRaises(SystemExit):
             exam.guard_output(os.path.dirname(os.path.abspath(__file__)))
