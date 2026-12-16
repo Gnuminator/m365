@@ -14,6 +14,9 @@ Rules for any session (or person) that answers a question with the free search l
 ## Hard rules
 
 - "Not covered" only when `ask.py` says `NOT COVERED`. `POSSIBLE` and `INCONCLUSIVE` mean read more or try more phrasings.
+- `CANDIDATE` is a lead, not an answer. Read the marked sentence and check that it states the claim. If it does not, search again with other wording.
+- A quote must contain the claim itself. A heading, a lead-in line ("... when one of the following is met:"), a list entry that only names a place, a table row about something else, or your own arithmetic is a weak citation: quote the sentence or item that carries the claim, or say the page does not state it.
+- If the page you expect is not saved, run `ask.py INDEX --moved URL` (or read the hint in a `check.py` failure) to find the page under its new name. Read it before use.
 - A quote is one unbroken piece of one page. Two sentences from two places are two quotes.
 - When two pages differ (for example two default values), show both with their dates. Do not pick silently.
 - A search that finds nothing in one layer says nothing about the others.

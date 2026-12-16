@@ -152,5 +152,39 @@ def url_of(header, rel_path):
     return header.get("source") or "https://learn.microsoft.com/" + rel_path[:-3]
 
 
+def moved_candidates(paths, url_or_path, limit=5):
+    """Guess where a page that is not saved has moved to. Returns saved paths, best first.
+
+    Learn renames and moves pages, and the saved pages carry no redirect data. This is a
+    guess from the last name in the address and the folders, never proof: read the page
+    and check that it covers the same subject before using it.
+    """
+    rel = url_or_path
+    if "learn.microsoft.com/" in rel:
+        rel = rel.split("learn.microsoft.com/", 1)[1]
+    rel = re.sub(r"^[a-z]{2}-[a-z]{2}/", "", rel.split("#")[0].split("?")[0]).strip("/")
+    if rel.endswith(".md"):
+        rel = rel[:-3]
+    segs = rel.split("/")
+    name = segs[-1]
+    scored = []
+    for p in paths:
+        pr = p[:-3] if p.endswith(".md") else p
+        psegs = pr.split("/")
+        pname = psegs[-1]
+        if pname == name:
+            s = 100
+        elif len(name) >= 8 and (pname.startswith(name) or name.startswith(pname) and len(pname) >= 8):
+            s = 60
+        else:
+            continue
+        s += 5 * len(set(segs[:-1]) & set(psegs[:-1]))
+        if psegs[0] == segs[0]:
+            s += 3
+        scored.append((-s, pr))
+    scored.sort()
+    return [pr + ".md" for _, pr in scored[:limit]]
+
+
 def unescape(s):
     return html.unescape(s)

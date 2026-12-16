@@ -16,7 +16,7 @@ Each page becomes passages, split by heading and kept as separate layers, becaus
 
 | kind | what it holds |
 |---|---|
-| `prose` | paragraphs between other blocks, cut at 450 words on paragraph boundaries |
+| `prose` | paragraphs between other blocks, cut at about 140 words on line boundaries. A long bullet list is cut between lines, and the last line of one passage is repeated as the first line of the next, so a sentence is never separated from the item above it (Dec 16: the old 450-word passages hid a key sentence from the answerer) |
 | `callout` | a Note, Important, Warning, Tip or Caution label line plus the paragraph after it |
 | `table` | the table, in pieces of 40 rows, header rows repeated in each later piece |
 | `row` | one table row written as `Header: cell; Header: cell`, so a default value is found by its name |
@@ -35,10 +35,16 @@ Each quoted argument is one phrasing of the same question. All six layers are al
 
 The verdict line is enforced by code, not by instructions:
 
-- `FOUND`: at least one passage holds 75 percent or more of the question's content words (and at least 2 words). When strong passages come from more than one page, the verdict says so, so both pages and dates are shown before answering.
-- `POSSIBLE`: nothing strong, but a passage holds 50 percent or more. Long natural questions carry filler words, so this must be read, never called a gap.
+- `CANDIDATE` (called `FOUND` before Dec 16): a passage holds 75 percent or more of the question's content words AND one single sentence or line in it holds at least 50 percent (and at least 2 words). It is a lead, not an answer: it says the words sit close together, not that the sentence answers the question. The closest sentence is printed with its file line. When candidates come from more than one page, the verdict says so, so both pages and dates are shown before answering.
+- `POSSIBLE`: no candidate, but a passage holds 50 percent or more of the words spread over several sentences (topic only). Long natural questions carry filler words, so this must be read, never called a gap.
 - `INCONCLUSIVE`: nothing close and fewer than 5 phrasings given.
 - `NOT COVERED`: nothing close after 5 or more phrasings, across all layers.
+
+Output shows each passage whole (a passage over 400 words, such as a table piece, is cut around the closest sentence and the cut is announced; `--full` prints everything).
+
+Moved pages: Learn renames and moves pages and the saved pages hold no redirect data. `ask.py INDEX --moved URL` and the `check.py` "page not found" message list saved pages with the same last name (or a name that starts the same way). This is a guess to read, not a redirect.
+
+Page staleness (a saved page older than the live one) is a capture matter, not a search matter: the daily Refresh job re-reads pages, and `learn_updated_at` and `read_on` are printed with every hit.
 
 Not built: automatic conflict detection. Two pages that disagree are only flagged by the "several pages" note.
 

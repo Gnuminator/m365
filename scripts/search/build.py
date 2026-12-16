@@ -17,7 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common as C  # noqa: E402
 
 SCHEMA_VERSION = 1
-MAX_PROSE_WORDS = 450
+MAX_PROSE_WORDS = 140
 MAX_TABLE_ROWS = 40
 CODE_WORDS = 600
 
@@ -77,11 +77,24 @@ def passages_for_page(lines, body_start):
         cur = []
         cur_words = 0
         out = []
+        units = []
         for b in pending:
+            w = C.words("\n".join(lines[b["start"] - 1:b["end"]]))
+            if w <= MAX_PROSE_WORDS:
+                units.append(dict(b, hp=b["hp"]))
+                continue
+            # One long block (a long bullet list, for example) is cut on line boundaries, so the
+            # key sentence is never hidden deep inside a big passage.
+            for ln in range(b["start"], b["end"] + 1):
+                units.append({"kind": "prose", "start": ln, "end": ln, "hp": b["hp"]})
+        for b in units:
             w = C.words("\n".join(lines[b["start"] - 1:b["end"]]))
             if cur and cur_words + w > MAX_PROSE_WORDS:
                 out.append(cur)
-                cur, cur_words = [], 0
+                # the last unit repeats at the start of the next passage, so a sentence and the
+                # list item above it are never separated by a cut
+                last = cur[-1]
+                cur, cur_words = [last], C.words("\n".join(lines[last["start"] - 1:last["end"]]))
             cur.append(b)
             cur_words += w
         if cur:
