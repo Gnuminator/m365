@@ -36,6 +36,19 @@ class DriveTest(unittest.TestCase):
         self.assertTrue(drive.shared_run("you must enroll the device in intune first", "Q: you must enroll the device in intune first?"))
         self.assertFalse(drive.shared_run("devices need an enrollment", "totally different words in this sentence here"))
 
+    def test_gap_list_counts_only_our_answers_and_has_no_question_text(self):
+        rows = [(1, "B", "right", "B", "A fact in our words", "https://learn.microsoft.com/x"),
+                (2, "A", "wrong", "C", "Another fact", ""),
+                (3, "-", "handed over (your answer: right)", "D", "Third fact", "")]
+        out = drive.render_gap_list(rows)
+        self.assertIn("Our own answers: 1 right of 2. 1 handed to a human.", out)
+        self.assertIn("| 2 | A | wrong | C | Another fact |  |", out)
+
+    def test_copied_fact_is_detected(self):
+        private = "Which setting stops users enrolling more than five devices in the tenant today"
+        self.assertTrue(drive.shared_run("Setting stops users enrolling more than five devices", private))
+        self.assertFalse(drive.shared_run("A device cap limits enrollment per person", private))
+
     def test_same_question(self):
         self.assertTrue(drive.same_question("configure compliance policy for android devices", "Compliance policy android devices configure now"))
         self.assertFalse(drive.same_question("configure compliance policy for android devices", "something else entirely"))

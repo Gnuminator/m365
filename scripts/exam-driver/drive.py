@@ -408,6 +408,9 @@ def cmd_run(args):
                             break
                         mode, ours = "auto", ",".join(res["answer"])
             if not dry:
+                if not qframe(page).evaluate(CHECKED_JS):
+                    print("Q%d: nothing is selected, so Check answer was not clicked. Stopping so you can look." % n)
+                    break
                 sol = read_solution(page)
                 if sol:
                     letters = LETTERS[:len(data["options"])]

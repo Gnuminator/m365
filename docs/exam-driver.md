@@ -29,4 +29,4 @@ Seen on the real MD-102 practice assessment (Dec 16 2026, inspect output): the q
 
 An answer is clicked only if every chosen option has its own exact quote that passes `check.py`, the number of choices matches the question, and confidence is high. Otherwise the script stops and hands the question to you. It also hands over yes/no grids (more than one option group), duplicate options, multi-selects with no stated count, a Next click that did not reach a new question, and a click that does not read back as checked. It never presses Submit. `--profile` and `--private-dir` must be outside every repo. The claude CLI runs with tools off in an empty folder (Assumption: `--tools ""` is accepted by your CLI version). The fact in the public gap list is dropped if it shares six words in a row with the question.
 
-Not yet known: how drag and drop, ordering and yes/no grid questions look on the real page, ordering and drag and drop questions (not supported, left to you).
+Not yet known: how drag and drop, ordering and yes/no grid questions look on the real page (not supported, left to you).
