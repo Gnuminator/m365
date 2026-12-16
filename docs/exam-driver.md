@@ -25,6 +25,17 @@ Question text, options, passages and answers are written only to `--private-dir`
 
 Seen on the real MD-102 practice assessment (Dec 16 2026, inspect output): the question is inside an iframe named `ElementDisplayFrame`; answer controls are `input.ITSMCOptionMarker`; the stem is `.ITSStemText`; "Mark for review" checkboxes sit in the same frame and are ignored; the Next button is in the outer page. Assumption: the "Check answer" button has class `answer-check` and the solution appears in `.SOLUTION` (seen as structure only, not yet run against the real page).
 
+## How an answer is found (Dec 16 trial lessons)
+
+The first dry run on a real MD-102 assessment handed over all 3 questions: the pages were in the baselines, the search just did not find them from long scenario questions, and one quote was retyped slightly wrong. So each question now goes through:
+
+1. Mechanical searches: the whole stem, the sentence that actually asks the question, and, per option, phrasings built from the option and that sentence only (the scenario text is left out, it floods the search).
+2. A query-planning call: the claude CLI writes up to 8 short queries in Microsoft's own terms (feature, setting or action names). Memory is allowed here for wording the search only, never for the answer.
+3. The answer call sees all passages and may ask for up to 2 more search rounds.
+4. If a quote fails the exact check, one repair call gets the closest real page lines and must copy from them, otherwise it answers not covered.
+
+Every answer still needs an exact passing quote per chosen option.
+
 ## Rules enforced in code
 
 An answer is clicked only if every chosen option has its own exact quote that passes `check.py`, the number of choices matches the question, and confidence is high. Otherwise the script stops and hands the question to you. It also hands over yes/no grids (more than one option group), duplicate options, multi-selects with no stated count, a Next click that did not reach a new question, and a click that does not read back as checked. It never presses Submit. `--profile` and `--private-dir` must be outside every repo. The claude CLI runs with tools off in an empty folder (Assumption: `--tools ""` is accepted by your CLI version). The fact in the public gap list is dropped if it shares six words in a row with the question.

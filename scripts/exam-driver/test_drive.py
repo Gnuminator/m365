@@ -54,5 +54,77 @@ class DriveTest(unittest.TestCase):
         self.assertFalse(drive.same_question("configure compliance policy for android devices", "something else entirely"))
 
 
+class AnswerFlowTest(unittest.TestCase):
+    """answer_one with a stubbed claude CLI on a tiny fake baselines tree."""
+
+    def setUp(self):
+        import tempfile
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "search"))
+        import build
+        import fixtures
+        self.td = tempfile.mkdtemp()
+        self.root = fixtures.make_root(self.td)
+        self.index = os.path.join(self.td, "i.sqlite")
+        build.build(self.root, self.index, "x")
+        self.url = None
+        for dp, _, fn in os.walk(self.root):
+            for f in fn:
+                if f.endswith(".md") and dp != self.root:
+                    with open(os.path.join(dp, f), encoding="utf-8") as h:
+                        for line in h:
+                            if line.startswith("source: "):
+                                self.url = line.split(" ", 1)[1].strip()
+        self.q = {"id": 1, "type": "single", "select": 1,
+                  "stem": "Contoso enrolls devices. What is the default device limit per user?",
+                  "options": {"A": "5", "B": "15"}}
+        self.calls = []
+        self.orig = drive.ask_claude
+        self.addCleanup(lambda: setattr(drive, "ask_claude", self.orig))
+
+    def script(self, replies):
+        it = iter(replies)
+
+        def fake(prompt):
+            self.calls.append(prompt)
+            return next(it)
+        drive.ask_claude = fake
+
+    def test_search_round_then_answer(self):
+        good = "Each user can enroll up to 15 devices by default."
+        self.script([{"queries": ["device limit default"]},
+                     {"status": "need_search", "queries": ["enroll up to devices"]},
+                     {"status": "answered", "answer": ["B"], "confidence": "high",
+                      "evidence": [{"option": "B", "url": self.url, "quote": good}]}])
+        res = drive.answer_one(self.q, self.index, self.root, self.td)
+        self.assertEqual(res["status"], "ANSWERED")
+        self.assertEqual(len(self.calls), 3)
+        self.assertIn("Extra search", self.calls[2])
+
+    def test_failed_quote_is_repaired_once(self):
+        self.script([{"queries": []},
+                     {"status": "answered", "answer": ["B"], "confidence": "high",
+                      "evidence": [{"option": "B", "url": self.url, "quote": "Each user can enroll up to 15 devices at most."}]},
+                     {"status": "answered", "answer": ["B"], "confidence": "high",
+                      "evidence": [{"option": "B", "url": self.url, "quote": "Each user can enroll up to 15 devices by default."}]}])
+        res = drive.answer_one(self.q, self.index, self.root, self.td)
+        self.assertEqual(res["status"], "ANSWERED")
+        self.assertIn("closest real lines", self.calls[-1])
+
+    def test_never_answered_without_passing_quote(self):
+        bad = {"status": "answered", "answer": ["B"], "confidence": "high",
+               "evidence": [{"option": "B", "url": self.url, "quote": "Each user can enroll up to 99 devices by default."}]}
+        self.script([{"queries": []}, bad, bad])
+        res = drive.answer_one(self.q, self.index, self.root, self.td)
+        self.assertEqual(res["status"], "NOT COVERED")
+
+    def test_phrasings_use_the_asking_sentence_and_leave_scenario_out_of_options(self):
+        import exam
+        stem = "Contoso runs many Windows laptops and uses Intune for years. Which remote action updates antivirus signatures?"
+        self.assertEqual(exam.question_sentence(stem), "Which remote action updates antivirus signatures?")
+        opt = exam.phrasings_for(stem, "Quick scan")
+        self.assertGreaterEqual(len(opt), 5)
+        self.assertFalse(any("Contoso" in p for p in opt))
+
+
 if __name__ == "__main__":
     unittest.main()

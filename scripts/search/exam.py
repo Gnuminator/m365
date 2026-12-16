@@ -33,6 +33,7 @@ Rules enforced in finalize, not left to instructions:
 """
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -80,29 +81,71 @@ def key_terms(text, cap=12):
     return ts[:cap]
 
 
-def phrasings_for(stem, option=None):
-    """At least 5 distinct phrasings: full, key nouns, short form, and (with an option) option-led forms."""
-    stem_terms = key_terms(stem, 14)
-    out = [stem.strip(), " ".join(stem_terms), " ".join(stem_terms[:6]), " ".join(stem_terms[-6:])]
-    if option:
-        opt_terms = key_terms(option, 10)
-        out += [option.strip(), " ".join(opt_terms), " ".join(stem_terms[:5] + opt_terms), option.strip() + " " + " ".join(stem_terms[:3])]
-    else:
-        out.append(" ".join(stem_terms[:3]))
+def question_sentence(stem):
+    """The sentence that actually asks the question (the last one ending in ?), else the last sentence.
+    Scenario text before it names products and users and dilutes the search."""
+    parts = [x for x in re.split(r"(?<=[.?!])\s+", stem.strip()) if x.strip()]
+    asking = [x for x in parts if x.endswith("?")]
+    return asking[-1] if asking else (parts[-1] if parts else stem)
+
+
+def _distinct(out, minimum, pad_terms):
     seen, uniq = set(), []
     for p in out:
-        k = p.lower()
-        if p.strip() and k not in seen:
+        k = p.lower().strip()
+        if k and k not in seen:
             seen.add(k)
-            uniq.append(p)
+            uniq.append(p.strip())
     i = 0
-    while len(uniq) < ask.MIN_PHRASINGS and i < len(stem_terms):
-        extra = " ".join(stem_terms[i:i + 3])
+    while len(uniq) < minimum and i < len(pad_terms):
+        extra = " ".join(pad_terms[i:i + 3])
         if extra.lower() not in seen:
             seen.add(extra.lower())
             uniq.append(extra)
         i += 1
     return uniq
+
+
+def phrasings_for(stem, option=None):
+    """At least 5 distinct phrasings.
+
+    Question level: the whole stem, the asking sentence, its key nouns, and short forms.
+    Option level: built from the option and the asking sentence only. The full scenario text is left
+    out on purpose, because it floods the search with words that match unrelated pages."""
+    qs = question_sentence(stem)
+    qterms = key_terms(qs, 10)
+    stem_terms = key_terms(stem, 14)
+    if option:
+        oterms = key_terms(option, 10)
+        out = [option, " ".join(oterms), option + " " + " ".join(qterms[:5]), " ".join(qterms[:3] + oterms),
+               qs + " " + option, " ".join(oterms[:4])]
+        return _distinct(out, ask.MIN_PHRASINGS, qterms + oterms)
+    out = [stem, qs, " ".join(qterms), " ".join(stem_terms[:6]), " ".join(stem_terms[-6:]), " ".join(qterms[:4])]
+    return _distinct(out, ask.MIN_PHRASINGS, stem_terms)
+
+
+def extra_packet(index, queries, top=3):
+    """Markdown with the passages for extra searches the answerer asked for (full passage text)."""
+    db = ask.open_index(index)
+    verdict, hits = ask.run(db, [str(q) for q in queries if str(q).strip()], top=top)
+    out = ["### Extra search: " + verdict.split(":")[0], "queries: " + " | ".join(str(q) for q in queries)]
+    for h in hits[:top * 3]:
+        c = compact(h)
+        out.append("- %s [%s, lines %d-%d] page updated %s, %d%%" % (
+            c["url"], c["heading"], c["lines"][0], c["lines"][1], c["updated"], 100 * c["coverage"]))
+        out.append("  " + c["text"].replace("\n", "\n  "))
+    return "\n".join(out) + "\n"
+
+
+def nearest_lines(baselines, url, quote, n=3):
+    """The page lines closest to a quote that failed the exact check, so a repair can copy real text."""
+    import difflib
+    path = check.page_path(baselines, url)
+    if not path:
+        return []
+    lines, body_start = check.page_text(path)
+    body = [l.strip() for l in lines[body_start:] if len(l.split()) >= 4]
+    return [l[:500] for l in difflib.get_close_matches(quote, body, n=n, cutoff=0.4)]
 
 
 def compact(hit):
@@ -144,10 +187,12 @@ def render_packets(packets, commit):
         for l, o in p["options"].items():
             out.append("")
             out.append("### Option %s search: %s" % (l, o["verdict"].split(":")[0]))
-            for h in o["hits"]:
+            for k, h in enumerate(o["hits"]):
                 out.append("- %s [%s, lines %d-%d] %d%%" % (h["url"], h["heading"], h["lines"][0], h["lines"][1], 100 * h["coverage"]))
                 if h["closest"]:
                     out.append("  >> " + h["closest"])
+                if k < 2:  # the model can only quote what it can see, so the best two print whole
+                    out.append("  " + h["text"].replace("\n", "\n  "))
         out.append("")
     return "\n".join(out)
 
