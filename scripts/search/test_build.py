@@ -32,6 +32,24 @@ class BuildTest(unittest.TestCase):
         self.assertTrue(page[2].startswith("2026-12-10"))
         self.assertEqual(db.execute("SELECT value FROM meta WHERE key='baseline_commit'").fetchone()[0], "deadbeef")
 
+    def test_long_list_is_cut_into_short_passages_that_overlap_by_one_line(self):
+        items = "\n".join("- Item %d says something about thing number %d in the list of checks." % (i, i)
+                          for i in range(1, 41))
+        with open(os.path.join(self.root, "intune", "demo", "longlist.md"), "w", encoding="utf-8") as f:
+            f.write(fixtures.HEADER.format(slug="longlist") + "# Long list\n\nChecks:\n\n" + items + "\n")
+        n, stats, problems = build.build(self.root, self.out, "x")
+        self.assertEqual(problems, [])
+        db = sqlite3.connect(self.out)
+        self.addCleanup(db.close)
+        rows = db.execute("SELECT p.start_line, p.end_line, p.n_words FROM passages p JOIN pages g ON g.id = p.page_id "
+                          "WHERE g.path LIKE '%longlist.md' AND p.kind = 'prose' ORDER BY p.start_line").fetchall()
+        self.assertGreater(len(rows), 3)
+        for s, e, w in rows:
+            self.assertLessEqual(w, build.MAX_PROSE_WORDS + 20)
+        for a, b in zip(rows, rows[1:]):
+            self.assertEqual(b[0], a[1])  # one shared line, so no sentence is ever cut off from its neighbour
+        self.assertEqual(rows[-1][1], rows[0][0] + 41)  # intro line, 40 list items: every line is in a passage
+
     def test_row_carries_header_names(self):
         build.build(self.root, self.out, "x")
         db = sqlite3.connect(self.out)

@@ -74,6 +74,27 @@ def coverage(ts, text):
     return hit / len(ts), hit
 
 
+UNIT_STRONG = 0.5
+FULL = False
+
+
+def best_unit(ts, text, start_line):
+    """The single sentence or line that holds the most question words.
+
+    Returns (coverage, matched words, file line, sentence). A passage can hold every question word
+    spread over ten unrelated sentences, which says the topic is there and nothing about the answer.
+    """
+    best = (0.0, 0, start_line, "")
+    for i, line in enumerate(text.split("\n")):
+        for s in re.split(r"(?<=[.!?])\s+", line):
+            if not s.strip():
+                continue
+            cov, n = coverage(ts, s)
+            if (n, cov) > (best[1], best[0]):
+                best = (cov, n, start_line + i, s.strip())
+    return best
+
+
 def search(db, phrasing, kinds, product, top):
     ts = terms(phrasing)
     named = [p for p in products(db) if p in ts or p.replace("-", "") in ts]
@@ -100,31 +121,39 @@ def search(db, phrasing, kinds, product, top):
             score = r["score"]
             if use_product and r["product"] == use_product:
                 score *= 1.3  # scores are negative, so this ranks product matches higher
+            bcov, bn, bline, bsent = best_unit(ts, r["text"], r["start_line"])
+            if r["kind"] in ("row", "heading"):
+                bcov, bn, bline, bsent = cov, nmatch, r["start_line"], r["text"]
+            r = dict(r)
+            r["best"] = (bcov, bn, bline, bsent)
+            if cov >= STRONG and not (bcov >= UNIT_STRONG and (bn >= 2 or len(ts) == 1)):
+                cov = min(cov, STRONG - 0.01)  # topic words only: no one sentence carries the question
             hits.append((score, cov, r))
         hits.sort(key=lambda x: (-(x[1] >= STRONG), x[0]))
         results[kind] = hits[:top]
     return ts, results
 
 
-def window(text, ts, limit=220):
-    """Passage text, cut on a line boundary near the first matched term when it is long."""
+def window(text, ts, limit=400, around=None, start_line=1):
+    """Passage text. Passages are short (about 140 words), so nearly all print whole.
+
+    A longer one (a table piece, a code listing) is cut on a line boundary around line `around`
+    (the best sentence), and the cut is always announced, so a reader never mistakes a cut for
+    the end of the passage."""
     ws = text.split()
     if len(ws) <= limit:
         return text
     lines = text.split("\n")
-    low = [C.norm_text(l) for l in lines]
-    first = 0
-    for i, l in enumerate(low):
-        if any(t in l for t in ts):
-            first = i
-            break
+    first = max(0, (around or start_line) - start_line - 2)
     out, n = [], 0
-    for l in lines[max(0, first - 1):]:
+    for l in lines[first:]:
         n += len(l.split())
         if n > limit and out:
             break
         out.append(l)
-    return "\n".join(out)
+    note = "[cut for display: showing lines %d-%d of %d-%d, use --full for all]" % (
+        start_line + first, start_line + first + len(out) - 1, start_line, start_line + len(lines) - 1)
+    return "\n".join(out + [note])
 
 
 def cite(r):
@@ -148,15 +177,18 @@ def run(db, phrasings, kinds=KINDS, product=None, top=5):
             strong_pages.setdefault(h["row"]["url"], h)
     ordered = sorted(all_hits.values(), key=lambda h: (-(h["coverage"] >= STRONG), h["score"]))
     if strong_pages:
-        verdict = "FOUND: %d strong passages on %d page(s)" % (
-            sum(1 for h in all_hits.values() if h["coverage"] >= STRONG), len(strong_pages))
+        verdict = ("CANDIDATE: %d passages on %d page(s) where one sentence holds at least half of the question's "
+                   "words. This is a lead, not an answer: it only says the words are close together. Read the "
+                   "marked sentence and decide whether it really answers the question. If it does not, the "
+                   "answer may still be elsewhere, so try other wording before saying not covered" % (
+                       sum(1 for h in all_hits.values() if h["coverage"] >= STRONG), len(strong_pages)))
         if len(strong_pages) > 1:
             verdict += ". SEVERAL PAGES: compare their dates and wording before answering, show both when they differ"
     elif any(h["coverage"] >= POSSIBLE for h in all_hits.values()):
         # Long natural questions carry filler words, so a passage that holds half or more of the
         # content words may still be the answer. Never call that "not covered".
-        verdict = ("POSSIBLE: no strong passage, but %d passages hold at least %d percent of the question words. "
-                   "Read them before deciding" % (sum(1 for h in all_hits.values() if h["coverage"] >= POSSIBLE),
+        verdict = ("POSSIBLE: no passage has one sentence with half of the question words, but %d passages hold "
+                   "at least %d percent of them spread out. Read them before deciding" % (sum(1 for h in all_hits.values() if h["coverage"] >= POSSIBLE),
                                                    int(100 * POSSIBLE)))
     elif len(phrasings) < MIN_PHRASINGS:
         verdict = ("INCONCLUSIVE: no strong passage yet, and only %d phrasing(s). Try at least %d different "
@@ -187,17 +219,21 @@ def render(verdict, hits, db, top):
                 flag = " mentions preview (%d)" % r["preview_mentions"]
             out.append("- %s | coverage %.0f%% | page updated %s, read %s%s" % (
                 cite(r), 100 * h["coverage"], r["learn_updated_at"][:10], r["read_on"], flag))
-            out.append("  " + window(r["text"], h["terms"]).replace("\n", "\n  "))
+            bcov, bn, bline, bsent = r["best"]
+            if bn >= 2 and r["kind"] not in ("row", "heading") and bsent:
+                out.append("  >> closest sentence (line %d, %d%% of question words): %s" % (bline, 100 * bcov, bsent))
+            shown = r["text"] if FULL else window(r["text"], h["terms"], around=bline, start_line=r["start_line"])
+            out.append("  " + shown.replace("\n", "\n  "))
         out.append("")
     return "\n".join(out)
 
 
 def main(argv):
     args = argv[1:]
-    if len(args) < 2:
+    if len(args) < 2 and "--moved" not in args:
         print(__doc__)
         return 2
-    product, kinds, top, as_json = None, KINDS, 3, False
+    product, kinds, top, as_json, moved = None, KINDS, 3, False, None
     pos = []
     i = 0
     while i < len(args):
@@ -214,10 +250,26 @@ def main(argv):
         elif a == "--json":
             as_json = True
             i += 1
+        elif a == "--full":
+            global FULL
+            FULL = True
+            i += 1
+        elif a == "--moved":
+            moved = args[i + 1]
+            i += 2
         else:
             pos.append(a)
             i += 1
     db = open_index(pos[0])
+    if moved:
+        paths = [r[0] for r in db.execute("SELECT path FROM pages")]
+        cands = C.moved_candidates(paths, moved)
+        print("saved pages that may be the new home of %s (a guess from the page name, read before use):" % moved)
+        for c in cands:
+            print("  https://learn.microsoft.com/" + c[:-3])
+        if not cands:
+            print("  none found: the page may be gone or not captured")
+        return 0
     verdict, hits = run(db, pos[1:], kinds, product, top)
     if as_json:
         print(json.dumps({"verdict": verdict, "hits": [

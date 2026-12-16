@@ -94,11 +94,31 @@ def sentences(q):
     return [p for p in parts if p.strip()]
 
 
+_PATHS = {}
+
+
+def saved_paths(root):
+    """Relative paths of every saved page (cached per run)."""
+    if root not in _PATHS:
+        out = []
+        for dp, dn, fn in os.walk(root):
+            dn[:] = [d for d in dn if not d.startswith(".") and d not in ("_lists", "_state", "scripts", "tests")]
+            for f in fn:
+                if f.endswith(".md") and dp != root:
+                    out.append(os.path.relpath(os.path.join(dp, f), root).replace(os.sep, "/"))
+        _PATHS[root] = out
+    return _PATHS[root]
+
+
 def check_one(root, url, quote):
     res = {"url": url, "ok": False, "reason": "", "lines": None}
     path = page_path(root, url)
     if not path:
         res["reason"] = "PAGE NOT FOUND in the baselines"
+        moved = C.moved_candidates(saved_paths(root), url)
+        if moved:
+            res["reason"] += ". Learn may have moved it. Possible saved pages (a guess, read before using): " + \
+                ", ".join(moved)
         return res
     if ELLIPSIS.search(quote):
         res["reason"] = "REJECTED: quote has an ellipsis or bracketed gap. Quote one unbroken passage"
