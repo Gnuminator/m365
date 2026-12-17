@@ -144,8 +144,24 @@ def nearest_lines(baselines, url, quote, n=3):
     if not path:
         return []
     lines, body_start = check.page_text(path)
-    body = [l.strip() for l in lines[body_start:] if len(l.split()) >= 4]
-    return [l[:500] for l in difflib.get_close_matches(quote, body, n=n, cutoff=0.4)]
+    body = []
+    for i in range(body_start, len(lines)):
+        l = lines[i].strip()
+        if i + 1 < len(lines) and check.C.is_separator(lines[i + 1]):
+            continue  # a table header row holds the label words the model made up, never the claim
+        if len(l.split()) >= 4 and l not in body:  # a table row can repeat many times on one page
+            body.append(l)
+    # Rank by how many of the quote's words a line holds. A table row rewritten as "Label: x; Label: y"
+    # looks different as a string but holds all the same words, which a plain similarity ratio misses.
+    qwords = {w for w in re.findall(r"[a-z0-9_/.\-]+", quote.lower()) if len(w) > 2}
+    scored = []
+    for l in body:
+        words = set(re.findall(r"[a-z0-9_/.\-]+", l.lower()))
+        contain = len(qwords & words) / len(qwords) if qwords else 0.0
+        ratio = difflib.SequenceMatcher(None, quote.lower(), l.lower()).ratio()
+        scored.append((max(contain, ratio), -len(l), l))
+    scored.sort(reverse=True)
+    return [l[:500] for s, _, l in scored[:n] if s >= 0.5]
 
 
 def compact(hit):
