@@ -302,7 +302,8 @@ def still_on_question(a, b):
     sa = FEEDBACK_RE.sub("", a["stem"]).strip()
     sb = FEEDBACK_RE.sub("", b["stem"]).strip()
     if sa and sb:
-        return sa == sb
+        # Two questions can share a stem, so the number of options must match too.
+        return sa == sb and len(a["options"]) == len(b["options"])
     return fingerprint(a) == fingerprint(b)
 
 
