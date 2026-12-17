@@ -366,6 +366,9 @@ Solution text:
 def read_solution(page):
     """Click the frame's own Check answer button and read the solution. None if nothing appeared."""
     fr = qframe(page)
+    s = fr.evaluate(SOLUTION_JS)
+    if s["shown"]:  # already open (the human clicked it): clicking again would hide it
+        return s
     try:
         fr.locator("button.answer-check").first.click(timeout=5000)
     except Exception:  # noqa: BLE001
@@ -423,7 +426,8 @@ def render_gap_list(rows):
 def handover(ctx, n, why, dry):
     print("Q%d: handing over (%s)." % (n, why))
     if not dry:
-        wait_enter(ctx, "Answer it yourself in Chrome, then press Enter here... ")
+        wait_enter(ctx, "Select your answer in Chrome. Do not press Next. Then press Enter here "
+                        "(the tool clicks Show Solution itself, or reads it if you already opened it)... ")
 
 
 def cmd_run(args):
@@ -483,6 +487,14 @@ def cmd_run(args):
                             break
                         mode, ours = "auto", ",".join(res["answer"])
             if not dry:
+                now = qframe(page).evaluate(EXTRACT_JS)
+                if now["options"] and fingerprint(now) != fp:
+                    # The human pressed Next before Enter: go back one question and carry on.
+                    print("Q%d: the page moved on. Going back to read the solution." % n)
+                    if not (click_nav(page, r"^(previous|back)") and wait_new_question(page, fingerprint(now))
+                            and fingerprint(qframe(page).evaluate(EXTRACT_JS)) == fp):
+                        print("Q%d: could not go back. Stopping so you can look." % n)
+                        break
                 if not qframe(page).evaluate(CHECKED_JS):
                     print("Q%d: nothing is selected, so Check answer was not clicked. Stopping so you can look." % n)
                     break
