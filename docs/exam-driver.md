@@ -36,6 +36,8 @@ The first dry run on a real MD-102 assessment handed over all 3 questions: the p
 
 Every answer still needs an exact passing quote per chosen option.
 
+Q1 of the first dry run, diagnosed on the real run file: the quote was real content but rewritten. The model turned one table row (`| action | description |`) into "Actions: x; Description: y", labels that are not on the page, so the exact check rightly rejected it (nothing invented, nothing spliced from two places). The check is unchanged. Two fixes: the prompt now says to quote one cell or the whole row as printed, and the repair round now ranks page lines by how many of the quote's words they hold (skipping table header rows), which puts the real row first (verified on the real page: rank 1 of 3).
+
 ## Rules enforced in code
 
 An answer is clicked only if every chosen option has its own exact quote that passes `check.py`, the number of choices matches the question, and confidence is high. Otherwise the script stops and hands the question to you. It also hands over yes/no grids (more than one option group), duplicate options, multi-selects with no stated count, a Next click that did not reach a new question, and a click that does not read back as checked. It never presses Submit. `--profile` and `--private-dir` must be outside every repo. The claude CLI runs with tools off in an empty folder (Assumption: `--tools ""` is accepted by your CLI version). The fact in the public gap list is dropped if it shares six words in a row with the question.

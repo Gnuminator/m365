@@ -110,6 +110,23 @@ class AnswerFlowTest(unittest.TestCase):
         self.assertEqual(res["status"], "ANSWERED")
         self.assertIn("closest real lines", self.calls[-1])
 
+    def test_relabelled_table_row_finds_the_real_row_for_repair(self):
+        import exam
+        rows = exam.nearest_lines(self.root, self.url, "Setting: Device limit; Default: 15")
+        self.assertTrue(rows)
+        self.assertIn("| Device limit | 15 | Per user |", rows[0])
+
+    def test_relabelled_table_row_is_repaired_by_copying_the_row(self):
+        row = "| Device limit | 15 | Per user |"
+        self.script([{"queries": []},
+                     {"status": "answered", "answer": ["B"], "confidence": "high",
+                      "evidence": [{"option": "B", "url": self.url, "quote": "Setting: Device limit; Default: 15; Notes: Per user"}]},
+                     {"status": "answered", "answer": ["B"], "confidence": "high",
+                      "evidence": [{"option": "B", "url": self.url, "quote": row}]}])
+        res = drive.answer_one(self.q, self.index, self.root, self.td)
+        self.assertEqual(res["status"], "ANSWERED")
+        self.assertIn("Device limit | 15", self.calls[-1])
+
     def test_never_answered_without_passing_quote(self):
         bad = {"status": "answered", "answer": ["B"], "confidence": "high",
                "evidence": [{"option": "B", "url": self.url, "quote": "Each user can enroll up to 99 devices by default."}]}

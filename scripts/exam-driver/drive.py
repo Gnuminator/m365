@@ -167,6 +167,9 @@ Do not use memory for the answer. If the passages do not clearly settle it, say 
 Quote exactly: a quote must be one unbroken piece of one passage, at least 4 words, no ellipsis.
 Choose exactly {select} option(s) and give one quote per chosen option, with that option's letter.
 The quote must state the claim itself, not a heading, a link list or a neighbouring row.
+Tables: a table row is printed as "| cell | cell |". Quote ONE cell's text exactly (for example only the
+description cell), or the whole row exactly as printed with its pipes. Never rewrite a row into labels such as
+"Action: x; Description: y", those words are not on the page and the check will reject it.
 If the passages look like the wrong pages, you may ask for more searching instead (you may use your
 knowledge of Microsoft terms to word the queries, never to answer).
 
@@ -364,10 +367,13 @@ def read_solution(page):
     """Click the frame's own Check answer button and read the solution. None if nothing appeared."""
     fr = qframe(page)
     try:
-        fr.locator("button.answer-check").first.click()
+        fr.locator("button.answer-check").first.click(timeout=5000)
     except Exception:  # noqa: BLE001
-        return None
-    for _ in range(16):
+        try:
+            fr.get_by_role("button", name=re.compile(r"show solution|check answer", re.I)).first.click(timeout=5000)
+        except Exception:  # noqa: BLE001
+            return None
+    for _ in range(30):
         time.sleep(0.5)
         s = fr.evaluate(SOLUTION_JS)
         if s["shown"]:
@@ -386,6 +392,9 @@ def grade_row(n, mode, ours, options, stem, sol, work):
         r = {"correct": [], "fact": ""}
         print("Q%d solution read failed: %s" % (n, e))
     verdict = "right" if sol["correct"] else "wrong" if sol["incorrect"] else "unknown"
+    if verdict == "unknown" and ours and r.get("correct"):
+        # Icons not detected: fall back to the correct letters read from the solution text.
+        verdict = "right" if set(ours.split(",")) == set(r["correct"]) else "wrong"
     result = verdict if mode == "auto" else "handed over (your answer: %s)" % verdict
     fact = r.get("fact", "")
     private_text = stem + " " + " ".join(options.values()) + " " + sol["text"]
@@ -484,6 +493,14 @@ def cmd_run(args):
                     rows.append(grade_row(n, mode, ours, options, data["stem"], sol, work))
                     print("Q%d: %s" % (n, rows[-1][2]))
                 else:
+                    try:  # button names only, no question text; helps find the right selector
+                        info = qframe(page).evaluate(
+                            "() => [...document.querySelectorAll('button')].map(b => (b.className + ' | ' + "
+                            "(b.innerText||'').trim().slice(0,30) + ' | disabled=' + b.disabled))")
+                        with open(os.path.join(work, "buttons%03d.txt" % n), "w", encoding="utf-8") as f:
+                            f.write("\n".join(info))
+                    except Exception:  # noqa: BLE001
+                        pass
                     print("Q%d: no solution appeared after Check answer. Stopping so you can look." % n)
                     break
             if n >= limit:
