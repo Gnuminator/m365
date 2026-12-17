@@ -286,8 +286,25 @@ def build_question(n, data):
             "options": {letters[k]: o["text"] for k, o in enumerate(opts)}}, ""
 
 
+FEEDBACK_RE = re.compile(r"\s*This answer is (?:in)?correct\.?", re.I)
+
+
 def fingerprint(data):
-    return json.dumps([data["stem"], [o["text"] for o in data["options"]]])
+    """Identity of a question. Solution feedback ("This answer is correct") appears inside the option
+    text once Show Solution is open, so it is stripped to keep the fingerprint stable."""
+    return json.dumps([FEEDBACK_RE.sub("", data["stem"]).strip(),
+                       [FEEDBACK_RE.sub("", o["text"]).strip() for o in data["options"]]])
+
+
+def still_on_question(a, b):
+    """True when two reads show the same question. Only the stem decides: selecting options or opening
+    the solution can change option text, and that must not count as the page moving on."""
+    sa = FEEDBACK_RE.sub("", a["stem"]).strip()
+    sb = FEEDBACK_RE.sub("", b["stem"]).strip()
+    if sa and sb:
+        # Two questions can share a stem, so the number of options must match too.
+        return sa == sb and len(a["options"]) == len(b["options"])
+    return fingerprint(a) == fingerprint(b)
 
 
 def qframe(page):
@@ -488,11 +505,13 @@ def cmd_run(args):
                         mode, ours = "auto", ",".join(res["answer"])
             if not dry:
                 now = qframe(page).evaluate(EXTRACT_JS)
-                if now["options"] and fingerprint(now) != fp:
+                if now["options"] and not still_on_question(now, data):
                     # The human pressed Next before Enter: go back one question and carry on.
                     print("Q%d: the page moved on. Going back to read the solution." % n)
+                    with open(os.path.join(work, "moved%03d.json" % n), "w", encoding="utf-8") as f:
+                        json.dump({"before": json.loads(fp), "after": json.loads(fingerprint(now))}, f, indent=1)
                     if not (click_nav(page, r"^(previous|back)") and wait_new_question(page, fingerprint(now))
-                            and fingerprint(qframe(page).evaluate(EXTRACT_JS)) == fp):
+                            and still_on_question(qframe(page).evaluate(EXTRACT_JS), data)):
                         print("Q%d: could not go back. Stopping so you can look." % n)
                         break
                 if not qframe(page).evaluate(CHECKED_JS):

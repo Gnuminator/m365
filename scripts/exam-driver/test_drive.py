@@ -12,6 +12,23 @@ def data(texts, kind="single", groups=1, stem="Which setting applies here"):
 
 
 class DriveTest(unittest.TestCase):
+    def test_fingerprint_ignores_solution_feedback(self):
+        plain = {"stem": "Which?", "options": [{"text": "Alpha"}, {"text": "Beta"}]}
+        solved = {"stem": "Which?", "options": [{"text": "Alpha This answer is incorrect"},
+                                                {"text": "Beta This answer is correct."}]}
+        other = {"stem": "Which one else?", "options": [{"text": "Alpha"}, {"text": "Beta"}]}
+        self.assertEqual(drive.fingerprint(plain), drive.fingerprint(solved))
+        self.assertNotEqual(drive.fingerprint(plain), drive.fingerprint(other))
+
+    def test_still_on_question_uses_the_stem_only(self):
+        a = {"stem": "Which?", "options": [{"text": "Alpha"}, {"text": "Beta"}]}
+        b = {"stem": "Which?", "options": [{"text": "Alpha selected"}, {"text": "Beta"}]}
+        c = {"stem": "Next one?", "options": [{"text": "Alpha"}, {"text": "Beta"}]}
+        d = {"stem": "Which?", "options": [{"text": "Alpha"}, {"text": "Beta"}, {"text": "Gamma"}]}
+        self.assertTrue(drive.still_on_question(a, b))
+        self.assertFalse(drive.still_on_question(a, c))
+        self.assertFalse(drive.still_on_question(a, d))  # same stem, different option count
+
     def test_stated_count(self):
         self.assertEqual(drive.stated_count("Choose two answers."), 2)
         self.assertEqual(drive.stated_count("Select 3 options"), 3)
