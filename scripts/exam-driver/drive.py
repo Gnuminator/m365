@@ -119,9 +119,22 @@ SKELETON_JS = r"""
 
 def launch(profile, pw):
     exam.guard_output(profile)
-    return pw.chromium.launch_persistent_context(profile, channel="chrome", headless=False,
-                                                 no_viewport=True, args=["--window-position=0,0", "--window-size=1600,1000"],
-                                                 ignore_default_args=["--no-sandbox", "--enable-automation"])
+    try:
+        return pw.chromium.launch_persistent_context(profile, channel="chrome", headless=False,
+                                                     no_viewport=True,
+                                                     args=["--window-position=0,0", "--window-size=1600,1000"],
+                                                     ignore_default_args=["--no-sandbox", "--enable-automation"])
+    except Exception as e:  # noqa: BLE001
+        if "closed" in str(e).lower() or "already in use" in str(e).lower():
+            raise SystemExit(LAUNCH_HELP % profile) from None
+        raise
+
+
+LAUNCH_HELP = """Chrome closed straight after it started. This almost always means another Chrome is still
+open on the same profile (%s), for example the window from the last run.
+Fix: close every Chrome window that this tool opened (check the taskbar and the system tray), or end
+"Google Chrome" in Task Manager, then run the command again. Your normal Chrome does not matter,
+only the one that uses this profile folder."""
 
 
 def wait_enter(ctx, prompt):

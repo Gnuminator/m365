@@ -1,5 +1,6 @@
 import os
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -28,6 +29,16 @@ class DriveTest(unittest.TestCase):
         self.assertTrue(drive.still_on_question(a, b))
         self.assertFalse(drive.still_on_question(a, c))
         self.assertFalse(drive.still_on_question(a, d))  # same stem, different option count
+
+    def test_launch_gives_a_plain_error_when_chrome_closes(self):
+        class Boom:
+            class chromium:  # noqa: N801
+                @staticmethod
+                def launch_persistent_context(*a, **k):
+                    raise RuntimeError("Target page, context or browser has been closed")
+        with self.assertRaises(SystemExit) as cm:
+            drive.launch(os.path.join(tempfile.mkdtemp(), "profile"), Boom)
+        self.assertIn("another Chrome is still", str(cm.exception))
 
     def test_stated_count(self):
         self.assertEqual(drive.stated_count("Choose two answers."), 2)
