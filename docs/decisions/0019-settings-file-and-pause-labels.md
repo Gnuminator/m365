@@ -43,3 +43,5 @@ Status comments from the planner move from #99 to #593. The daily brief reads th
 ## Revisit on
 
 After the first week of use (Saturday 12 Dec 2026): did the labels get used, did anything pause by accident.
+
+CLOSED on 2026-12-19: autopilot retired, closed by Christian 2026-12-19. No further revisit needed.
