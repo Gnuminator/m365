@@ -26,5 +26,7 @@ Numbers from the trial (13 Dec 22:14Z to 15 Dec 07:00Z, 33 hours, read only, ful
 Risk of raising it: a bad combination of record PRs (a cross reference or cycle between records of different PRs) can now sit under up to 8 merges before main CI shows it red, instead of 5. Not yet known how often this happens; none in about 290 merges.
 
 ## Revisit
-Revisit on: 2026-12-18 (recheck cap waits and red or cancelled main runs), or at once if a bad combination lands on main.
+Revisit on: 2026-12-25 (recheck cap waits and red or cancelled main runs), or at once if a bad combination lands on main.
+
+Update 2026-12-18 (the owner, project card "Extend the trial"): the 18 Dec recheck found only 2 cap waits of 59 bot merges and no red main, but record traffic had dropped to 49, 7, 5 and 1 merges a day after 15 Dec, so cap 8 was not tested under load. The cap stays at 8 and the trial is extended to cover a busy week. If main goes red from a combination, go back to cap 5 at once. Decision 0028 stays as the record of the trial (its cap of 5 is replaced by 8 here), and decision 0031 and claude-workspace decision 0014 still apply unchanged.
 Undo: set `batch-max` back to 5, or empty `batch-paths`, in `.github/workflows/merge-bot.yml` (a guardrail PR).
